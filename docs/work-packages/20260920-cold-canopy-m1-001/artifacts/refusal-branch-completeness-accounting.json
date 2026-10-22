@@ -69,7 +69,7 @@
   },
   "anchor_utc": "2026-10-18T20:33:00+00:00",
   "carry_seconds": 714348.651593,
-  "ceiling_seconds": 777008.615959,
+  "ceiling_seconds": 1122608.6159589998,
   "R_seconds": 19459.964366,
   "extension_seconds_adopted_once": 21600,
   "initial_head": "3fff9d0c7a29e15283d853536146eaaea1a39c6a",
@@ -703,16 +703,16 @@
     "2026-10-04T16:58:00+00:00",
     "2026-10-04T17:16:00+00:00"
   ],
-  "hard_deadline_utc": "2026-10-20T08:28:00+00:00",
-  "work_cutoff_utc": "2026-10-20T06:28:00+00:00",
+  "hard_deadline_utc": "2026-10-24T16:30:00+00:00",
+  "work_cutoff_utc": "2026-10-24T04:30:00+00:00",
   "readiness_deadline_utc": "2026-10-12T08:47:58+00:00",
   "final_check_reserve_start_utc": "2026-10-18T22:32:30+00:00",
-  "charged_through_utc": "2026-10-20T05:43:16.048199+00:00",
-  "current_invocation_charge_seconds": 33316.048199,
-  "cumulative_charged_seconds": 755656.951749,
-  "remaining_seconds": 21351.66420999996,
-  "charge_method": "Single adopted recovery allocation; continuous wall including reasoning/commands/reviews/orchestration, plus explicitly reserved final120s; no refunds or renewed grant; protected old floor preserved.",
-  "source_authoring_stopped": true,
+  "charged_through_utc": "2026-10-22T21:42:39.581749+00:00",
+  "current_invocation_charge_seconds": 105159.581749,
+  "cumulative_charged_seconds": 936529.570885,
+  "remaining_seconds": 186079.0450739998,
+  "charge_method": "Continuous active wall from fixed activation anchor; all historical remaining balance protected; full-correctness intervals metered separately within grant",
+  "source_authoring_stopped": false,
   "owner_directed_recovery": {
     "owner_instruction": "cull agents and continue",
     "anchor_utc": "2026-10-04T06:13:00+00:00",
@@ -827,7 +827,7 @@
     "readiness_deadline_utc": "2026-10-04T17:32:38.858268+00:00",
     "final_check_reserve_start_utc": "2026-10-04T17:22:38.858268+00:00"
   },
-  "schedule_state": "RECEIPT_ROLE_RECOVERY_TERMINAL_INCOMPLETE_PRESERVED",
+  "schedule_state": "RECEIPT_ROLE_BLOCKER_COMPLETION_ACTIVE",
   "cohesive_replacement_execution": {
     "anchor_utc": "2026-10-04T18:14:00+00:00",
     "anchor_basis": "Conservative first-reading minute; first clock observation18:16:03UTC after initial reading.",
@@ -3788,5 +3788,678 @@
     "source_identity": "3105d5da0f81b69afd25d92f78b4c399eccd606e3e3b56f2f3030362d7a7019d",
     "final_package_disposition": "INCOMPLETE / UNACCEPTED; narrow preparation/provenance evidence verified; HOLD_NO_COMPLETED_DAY / FAIL_NOT_QUALIFIED"
   },
-  "active_activation": "receipt_role_recovery_20261019_202800"
+  "active_activation": "receipt_role_blocker_completion_20261021_163000",
+  "receipt_role_completion_20261020_064100": {
+    "status": "TERMINAL_INCOMPLETE_PRESERVED",
+    "anchor_utc": "2026-10-20T06:41:00+00:00",
+    "anchor_note": "Conservative 06:41UTC anchor includes pre-clock onboarding; first observed clock06:42:13UTC",
+    "prior_fields": {
+      "ceiling_seconds": 777008.615959,
+      "cumulative_charged_seconds": 755656.951749,
+      "remaining_seconds": 21351.66420999996,
+      "active_activation": "receipt_role_recovery_20261019_202800",
+      "hard_deadline_utc": "2026-10-20T08:28:00+00:00",
+      "work_cutoff_utc": "2026-10-20T06:28:00+00:00",
+      "schedule_state": "RECEIPT_ROLE_RECOVERY_TERMINAL_INCOMPLETE_PRESERVED",
+      "charged_through_utc": "2026-10-20T05:43:16.048199+00:00",
+      "charge_method": "Single adopted recovery allocation; continuous wall including reasoning/commands/reviews/orchestration, plus explicitly reserved final120s; no refunds or renewed grant; protected old floor preserved.",
+      "source_authoring_stopped": true
+    },
+    "old_remaining_floor_seconds": 21351.66420999996,
+    "new_allowance_seconds": 86400,
+    "hard_end_utc": "2026-10-21T06:41:00+00:00",
+    "review_fix_reserve_start_utc": "2026-10-21T02:41:00+00:00",
+    "response_reserve_seconds": 180,
+    "evidence_root": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100",
+    "ledger_before_sha256": "8cad989eeb279b22a7837964dd51709fbb2dc02d194ba2c509cf9e88c89fe1ed",
+    "full_correctness_aggregate_cap_seconds": 28800,
+    "full_correctness_reserved_final_seconds": 3600,
+    "full_correctness_intervals": [
+      {
+        "purpose": "yaml-dependency-critical-increment-full01",
+        "started_utc": "2026-10-20T07:30:10.649699+00:00",
+        "ended_utc": "2026-10-20T07:47:46.154194+00:00"
+      },
+      {
+        "purpose": "full02 current Snow adoption and nested lock correction; shared synthetic build; initial1800s cap",
+        "started_utc": "2026-10-20T08:04:32.294139+00:00",
+        "ended_utc": "2026-10-20T08:07:48.132501+00:00"
+      },
+      {
+        "purpose": "full02 corrected synthetic precheck and current adoption graph; initial1800s attempt cap resumes",
+        "started_utc": "2026-10-20T08:09:10.869842+00:00",
+        "ended_utc": "2026-10-20T08:29:44.775825+00:00"
+      },
+      {
+        "purpose": "full03 shared workspace preparation, current production storage regression and reconciliation",
+        "started_utc": "2026-10-20T09:25:19.620362+00:00",
+        "initial_open_recorded_utc": "2026-10-20T15:42:17.693827+00:00",
+        "accounting_correction": "Shared preparation charged exact retained command start/end. The initial late-open correction mistakenly spanned the six-hour no-command gap, preserved separately; that gap is not full validation work. Continuous 24h wall remains fully charged.",
+        "ended_utc": "2026-10-20T09:27:12.108589+00:00"
+      },
+      {
+        "purpose": "full03 focused restart run then full preparation/run/reconciliation",
+        "started_utc": "2026-10-20T15:42:01.681335+00:00",
+        "ended_utc": "2026-10-20T16:04:06.920727+00:00"
+      },
+      {
+        "purpose": "completion full04: integrated reviewed storage07, sourceguard/authority repairs and mechanical lint05; snapshot/list/run/reconcile",
+        "started_utc": "2026-10-20T16:44:24.571171+00:00",
+        "ended_utc": "2026-10-20T17:07:23.508873+00:00"
+      },
+      {
+        "purpose": "Full05 immediate regression after reviewed stack08/lint06 and provisional rejected09 exporter",
+        "started_utc": "2026-10-20T18:17:41.700002+00:00",
+        "ended_utc": "2026-10-20T18:40:30.839236+00:00"
+      },
+      {
+        "purpose": "full06-integration10-11",
+        "started_utc": "2026-10-20T18:49:38.144822+00:00",
+        "ended_utc": "2026-10-20T19:10:27.499926+00:00"
+      },
+      {
+        "purpose": "full07-floor-commitment-guards",
+        "started_utc": "2026-10-20T19:27:45.709637+00:00",
+        "ended_utc": "2026-10-20T19:48:30.588414+00:00"
+      },
+      {
+        "purpose": "full08 normal regression after observation capture and contextual floor failure increment",
+        "started_utc": "2026-10-20T20:37:59.831657+00:00",
+        "ended_utc": "2026-10-20T21:01:12.203135+00:00"
+      },
+      {
+        "purpose": "full09 regression after reviewed bridge12 observation and lint09 integration; 2400s aggregate cap",
+        "started_utc": "2026-10-20T21:35:46.075253+00:00",
+        "ended_utc": "2026-10-20T21:57:30.533347+00:00"
+      },
+      {
+        "purpose": "full10 integration21 private terminal storage regression: preparation, frozen source, lists, run and reconciliation",
+        "started_utc": "2026-10-20T22:23:26.896484+00:00",
+        "ended_utc": "2026-10-20T22:44:46.136180+00:00"
+      },
+      {
+        "purpose": "Immediate full11 after integration22 reviewed storage11 plus ignored exact physical validation bridge03a; prior full10 1022.9run +172.4lists, cycle2400/run1800 fits remaining15658.64 and protected3600",
+        "started_utc": "2026-10-20T22:53:11.784147+00:00",
+        "ended_utc": "2026-10-20T23:14:22.453041+00:00"
+      },
+      {
+        "purpose": "integration23-full12",
+        "started_utc": "2026-10-20T23:24:00.323956+00:00",
+        "ended_utc": "2026-10-20T23:45:43.409400+00:00"
+      },
+      {
+        "purpose": "integration24-full13",
+        "started_utc": "2026-10-20T23:57:17.220436+00:00",
+        "ended_utc": "2026-10-21T00:19:22.562139+00:00"
+      },
+      {
+        "purpose": "full13 comparison against full11",
+        "started_utc": "2026-10-21T00:19:59.953795+00:00",
+        "ended_utc": "2026-10-21T00:20:00.008789+00:00"
+      },
+      {
+        "purpose": "integration26 sourceguard corrections full14",
+        "started_utc": "2026-10-21T00:36:36.513703+00:00",
+        "ended_utc": "2026-10-21T00:57:21.639396+00:00"
+      },
+      {
+        "purpose": "full15 exact integration27 one-record provider source binding correction; source freeze/preparation/list/run/reconciliation; 2400s cycle/1800s run cap; 3600s final full reserve protected",
+        "started_utc": "2026-10-21T01:06:46.126100+00:00",
+        "ended_utc": "2026-10-21T01:25:13.100754+00:00"
+      },
+      {
+        "purpose": "Full16 conservative regression after archive semantic bridge and four route RED test increments; 2400s cycle cap,1800s run cap; source frozen integration34",
+        "started_utc": "2026-10-21T02:34:38.216634+00:00",
+        "ended_utc": "2026-10-21T02:53:05.880193+00:00"
+      },
+      {
+        "purpose": "integration35-39-reviewed-SC20-prose-and-typed-reference-bridge",
+        "started_utc": "2026-10-21T03:15:34.661163+00:00",
+        "ended_utc": "2026-10-21T03:38:48.417268+00:00"
+      }
+    ],
+    "full_correctness_charged_seconds": 21894.02759,
+    "ordinary_slots": [
+      {
+        "slot": 1,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "purpose": "genuine preimplementation producer RED current_in_progress",
+        "route": "current_in_progress",
+        "reserved_utc": "2026-10-21T01:55:31.392203+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red04a-current-run",
+        "started_utc": "2026-10-21T02:12:00.965326+00:00",
+        "ended_utc": "2026-10-21T02:12:02.328967+00:00",
+        "elapsed_seconds": 1.325105519965291,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red04a-current-run/result.json",
+        "intended_red": false,
+        "disposition": "NO_TESTS exit4 incorrect selector; invocation consumed, no refund"
+      },
+      {
+        "slot": 2,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "purpose": "genuine preimplementation producer RED earlier_completed_support",
+        "route": "earlier_completed_support",
+        "reserved_utc": "2026-10-21T01:55:31.392203+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red04b-earlier-run",
+        "started_utc": "2026-10-21T02:13:49.934441+00:00",
+        "ended_utc": "2026-10-21T02:13:55.820579+00:00",
+        "elapsed_seconds": 5.84825043217279,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red04b-earlier-run/result.json",
+        "intended_red": true,
+        "expected_assertion": "CT19 RED desired in-progress V3 outer version"
+      },
+      {
+        "slot": 3,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "purpose": "genuine preimplementation producer RED resident",
+        "route": "resident",
+        "reserved_utc": "2026-10-21T01:55:31.392203+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red04b-resident-run",
+        "started_utc": "2026-10-21T02:13:57.273025+00:00",
+        "ended_utc": "2026-10-21T02:14:16.733431+00:00",
+        "elapsed_seconds": 19.417071898002177,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red04b-resident-run/result.json",
+        "intended_red": true,
+        "expected_assertion": "CT19 RED desired resident V3 outer version"
+      },
+      {
+        "slot": 4,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "purpose": "genuine preimplementation producer RED archive",
+        "route": "archive",
+        "reserved_utc": "2026-10-21T01:55:31.392203+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red04b-archive-run",
+        "started_utc": "2026-10-21T02:14:18.244350+00:00",
+        "ended_utc": "2026-10-21T02:14:37.729106+00:00",
+        "elapsed_seconds": 19.44438214506954,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red04b-archive-run/result.json",
+        "intended_red": false,
+        "expected_assertion": "CT19 RED desired archive V4 parent version"
+      },
+      {
+        "slot": 5,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "purpose": "current producer RED correction after slot1 zero selection",
+        "route": "current_in_progress",
+        "reserved_utc": "2026-10-21T02:13:41.126012+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red04b-current-run",
+        "started_utc": "2026-10-21T02:13:42.597318+00:00",
+        "ended_utc": "2026-10-21T02:13:48.481679+00:00",
+        "elapsed_seconds": 5.8439111828338355,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red04b-current-run/result.json",
+        "intended_red": true,
+        "expected_assertion": "CT19 RED desired in-progress V3 outer version"
+      },
+      {
+        "slot": 6,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "route": "archive",
+        "purpose": "archive RED correction unstaged legacycontrol after consumedslot4",
+        "reserved_utc": "2026-10-21T02:18:56.307990+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red05-archive-run",
+        "started_utc": "2026-10-21T02:19:03.019513+00:00",
+        "ended_utc": "2026-10-21T02:19:27.480832+00:00",
+        "elapsed_seconds": 24.42031453200616,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red05-archive-run/result.json",
+        "intended_red": false,
+        "expected_assertion": "CT19 RED desired archive V4 parent version"
+      },
+      {
+        "slot": 7,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "route": "archive",
+        "purpose": "archiveproducerRED actualgeneratedparenttypedlegacycontrol scopedfix",
+        "reserved_utc": "2026-10-21T02:26:19.014663+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red07-archive-run",
+        "started_utc": "2026-10-21T02:26:26.079467+00:00",
+        "ended_utc": "2026-10-21T02:26:46.264968+00:00",
+        "elapsed_seconds": 20.14710182393901,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red07-archive-run/result.json",
+        "intended_red": false,
+        "expected_assertion": "CT19 RED desired archive V4 parent version"
+      },
+      {
+        "slot": 8,
+        "status": "EXECUTED",
+        "cap_seconds": 600,
+        "route": "archive",
+        "purpose": "finalordinaryslot archiveproducerRED canonicalrepresentedprojection correction",
+        "reserved_utc": "2026-10-21T02:32:50.439468+00:00",
+        "planned_run_cap_seconds": 300,
+        "invocations": 1,
+        "command": "producer-red08-archive-run",
+        "started_utc": "2026-10-21T02:32:57.605911+00:00",
+        "ended_utc": "2026-10-21T02:33:17.434196+00:00",
+        "elapsed_seconds": 19.790584522066638,
+        "result_path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-completion-20261020-064100/commands/producer-red08-archive-run/result.json",
+        "intended_red": true,
+        "expected_assertion": "CT19 RED desired archive V4 parent version"
+      }
+    ],
+    "continuous_elapsed_seconds": 75713.037387,
+    "fresh_remaining_seconds": 10686.962612999996,
+    "charged_through_utc": "2026-10-21T03:42:53.037387+00:00"
+  },
+  "receipt_role_blocker_completion_20261021_163000": {
+    "status": "ACTIVE",
+    "anchor_utc": "2026-10-21T16:30:00+00:00",
+    "anchor_note": "Conservative 16:30 UTC includes onboarding before first observed clock 16:34:25 UTC; not a claimed exact invocation timestamp",
+    "prior_fields": {
+      "ceiling_seconds": 863408.615959,
+      "cumulative_charged_seconds": 831369.989136,
+      "remaining_seconds": 32038.62682299991,
+      "active_activation": "receipt_role_completion_20261020_064100",
+      "charged_through_utc": "2026-10-21T03:42:53.037387+00:00"
+    },
+    "predecessor_terminal_accounting": {
+      "utc": "2026-10-21T03:42:53.037387+00:00",
+      "fresh_remaining_seconds": 10686.962612999996,
+      "full_remaining_seconds": 6905.9724099999985,
+      "historical_floor_seconds": 21351.66420999996
+    },
+    "inter_session_idle": {
+      "from_utc": "2026-10-21T03:42:53.037387+00:00",
+      "to_utc": "2026-10-21T16:30:00+00:00",
+      "charged_to_new_activation": false,
+      "note": "Prior terminal preservation snapshot retained; historical charges unchanged."
+    },
+    "old_remaining_floor_seconds": 32038.62682299991,
+    "new_allowance_seconds": 259200,
+    "hard_end_utc": "2026-10-24T16:30:00+00:00",
+    "review_fix_reserve_start_utc": "2026-10-24T04:30:00+00:00",
+    "response_reserve_seconds": 180,
+    "evidence_root": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/receipt-role-blocker-completion-20261021-163000",
+    "ledger_before_sha256": "43e8b9f1440a3ae17749da9e39205cd187261ff425374ecc25f3a969ce7623f8",
+    "full_correctness_aggregate_cap_seconds": 86400,
+    "full_correctness_reserved_final_seconds": 10800,
+    "full_correctness_intervals": [
+      {
+        "purpose": "stack01 critical increment immediate correctness: preparation, build, focused default-stack check, full inventory/run/reconciliation; cycle cap3600s, protected full reserve10800s",
+        "started_utc": "2026-10-21T17:05:24.348873+00:00",
+        "ended_utc": "2026-10-21T17:27:32.146885+00:00"
+      },
+      {
+        "purpose": "stack02b boxed outcome lifetime critical increment: sourcefreeze/preparation/build, focused CLI/custody/stack guards, full02 inventory/run/reconciliation; cap3600s with10800s finalfullreserve",
+        "started_utc": "2026-10-21T17:38:01.227606+00:00",
+        "ended_utc": "2026-10-21T18:07:18.408437+00:00"
+      },
+      {
+        "purpose": "Stack03b heap-state lifetime repair, forcing API guard and authenticated member-test fixtures: immediate critical increment full03 preparation/execution/reconciliation",
+        "started_utc": "2026-10-21T18:10:43.135646+00:00",
+        "ended_utc": "2026-10-21T18:54:43.173348+00:00"
+      },
+      {
+        "purpose": "full04 four reviewed nonphysical repairs, focused and immediate full correctness",
+        "started_utc": "2026-10-21T19:22:53.722746+00:00",
+        "ended_utc": "2026-10-21T20:08:52.468563+00:00"
+      },
+      {
+        "purpose": "full05 reviewed private-stack06 plus provider04 five-file increment, focused and immediate full correctness",
+        "started_utc": "2026-10-21T20:12:23.958845+00:00",
+        "ended_utc": "2026-10-21T20:20:31.969853+00:00"
+      },
+      {
+        "purpose": "increment06 focused/default/persisted preparation then immediate exact-source full regression; 4200s cycle 2100s full cap 120s reconciliation; reserve43200 wall10800 full preserved",
+        "started_utc": "2026-10-21T20:23:33.213663+00:00",
+        "ended_utc": "2026-10-21T20:31:44.607012+00:00"
+      },
+      {
+        "purpose": "increment07 production wrapper critical integration; focused and exact full validation4200s cycle2100s full120s reconciliation reserve43200wall10800full",
+        "started_utc": "2026-10-21T20:32:23.011655+00:00",
+        "ended_utc": "2026-10-21T20:34:55.252661+00:00"
+      },
+      {
+        "purpose": "increment07 correctedwrapper13 source; compile/focused/full4200s total2100s fullrun120s reconciliation protected43200wall10800full",
+        "started_utc": "2026-10-21T20:40:44.162132+00:00",
+        "ended_utc": "2026-10-21T20:44:42.336985+00:00"
+      },
+      {
+        "purpose": "private-stack09 independentCLI03 normal2MiB contract list300 run60 optionalGDB60 reconcile within600; ordinaryLaneD notselected",
+        "started_utc": "2026-10-21T20:45:08.481444+00:00",
+        "ended_utc": "2026-10-21T20:49:16.850782+00:00"
+      },
+      {
+        "purpose": "increment08 wrapper18 testfix/lifecycle source43focused and immediatefull4200s cycle2100s full120s reconcile protected43200wall10800full",
+        "started_utc": "2026-10-21T20:51:05.091129+00:00",
+        "ended_utc": "2026-10-21T20:54:02.711324+00:00"
+      },
+      {
+        "purpose": "increment09 integrated20+private-stack10 compile focused43 andcriticalfull4200s2100full120reconcile reserve43200wall10800full",
+        "started_utc": "2026-10-21T20:55:24.528930+00:00",
+        "ended_utc": "2026-10-21T21:00:32.001956+00:00"
+      },
+      {
+        "purpose": "Private-stack10 normal-stack CLI/GDB measurement and reconciliation; cap600s, source frozen increment09",
+        "started_utc": "2026-10-21T21:01:05.348699+00:00",
+        "ended_utc": "2026-10-21T21:02:51.780466+00:00"
+      },
+      {
+        "purpose": "Increment10 canonical-poisons01 source freeze exact43 focused then full validation cycle cap4200s; actual fit before2100s fullrun",
+        "started_utc": "2026-10-21T21:03:10.928764+00:00",
+        "ended_utc": "2026-10-21T21:08:41.831389+00:00"
+      },
+      {
+        "purpose": "Stack11 normalstack and GDB measured correction cap600s; source freeze includes rangeclone",
+        "started_utc": "2026-10-21T21:09:18.013363+00:00",
+        "ended_utc": "2026-10-21T21:11:06.420199+00:00"
+      },
+      {
+        "purpose": "Increment12 fullcriticalvalidation cap4200s sourcefreeze exact43 then full; actualfit before2100s fullrun",
+        "started_utc": "2026-10-21T21:12:35.554042+00:00",
+        "premature_close_correction": {
+          "recorded_end_utc": "2026-10-21T21:48:52.734716+00:00",
+          "corrected_utc": "2026-10-21T21:49:00.528620+00:00",
+          "reason": "Source snapshot still running; restore continuous charge through its completion and reconciliation. No interval refund."
+        },
+        "ended_utc": "2026-10-21T21:49:11.439251+00:00"
+      },
+      {
+        "purpose": "increment13 critical reviewed fixes, focused/full validation and bounded stack12 frame measurement; prospective4800s",
+        "started_utc": "2026-10-21T21:49:27.930643+00:00",
+        "ended_utc": "2026-10-21T21:52:41.874148+00:00"
+      },
+      {
+        "purpose": "increment14 corrected focused44 and full/gates plus stack12 measurement; prospective4800s",
+        "started_utc": "2026-10-21T22:00:07.854948+00:00",
+        "ended_utc": "2026-10-21T22:01:59.731644+00:00"
+      },
+      {
+        "purpose": "increment15 V11 fixture correction focused44 and required full/gates with stack12 observation; prospective4800s",
+        "started_utc": "2026-10-21T22:03:48.665147+00:00",
+        "ended_utc": "2026-10-21T22:11:55.994749+00:00"
+      },
+      {
+        "purpose": "increment16 field-qualified poisons focused44 and required full/gates; prospective4800s",
+        "started_utc": "2026-10-21T22:12:48.247044+00:00",
+        "ended_utc": "2026-10-21T22:48:22.155001+00:00"
+      },
+      {
+        "purpose": "Increment17 reviewed nonphysical stack finalization, host custody successor, test cohesion and full validation; 4800s cycle",
+        "started_utc": "2026-10-21T22:49:06.803903+00:00",
+        "ended_utc": "2026-10-21T23:54:48.506816+00:00"
+      },
+      {
+        "purpose": "Increment20 reviewed diagnostic04 and private lint fixes plus stack15 reversible measurement; prospective4800s includes compilation/focused65/CLI-GDB/negative capture/full and reconciliation, reserves10800full43200wall",
+        "started_utc": "2026-10-21T23:55:18.258587+00:00",
+        "ended_utc": "2026-10-22T00:51:14.976252+00:00"
+      },
+      {
+        "purpose": "increment23 reviewed three-candidate integration, focused69, normal-stack and bounded lineage diagnostic, full correctness and gates; cap4800s",
+        "started_utc": "2026-10-22T00:51:57.226789+00:00",
+        "ended_utc": "2026-10-22T01:42:19.427393+00:00"
+      },
+      {
+        "purpose": "increment24-reviewed-lineage-and-lint-5400s",
+        "started_utc": "2026-10-22T01:43:39.880651+00:00",
+        "ended_utc": "2026-10-22T02:53:42.929739+00:00"
+      },
+      {
+        "purpose": "Increment27 reviewed stack17/lint02/trusted consumer06; internal6300s; full2700+post600; unchanged owner grant",
+        "started_utc": "2026-10-22T03:14:28.686418+00:00",
+        "ended_utc": "2026-10-22T04:29:35.996391+00:00"
+      },
+      {
+        "purpose": "Increment30 bounded producer fixtures and borrowed facts API: format/build/focused/ignored/strict reconciliation; full at next production-semantic integration or terminal source",
+        "started_utc": "2026-10-22T04:31:18.720007+00:00",
+        "ended_utc": "2026-10-22T04:41:00.240124+00:00"
+      },
+      {
+        "purpose": "Bounded31 fixture reachability and test lint correction; full at next production-semantic or terminal boundary",
+        "started_utc": "2026-10-22T04:58:12.029451+00:00",
+        "ended_utc": "2026-10-22T05:11:33.702074+00:00"
+      },
+      {
+        "purpose": "Bounded32 eligibility diagnostic and assertion corrections; full at next production-semantic or terminal boundary",
+        "started_utc": "2026-10-22T05:18:27.925317+00:00",
+        "ended_utc": "2026-10-22T05:26:25.263072+00:00"
+      },
+      {
+        "purpose": "Production33 stack layout and transparent aliases; immediate full and matched live-entry measurement",
+        "started_utc": "2026-10-22T05:26:44.008740+00:00",
+        "ended_utc": "2026-10-22T06:43:30.674530+00:00"
+      },
+      {
+        "purpose": "Bounded34 additive terminal fixtures; covered failures preserved; full next production-semantic or terminal boundary",
+        "started_utc": "2026-10-22T06:47:53.966897+00:00",
+        "ended_utc": "2026-10-22T07:03:07.469635+00:00"
+      },
+      {
+        "purpose": "Production36 post-live stack handoff and producer44 test correction; immediate full and matched live-entry measurement",
+        "started_utc": "2026-10-22T07:07:08.306112+00:00",
+        "ended_utc": "2026-10-22T07:45:43.980349+00:00"
+      },
+      {
+        "purpose": "Bounded37 test-only fixture clock, phase hook and exact literal assertions; full next production or terminal boundary",
+        "started_utc": "2026-10-22T07:49:42.480739+00:00",
+        "ended_utc": "2026-10-22T08:07:33.315588+00:00"
+      },
+      {
+        "purpose": "Bounded38 test-only canonical WB14 indices and local lexical item moves; full next production or terminal boundary",
+        "started_utc": "2026-10-22T08:25:30.720655+00:00",
+        "ended_utc": "2026-10-22T08:33:21.568489+00:00"
+      },
+      {
+        "purpose": "Producer53 one bounded existing-binary debugger operand probe; cap600 including preparation/source custody",
+        "started_utc": "2026-10-22T08:51:30.207045+00:00",
+        "ended_utc": "2026-10-22T08:56:06.938985+00:00"
+      },
+      {
+        "purpose": "Producer53 one bounded existing-binary debugger operand probe; cap600 including preparation/source custody",
+        "started_utc": "2026-10-22T08:59:48.537858+00:00",
+        "ended_utc": "2026-10-22T09:00:32.417090+00:00"
+      },
+      {
+        "purpose": "Bounded39 test-only actual consumer poison/rollback seam and exact nonzero assertions; full next production or terminal boundary",
+        "started_utc": "2026-10-22T09:20:32.275404+00:00",
+        "ended_utc": "2026-10-22T09:31:00.002658+00:00"
+      },
+      {
+        "purpose": "Bounded40 test-only consumer instrumentation repair and initial-native producer fixture; fixture/consumer test repairs; full next production or terminal boundary",
+        "started_utc": "2026-10-22T09:53:39.247891+00:00",
+        "ended_utc": "2026-10-22T10:13:38.503205+00:00"
+      },
+      {
+        "purpose": "Bounded41 normal constructor preimplementation: inert private argument/capture, genuine distinct-start behavioral red; cap1800; no semantic ordinal fix",
+        "started_utc": "2026-10-22T10:29:50.877803+00:00",
+        "ended_utc": "2026-10-22T10:34:57.827674+00:00"
+      },
+      {
+        "purpose": "Critical42 accepted ordinal correction: normal and batch constructors, armed observation and arithmetic tests; cap7200; immediate full regression",
+        "started_utc": "2026-10-22T10:49:19.459777+00:00",
+        "ended_utc": "2026-10-22T11:27:00.081639+00:00"
+      },
+      {
+        "purpose": "Bounded43 test-only default-feature exact V2 parity, armed producer diagnostic and lint maintenance; cap3600; production frozen",
+        "started_utc": "2026-10-22T11:29:24.795695+00:00",
+        "ended_utc": "2026-10-22T11:49:08.258180+00:00"
+      },
+      {
+        "purpose": "Bounded44 genuine normal terminal producer preimplementation, unchanged-validator typed controls and minimal test borrow fixes; cap1800; no production wiring",
+        "started_utc": "2026-10-22T11:53:38.566354+00:00",
+        "ended_utc": "2026-10-22T12:18:03.371076+00:00"
+      },
+      {
+        "purpose": "Bounded45 isolated finalized-batch authentic custody propagation; critical increment exact CLI and immediate full; cap4800",
+        "started_utc": "2026-10-22T12:19:02.904702+00:00",
+        "ended_utc": "2026-10-22T12:59:18.292459+00:00"
+      },
+      {
+        "purpose": "Bounded46 test-only strict62 cleanup; owning tests and strict; cap1800",
+        "started_utc": "2026-10-22T13:01:14.884381+00:00",
+        "ended_utc": "2026-10-22T13:05:40.981345+00:00"
+      },
+      {
+        "purpose": "Bounded47 opt-in outer-cursor failure-only diagnostic; focused and exact gated CLI; cap1800",
+        "started_utc": "2026-10-22T13:14:44.128272+00:00",
+        "ended_utc": "2026-10-22T13:22:22.208486+00:00"
+      },
+      {
+        "purpose": "Temporary48 correlated trace with focused tests and one exact CLI; cap2400; restore47",
+        "started_utc": "2026-10-22T14:36:47.794123+00:00",
+        "ended_utc": "2026-10-22T14:55:26.072488+00:00"
+      },
+      {
+        "purpose": "Bounded49 strict66 lexical maintenance: build/focused/owning/strict; cap2400",
+        "started_utc": "2026-10-22T14:56:58.659908+00:00",
+        "ended_utc": "2026-10-22T15:10:57.058863+00:00"
+      },
+      {
+        "purpose": "Bounded50 test-only local variable rename; cap1200",
+        "started_utc": "2026-10-22T15:16:31.436502+00:00",
+        "ended_utc": "2026-10-22T15:21:26.079964+00:00"
+      },
+      {
+        "purpose": "Stack69 one normal reproduction and conditional one fault capture, cap600 seconds",
+        "started_utc": "2026-10-22T15:31:14.279986+00:00",
+        "ended_utc": "2026-10-22T15:34:03.102365+00:00"
+      },
+      {
+        "purpose": "Critical51 live terminal prefix bridge and genuine controls; cap9000",
+        "started_utc": "2026-10-22T16:52:49.216674+00:00",
+        "ended_utc": "2026-10-22T19:41:58.695912+00:00"
+      },
+      {
+        "purpose": "Storage72 exact reviewed incremental cleanup shared preparation; internal600s cap, execution300s; retain52 plus protected reserves",
+        "started_utc": "2026-10-22T19:50:30.423875+00:00",
+        "ended_utc": "2026-10-22T19:50:40.543854+00:00"
+      },
+      {
+        "purpose": "Critical52 stack72 exact nonphysical extraction and reviewed strict repairs; immediate full correctness; internal4800s cap",
+        "started_utc": "2026-10-22T19:52:07.899856+00:00",
+        "ended_utc": "2026-10-22T21:03:56.074447+00:00"
+      },
+      {
+        "purpose": "Native64 final52fix3 terminal qualification manual; aggregate3900s phases3100 root800, retained3600full reviewer-fix reserve",
+        "started_utc": "2026-10-22T21:06:53.897329+00:00",
+        "ended_utc": "2026-10-22T21:15:46.158932+00:00"
+      },
+      {
+        "purpose": "Native64 parserfix1 reviewer correction and exact frozen qualification; aggregate1800 phase950 root850; retained3600full reserve",
+        "started_utc": "2026-10-22T21:19:22.176092+00:00",
+        "ended_utc": "2026-10-22T21:21:24.682906+00:00"
+      },
+      {
+        "purpose": "Native64 parserfix2 reviewer correction and exact frozen qualification; aggregate1800 phase950 root850; retained3600full reserve",
+        "started_utc": "2026-10-22T21:23:08.982859+00:00",
+        "ended_utc": "2026-10-22T21:24:58.649349+00:00"
+      },
+      {
+        "purpose": "Native64 corrected linker factual observation; cap600; no B01 prepare or build; subsequent3900 qualification requires two concrete-bundle reviews",
+        "started_utc": "2026-10-22T21:28:17.349686+00:00",
+        "ended_utc": "2026-10-22T21:33:10.194435+00:00"
+      },
+      {
+        "purpose": "Fresh corrected-linker Native64 qualification;3900s cap; current reviewed sixphase plan; retain3600full reviewerfix; no source edits",
+        "started_utc": "2026-10-22T21:34:16.543730+00:00",
+        "ended_utc": "2026-10-22T21:40:51.071662+00:00"
+      }
+    ],
+    "full_correctness_charged_seconds": 75367.487692,
+    "ordinary_slots": [
+      {
+        "slot": 1,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 2,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 3,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 4,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 5,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 6,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 7,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 8,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 9,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 10,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 11,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 12,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 13,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 14,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 15,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      },
+      {
+        "slot": 16,
+        "status": "AVAILABLE",
+        "cap_seconds": 600
+      }
+    ],
+    "continuous_elapsed_seconds": 105159.581749,
+    "fresh_remaining_seconds": 154040.418251,
+    "charged_through_utc": "2026-10-22T21:42:39.581749+00:00"
+  }
 }
