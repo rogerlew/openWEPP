@@ -1,0 +1,10 @@
+[Unit]
+Description=Report openWEPP storage and filesystem headroom
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/openwepp/storage-inventory.env
+ExecStart=/usr/bin/python3 ${OPENWEPP_STORAGE_INVENTORY} --config ${OPENWEPP_STORAGE_CONFIG}
+Nice=10
+NoNewPrivileges=yes
+TimeoutStartSec=120

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Reuse a managed target for the routine contract and forcing check.
+set -euo pipefail
+
+if (( $# < 1 || $# > 2 )); then
+    echo 'usage: tools/dev/check-contracts POOL [ADDITIONAL_BYTES]' >&2
+    exit 2
+fi
+
+dev_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+pool="$1"
+if [[ "$pool" != /* ]]; then
+    pool="$PWD/$pool"
+fi
+growth="${2:-67108864}"
+if [[ ! "$growth" =~ ^[0-9]+$ ]]; then
+    echo 'error: ADDITIONAL_BYTES must be a nonnegative integer' >&2
+    exit 2
+fi
+
+cd -- "$dev_dir/../.."
+checkout_hash="$(printf '%s' "$PWD" | sha256sum | cut -c1-12)"
+# The pinned shell still establishes its normal owner claim. Give that claim
+# its own name so this command doesn't contend for the checkout's legacy cache.
+export OPENWEPP_TASK_ID="managed-contract-check-$checkout_hash"
+exec "$dev_dir/develop" python3.12 "$dev_dir/development-cache.py" run \
+    --pool "$pool" --key contract-check --growth-bytes "$growth" -- \
+    cargo check -p openwepp-meteorology -p openwepp-kernel-contract -p openwepp-sim-contract

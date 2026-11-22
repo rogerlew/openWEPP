@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Regression test: a contender must not truncate a live owner record before it acquires its lock.
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd -P)"
+temp="$(mktemp -d)"
+cleanup() {
+    if [[ -n "${live_owner:-}" ]]; then
+        kill "$live_owner" 2>/dev/null || true
+        wait "$live_owner" 2>/dev/null || true
+    fi
+    rm -rf -- "$temp"
+}
+trap cleanup EXIT
+wait_for_file() {
+    local path="$1"
+    local deadline=$((SECONDS + 10))
+    while [[ ! -e "$path" ]]; do
+        if (( SECONDS >= deadline )); then
+            echo "timed out waiting for $path" >&2
+            return 1
+        fi
+        sleep 0.01
+    done
+}
+
+task_id='target-claim-regression'
+cache_root="$temp/cache"
+owner_file="$cache_root/locks/$task_id.lock"
+mkdir -p "$cache_root/locks" "$temp/bin"
+
+sleep 30 &
+live_owner=$!
+live_start="$(awk '{ print $22 }' "/proc/$live_owner/stat")"
+printf '%s %s\n' "$live_owner" "$live_start" >"$owner_file"
+cp "$owner_file" "$temp/expected-owner"
+
+cat >"$temp/bin/flock" <<'EOF'
+#!/usr/bin/env bash
+touch "$OPENWEPP_TEST_FLOCK_ENTERED"
+exec /usr/bin/flock "$@"
+EOF
+chmod 0755 "$temp/bin/flock"
+
+(
+    exec 9<>"$owner_file"
+    /usr/bin/flock 9
+    touch "$temp/holder-ready"
+    while [[ ! -e "$temp/release-holder" ]]; do sleep 0.01; done
+) &
+holder=$!
+wait_for_file "$temp/holder-ready"
+
+(
+    set +e
+    PATH="$temp/bin:$PATH" OPENWEPP_CACHE_ROOT="$cache_root" OPENWEPP_TASK_ID="$task_id" \
+        OPENWEPP_TEST_FLOCK_ENTERED="$temp/contender-entered-flock" \
+        bash -c 'source "$1"' -- "$repo_root/tools/dev/openwepp-env" 2>"$temp/contender.stderr"
+    printf '%s\n' "$?" >"$temp/contender-status"
+) &
+contender=$!
+wait_for_file "$temp/contender-entered-flock"
+
+cmp -s "$temp/expected-owner" "$owner_file"
+kill -0 "$contender"
+
+touch "$temp/release-holder"
+wait "$holder"
+wait "$contender"
+[[ "$(<"$temp/contender-status")" == 1 ]]
+cmp -s "$temp/expected-owner" "$owner_file"
+
+printf 'target claim regression test passed\n'

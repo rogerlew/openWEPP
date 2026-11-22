@@ -52,7 +52,15 @@ openwepp_identity="$(
     } | sha256sum | awk '{print $1}'
 )"
 
-openwepp_cache_base="${OPENWEPP_NIX_CACHE_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/openwepp/nix-toolchains}"
+if [[ -n "${OPENWEPP_NIX_CACHE_ROOT:-}" ]]; then
+    openwepp_cache_base="$OPENWEPP_NIX_CACHE_ROOT"
+elif [[ -n "${XDG_CACHE_HOME:-}" ]]; then
+    openwepp_cache_base="$XDG_CACHE_HOME/openwepp/nix-toolchains"
+elif [[ -d /workdir && -w /workdir ]]; then
+    openwepp_cache_base="/workdir/.cache/openwepp/nix-toolchains"
+else
+    openwepp_cache_base="$HOME/.cache/openwepp/nix-toolchains"
+fi
 openwepp_state_base="${OPENWEPP_NIX_STATE_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/openwepp/nix}"
 openwepp_stage="$openwepp_cache_base/sources/$openwepp_identity"
 openwepp_profile="$openwepp_state_base/profiles/$openwepp_identity"
@@ -156,8 +164,21 @@ export OPENWEPP_NIX_TOOLCHAIN_ID="$openwepp_identity"
 export OPENWEPP_NIX_STAGED_INPUT="$openwepp_stage"
 export OPENWEPP_NIX_PROFILE="$openwepp_profile"
 
+# Direct routine commands use managed storage. Explicit commands such as
+# env CARGO_TARGET_DIR=... cargo ... retain their caller-owned lifecycle.
+if [[ "${1:-}" == cargo && ( "${2:-}" == check || "${2:-}" == clippy || "${2:-}" == build ||
+      ( "${2:-}" == nextest && "${3:-}" == run ) ) ]]; then
+    if [[ -n "${CARGO_TARGET_DIR:-}" ]]; then
+        set -- env "CARGO_TARGET_DIR=$CARGO_TARGET_DIR" "$@"
+    else
+        set -- python3.12 "$openwepp_dev_dir/default-cargo.py" "$@"
+    fi
+fi
+
 if (( $# == 0 )); then
-    nix develop --profile "$openwepp_profile" "$openwepp_stage_ref" &
+    export OPENWEPP_DEVELOP_CALLER_TARGET="${CARGO_TARGET_DIR:-}"
+    nix develop --profile "$openwepp_profile" "$openwepp_stage_ref" \
+        --command bash --rcfile "$openwepp_dev_dir/interactive-cargo.bash" -i <&0 &
 else
     nix develop --profile "$openwepp_profile" "$openwepp_stage_ref" --command "$@" &
 fi

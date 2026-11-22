@@ -113,6 +113,12 @@ source-loss stop conditions while reporting any evidenced recovery route.
 
 ### Development environment and cache lifecycle
 
+Use [periodic storage cleanup](storage-cleanup.md) for Cargo targets, executable
+archives and storage-pressure checks. That procedure owns inventory cadence,
+retention classification and verified removal; it does not extend package scope
+or permit deleting a still-required artifact. Required frozen binaries and their
+recovery dependencies belong in durable storage outside auto-cleaned `/tmp`.
+
 Enter Nix through `tools/dev/develop` as documented in
 [the development guide](../../tools/dev/README.md). The environment input is the
 small staged toolchain definition and helpers, not a snapshot of the simulation

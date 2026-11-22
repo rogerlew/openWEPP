@@ -2,7 +2,15 @@
 # Manage only the content-addressed openWEPP development profiles and sources.
 set -euo pipefail
 
-openwepp_cache_base="${OPENWEPP_NIX_CACHE_ROOT:-${XDG_CACHE_HOME:-$HOME/.cache}/openwepp/nix-toolchains}"
+if [[ -n "${OPENWEPP_NIX_CACHE_ROOT:-}" ]]; then
+    openwepp_cache_base="$OPENWEPP_NIX_CACHE_ROOT"
+elif [[ -n "${XDG_CACHE_HOME:-}" ]]; then
+    openwepp_cache_base="$XDG_CACHE_HOME/openwepp/nix-toolchains"
+elif [[ -d /workdir && -w /workdir ]]; then
+    openwepp_cache_base="/workdir/.cache/openwepp/nix-toolchains"
+else
+    openwepp_cache_base="$HOME/.cache/openwepp/nix-toolchains"
+fi
 openwepp_state_base="${OPENWEPP_NIX_STATE_ROOT:-${XDG_STATE_HOME:-$HOME/.local/state}/openwepp/nix}"
 openwepp_sources="$openwepp_cache_base/sources"
 openwepp_profiles="$openwepp_state_base/profiles"

@@ -131,6 +131,12 @@ For retained Nix environments, record package pin, reason and release condition;
 release obsolete pins at closure or name the continuing owner/obligation. Follow
 ../standards/bounded-agent-execution.md#development-environment-and-cache-lifecycle
 and tools/dev/README.md. Cache eligibility never substitutes for source recovery.
+For periodic Cargo/cache cleanup, follow ../standards/storage-cleanup.md. At
+handoff, record required source, evidence, binaries and environment pins with
+their durable location, retention owner and release condition; `/tmp` is not
+durable custody for a required frozen artifact.
+Record provenance gaps separately from generated-cache holds. Apply the
+storage standard's file-specific retention criteria to ancillary cache.
 active.md is a locator; README.md is searchable history, not duplicate live status.
 
 File length and coverage/CRAP are maintenance signals, not automatic unrelated
