@@ -1,0 +1,34 @@
+de8061d99e01c375b890b9446d7c64a93d30199b
+ecohydrology-reset
+M	docs/specifications/ecohydrology-incremental-delivery.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/reset-validation/publication.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/README.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/historical-evidence/c3-woody-v11-restart-and-rollback-evidence.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/historical-evidence/vegetation-real-hydrology-rollback-evidence.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/historical-fixtures/snow_stage3_v11_owner_seed_two_day.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/historical-source/land_surface_energy_v3_rollback.rs
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/historical-source/snow_stage3_v11_restart_tests.rs
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/performance-budget.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/regression-case-inventory.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/science-decisions.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/verification.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/service-rebinding/nix-lifecycle.env.after
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/service-rebinding/nix-lifecycle.env.before
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/service-rebinding/proposal.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/service-rebinding/result.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/service-rebinding/routine-prune.env.after
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/service-rebinding/routine-prune.env.before
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/RECOVERY.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/capture-20261126.sh
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/missing-worktree-fixture.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/proposed-removal-manifest.md
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/python-continuation-20261126.py
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/release-restore-copies.py
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/restore-release-result.json
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/retire-reviewed.py
+A	docs/work-packages/20261122-ecohydrology-restart-001/artifacts/worktree-cleanup/retirement-result.json
+M	docs/work-packages/20261122-ecohydrology-restart-001/package.md
+M	docs/work-packages/20261126-ecohydrology-retrospective-001/package.md
+A	docs/work-packages/20261126-reset-baseline-qualification-001/package.md
+M	docs/work-packages/README.md
+M	docs/work-packages/active.md

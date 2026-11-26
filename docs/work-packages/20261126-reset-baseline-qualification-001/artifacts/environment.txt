@@ -1,0 +1,73 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo-nextest 0.9.136
+release: 0.9.136
+host: x86_64-unknown-linux-gnu
+Python 3.12.14
+target=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+staged=/workdir/.cache/openwepp/nix-toolchains/sources/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+CARGO_HOME=/workdir/.cache/openwepp/cargo-home
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+OPENWEPP_CACHE_ROOT=/workdir/.cache/openwepp
+OPENWEPP_NIX_PROFILE=/home/roger/.local/state/openwepp/nix/profiles/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+OPENWEPP_NIX_STAGED_INPUT=/workdir/.cache/openwepp/nix-toolchains/sources/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+OPENWEPP_NIX_TOOLCHAIN_ID=8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+OPENWEPP_REPO_ROOT=/workdir/openWEPP-ecohydrology-reset
+OPENWEPP_TARGET_OWNER_FILE=/workdir/.cache/openwepp/locks/openWEPP-ecohydrology-reset-7d17adb821c3.lock
+OPENWEPP_TASK_ID=openWEPP-ecohydrology-reset-7d17adb821c3
+TMPDIR=/tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/__init__.py", line 24, in <module>
+    from . import multiarray
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/multiarray.py", line 11, in <module>
+    from . import _multiarray_umath, overrides
+ImportError: libz.so.1: cannot open shared object file: No such file or directory
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/pandas/__init__.py", line 11, in <module>
+    __import__(_dependency)
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/__init__.py", line 109, in <module>
+    from numpy.__config__ import show_config
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/__config__.py", line 4, in <module>
+    from numpy._core._multiarray_umath import (
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/__init__.py", line 85, in <module>
+    raise ImportError(msg) from exc
+ImportError: 
+
+IMPORTANT: PLEASE READ THIS FOR ADVICE ON HOW TO SOLVE THIS ISSUE!
+
+Importing the numpy C-extensions failed. This error can happen for
+many reasons, often due to issues with your setup or how NumPy was
+installed.
+
+We have compiled some common reasons and troubleshooting tips at:
+
+    https://numpy.org/devdocs/user/troubleshooting-importerror.html
+
+Please note and check the following:
+
+  * The Python version is: Python 3.12 from "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python"
+  * The NumPy version is: "2.5.2"
+
+and make sure that they are the versions you expect.
+
+Please carefully study the information and documentation linked above.
+This is unlikely to be a NumPy issue but will be caused by a bad install
+or environment on your machine.
+
+Original error was: libz.so.1: cannot open shared object file: No such file or directory
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/pandas/__init__.py", line 13, in <module>
+    raise ImportError(
+ImportError: Unable to import required dependency numpy. Please see the traceback for details.

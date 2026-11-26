@@ -1,0 +1,10 @@
+Reviewer: /root/qa (rust_qa_reviewer), independent of authors/implementer.
+Final response, preserved verbatim:
+
+Static QA review — terminal disposition verified.
+
+No blocking findings. [package.md](/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/package.md:3) now consistently records Checkpoint A HOLD, `assessment_status: INCOMPLETE`, and `sampled_baseline_qualification: HOLD`.
+
+Non-blocking follow-up: a separately authorized operand-observability/provenance remedy is required before any campaign; WAT alone is not established as sufficient.
+
+QA pass: the stop is supported, makes no scientific PASS/FAIL or measured-performance claim, preserves 0/12 invocation status, and correctly treats the 2,398-test profile as historical—not current qualification. `git diff --check` passed.

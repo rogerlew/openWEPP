@@ -1,0 +1,30 @@
+Reviewer: /root/correctness (rust_code_reviewer), independent of authors/implementer.
+Final response, preserved verbatim:
+
+Static: reviewed source at `de8061d99e01c375b890b9446d7c64a93d30199b` and current package text. Ran: no tests, parsers, models, or calculations.
+
+Findings:
+
+- High — `crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs:293-342` contains a concrete production provenance defect, not merely a concern. Multi-OFE “pass” statuses are selected from contributor count, while all four identity maxima are unconditional `0.0`; no residual operands enter the builder. This guarantees an all-exact-zero signature for every multi-OFE manifest on this path and violates `SC-WATBAL-001` `INV-WATBAL-096/100` and `TOL-WATBAL-007/008` anti-tautology requirements. Attribute it as invalid/uncomputed published identity provenance. It does not prove that an executed physical balance failed.
+
+- High — required independent conservation reconstruction is unsupported by the frozen configured artifacts. Both runfiles configure only HBP, loss JSON, and PASS parquet (`tests/fixtures/erosion_single_ofe_p61/p61.run:13-16`, `tests/fixtures/erosion_multi_ofe_p102/p102.run:13-16`). PASS exposes runoff/subsurface volume and sediment, loss JSON exposes counts plus first-day precipitation, and the existing public HBP event reader lacks the complete daily storage/ET/frost/transfer operands. Even enabling WAT alone is not established sufficient: `SC-WATBAL-001:291-295` requires independently sourced pre/post state, frost adjustment/overflow, OFE area, and sent/received transfer operands; aliases rebuilt from the validation/publication operands are structural checks only. Remedy requires a bounded observability/computed-provenance change outside this package’s preserved-production boundary.
+
+- No blocker in the static p61 span interpretation itself. `INV-WATBAL-022` requires the full available ordered record span; `climate.rs:841-866` accepts available records contained within the declared 100-year envelope, `02_output_and_climate_helpers.rs:1237-1262` builds the span from all parsed records, and execution sizes itself from that list. Thus 100 header years need not be treated as requested execution coverage. The package correctly withholds the 4,018-day denominator because real-parser recount/continuity and execution were not run.
+
+Residual risk and missing evidence: sidecar/routing authority admission, parser verification, focused tests, authentic runs, output reads, independent reconstruction, timing, and cost qualification are all missing. The top-level status must be changed from READY to HOLD, and “static provenance concern” should be strengthened to “production provenance defect/contract violation.”
+
+Verdict: approve the pre-launch stop with `assessment_status: INCOMPLETE` and `sampled_baseline_qualification: HOLD`. Do not launch Checkpoint B, recommend R1, or infer a numerical water-balance failure from this static evidence.
+
+Same-reviewer fix verification, preserved verbatim:
+
+Static fix verification: PASS. Ran: no tests or model execution; `git diff --check` passed.
+
+Accepted corrections are present:
+
+- Top status now states Checkpoint A HOLD and INCOMPLETE.
+- The earlier READY disposition is explicitly historical/superseded.
+- The hard-coded zero maxima are correctly classified as a production provenance defect/contract violation against `INV-WATBAL-096/100`.
+- The text distinguishes invalid identity provenance from an unproven numerical or physical balance failure.
+- Final disposition is consistently `INCOMPLETE` / `HOLD`.
+
+No remaining blocker in the reviewed correction scope.

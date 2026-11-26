@@ -1,6 +1,7 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: READY FOR FRESH-AGENT EXECUTION; no qualification runs performed by this package.
+Status: CHECKPOINT A HOLD — required independent conservation operands unavailable
+in configured outputs; assessment INCOMPLETE. No qualification runs performed.
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`; production Rust,
 Cargo inputs and simulation tests remain at `06f7d8041f7d957a803a52db87fb5957461f84df`.
 
@@ -294,7 +295,7 @@ inputs/results and exact source recovery until terminal review; release only
 package-owned generated output whose retention obligation has ended through the
 existing lifecycle. Do not create a new cleanup tool or delete the reset archives.
 
-## Current state / fresh-agent start
+## Preparation state / fresh-agent start (historical)
 
 Authorship evidence: Static source/provenance inspection only; no CLI, model,
 benchmark or scientific gate was run for this package. The known p61 default frost,
@@ -326,8 +327,203 @@ a tautological PASS or unbounded instrumentation work. Reuse unchanged preparati
 review; execution review must cover the concrete admitted protocol, selected
 obligations, actual measurements/reconstruction and terminal claims.
 
-Disposition: READY FOR FRESH-AGENT CHECKPOINT A. Runtime and scientific qualification
+Preparation disposition (superseded by the execution ledger below): READY FOR
+FRESH-AGENT CHECKPOINT A. Runtime and scientific qualification
 are NOT RUN. The authoring turn ran local link and whitespace checks only, alongside
 static source/input inspection; it did not run model/tests/benchmarks. Closeout
 must replace this preparation status with actual evidence and remaining scope;
 do not erase the initial limitations.
+
+## Execution ledger — 2026-11-26
+
+Checkpoint A started at approximately 22:06 UTC on clean
+`de8061d99` (`ecohydrology-reset`). Intended writes are this record and necessary
+small scripts/raw evidence in `artifacts/`; no executable production, fixture,
+contract, dependency or toolchain changes. Acceptance is the package's existing
+source/case/method admission, followed only when admitted by the frozen campaign
+and two independent reviews. Selected initial checks are Git dependency identity,
+static consumer/authority/operand inspection, fixture integrity and environment
+inspection; current consumer tests and scientific execution remain NOT RUN.
+
+Detailed admission investigation is assigned to `/root/admission` (implementer,
+no source edits or model execution). Parent owns custody and integration; the
+correctness and QA reviewers will independently inspect the concrete protocol or
+any blocking admission finding. The explicit 60-active-minute/two-unsuccessful-
+correction-cycle allowance starts with this execution, counts concurrent wall
+once, and is not reset at internal checkpoints. Correction cycles: 0. Model
+invocations: 0/12. Infrastructure retry: unused. No pure build/run waits yet.
+
+Package-owned durable storage, if launch is admitted:
+`/workdir/.cache/openwepp/r0-baseline-qualification-20261126/`, owned by this
+package/executor. Initial estimate is 15 GiB for caller-owned build target and
+2 GiB for twelve copied inputs/results; available workdir space at entry was
+909 GiB. Retain exact measurement binary, inputs and raw results through terminal
+review; release only owned generated output after its evidence/recovery obligation
+ends. No cache cleanup or new Nix retention pin has been performed.
+
+### Checkpoint A result — pre-launch HOLD
+
+Static: source inspection found that the configured outputs cannot support the
+required independent water-balance reconstruction. This is an observability gap,
+not an executed model failure or evidence that a physical balance failed.
+Neither case is admitted for the campaign. The protocol is **not frozen for
+execution**. Stop before Checkpoint B under the missing-required-evidence and
+out-of-scope-change limits; do not run an acceptance campaign that cannot perform
+its required correctness check.
+
+Decisive primary evidence at `de8061d99e01c375b890b9446d7c64a93d30199b`:
+
+- `tests/fixtures/erosion_single_ofe_p61/p61.run` and
+  `tests/fixtures/erosion_multi_ofe_p102/p102.run` bind only `pass`, `loss` and
+  `pass_parquet`. Both omit WAT. The output resolver in
+  `crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:878`
+  takes WAT solely from the runfile; `--output-dir` does not add that binding.
+- `crates/openwepp-hillslope-output/src/hillslope_pass.rs:18` carries chronology,
+  runoff/subsurface volume and sediment surfaces, not per-OFE storage and ET.
+  HBP event/no-event payloads in
+  `crates/openwepp-input-contract/src/parsers/hbp/types.rs:104` likewise lack
+  the complete water-balance operands. The loss builder in
+  `crates/openwepp-runner/src/hillslope/04_direct_publication.rs:732` emits
+  span/count/frost metadata and first-day precipitation, not daily balances.
+- `SC-WATBAL-001` INV-WATBAL-001, -096..100 and the M-E4-REDO/M-I addenda
+  require independently sourced stores/fluxes. M-I uses
+  `sum((external_in - external_out - delta_storage) * OFE_area) / total_area`,
+  excluding internal transfers, with `TOL-WATBAL-008 <= 1e-9 mm`.
+  The frost adjustment/overflow, initial storage and independently captured
+  transfer operands cannot be invented from exported residuals. The generic
+  daily `TOL-WATBAL-001 <= 1e-9 m` does not replace this specific tolerance.
+- Additionally, the current direct manifest builder
+  `crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs:290`
+  assigns literal `0.0` to all four identity maxima (lines 339–342), including
+  `hillslope_total_identity_max_abs_mm`. Those fields cannot serve as measured
+  closure evidence. This is a production provenance defect/contract violation:
+  multi-OFE identity pass statuses are selected without computed residual
+  operands, and all four maxima are unconditionally zero, violating the
+  INV-WATBAL-096/100 anti-tautology requirements. Independent correctness review
+  confirms that attribution below. It does not establish the numerical residual
+  or a physical balance failure of any executed case.
+
+Adding a WAT binding alone is not established as sufficient: M-E4/M-I also need
+independent pre-day state and frost/transfer operands. No new binding, trace
+selector, schema, driver or production repair was introduced. The first owner
+scope decision is a bounded audit/remedy of conservation-operand observability
+and computed identity provenance, preserving the adopted canonical tolerances.
+R1 is not recommended on the current evidence; cost feasibility remains unknown.
+
+### Admission work completed and remaining
+
+The real consumer is `openwepp-cli-hill` -> `execute_hillslope_run` ->
+`DirectProductionExecutor` -> `execute_hillslope_direct_production_days` ->
+direct publication/output writer. Default candidate selection resolves to that
+executor (`crates/openwepp-runner/src/api.rs:35`); the current findings
+are about its configured consumer surfaces, not a shadow execution.
+
+The static p61 available-record interpretation is supported by
+`SC-WATBAL-001` INV-WATBAL-022, `parse_climate_from_str` and
+`validate_year_coverage` (`crates/openwepp-input-contract/src/parsers/climate.rs:354,841`),
+and `build_climate_run_span_summary`
+(`crates/openwepp-runner/src/hillslope/02_output_and_climate_helpers.rs:1237`).
+The parser reads available daily records and requires their years to fit inside
+the declared range; it does not require the entire declared 100 years. This is
+static admission evidence only. Real-parser recount/continuity verification was
+NOT RUN after the blocker, so the prepared 4,018/3,652 day counts are not frozen
+accepted coverage or completed-work denominators.
+
+Both runfile output families and the legacy-sidecar discovery route were inspected
+(`00_runner_intake_and_lane_setup.rs:902–975`). Fixture provenance remains as
+prepared: p61 generic frost absent from its original source, and p102's stored
+10-year climate and shared standard sidecars. Full sidecar scientific authority
+admission was not completed. Neither fixture was modified or substituted.
+Restart/scaling inventory and the remaining routed/output contract admission are
+unfinished; historical preparation limitations remain, with no new capability
+qualification. No 10/19-OFE scaling claim is made.
+
+### Executed checks and evidence limits
+
+Ran: Git identity/diff inspection and pinned environment inspection only, plus
+terminal documentation checks recorded below. Raw records:
+[source identity](artifacts/source-identity.txt),
+[host entry](artifacts/host-entry.txt), and
+[environment inspection](artifacts/environment.txt).
+
+`git diff 149cd8da9 HEAD -- crates tests Cargo.toml Cargo.lock .cargo .config tools/dev nix-toolchain rust-toolchain.toml`
+was empty (exit 0). `149cd8da9` is the published reset source associated with the
+retained full correctness evidence. Changes since package preparation `b1ed27299`
+are only this package and package index/locator documents. No relevant Rust,
+Cargo, simulation-test, fixture or tooling source drift was found. This is not
+proof of complete current execution-environment equivalence.
+
+Pinned inspection returned Rust/Cargo 1.95.0, Nextest 0.9.136, Python 3.12.14 and
+Nix staged identity `8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49`.
+No inherited OPENWEPP selector or RUST_MIN_STACK override was present. The shell
+reported target `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3`;
+no build used or changed it. Python dependency import failed with missing
+`libz.so.1` while importing NumPy through pandas (inspection exit 1). The original
+traceback is retained. No package reinstall, environment fallback or toolchain
+edit was attempted after the scientific evidence stop. This infrastructure gap
+must be resolved before any future PyArrow analysis; it is not a model failure,
+unsuccessful correction cycle, or use of the campaign invocation retry.
+
+The earlier 2,398-test PASS remains historical reset evidence. Current full-profile
+reuse is **not admitted** because complete environment/input equivalence was not
+established; no prior failure was reclassified. Inherited strict Clippy and nine
+cargo-deny advisory failures remain release holds with separate remediation
+required. Current focused tests, release build, real-parser execution, authentic
+consumer runs, timing, output reads, deterministic comparisons and independent
+numerical reconstruction are all **NOT RUN**. There is no measurement binary,
+completed OFE-day denominator or CPU/wall/RSS result. The 500/550-us baseline
+screen and representative century/native/cold/scaling targets remain unmeasured.
+
+### Disposition
+
+`assessment_status: INCOMPLETE`
+
+`sampled_baseline_qualification: HOLD`
+
+Checkpoint A has returned a concrete blocker; Checkpoint B has not launched and
+Checkpoint C scientific/cost qualification requirements remain unmet. No new
+physics or production repair is authorized or performed. Required evidence is
+retained in this worktree and Git base; publication status and terminal review
+are recorded below. No package output cache or Nix pin was created or released.
+
+### Independent review and terminal custody
+
+Static: `/root/correctness` independently inspected the configured artifacts,
+manifest builder, canonical closure requirements and p61 span interpretation at
+`de8061d99`. Its [original response](artifacts/correctness-review.txt) approves the
+pre-launch stop and identifies two high findings: uncomputed literal-zero
+identity provenance violates the contract, and configured artifacts lack required
+independent operands. Accepted reporting fix: strengthened “concern” to explicit
+production provenance defect/contract violation, without alleging a measured
+physical balance failure. No production fix was attempted.
+
+Static: `/root/qa` independently inspected source custody, raw environment evidence,
+configured outputs, stop limits and terminal claims. Its
+[original terminal response](artifacts/qa-review.txt) approves the HOLD disposition
+with no blocking reporting findings. Same-reviewer verification confirmed the
+accepted fix marking the old READY state historical, current INCOMPLETE/HOLD,
+0/12 invocations, no measured cost/failure claim, and no current full-profile reuse.
+Both reviews are of the static stopped assessment only; neither replaces the
+unperformed numerical reconstruction or campaign.
+
+Terminal change scope is this package record plus raw static/environment/review
+evidence. Local Markdown references and `git diff --check` passed. Production,
+fixtures, contracts, dependencies, toolchain and selectors are unchanged.
+
+Correctness same-reviewer fix verification: PASS; the original response is
+appended in its review artifact. No remaining reporting blocker in either review.
+Scientific deficiencies remain open and prevent qualification.
+
+Supervision ledger at disposition (approximately 22:14 UTC): at most 9 active
+minutes since the approximate 22:06 UTC entry, including concurrent investigation
+and review counted once; no excluded pure build/run wait. Unsuccessful correction
+cycles: 0. Model invocations: 0/12; infrastructure retry unused. Stop was triggered
+by the concrete evidence/production-provenance gap, not allowance exhaustion.
+The package record and raw evidence are retained locally for scoped commit/push
+on `ecohydrology-reset` under the carried publication permission. No other tree,
+private archive, cache, retained binary or environment pin was modified or removed.
+
+Staged terminal check: authored `package.md` passes whitespace checking; full
+staged `--check` reports one trailing space in the preserved original Python
+traceback (`artifacts/environment.txt:41`, `ImportError: `). Raw evidence is kept
+byte-for-byte; this log-format finding is not a scientific or source-code waiver.
