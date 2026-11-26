@@ -137,7 +137,7 @@ formatting failure or a validation waiver. The 180-path staged inventory is
 confined to governance, tools, workflows, planning and evidence. The recorded
 Nix toolchain is Rust/Cargo 1.95.0, Nextest 0.9.136 and Python 3.12.14.
 
-**Reset branch delivery: reviewed and ready for publication. R0 scientific,
+**Reset branch delivery: COMPLETE and published as the GitHub default. R0 scientific,
 runtime and release qualification: HOLD.** The branch/default change is not a
 release or permission to advance to ecology implementation. The next scientific
 action is baseline failure/consumer/cost assessment under R0, preserving the
@@ -151,3 +151,20 @@ Nix development README now selects that lock for full validation. The narrower
 comparator lock remains unchanged. A fresh full run after this concrete setup correction passed all 2,398
 selected tests; prior failures remain preserved. The 33 existing profile skips
 remain explicit and no empirical, runtime or release qualification is inferred.
+
+## Publication and handoff
+
+The reviewed source-reset commit is `149cd8da9a1ec19561138d6da508870733b238e4`. It was pushed normally
+to `origin/ecohydrology-reset`, and GitHub's default branch was changed to and
+verified as `ecohydrology-reset`. Local `origin/HEAD` now points there too.
+[Publication verification](artifacts/reset-validation/publication.json) binds the
+source commit and retained remote main `dfd0926b53a5479cbd4a4def42b41d53f3b14b5a`.
+This closeout record is a documentation-only follow-up to that source commit.
+
+Continue in `/workdir/openWEPP-ecohydrology-reset`. The original
+`/workdir/openWEPP` remains on main with all pre-existing dirty work, and
+`/workdir/openWEPP-ecohydrology-restart` retains the original executed diagnostic.
+Neither was switched, reset, cleaned or removed. Installed cleanup timers still
+depend on the original checkout as recorded above. No release was assembled or
+deployed. R0's next work is explicit baseline consumer/cost and inherited
+lint/dependency assessment; the reset itself does not authorize new physics.
