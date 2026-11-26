@@ -45,6 +45,7 @@ mod tests {
     include!("tests03/eb04w2b_warm_snow.rs");
     include!("tests03/stage3_evaluation_publication_parity.rs");
     include!("tests03/wat5_output_transaction.rs");
+    include!("tests03/mofe_mi_provenance.rs");
 
     #[test]
     fn wat5_named_unit_conversions_validate_known_vectors_and_domains() {
@@ -1658,6 +1659,7 @@ mod tests {
                 interception_storage_mm: None,
             },
             erosion: DirectPublicationErosionOperands::absent_authority(),
+            water_balance: Default::default(),
         };
 
         assert!(direct_publication_has_only_zero_or_absent_operands(
@@ -1914,6 +1916,7 @@ mod tests {
                 hourly_sediment_mass_kg: None,
                 enrichment_ratio: None,
             },
+            water_balance: Default::default(),
         };
         DirectRunPublicationFrame {
             identity,
@@ -2067,6 +2070,7 @@ mod tests {
                 hourly_sediment_mass_kg: None,
                 enrichment_ratio: None,
             },
+            water_balance: Default::default(),
         }
     }
 

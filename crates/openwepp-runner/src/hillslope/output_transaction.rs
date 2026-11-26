@@ -108,6 +108,41 @@ impl HillslopeOutputTransaction {
         &self.staged_targets
     }
 
+    pub(super) fn stage_additional_output(
+        &mut self,
+        final_path: PathBuf,
+    ) -> Result<PathBuf, HillslopeCliError> {
+        if self
+            .entries
+            .iter()
+            .any(|entry| entry.final_path == final_path)
+            || final_path == self.manifest_final_path
+        {
+            return Err(transaction_error(format!(
+                "duplicate auxiliary output target {}",
+                final_path.display()
+            )));
+        }
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(|error| transaction_error(format!("transaction clock failed: {error}")))?
+            .as_nanos();
+        let token = format!("{}-{nonce}", std::process::id());
+        let staged_path = sibling_transaction_path(&final_path, &token, "stage")?;
+        let backup_path = sibling_transaction_path(&final_path, &token, "backup")?;
+        ensure_transaction_path_absent(&staged_path)?;
+        ensure_transaction_path_absent(&backup_path)?;
+        self.entries.push(TransactionEntry {
+            final_path,
+            staged_path: staged_path.clone(),
+            backup_path,
+            replace_existing: true,
+            backed_up: false,
+            published: false,
+        });
+        Ok(staged_path)
+    }
+
     pub(super) fn manifest_staged_path(&self) -> &Path {
         &self.manifest_staged_path
     }

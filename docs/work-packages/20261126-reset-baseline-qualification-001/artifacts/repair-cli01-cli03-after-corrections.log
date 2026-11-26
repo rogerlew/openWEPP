@@ -1,0 +1,8 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error: no test target named `cli01_runner_hillslope_integration` in `openwepp-runner` package
+help: available test in `openwepp` package:
+    cli01_runner_hillslope_integration
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests` exited with code 101

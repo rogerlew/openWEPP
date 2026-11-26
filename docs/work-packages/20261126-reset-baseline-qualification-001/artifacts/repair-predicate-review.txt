@@ -1,0 +1,11 @@
+/root/correctness — independent correctness reviewer; original final response:
+
+Static predicate review; no commands executed beyond source inspection.
+
+Findings:
+
+- The initial unequal-area test was invalid: its M-I residual was 0.25 mm and transfers were unscaled. Corrected vectors now close and apply the 10/30 area ratio properly.
+- The initial frost test omitted explicit `watpdg` outflow. Corrected vectors now expose raw frost terms, `watpdg`, and `watbtm`/Dp separately and close consistently.
+- `per_element_identity_max_abs_mm` is canonically the M-E4 storage identity under `TOL-WATBAL-007`: independent pre-day state and `Δ(Total-Soil + frozwt)`. The M-B runoff/infiltration/depression identity remains separately required and cannot replace this manifest field.
+
+No remaining blocker in the corrected unit-predicate subset. Full approval remains pending production lineage, thaw-complete/final-layer tests, executed reconstruction, and terminal diff review.

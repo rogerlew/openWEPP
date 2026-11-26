@@ -156,7 +156,7 @@ impl DirectFrameExecutor {
                     phase_view_count += 1;
                     counters.record_phase_status(phase, Self::phase_lifecycle_status(phase));
                 }
-                if Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)? {
+                if Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)?.is_some() {
                     counters.record_dynamic_transfer_publication();
                 }
                 if Self::publish_erosion_inflow_to_downstream(frame, &day_frame)? {
@@ -346,6 +346,18 @@ impl DirectFrameExecutor {
                 let day_input = build_day_input(frame, day_index, lane_index)?;
                 let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
                 Self::apply_publication_day_input(&mut day_frame, &day_input)?;
+                let raw_frost = day_frame.winter_frost_outcome.as_ref();
+                let pre_day_water_balance = DirectPublicationPreDayWaterBalance {
+                    liquid_m: day_frame.water.soil_water_m,
+                    frozen_m: day_input.water_balance_pre_frozen_m.ok_or(
+                        DirectRuntimeError::MissingDirectUpstream { upstream: "runner frost pre-day authority" },
+                    )?,
+                    frost_net_liquid_delta_m: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
+                    frost_exchange_frozen_before_m: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m),
+                    frost_exchange_frozen_after_m: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m),
+                    watpdg_m: raw_frost.map_or(0.0, |value| value.watpdg_m),
+                    watbtm_m: raw_frost.map_or(0.0, |value| value.watbtm_m),
+                };
                 Self::run_day_spans(
                     &mut day_frame,
                     &mut counters,
@@ -360,25 +372,20 @@ impl DirectFrameExecutor {
                     phase_view_count += 1;
                     counters.record_phase_status(phase, Self::phase_lifecycle_status(phase));
                 }
-                let lane =
-                    frame
-                        .lanes
-                        .get(lane_index)
-                        .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
-                            lane_index,
-                            lane_count: frame.lanes.len(),
-                        })?;
-                let row = DirectPublicationDayRow::from_day_frame(&day_frame, &day_input, lane)?;
-                consume_row(&row, &day_frame)?;
-                row_count =
-                    row_count
-                        .checked_add(1)
-                        .ok_or(DirectRuntimeError::DirectDomainViolation {
-                            field: "publication.row_count",
-                        })?;
-                if Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)? {
+                let outgoing = Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)?;
+                if outgoing.is_some() {
                     counters.record_dynamic_transfer_publication();
                 }
+                let lane = frame.lanes.get(lane_index).ok_or(
+                    DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: frame.lanes.len() },
+                )?;
+                let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
+                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing,
+                )?;
+                consume_row(&row, &day_frame)?;
+                row_count = row_count.checked_add(1).ok_or(
+                    DirectRuntimeError::DirectDomainViolation { field: "publication.row_count" },
+                )?;
                 if Self::publish_erosion_inflow_to_downstream(frame, &day_frame)? {
                     counters.record_dynamic_transfer_publication();
                 }
@@ -479,7 +486,7 @@ impl DirectFrameExecutor {
             .map_err(|source| {
                 Self::day_execution_failure(&day_frame, lane_index, day_index, &source)
             })?;
-            if Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, &day_frame, true)?
+            if Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, &day_frame, true)?.is_some()
             {
                 counters.record_dynamic_transfer_publication();
             }
@@ -1095,7 +1102,7 @@ impl DirectFrameExecutor {
     fn publish_dynamic_transfer_to_downstream(
         frame: &mut DirectRunFrame,
         day_frame: &DirectDayFrame,
-    ) -> Result<bool, DirectRuntimeError> {
+    ) -> Result<Option<DirectPublishedTransfer>, DirectRuntimeError> {
         Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, day_frame, false)
     }
 
@@ -1110,7 +1117,7 @@ impl DirectFrameExecutor {
         frame: &mut DirectRunFrame,
         day_frame: &DirectDayFrame,
         router_owns_surface: bool,
-    ) -> Result<bool, DirectRuntimeError> {
+    ) -> Result<Option<DirectPublishedTransfer>, DirectRuntimeError> {
         let (lane_id, upstream_lane_id, downstream_lane_id) = {
             let lane = frame.lanes.get(day_frame.lane_index).ok_or(
                 DirectRuntimeError::LaneIndexOutOfRange {
@@ -1121,7 +1128,7 @@ impl DirectFrameExecutor {
             (lane.lane_id, lane.upstream_lane_id, lane.downstream_lane_id)
         };
         if downstream_lane_id == 0 {
-            return Ok(false);
+            return Ok(None);
         }
         let downstream_index = usize::try_from(downstream_lane_id - 1).map_err(|_| {
             DirectRuntimeError::LaneIdOverflow {
@@ -1192,7 +1199,11 @@ impl DirectFrameExecutor {
         downstream_lane.transfer.subsurface_input_m = 0.0;
         DIRECT_AUDIT.record_downstream_operand_production();
         DIRECT_AUDIT.record_direct_state_mutation();
-        Ok(true)
+        Ok(Some(DirectPublishedTransfer {
+            surface_hourly_m: surface_carry_m,
+            lateral_hourly_m: lateral_carry_m,
+            recipient_area_m2: downstream_lane.area_m2,
+        }))
     }
 
     fn day_execution_failure(

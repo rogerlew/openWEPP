@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 #[cfg(test)]
 use std::collections::BTreeSet;
 use std::fs;
+use std::io::{BufWriter, Write};
 use std::path::{Path, PathBuf};
 
 use crate::hillslope::intake_lane_setup::{
@@ -727,6 +728,10 @@ struct DirectPublicationOutputSummary {
     sim_day_index_monotonic: bool,
     previous_sim_day_index: Option<i32>,
     upstream_carry_total_mm: f64,
+    transfer_identity_max_abs_mm: f64,
+    per_element_identity_max_abs_mm: f64,
+    aggregate_transfer_cancellation_max_abs_mm: f64,
+    hillslope_total_identity_max_abs_mm: f64,
 }
 
 #[derive(Clone)]
@@ -734,6 +739,7 @@ struct DirectPublicationStreamingTargets {
     wat: Option<PathBuf>,
     wat_subhourly: Option<PathBuf>,
     pass_parquet: Option<PathBuf>,
+    water_balance_provenance_jsonl: Option<PathBuf>,
 }
 
 struct HillslopeManifestPublication<'a> {
@@ -741,6 +747,7 @@ struct HillslopeManifestPublication<'a> {
     argv: &'a [String],
     inputs: &'a ParsedHillslopeRunInputs,
     targets: &'a HillslopeOutputTargets,
+    water_balance_provenance_path: &'a Path,
     sidecars: HillslopeSidecarManifestInputs<'a>,
     timestep_policy: HillslopeTimestepPolicyProvenance,
     adapter_boundary: HillslopeAdapterBoundaryProvenance,

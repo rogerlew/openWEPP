@@ -65,6 +65,27 @@ openwepp-cli-hill \
   commit, runtime selection, and runtime counters (e.g. `day_frame_commits`),
   making the run artifact self-describing.
 
+## Water-balance evidence
+
+The default direct executor writes a streamed
+`<pass-stem>.water-balance-provenance.jsonl` beside the configured PASS file.
+Each record uses schema `openwepp-hillslope-water-balance-provenance-v1` and
+identifies one simulation day and OFE. Scalar depth fields end in `_mm`; area
+fields use square metres. The hourly transfer arrays use metres: incoming arrays
+retain the upstream area basis and carry `incoming_upstream_area_ratio` for
+conversion to the receiving OFE basis; outgoing arrays use the sender's area.
+
+The records retain independently captured pre-day storage, final layer storage,
+frost exchange components and actual transfer operands. The manifest's water-
+balance identity maxima are computed from these operands under SC-WATBAL-001.
+Missing operands, invalid domains or exceeded closure tolerances fail with a typed
+error. The evidence file participates in the output transaction and manifest
+output checksums.
+
+The opt-in laned-active route currently fails with a typed missing-evidence error:
+its routed conservation snapshot is not yet wired. The bounded repair remains
+under qualification; successful default-route evidence does not qualify that route.
+
 ## Exit behavior
 
 - `0`: success. Sidecar warnings, if any, are printed to `stderr` and do not

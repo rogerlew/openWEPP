@@ -363,6 +363,9 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
 
         let mut day_input =
             DirectPublicationDayInput::calendar_only(direct_publication_calendar_day(&day)?);
+        day_input.water_balance_pre_frozen_m = Some(
+            authority.snow_frost.current_frost_lane_state(lane).frwatc_frozen_water_after_m,
+        );
         day_input.precipitation_m = precipitation_m;
         day_input.effective_temperature_c = day.effective_temperature_c;
         day_input.interception_m = interception_state.interception_m;

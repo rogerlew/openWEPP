@@ -1,0 +1,208 @@
+{
+  "schema": "openwepp-hillslope-run-manifest-v1",
+  "engine": "openwepp",
+  "binary_path": "/workdir/.cache/openwepp/targets/reset-final/debug/deps/cli03_runner_contract_derived_tests-ceab4feaed4b3327",
+  "binary_sha256": "6f455a9b4841035cc7a14912be8f5f1ba15c4709fd0ae6da786332ce2631af4b",
+  "binary_sidecar_path": "/workdir/.cache/openwepp/targets/reset-final/debug/deps/cli03_runner_contract_derived_tests-ceab4feaed4b3327.json",
+  "binary_sidecar_sha256": "20da46fc93d186e9d4dea91fe0a614ce1d928a0fad9e1211df31f16804988ed8",
+  "source_commit": "ce22bcd2248800d7cd254a8ee5e6c3177e09ffb2",
+  "invoked_utc": "2026-11-26T23:04:36.951502631Z",
+  "argv": [
+    "openwepp-cli-hill"
+  ],
+  "run_dir": "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515",
+  "run_file": "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/case.run",
+  "sidecar_policy": "compat",
+  "sidecar_discovery_mode": "runfile-sidecar-overrides",
+  "resolved_sidecars": {
+    "frost": "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/frost.txt",
+    "pmetpara": "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/pmetpara.txt",
+    "snow": "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/snow.txt"
+  },
+  "input_checksums": {
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/case.cli": "25b426839f3a45be5ba528876dce3809bef521d166b7035e64a5e9f5de347ccc",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/case.man": "45b9d4e249c8371344c396ec05a9ca24ede4d59d0631e3b1c56907d2a011fd1d",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/case.run": "4d5f88ad7539cafb8797cf63159de4c060c8be2004f3f6767675b65fa6a4efac",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/case.slp": "221b6c815e6cbce52b04ff4df869af648ab5907e9ae2ed31beae14dd0c7bdac1",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/case.sol": "8f9416585375e760c776e278db657e308c7ea3cb3b530594eb2b0a611238e208",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/frost.txt": "b6f81ef2040b029e361b63be4bd9591dbc3a151b9ecae927805152e365521e53",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/pmetpara.txt": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/snow.txt": "ef900c3020ec9839900cb326129abd989431742198ddab1ace607a46cd06c746"
+  },
+  "output_checksums": {
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/output/H1.hbp": "edebf00c9bc73a9d896fdc268fff57861933858ad99fa929f0a894e681cc61fb",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/output/H1.loss.json": "f380c7f8c962a416b18aeefd1f48fb718b0986f91be85eb122aa0e16a0beeaa9",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/output/H1.wat.parquet": "fea551648d2b598dfd189a023d7a82d6aea5bfa3529e57f9ffe061b3ec79d71b",
+    "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/output/H1.water-balance-provenance.jsonl": "8410e342c0018afe5f2426dcba15e616c1a18e39874147d7133f41fd318f5c39"
+  },
+  "wat5_output": {
+    "enabled": false,
+    "selector": "run_file.outputs.wat_subhourly_presence",
+    "output_path": null,
+    "dataset_schema": null
+  },
+  "runtime_selection": {
+    "requested": "default-candidate",
+    "selected": "direct-production-executor",
+    "selection_reason": "default-candidate-direct-production-single-authority",
+    "default_activation_gate": "direct-production-candidate",
+    "fallback_reason": null,
+    "output_policy": "direct-production-executor/direct-publication-frame",
+    "rollback_runtime": "none",
+    "compatibility_rollback_available": false
+  },
+  "mode_selection": {
+    "wepp_ui": {
+      "requested": 0,
+      "effective": 0,
+      "selected_lane": "daily",
+      "mode_divergence": false,
+      "guard_id": "WUI-E-005"
+    }
+  },
+  "timestep_policy": {
+    "scheduler_mode": "daily",
+    "requested_mode": "daily",
+    "effective_mode": "daily",
+    "selected_lane": "daily",
+    "policy": "daily",
+    "timestep_seconds": 86400,
+    "physics_enabled": true,
+    "subhourly_scaffold_available": true,
+    "guard_id": "HS-SIMMODE-E-001"
+  },
+  "adapter_boundary": {
+    "selected_lane": "daily",
+    "scheduler_mode": "daily",
+    "requested_mode": "daily",
+    "effective_mode": "daily",
+    "adopt_profile": "SIMIMPL08-adopt-only",
+    "reject_surfaces_excluded": true,
+    "defer_surfaces_excluded": true,
+    "guard_id": "HS-SIMCONS-E-001"
+  },
+  "execution_provenance": {
+    "scheduler_kernel_executed": false,
+    "publication_source": "direct-publication-frame",
+    "simpipe_guard_id": "HS-SIMPIPE-E-001",
+    "selected_lane": "daily",
+    "scheduler_outcome_class": "completed",
+    "scheduler_status_message_id": "R7C-DIRECT-PRODUCTION-EXECUTOR",
+    "climate_day_count": 2,
+    "executed_day_count": 2,
+    "kernel_phase_message_ids": [],
+    "erod14_wave2_enabled": false,
+    "multi_ofe_wave1_chained": false,
+    "erod14_qin_source_policy": "wave2-disabled",
+    "erod14_qin_sediment_coupled": false,
+    "wb16_ealpha_compatibility_seed_used": false,
+    "wb16_ealpha_seed_policy": "retired_not_applicable"
+  },
+  "wb13_publication": {
+    "source": "direct-publication-frame",
+    "projection_fallback_used": false,
+    "guard_id": "HS-SIMOUT-E-001",
+    "replay_candidate_surfaces": [],
+    "publication_ofe_policy": "per-ofe-dynamic-water-balance-state",
+    "contributor_ofe_count": 3,
+    "static_per_ofe_slice_count": 3,
+    "per_ofe_state_policy": "published-per-ofe-wb13-records",
+    "per_ofe_dynamic_water_balance_state": true,
+    "per_ofe_dynamic_wb_state": true,
+    "per_ofe_record_count": 6,
+    "transfer_identity_status": "pass-published-per-ofe-wb13-records",
+    "per_element_identity_status": "pass-published-per-ofe-wb13-records",
+    "aggregate_identity_status": "pass-published-per-ofe-wb13-records",
+    "area_policy": "sum-ofe-geometry-area",
+    "storage_lineage_policy": "per-ofe-dynamic-wb-state",
+    "per_ofe_internal_day_count": 2,
+    "per_ofe_expected_record_count": 6,
+    "transfer_identity_max_abs_mm": 0.0,
+    "per_element_identity_max_abs_mm": 4.263256414560601e-14,
+    "aggregate_transfer_cancellation_max_abs_mm": 0.0,
+    "hillslope_total_identity_max_abs_mm": 1.616879469818539e-14,
+    "publication_area_m2": 3600.0,
+    "row_count": 6,
+    "sim_day_index_monotonic": true,
+    "first_row_key": {
+      "year": 2000,
+      "julian_day": 1,
+      "ofe": 1,
+      "sim_day_index": 1
+    },
+    "last_row_key": {
+      "year": 2000,
+      "julian_day": 2,
+      "ofe": 3,
+      "sim_day_index": 2
+    }
+  },
+  "mofe_hourly_carry": {
+    "policy": "baseline-wathour-24-slot-copy-forward",
+    "active": true,
+    "substep_count": 24,
+    "required_arrays": [
+      "ui_SUrunf",
+      "ui_SCrunf",
+      "ui_LfUrf",
+      "ui_LfCrf"
+    ],
+    "upstream_carry_total_m": 0.7717392830077061,
+    "current_carry_total_m": 0.7717392830077061
+  },
+  "direct_runtime_counters": {
+    "run_frame_constructions": 1,
+    "day_frame_constructions": 6,
+    "day_frame_commits": 6,
+    "executor_constructions": 1,
+    "skeleton_runs": 0,
+    "publication_capture_runs": 1,
+    "phase_view_constructions": 84,
+    "erod14_qin_clamped_events": 0,
+    "wave1_flux_refused_quanta": 0,
+    "phase_span_runs": 133,
+    "direct_phase_entries": 255,
+    "direct_compute_operations": 133,
+    "direct_state_mutations": 137,
+    "downstream_operand_productions": 137,
+    "shadow_projections": 133,
+    "compatibility_edge_invocations": 0,
+    "ksatadj_effective_conductivity_evaluations": 6
+  },
+  "coupling_vectors": {
+    "guard_id": "HS-SIMCOUP-E-001",
+    "winter": {
+      "active": false,
+      "snow_file_present": true,
+      "rst": 0.0,
+      "newsnw": 100.0,
+      "ssd": 250.0,
+      "runtime_swe": 0.0
+    },
+    "soil": {
+      "ssc": 1.388888888888889e-8,
+      "infiltration_capacity_frozen": 0.0,
+      "infcap_within_ssc": true
+    },
+    "frsoil": {
+      "active": true,
+      "frost_file_present": true,
+      "wint_red_enabled": true,
+      "dfrost": 0.0,
+      "dthaw": 0.0,
+      "nft": 0.0,
+      "ws_frz": 0.0,
+      "infcap_frz": 0.0
+    },
+    "hydout_equivalent": {
+      "source": "direct-publication-frame",
+      "total_soil": 103.86091832304153,
+      "frozwt": 0.0,
+      "snow_water": 0.0,
+      "soil_water_total": 103.86091832304153,
+      "closure_delta": 0.0,
+      "closure_tolerance": 1e-6,
+      "closure_within_tolerance": true
+    }
+  }
+}

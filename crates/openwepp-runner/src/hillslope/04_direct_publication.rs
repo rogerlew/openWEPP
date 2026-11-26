@@ -43,6 +43,8 @@ struct DirectPublicationStreamingSink {
     pass_writer: Option<HillslopePassParquetRowGroupWriter>,
     pass_chunk: Vec<HillslopePassRow>,
     pass_projection_rows_written: usize,
+    water_balance_writer: Option<BufWriter<fs::File>>,
+    water_balance_identity: MofeMiIdentityAccumulator,
 }
 
 impl DirectPublicationStreamingSink {
@@ -100,6 +102,11 @@ impl DirectPublicationStreamingSink {
                 })
             })
             .transpose()?;
+        let water_balance_writer = targets.water_balance_provenance_jsonl.as_deref().map(|path| {
+            fs::File::create(path).map(BufWriter::new).map_err(|source| HillslopeCliError::Io {
+                path: path.to_path_buf(), source,
+            })
+        }).transpose()?;
         Ok(Self {
             summary: DirectPublicationOutputSummary::new(identity, metadata),
             expected_row_count,
@@ -113,6 +120,8 @@ impl DirectPublicationStreamingSink {
             pass_writer,
             pass_chunk: Vec::with_capacity(DIRECT_PUBLICATION_PARQUET_ROW_GROUP_ROWS),
             pass_projection_rows_written: 0,
+            water_balance_writer,
+            water_balance_identity: MofeMiIdentityAccumulator::new(identity.lane_count)?,
         })
     }
 
@@ -129,6 +138,11 @@ impl DirectPublicationStreamingSink {
             .simulation_start_year
             .get_or_insert(row.calendar.year);
         self.summary.observe(row)?;
+        let operands = MofeMiDayOperands::from_publication_row(row, self.outlet_ofe_id)?;
+        self.water_balance_identity.observe(operands)?;
+        if let Some(writer) = self.water_balance_writer.as_mut() {
+            write_water_balance_jsonl_row(writer, row)?;
+        }
         if self.wat_writer.is_some() {
             let wat_row =
                 build_hillslope_wat_row_from_direct_publication(row, simulation_start_year)?;
@@ -153,6 +167,17 @@ impl DirectPublicationStreamingSink {
         self.flush_wat_chunk()?;
         self.flush_pass_chunk()?;
         self.flush_wat_subhourly_chunk()?;
+        self.water_balance_identity.finish_day()?;
+        let (transfer_max, per_element_max, cancellation_max, hillslope_max) = self.water_balance_identity.maxima();
+        self.summary.transfer_identity_max_abs_mm = transfer_max;
+        self.summary.per_element_identity_max_abs_mm = per_element_max;
+        self.summary.aggregate_transfer_cancellation_max_abs_mm = cancellation_max;
+        self.summary.hillslope_total_identity_max_abs_mm = hillslope_max;
+        if let Some(mut writer) = self.water_balance_writer.take() {
+            writer.flush().map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "water_balance_provenance", detail: source.to_string(),
+            })?;
+        }
         let wat_rows_written = self
             .wat_writer
             .take()
@@ -365,6 +390,10 @@ impl DirectPublicationOutputSummary {
             sim_day_index_monotonic: true,
             previous_sim_day_index: None,
             upstream_carry_total_mm: 0.0,
+            transfer_identity_max_abs_mm: 0.0,
+            per_element_identity_max_abs_mm: 0.0,
+            aggregate_transfer_cancellation_max_abs_mm: 0.0,
+            hillslope_total_identity_max_abs_mm: 0.0,
         }
     }
 
@@ -538,6 +567,272 @@ impl DirectPublicationOutputSummary {
         self.upstream_carry_total_mm / 1_000.0
     }
 }
+
+const MOFE_IDENTITY_TOLERANCE_MM: f64 = 1.0e-11;
+const MI_HILLSLOPE_TOTAL_IDENTITY_TOLERANCE_MM: f64 = 1.0e-9;
+
+/// Raw, producer-owned daily operands for the MOFE closure identities.  This
+/// deliberately retains no trajectory rows: callers stream one record per
+/// OFE/day into the bounded accumulator below.
+#[derive(Clone, Copy)]
+struct MofeMiDayOperands {
+    ofe_id: u32,
+    sim_day_index: i32,
+    area_m2: f64,
+    local_liquid_input_mm: f64,
+    frost_net_liquid_delta_mm: f64,
+    frozen_water_before_mm: f64,
+    frozen_water_after_mm: f64,
+    interception_mm: f64,
+    ep_mm: f64,
+    es_mm: f64,
+    er_mm: f64,
+    dp_mm: f64,
+    tile_mm: f64,
+    frost_upper_overflow_mm: f64,
+    frost_bottom_drainage_mm: f64,
+    outlet_surface_export_mm: f64,
+    outlet_lateral_export_mm: f64,
+    storage_before_mm: f64,
+    storage_after_mm: f64,
+    upstream_surface_mm: f64,
+    upstream_lateral_mm: f64,
+    downstream_surface_mm: f64,
+    downstream_lateral_mm: f64,
+    downstream_area_m2: Option<f64>,
+    upstream_surface_hourly_mm: [f64; 24],
+    upstream_lateral_hourly_mm: [f64; 24],
+    downstream_surface_hourly_mm: [f64; 24],
+    downstream_lateral_hourly_mm: [f64; 24],
+}
+
+impl MofeMiDayOperands {
+    fn from_publication_row(
+        row: &DirectPublicationDayRow,
+        outlet_ofe_id: u32,
+    ) -> Result<Self, HillslopeCliError> {
+        let evidence = &row.water_balance;
+        let incoming_surface_mm = evidence.incoming_surface_hourly_m.iter().sum::<f64>() * evidence.incoming_upstream_area_ratio * 1_000.0;
+        let incoming_lateral_mm = evidence.incoming_lateral_hourly_m.iter().sum::<f64>() * evidence.incoming_upstream_area_ratio * 1_000.0;
+        let downstream_surface_mm = evidence.outgoing_surface_hourly_m.iter().sum::<f64>() * 1_000.0;
+        let downstream_lateral_mm = evidence.outgoing_lateral_hourly_m.iter().sum::<f64>() * 1_000.0;
+        Ok(Self {
+            ofe_id: row.ofe_id,
+            sim_day_index: row.sim_day_index,
+            area_m2: row.area_m2,
+            // RM is liquid input plus interception at this publication seam.
+            local_liquid_input_mm: row.liquid_input.rm_mm,
+            frost_net_liquid_delta_mm: evidence.frost_net_liquid_delta_m * 1_000.0,
+            frozen_water_before_mm: evidence.frost_exchange_frozen_before_m * 1_000.0,
+            frozen_water_after_mm: evidence.frost_exchange_frozen_after_m * 1_000.0,
+            interception_mm: row.interception.interception_mm,
+            ep_mm: row.evaporation.ep_mm,
+            es_mm: row.evaporation.es_mm,
+            er_mm: row.evaporation.er_mm,
+            dp_mm: row.subsurface.dp_mm,
+            tile_mm: row.subsurface.tile_mm,
+            frost_upper_overflow_mm: evidence.watpdg_m * 1_000.0,
+            frost_bottom_drainage_mm: evidence.watbtm_m * 1_000.0,
+            outlet_surface_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_surface_export_m * 1_000.0 } else { 0.0 },
+            outlet_lateral_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_lateral_export_m * 1_000.0 } else { 0.0 },
+            storage_before_mm: (evidence.storage_pre_liquid_m + evidence.storage_pre_frozen_m) * 1_000.0,
+            storage_after_mm: (evidence.storage_post_layers_m + evidence.storage_post_frozen_layers_m) * 1_000.0,
+            upstream_surface_mm: incoming_surface_mm,
+            upstream_lateral_mm: incoming_lateral_mm,
+            downstream_surface_mm,
+            downstream_lateral_mm,
+            downstream_area_m2: evidence.recipient_area_m2,
+            upstream_surface_hourly_mm: evidence.incoming_surface_hourly_m.map(|value| value * evidence.incoming_upstream_area_ratio * 1_000.0),
+            upstream_lateral_hourly_mm: evidence.incoming_lateral_hourly_m.map(|value| value * evidence.incoming_upstream_area_ratio * 1_000.0),
+            downstream_surface_hourly_mm: evidence.outgoing_surface_hourly_m.map(|value| value * 1_000.0),
+            downstream_lateral_hourly_mm: evidence.outgoing_lateral_hourly_m.map(|value| value * 1_000.0),
+        })
+    }
+    #[cfg(test)]
+    fn missing_storage_before(ofe_id: u32, sim_day_index: i32) -> Self {
+        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24] }
+    }
+
+    #[cfg(test)]
+    fn nonfinite_local_input(ofe_id: u32, sim_day_index: i32) -> Self {
+        let mut operands = Self::missing_storage_before(ofe_id, sim_day_index);
+        operands.storage_before_mm = 0.0;
+        operands.local_liquid_input_mm = f64::NAN;
+        operands
+    }
+
+    fn frost_adjustment_mm(self) -> f64 {
+        self.frost_net_liquid_delta_mm
+            + (self.frozen_water_after_mm - self.frozen_water_before_mm)
+            + self.frost_upper_overflow_mm
+    }
+}
+
+fn write_water_balance_jsonl_row(
+    writer: &mut BufWriter<fs::File>,
+    row: &DirectPublicationDayRow,
+) -> Result<(), HillslopeCliError> {
+    let evidence = &row.water_balance;
+    let value = serde_json::json!({
+        "schema": "openwepp-hillslope-water-balance-provenance-v1",
+        "sim_day_index": row.sim_day_index, "ofe_id": row.ofe_id, "area_m2": row.area_m2,
+        "recipient_area_m2": evidence.recipient_area_m2,
+        "storage_pre_liquid_mm": evidence.storage_pre_liquid_m * 1_000.0,
+        "storage_pre_frozen_mm": evidence.storage_pre_frozen_m * 1_000.0,
+        "storage_post_layers_mm": evidence.storage_post_layers_m * 1_000.0,
+        "storage_post_reconciled_mm": evidence.storage_post_reconciled_m * 1_000.0,
+        "storage_post_frozen_mm": evidence.storage_post_frozen_m * 1_000.0,
+        "storage_post_frozen_layers_mm": evidence.storage_post_frozen_layers_m * 1_000.0,
+        "frost_net_liquid_delta_mm": evidence.frost_net_liquid_delta_m * 1_000.0,
+        "frost_exchange_frozen_before_mm": evidence.frost_exchange_frozen_before_m * 1_000.0,
+        "frost_exchange_frozen_after_mm": evidence.frost_exchange_frozen_after_m * 1_000.0,
+        "watpdg_mm": evidence.watpdg_m * 1_000.0, "watbtm_mm": evidence.watbtm_m * 1_000.0,
+        "local_liquid_gross_mm": row.liquid_input.rm_mm,
+        "interception_mm": row.interception.interception_mm, "ep_mm": row.evaporation.ep_mm,
+        "es_mm": row.evaporation.es_mm, "er_mm": row.evaporation.er_mm, "dp_mm": row.subsurface.dp_mm,
+        "tile_mm": row.subsurface.tile_mm,
+        "outlet_surface_export_mm": if evidence.recipient_area_m2.is_none() { evidence.local_surface_export_m * 1_000.0 } else { 0.0 },
+        "outlet_lateral_export_mm": if evidence.recipient_area_m2.is_none() { evidence.local_lateral_export_m * 1_000.0 } else { 0.0 },
+        "incoming_surface_hourly_m_upstream_basis": evidence.incoming_surface_hourly_m,
+        "incoming_lateral_hourly_m_upstream_basis": evidence.incoming_lateral_hourly_m,
+        "incoming_upstream_area_ratio": evidence.incoming_upstream_area_ratio,
+        "outgoing_surface_hourly_m_sender_basis": evidence.outgoing_surface_hourly_m,
+        "outgoing_lateral_hourly_m_sender_basis": evidence.outgoing_lateral_hourly_m,
+    });
+    serde_json::to_writer(&mut *writer, &value).map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "water_balance_provenance", detail: source.to_string(),
+    })?;
+    writer.write_all(b"\n").map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "water_balance_provenance", detail: source.to_string(),
+    })
+}
+
+#[derive(Clone, Copy)]
+struct MofeTransferExpectation {
+    day: i32,
+    recipient_ofe: u32,
+    surface_mm: f64,
+    lateral_mm: f64,
+    surface_hourly_mm: [f64; 24],
+    lateral_hourly_mm: [f64; 24],
+}
+
+struct MofeMiIdentityAccumulator {
+    lane_count: usize,
+    expected_transfers: Vec<Option<MofeTransferExpectation>>,
+    current_day: Option<i32>,
+    current_day_area_m2: f64,
+    current_day_net_volume_mm_m2: f64,
+    current_day_transfer_volume_mm_m2: f64,
+    transfer_identity_max_abs_mm: f64,
+    per_element_identity_max_abs_mm: f64,
+    aggregate_transfer_cancellation_max_abs_mm: f64,
+    hillslope_total_identity_max_abs_mm: f64,
+}
+
+impl MofeMiIdentityAccumulator {
+    fn new(lane_count: usize) -> Result<Self, HillslopeCliError> {
+        if lane_count == 0 {
+            return Err(mofe_identity_failure("lane count must be nonzero"));
+        }
+        Ok(Self { lane_count, expected_transfers: vec![None; lane_count], current_day: None, current_day_area_m2: 0.0, current_day_net_volume_mm_m2: 0.0, current_day_transfer_volume_mm_m2: 0.0, transfer_identity_max_abs_mm: 0.0, per_element_identity_max_abs_mm: 0.0, aggregate_transfer_cancellation_max_abs_mm: 0.0, hillslope_total_identity_max_abs_mm: 0.0 })
+    }
+
+    fn observe(&mut self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+        self.validate_operands(operands)?;
+        let ofe_index = usize::try_from(operands.ofe_id).map_err(|_| mofe_identity_failure("OFE identifier overflow"))?;
+        if ofe_index == 0 || ofe_index > self.lane_count {
+            return Err(mofe_identity_failure("OFE identifier is outside lane cardinality"));
+        }
+        match self.current_day {
+            Some(day) if day == operands.sim_day_index => {}
+            Some(_) if operands.ofe_id == 1 => self.finish_day()?,
+            Some(_) => return Err(mofe_identity_failure("OFE/day stream is not ordered")),
+            None => {}
+        }
+        if self.current_day.is_none() { self.current_day = Some(operands.sim_day_index); }
+
+        if operands.ofe_id > 1 {
+            let Some(expected) = self.expected_transfers[ofe_index - 1].take() else {
+                return Err(mofe_identity_failure("recipient lacks an adjacent sender transfer"));
+            };
+            if expected.day != operands.sim_day_index || expected.recipient_ofe != operands.ofe_id {
+                return Err(mofe_identity_failure("adjacent transfer day or OFE binding mismatch"));
+            }
+            self.note_transfer_residual(expected.surface_mm - operands.upstream_surface_mm)?;
+            self.note_transfer_residual(expected.lateral_mm - operands.upstream_lateral_mm)?;
+            for hour in 0..24 {
+                self.note_transfer_residual(expected.surface_hourly_mm[hour] - operands.upstream_surface_hourly_mm[hour])?;
+                self.note_transfer_residual(expected.lateral_hourly_mm[hour] - operands.upstream_lateral_hourly_mm[hour])?;
+            }
+            self.current_day_transfer_volume_mm_m2 -= (operands.upstream_surface_mm + operands.upstream_lateral_mm) * operands.area_m2;
+        } else if operands.upstream_surface_mm != 0.0 || operands.upstream_lateral_mm != 0.0 {
+            return Err(mofe_identity_failure("single/upstream-most OFE has nonzero incoming transfer"));
+        }
+
+        let frost_adjustment_mm = operands.frost_adjustment_mm();
+        if !frost_adjustment_mm.is_finite() { return Err(mofe_identity_failure("frost adjustment is non-finite")); }
+        let storage_delta_mm = operands.storage_after_mm - operands.storage_before_mm;
+        if !storage_delta_mm.is_finite() { return Err(mofe_identity_failure("storage delta is non-finite")); }
+        let external_out_mm = operands.interception_mm + operands.ep_mm + operands.es_mm + operands.er_mm + operands.dp_mm + operands.tile_mm + operands.frost_upper_overflow_mm + operands.outlet_surface_export_mm + operands.outlet_lateral_export_mm;
+        if !external_out_mm.is_finite() { return Err(mofe_identity_failure("external output sum is non-finite")); }
+        let per_element_residual_mm = operands.local_liquid_input_mm + frost_adjustment_mm + operands.upstream_surface_mm + operands.upstream_lateral_mm - external_out_mm - operands.downstream_surface_mm - operands.downstream_lateral_mm - storage_delta_mm;
+        if !per_element_residual_mm.is_finite() { return Err(mofe_identity_failure("per-element residual is non-finite")); }
+        self.per_element_identity_max_abs_mm = self.per_element_identity_max_abs_mm.max(per_element_residual_mm.abs());
+        if per_element_residual_mm.abs() > MOFE_IDENTITY_TOLERANCE_MM {
+            return Err(mofe_identity_failure(format!(
+                "per-element residual exceeds TOL-WATBAL-007: day={} ofe={} residual_mm={per_element_residual_mm} tolerance_mm={MOFE_IDENTITY_TOLERANCE_MM} gross_rm_mm={} interception_mm={} frost_net_mm={} frozen_before_mm={} frozen_after_mm={} watpdg_mm={} dp_mm={} incoming_surface_mm={} incoming_lateral_mm={} outgoing_surface_mm={} outgoing_lateral_mm={} storage_before_mm={} storage_after_mm={}",
+                operands.sim_day_index, operands.ofe_id, operands.local_liquid_input_mm, operands.interception_mm,
+                operands.frost_net_liquid_delta_mm, operands.frozen_water_before_mm, operands.frozen_water_after_mm,
+                operands.frost_upper_overflow_mm, operands.dp_mm, operands.upstream_surface_mm, operands.upstream_lateral_mm,
+                operands.downstream_surface_mm, operands.downstream_lateral_mm, operands.storage_before_mm, operands.storage_after_mm
+            )));
+        }
+        let hillslope_net_mm = operands.local_liquid_input_mm + frost_adjustment_mm - external_out_mm - storage_delta_mm;
+        self.current_day_net_volume_mm_m2 += hillslope_net_mm * operands.area_m2;
+        self.current_day_area_m2 += operands.area_m2;
+        if !self.current_day_net_volume_mm_m2.is_finite() || !self.current_day_area_m2.is_finite() { return Err(mofe_identity_failure("hillslope aggregate overflowed")); }
+
+        if operands.ofe_id < u32::try_from(self.lane_count).map_err(|_| mofe_identity_failure("lane count overflow"))? {
+            let recipient_area_m2 = operands.downstream_area_m2.ok_or_else(|| mofe_identity_failure("sender lacks a recipient-area snapshot"))?;
+            if !recipient_area_m2.is_finite() || recipient_area_m2 <= 0.0 { return Err(mofe_identity_failure("recipient area snapshot is invalid")); }
+            let ratio = operands.area_m2 / recipient_area_m2;
+            self.expected_transfers[ofe_index] = Some(MofeTransferExpectation { day: operands.sim_day_index, recipient_ofe: operands.ofe_id + 1, surface_mm: operands.downstream_surface_mm * ratio, lateral_mm: operands.downstream_lateral_mm * ratio, surface_hourly_mm: operands.downstream_surface_hourly_mm.map(|value| value * ratio), lateral_hourly_mm: operands.downstream_lateral_hourly_mm.map(|value| value * ratio) });
+            self.current_day_transfer_volume_mm_m2 += (operands.downstream_surface_mm + operands.downstream_lateral_mm) * operands.area_m2;
+        }
+        if operands.ofe_id == u32::try_from(self.lane_count).map_err(|_| mofe_identity_failure("lane count overflow"))? { self.finish_day()?; }
+        Ok(())
+    }
+
+    fn finish_day(&mut self) -> Result<(), HillslopeCliError> {
+        if self.current_day.is_none() { return Ok(()); }
+        if self.current_day_area_m2 <= 0.0 { return Err(mofe_identity_failure("day has no positive OFE area")); }
+        let residual_mm = self.current_day_net_volume_mm_m2 / self.current_day_area_m2;
+        if !residual_mm.is_finite() { return Err(mofe_identity_failure("hillslope total residual is non-finite")); }
+        self.hillslope_total_identity_max_abs_mm = self.hillslope_total_identity_max_abs_mm.max(residual_mm.abs());
+        if residual_mm.abs() > MI_HILLSLOPE_TOTAL_IDENTITY_TOLERANCE_MM { return Err(mofe_identity_failure("hillslope total residual exceeds TOL-WATBAL-008")); }
+        self.aggregate_transfer_cancellation_max_abs_mm = self.aggregate_transfer_cancellation_max_abs_mm.max((self.current_day_transfer_volume_mm_m2 / self.current_day_area_m2).abs());
+        if self.current_day_transfer_volume_mm_m2.abs() / self.current_day_area_m2 > MOFE_IDENTITY_TOLERANCE_MM { return Err(mofe_identity_failure("aggregate internal-transfer cancellation exceeds TOL-WATBAL-007")); }
+        self.current_day = None; self.current_day_area_m2 = 0.0; self.current_day_net_volume_mm_m2 = 0.0; self.current_day_transfer_volume_mm_m2 = 0.0;
+        Ok(())
+    }
+
+    fn validate_operands(&self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
+            if !value.is_finite() || (name != "frost net" && value < 0.0) { return Err(mofe_identity_failure(format!("missing or invalid {name} operand"))); }
+        }
+        if operands.area_m2 <= 0.0 { return Err(mofe_identity_failure("area must be positive")); }
+        Ok(())
+    }
+    fn maxima(&self) -> (f64, f64, f64, f64) {
+        (self.transfer_identity_max_abs_mm, self.per_element_identity_max_abs_mm,
+         self.aggregate_transfer_cancellation_max_abs_mm, self.hillslope_total_identity_max_abs_mm)
+    }
+    fn note_transfer_residual(&mut self, residual_mm: f64) -> Result<(), HillslopeCliError> { self.transfer_identity_max_abs_mm = self.transfer_identity_max_abs_mm.max(residual_mm.abs()); if residual_mm.abs() > MOFE_IDENTITY_TOLERANCE_MM { return Err(mofe_identity_failure("adjacent transfer residual exceeds TOL-WATBAL-007")); } Ok(()) }
+    #[cfg(test)] fn hillslope_total_identity_max_abs_mm(&self) -> f64 { self.hillslope_total_identity_max_abs_mm }
+}
+
+fn mofe_identity_failure(detail: impl Into<String>) -> HillslopeCliError { HillslopeCliError::RuntimeSurfaceFailure { surface: "mofe_identity", detail: detail.into() } }
 
 struct HbpEventSedimentSurfaces {
     sediment_concentration_classes: Vec<f64>,

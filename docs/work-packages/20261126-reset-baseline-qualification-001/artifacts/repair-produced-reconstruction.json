@@ -1,0 +1,26 @@
+[
+  {
+    "source": "/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch/cli03_mofe04_publication_multiofe_1795734276915429515/output/H1.water-balance-provenance.jsonl",
+    "rows": 6,
+    "days": 2,
+    "ofes": 3,
+    "maxima": {
+      "per_element_mm": 1.1368683772161603e-13,
+      "adjacent_transfer_mm": 0.0,
+      "internal_cancellation_mm": 0.0,
+      "hillslope_mm": 2.4253192047278088e-14,
+      "layer_vs_reconciled_mm": 1.4210854715202004e-14,
+      "liquid_carry_mm": 0.0,
+      "frozen_carry_mm": 0.0,
+      "frozen_layer_lineage_mm": 0.0
+    },
+    "failures": [],
+    "status": "PASS",
+    "limits": "layer-vs-reconciled and carry differences are observations, not independently adjudicated tolerances; no empirical-validation claim",
+    "source_sha256": "8410e342c0018afe5f2426dcba15e616c1a18e39874147d7133f41fd318f5c39",
+    "manifest_checksum": "8410e342c0018afe5f2426dcba15e616c1a18e39874147d7133f41fd318f5c39",
+    "manifest_checksum_matches": true,
+    "retained_case_copy": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/repair-consumer-mofe03",
+    "retained_jsonl_sha256": "8410e342c0018afe5f2426dcba15e616c1a18e39874147d7133f41fd318f5c39"
+  }
+]

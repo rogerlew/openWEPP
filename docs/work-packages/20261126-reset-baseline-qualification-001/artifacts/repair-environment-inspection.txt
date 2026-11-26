@@ -1,0 +1,18 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib
+/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12
+	linux-vdso.so.1 (0x00007ffff7fc2000)
+	libscipy_openblas64_-61654e39.so => /workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-61654e39.so (0x00007ffff5e00000)
+	libstdc++.so.6 => /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libstdc++.so.6 (0x00007ffff5a00000)
+	libm.so.6 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6 (0x00007ffff5d08000)
+	libgcc_s.so.1 => /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libgcc_s.so.1 (0x00007ffff75d3000)
+	libc.so.6 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libc.so.6 (0x00007ffff5600000)
+	/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib64/ld-linux-x86-64.so.2 (0x00007ffff7fc4000)
+	libpthread.so.0 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libpthread.so.0 (0x00007ffff75ce000)
+	libgfortran-83c28eba-468e71e5.so.5.0.0 => /workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libgfortran-83c28eba-468e71e5.so.5.0.0 (0x00007ffff5000000)
+	libquadmath-2284e583-a9307bba.so.0.0.0 => /workdir/openWEPP-ecohydrology-reset/.venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libquadmath-2284e583-a9307bba.so.0.0.0 (0x00007ffff4c00000)
+	libz.so.1 => not found
+/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2

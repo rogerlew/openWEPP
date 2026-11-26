@@ -46,6 +46,7 @@ fn wat5_day_two_source_failure_publishes_no_partial_output_set() {
         "H61.pass.parquet",
         "H61.wat.parquet",
         "H61.wat-subhourly.parquet",
+        "H61.pass.water-balance-provenance.jsonl",
         "manifest.json",
     ] {
         assert!(
@@ -129,6 +130,7 @@ fn forced_wat5_close_failure_preserves_preexisting_sibling_output_set() {
         );
     }
     assert!(!output_dir.join("H61.wat-subhourly.parquet").exists());
+    assert!(!output_dir.join("H61.pass.water-balance-provenance.jsonl").exists());
     let transaction_leftovers = fs::read_dir(&output_dir)
         .expect("read output directory")
         .map(|entry| entry.expect("output entry").file_name())
@@ -188,6 +190,7 @@ fn production_runner_publishes_positive_depression_storage_for_independent_recon
             wat: None,
             wat_subhourly: Some(wat5_path.clone()),
             pass_parquet: None,
+            water_balance_provenance_jsonl: None,
         },
     )
     .expect("create real WAT5 streaming sink");

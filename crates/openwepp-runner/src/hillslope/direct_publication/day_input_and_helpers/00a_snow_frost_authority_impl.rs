@@ -37,7 +37,7 @@ impl DirectProductionSnowFrostAuthority {
         state
     }
 
-    fn current_frost_lane_state(
+    pub(super) fn current_frost_lane_state(
         &self,
         lane: &openwepp_hillslope_orchestrator::DirectLaneFrame,
     ) -> DirectFrostLaneState {

@@ -1487,6 +1487,13 @@ fn hillslope_run_manifest_path(request: &HillslopeRunRequest) -> PathBuf {
     })
 }
 
+fn hillslope_water_balance_provenance_path(pass_path: &Path) -> Result<PathBuf, HillslopeCliError> {
+    let stem = pass_path.file_stem().and_then(|value| value.to_str()).ok_or_else(|| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "water_balance_provenance", detail: format!("PASS output has no UTF-8 stem: {}", pass_path.display()),
+    })?;
+    Ok(pass_path.with_file_name(format!("{stem}.water-balance-provenance.jsonl")))
+}
+
 fn write_hillslope_run_manifest(
     publication: HillslopeManifestPublication<'_>,
     destination_path: &Path,
@@ -1501,7 +1508,9 @@ fn write_hillslope_run_manifest(
         utc_now_rfc3339().map_err(|detail| HillslopeCliError::TimeFormat { detail })?;
     let input_checksums =
         build_hillslope_input_checksums(publication.inputs, publication.sidecars.input_paths)?;
-    let output_checksums = build_hillslope_output_checksums(publication.targets)?;
+    let output_checksums = build_hillslope_output_checksums(
+        publication.targets, publication.water_balance_provenance_path,
+    )?;
     let manifest = build_hillslope_run_manifest(
         publication,
         &binary_path,
@@ -1561,6 +1570,7 @@ fn optional_sidecar_input_paths(input_paths: &HillslopeSidecarInputPaths) -> Vec
 
 fn build_hillslope_output_checksums(
     targets: &HillslopeOutputTargets,
+    water_balance_provenance_path: &Path,
 ) -> Result<BTreeMap<String, String>, HillslopeCliError> {
     let mut output_checksum_entries = Vec::new();
     for path in std::iter::once(&targets.output_pass)
@@ -1575,6 +1585,12 @@ fn build_hillslope_output_checksums(
             })?,
         ));
     }
+    output_checksum_entries.push(OutputChecksumEntry::new(
+        water_balance_provenance_path.display().to_string(),
+        sha256_file_hex(water_balance_provenance_path).map_err(|source| HillslopeCliError::Io {
+            path: water_balance_provenance_path.to_path_buf(), source,
+        })?,
+    ));
     if let Some(trace_path) = &targets.laned_active_trace {
         output_checksum_entries.push(OutputChecksumEntry::new(
             trace_path.display().to_string(),
@@ -1830,11 +1846,15 @@ pub fn execute_hillslope_run_with_runtime_policy(
             &final_targets,
             manifest_path.clone(),
         )?;
+    let provenance_final_path = hillslope_water_balance_provenance_path(&final_targets.output_pass)?;
+    crate::hillslope::intake_lane_setup::ensure_output_parent_directory(&provenance_final_path)?;
+    let provenance_staged_path = output_transaction.stage_additional_output(provenance_final_path.clone())?;
     let targets = output_transaction.staged_targets().clone();
     let streaming_targets = DirectPublicationStreamingTargets {
         wat: targets.wat.clone(),
         wat_subhourly: targets.wat_subhourly.clone(),
         pass_parquet: targets.pass_parquet.clone(),
+        water_balance_provenance_jsonl: Some(provenance_staged_path),
     };
     let runtime_resolution = runtime_policy.resolve();
     let runtime_selection = runtime_resolution.selected();
@@ -1902,6 +1922,7 @@ pub fn execute_hillslope_run_with_runtime_policy(
             argv,
             inputs: &inputs,
             targets: &final_targets,
+            water_balance_provenance_path: &provenance_final_path,
             sidecars: HillslopeSidecarManifestInputs {
                 discovery_mode,
                 resolved_sidecars,

@@ -1,9 +1,11 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: CHECKPOINT A HOLD — required independent conservation operands unavailable
-in configured outputs; assessment INCOMPLETE. No qualification runs performed.
-Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`; production Rust,
-Cargo inputs and simulation tests remain at `06f7d8041f7d957a803a52db87fb5957461f84df`.
+Status: BOUNDED REPAIR STOPPED at semantic regression; repair NOT ACCEPTED,
+qualification HOLD and assessment INCOMPLETE. No qualification campaign runs performed.
+Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
+production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
+continuation below changes production publication/provenance and focused tests.
+Cargo inputs, physical fixtures, solver physics and tolerances remain unchanged.
 
 ## Outcome and current gap
 
@@ -527,3 +529,399 @@ Staged terminal check: authored `package.md` passes whitespace checking; full
 staged `--check` reports one trailing space in the preserved original Python
 traceback (`artifacts/environment.txt:41`, `ImportError: `). Raw evidence is kept
 byte-for-byte; this log-format finding is not a scientific or source-code waiver.
+
+## Owner-authorized bounded repair continuation — 2026-11-26
+
+The owner directed: “proceed with bounded repair as continuation to the current
+work-package ad worktree.” This supersedes the earlier no-production-repair
+boundary only for the two reviewed admission blockers: truthful computed
+conservation identity provenance and an observable, independently reconstructable
+operand path for the same p61/p102 consumers. It does not authorize new physics,
+solver changes, relaxed tolerances, altered physical inputs, dependency upgrades,
+historical implementation restoration, or R1. Continue in the same package and
+`/workdir/openWEPP-ecohydrology-reset`, branch `ecohydrology-reset`, starting from
+clean `ce22bcd2248800d7cd254a8ee5e6c3177e09ffb2`.
+
+Repair intent: trace existing authoritative pre/post state, flux and transfer
+records; replace fabricated identity success with computed, guarded provenance;
+expose only the evidence needed for independent reconstruction, preferentially
+through existing output surfaces. A minimal publication/evidence extension is
+within this repair direction only if existing surfaces cannot carry the required
+operands; its exact design and authority must be recorded before production edits.
+Merely hiding the zeros, marking all identities unavailable, or enabling WAT
+without independent operands cannot close this repair. Missing physical accounting
+that requires new science or a broader redesign is a stop condition.
+
+Next declared checkpoint: a bounded design with operand lineage and concrete
+write/test surfaces, followed by implementation, focused verification, two
+independent reviews and required full correctness before repair acceptance.
+Publication/conservation semantics make this a critical change under the testing
+strategy; historical full correctness is not reusable for the changed behavior.
+The exact test/authority commands will be selected from the concrete design before
+edits. The original 12-invocation qualification campaign remains unlaunched and
+requires a fresh source/binary/protocol freeze after repair acceptance.
+
+`/root/admission` resumes as the sole production/test implementer; parent owns
+package/evidence integration and execution environment. Existing independent
+correctness and QA reviewers remain assigned to their scopes. No nested agents.
+Continuation starts approximately 22:31 UTC. Carry prior consumption conservatively
+as 9 active minutes, 0 unsuccessful correction cycles, 0/12 model invocations,
+retry unused; do not reset the 60-active-minute/two-cycle allowance. Build/run pure
+waits will be recorded separately. Cost remains unknown against the unchanged
+500 us CPU / 550 us wall per completed OFE-day screen; operand capture must be
+bounded per OFE-day and must not accumulate unbounded in-memory trajectories.
+
+Environment correction (Ran): the pinned flake's own nixpkgs resolves zlib to
+`/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2`. Prepending its `lib`
+directory to the shell's existing `LD_LIBRARY_PATH` restores imports of the
+unchanged `.venv` Python 3.12.14, pandas 3.0.5, NumPy 2.5.2 and PyArrow 22.0.0.
+No reinstall, lockfile, toolchain or source modification was needed. Preserve this
+explicit environment for validation/analysis. See
+[inspection](artifacts/repair-environment-inspection.txt) and
+[successful verification](artifacts/repair-environment-verification.txt).
+Correction verification succeeded; unsuccessful correction count remains 0.
+
+A named scientific lineage consultation is assigned to `/root/repair_lineage_advice`
+to resolve whether existing frost/pre-day/transfer producer state suffices for
+M-E4/M-I without new physics. This adviser is not an independent reviewer.
+Absent public fields alone do not establish an out-of-scope physics need: the
+bounded repair explicitly allows capturing existing authoritative operands.
+
+Pre-edit consumer baseline selection: run the existing four package-named targets
+under `cargo nextest run --profile full --locked --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests --test erosion_single_ofe_p61_sediment --test erosion_multi_ofe_p102_chain`.
+This supplies current wiring/contract-test evidence, including their disclosed
+synthetic mutations; it is not an authentic-case run or timing sample. Use pinned
+`tools/dev/develop`, host-heavy lock, the explicit corrected library path, and
+caller-owned `/workdir/.cache/openwepp/targets/reset-final` (same reset worktree,
+retained regenerable validation target; no exact-byte measurement obligation).
+Stop and attribute the first relevant semantic failure without production repair
+outside the two authorized provenance/observability defects.
+
+Pre-edit baseline (Ran): [repair-preflight.log](artifacts/repair-preflight.log),
+Nextest run `66afa643-1fed-498d-a42f-916dd8cdd664`, exit 0, **31 passed / 0 skipped**
+across the four selected binaries in 14.996 seconds. This is contract/wiring
+validation, not measured authentic model throughput. Investigation continued
+concurrently, so no pure-wait time is deducted for this run.
+
+### Repair design and operand lineage (before production edits)
+
+Authority: existing `SC-WATBAL-001` INV-096..100, M-E4-REDO and M-I, including
+TOL-007 `1e-11 mm` and TOL-008 `1e-9 mm`. No formula or tolerance amendment is
+proposed. Capture authoritative producer/state operands and stream a minimal
+versioned conservation evidence record alongside normal outputs using the
+existing publication staging/commit/failure-cleanup lifecycle. Compute summary
+maxima from these records and reject invalid/nonfinite or over-tolerance identities
+with typed errors; never fabricate zeros or pass status. Keep O(OFE-count) summary
+state and bounded output buffering, not full-trajectory retention.
+
+| Operand | Units/basis | Required source/role |
+| --- | --- | --- |
+| Pre-day liquid and frozen storage | m, OFE-local depth | Independent lane state captured before day/frost mutation; day-1 included, not reconstructed from current fluxes. Authoritative. |
+| Post-day liquid and frozen storage | m, same OFE basis | Completed state/hydrology producer, independently captured from current state; not storage solved by the validator. Authoritative. |
+| Gross local liquid / interception | m, OFE-local | Existing liquid-input and interception producers; current publication RM = post-interception local liquid + interception. Subtract interception once. Authoritative. |
+| Ep, Es, Er, Dp, tile | m, OFE-local | Existing direct hydrology producer fields; preserve separate terms/units. Authoritative. |
+| Surface/lateral sent and received | m, local source/receiver areas | Actual producer sends and actual receiver inputs, including hourly arrays where required; compare using upstream-area/current-area. Never recreate both sides from one side. Authoritative. |
+| OFE area | m² | Existing lane geometry; use the same areas for transfer conversion and hillslope normalization. Authoritative. |
+| Frost adjustment / upper overflow | m, OFE-local | Existing frost result/carry: adjustment = frwatc net liquid delta + frozen_after - frozen_before + watpdg; upper overflow `watpdg` is also explicit outflow. Exclude `watbtm` from the adjustment because Dp owns lower overflow. Authoritative. |
+| Existing water-ledger or storage-reconciliation residual | m | Diagnostic only; not an independent conservation operand or acceptance residual. |
+
+Per-element storage is `delta(liquid + frozen)`. Hillslope M-I is the area-weighted
+external-in minus external-out minus storage-delta sum; surface/lateral exports
+are external only at the outlet. Internal transfers must independently cancel.
+The canonical equation governs acceptance; no residual-driven correction to
+physical state, balancing plug or tolerance scaling is permitted. If actual
+producer operands fail, retain the failure and stop before a physics repair.
+
+Tests must independently separate pre/post snapshots, frost upper/lower terms,
+sent/received transfer sources and unequal areas; test nonfinite and material
+closure guards plus successful nonzero-at-noise computed provenance. Verify
+streamed records and output cleanup through the real consumer and independently
+reconstruct the identity from emitted raw operands. Existing physical output
+bytes/values must retain their meaning. A minimal evidence extension is authorized
+here; schema/lineage documentation and compatibility checks are part of the fix.
+Concrete code/test write surfaces and exact focused commands follow implementer
+selection; contract-derived red evidence precedes production edits.
+
+Concrete intended write surfaces: runner streaming summary/sink
+`04_direct_publication.rs`, manifest helper
+`direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs`,
+transaction/target definitions in `00_runner_intake_and_lane_setup.rs`,
+`05_runner_execution_and_outputs.rs` and `output_transaction.rs` as required;
+orchestrator direct-publication/day-frame capture where independent snapshots
+are needed; focused runner/orchestrator tests and schema/consumer documentation.
+No general refactor is authorized.
+
+Scientific consultation resolved a crucial capture constraint: frost ingress
+consumes `winter_frost_outcome` and can clear the carry on thaw-complete days.
+Capture explicit frost outcome operands before that consumption (or from the
+unchanged day input), not end-of-day carry alone. Similarly,
+`percolation_inputs.soil_water_initial_m` is overwritten after frost and cannot
+stand in for the pre-day snapshot. Use persistent lane liquid/frozen state before
+mutation. The final reconciled scalar must be checked against independently
+aggregated layer storage; the existing self-built closure residual cannot carry
+acceptance. Tests must exercise thaw-complete and unequal-area transfer cases.
+
+[Lineage advice](artifacts/repair-lineage-advice.txt) records the scientific
+consultation and unresolved runtime risks. Source capture must preserve initial
+frost authority, not assume uninitialized lane zero; actual lower-overflow-to-Dp
+realization must be checked. No advisory finding waives executed acceptance.
+
+Exact new focused test filter selected before edits:
+`cargo nextest run -p openwepp-runner --lib hillslope::tests::mofe_mi_provenance::`
+through the same pinned environment, explicit zlib library path, caller-owned
+`reset-final` target and `tools/dev/heavy`. New tests reside in
+`crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs` with inclusion
+in `03_tests.rs`. Expected pre-implementation red is not an unsuccessful repair
+correction cycle; any later failed correction/verification counts normally.
+
+Pre-implementation red result: new tests cannot compile because the proposed
+operand/accumulator API is absent (expected E0422/E0433, exit 101, approximately
+21 seconds). This establishes API absence only, not a behavioral regression.
+Parent and independent correctness review then rejected two draft test predicates
+before production implementation: unequal-area transfers used equal depths and
+the proposed M-I arithmetic did not close; the frost vector included upper overflow
+in adjustment but omitted its matching outflow. Correct the fixtures to independently
+consistent per-element, transfer and hillslope identities before implementation.
+This is pre-implementation test review, not an executed model failure or a failed
+production correction cycle. No tolerance/authority change is allowed to fix it.
+
+Bounded implementation decision: proceed with the existing authorized capture
+increment across orchestrator and runner, not a runner-only formula pasted over
+incomplete rows. This remains the same repair scope; anticipated completion time
+alone is not a scientific blocker or reason to reset the allowance. The implementer
+must preserve coherent progress at the actual supervision boundary if unfinished.
+Capture pre-day initialized state, raw frost outcome before consumption, actual
+outgoing transfer, and independent final-layer storage; carry these to the row,
+then stream raw evidence and compute the distinct identity summaries. Final
+acceptance remains contingent on all required checks and reviews. No partial
+accumulator may claim the unimplemented identities passed.
+
+Correctness [same-reviewer predicate verification](artifacts/repair-predicate-review.txt):
+corrected unequal-area and frost unit vectors are now consistent. This is not
+implementation approval. `per_element_identity_max_abs_mm` retains its M-E4
+storage-identity meaning under TOL-007; the separately applicable M-B
+runoff/infiltration/depression equation cannot replace it. Raw components,
+thaw-complete capture, independent layer reconciliation, consumer output checks
+and executed reconstruction remain required.
+
+Orchestration reassessment (approximately 22:45 UTC): the original implementer
+completed an isolated accumulator but repeatedly returned without executing the
+approved capture/integration edits. No new scientific blocker was established.
+Assign `/root/repair_implementation` as replacement sole production/test writer;
+`/root/admission` is idle and must not edit. Scope, acceptance and consumed budget
+are unchanged. Preserve/reuse the accumulator and corrected tests, and complete
+the concrete executor/capture/stream/manifest integration. Existing reviewers
+remain independent and assigned; no extra verifier wave is created.
+
+Independent analysis preparation (Ran):
+[reconstruct-water-balance.py](artifacts/reconstruct-water-balance.py) uses raw
+serialized operands and an independent volume-form `math.fsum` reduction; it does
+not read producer residuals. [check-reconstruction.py](artifacts/check-reconstruction.py)
+creates a labeled two-OFE synthetic vector and a perturbed-prestate negative.
+Its first attempt exposed a local script type-check bug (hourly arrays treated as
+scalar fields); correction then passed the positive and negative checks. This is
+one successful correction, zero unsuccessful correction cycles. The
+[self-check result](artifacts/reconstruction-selfcheck.json) is analysis-tool
+validation only, never model or authentic-case qualification. Producer schema
+alignment, actual output execution and independent review remain pending.
+
+Implementation freeze for first consumer check (approximately 22:59 UTC): the
+replacement implementer reports source wiring complete and `cargo check -p
+openwepp-runner` PASS. The new focused helper tests passed 3/3 in run
+`aed5c944-d9c7-44f6-a357-3887d6f406ea` ([attempt 2](artifacts/repair-mofe-mi-focused-attempt2.log));
+168 unrelated tests were filtered, not passed. The first integration compile
+attempt failed on missing new test fixture fields ([retained log](artifacts/repair-mofe-mi-focused.log));
+correction verification passed, so unsuccessful correction cycles remain 0.
+Subsequent raw frozen-layer/active-route changes have compile evidence only.
+
+First real current-source focused consumer command:
+`cargo nextest run --profile full --locked --test cli01_runner_hillslope_integration --fail-fast --test-threads 1`
+through the same pinned environment, explicit zlib path, target and host-heavy
+lock. Serialize this check to localize the first failure. This is existing
+synthetic CLI wiring evidence, not an authentic campaign invocation or timing.
+Do not edit frozen executable/test sources during execution. On a semantic
+failure, retain exact output and statically attribute it before any next run.
+
+First repaired consumer check (Ran):
+[CLI01 log](artifacts/repair-cli01-first.log), Nextest
+`a1c44ddf-0b7f-4d98-8620-6f50f0965f25`, **4/4 PASS**, zero skipped, exit 0.
+Build 8.91 seconds, test execution 6.853 seconds; neither is an authentic-case
+throughput measurement. This is interim evidence, invalidated for affected claims
+by subsequent review fixes.
+
+Independent in-progress review identified remaining blockers, retained in
+[correctness review](artifacts/repair-correctness-review.txt) and
+[QA review](artifacts/repair-qa-review.txt): final frozen aggregation used input
+rather than final root-uptake layers and lacked the required equality guard;
+transfer summaries checked totals instead of hourly bins; the independent reader
+needed the actual upstream-basis arrays and receiver area ratio; and the new
+sidecar was transaction-published without manifest checksum custody. Accepted
+fixes are being applied without changing physics/tolerances. The independent
+reader now uses upstream-basis arrays and the recorded receiver ratio, independent
+full frozen layers for storage delta, and TOL-007 for frozen scalar lineage;
+synthetic checks passed again, but actual sidecar consumption remains pending.
+
+The opt-in laned-active route currently has explicit typed-unavailable evidence
+rather than fabricated closure rows. This is a behavior/capability limitation
+requiring disposition and regression review, not qualification of that route.
+The selected R0 default-route cases must not be silently switched to another route.
+The quoted review's “active campaign path” refers to this opt-in route, not evidence
+that the frozen-default R0 campaign ran or failed. Whole-repair approval remains
+HOLD until this limitation and all required validation are resolved.
+
+Durable terminal-test scratch is package-owned
+`/workdir/.cache/openwepp/r0-baseline-qualification-20261126/repair-test-scratch`.
+Set `TMPDIR` to this absolute path inside the pinned command for subsequent
+consumer tests so their existing isolated case copies/outputs survive for
+independent JSONL consumption. It is outside the checkout and existing publication
+roots. Retain raw copies/results through review and recovery; no broad cleanup
+is authorized. The earlier interim CLI01 used development scratch and supports
+only its retained test log, not durable output-reconstruction acceptance.
+
+Corrected consumer check (Ran): the implementer accidentally first selected the
+root integration targets from `-p openwepp-runner`, selecting no tests; this is a
+retained command-selection error, not model or scientific evidence. Corrected
+`cargo nextest run -p openwepp --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests`
+ran **29/29 PASS**, zero skipped, run
+`c81fdc32-99d7-49b3-a9b0-d508b2f8bd95`, build 5.73 seconds, tests 18.882 seconds.
+[Original command error](artifacts/repair-cli01-cli03-after-corrections.log) and
+[successful command](artifacts/repair-cli01-cli03-after-corrections-retry.log)
+remain distinct. This used default profile (not the requested full profile),
+without `--locked` or serial execution; all 29 selected target tests did run.
+It does not substitute for full correctness or authentic-case qualification.
+Campaign invocations remain 0/12; no semantic campaign retry occurred.
+
+Independent reconstruction (Ran): consumed the actual JSONL from CLI03's
+three-OFE, **two-day** synthetic publication test; actual source climate contains
+2000-01-01 and 2000-01-02 and manifest reports 6 rows/3 OFEs/2 days. An initial
+analysis call mistakenly requested three days and correctly failed coverage;
+source-file inspection established the two-day input before correcting that
+analysis argument. No model was rerun or climate truncated.
+[Reconstruction result](artifacts/repair-produced-reconstruction.json) PASS:
+maximum per-element residual `1.1368683772161603e-13 mm`, area-weighted hillslope
+residual `2.4253192047278088e-14 mm`, adjacent and aggregate transfer residuals zero;
+full frozen-layer/scalar discrepancy zero. The full identity arithmetic is
+independent of the manifest residuals. The JSONL SHA-256 matches the manifest
+output-checksum entry. [Retained case copy](artifacts/repair-consumer-mofe03/)
+contains the original input/output bytes; embedded manifest paths still name the
+original durable test copy. This is actual executed synthetic consumer evidence,
+not p61/p102 qualification, empirical validation, frost-active acceptance or timing.
+
+The [CLI consumer documentation](../../../usersum/openwepp-cli-hill.md) now describes
+the new automatic sidecar, version, depth/area units, incoming upstream-area ratio,
+transaction/checksum participation and explicit opt-in laned-active limitation.
+This documentation is part of the bounded repair write set; it does not claim
+that the remaining qualification gates passed.
+
+Terminal source freeze: formatting completed before the full workspace check
+started at approximately 23:11 UTC. The frozen write set is direct-runtime
+publication snapshots/transfer capture, runner accumulator/JSONL publication,
+transaction registration/checksums, targeted fixture constructors and provenance/
+rollback tests, plus consumer documentation and this package's evidence. No
+solver, physical fixture, dependency, toolchain or science-contract changes.
+
+Same-reviewer terminal verification: [correctness](artifacts/repair-correctness-terminal.txt)
+accepts the repaired default-route operand lineage and independently reconstructs
+all six retained records using Decimal volume arithmetic (no emitted residuals).
+Its maximum per-element residual is `4.0175e-14 mm`, hillslope residual
+`2.1841666667e-14 mm`, transfers/cancellation/frozen discrepancies zero; arithmetic
+precision differs from the independent float reader but both pass the frozen
+thresholds. Four nonzero transfer-array entries exercise unequal areas. All six
+rows have zero frozen/frost terms, so this does not establish frost-active capture.
+The reviewer retains HIGH active-route capability regression and MEDIUM missing
+frost-active producer evidence; whole-repair acceptance remains HOLD.
+[QA](artifacts/repair-qa-terminal.txt) accepts checksum custody and new failure-path
+nonpublication assertions, inspecting the [5/5 targeted log](artifacts/repair-provenance-transaction-focused-final.log)
+and [4/4 shifted-hour log](artifacts/repair-mofe-shifted-hour.log).
+
+Required terminal full correctness command is
+`cargo nextest run --workspace --profile full --locked --fail-fast`, via pinned
+`tools/dev/develop`, `tools/dev/heavy`, unchanged retained target, zlib environment
+and durable test scratch. [Raw log](artifacts/repair-full-correctness.log).
+A concurrent formatting check was rejected by the development wrapper's target
+ownership lock before Cargo ran; serialize that check after correctness. No lock
+bypass or test retry is authorized by that infrastructure diagnostic.
+
+Full correctness first attempt (Ran): 40/2402 selected tests ran, 38 PASS, 2
+infrastructure FAIL, 33 profile skips; 2362 selected tests not run. Both failures
+in unchanged `assurance_dossier_build_contract` are UnixListener::bind rejecting
+socket paths longer than SUN_LEN (lines 277 and 461). Their fixtures derive paths
+from TMPDIR; the chosen long durable scratch root itself nearly exhausts the
+socket limit. This is demonstrated infrastructure failure, not a model/semantic
+failure. Retain the original log. Use the one permitted infrastructure retry,
+unchanged source/test/profile/predicates, changing only TMPDIR to package-owned
+`/workdir/.cache/ow-r0-20261126`. This short durable scratch root is retained through
+review; no cleanup is authorized. The retry allowance is now consumed. No model
+qualification invocation has occurred (still 0/12).
+
+### Bounded repair checkpoint — semantic stop, NOT ACCEPTED
+
+Ran: full correctness infrastructure retry
+[log](artifacts/repair-full-correctness-retry.log), Nextest
+`34f7a6ff-733e-4a8b-9e96-e46b31df04dd`, exit 100, 677.453 seconds.
+**260/2402 tests executed: 258 PASS, 2 FAIL, 33 pre-existing profile skips;
+2142 selected tests NOT RUN after fail-fast.** This is not a full correctness pass.
+Both failures are existing McKenzie clay-loam production-consumer tests:
+`erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing` and
+`dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment`.
+Both encounter the same day-202/OFE1 per-element residual
+`5.6262533965067973e-8 mm`, exceeding `TOL-WATBAL-007 = 1e-11 mm`.
+The second failure was already in flight when fail-fast cancelled further work.
+No semantic retry, production repair, fixture change, threshold relaxation or
+compensating term followed. The first semantic failure invokes the explicit
+package stop rule independently of remaining time.
+
+Static: [same-reviewer failure attribution](artifacts/repair-semantic-attribution.txt)
+finds a storage-lineage/tolerance-resolution incompatibility. Existing projection
+accepts layer-vs-reconciled discrepancy up to `1e-9 m`; the new independent check
+requires `1e-14 m`. The observed `5.6262534e-11 m` is between these limits. This
+is not evidence that either threshold should change and does not establish a
+physics defect. Pre-state carry, final-layer aggregation, individual ET/other
+fluxes and underlying closure remain unseparated by the retained failure detail.
+The concrete next diagnostic is to retain those independent day-202 operands
+and determine their source before considering any correction. A physics defect
+would require separate owner-adopted scope. The active-route capability regression
+and missing frost-active producer evidence also remain open acceptance blockers.
+
+Ran: `cargo fmt --all -- --check` PASS before the retry
+([empty successful log](artifacts/repair-format.log)); authored `git diff --check`
+PASS. Current strict Clippy NOT RUN after semantic stop; inherited Clippy FAIL and
+nine advisory release holds remain unresolved. Required remaining full correctness,
+authentic p61/p102 qualification, release CPU/wall/RSS measurement, cold/freeze/
+thaw producer capture and performance acceptance are NOT COMPLETE. The default
+warm synthetic consumer and focused negative/rollback evidence retain only their
+narrow passing claims. Original campaign invocations remain **0/12**. Existing
+regression tests are not the frozen qualification campaign. Throughput remains
+unknown against the unchanged 500 us CPU / 550 us wall per completed OFE-day
+screen; no R1 readiness or deployability conclusion is supported.
+
+Time/correction custody: carry the original 9 active minutes. Continuation began
+22:31 UTC; semantic stop occurred approximately 23:23 UTC. Conservatively exclude
+only nine minutes of logged pure test waiting between 23:12 and 23:23 (all
+reviewers idle), not concurrent implementation/review or diagnostic work. Retain
+remaining closeout as active time; this checkpoint consumes approximately
+**56 active minutes total** including preservation, below 60. One demonstrated
+infrastructure retry was consumed; zero unsuccessful correction cycles preceded
+the semantic stop. Do not renew the allowance on continuation.
+
+Source/evidence custody: preserve this unaccepted repair as a scoped local WIP
+commit on `ecohydrology-reset`, based on
+`ce22bcd2248800d7cd254a8ee5e6c3177e09ffb2`; do not publish it as an accepted repair.
+The commit containing this record is the exact terminal source identity; all
+result-bearing source/tests were frozen before the final commands, with only
+package evidence/disposition added afterward. No new physics, solver change,
+physical fixture edit, authority edit, dependency update or tolerance change is
+included. The local commit is intentionally not pushed at this incomplete gate.
+Raw logs and the small complete synthetic reconstruction case are committed here.
+The long durable scratch root and `/workdir/.cache/ow-r0-20261126` retain test
+copies (including the failed `erod16_wave1_p4_1795735383337795691` input copy).
+Failed output transactions clean their staged sidecars; no complete day-202 raw
+JSONL was published or claimed. The caller-owned `reset-final` Cargo target and
+same pinned Nix environment remain retained. Package owner releases these only
+after accepted source/evidence recovery and disposition; no cache cleanup occurred.
+
+Terminal staged diff check: authored Rust, scripts, consumer docs and package
+record PASS. The all-files staged whitespace check reports the unchanged retained
+`repair-consumer-mofe03/case.man` CRLF input bytes; preserve those raw input bytes
+for checksum/provenance rather than normalize evidence. This is a documented raw
+artifact warning, not a claim that the all-files check passed.

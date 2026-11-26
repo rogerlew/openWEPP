@@ -1,0 +1,92 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.47s
+────────────
+ Nextest run ID d3321cc8-2caf-4e98-8618-6dacce86bc96 with nextest profile: full
+    Starting 2402 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.004s] (  33/2402) openwepp::assurance_dossier_build_contract public_output_and_snapshot_special_entries_are_rejected
+  stdout ───
+
+    running 1 test
+    test public_output_and_snapshot_special_entries_are_rejected ... FAILED
+
+    failures:
+
+    failures:
+        public_output_and_snapshot_special_entries_are_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'public_output_and_snapshot_special_entries_are_rejected' (2950099) panicked at tests/integration/assurance_dossier_build_contract.rs:277:62:
+    bind public socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   0.073s] (  37/2402) openwepp::assurance_dossier_build_contract transition_preflight_rejects_symlink_evasions_before_release_directory
+  stdout ───
+
+    running 1 test
+    test transition_preflight_rejects_symlink_evasions_before_release_directory ... FAILED
+
+    failures:
+
+    failures:
+        transition_preflight_rejects_symlink_evasions_before_release_directory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.07s
+
+  stderr ───
+    ERROR: release assembly is blocked by assurance/V1_PUBLICATION_TRANSITION.
+    ERROR: release assembly rejects nonempty retired v1 route: assurance/dossiers
+
+    thread 'transition_preflight_rejects_symlink_evasions_before_release_directory' (2950108) panicked at tests/integration/assurance_dossier_build_contract.rs:461:56:
+    bind retired-root socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   2.536s] 40/2402 tests run: 38 passed, 2 failed, 33 skipped
+        FAIL [   0.004s] (  33/2402) openwepp::assurance_dossier_build_contract public_output_and_snapshot_special_entries_are_rejected
+  stdout ───
+
+    running 1 test
+    test public_output_and_snapshot_special_entries_are_rejected ... FAILED
+
+    failures:
+
+    failures:
+        public_output_and_snapshot_special_entries_are_rejected
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'public_output_and_snapshot_special_entries_are_rejected' (2950099) panicked at tests/integration/assurance_dossier_build_contract.rs:277:62:
+    bind public socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.073s] (  37/2402) openwepp::assurance_dossier_build_contract transition_preflight_rejects_symlink_evasions_before_release_directory
+  stdout ───
+
+    running 1 test
+    test transition_preflight_rejects_symlink_evasions_before_release_directory ... FAILED
+
+    failures:
+
+    failures:
+        transition_preflight_rejects_symlink_evasions_before_release_directory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.07s
+
+  stderr ───
+    ERROR: release assembly is blocked by assurance/V1_PUBLICATION_TRANSITION.
+    ERROR: release assembly rejects nonempty retired v1 route: assurance/dossiers
+
+    thread 'transition_preflight_rejects_symlink_evasions_before_release_directory' (2950108) panicked at tests/integration/assurance_dossier_build_contract.rs:461:56:
+    bind retired-root socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 2362/2402 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
