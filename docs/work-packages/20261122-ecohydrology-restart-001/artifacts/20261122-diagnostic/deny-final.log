@@ -1,0 +1,41 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-restart-d1406a8cb26b
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-restart-d1406a8cb26b
+  cache:   /workdir/.cache/openwepp
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:16:4
+   │
+16 │   "Apache-2.0 WITH LLVM-exception",
+   │    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:17:4
+   │
+17 │   "BSD-2-Clause",
+   │    ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:18:4
+   │
+18 │   "BSD-3-Clause",
+   │    ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:19:4
+   │
+19 │   "CC0-1.0",
+   │    ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:14:4
+   │
+14 │   "MIT-0",
+   │    ━━━━━ unmatched license allowance
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:40:12
+   │
+40 │ ignore = ["RUSTSEC-2024-0436"]
+   │            ━━━━━━━━━━━━━━━━━ no crate matched advisory criteria
+
+advisories ok, bans ok, licenses ok, sources ok

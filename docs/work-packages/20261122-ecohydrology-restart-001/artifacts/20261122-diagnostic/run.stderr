@@ -1,0 +1,4 @@
+SOURCE e2a91400b7abd5091a4f50f550dcefd5f1eacfc2797543ca333a8998762c3795
+CASE_START WarmReceiver cases=1 normal_default_thread_stack=true
+INPUT_READY day=0 supports=48
+FIRST_FAILURE before_after_terminal_receiver AdaptiveTrial { phase: "terminal direct", start_ns: 0, end_ns: 1800000000000, duration_ns: 1800000000000, source: Owner(Runtime(Runtime(Physical(Physical(LandSurface(UnsupportedDomain("hydraulic_redistribution"))))))) }

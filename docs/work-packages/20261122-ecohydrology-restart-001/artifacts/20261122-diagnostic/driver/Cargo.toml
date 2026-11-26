@@ -1,0 +1,12 @@
+[package]
+name = "ecohydrology-restart-diagnostic"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+openwepp-hillslope-orchestrator = { version = "0.1.0", path = "/workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator", features = ["restart-authority-evidence", "persisted-restart-v1"] }
+openwepp-land-surface-energy = { version = "0.1.0", path = "/workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-land-surface-energy" }

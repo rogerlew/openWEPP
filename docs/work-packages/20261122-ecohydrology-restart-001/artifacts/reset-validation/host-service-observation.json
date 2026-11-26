@@ -1,0 +1,43 @@
+{
+  "observation_only": true,
+  "units": [
+    {
+      "unit": "openwepp-routine-prune.timer",
+      "is-enabled": {
+        "exit": 0,
+        "result": "enabled"
+      },
+      "is-active": {
+        "exit": 0,
+        "result": "active"
+      }
+    },
+    {
+      "unit": "openwepp-storage-inventory.timer",
+      "is-enabled": {
+        "exit": 4,
+        "result": "not-found"
+      },
+      "is-active": {
+        "exit": 4,
+        "result": "inactive"
+      }
+    },
+    {
+      "unit": "openwepp-nix-prune.timer",
+      "is-enabled": {
+        "exit": 0,
+        "result": "enabled"
+      },
+      "is-active": {
+        "exit": 0,
+        "result": "active"
+      }
+    }
+  ],
+  "retained_service_dependencies": [
+    "/workdir/openWEPP/tools/dev/development-cache.py",
+    "/workdir/openWEPP/tools/dev/nix-lifecycle"
+  ],
+  "host_mutation": false
+}

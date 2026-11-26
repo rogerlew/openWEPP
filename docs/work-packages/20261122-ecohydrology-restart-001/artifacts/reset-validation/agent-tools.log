@@ -1,0 +1,20 @@
+..................E....
+======================================================================
+ERROR: test_changed_markdown_links_and_anchors_resolve (__main__.GovernanceTests.test_changed_markdown_links_and_anchors_resolve)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/tools/agents/test_agent_tools.py", line 248, in test_changed_markdown_links_and_anchors_resolve
+    owned=json.loads((root/'docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/artifacts/owned-files.json').read_text())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/artifacts/owned-files.json'
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.876s
+
+FAILED (errors=1)

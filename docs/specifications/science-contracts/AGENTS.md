@@ -21,7 +21,17 @@
 - `docs/decisions/0011-architecture-first-top-down-science-contracts.md`, `docs/decisions/0012-legacy-wepp-260430-baseline-anchor.md`, and `docs/decisions/0017-re-pin-operational-distrust-comparator-is-flag-not-target.md`.
 
 ## Standard Workflow
-1. Read root `AGENTS.md`, this file, and the target `SC-*` contract before edits.
+1. Read root `AGENTS.md`, this file and affected `SC-*` authority before edits.
+   For single-file or adopted directory contracts, inspect scope and affected
+   equations, definitions/units, guards, invariants, consumers and cross-cutting
+   dependencies. Cite relevant sections in package.md; no separate reading map
+   or format migration is needed. Follow dependencies needed to apply the
+   obligation, not every unrelated link. Shared solver, state, closure or
+   authority changes require broader inspection of affected regimes/consumers.
+   Uncertainty expands reading. The whole contract remains binding; reading
+   selection never exempts an applicable obligation. Directory adoption still
+   requires preservation/format checks before moving canonical authority.
+   Format-only work reads the schema/profile, not unrelated SC corpora.
 2. For kernel-affecting packages, read the package-local `package.md` and `docs/work-packages/AGENTS.md`.
 3. Amend canonical `SC-*` authority before contract-derived tests and production code.
 4. Preserve variable naming continuity with legacy WEPP symbols; when runtime names differ, add explicit alias mappings.
@@ -43,6 +53,11 @@ For code-authoring work where contract authority applies:
 - If baseline-authoritative process physics is not yet ported, keep disposition in `HOLD` and open an actionable follow-on; do not close with temporary formulas.
 
 ## Domain and Guard Rules
+- A process contract may define distinct solvers only for authoritative
+  physical regimes selected before iteration. It may not encode historical
+  solver versions, eligibility cascades, or nonconvergence fallbacks; apply
+  `docs/standards/numerical-solver-architecture.md` and require successor
+  deletion of the superseded production path.
 - Invalid, missing, physically impossible, or out-of-contract process state must fail closed with typed guards unless a canonical `SC-*` contract explicitly authorizes bounded tolerance normalization.
 - Bounded canonicalization is allowed only for contract-cited roundoff or publication-format normalization with explicit threshold, units, provenance, tests, and evidence.
 - Do not change process control flow, hide mass imbalance, replace missing authority, or convert material negative storage/flux/SWE into valid values.
@@ -64,6 +79,8 @@ For code-authoring work where contract authority applies:
 - Do not treat comparator agreement as a target; `docs/decisions/0017-re-pin-operational-distrust-comparator-is-flag-not-target.md` makes it a flag requiring independent correctness authority before `OPENWEPP-DEFECTIVE` labels.
 - Do not classify residuals without like-for-like unit and lineage-stage proof.
 - Do not move active binding material into sidecars without a Binding Exposure Index and review gate.
+- Adopted directory-format normative chapters are canonical contract authority,
+  not sidecars. Preserve unique binding definitions and the entry's declared set.
 - Do not let package-local addenda become canonical authority without contract integration.
 
 ## References

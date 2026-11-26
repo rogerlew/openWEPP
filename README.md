@@ -6,6 +6,11 @@
 
 > **Status:** Pre-alpha. In development in the open
 
+> **Reset delivery status:** the current default-branch reset starts from
+> `06f7d8041f7d957a803a52db87fb5957461f84df`. R0 baseline qualification is
+> active; later ecohydrology implementation on archived main is evidence, not
+> an active delivery commitment. See the [incremental delivery plan](docs/specifications/ecohydrology-incremental-delivery.md).
+
 > **Strategy policy:** architecture-first with top-down science contracts, plus legacy-comparator investigation lanes. See [ADR-0011](docs/decisions/0011-architecture-first-top-down-science-contracts.md).
 
 > **Provenance posture:** explicitly non-clean-room; legacy source may be read for static analysis and provenance mapping.

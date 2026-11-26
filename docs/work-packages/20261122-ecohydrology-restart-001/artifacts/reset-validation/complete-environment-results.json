@@ -1,0 +1,32 @@
+[
+  {
+    "name": "hphys0298-corrected",
+    "argv": [
+      "cargo",
+      "nextest",
+      "run",
+      "--test",
+      "hphys0298_paired_lineage_partition_contract",
+      "--profile",
+      "full",
+      "--locked"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 1.218308687210083
+  },
+  {
+    "name": "full-correctness-complete-environment",
+    "argv": [
+      "cargo",
+      "nextest",
+      "run",
+      "--workspace",
+      "--profile",
+      "full",
+      "--no-fail-fast",
+      "--locked"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 743.604024887085
+  }
+]

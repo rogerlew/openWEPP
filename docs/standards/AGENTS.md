@@ -11,6 +11,10 @@
 - Keep standards task-oriented, terse, and aligned with package/contract governance.
 
 ## Primary Assets / Key Files
+- `bounded-agent-execution.md` -- checkpoint budgets, model routing and external exchange.
+- `chatgpt-pro-role.md` -- owner-mediated static analysis and independent review role.
+- `docs/standards/numerical-solver-architecture.md` — repository-wide
+  single-authority solver and anti-accretion rules.
 - `docs/standards/kernel-work-package-preparation.md` — required kernel work-package preparation procedure.
 - `docs/standards/prompt-wording-guidance.md` — required wording standard for kernel/science execution prompts.
 - `docs/standards/mechanical-refactor-authoring-guide.md` — mechanical refactor authoring and closure loop.
@@ -27,13 +31,20 @@
 5. Delegate gate frequency and lifecycle to the testing/gate strategy. Retain
    specialized correctness and evidence obligations in their owning standards.
 6. Use concrete path-scoped language and runnable checks; avoid broad inspirational prose.
+7. Any standard, package, prompt, or contract that changes a production
+   numerical solver must preserve the single-authority rules in
+   `numerical-solver-architecture.md`; do not encode a historical solver
+   fallback as a safety or compatibility mechanism.
 
 ## Prompt Wording Maintenance
-- Kernel/science kickoff prompts should start with an explicit local-repository scope sentence.
-- Default execution mode is package-end-to-end; phase-only prompts are exception-only and must state rationale plus next trigger.
-- Required reading lists should name exact files.
-- Prompts must preserve contract-first sequencing, canonical `SC-*` authority, baseline provenance when applicable, typed guards, no silent defaults, and autonomous execution expectations.
-- If a false-positive block occurs, record the shorter resumed prompt shape in package artifacts.
+- A kickoff may simply reference the active bounded checkpoint in package.md; no copied
+  prompt, magic scope/delegation phrase or separate reading list is required.
+- Put authorized scope, relevant authority sections, acceptance and selected
+  checks in that single record. Do not invent external-action restrictions.
+- Preserve contract-first, canonical `SC-*`, applicable baseline provenance,
+  typed guards and autonomous execution through the governing references.
+- Reading metrics are optional. Review counts and fix verification follow the
+  common package guide; do not restate a stricter generic lifecycle in templates.
 
 ## Validation Checklist
 - Confirm referenced paths exist after any move.

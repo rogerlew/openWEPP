@@ -1,0 +1,9 @@
+[Unit]
+Description=Check openWEPP routine cache expiry daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target

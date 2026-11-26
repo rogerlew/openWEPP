@@ -1,0 +1,6 @@
+{
+  "production_rs_manifests_tests": "exact baseline",
+  "captured_diagnostic_files": 37,
+  "changed_live_document_links": "PASS",
+  "historical_archive": "byte-exact; original relative authority links are historical"
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Expire idle openWEPP routine Cargo targets
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/openwepp/routine-prune.env
+ExecCondition=/usr/bin/test -e ${OPENWEPP_ROUTINE_POOL}
+ExecStart=/usr/bin/python3 -B ${OPENWEPP_CACHE_TOOL} prune --pool ${OPENWEPP_ROUTINE_POOL} --max-idle-days 7
+SuccessExitStatus=75
+Nice=10
+NoNewPrivileges=yes

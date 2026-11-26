@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Resolved 5 packages in 134ms
+Downloading numpy (15.9MiB)
+Downloading pandas (10.5MiB)
+ Downloaded numpy
+ Downloaded pandas
+Prepared 4 packages in 399ms
+Installed 4 packages in 10ms
+ + numpy==2.5.2
+ + pandas==3.0.5
+ + python-dateutil==2.9.0.post0
+ + six==1.17.0

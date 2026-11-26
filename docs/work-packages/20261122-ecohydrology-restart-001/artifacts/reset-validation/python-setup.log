@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/reset-python
+  scratch: /tmp/openwepp-roger-reset-python
+  cache:   /workdir/.cache/openwepp
+Using CPython 3.12.14 interpreter at: /nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/bin/python3.12
+Creating virtual environment at: .venv
+Activate with: source .venv/bin/activate

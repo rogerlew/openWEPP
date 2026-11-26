@@ -18,42 +18,56 @@
   `tools/agents/find-agents --all` for the full inventory and
   `docs/agent-guidance-map.md` for the current index.
 
+## Development Environment
+- Enter the pinned Nix environment with `tools/dev/develop`, not repository-root
+  `nix develop`; see `tools/dev/README.md` for small toolchain inputs and retention.
+- Package-owned environment pins and cache disposal follow
+  `docs/standards/bounded-agent-execution.md#development-environment-and-cache-lifecycle`.
+
 ## Local Python Environment
 - Repo-local Python tooling should use `.venv/bin/python`.
 - `.venv` is an untracked local environment; do not commit it.
 - If pip is missing, run `.venv/bin/python -m ensurepip --upgrade` before installing packages.
 
 ## Core Directives
-- `??` in a prompt means provide critical analysis only; do not implement code.
-- Ask for clarification when requirements or debug context are ambiguous.
-- Keep docs terse: Codex loads context in bulk and does not compress verbose guidance.
-- Work packages are autonomous execution specs; front-load enough planning, context, evidence, review, verification, and gates for no-intervention execution.
-- Do not split work into tiny diagnostic-only packages unless authority, safety, validation-cost, or write-set boundaries require it.
-- Substantive implementation work must occur within an authorized `docs/work-packages/<id>/` scope, or as user-directed follow-on work from that package.
-- If follow-on work extends beyond the current package objective/write set, evaluate closing the package and planning a new one first.
-- For package-required subagent review, verification, comparator, or parallel
-  work, follow `docs/work-packages/AGENTS.md` and the standing user
-  authorization wording in `docs/standards/prompt-wording-guidance.md`.
-- Producer-only, skeleton-only, counter-only, or shadow-only evidence cannot close
-  endpoint, direct-path, publication, or cutover claims. The real downstream
-  consumer must be proven to read the new path.
-- Do not create or switch git branches unless the user explicitly asks.
-- Keep required scaffold/intermediate commits local and push once per stable
-  increment unless an explicit remote checkpoint is necessary.
+- `??` means critical analysis only; no implementation.
+- **Owner direction: deployable speed is a prerequisite, not later polish.**
+  A numerically correct model that misses the adopted runtime budget is not an
+  acceptable deployable result. Recover existing targets before proposing work;
+  never ask the owner to restate recorded targets or silently replace them.
+  Keep target, measured/estimated cost, evidence limits and remaining gap at the
+  front of the active package and in performance-relevant handoffs. When cost
+  misses the budget or feasibility is unestablished, prioritize bounded cost
+  reduction/feasibility work over further solver elaboration; do not indefinitely
+  defer performance behind correctness. Preserve scientific acceptance and
+  distinguish CPU, wall time, proposal, completed OFE-day and whole-run costs.
+- Work within authorized packages or user-directed follow-on scope; see
+  docs/work-packages/AGENTS.md for execution, independent closure and handoff.
+- Keep one maintained `package.md` per work-package. The common guide owns
+  consequence-based review counts and reviewer-owned fix verification; no
+  universal separate handoff, artifact checklist, or fresh verifier wave.
+- Astra orchestrates work-packages: see docs/work-packages/role-orchestration.md.
+  Execute authorized package scope under docs/standards/bounded-agent-execution.md;
+  preserve explicit owner bounds, acceptance and recoverable source at every pause.
+- Preserve unrelated dirty/staged work. Do not create/switch branches without
+  explicit user direction. Keep scoped commits local unless pushing is authorized.
 - TESTGATE and the gate planner are frozen historical tooling. Do not dispatch,
-  repair, or extend them for prospective work. Run applicable canonical
-  validation commands directly and record what actually ran. Defunct Omarchy
-  and retained forest1 records remain historical evidence and do not occupy a
-  live queue.
-- Do not add fallback wrappers that silently mask missing required dependencies; prefer explicit failures.
-- Correctness over completion: do not mark work complete when known invariant, closure, or contract violations remain unresolved.
-- Inherit the agentic governance posture from wepppy. openWEPP is the simulation engine, not a separate culture.
+  repair, extend or replace them with prospective authority machinery.
+- No silent dependency fallbacks. One canonical numerical solver per physical
+  regime; nonconvergence follows its canonical adaptive response or typed failure.
+  Production numerical solvers must not accrete historical fallback chains.
+  Follow docs/standards/numerical-solver-architecture.md and ADR-0044 for solver
+  work; superseded paths are deleted, quarantined historical chains not extended.
+- openWEPP inherits wepppy's agentic governance posture.
 
 ## Kernel and Science Authority
 - For kernel-affecting work, including runtime projection that controls kernel branches, read `docs/specifications/science-contracts/AGENTS.md` before edits.
 - For work-package preparation, execution, review, verification, or closure, read `docs/work-packages/AGENTS.md`.
 - For prompt wording and reusable standards, read `docs/standards/AGENTS.md` plus the referenced standard.
 - Canonical process contract authority lives in `docs/specifications/science-contracts/contracts/SC-<DOMAIN>-<NNN>.md`.
+- Read affected canonical sections and their scientific dependencies, including
+  in single-file contracts; links alone do not require full recursive onboarding.
+  All applicable authority remains binding. Expand reading when impact is unclear.
 - Work-package artifacts are evidence, not authority replacement; authoritative science remains an implementation obligation when calibration data are limited, with claims governed by ADR-0042 and `docs/work-packages/AGENTS.md`.
 - Do not implement provisional, surrogate, or heuristic process-physics math in production kernel/runtime publication paths.
 - For legacy migration, implementation target is baseline-authoritative physics migration from `/workdir/wepp-forest_260430_baseline`, not behavioral approximation.
@@ -103,51 +117,36 @@ openWEPP is the Rust simulation engine. openWEPP owns its architecture and scien
 
 ## Documentation Map
 - Work packages: `docs/work-packages/AGENTS.md`, `docs/work-packages/README.md`, `docs/codex_exec_plans.md`, `docs/defect_closure_execplans.md`.
-- Agent instruction discovery: `docs/agent-guidance-map.md`,
-  `tools/agents/find-agents`.
-- Array-native burn-down ExecPlans: R4 hydrology direct paths in `docs/work-packages/r4-burndown-execplan.md`; R5 full OFE-day direct path in `docs/work-packages/r5-burndown-execplan.md`.
+- Agent instruction discovery: `docs/agent-guidance-map.md`, `tools/agents/find-agents`.
+- Reset delivery: `docs/specifications/ecohydrology-incremental-delivery.md` and `docs/work-packages/20261122-ecohydrology-restart-001/package.md`. The reset baseline is not authorization to restore later ecohydrology implementation; archived main is evidence only.
 - Science contracts: `docs/specifications/science-contracts/AGENTS.md`, `docs/specifications/science-contract-authoring-procedure.md`, `docs/specifications/science-contracts/kernel-process-contract-profile.md`, `docs/specifications/science-contracts/index.md`.
-- Standards and prompt wording: `docs/standards/AGENTS.md`, `docs/standards/kernel-work-package-preparation.md`, `docs/standards/prompt-wording-guidance.md`, `docs/standards/mechanical-refactor-authoring-guide.md`, `docs/standards/local-ci-gate-selection.md`.
+- Standards: `docs/standards/AGENTS.md`, `docs/standards/numerical-solver-architecture.md`, `docs/standards/kernel-work-package-preparation.md`, `docs/standards/prompt-wording-guidance.md`.
 - Canonical gate lifecycle: `docs/standards/testing-and-gate-strategy.md`.
 - Local CI timing tooling: `tools/local_ci/README.md`.
 - Adjudicated CRAP gate: `tools/release/README.md`.
 - Rust crates: `crates/AGENTS.md`.
 - Tests: `tests/AGENTS.md`.
-- Numerics: `docs/numerics/README.md`.
-- Subprocess orchestration: `docs/decisions/0004-subprocess-hillslope-orchestration.md`.
-- Architecture/science-contract strategy: `docs/decisions/0011-architecture-first-top-down-science-contracts.md`.
-- Legacy baseline anchor: `docs/decisions/0012-legacy-wepp-260430-baseline-anchor.md`.
-- Comparator distrust / flag-not-target posture: `docs/decisions/0017-re-pin-operational-distrust-comparator-is-flag-not-target.md`.
-
-## Subsystem Maps
-- Nearest `AGENTS.md` wins. See the documentation map above for local playbooks; add new subsystem entries there rather than duplicating detailed guidance in root.
+- Numerics and key ADRs: `docs/numerics/README.md`; ADR-0004 (subprocess), ADR-0011 (architecture), ADR-0012 (baseline), ADR-0017 (comparator), and ADR-0044 (solver anti-accretion).
 
 ## Security Guardrails
 - Never commit secrets or tokens.
 - Preserve validation, typed guards, fail-closed behavior, and serialization safeguards.
 - For edits touching external-authority suite posture, cohort fixtures, or required-case bindings, run source-level anti-evasion guards before disposition: `bash tools/release/check_authority_suite_antievasion.sh` and `cargo nextest run --test auth11_required_suite_obligation_guards_contract`.
 
-## Agent Feedback Loop
-- Treat avoidable friction as diagnostic signal about codebase, docs, tooling, or task framing.
-- Surface concise, actionable feedback when it materially improves clarity or agent-facing interfaces.
-- Distinguish confirmed defects, local painpoints, and speculative improvements.
-
 ## Truthfulness
 - Match verbs to evidence. Label evidence class (`Static:` vs `Ran:`) at the top of reviews and audits.
 - A validator (`cargo check`, `cargo build`) is not the workflow (`cargo nextest run`, comparator harness run).
 - When skipping execution, say so plainly.
 
-## Root Exclusions
-- Do not place long tutorials, prompt templates, package procedures, or contract authoring manuals in this file.
-- Do not duplicate subsystem instructions already maintained in nested `AGENTS.md` files.
-- Move growing sections to canonical docs and leave short binding pointers here.
+## Guidance maintenance
+Keep root a concise invariant/router. Procedures belong in their task-owning
+guides. Find nearest instructions, then targeted module/contract/package evidence
+when blocked. Record confirmed tooling friction concisely. Never turn reading
+targets into permission to omit authority or stop authorized work.
 
-## If Blocked
-- Check the nearest subsystem `AGENTS.md`, then module README, contract, package, and tests.
-- Reuse existing patterns from adjacent code before introducing new abstractions.
-- Ask a human when requirements are unclear or an external dependency blocks progress.
-
-## Root Size Policy
-- Keep this file within roughly 100-160 lines.
-- If a section grows beyond quick onboarding value, move detail to a canonical doc and leave a pointer.
-- Prefer stable links over copied prose; re-check line count after major edits.
+## Worktree lifecycle
+- One mutable writer owns each worktree. Keep required source, inputs, raw
+  evidence and Nix pins durable outside `/tmp`, with owner and release condition.
+- Retention/recovery review precedes worktree or cache removal. Do not use
+  blanket `git worktree prune`; preserve per-worktree isolation and host-heavy
+  locks, including the `ow-dev-01` policy in its retained host baseline record.

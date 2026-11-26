@@ -5,6 +5,8 @@ implementation work.
 
 | Standard | Scope | Status |
 |---|---|---|
+| [storage-cleanup.md](storage-cleanup.md) | Periodic storage inventory, cache retention, verified executable archival, safe removal, and custody reconciliation | Active |
+| [numerical-solver-architecture.md](numerical-solver-architecture.md) | Production solver single authority, physical-regime dispatch, successor deletion, nonconvergence behavior, and anti-accretion evidence | Active |
 | [rust-scientific-coding-standard.md](rust-scientific-coding-standard.md) | Rust code structure, comments, naming compatibility with legacy WEPP symbols, QA gates | Active |
 | [kernel-work-package-preparation.md](kernel-work-package-preparation.md) | Kernel/science work-package authoring, contract-first sequencing, conservation/output acceptance gates | Active |
 | [module-test-enhancement-authoring-guide.md](module-test-enhancement-authoring-guide.md) | Module test-enhancement work-package authoring; coverage closure threshold, obligation-to-test binding, eligible-surface exclusions | Active |

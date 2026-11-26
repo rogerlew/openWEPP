@@ -140,7 +140,8 @@ Before an implementation increment closes:
 
 1. reconcile the exact terminal diff with declared intent and write set;
 2. run affected-language formatting and warnings-denied lint for affected
-   packages and applicable reverse dependents;
+   packages and applicable reverse dependents (the prospectively selected
+   bounded inherited-lint policy below may apply);
 3. run component and contract-obligation tests owned by the changed surface;
 4. prove current A0 authority admission and run every applicable A1 hard
    invariant and A3 constitutive-authority suite;
@@ -161,6 +162,24 @@ Documentation-only increments run affected documentation, reference, schema,
 catalog, and generated-drift checks. They do not run Rust requirements solely
 because the repository contains Rust.
 
+### Bounded inherited-lint policy
+
+Before implementation, a bounded noncritical package may select no-new-relevant-
+diagnostics acceptance in place of green Clippy when the baseline already fails.
+Run the same command/toolchain against baseline and candidate; compare actual
+diagnostics by lint, source location/content and relevant dependency surface,
+not counts alone. Record both failures, evidence of inheritance and the reviewer's
+assessment. New or materially changed diagnostics must be fixed or explained as
+an equivalent relocation with independent review. Ambiguous attribution blocks.
+Missing builds, tests, scientific evidence or a correctness/security issue cannot
+be accepted by this policy. It does not apply to critical changes, campaign or
+release closure, nor a package explicitly tasked with clearing the lint debt.
+
+This is prospective acceptance, never a rewrite of historical failed gates.
+A valid negative experiment may be COMPLETE for its stated study objective while
+integration/release readiness remains NOT QUALIFIED. Retain separate conclusions
+in package.md; completion never implies an unperformed production qualification.
+
 ### 6.3 Campaign Checkpoint
 
 A campaign checkpoint integrates multiple increments when its package names a
@@ -175,9 +194,10 @@ Campaign closure requires an exact clean commit and runs workspace formatting,
 warnings-denied Clippy, full-workspace correctness regression, full doctests,
 placeholder/stub scanning, cargo-deny, and every campaign-owned contract,
 consumer, conservation, comparator, empirical, external-authority, stability,
-provenance, assurance, and distribution obligation. It includes required dual
-review/verification and resolves every failed, stale, blocked, deferred, and
-unmapped item. Optional coverage/CRAP remains observational under ADR-0041.
+provenance, assurance, and distribution obligation. It includes independent
+reviews and reviewer-owned fix verification selected under the common package
+guide and resolves every failed, stale, blocked, deferred, and unmapped item.
+Optional coverage/CRAP remains observational under ADR-0041.
 
 ### 6.5 Release Qualification
 
@@ -311,7 +331,41 @@ publication, or protected-data boundary explicitly requires stronger
 provenance, use that boundary's separately owned identity mechanism. Do not
 generalize it into routine increment admission.
 
+### Identity membership and change impact
+Record source identity (commit or base plus retained diff), relevant execution
+inputs, exact binary when used, commands and results in package.md. Use a
+manifest when needed to identify a large or external input set; there is no
+routine requirement for three identity manifests or hashes of narrative signoffs.
+Scientific measurements retain exact source/build, fixture/configuration,
+environment and protocol identities needed to reproduce the claim. Reviews bind
+inspected source/claims; a final bounded diff check detects substantive drift.
+Markdown is not automatically editorial. Existing identity/compare utilities are
+optional aids, not admission gates. Reviewers assess relevant dependency changes.
+
+| Changed input | Affected assurance and required response |
+| --- | --- |
+| Source/build inputs/executable/fixture/config/relevant environment/commands/protocol | Invalidate affected experiment and dependent claims; rerun affected evidence unless an explicit dependency proof demonstrates exclusion. |
+| Result row/reconstruction code or output | Invalidate affected claim assurance; independently verify corrections and rerun affected reconstruction/evidence. |
+| Authority/acceptance threshold/predicate/exception/scope | Substantive; invalidate affected assurance, re-adjudicate against legitimate criteria and rerun where required; no retrospective self-waiver. |
+| Claim/verdict/number/unit/interpretation | Substantive even in a report; inspect/review/verify affected claims, rerun evidence if its support changed. |
+| Broken/moved required reference | No reuse until resolution and equivalent authority are verified; inspect affected dependency and acceptance bindings. |
+| Genuinely equivalent spelling/format/layout | Preserve unchanged substantive evidence/reviews only after accountable bounded diff inspection; update publication identity. |
+| Accepted finding fix | Verify actual fix and obtain focused re-review; a new hash alone does not resolve it. |
+| Unknown impact | Explicit conservative escalation or authority clarification; never editorial by default. |
+
+Record who classified impact, the exact diff, affected identities/dependencies,
+retained assurance and checks performed. Independent reviewers challenge the
+classification. Hash comparison detects changed bytes, never semantic equivalence.
+Unchanged review portions may be referenced; changed portions must be inspected.
+Publication changes do not recursively invalidate their own signoffs: freeze the
+substantive cut, review it, then bind the final collection separately and perform
+a bounded final diff check. Changed substantive claims reopen affected assurance.
+Campaign/release exact-clean-source requirements in section 6 remain binding.
+
 ## 11. Campaign Deferral
+
+See section 10 for identity and accountable reuse; no identity utility may
+assign campaign deferral or waive acceptance.
 
 A package may assign a campaign-owned requirement to a later boundary before
 implementation when it records:
@@ -429,12 +483,16 @@ Review checks:
 - evidence identity/reuse;
 - underlying correctness/science/security/protected-data obligations;
 - source-coupled guard migration without semantic weakening;
-- line-count governance; and
+- material maintainability concerns and explicitly owned size targets; and
 - truthful package/prompt/catalog status.
 
-Package-required independent review and verification remain binding. Review
-economy may reuse unchanged evidence but cannot reduce the required independent
-perspective.
+Independent review count follows docs/work-packages/AGENTS.md: zero for editorial
+work, one for bounded work, two for consequential changes. Reviewers verify their
+assigned fixes; fresh terminal verifiers require a named distinct risk or release
+obligation. Scientific independent reconstruction is preserved, not replaced by
+review count. Block on concrete defects or unmet acceptance, not formatting
+preferences, missing redundant narratives or optional reading measurements.
+Keep findings, fix evidence and disposition in the single package.md record.
 
 ## 19. Transition
 

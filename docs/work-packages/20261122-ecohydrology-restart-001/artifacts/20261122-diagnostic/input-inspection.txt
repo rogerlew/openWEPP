@@ -1,0 +1,312 @@
+2026-11-22T08:18:49Z
+dfd0926b53a5479cbd4a4def42b41d53f3b14b5a
+9a640496cc37feec3a2f3ca8e6b50f9ef5c566cb
+13a2c14da0499eba42290b1202f2e95fa7708f37389f61975f8ffde3f7d5f01c  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator/src/snow_stage3_v11_adaptive_production_tests.rs
+e792476eac08eb12431e4f12272eeb00fe8845121261efbf0d7b3b49324c4066  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator/src/v9_real_consumer_shadow_wb14_tests.rs
+5595dac0a63a6c4c9f08cb413eef38a56033a1b69d50b2803d4692dacdb1b8ad  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator/src/v11_covered/canonical_covered_solver_test_audit.rs
+0b7120595faf5b1453b0c7f6f1c05d2b9b3ac422adc903c8bbf03aa95033aa58  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-land-surface-energy/src/m1_coupled_tests.rs
+9334e4aad1d984f4634ba9bd55418a43d2e0d413c99ab4e83823f0d9266c5bf8  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator/src/v9_real_consumer_shadow_tests.rs
+fn run_native_mixed_phase_terminal_body() -> NativeMixedPhaseFixtureOutcomeV1 {
+    SHORT_SUPPORT_REQUESTED.with(|value| value.set(false));
+    SHORT_SUPPORT_DURATION_NS.with(|value| value.set(1_800_000_000_000));
+    begin_adaptive_controller_test_audit(AdaptiveControllerTestPolicyV1::default());
+    begin_adaptive_performance_test_audit();
+    begin_adaptive_comparison_test_audit();
+    let _native_physical_audit =
+        crate::v9_real_consumer_shadow::begin_covered_native_physical_path_audit_v1();
+    crate::v9_real_consumer_shadow::v11_covered::begin_covered_carrier_support_audit();
+    crate::v9_real_consumer_shadow::v11_covered::begin_covered_carrier_live_consumption_audit();
+    begin_terminal_batch_production_audit();
+
+    let fixture =
+        super::execute_complete_wb14_cadence_fixture(super::CompleteWb14CadenceFixtureRequestV1 {
+            runtime_swe_m: 0.000_6,
+            initial_cold_delta_k: 0.0,
+            include_child_17: false.into(),
+            hard_boundary_ns: Some(60_000_000_000),
+            expect_dynamic_proposal: false.into(),
+            second_lane_swe_m: None,
+            terminal_event: true.into(),
+            capture_terminal_failure: false.into(),
+            solid_reappearance: false.into(),
+            production_only: true.into(),
+        })
+        .expect("native mixed-phase terminal fixture result");
+fn ordinary_deferred_custody_native_mixed_phase_real_workflow() {
+    use openwepp_land_surface_energy::snow_accuracy_policy::Policy;
+
+    assert_eq!(
+        Policy::current(),
+        Policy::R0,
+        "this workflow requires a fresh test process; a thread cannot reset the policy OnceLock"
+    );
+    let observer = crate::snow_stage3_v11_attachment::deferred_soil_test_observer::arm();
+    let mut scope = V39FixtureScope::begin();
+    let value = run_native_mixed_phase_terminal_body();
+    let audit = scope.take_audit();
+    let rows = crate::snow_stage3_v11_attachment::deferred_soil_test_observer::take(observer);
+    let total_joins = build_total_selected_joins(&rows);
+    assert!(
+        total_joins.iter().all(|join| !join.attempts.is_empty()),
+        "every selected receipt must retain complete return-attempt evidence"
+    );
+    assert_eq!(
+        value.fixture.fixture_inputs["runtime_swe_m_bits"],
+        serde_json::json!(0.000_6_f64.to_bits())
+    );
+    assert_eq!(
+        value.fixture.fixture_inputs["hard_boundary_ns"],
+        serde_json::json!(60_000_000_000_u128)
+    );
+    assert_eq!(
+        value.production.0.parent_support.end_ns().get(),
+        1_800_000_000_000
+    );
+    let ordinary_outputs = assert_ordinary_phase_proofs(&rows, &total_joins);
+    assert_snow_free_handoff(&rows, &ordinary_outputs);
+    assert_native_mixed_phase_integrated_promotion_v1(&value, audit, (1, 0, 0));
+}
+fn native_v2_parent_end_contract_control_retains_then_closes_deferred_soil() {
+    use openwepp_land_surface_energy::snow_accuracy_policy::Policy;
+
+    // Frozen, independent contract-control inputs.  Do not merge these with
+    // the V39 mixed-phase fixture: this control is the existing two-lane
+    // terminal/survivor constructor under the canonical NativeMultiOfe
+    // selector, and runs on the ordinary test stack.
+    const LANE_ONE_RUNTIME_SWE_M: f64 = 0.000_8;
+    const LANE_TWO_RUNTIME_SWE_M: f64 = 0.005;
+    const TERMINAL_EVENT: bool = true;
+    const SHORT_SUPPORT: bool = true;
+
+    assert_eq!(Policy::current(), Policy::R0);
+    let _selector = NativeMultiOfeParentEndSelectorScope::begin();
+    let observer = crate::snow_stage3_v11_attachment::deferred_soil_test_observer::arm();
+    let (_, _, batches, _, _, _, _) = run_complete_owner_on_large_stack(
+        LANE_ONE_RUNTIME_SWE_M,
+        None,
+        Some(LANE_TWO_RUNTIME_SWE_M),
+        TERMINAL_EVENT,
+        AdaptiveControllerTestPolicyV1::default(),
+        SHORT_SUPPORT,
+    );
+    let rows = crate::snow_stage3_v11_attachment::deferred_soil_test_observer::take(observer);
+    assert!(
+        batches.iter().any(|batch| {
+            batch.ending_terminal_lanes == vec![1] && batch.ending_surviving_lanes == vec![2]
+        }),
+        "coverage is required: frozen control must retain its actual terminal lane and survivor"
+    );
+fn selected_parent_support_end_ns() -> u128 {
+    if adaptive_production_path_coverage::short_support_requested() {
+        adaptive_production_path_coverage::short_support_duration_ns()
+    } else {
+        1_800_000_000_000
+    }
+}
+
+fn selected_parent_support() -> openwepp_coupled_time::TimeSupport {
+    openwepp_coupled_time::TimeSupport::new(
+        ModelTimeNs::new(0),
+        ModelTimeNs::new(selected_parent_support_end_ns()),
+    )
+    .expect("selected parent support")
+}
+    let support_end_ns = selected_parent_support_end_ns();
+    let support_seconds = support_end_ns as f64 / 1_000_000_000.0;
+    let base_interval = day_input(&fixture).intervals.remove(0);
+    let interval = segment_interval(&base_interval, support_end_ns, 41, 0.0);
+    let mut interval = interval;
+    if equilibrium_fixture {
+        let temperature_k: f64 = 273.15;
+    if terminal_event {
+        stage3_hourly.radiation_mj_m2 = 1_000.0;
+    }
+    if solid_reappearance {
+        // The legacy snow-depth operand is ten times its liquid-water
+        // equivalent. Keep active precipitation on the water-equivalent basis
+        // used by the phase-debit closure.
+    fn day_input(fixture: &EndpointFixture) -> DirectV9ShadowDayInput {
+        let base_vegetation = fixture.receipt.forcing().clone();
+        let intervals = (0..INTERVALS_PER_DAY)
+            .map(|index| {
+                let mut forcing = fixture.forcing.clone();
+                forcing.transaction_id = TransactionId(41 + index as u128);
+                forcing.forcing_sha256 = forcing.canonical_sha256().expect("forcing digest");
+                DirectV9ShadowIntervalInput {
+                    lse_forcing: forcing,
+                    vegetation_forcing: base_vegetation.clone(),
+                    wb14_parameters: vec![DirectOfeWb14Parameters {
+                        ofe_id: OfeId::try_new("ofe-1").expect("OFE"),
+                        effective_conductivity_m_s: 1e-6,
+                        matric_potential_m: 0.1,
+                        infiltration_storage_capacity_m: 0.04,
+                    }],
+                }
+            })
+            .collect();
+        DirectV9ShadowDayInput::try_new(0, intervals).expect("shadow day input")
+fn separate_accuracy_case_supports(
+    case_id: &str,
+    cadence_seconds: u64,
+) -> Vec<super::M1SeparateAccuracySupportSpec> {
+    assert_eq!(
+        separate_accuracy_sha256(ORIGINAL.as_bytes()),
+        "4b324b0a9c136f2203e8073ca260db5be9e7dd07722a37aec60f2cd528be2d54",
+        "the embedded base must be the authenticated byte identity"
+    );
+    let mut output = Vec::new();
+    let mut start = 0_u64;
+    while start < duration_s {
+        let segment = segments
+            .iter()
+            .find(|segment| {
+                let begin = segment["start_s"].as_u64().expect("segment start");
+                let finish = segment["end_s"].as_u64().expect("segment end");
+                begin <= start && start < finish
+            })
+            .expect("authenticated segment covering support start");
+        let segment_end = segment["end_s"].as_u64().expect("segment end");
+        // The frozen greedy policy ends a support at a forcing transition,
+        // even where that leaves a shorter final support in its parent.
+        let parent_end = ((start / 1_800) + 1) * 1_800;
+        let end = (start + cadence_seconds)
+            .min(segment_end)
+            .min(parent_end)
+            .min(duration_s);
+        let forcing = &segment["boundary_overrides"];
+        let mut json = original.clone();
+        let inputs = json["inputs"].as_object_mut().expect("base inputs object");
+        inputs.insert("interval_s".to_owned(), Value::from((end - start) as f64));
+        for field in [
+            "air_temperature_k",
+            "air_specific_humidity_kg_kg",
+            "atmospheric_downward_longwave_w_m2",
+        ] {
+            }
+            coordinates
+        };
+        let rain_enthalpy =
+            4_218.0 * (separate_accuracy_number(forcing, "top_liquid_temperature_k") - 273.15);
+        let input = M1CoupledColumnInput::from_covered_column(
+            column,
+            [
+                M1PhaseReservoirInput::new(
+                    "stratum-z-upper::forest",
+                    initial_mass[0],
+                    initial_enthalpy[0],
+                ),
+                M1PhaseReservoirInput::new(
+                    "stratum-a-lower::forest",
+                    initial_mass[1],
+                    initial_enthalpy[1],
+                ),
+            ],
+            conditions(),
+            topology_binding(),
+        );
+        let input = if rate > 0.0 {
+            input.with_top_liquid_specific_enthalpy(rain_enthalpy)
+        } else {
+            input
+        };
+        let mapped = super::m1_separate_accuracy_reconstruct_reduced_for_test(
+            &input,
+            trial_coordinates,
+            true,
+        )
+        .expect("authenticated mapped common seed");
+        output.push(super::M1SeparateAccuracySupportSpec {
+            case_id: case_id.to_owned(),
+            support_id: output.len() as u32,
+            input,
+            seed: M1CoupledColumnTrial::from_coordinates(mapped),
+        });
+a298067c9bd5e2ef37708b66fdfcb7c0208fcc776af6271bbb897b40cb5e91a6  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator/src/snow_stage3_v11_native_fixture.rs
+907f0a5d85be8964a521bdd761d5ec5bb5d86ee691aef1f9562d049fed542ae8  /workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-persisted-restart-v1/src/snow_stage3_v11_native_receipt_route_tests.rs
+pub fn restart_authority_native_initial_terminal_fixture_v1(
+    case: NativeInitialTerminalFixtureCaseV1,
+) -> NativeInitialTerminalFixtureV1 {
+    let (swe_m, cold_delta_k, climate_source) = match case {
+        // ChronologyCase::deposition_meltout exact literals: initial represented
+        // snow mass 0.000_6 m and cold_delta_k 0.0; only these fields are used.
+        NativeInitialTerminalFixtureCaseV1::ColdEarlier => {
+            (0.000_6, 0.0, NATIVE_PREPARED_DAY_ORDINARY_CLIMATE_V1)
+        }
+        NativeInitialTerminalFixtureCaseV1::WarmReceiver => {
+            (0.000_6, 0.0, NATIVE_PREPARED_DAY_WARM_CLIMATE_V1)
+        }
+    };
+    let climate =
+        parse_climate_from_str(climate_source, ParserMode::Strict).expect("native initial climate");
+    let request =
+        build_hillslope_climate_runtime_request(&climate).expect("native initial climate request");
+    .expect("native initial provider attachment");
+    let provider = attachment
+        .prepare_repository_provider_day(&request, 0)
+        .expect("native initial provider day");
+    let template = DirectV9ShadowIntervalInput {
+        lse_forcing: endpoint.forcing.clone(),
+        vegetation_forcing: endpoint.receipt.forcing().clone(),
+        wb14_parameters: wb14_parameters(&endpoint),
+    };
+    let supports = native_complete_attachment_supports(
+        &attachment,
+        &provider,
+        &template,
+        1,
+        0,
+        &stage3_inputs(swe_m, cold_delta_k),
+    );
+    assert_eq!(supports.len(), STAGE3_V11_PARENT_SUPPORT_COUNT);
+    let prepared = PreparedStage3V11DayV1::bind_production_provider_day(&provider, 0, supports)
+        .expect("native initial provider-bound day");
+    NativeInitialTerminalFixtureV1 {
+        attachment,
+        prepared,
+        request,
+        publication_inputs,
+    }
+fn native_warm_receiver_after_terminal_receiver_custody_resumes_and_archives_v1() {
+    std::thread::Builder::new()
+        .name("native-warm-receiver-after-terminal".to_owned())
+        .stack_size(64 * 1024 * 1024)
+        .spawn(|| {
+            use openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::{
+                DirectSnowStage3V11InterruptionPostureV2,
+            };
+            use openwepp_hillslope_orchestrator::snow_stage3_v11_native_fixture::{
+                restart_authority_native_initial_terminal_fixture_v1,
+                NativeInitialTerminalFixtureCaseV1,
+            };
+
+            openwepp_land_surface_energy::snow_accuracy_policy::Policy::B01
+                .install()
+                .expect("B01 native warm receiver custody policy");
+            let Some(compiled_source) = option_env!("OPENWEPP_B01_SOURCE_SHA256") else {
+                panic!("compiled native warm source identity");
+            };
+            let invoked_source = std::env::var("OPENWEPP_B01_SOURCE_SHA256")
+                .expect("invoked native warm source identity");
+            assert_eq!(invoked_source, compiled_source);
+            let Some(compiled_inputs) = option_env!("OPENWEPP_B01_BUILD_INPUTS_SHA256") else {
+                panic!("compiled native warm build-input identity");
+            };
+            let invoked_inputs = std::env::var("OPENWEPP_B01_BUILD_INPUTS_SHA256")
+                .expect("invoked native warm build-input identity");
+            assert_eq!(invoked_inputs, compiled_inputs);
+
+            let fixture = restart_authority_native_initial_terminal_fixture_v1(
+                NativeInitialTerminalFixtureCaseV1::WarmReceiver,
+            );
+                        bytes,
+                    );
+
+                    restored
+                        .finish_in_progress_prepared_day_v2(&fixture.prepared)
+                        .expect("resume native warm receiver once");
+                    restored
+                        .restart_authority_complete_commit_and_stage_archive_day_v3(publication_inputs)
+                        .expect("complete and stage native warm archive once");
+                    let entry = restored
+                        .pending_committed_day_evidence_v1()
+                        .expect("native warm staged archive evidence")

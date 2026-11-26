@@ -1,5 +1,237 @@
 # Work Packages
 
+## Reset-era routing
+
+Only [the active locator](active.md), the current reset package, and the
+[incremental-delivery specification](../specifications/ecohydrology-incremental-delivery.md)
+are prospective. The catalog below is historical evidence. Links to records not
+carried into this baseline point to exact archived main `dfd0926b`; that archive
+does not imply inclusion of local uncommitted evidence.
+
+- [20261005 Cold-canopy M1 capture readiness](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-cold-canopy-capture-readiness-001/package.md): historical scaffold; not a reset pickup.
+
+- [20261005 Nix storage lifecycle](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-nix-storage-lifecycle-001/package.md): historical storage evidence; current lifecycle policy remains carried governance.
+
+- [20260912 B01 WB14 available-source red witness](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260912-b01-wb14-available-source-red-witness-001/package.md): historical HOLD.
+
+- [20260911 B01 WB14 evidence interface design](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-b01-wb14-evidence-interface-design-001/package.md): historical incomplete record.
+
+- [20260911 B01 WB14 source reconciliation](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-b01-wb14-source-reconciliation-001/package.md): historical assessment.
+
+- [20260911 B01 WB14 verified cadence repair](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-b01-wb14-verified-cadence-repair-001/package.md): historical evidence.
+
+- [20260911 Astra package orchestration](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-astra-package-orchestration-001/package.md): historical governance evidence.
+
+- [20260911 Bounded execution and external Pro review](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-bounded-execution-external-review-001/package.md): historical governance evidence.
+
+- [20260909 Stage 3 bounded attribution and recomputation](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260909-stage3-attribution-recomputation-001/artifacts/final-disposition.md): historical HOLD.
+
+Current-work locator: [active index](active.md). Start there and at the named
+package.md; this catalog preserves historical evidence. Older handoff links remain
+historical entrypoints; new state belongs in package.md. Prospective rules
+in [the common guide](AGENTS.md) supersede duplicated process tutorials below.
+
+## 20260909-stage3-compact-cost-breakdown-001
+
+COMPLETE CHARACTERIZATION: observation-only authenticated one-OFE cost attribution
+and ranked next-architecture recommendation. No optimization; production HOLD. See
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260909-stage3-compact-cost-breakdown-001/package.md).
+
+## 20260908-stage3-hotpath-jacobian-reference-and-prototype-001
+
+EXECUTED HOLD: isolated J implemented and evaluated; 9.44x local acceleration,
+0.423% whole-run savings, rejected by frozen memory bound. Production HOLD. See
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260908-stage3-hotpath-jacobian-reference-and-prototype-001/package.md).
+
+## 20260908-stage3-residual-jacobian-prototype-001
+
+COMPLETE — `INCONCLUSIVE_WITH_BOUND`: the contract-first isolated A-versus-J experiment
+stopped before J. A lawful active-stem corpus passed exact replay, but the frozen
+baseline oracle admitted 0/16 columns. Proposed disposition is
+`INCONCLUSIVE_WITH_BOUND`; candidate, performance and scale are NOT RUN,
+dual terminal review/verification PASS, and production remains HOLD.
+See [package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260908-stage3-residual-jacobian-prototype-001/package.md).
+
+## 20260907-lse-context-adoption-correction-001
+
+COMPLETE: LSE v32 directory adopted with migration-specific validation and smaller
+sufficient scientific reading; independent final verification PASS. See
+[handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-lse-context-adoption-correction-001/artifacts/worker-handoff.md) and
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-lse-context-adoption-correction-001/package.md).
+
+## 20260907-directory-contract-format-spec-001
+
+COMPLETE: directory-based canonical contract format specification and prospective
+guidance integration; no LSE migration or scientific amendment.
+See [package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-format-spec-001/package.md) and
+[handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-format-spec-001/artifacts/worker-handoff.md).
+
+## 20260906-agent-context-and-evidence-efficiency-001
+
+COMPLETE: role/context simplification, current-state routing, evidence
+identity and recoverable capture. See
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/package.md) and
+[handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/artifacts/worker-handoff.md).
+
+## 20260906-stage3-prospective-mechanism-experiments-001
+
+EXECUTED HOLD: F retained as a one-OFE architecture building block, R rejected,
+and lower-cost residual/Jacobian evaluation selected for the next prototype.
+F's mandatory multi-OFE scale obligation remains blocked because the authenticated
+fixture does not enter its native provider branch.
+See [package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260906-stage3-prospective-mechanism-experiments-001/package.md).
+Earlier FAIL/HOLD dispositions below remain historical; production remains HOLD.
+
+## 20260904-stage3-authentic-coverage-memory-attribution-001
+
+Diagnostic successor to the terminal-HOLD throughput-recovery package. It
+traces authentic runner coverage for the rejected revision-31 component
+temperature replay, attributes revision-61 `rss_kib` differences with matched
+observers and process lifetimes, corrects only bounded measurement/coverage
+infrastructure, and decides whether either mechanism merits a separately
+authorized successor. It does not restore either rejected optimization, change
+historical acceptance rules, claim throughput qualification, or begin solver
+redesign. Status: `EXECUTED — TERMINAL HOLD / V31 DISCRIMINATOR CLOSED; V61
+HISTORICAL EVIDENCE LIMITATION`.
+
+## 20260901-stage3-native-vegetation-laned-watershed-throughput-recovery-001
+
+Owner-directed replacement for the suspended workspace-gate solver work. It
+first establishes representative OFE-day and watershed-scale runtime budgets,
+profiles the actual Stage 3/native-vegetation/Lane D path, and derives
+physically justified convergence tolerances. It then replaces the accumulated
+v33--v57 production dispatch with one canonical solver per physical regime;
+older solver versions cannot remain as eligibility, convergence, or recovery
+fallbacks. Lane D per-OFE MOFE execution, the native RHESSys-derived vegetation
+and ET process model, non-CoE Stage 3 snow, and frozen-litter source authority
+are protected requirements. Status: `EXECUTED — TERMINAL HOLD; BOUNDED
+CORRECTNESS RETAINED; RELEASE/PERFORMANCE QUALIFICATION FAILED`. Revision 61
+and the independently reviewed revision-31 component-dependency replay both
+failed prospectively frozen release conjuncts and were fully reverted.
+
+## 20260830-frozen-forest-litter-phase-authority-001
+
+Queued contract-first successor required by the workspace gate hold-lift after
+valid forest fixtures exposed the current typed exclusion of frozen/thawing
+forest-litter surface liquid. It retains the selected R-156 litter model and
+official CeCILL-C SURFEX v8 instantiation, adjudicates their sign/constants,
+and owns exact liquid/ice/fusion-energy custody, restart, rollback, real
+consumer proof, and independent closure. Status: `QUEUED — SCAFFOLDED`.
+
+## 20260830-workspace-gate-hold-lift-001
+
+Suspended owner-authorized hold-lift for the mandatory warnings-denied workspace
+Clippy and complete full-workspace correctness failures blocking the Stage-3
+fixed-point optimization package. Canonical r151 reached the V56/V57
+temperature-primary path and failed after 5:09.55 without completing the
+one-day fixture. V56/V57 remain unresolved, no V58 is authorized, and the
+preserved worktree transfers only as intake evidence to the throughput-recovery
+package above. Status: `SUSPENDED — R151 DISPOSITIONED — NOT COMPLETE`.
+
+## 20260830-snow-stage3-cold-content-fixed-point-optimization-001
+
+Executed owner-authorized optimization of the remaining Stage-3 covered
+fixed-point caps after the refreeze-history classification. The retained
+one-day baseline is 504 accepted / 227 rejected trials, 128 fixed-point caps,
+100 cold-content-only caps, 49 exact-floor supports, and 374.23 seconds body
+wall. Terminal qualification is 491 accepted / 205 rejected, 32 fixed-point
+caps, two cold-content-only caps, 49 exact-floor supports, and 339.10 seconds
+body wall without tolerance relaxation, event/discrete weakening, or persisted
+microstepping diagnostics. Dual review and verification close all
+package-local findings, but the mandatory full workspace profile has 125
+nonpassing tests and warnings-denied Clippy fails. Status:
+`EXECUTED-HOLD-WORKSPACE-GATES`.
+
+## 20260826-snow-stage3-adaptive-compositional-microstepping-001
+
+Forward-only owner-authorized correction replacing the old terminal root and
+phase-ordering model with one adaptive compositional Stage-3 temporal operator,
+same-microstep deposited-ice phase equilibrium, complete-owner transactions,
+terminal liquid consumption, reappearance, restart, runner qualification, and
+atomic production cutover. The 2026-08-27 owner amendment sets the exact
+adaptive floor to 60 seconds (`60_000_000_000 ns`) as a temporal-only change;
+all conservation, custody, phase, topology, receipt, rollback, and fail-closed
+obligations remain unchanged, and stable ordinary supports must accept
+substantially larger steps. Fresh exact-head qualification passes at 588
+accepted / 320 rejected trials with 76.36% of accepted supports above the
+floor, exact downstream publication, and strict ledger/receipt closure. Prior
+600-ms and pre-correction one-day evidence remains historical and superseded.
+Status: `HOLD — ONE-DAY OBJECTIVE QUALIFIED; EXTERNAL SCIENCE AUTHORITY
+REQUIRED FOR FULL CUTOVER`.
+
+## 20260826-vegetation-v9-libcrypto-runtime-equivalence-defect-closure-001
+
+Completed defect closure for the protected V9 vegetation oracle's stale
+patch-level `libcrypto.so.3` checksum. The frozen V9 authority bytes remain
+immutable. The package separates exact generation-host provenance from a
+strictly bounded active SHA-256 provider-equivalence route that must retain all
+other runtime bindings and reproduce the complete frozen vector byte-for-byte.
+Exact clean candidate `8f4a9b84c` retained only the unchanged historical
+workspace eleven. Dual terminal verification passed after truthful closure
+record reconciliation. Status: `COMPLETE`.
+
+## 20260826-snow-terminal-chronology-candidates-001
+
+Completed cfg(test)-only follow-up evaluation of chronology-resolved released
+ordering, event-driven residual frost, time-resolved complementarity, and an
+existing-snow-owner frost subtype. All four are NO-GO: released ordering is
+partition-dependent, the event-driven model could not be instantiated from the
+integrated forcing receipt, and both remaining models lack science/ownership
+authority. Production and contracts remain unchanged. Status: `EXECUTED HOLD`.
+
+## 20260826-snow-terminal-vapor-melt-phase-competition-001
+
+Completed defect-shaped HOLD for the simultaneous
+terminal melt/vapor-deposition state exposed at exact tick 615737728343 ns.
+Candidate A and the tested residual-frost chronology are materially
+partition-dependent; dual independent reviews returned NO-GO and typed
+unsupported remains controlling. Production remains `BelowCarrierDomain`; no
+contract, owner, receiver, restart, runner, selector, or cutover changed.
+
+## 20260826-workspace-baseline-assurance-v2-reconciliation-001
+
+Complete workspace-baseline reconciliation. All 81 Assurance V2 failures and
+nine retained guards are individually dispositioned; protected V9 passed in
+its exact bound runtime. Exact clean candidate `58ea61a2c` ran 3,376 tests:
+3,365 passed, exactly the historical eleven failed with unchanged names and
+normalized signatures, and six were configured skips. Dual review and dual
+terminal verification pass. No production Rust, Stage-3 physics, terminal
+behavior, selector, restart, receiver, runner, CoE, or cutover posture changed.
+
+## 20260821-snow-stage3-v11-covered-consumer-runner-closure-001
+
+Terminal Child-1 successor from the synchronized Stage-3 terminal handoff
+`EXECUTED HOLD` at `40a4bb8b53cea4c6b642c70cb036a1a5e2f3de0a`.
+It closed persistent covered physical custody, then exhausted the authorized
+terminal phase/chronology research boundary. Both successor research packages
+are preserved, all four candidates are `NO-GO`, typed unsupported controls,
+and production remains `BelowCarrierDomain`. Status: `EXECUTED HOLD`; no
+runner, receiver, restart, Batch V2, Child 3, successor-contract, or cutover
+continuation is authorized.
+
+## 20260821-snow-stage3-terminal-handoff-constitutive-closure-001
+
+Historical Child-1 successor that executed the actual Stage-3/V11 terminal-handoff
+constitutive closure from `85d88fb903b302a33d43304a5001911f13f7d8d5`. It
+preserves the three historical HOLD packages and owns the real Stage-3 solver,
+shared V11 carrier, typed owner chronology/custody, complete additive restart,
+positive physical scenarios, assurance reconciliation, reviews, and exact-head
+closure. Status: `SUPERSEDED / HISTORICAL`; Child 3 is blocked; production Stage 3 remains
+default-off and unauthorized.
+
+## 20260821-snow-stage3-terminal-handoff-live-owner-closure-001
+
+Fresh resumed Child-1 closure package from `56f394871`, preserving the prior
+shared-carrier implementation as EXECUTED HOLD. It owns the persistent
+default-off Stage-3/V11 shadow attachment, ordinary-scheduler internal
+consumption, terminal liquid/WB14 continuation, complete-owner installation,
+restart, replay, failure, and immutable publication-batch closure.
+Status: `EXECUTED HOLD`: ordinary scheduler attachment, surface-liquid/WB14
+continuation, restart/replay wrapper, failure rollback, and immutable
+publication batching are implemented; actual Stage-3 event solve, shared V11
+carrier, sequential typed owner execution, complete restart, and positive
+physical scenarios remain missing. Child 3 is not authorized.
+
 > **Canonical roadmap: [../ROADMAP.md](../ROADMAP.md)** — a **forward-only planning
 > queue** (what is next and deferred). The section below is this roadmap's
 > **execution log**: the home for **completed** work — package status, detail, and
@@ -11,6 +243,79 @@
 
 ## Reusable Execution Plans And Templates
 
+- `20260820-coupled-time-authority-implementation-001/` — COMPLETE / CHILD 2A /
+  TERMINAL A+B PASS: released `SC-COUPLEDTIME-001@2`, reusable coupled-time
+  runtime, additive restart V2, and orchestrator reference consumer.
+- `20260820-c3-woody-v11-segmented-support-001/` — COMPLETE / CHILD 2B /
+  TERMINAL A+B PASS: released V11 segmented support with an explicit
+  covered-forest LSE minimum positive support, exact full-support V10
+  compatibility, unequal actual-stack execution, staged seven-owner custody,
+  sealed support receipts, and additive Restart V3.
+- `20260821-snow-stage3-shared-carrier-authority-closure-001/` — COMPLETE / CHILD
+  2C AUTHORITY CHECKPOINT: released the shared snow--canopy turbulent carrier,
+  active-adopter support aggregation, and deterministic event-boundary
+  coalescing for a separately reviewed default-off implementation. Sub-ULP LSE
+  storage arithmetic is not admitted.
+- `20260819-snow-stage3-production-cutover-campaign-001/` — HELD / CHILD 1
+  TERMINAL EXECUTED HOLD: preserve the terminal handoff and both terminal
+  research successors. Canopy-intercepted snow is excluded and CoE remains
+  production-authoritative. Its
+  fresh Child 1 successor is
+  `20260821-snow-stage3-terminal-handoff-live-owner-closure-001/`; it is
+  `EXECUTED HOLD` after source review. Its fresh constitutive successor is
+  `20260821-snow-stage3-terminal-handoff-constitutive-closure-001/`, now
+  historical. The parent Child-1 package is
+  `20260821-snow-stage3-v11-covered-consumer-runner-closure-001/`; campaign
+  status is `held / Child 1 terminal EXECUTED HOLD`. No Child 3 qualification,
+  runner, receiver, restart, Batch V2, contract successor, or cutover is
+  authorized.
+- `20260819-snow-stage3-terminal-meltout-lse-handoff-implementation-001/` —
+  EXECUTED / HOLD BEFORE PRODUCTION EDITS: admitted the bounded terminal
+  receiver and shared-WB14 contracts/tests, then found that V10 vegetation
+  duration is configuration/hash identity and lacks partial-support plus
+  snow-covered pre-event evolution authority. Child 2 owns that authority
+  decision; CoE remains production-authoritative.
+
+- `20260819-root-zone-hydraulic-owner-authority-001/` — COMPLETE / AUTHORITY
+  RELEASED / SUCCESSOR TERMINAL PASS: admitted non-defaulted stratum root path,
+  live-saturation Brooks--Corey conductivity, typed guards and exact vectors.
+- `20260819-root-zone-hydraulic-owner-implementation-001/` — COMPLETE /
+  TERMINAL A+B PASS: implemented the sealed OFE/lane-qualified owner, removed
+  caller-owned root hydraulic physics from the V10 seam, and preserved
+  selectors, defaults, outputs and production activation state.
+
+- `20260814-nix-agent-devbox-feasibility-001/` — ACTIVE / BRANCH SCAFFOLDED:
+  establish a pinned Nix development shell and concurrency-safe Cargo cache,
+  target, worktree, and scratch layout on `ow-dev-01`; benchmark the same landed
+  openWEPP commit on `ow-dev-01` and an idle `forest`; and make an evidence-bound
+  primary-agent cutover decision without touching the work or caches of the
+  agent currently developing on `forest`.
+
+- `20260812-c3-woody-shared-state-authority-001/` — COMPLETE / collision-safe V4 shared-state implementation authority released
+  DUAL REVIEW GO / HEAVY 6/6 PASS / TERMINAL A+B PASS: select displayed leaf
+  C/N as the sole LAI and leaf-capacity owners, remove two unconsumed
+  offset-flux fields, bind collision-safe structural occupancy identity, exact
+  shared-state serialization/migration and independent fixtures, and preserve
+  immutable V1/V2/V3 bytes. Production Rust and runtime activation are excluded.
+
+- `20260813-c3-woody-failure-diagnostic-portability-authority-001/` —
+  COMPLETE / V6 DIAGNOSTIC PORTABILITY AUTHORITY RELEASED / TERMINAL A+B PASS:
+  narrowly admits portable comparison of rejected cross-runtime
+  `backtracking_limit.step_norm` evidence. Accepted solver behavior, physical
+  values, rollback, V1--V5 bytes, production Rust, and runtime activation are
+  unchanged.
+
+- `20260812-c3-woody-potential-pass-authority-001/` — COMPLETE /
+  `OPENWEPP_C3_WOODY_V3` IMPLEMENTATION AUTHORITY RELEASED
+  CONTRACT-FIRST AUTHORITY CORRECTION: admit exact mixed leaf/stem radiation,
+  neutral canopy-surface wind, hydraulic geometry and common-root state,
+  uncapped coupled potential-pass semantics, leaf-respiration identity,
+  numerical failure diagnostics, and independent V3 fixtures. Production Rust,
+  runtime activation, consumer cutover, calibration, and publication are
+  excluded. Dual science review, focused/heavy gates, and dual terminal
+  verification passed.
+
+- `20260811-c3-woody-tile-liquid-topology-authority-001/` — COMPLETE / `OPENWEPP_C3_WOODY_V2` IMPLEMENTATION AUTHORITY RELEASED: exact tile-liquid topology authority, dual science review, focused/heavy gates, and dual terminal verification pass; no runtime activation or cutover.
 - `20260811-coupled-c3-forest-vegetation-model-stack-authority-001/` — COMPLETE /
   IMPLEMENTATION AUTHORITY RELEASED: canonically admits one complete
   coupled vascular C3 woody-vegetation stack with persistent C/N state,
@@ -21,12 +326,18 @@
   implementation successor; canopy snow remains explicit deferral.
 
 - `20260811-coupled-c3-forest-vegetation-state-machine-implementation-001/` —
-  QUEUED / EXECPLAN READY / IMPLEMENTATION AUTHORITY RELEASED: autonomous
-  Critical default-off implementation campaign for the entire
-  `OPENWEPP_C3_WOODY_V1` state machine, including strict schema/state, E01--E22,
-  resource arbitration, atomic rollback, an offline RHESSys migration adapter,
-  independent vectors, and a diagnostic consumer. Runtime selection, cutover,
-  calibration, canopy snow, and soil transformations remain unauthorized.
+  COMPLETE / `OPENWEPP_C3_WOODY_V7` SCIENCE IMPLEMENTATION COMPLETE /
+  DEFAULT-OFF DIAGNOSTIC ONLY at commit
+  `023ca4518180e652febdf406d6b3d83862a49e24`: the public candidate executes
+  E01--E22, preserves typed water and NH4/NO3 identity, constructs independent
+  vegetation, water, BGC, and energy owner candidates, validates five ledgers,
+  and commits by one atomic whole-state replacement. The corrected benchmark,
+  2,671/2,671 full-workspace run, dual final reviews, and dual terminal
+  verifiers pass; historical HOLD and failed-gate evidence remains preserved.
+  `calibration_evidence_status=NOT_CALIBRATION_READY` and
+  `identifiability_status=NOT_ASSESSED`. Runtime selection, real-consumer
+  cutover, calibration, empirical validation, canopy snow, calm/nonneutral
+  aerodynamics, and soil transformations remain unclaimed.
 
 - `20260811-soil-biogeochemistry-transformations-implementation-001/` — QUEUED /
   DEPENDENCY AUTHORITY BOUNDED: decomposition, mineralization, and soil-N
@@ -559,7 +870,49 @@
 
 ## Current Active/Held Packages
 
-State as of `2026-08-09 UTC`:
+State as of `2026-08-19 UTC`:
+
+- `20260814-snow-free-land-surface-real-hydrology-integration-001/`
+  - COMPLETE / ALL FOUR CHILDREN TERMINAL PASS: the real default-off scheduler
+    consumer uses repository-native forcing, persisted restart, root hydraulics
+    and atomic rollback. The campaign changed no production selector, default,
+    output, publication or cutover state.
+
+- `20260814-snow-free-land-surface-energy-authority-001/`
+  - COMPLETE / SNOW-FREE LAND-SURFACE-ENERGY IMPLEMENTATION AUTHORITY
+    RELEASED / TERMINAL A+B PASS: exact mineral-soil and forest-litter
+    authority, V8 reciprocal canopy coupling, water/thermal custody, numerics,
+    independent fixtures and failure posture are frozen. No runtime,
+    activation, production cutover, calibration or validation is claimed.
+
+- `20260814-vegetation-real-hydrology-arbitration-shadow-001/`
+  - COMPLETE / V7 VEGETATION-REAL-HYDROLOGY ARBITRATION SHADOW IMPLEMENTED /
+    PRODUCTION UNCHANGED: connects the V7 request and
+    fixed-cap path to an exact default-off clone/candidate of production
+    hydrology while preserving production bytes and legacy behavior.
+
+- `20260814-snow-free-land-surface-energy-runtime-shadow-001/`
+  - COMPLETE / TERMINAL PASS: the admitted default-off LSE runtime and its
+    receiving-state ownership prerequisites are closed within the completed
+    snow-free campaign; production remains unchanged.
+
+- `20260817-c3-woody-v3-v5-oracle-reconciliation-001/`
+  - QUEUED / CONTRACT-FIRST AUTHORITY RECONCILIATION: resolve the isolated
+    V3/V5 calculator-versus-frozen-byte contradiction and its successor digest
+    chain without weakening exact regeneration. Child 3 remains HOLD until
+    this package and a clean full-workspace gate pass.
+
+- `20260814-vegetation-land-surface-real-consumer-shadow-001/`
+  - COMPLETE / TERMINAL A+B PASS: the actual scheduler executes the complete
+    isolated owner set with exact-one custody, persisted restart and atomic
+    rollback. Three reviews, the 20/20 comparator, 3,087/3,087 full-workspace
+    correctness and dual terminal verification passed.
+
+- `20260813-c3-woody-storage-transfer-phenology-authority-001/`
+  - COMPLETE / V7 STORAGE-TRANSFER PHENOLOGY AUTHORITY RELEASED / TERMINAL
+    A+B PASS: exact six-tissue seasonal storage-to-transfer preparation and
+    onset deployment are admitted while preserving V1--V6. Production Rust,
+    runtime activation, calibration, and consumer cutover remain excluded.
 
 - `20260809-assurance-draft-publication-defect-closure-001/`
   - COMPLETE / DUAL TERMINAL VERIFIED: the stable DRAFT-publication failure
@@ -2407,6 +2760,16 @@ artifacts remain factual; do not dispatch or resume them independently.
   coordinated terminal deletion instead of continuing the held slices.
 
 ## Execution Log
+
+- `20260814-persistent-snow-free-surface-liquid-hydrology-custody-001/` is
+  complete as PERSISTENT SNOW-FREE SURFACE-LIQUID HYDROLOGY CUSTODY
+  IMPLEMENTED / DEFAULT-OFF ONLY. It admits and implements strict persistent
+  per-OFE/tile/surface/source state, restart lineage, immutable-snapshot D/A/F,
+  signed condensation credit, ingress routing, independent mass/enthalpy
+  closure and rollback. Exact-head full workspace passed 2,901/2,901, both
+  terminal verifiers passed, and the prompt is archived byte-identically at
+  commit `a7d692da4`. No selector, activation, cutover or publication is
+  authorized.
 
 - `20260808-rhessys-east-coast-vegetation-authority-admission-001/` closed
   `executed-hold` after an integrated three-gate authority attempt. It admitted
@@ -5385,84 +5748,17 @@ are not summarized here; the canonical forward queue is
 
 Initiative tracking convention inherited from wepp-palimpsest. Each work package lives in a dated directory under this tree.
 
-## Directory naming
-`YYYYMMDD-<short-slug>/`
+## Package procedure
 
-## Required files
-- `package.md` — scope, deliverables, dependencies, exit criteria
-- `prompts/` — agent prompts (active and archived)
-- `artifacts/` — produced docs, contracts, evidence
+Create YYYYMMDD-<slug>-001/package.md as the single maintained record.
+Follow [the common guide](AGENTS.md) for scope, acceptance, relevant reading,
+consequence-based independent review, reviewer-owned fix verification and
+truthful disposition. Raw evidence may be separate; prompt archives, reading
+maps, handoffs and duplicate closure reports are not required.
 
-## Autonomous execution intent (required)
-- A work package is an execution-ready plan, not a lightweight task note.
-- Planning must be front-loaded into the package so execution can proceed
-  autonomously from kickoff through disposition without user intervention.
-- `package.md` and kickoff prompts must define concrete sequencing, explicit
-  file targets, gate commands, and expected evidence updates.
-- Kickoff prompts must include an explicit `Autonomy:` line requiring
-  end-to-end execution for the declared scope without additional user
-  intervention unless hard-blocked.
-- Kickoff prompts default to `Execution mode: package-end-to-end` and should
-  direct execution across all package phases through disposition.
-- Single-phase kickoff prompts are exception-only and must declare
-  `Execution mode: phase-only (exception)` plus explicit rationale and
-  follow-on trigger.
-- Kickoff prompts must include a `Required reading` list with explicit path
-  references to orientation and authority documents so agents do not need to
-  independently search onboarding context.
-- Kickoff prompts must tier required-reading as `Core`, `Conditional`, and
-  `On-demand` to preserve authority while minimizing unnecessary pre-read load.
-- `Core` should remain small and stable (global governance + package-local
-  authority). Put large mechanism-specific authorities in `On-demand` unless
-  package scope requires them before edits.
-- Each package should include `artifacts/required-reading-map.md` documenting:
-  path, tier, rationale, applicability trigger, and when it was read.
-- Kickoff prompts should record required-reading budget metrics for local-repo
-  files, using canonical thresholds defined in
-  `docs/standards/kernel-work-package-preparation.md`.
-- When `REQUIRES-JUSTIFICATION` is reached, author must explain why each heavy
-  pre-read is mandatory and cannot be deferred to `On-demand`.
-- Work-package authoring must reference and follow:
-  `docs/codex_exec_plans.md`.
-- Mechanical refactor packages should additionally follow:
-  `docs/standards/mechanical-refactor-authoring-guide.md`.
-
-## Dual review and disposition (required)
-
-- Every work package must include two independent review artifacts:
-  `artifacts/review_agent_a.md` and `artifacts/review_agent_b.md`.
-- Every review finding must be dispositioned as `accepted`, `rejected`,
-  `deferred`, or `follow-up` before package closure.
-- Accepted findings must be fixed and verified; rejected findings must include
-  rationale; deferred/follow-up findings must be linked from
-  `artifacts/disposition.md` and `artifacts/worker-handoff.md`.
-- Dual verification artifacts must verify both technical gates and that no
-  review findings remain undispositioned.
-
-## Phase shape (inherited from wepp-palimpsest)
-- **Phase 0**: docs-only audit / inventory
-- **Phase 1**: architecture decision with operator-signed acceptance
-- **Phase 2**: single-mechanism implementation, replay-and-checkpoint between mechanisms
-- **Phase 3**: closeout disposition
-
-## Conventions
-- Dates are UTC.
-- Evidence classification per claim: `[DIRECT]` (read source / contract / output) vs `[INFERENCE]` (reasoned from evidence).
-- Evidence mode per assessment: **Static** (read and reasoned) vs **Ran** (commands actually invoked).
-- Single-mechanism rule: one landed change per replay checkpoint.
-- Correctness over completion: unresolved contract/invariant correctness gaps keep package disposition in `HOLD` until explicitly resolved or risk-accepted.
-- Kernel-affecting packages (including runtime projection controlling kernel branches) must list:
-  - `docs/specifications/science-contract-authoring-procedure.md`
-  - `docs/specifications/science-contracts/kernel-process-contract-profile.md`
-  as dependencies, and must include a kernel-profile compliance checklist artifact.
-- Code-authoring work packages should use contract-first sequencing when applicable:
-  1. implement/ratify canonical contract amendments,
-  2. implement contract-derived tests,
-  3. record a pre-implementation contract gate, then
-  4. modify production code.
-- `package.md` dependencies for authored packages should include:
-  - `/workdir/openWEPP/docs/codex_exec_plans.md`
-- Missing kernel-profile/procedure compliance keeps disposition in `HOLD`.
+Historical package records below keep their original evidence and meaning.
+New or resumed state belongs in package.md; generic former ceremony does not
+override the current guide. Scientific acceptance and user-frozen boundaries bind.
 
 ## Active / Recent Snow-Density Packages
 
@@ -5683,6 +5979,8 @@ Initiative tracking convention inherited from wepp-palimpsest. Each work package
 
 ## Recent CQR Defect Closures
 
+- [20260909 Stage 3 parent-cost targeted investigation](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260909-stage3-parent-cost-investigation-001/package.md): historical supported negative.
+
 - `20260724-cqr37-testgate-relocated-audit-001/` — ACTIVE; closes the sole
   actionable row retained by TESTGATE run `30053439151` by directly covering
   the public relocated-audit verifier before any further heavy qualification.
@@ -5692,3 +5990,5 @@ Initiative tracking convention inherited from wepp-palimpsest. Each work package
 - `20260712-dc-cqr-preint-ha-08-trace-validation-001/` — terminal PASS; active
   trace publication now rejects malformed numeric state and nonclosing routed
   weights before file creation while preserving signed delta-storage.
+
+- [20260907 directory checker and LSE adoption](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-checker-lse-adoption-001/package.md): historical HOLD; [handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-checker-lse-adoption-001/artifacts/worker-handoff.md).

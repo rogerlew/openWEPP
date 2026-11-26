@@ -1,0 +1,3844 @@
+   Compiling cfg-if v1.0.4
+   Compiling equivalent v1.0.2
+   Compiling ryu v1.0.23
+   Compiling serde_core v1.0.228
+   Compiling typenum v1.20.0
+   Compiling itoa v1.0.18
+   Compiling hashbrown v0.17.1
+   Compiling cpufeatures v0.2.17
+   Compiling unsafe-libyaml v0.2.11
+   Compiling adler2 v2.0.1
+   Compiling simd-adler32 v0.3.9
+   Compiling crc32fast v1.5.0
+   Compiling libc v0.2.186
+   Compiling libm v0.2.16
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling miniz_oxide v0.8.9
+   Compiling generic-array v0.14.7
+   Compiling indexmap v2.14.0
+   Compiling flate2 v1.1.9
+   Compiling memchr v2.8.0
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling num-traits v0.2.19
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling digest v0.10.7
+   Compiling zmij v1.0.21
+   Compiling zerocopy v0.8.48
+   Compiling sha2 v0.10.9
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling getrandom v0.3.4
+   Compiling num-integer v0.1.46
+   Compiling num-complex v0.4.6
+   Compiling jobserver v0.1.34
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.150
+   Compiling num-bigint v0.4.6
+   Compiling num-iter v0.1.45
+   Compiling once_cell v1.21.4
+   Compiling cc v1.2.62
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling lexical-util v1.0.7
+   Compiling bytes v1.11.1
+   Compiling arrow-schema v54.3.1
+   Compiling num-rational v0.4.2
+   Compiling iana-time-zone v0.1.65
+   Compiling hashbrown v0.15.5
+   Compiling num v0.4.3
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling chrono v0.4.44
+   Compiling lexical-parse-integer v1.0.6
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+   Compiling lexical-write-integer v1.0.6
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling lexical-parse-float v1.0.6
+   Compiling alloc-stdlib v0.2.2
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling lexical-write-float v1.0.6
+   Compiling bitflags v1.3.2
+   Compiling flatbuffers v24.12.23
+   Compiling lexical-core v1.0.6
+   Compiling brotli-decompressor v4.0.3
+   Compiling toml_datetime v0.6.11
+   Compiling ahash v0.8.12
+   Compiling half v2.7.1
+   Compiling serde_spanned v0.6.9
+   Compiling atoi v2.0.0
+   Compiling ordered-float v2.10.1
+   Compiling static_assertions v1.1.0
+   Compiling integer-encoding v3.0.4
+   Compiling base64 v0.22.1
+   Compiling arrow-buffer v54.3.1
+   Compiling twox-hash v2.1.2
+   Compiling byteorder v1.5.0
+   Compiling winnow v0.7.15
+   Compiling toml_write v0.1.2
+   Compiling thrift v0.17.0
+   Compiling brotli v7.0.0
+   Compiling arrow-data v54.3.1
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling lz4_flex v0.11.6
+   Compiling twox-hash v1.6.3
+   Compiling arrow-array v54.3.1
+   Compiling snap v1.1.1
+   Compiling toml_edit v0.22.27
+   Compiling simdutf8 v0.1.5
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+   Compiling powerfmt v0.2.0
+   Compiling deranged v0.5.8
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling arrow-select v54.3.1
+   Compiling arrow-ipc v54.3.1
+   Compiling toml v0.8.23
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling arrow-cast v54.3.1
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+   Compiling time-core v0.1.8
+   Compiling num-conv v0.2.2
+   Compiling time v0.3.47
+   Compiling zerofrom v0.1.8
+   Compiling stable_deref_trait v1.2.1
+   Compiling writeable v0.6.3
+   Compiling yoke v0.8.3
+   Compiling litemap v0.8.2
+   Compiling zerovec v0.11.6
+   Compiling smallvec v1.15.2
+   Compiling zerotrie v0.2.4
+   Compiling tinystr v0.8.3
+   Compiling potential_utf v0.1.5
+   Compiling icu_locale_core v2.2.0
+   Compiling utf8_iter v1.0.4
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+   Compiling icu_collections v2.2.0
+   Compiling icu_provider v2.2.0
+   Compiling unicase v2.9.0
+   Compiling bitflags v2.13.0
+   Compiling icu_normalizer_data v2.2.0
+   Compiling icu_properties_data v2.2.0
+   Compiling pulldown-cmark v0.13.4
+   Compiling aho-corasick v1.1.4
+   Compiling quick-xml v0.41.0
+   Compiling scopeguard v1.2.0
+   Compiling regex-syntax v0.8.11
+   Compiling lock_api v0.4.14
+   Compiling ref-cast v1.0.25
+   Compiling icu_properties v2.2.0
+   Compiling zstd-safe v7.2.4
+   Compiling icu_normalizer v2.2.0
+   Compiling parking_lot_core v0.9.12
+   Compiling zstd v0.13.3
+   Compiling bit-vec v0.8.0
+   Compiling parquet v54.3.1
+   Compiling allocator-api2 v0.2.21
+   Compiling regex-automata v0.4.15
+   Compiling borrow-or-share v0.2.4
+   Compiling foldhash v0.2.0
+   Compiling fluent-uri v0.4.1
+   Compiling hashbrown v0.16.1
+   Compiling idna_adapter v1.2.2
+   Compiling bit-set v0.8.0
+   Compiling parking_lot v0.12.5
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+   Compiling vsimd v0.8.0
+   Compiling percent-encoding v2.3.2
+   Compiling outref v0.5.2
+   Compiling lazy_static v1.5.0
+   Compiling uuid-simd v0.8.0
+   Compiling fraction v0.15.4
+   Compiling referencing v0.42.2
+   Compiling idna v1.1.0
+   Compiling unicode-general-category v1.1.0
+   Compiling fancy-regex v0.17.0
+   Compiling regex v1.13.0
+   Compiling email_address v0.2.9
+   Compiling num-cmp v0.1.0
+   Compiling bytecount v0.6.9
+   Compiling data-encoding v2.11.0
+   Compiling jsonschema v0.42.2
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 18s
+────────────
+ Nextest run ID 941eab9b-0763-4972-aca6-7b24a42efb67 with nextest profile: full
+    Starting 2398 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.004s] (  37/2398) openwepp::assurance_v2_amendment_contract focused_runner_rejects_forged_receipt_matrix
+  stdout ───
+
+    running 1 test
+    test focused_runner_rejects_forged_receipt_matrix ... FAILED
+
+    failures:
+
+    failures:
+        focused_runner_rejects_forged_receipt_matrix
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'focused_runner_rejects_forged_receipt_matrix' (2042095) panicked at tests/integration/assurance_v2_amendment_contract.rs:1487:10:
+    called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (  38/2398) openwepp::assurance_v2_amendment_contract focused_runner_rejects_an_off_archive_receipt
+  stdout ───
+
+    running 1 test
+    test focused_runner_rejects_an_off_archive_receipt ... FAILED
+
+    failures:
+
+    failures:
+        focused_runner_rejects_an_off_archive_receipt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'focused_runner_rejects_an_off_archive_receipt' (2042094) panicked at tests/integration/assurance_v2_amendment_contract.rs:1260:10:
+    called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.117s] (  43/2398) openwepp::assurance_v2_amendment_contract implementation_rebind_adopts_only_the_finite_contract_surface
+  stdout ───
+
+    running 1 test
+    test implementation_rebind_adopts_only_the_finite_contract_surface ... FAILED
+
+    failures:
+
+    failures:
+        implementation_rebind_adopts_only_the_finite_contract_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'implementation_rebind_adopts_only_the_finite_contract_surface' (2042130) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.117s] (  44/2398) openwepp::assurance_v2_amendment_contract inspect_exposes_layered_identity_without_mutation
+  stdout ───
+
+    running 1 test
+    test inspect_exposes_layered_identity_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        inspect_exposes_layered_identity_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'inspect_exposes_layered_identity_without_mutation' (2042159) panicked at tests/integration/assurance_v2_amendment_contract.rs:251:50:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.153s] (  45/2398) openwepp::assurance_dossier_build_contract public_builder_stays_zero_report_while_validation_admits_internal_v2
+  stdout ───
+
+    running 1 test
+    test public_builder_stays_zero_report_while_validation_admits_internal_v2 ... FAILED
+
+    failures:
+
+    failures:
+        public_builder_stays_zero_report_while_validation_admits_internal_v2
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'public_builder_stays_zero_report_while_validation_admits_internal_v2' (2042072) panicked at tests/integration/assurance_dossier_build_contract.rs:38:10:
+    run public and internal-source validate CLI: Invalid("SHA-256 mismatch for identified source 'docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.176s] (  46/2398) openwepp::assurance_v2_amendment_contract attribution_check_is_read_only_and_apply_is_layer_proportional
+  stdout ───
+
+    running 1 test
+    test attribution_check_is_read_only_and_apply_is_layer_proportional ... FAILED
+
+    failures:
+
+    failures:
+        attribution_check_is_read_only_and_apply_is_layer_proportional
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'attribution_check_is_read_only_and_apply_is_layer_proportional' (2042096) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  47/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_accepts_complete_owned_internal_source_set
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_accepts_complete_owned_internal_source_set ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_accepts_complete_owned_internal_source_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'manifest_adoption_accepts_complete_owned_internal_source_set' (2042275) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] (  48/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_admits_new_declared_external_local_content
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_admits_new_declared_external_local_content ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_admits_new_declared_external_local_content
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'manifest_adoption_admits_new_declared_external_local_content' (2042292) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.109s] (  49/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_drift_owned_by_another_report
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_drift_owned_by_another_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_drift_owned_by_another_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_drift_owned_by_another_report' (2042298) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  50/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_invalid_new_external_sources_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_invalid_new_external_sources_without_mutation' (2042299) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.113s] (  51/2398) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+  stdout ───
+
+    running 1 test
+    test new_report_admission_checks_applies_and_repeats_as_no_op ... FAILED
+
+    failures:
+
+    failures:
+        new_report_admission_checks_applies_and_repeats_as_no_op
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'new_report_admission_checks_applies_and_repeats_as_no_op' (2042302) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.107s] (  53/2398) openwepp::assurance_v2_amendment_contract production_generation_chain_and_recovery_inspection_are_current
+  stdout ───
+
+    running 1 test
+    test production_generation_chain_and_recovery_inspection_are_current ... FAILED
+
+    failures:
+
+    failures:
+        production_generation_chain_and_recovery_inspection_are_current
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'production_generation_chain_and_recovery_inspection_are_current' (2042305) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.107s] (  54/2398) openwepp::assurance_v2_amendment_contract report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+  stdout ───
+
+    running 1 test
+    test report_source_adoption_rejects_noncanonical_unchanged_reset_repair ... FAILED
+
+    failures:
+
+    failures:
+        report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'report_source_adoption_rejects_noncanonical_unchanged_reset_repair' (2042313) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.105s] (  55/2398) openwepp::assurance_v2_amendment_contract role_assignment_is_typed_receipted_and_idempotent
+  stdout ───
+
+    running 1 test
+    test role_assignment_is_typed_receipted_and_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        role_assignment_is_typed_receipted_and_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'role_assignment_is_typed_receipted_and_idempotent' (2042321) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] (  56/2398) openwepp::assurance_v2_amendment_contract stale_optional_generation_rejects_check_and_apply_without_writes
+  stdout ───
+
+    running 1 test
+    test stale_optional_generation_rejects_check_and_apply_without_writes ... FAILED
+
+    failures:
+
+    failures:
+        stale_optional_generation_rejects_check_and_apply_without_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'stale_optional_generation_rejects_check_and_apply_without_writes' (2042323) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.281s] (  58/2398) openwepp::assurance_v2_assembly_contract canopy_named_and_all_builds_are_byte_equivalent_and_complete
+  stdout ───
+
+    running 1 test
+    test canopy_named_and_all_builds_are_byte_equivalent_and_complete ... FAILED
+
+    failures:
+
+    failures:
+        canopy_named_and_all_builds_are_byte_equivalent_and_complete
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.28s
+
+  stderr ───
+
+    thread 'canopy_named_and_all_builds_are_byte_equivalent_and_complete' (2042337) panicked at tests/integration/assurance_v2_assembly_contract.rs:98:10:
+    build named canopy report: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.108s] (  59/2398) openwepp::assurance_v2_assembly_contract malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+  stdout ───
+
+    running 1 test
+    test malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed' (2042339) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.178s] (  60/2398) openwepp::assurance_v2_assembly_contract manifest_markdown_metadata_is_escaped_without_creating_external_links
+  stdout ───
+
+    running 1 test
+    test manifest_markdown_metadata_is_escaped_without_creating_external_links ... FAILED
+
+    failures:
+
+    failures:
+        manifest_markdown_metadata_is_escaped_without_creating_external_links
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'manifest_markdown_metadata_is_escaped_without_creating_external_links' (2042341) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.169s] (  61/2398) openwepp::assurance_v2_assembly_contract mtime_changes_do_not_affect_assembly_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_changes_do_not_affect_assembly_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_changes_do_not_affect_assembly_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'mtime_changes_do_not_affect_assembly_bytes' (2042344) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.851s] (  62/2398) openwepp::assurance_v2_assembly_contract real_cli_selects_v2_staging_without_weakening_zero_public_operations
+  stdout ───
+
+    running 1 test
+    test real_cli_selects_v2_staging_without_weakening_zero_public_operations ... FAILED
+
+    failures:
+
+    failures:
+        real_cli_selects_v2_staging_without_weakening_zero_public_operations
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.85s
+
+  stderr ───
+
+    thread 'real_cli_selects_v2_staging_without_weakening_zero_public_operations' (2042358) panicked at tests/integration/assurance_v2_assembly_contract.rs:558:6:
+    build all reports through real CLI: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.808s] (  63/2398) openwepp::assurance_v2_assembly_contract real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+  stdout ───
+
+    running 1 test
+    test real_named_and_all_builds_are_deterministic_equivalent_and_checkable ... FAILED
+
+    failures:
+
+    failures:
+        real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.80s
+
+  stderr ───
+
+    thread 'real_named_and_all_builds_are_deterministic_equivalent_and_checkable' (2042360) panicked at tests/integration/assurance_v2_assembly_contract.rs:37:10:
+    build all reports: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.174s] (  66/2398) openwepp::assurance_v2_assembly_contract stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+  stdout ───
+
+    running 1 test
+    test stale_missing_unit_precision_orphan_and_figure_drift_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'stale_missing_unit_precision_orphan_and_figure_drift_fail_closed' (2042389) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  70/2398) openwepp::assurance_v2_normalization_contract apply_rebinds_complete_graph_builds_and_is_idempotent
+  stdout ───
+
+    running 1 test
+    test apply_rebinds_complete_graph_builds_and_is_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        apply_rebinds_complete_graph_builds_and_is_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'apply_rebinds_complete_graph_builds_and_is_idempotent' (2042399) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.110s] (  71/2398) openwepp::assurance_v2_normalization_contract check_detects_converter_diff_without_writing
+  stdout ───
+
+    running 1 test
+    test check_detects_converter_diff_without_writing ... FAILED
+
+    failures:
+
+    failures:
+        check_detects_converter_diff_without_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'check_detects_converter_diff_without_writing' (2042401) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   2.843s] (  72/2398) openwepp::assurance_v2_normalization_contract current_report_is_american_english_and_check_is_read_only
+  stdout ───
+
+    running 1 test
+    test current_report_is_american_english_and_check_is_read_only ... FAILED
+
+    failures:
+
+    failures:
+        current_report_is_american_english_and_check_is_read_only
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.84s
+
+  stderr ───
+
+    thread 'current_report_is_american_english_and_check_is_read_only' (2042418) panicked at tests/integration/assurance_v2_normalization_contract.rs:28:10:
+    current production DRAFT is normalized: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.162s] (  73/2398) openwepp::assurance_v2_normalization_contract equivalent_inputs_emit_identical_receipts
+  stdout ───
+
+    running 1 test
+    test equivalent_inputs_emit_identical_receipts ... FAILED
+
+    failures:
+
+    failures:
+        equivalent_inputs_emit_identical_receipts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'equivalent_inputs_emit_identical_receipts' (2042623) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] (  74/2398) openwepp::assurance_v2_normalization_contract lifecycle_review_and_packet_boundaries_fail_before_writing
+  stdout ───
+
+    running 1 test
+    test lifecycle_review_and_packet_boundaries_fail_before_writing ... FAILED
+
+    failures:
+
+    failures:
+        lifecycle_review_and_packet_boundaries_fail_before_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'lifecycle_review_and_packet_boundaries_fail_before_writing' (2042625) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] (  75/2398) openwepp::assurance_v2_planner_contract content_changes_select_expected_transitive_consumers
+  stdout ───
+
+    running 1 test
+    test content_changes_select_expected_transitive_consumers ... FAILED
+
+    failures:
+
+    failures:
+        content_changes_select_expected_transitive_consumers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'content_changes_select_expected_transitive_consumers' (2042627) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.128s] (  76/2398) openwepp::assurance_v2_planner_contract current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+  stdout ───
+
+    running 1 test
+    test current_one_and_all_plans_are_equivalent_stable_and_cli_consumed ... FAILED
+
+    failures:
+
+    failures:
+        current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 1.12s
+
+  stderr ───
+
+    thread 'current_one_and_all_plans_are_equivalent_stable_and_cli_consumed' (2042629) panicked at tests/integration/assurance_v2_planner_contract.rs:68:5:
+    assertion `left == right` failed
+      left: String("selected")
+     right: "current"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.115s] (  77/2398) openwepp::assurance_v2_planner_contract malformed_authority_remains_an_explicit_blocker
+  stdout ───
+
+    running 1 test
+    test malformed_authority_remains_an_explicit_blocker ... FAILED
+
+    failures:
+
+    failures:
+        malformed_authority_remains_an_explicit_blocker
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'malformed_authority_remains_an_explicit_blocker' (2042641) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] (  79/2398) openwepp::assurance_v2_planner_contract manifest_method_figure_review_and_software_changes_select_the_report
+  stdout ───
+
+    running 1 test
+    test manifest_method_figure_review_and_software_changes_select_the_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_method_figure_review_and_software_changes_select_the_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'manifest_method_figure_review_and_software_changes_select_the_report' (2042643) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] (  80/2398) openwepp::assurance_v2_planner_contract named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+  stdout ───
+
+    running 1 test
+    test named_selection_isolated_and_all_plan_does_not_select_unrelated_report ... FAILED
+
+    failures:
+
+    failures:
+        named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'named_selection_isolated_and_all_plan_does_not_select_unrelated_report' (2042647) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.116s] (  81/2398) openwepp::assurance_v2_planner_contract mtime_only_change_does_not_change_plan_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_only_change_does_not_change_plan_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_only_change_does_not_change_plan_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'mtime_only_change_does_not_change_plan_bytes' (2042646) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.118s] (  83/2398) openwepp::assurance_v2_planner_contract stale_consumer_cannot_mask_a_blocked_prerequisite
+  stdout ───
+
+    running 1 test
+    test stale_consumer_cannot_mask_a_blocked_prerequisite ... FAILED
+
+    failures:
+
+    failures:
+        stale_consumer_cannot_mask_a_blocked_prerequisite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'stale_consumer_cannot_mask_a_blocked_prerequisite' (2042651) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.115s] (  84/2398) openwepp::assurance_v2_planner_contract unavailable_declared_content_blocks_consumers_with_relative_reasons
+  stdout ───
+
+    running 1 test
+    test unavailable_declared_content_blocks_consumers_with_relative_reasons ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_declared_content_blocks_consumers_with_relative_reasons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'unavailable_declared_content_blocks_consumers_with_relative_reasons' (2042653) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.116s] (  85/2398) openwepp::assurance_v2_planner_contract unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+  stdout ───
+
+    running 1 test
+    test unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan' (2042677) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.124s] (  86/2398) openwepp::assurance_v2_publication_contract aliased_usersum_root_fails_closed
+  stdout ───
+
+    running 1 test
+    test aliased_usersum_root_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        aliased_usersum_root_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'aliased_usersum_root_fails_closed' (2042679) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.152s] (  87/2398) openwepp::assurance_v2_publication_contract all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+  stdout ───
+
+    running 1 test
+    test all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation ... FAILED
+
+    failures:
+
+    failures:
+        all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation' (2042681) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.165s] (  88/2398) openwepp::assurance_v2_publication_contract approval_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test approval_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        approval_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'approval_conflicts_and_release_mismatch_fail_before_publication' (2042683) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] (  89/2398) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+  stdout ───
+
+    running 1 test
+    test authority_bound_byte_negative_matrix_is_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        authority_bound_byte_negative_matrix_is_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'authority_bound_byte_negative_matrix_is_fail_closed' (2042685) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.119s] (  90/2398) openwepp::assurance_v2_publication_contract bootstrap_empty_directory_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_empty_directory_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_empty_directory_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'bootstrap_empty_directory_fails_closed' (2042687) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  91/2398) openwepp::assurance_v2_publication_contract bootstrap_unowned_readme_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_unowned_readme_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_unowned_readme_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'bootstrap_unowned_readme_fails_closed' (2042689) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] (  92/2398) openwepp::assurance_v2_publication_contract canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+  stdout ───
+
+    running 1 test
+    test canonical_public_path_and_real_markdown_narrative_link_are_mandatory ... FAILED
+
+    failures:
+
+    failures:
+        canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'canonical_public_path_and_real_markdown_narrative_link_are_mandatory' (2042691) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.145s] (  94/2398) openwepp::assurance_v2_publication_contract concurrent_reader_observes_only_complete_old_or_new_report_bytes
+  stdout ───
+
+    running 1 test
+    test concurrent_reader_observes_only_complete_old_or_new_report_bytes ... FAILED
+
+    failures:
+
+    failures:
+        concurrent_reader_observes_only_complete_old_or_new_report_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'concurrent_reader_observes_only_complete_old_or_new_report_bytes' (2042705) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.163s] (  96/2398) openwepp::assurance_v2_publication_contract every_precommit_fault_boundary_preserves_the_prior_public_generation
+  stdout ───
+
+    running 1 test
+    test every_precommit_fault_boundary_preserves_the_prior_public_generation ... FAILED
+
+    failures:
+
+    failures:
+        every_precommit_fault_boundary_preserves_the_prior_public_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'every_precommit_fault_boundary_preserves_the_prior_public_generation' (2042721) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.172s] (  97/2398) openwepp::assurance_v2_publication_contract in_review_source_cannot_publish
+  stdout ───
+
+    running 1 test
+    test in_review_source_cannot_publish ... FAILED
+
+    failures:
+
+    failures:
+        in_review_source_cannot_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'in_review_source_cannot_publish' (2042734) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.127s] (  98/2398) openwepp::assurance_v2_publication_contract missing_competence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_competence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_competence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'missing_competence_fails_closed' (2042810) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.109s] (  99/2398) openwepp::assurance_v2_publication_contract missing_independence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_independence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_independence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'missing_independence_fails_closed' (2042855) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.117s] ( 100/2398) openwepp::assurance_v2_publication_contract missing_release_transfer_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_release_transfer_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_release_transfer_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'missing_release_transfer_fails_closed' (2042857) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.164s] ( 101/2398) openwepp::assurance_v2_publication_contract multi_report_production_snapshot_replays_complete_authority
+  stdout ───
+
+    running 1 test
+    test multi_report_production_snapshot_replays_complete_authority ... FAILED
+
+    failures:
+
+    failures:
+        multi_report_production_snapshot_replays_complete_authority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'multi_report_production_snapshot_replays_complete_authority' (2042859) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.164s] ( 102/2398) openwepp::assurance_v2_publication_contract multiply_linked_staging_bytes_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test multiply_linked_staging_bytes_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        multiply_linked_staging_bytes_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'multiply_linked_staging_bytes_fail_before_publication' (2042861) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.158s] ( 103/2398) openwepp::assurance_v2_publication_contract named_publication_preserves_receipted_peer_and_all_mode_converges
+  stdout ───
+
+    running 1 test
+    test named_publication_preserves_receipted_peer_and_all_mode_converges ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_preserves_receipted_peer_and_all_mode_converges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'named_publication_preserves_receipted_peer_and_all_mode_converges' (2042879) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.158s] ( 104/2398) openwepp::assurance_v2_publication_contract named_publication_rejects_unreceipted_prior_catalog_entries
+  stdout ───
+
+    running 1 test
+    test named_publication_rejects_unreceipted_prior_catalog_entries ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_rejects_unreceipted_prior_catalog_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'named_publication_rejects_unreceipted_prior_catalog_entries' (2042881) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.160s] ( 105/2398) openwepp::assurance_v2_publication_contract narrative_drift_fails_closed
+  stdout ───
+
+    running 1 test
+    test narrative_drift_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        narrative_drift_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'narrative_drift_fails_closed' (2042883) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.110s] ( 107/2398) openwepp::assurance_v2_publication_contract receipt_preparation_is_reused_only_when_bytes_match
+  stdout ───
+
+    running 1 test
+    test receipt_preparation_is_reused_only_when_bytes_match ... FAILED
+
+    failures:
+
+    failures:
+        receipt_preparation_is_reused_only_when_bytes_match
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'receipt_preparation_is_reused_only_when_bytes_match' (2042888) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.119s] ( 108/2398) openwepp::assurance_v2_publication_contract reconstructed_production_snapshot_passes_and_forged_roots_fail
+  stdout ───
+
+    running 1 test
+    test reconstructed_production_snapshot_passes_and_forged_roots_fail ... FAILED
+
+    failures:
+
+    failures:
+        reconstructed_production_snapshot_passes_and_forged_roots_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'reconstructed_production_snapshot_passes_and_forged_roots_fail' (2042890) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.119s] ( 109/2398) openwepp::assurance_v2_publication_contract release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+  stdout ───
+
+    running 1 test
+    test release_driver_persists_verified_v2_artifacts_and_discovery_sidecar ... FAILED
+
+    failures:
+
+    failures:
+        release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'release_driver_persists_verified_v2_artifacts_and_discovery_sidecar' (2042892) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] ( 112/2398) openwepp::assurance_v2_publication_contract simultaneous_publishers_serialize_and_converge_on_one_generation
+  stdout ───
+
+    running 1 test
+    test simultaneous_publishers_serialize_and_converge_on_one_generation ... FAILED
+
+    failures:
+
+    failures:
+        simultaneous_publishers_serialize_and_converge_on_one_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'simultaneous_publishers_serialize_and_converge_on_one_generation' (2042899) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.161s] ( 113/2398) openwepp::assurance_v2_publication_contract special_files_on_public_and_immutable_surfaces_fail_closed
+  stdout ───
+
+    running 1 test
+    test special_files_on_public_and_immutable_surfaces_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        special_files_on_public_and_immutable_surfaces_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'special_files_on_public_and_immutable_surfaces_fail_closed' (2042913) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.149s] ( 114/2398) openwepp::assurance_v2_publication_contract staging_fifo_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_fifo_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_fifo_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'staging_fifo_fails_closed' (2042915) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.139s] ( 116/2398) openwepp::assurance_v2_publication_contract staging_symlink_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_symlink_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_symlink_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'staging_symlink_fails_closed' (2042919) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.121s] ( 118/2398) openwepp::assurance_v2_publication_contract stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication' (2042972) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 119/2398) openwepp::assurance_v2_publication_contract superseded_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test superseded_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        superseded_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'superseded_report_fails_closed' (2043029) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 120/2398) openwepp::assurance_v2_publication_contract synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+  stdout ───
+
+    running 1 test
+    test synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it ... FAILED
+
+    failures:
+
+    failures:
+        synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it' (2043041) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.115s] ( 121/2398) openwepp::assurance_v2_publication_contract withdrawn_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test withdrawn_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        withdrawn_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'withdrawn_report_fails_closed' (2043043) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.140s] ( 122/2398) openwepp::assurance_v2_publication_contract wrong_principal_kind_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_kind_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_kind_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'wrong_principal_kind_fails_closed' (2043045) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.139s] ( 123/2398) openwepp::assurance_v2_publication_contract wrong_principal_role_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_role_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_role_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'wrong_principal_role_fails_closed' (2043047) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 124/2398) openwepp::assurance_v2_publication_contract wrong_principal_trust_domain_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_trust_domain_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_trust_domain_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'wrong_principal_trust_domain_fails_closed' (2043049) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.151s] ( 125/2398) openwepp::assurance_v2_source_contract every_record_family_has_executable_field_consumption
+  stdout ───
+
+    running 1 test
+    test every_record_family_has_executable_field_consumption ... FAILED
+
+    failures:
+
+    failures:
+        every_record_family_has_executable_field_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'every_record_family_has_executable_field_consumption' (2043052) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.179s] ( 126/2398) openwepp::assurance_v2_source_contract content_schema_contract_and_report_versions_are_enforced
+  stdout ───
+
+    running 1 test
+    test content_schema_contract_and_report_versions_are_enforced ... FAILED
+
+    failures:
+
+    failures:
+        content_schema_contract_and_report_versions_are_enforced
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'content_schema_contract_and_report_versions_are_enforced' (2043053) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.175s] ( 128/2398) openwepp::assurance_v2_source_contract named_validation_isolated_from_an_unselected_broken_report
+  stdout ───
+
+    running 1 test
+    test named_validation_isolated_from_an_unselected_broken_report ... FAILED
+
+    failures:
+
+    failures:
+        named_validation_isolated_from_an_unselected_broken_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'named_validation_isolated_from_an_unselected_broken_report' (2043072) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.122s] ( 129/2398) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (2043074) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.236s] ( 132/2398) openwepp::assurance_v2_source_contract real_source_and_cli_validate_named_and_all_deterministically
+  stdout ───
+
+    running 1 test
+    test real_source_and_cli_validate_named_and_all_deterministically ... FAILED
+
+    failures:
+
+    failures:
+        real_source_and_cli_validate_named_and_all_deterministically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.23s
+
+  stderr ───
+
+    thread 'real_source_and_cli_validate_named_and_all_deterministically' (2043078) panicked at tests/integration/assurance_v2_source_contract.rs:34:41:
+    validate all sources: Invalid("SHA-256 mismatch for identified source 'docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.132s] ( 133/2398) openwepp::assurance_v2_source_contract restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+  stdout ───
+
+    running 1 test
+    test restricted_evidence_and_draft_lifecycle_contradictions_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'restricted_evidence_and_draft_lifecycle_contradictions_fail_closed' (2043084) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 141/2398) openwepp::assurance_v2_source_contract unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+  stdout ───
+
+    running 1 test
+    test unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed' (2043088) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.161s] ( 144/2398) openwepp::assurance_v2_source_contract schema_required_nullable_fields_cannot_be_omitted
+  stdout ───
+
+    running 1 test
+    test schema_required_nullable_fields_cannot_be_omitted ... FAILED
+
+    failures:
+
+    failures:
+        schema_required_nullable_fields_cannot_be_omitted
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'schema_required_nullable_fields_cannot_be_omitted' (2043086) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] ( 229/2398) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+  stdout ───
+
+    running 1 test
+    test cqr_quality_evidence_self_test_passes ... FAILED
+
+    failures:
+
+    failures:
+        cqr_quality_evidence_self_test_passes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'cqr_quality_evidence_self_test_passes' (2044142) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:30:10:
+    run CQR quality evidence self-test: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 230/2398) openwepp::cqr_quality_evidence_handoff_contract missing_evidence_is_typed_invalid_without_collection
+  stdout ───
+
+    running 1 test
+    test missing_evidence_is_typed_invalid_without_collection ... FAILED
+
+    failures:
+
+    failures:
+        missing_evidence_is_typed_invalid_without_collection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'missing_evidence_is_typed_invalid_without_collection' (2044152) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:58:10:
+    run missing evidence intake: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 232/2398) openwepp::cqr_quality_evidence_handoff_contract recollection_requires_typed_noncurrent_receipt_and_explicit_directive
+  stdout ───
+
+    running 1 test
+    test recollection_requires_typed_noncurrent_receipt_and_explicit_directive ... FAILED
+
+    failures:
+
+    failures:
+        recollection_requires_typed_noncurrent_receipt_and_explicit_directive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'recollection_requires_typed_noncurrent_receipt_and_explicit_directive' (2044157) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:86:10:
+    create retained invalid intake: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 284/2398) openwepp::hphys0298_paired_lineage_partition_contract hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing
+  stdout ───
+
+    running 1 test
+    test hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing ... FAILED
+
+    failures:
+
+    failures:
+        hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing' (2044697) panicked at tests/integration/hphys0298_paired_lineage_partition_contract.rs:173:10:
+    harness should execute far enough to reject unit pairing: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 331/2398) openwepp::hphys0311_snow_carry_source_line_parity_contract hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line
+  stdout ───
+
+    running 1 test
+    test hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line ... FAILED
+
+    failures:
+
+    failures:
+        hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line' (2044796) panicked at tests/integration/hphys0311_snow_carry_source_line_parity_contract.rs:16:5:
+    required repo-local Python interpreter missing: .venv/bin/python
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.003s] ( 337/2398) openwepp::hphys0312_prior_year_terminal_snowpack_lineage_contract hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line
+  stdout ───
+
+    running 1 test
+    test hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line ... FAILED
+
+    failures:
+
+    failures:
+        hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line' (2044807) panicked at tests/integration/hphys0312_prior_year_terminal_snowpack_lineage_contract.rs:16:5:
+    required repo-local Python interpreter missing: .venv/bin/python
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 343/2398) openwepp::hphys0313_snowpack_settling_carry_recursion_contract hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line
+  stdout ───
+
+    running 1 test
+    test hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line ... FAILED
+
+    failures:
+
+    failures:
+        hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line' (2044818) panicked at tests/integration/hphys0313_snowpack_settling_carry_recursion_contract.rs:84:10:
+    failed to run HPHYS0313 negative fixture: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 818/2398) openwepp::owcmp_agent_config_contract comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite
+  stdout ───
+
+    running 1 test
+    test comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite ... FAILED
+
+    failures:
+
+    failures:
+        comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite' (2045796) panicked at tests/integration/owcmp_agent_config_contract.rs:32:5:
+    assertion failed: contains_all(COMPARATOR_RUNNER,
+        &["tools/owcmp/owcmp wat semantic ...", "tools/owcmp/owcmp pl14s run ...",
+                    "tools/owcmp/owcmp summarize --input <report.json> --output-root <dir>",
+                    "tools/owcmp/owcmp batch h1-h39-semantic",
+                    "tools/owcmp/owcmp manifest list",
+                    "tools/owcmp/owcmp env --manifest tools/owcmp/suites/<suite>.json",
+                    "Artifact retention default", "summary.json", "summary.md",
+                    "command-log.json"])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 819/2398) openwepp::owcmp_agent_config_contract comparator_suite_runner_is_registered_and_uses_spark_model
+  stdout ───
+
+    running 1 test
+    test comparator_suite_runner_is_registered_and_uses_spark_model ... FAILED
+
+    failures:
+
+    failures:
+        comparator_suite_runner_is_registered_and_uses_spark_model
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'comparator_suite_runner_is_registered_and_uses_spark_model' (2045798) panicked at tests/integration/owcmp_agent_config_contract.rs:19:5:
+    assertion failed: contains_all(COMPARATOR_RUNNER,
+        &["model = \"gpt-5.3-codex-spark\"",
+                    "Purpose: keep premium reasoning agents cheap",
+                    "Scope (execution only):", "Output contract (compact):"])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.067s] ( 826/2398) openwepp::owcmp_cli_contract owcmp_env_checks_temp_manifest_and_rejects_inventory_run
+  stdout ───
+
+    running 1 test
+    test owcmp_env_checks_temp_manifest_and_rejects_inventory_run ... FAILED
+
+    failures:
+
+    failures:
+        owcmp_env_checks_temp_manifest_and_rejects_inventory_run
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'owcmp_env_checks_temp_manifest_and_rejects_inventory_run' (2045814) panicked at tests/integration/owcmp_cli_contract.rs:255:5:
+    env should pass for complete fixture manifest; stderr=
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 904/2398) openwepp::quality_observatory_merged_coverage_contract quality_observatory_self_test_passes
+  stdout ───
+
+    running 1 test
+    test quality_observatory_self_test_passes ... FAILED
+
+    failures:
+
+    failures:
+        quality_observatory_self_test_passes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'quality_observatory_self_test_passes' (2045990) panicked at tests/integration/quality_observatory_merged_coverage_contract.rs:22:10:
+    run quality observatory self-test: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 906/2398) openwepp::quality_observatory_workflow_contract deterministic_preflight_defers_a_competing_quality_run
+  stdout ───
+
+    running 1 test
+    test deterministic_preflight_defers_a_competing_quality_run ... FAILED
+
+    failures:
+
+    failures:
+        deterministic_preflight_defers_a_competing_quality_run
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'deterministic_preflight_defers_a_competing_quality_run' (2045997) panicked at tests/integration/quality_observatory_workflow_contract.rs:113:10:
+    run preflight: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 907/2398) openwepp::quality_observatory_workflow_contract controller_is_self_consistent_and_observes_only_quality_runs
+  stdout ───
+
+    running 1 test
+    test controller_is_self_consistent_and_observes_only_quality_runs ... FAILED
+
+    failures:
+
+    failures:
+        controller_is_self_consistent_and_observes_only_quality_runs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'controller_is_self_consistent_and_observes_only_quality_runs' (2045995) panicked at tests/integration/quality_observatory_workflow_contract.rs:90:10:
+    run controller self-test: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.099s] (1251/2398) openwepp-assurance cli::tests::amendment_recovery_command_reaches_typed_backend
+  stdout ───
+
+    running 1 test
+    test cli::tests::amendment_recovery_command_reaches_typed_backend ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::amendment_recovery_command_reaches_typed_backend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (2047086) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:
+    calculate implementation rebind: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.098s] (1252/2398) openwepp-assurance cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+  stdout ───
+
+    running 1 test
+    test cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (2047090) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.097s] (1258/2398) openwepp-assurance v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+  stdout ───
+
+    running 1 test
+    test v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing ... FAILED
+
+    failures:
+
+    failures:
+        v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (2047097) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:
+    copy exact v2 fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.110s] (1273/2398) openwepp-assurance v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (2047138) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.120s] (1274/2398) openwepp-assurance v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (2047142) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.120s] (1275/2398) openwepp-assurance v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::every_precommit_fault_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (2047143) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.107s] (1307/2398) openwepp-assurance v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (2047225) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 121.572s] 2398 tests run: 2302 passed, 96 failed, 33 skipped
+        FAIL [   0.004s] (  37/2398) openwepp::assurance_v2_amendment_contract focused_runner_rejects_forged_receipt_matrix
+  stdout ───
+
+    running 1 test
+    test focused_runner_rejects_forged_receipt_matrix ... FAILED
+
+    failures:
+
+    failures:
+        focused_runner_rejects_forged_receipt_matrix
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'focused_runner_rejects_forged_receipt_matrix' (2042095) panicked at tests/integration/assurance_v2_amendment_contract.rs:1487:10:
+    called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (  38/2398) openwepp::assurance_v2_amendment_contract focused_runner_rejects_an_off_archive_receipt
+  stdout ───
+
+    running 1 test
+    test focused_runner_rejects_an_off_archive_receipt ... FAILED
+
+    failures:
+
+    failures:
+        focused_runner_rejects_an_off_archive_receipt
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'focused_runner_rejects_an_off_archive_receipt' (2042094) panicked at tests/integration/assurance_v2_amendment_contract.rs:1260:10:
+    called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.117s] (  43/2398) openwepp::assurance_v2_amendment_contract implementation_rebind_adopts_only_the_finite_contract_surface
+  stdout ───
+
+    running 1 test
+    test implementation_rebind_adopts_only_the_finite_contract_surface ... FAILED
+
+    failures:
+
+    failures:
+        implementation_rebind_adopts_only_the_finite_contract_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'implementation_rebind_adopts_only_the_finite_contract_surface' (2042130) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.117s] (  44/2398) openwepp::assurance_v2_amendment_contract inspect_exposes_layered_identity_without_mutation
+  stdout ───
+
+    running 1 test
+    test inspect_exposes_layered_identity_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        inspect_exposes_layered_identity_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'inspect_exposes_layered_identity_without_mutation' (2042159) panicked at tests/integration/assurance_v2_amendment_contract.rs:251:50:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.153s] (  45/2398) openwepp::assurance_dossier_build_contract public_builder_stays_zero_report_while_validation_admits_internal_v2
+  stdout ───
+
+    running 1 test
+    test public_builder_stays_zero_report_while_validation_admits_internal_v2 ... FAILED
+
+    failures:
+
+    failures:
+        public_builder_stays_zero_report_while_validation_admits_internal_v2
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'public_builder_stays_zero_report_while_validation_admits_internal_v2' (2042072) panicked at tests/integration/assurance_dossier_build_contract.rs:38:10:
+    run public and internal-source validate CLI: Invalid("SHA-256 mismatch for identified source 'docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.176s] (  46/2398) openwepp::assurance_v2_amendment_contract attribution_check_is_read_only_and_apply_is_layer_proportional
+  stdout ───
+
+    running 1 test
+    test attribution_check_is_read_only_and_apply_is_layer_proportional ... FAILED
+
+    failures:
+
+    failures:
+        attribution_check_is_read_only_and_apply_is_layer_proportional
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'attribution_check_is_read_only_and_apply_is_layer_proportional' (2042096) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  47/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_accepts_complete_owned_internal_source_set
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_accepts_complete_owned_internal_source_set ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_accepts_complete_owned_internal_source_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'manifest_adoption_accepts_complete_owned_internal_source_set' (2042275) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] (  48/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_admits_new_declared_external_local_content
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_admits_new_declared_external_local_content ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_admits_new_declared_external_local_content
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'manifest_adoption_admits_new_declared_external_local_content' (2042292) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.109s] (  49/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_drift_owned_by_another_report
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_drift_owned_by_another_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_drift_owned_by_another_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_drift_owned_by_another_report' (2042298) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  50/2398) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_invalid_new_external_sources_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_invalid_new_external_sources_without_mutation' (2042299) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.113s] (  51/2398) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+  stdout ───
+
+    running 1 test
+    test new_report_admission_checks_applies_and_repeats_as_no_op ... FAILED
+
+    failures:
+
+    failures:
+        new_report_admission_checks_applies_and_repeats_as_no_op
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'new_report_admission_checks_applies_and_repeats_as_no_op' (2042302) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.107s] (  53/2398) openwepp::assurance_v2_amendment_contract production_generation_chain_and_recovery_inspection_are_current
+  stdout ───
+
+    running 1 test
+    test production_generation_chain_and_recovery_inspection_are_current ... FAILED
+
+    failures:
+
+    failures:
+        production_generation_chain_and_recovery_inspection_are_current
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'production_generation_chain_and_recovery_inspection_are_current' (2042305) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.107s] (  54/2398) openwepp::assurance_v2_amendment_contract report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+  stdout ───
+
+    running 1 test
+    test report_source_adoption_rejects_noncanonical_unchanged_reset_repair ... FAILED
+
+    failures:
+
+    failures:
+        report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'report_source_adoption_rejects_noncanonical_unchanged_reset_repair' (2042313) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.105s] (  55/2398) openwepp::assurance_v2_amendment_contract role_assignment_is_typed_receipted_and_idempotent
+  stdout ───
+
+    running 1 test
+    test role_assignment_is_typed_receipted_and_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        role_assignment_is_typed_receipted_and_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'role_assignment_is_typed_receipted_and_idempotent' (2042321) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.106s] (  56/2398) openwepp::assurance_v2_amendment_contract stale_optional_generation_rejects_check_and_apply_without_writes
+  stdout ───
+
+    running 1 test
+    test stale_optional_generation_rejects_check_and_apply_without_writes ... FAILED
+
+    failures:
+
+    failures:
+        stale_optional_generation_rejects_check_and_apply_without_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'stale_optional_generation_rejects_check_and_apply_without_writes' (2042323) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.281s] (  58/2398) openwepp::assurance_v2_assembly_contract canopy_named_and_all_builds_are_byte_equivalent_and_complete
+  stdout ───
+
+    running 1 test
+    test canopy_named_and_all_builds_are_byte_equivalent_and_complete ... FAILED
+
+    failures:
+
+    failures:
+        canopy_named_and_all_builds_are_byte_equivalent_and_complete
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.28s
+
+  stderr ───
+
+    thread 'canopy_named_and_all_builds_are_byte_equivalent_and_complete' (2042337) panicked at tests/integration/assurance_v2_assembly_contract.rs:98:10:
+    build named canopy report: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.108s] (  59/2398) openwepp::assurance_v2_assembly_contract malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+  stdout ───
+
+    running 1 test
+    test malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed' (2042339) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.178s] (  60/2398) openwepp::assurance_v2_assembly_contract manifest_markdown_metadata_is_escaped_without_creating_external_links
+  stdout ───
+
+    running 1 test
+    test manifest_markdown_metadata_is_escaped_without_creating_external_links ... FAILED
+
+    failures:
+
+    failures:
+        manifest_markdown_metadata_is_escaped_without_creating_external_links
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'manifest_markdown_metadata_is_escaped_without_creating_external_links' (2042341) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.169s] (  61/2398) openwepp::assurance_v2_assembly_contract mtime_changes_do_not_affect_assembly_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_changes_do_not_affect_assembly_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_changes_do_not_affect_assembly_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'mtime_changes_do_not_affect_assembly_bytes' (2042344) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.851s] (  62/2398) openwepp::assurance_v2_assembly_contract real_cli_selects_v2_staging_without_weakening_zero_public_operations
+  stdout ───
+
+    running 1 test
+    test real_cli_selects_v2_staging_without_weakening_zero_public_operations ... FAILED
+
+    failures:
+
+    failures:
+        real_cli_selects_v2_staging_without_weakening_zero_public_operations
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.85s
+
+  stderr ───
+
+    thread 'real_cli_selects_v2_staging_without_weakening_zero_public_operations' (2042358) panicked at tests/integration/assurance_v2_assembly_contract.rs:558:6:
+    build all reports through real CLI: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.808s] (  63/2398) openwepp::assurance_v2_assembly_contract real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+  stdout ───
+
+    running 1 test
+    test real_named_and_all_builds_are_deterministic_equivalent_and_checkable ... FAILED
+
+    failures:
+
+    failures:
+        real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.80s
+
+  stderr ───
+
+    thread 'real_named_and_all_builds_are_deterministic_equivalent_and_checkable' (2042360) panicked at tests/integration/assurance_v2_assembly_contract.rs:37:10:
+    build all reports: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.174s] (  66/2398) openwepp::assurance_v2_assembly_contract stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+  stdout ───
+
+    running 1 test
+    test stale_missing_unit_precision_orphan_and_figure_drift_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'stale_missing_unit_precision_orphan_and_figure_drift_fail_closed' (2042389) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  70/2398) openwepp::assurance_v2_normalization_contract apply_rebinds_complete_graph_builds_and_is_idempotent
+  stdout ───
+
+    running 1 test
+    test apply_rebinds_complete_graph_builds_and_is_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        apply_rebinds_complete_graph_builds_and_is_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'apply_rebinds_complete_graph_builds_and_is_idempotent' (2042399) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.110s] (  71/2398) openwepp::assurance_v2_normalization_contract check_detects_converter_diff_without_writing
+  stdout ───
+
+    running 1 test
+    test check_detects_converter_diff_without_writing ... FAILED
+
+    failures:
+
+    failures:
+        check_detects_converter_diff_without_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'check_detects_converter_diff_without_writing' (2042401) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   2.843s] (  72/2398) openwepp::assurance_v2_normalization_contract current_report_is_american_english_and_check_is_read_only
+  stdout ───
+
+    running 1 test
+    test current_report_is_american_english_and_check_is_read_only ... FAILED
+
+    failures:
+
+    failures:
+        current_report_is_american_english_and_check_is_read_only
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.84s
+
+  stderr ───
+
+    thread 'current_report_is_american_english_and_check_is_read_only' (2042418) panicked at tests/integration/assurance_v2_normalization_contract.rs:28:10:
+    current production DRAFT is normalized: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.162s] (  73/2398) openwepp::assurance_v2_normalization_contract equivalent_inputs_emit_identical_receipts
+  stdout ───
+
+    running 1 test
+    test equivalent_inputs_emit_identical_receipts ... FAILED
+
+    failures:
+
+    failures:
+        equivalent_inputs_emit_identical_receipts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'equivalent_inputs_emit_identical_receipts' (2042623) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] (  74/2398) openwepp::assurance_v2_normalization_contract lifecycle_review_and_packet_boundaries_fail_before_writing
+  stdout ───
+
+    running 1 test
+    test lifecycle_review_and_packet_boundaries_fail_before_writing ... FAILED
+
+    failures:
+
+    failures:
+        lifecycle_review_and_packet_boundaries_fail_before_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'lifecycle_review_and_packet_boundaries_fail_before_writing' (2042625) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] (  75/2398) openwepp::assurance_v2_planner_contract content_changes_select_expected_transitive_consumers
+  stdout ───
+
+    running 1 test
+    test content_changes_select_expected_transitive_consumers ... FAILED
+
+    failures:
+
+    failures:
+        content_changes_select_expected_transitive_consumers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'content_changes_select_expected_transitive_consumers' (2042627) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.128s] (  76/2398) openwepp::assurance_v2_planner_contract current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+  stdout ───
+
+    running 1 test
+    test current_one_and_all_plans_are_equivalent_stable_and_cli_consumed ... FAILED
+
+    failures:
+
+    failures:
+        current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 1.12s
+
+  stderr ───
+
+    thread 'current_one_and_all_plans_are_equivalent_stable_and_cli_consumed' (2042629) panicked at tests/integration/assurance_v2_planner_contract.rs:68:5:
+    assertion `left == right` failed
+      left: String("selected")
+     right: "current"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.115s] (  77/2398) openwepp::assurance_v2_planner_contract malformed_authority_remains_an_explicit_blocker
+  stdout ───
+
+    running 1 test
+    test malformed_authority_remains_an_explicit_blocker ... FAILED
+
+    failures:
+
+    failures:
+        malformed_authority_remains_an_explicit_blocker
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'malformed_authority_remains_an_explicit_blocker' (2042641) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] (  79/2398) openwepp::assurance_v2_planner_contract manifest_method_figure_review_and_software_changes_select_the_report
+  stdout ───
+
+    running 1 test
+    test manifest_method_figure_review_and_software_changes_select_the_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_method_figure_review_and_software_changes_select_the_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'manifest_method_figure_review_and_software_changes_select_the_report' (2042643) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] (  80/2398) openwepp::assurance_v2_planner_contract named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+  stdout ───
+
+    running 1 test
+    test named_selection_isolated_and_all_plan_does_not_select_unrelated_report ... FAILED
+
+    failures:
+
+    failures:
+        named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'named_selection_isolated_and_all_plan_does_not_select_unrelated_report' (2042647) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.116s] (  81/2398) openwepp::assurance_v2_planner_contract mtime_only_change_does_not_change_plan_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_only_change_does_not_change_plan_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_only_change_does_not_change_plan_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'mtime_only_change_does_not_change_plan_bytes' (2042646) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.118s] (  83/2398) openwepp::assurance_v2_planner_contract stale_consumer_cannot_mask_a_blocked_prerequisite
+  stdout ───
+
+    running 1 test
+    test stale_consumer_cannot_mask_a_blocked_prerequisite ... FAILED
+
+    failures:
+
+    failures:
+        stale_consumer_cannot_mask_a_blocked_prerequisite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'stale_consumer_cannot_mask_a_blocked_prerequisite' (2042651) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.115s] (  84/2398) openwepp::assurance_v2_planner_contract unavailable_declared_content_blocks_consumers_with_relative_reasons
+  stdout ───
+
+    running 1 test
+    test unavailable_declared_content_blocks_consumers_with_relative_reasons ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_declared_content_blocks_consumers_with_relative_reasons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'unavailable_declared_content_blocks_consumers_with_relative_reasons' (2042653) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.116s] (  85/2398) openwepp::assurance_v2_planner_contract unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+  stdout ───
+
+    running 1 test
+    test unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan' (2042677) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.124s] (  86/2398) openwepp::assurance_v2_publication_contract aliased_usersum_root_fails_closed
+  stdout ───
+
+    running 1 test
+    test aliased_usersum_root_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        aliased_usersum_root_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'aliased_usersum_root_fails_closed' (2042679) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.152s] (  87/2398) openwepp::assurance_v2_publication_contract all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+  stdout ───
+
+    running 1 test
+    test all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation ... FAILED
+
+    failures:
+
+    failures:
+        all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation' (2042681) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.165s] (  88/2398) openwepp::assurance_v2_publication_contract approval_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test approval_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        approval_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'approval_conflicts_and_release_mismatch_fail_before_publication' (2042683) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.167s] (  89/2398) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+  stdout ───
+
+    running 1 test
+    test authority_bound_byte_negative_matrix_is_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        authority_bound_byte_negative_matrix_is_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'authority_bound_byte_negative_matrix_is_fail_closed' (2042685) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.119s] (  90/2398) openwepp::assurance_v2_publication_contract bootstrap_empty_directory_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_empty_directory_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_empty_directory_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'bootstrap_empty_directory_fails_closed' (2042687) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.111s] (  91/2398) openwepp::assurance_v2_publication_contract bootstrap_unowned_readme_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_unowned_readme_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_unowned_readme_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'bootstrap_unowned_readme_fails_closed' (2042689) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] (  92/2398) openwepp::assurance_v2_publication_contract canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+  stdout ───
+
+    running 1 test
+    test canonical_public_path_and_real_markdown_narrative_link_are_mandatory ... FAILED
+
+    failures:
+
+    failures:
+        canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'canonical_public_path_and_real_markdown_narrative_link_are_mandatory' (2042691) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.145s] (  94/2398) openwepp::assurance_v2_publication_contract concurrent_reader_observes_only_complete_old_or_new_report_bytes
+  stdout ───
+
+    running 1 test
+    test concurrent_reader_observes_only_complete_old_or_new_report_bytes ... FAILED
+
+    failures:
+
+    failures:
+        concurrent_reader_observes_only_complete_old_or_new_report_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'concurrent_reader_observes_only_complete_old_or_new_report_bytes' (2042705) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.163s] (  96/2398) openwepp::assurance_v2_publication_contract every_precommit_fault_boundary_preserves_the_prior_public_generation
+  stdout ───
+
+    running 1 test
+    test every_precommit_fault_boundary_preserves_the_prior_public_generation ... FAILED
+
+    failures:
+
+    failures:
+        every_precommit_fault_boundary_preserves_the_prior_public_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'every_precommit_fault_boundary_preserves_the_prior_public_generation' (2042721) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.172s] (  97/2398) openwepp::assurance_v2_publication_contract in_review_source_cannot_publish
+  stdout ───
+
+    running 1 test
+    test in_review_source_cannot_publish ... FAILED
+
+    failures:
+
+    failures:
+        in_review_source_cannot_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'in_review_source_cannot_publish' (2042734) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.127s] (  98/2398) openwepp::assurance_v2_publication_contract missing_competence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_competence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_competence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'missing_competence_fails_closed' (2042810) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.109s] (  99/2398) openwepp::assurance_v2_publication_contract missing_independence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_independence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_independence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'missing_independence_fails_closed' (2042855) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.117s] ( 100/2398) openwepp::assurance_v2_publication_contract missing_release_transfer_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_release_transfer_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_release_transfer_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'missing_release_transfer_fails_closed' (2042857) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.164s] ( 101/2398) openwepp::assurance_v2_publication_contract multi_report_production_snapshot_replays_complete_authority
+  stdout ───
+
+    running 1 test
+    test multi_report_production_snapshot_replays_complete_authority ... FAILED
+
+    failures:
+
+    failures:
+        multi_report_production_snapshot_replays_complete_authority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'multi_report_production_snapshot_replays_complete_authority' (2042859) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.164s] ( 102/2398) openwepp::assurance_v2_publication_contract multiply_linked_staging_bytes_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test multiply_linked_staging_bytes_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        multiply_linked_staging_bytes_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'multiply_linked_staging_bytes_fail_before_publication' (2042861) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.158s] ( 103/2398) openwepp::assurance_v2_publication_contract named_publication_preserves_receipted_peer_and_all_mode_converges
+  stdout ───
+
+    running 1 test
+    test named_publication_preserves_receipted_peer_and_all_mode_converges ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_preserves_receipted_peer_and_all_mode_converges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'named_publication_preserves_receipted_peer_and_all_mode_converges' (2042879) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.158s] ( 104/2398) openwepp::assurance_v2_publication_contract named_publication_rejects_unreceipted_prior_catalog_entries
+  stdout ───
+
+    running 1 test
+    test named_publication_rejects_unreceipted_prior_catalog_entries ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_rejects_unreceipted_prior_catalog_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'named_publication_rejects_unreceipted_prior_catalog_entries' (2042881) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.160s] ( 105/2398) openwepp::assurance_v2_publication_contract narrative_drift_fails_closed
+  stdout ───
+
+    running 1 test
+    test narrative_drift_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        narrative_drift_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'narrative_drift_fails_closed' (2042883) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.110s] ( 107/2398) openwepp::assurance_v2_publication_contract receipt_preparation_is_reused_only_when_bytes_match
+  stdout ───
+
+    running 1 test
+    test receipt_preparation_is_reused_only_when_bytes_match ... FAILED
+
+    failures:
+
+    failures:
+        receipt_preparation_is_reused_only_when_bytes_match
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'receipt_preparation_is_reused_only_when_bytes_match' (2042888) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.119s] ( 108/2398) openwepp::assurance_v2_publication_contract reconstructed_production_snapshot_passes_and_forged_roots_fail
+  stdout ───
+
+    running 1 test
+    test reconstructed_production_snapshot_passes_and_forged_roots_fail ... FAILED
+
+    failures:
+
+    failures:
+        reconstructed_production_snapshot_passes_and_forged_roots_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'reconstructed_production_snapshot_passes_and_forged_roots_fail' (2042890) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.119s] ( 109/2398) openwepp::assurance_v2_publication_contract release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+  stdout ───
+
+    running 1 test
+    test release_driver_persists_verified_v2_artifacts_and_discovery_sidecar ... FAILED
+
+    failures:
+
+    failures:
+        release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'release_driver_persists_verified_v2_artifacts_and_discovery_sidecar' (2042892) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.114s] ( 112/2398) openwepp::assurance_v2_publication_contract simultaneous_publishers_serialize_and_converge_on_one_generation
+  stdout ───
+
+    running 1 test
+    test simultaneous_publishers_serialize_and_converge_on_one_generation ... FAILED
+
+    failures:
+
+    failures:
+        simultaneous_publishers_serialize_and_converge_on_one_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'simultaneous_publishers_serialize_and_converge_on_one_generation' (2042899) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.161s] ( 113/2398) openwepp::assurance_v2_publication_contract special_files_on_public_and_immutable_surfaces_fail_closed
+  stdout ───
+
+    running 1 test
+    test special_files_on_public_and_immutable_surfaces_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        special_files_on_public_and_immutable_surfaces_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.15s
+
+  stderr ───
+
+    thread 'special_files_on_public_and_immutable_surfaces_fail_closed' (2042913) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.149s] ( 114/2398) openwepp::assurance_v2_publication_contract staging_fifo_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_fifo_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_fifo_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'staging_fifo_fails_closed' (2042915) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.139s] ( 116/2398) openwepp::assurance_v2_publication_contract staging_symlink_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_symlink_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_symlink_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'staging_symlink_fails_closed' (2042919) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.121s] ( 118/2398) openwepp::assurance_v2_publication_contract stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication' (2042972) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 119/2398) openwepp::assurance_v2_publication_contract superseded_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test superseded_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        superseded_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'superseded_report_fails_closed' (2043029) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 120/2398) openwepp::assurance_v2_publication_contract synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+  stdout ───
+
+    running 1 test
+    test synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it ... FAILED
+
+    failures:
+
+    failures:
+        synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it' (2043041) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.115s] ( 121/2398) openwepp::assurance_v2_publication_contract withdrawn_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test withdrawn_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        withdrawn_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'withdrawn_report_fails_closed' (2043043) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.140s] ( 122/2398) openwepp::assurance_v2_publication_contract wrong_principal_kind_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_kind_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_kind_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'wrong_principal_kind_fails_closed' (2043045) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.139s] ( 123/2398) openwepp::assurance_v2_publication_contract wrong_principal_role_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_role_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_role_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'wrong_principal_role_fails_closed' (2043047) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 124/2398) openwepp::assurance_v2_publication_contract wrong_principal_trust_domain_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_trust_domain_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_trust_domain_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'wrong_principal_trust_domain_fails_closed' (2043049) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.151s] ( 125/2398) openwepp::assurance_v2_source_contract every_record_family_has_executable_field_consumption
+  stdout ───
+
+    running 1 test
+    test every_record_family_has_executable_field_consumption ... FAILED
+
+    failures:
+
+    failures:
+        every_record_family_has_executable_field_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.14s
+
+  stderr ───
+
+    thread 'every_record_family_has_executable_field_consumption' (2043052) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.179s] ( 126/2398) openwepp::assurance_v2_source_contract content_schema_contract_and_report_versions_are_enforced
+  stdout ───
+
+    running 1 test
+    test content_schema_contract_and_report_versions_are_enforced ... FAILED
+
+    failures:
+
+    failures:
+        content_schema_contract_and_report_versions_are_enforced
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'content_schema_contract_and_report_versions_are_enforced' (2043053) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.175s] ( 128/2398) openwepp::assurance_v2_source_contract named_validation_isolated_from_an_unselected_broken_report
+  stdout ───
+
+    running 1 test
+    test named_validation_isolated_from_an_unselected_broken_report ... FAILED
+
+    failures:
+
+    failures:
+        named_validation_isolated_from_an_unselected_broken_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.17s
+
+  stderr ───
+
+    thread 'named_validation_isolated_from_an_unselected_broken_report' (2043072) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.122s] ( 129/2398) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (2043074) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.236s] ( 132/2398) openwepp::assurance_v2_source_contract real_source_and_cli_validate_named_and_all_deterministically
+  stdout ───
+
+    running 1 test
+    test real_source_and_cli_validate_named_and_all_deterministically ... FAILED
+
+    failures:
+
+    failures:
+        real_source_and_cli_validate_named_and_all_deterministically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.23s
+
+  stderr ───
+
+    thread 'real_source_and_cli_validate_named_and_all_deterministically' (2043078) panicked at tests/integration/assurance_v2_source_contract.rs:34:41:
+    validate all sources: Invalid("SHA-256 mismatch for identified source 'docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.132s] ( 133/2398) openwepp::assurance_v2_source_contract restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+  stdout ───
+
+    running 1 test
+    test restricted_evidence_and_draft_lifecycle_contradictions_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'restricted_evidence_and_draft_lifecycle_contradictions_fail_closed' (2043084) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 141/2398) openwepp::assurance_v2_source_contract unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+  stdout ───
+
+    running 1 test
+    test unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed' (2043088) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.161s] ( 144/2398) openwepp::assurance_v2_source_contract schema_required_nullable_fields_cannot_be_omitted
+  stdout ───
+
+    running 1 test
+    test schema_required_nullable_fields_cannot_be_omitted ... FAILED
+
+    failures:
+
+    failures:
+        schema_required_nullable_fields_cannot_be_omitted
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.16s
+
+  stderr ───
+
+    thread 'schema_required_nullable_fields_cannot_be_omitted' (2043086) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] ( 229/2398) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+  stdout ───
+
+    running 1 test
+    test cqr_quality_evidence_self_test_passes ... FAILED
+
+    failures:
+
+    failures:
+        cqr_quality_evidence_self_test_passes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'cqr_quality_evidence_self_test_passes' (2044142) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:30:10:
+    run CQR quality evidence self-test: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 230/2398) openwepp::cqr_quality_evidence_handoff_contract missing_evidence_is_typed_invalid_without_collection
+  stdout ───
+
+    running 1 test
+    test missing_evidence_is_typed_invalid_without_collection ... FAILED
+
+    failures:
+
+    failures:
+        missing_evidence_is_typed_invalid_without_collection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'missing_evidence_is_typed_invalid_without_collection' (2044152) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:58:10:
+    run missing evidence intake: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 232/2398) openwepp::cqr_quality_evidence_handoff_contract recollection_requires_typed_noncurrent_receipt_and_explicit_directive
+  stdout ───
+
+    running 1 test
+    test recollection_requires_typed_noncurrent_receipt_and_explicit_directive ... FAILED
+
+    failures:
+
+    failures:
+        recollection_requires_typed_noncurrent_receipt_and_explicit_directive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'recollection_requires_typed_noncurrent_receipt_and_explicit_directive' (2044157) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:86:10:
+    create retained invalid intake: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 284/2398) openwepp::hphys0298_paired_lineage_partition_contract hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing
+  stdout ───
+
+    running 1 test
+    test hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing ... FAILED
+
+    failures:
+
+    failures:
+        hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing' (2044697) panicked at tests/integration/hphys0298_paired_lineage_partition_contract.rs:173:10:
+    harness should execute far enough to reject unit pairing: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 331/2398) openwepp::hphys0311_snow_carry_source_line_parity_contract hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line
+  stdout ───
+
+    running 1 test
+    test hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line ... FAILED
+
+    failures:
+
+    failures:
+        hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0311_runner_negative_fixture_fails_closed_on_missing_source_line' (2044796) panicked at tests/integration/hphys0311_snow_carry_source_line_parity_contract.rs:16:5:
+    required repo-local Python interpreter missing: .venv/bin/python
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.003s] ( 337/2398) openwepp::hphys0312_prior_year_terminal_snowpack_lineage_contract hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line
+  stdout ───
+
+    running 1 test
+    test hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line ... FAILED
+
+    failures:
+
+    failures:
+        hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0312_runner_negative_fixture_fails_closed_on_missing_source_line' (2044807) panicked at tests/integration/hphys0312_prior_year_terminal_snowpack_lineage_contract.rs:16:5:
+    required repo-local Python interpreter missing: .venv/bin/python
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 343/2398) openwepp::hphys0313_snowpack_settling_carry_recursion_contract hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line
+  stdout ───
+
+    running 1 test
+    test hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line ... FAILED
+
+    failures:
+
+    failures:
+        hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0313_runner_negative_fixture_fails_closed_on_missing_source_line' (2044818) panicked at tests/integration/hphys0313_snowpack_settling_carry_recursion_contract.rs:84:10:
+    failed to run HPHYS0313 negative fixture: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 818/2398) openwepp::owcmp_agent_config_contract comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite
+  stdout ───
+
+    running 1 test
+    test comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite ... FAILED
+
+    failures:
+
+    failures:
+        comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'comparator_suite_runner_discovers_owcmp_not_retired_legacy_suite' (2045796) panicked at tests/integration/owcmp_agent_config_contract.rs:32:5:
+    assertion failed: contains_all(COMPARATOR_RUNNER,
+        &["tools/owcmp/owcmp wat semantic ...", "tools/owcmp/owcmp pl14s run ...",
+                    "tools/owcmp/owcmp summarize --input <report.json> --output-root <dir>",
+                    "tools/owcmp/owcmp batch h1-h39-semantic",
+                    "tools/owcmp/owcmp manifest list",
+                    "tools/owcmp/owcmp env --manifest tools/owcmp/suites/<suite>.json",
+                    "Artifact retention default", "summary.json", "summary.md",
+                    "command-log.json"])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 819/2398) openwepp::owcmp_agent_config_contract comparator_suite_runner_is_registered_and_uses_spark_model
+  stdout ───
+
+    running 1 test
+    test comparator_suite_runner_is_registered_and_uses_spark_model ... FAILED
+
+    failures:
+
+    failures:
+        comparator_suite_runner_is_registered_and_uses_spark_model
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'comparator_suite_runner_is_registered_and_uses_spark_model' (2045798) panicked at tests/integration/owcmp_agent_config_contract.rs:19:5:
+    assertion failed: contains_all(COMPARATOR_RUNNER,
+        &["model = \"gpt-5.3-codex-spark\"",
+                    "Purpose: keep premium reasoning agents cheap",
+                    "Scope (execution only):", "Output contract (compact):"])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.067s] ( 826/2398) openwepp::owcmp_cli_contract owcmp_env_checks_temp_manifest_and_rejects_inventory_run
+  stdout ───
+
+    running 1 test
+    test owcmp_env_checks_temp_manifest_and_rejects_inventory_run ... FAILED
+
+    failures:
+
+    failures:
+        owcmp_env_checks_temp_manifest_and_rejects_inventory_run
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.06s
+
+  stderr ───
+
+    thread 'owcmp_env_checks_temp_manifest_and_rejects_inventory_run' (2045814) panicked at tests/integration/owcmp_cli_contract.rs:255:5:
+    env should pass for complete fixture manifest; stderr=
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 904/2398) openwepp::quality_observatory_merged_coverage_contract quality_observatory_self_test_passes
+  stdout ───
+
+    running 1 test
+    test quality_observatory_self_test_passes ... FAILED
+
+    failures:
+
+    failures:
+        quality_observatory_self_test_passes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'quality_observatory_self_test_passes' (2045990) panicked at tests/integration/quality_observatory_merged_coverage_contract.rs:22:10:
+    run quality observatory self-test: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] ( 906/2398) openwepp::quality_observatory_workflow_contract deterministic_preflight_defers_a_competing_quality_run
+  stdout ───
+
+    running 1 test
+    test deterministic_preflight_defers_a_competing_quality_run ... FAILED
+
+    failures:
+
+    failures:
+        deterministic_preflight_defers_a_competing_quality_run
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'deterministic_preflight_defers_a_competing_quality_run' (2045997) panicked at tests/integration/quality_observatory_workflow_contract.rs:113:10:
+    run preflight: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 907/2398) openwepp::quality_observatory_workflow_contract controller_is_self_consistent_and_observes_only_quality_runs
+  stdout ───
+
+    running 1 test
+    test controller_is_self_consistent_and_observes_only_quality_runs ... FAILED
+
+    failures:
+
+    failures:
+        controller_is_self_consistent_and_observes_only_quality_runs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'controller_is_self_consistent_and_observes_only_quality_runs' (2045995) panicked at tests/integration/quality_observatory_workflow_contract.rs:90:10:
+    run controller self-test: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.099s] (1251/2398) openwepp-assurance cli::tests::amendment_recovery_command_reaches_typed_backend
+  stdout ───
+
+    running 1 test
+    test cli::tests::amendment_recovery_command_reaches_typed_backend ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::amendment_recovery_command_reaches_typed_backend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (2047086) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:
+    calculate implementation rebind: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.098s] (1252/2398) openwepp-assurance cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+  stdout ───
+
+    running 1 test
+    test cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (2047090) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.097s] (1258/2398) openwepp-assurance v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+  stdout ───
+
+    running 1 test
+    test v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing ... FAILED
+
+    failures:
+
+    failures:
+        v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (2047097) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:
+    copy exact v2 fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.110s] (1273/2398) openwepp-assurance v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (2047138) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.120s] (1274/2398) openwepp-assurance v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.11s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (2047142) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.120s] (1275/2398) openwepp-assurance v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::every_precommit_fault_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (2047143) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.107s] (1307/2398) openwepp-assurance v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.10s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (2047225) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:
+    copy fixture: Drift("generated identity member changed: docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

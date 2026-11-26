@@ -1,0 +1,65 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-restart-d1406a8cb26b
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-restart-d1406a8cb26b
+  cache:   /workdir/.cache/openwepp
+error[wildcard]: found 2 wildcard dependencies for crate 'ecohydrology-restart-diagnostic'
+   ┌─ /workdir/openWEPP-ecohydrology-restart/docs/work-packages/20261122-ecohydrology-restart-001/driver/Cargo.toml:10:35
+   │
+10 │ openwepp-hillslope-orchestrator = { path = "/workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-hillslope-orchestrator", features = ["restart-authority-evidence", "persisted-restart-v1"] }
+   │                                   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+11 │ openwepp-land-surface-energy = { path = "/workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor/crates/openwepp-land-surface-energy" }
+   │                                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ ecohydrology-restart-diagnostic v0.1.0
+
+warning[no-license-field]: license expression was not specified in manifest for crate 'ecohydrology-restart-diagnostic = 0.1.0'
+ ├ ecohydrology-restart-diagnostic v0.1.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///workdir/openWEPP-ecohydrology-restart/docs/work-packages/20261122-ecohydrology-restart-001/driver#ecohydrology-restart-diagnostic@0.1.0-synthesized.toml:2:9
+  │
+2 │ name = "ecohydrology-restart-diagnostic"
+  │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  │
+  ├ ecohydrology-restart-diagnostic v0.1.0 (*)
+
+error[unlicensed]: ecohydrology-restart-diagnostic = 0.1.0 is unlicensed
+ ├ ecohydrology-restart-diagnostic v0.1.0 (*)
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:16:4
+   │
+16 │   "Apache-2.0 WITH LLVM-exception",
+   │    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:17:4
+   │
+17 │   "BSD-2-Clause",
+   │    ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:18:4
+   │
+18 │   "BSD-3-Clause",
+   │    ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:19:4
+   │
+19 │   "CC0-1.0",
+   │    ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:14:4
+   │
+14 │   "MIT-0",
+   │    ━━━━━ unmatched license allowance
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-restart/deny.toml:40:12
+   │
+40 │ ignore = ["RUSTSEC-2024-0436"]
+   │            ━━━━━━━━━━━━━━━━━ no crate matched advisory criteria
+
+advisories ok, bans FAILED, licenses FAILED, sources ok
