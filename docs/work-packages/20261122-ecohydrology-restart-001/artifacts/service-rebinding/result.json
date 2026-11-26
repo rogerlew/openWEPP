@@ -1,0 +1,97 @@
+{
+  "bindings_changed": [
+    {
+      "path": "/home/roger/.config/openwepp/routine-prune.env",
+      "before_sha256": "a59378c9a050784ebef1154516d5a32892e3163d8eca7a96d7356ad29ffbff31",
+      "after_sha256": "2629d98596c1ab2b6d9ed7ed48747a6edd44e08f67cc5f529cb5100953428814",
+      "tool": "/workdir/openWEPP-ecohydrology-reset/tools/dev/development-cache.py",
+      "tool_sha256": "8b29cbca62ea7cb628ae753374ae5dae2cf17adcb3139c2ea0f8b96cbe00cddf",
+      "mode": 436
+    },
+    {
+      "path": "/home/roger/.config/openwepp/nix-lifecycle.env",
+      "before_sha256": "5c660cfb73a6310f062d5e97ccbc6b6a3b52a998939e4772d6def668384f2610",
+      "after_sha256": "0d02545df3a672260fb9ad7f54f214e0289fe69be8a90e1d2d1ef56ed7614072",
+      "tool": "/workdir/openWEPP-ecohydrology-reset/tools/dev/nix-lifecycle",
+      "tool_sha256": "255e9026da444ebb2084470d30083da729cc04d35ad2efa4c88d8b01a4868664",
+      "mode": 436
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "systemctl",
+        "--user",
+        "daemon-reload"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "--user",
+        "show",
+        "openwepp-routine-prune.service",
+        "openwepp-nix-prune.service",
+        "-p",
+        "ActiveState",
+        "-p",
+        "SubState",
+        "-p",
+        "MainPID"
+      ],
+      "exit": 0,
+      "stdout": "ActiveState=inactive\nSubState=dead\nMainPID=0\n\nActiveState=inactive\nSubState=dead\nMainPID=0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "--user",
+        "is-active",
+        "openwepp-routine-prune.timer",
+        "openwepp-nix-prune.timer"
+      ],
+      "exit": 0,
+      "stdout": "active\nactive\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "--user",
+        "is-enabled",
+        "openwepp-routine-prune.timer",
+        "openwepp-nix-prune.timer"
+      ],
+      "exit": 0,
+      "stdout": "enabled\nenabled\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/dev/development-cache.py",
+        "--help"
+      ],
+      "exit": 0,
+      "stdout": "usage: development-cache.py [-h] {init,run,prune,status} ...\n\nOpt-in budget for newly allocated, regenerable Cargo development targets.\n\npositional arguments:\n  {init,run,prune,status}\n\noptions:\n  -h, --help            show this help message and exit\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/dev/nix-lifecycle",
+        "list"
+      ],
+      "exit": 0,
+      "stdout": "1d9258c308de645aa978022d3fd964021968b5a4cf7933732b90033965683be0\t/home/roger/.local/state/openwepp/nix/profiles/1d9258c308de645aa978022d3fd964021968b5a4cf7933732b90033965683be0\tinactive,pinned\n38e5d37245af62a93e86d86d37971739f3a31a63f419fb26563412ed24cb6765\t/home/roger/.local/state/openwepp/nix/profiles/38e5d37245af62a93e86d86d37971739f3a31a63f419fb26563412ed24cb6765\tinactive\n7225c606280be677d8b3ac062406cc8c002ad22cdef3bf4394e5fc4c8bfa8e4d\t/home/roger/.local/state/openwepp/nix/profiles/7225c606280be677d8b3ac062406cc8c002ad22cdef3bf4394e5fc4c8bfa8e4d\tinactive,pinned\n8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49\t/home/roger/.local/state/openwepp/nix/profiles/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49\tinactive\n8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49\tsources/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49\tinactive\n",
+      "stderr": ""
+    }
+  ],
+  "prune_invoked": false,
+  "policy_changed": false
+}

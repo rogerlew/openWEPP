@@ -168,3 +168,136 @@ Neither was switched, reset, cleaned or removed. Installed cleanup timers still
 depend on the original checkout as recorded above. No release was assembled or
 deployed. R0's next work is explicit baseline consumer/cost and inherited
 lint/dependency assessment; the reset itself does not authorize new physics.
+
+## Authorized preservation and worktree cleanup follow-on — 2026-11-26
+
+Owner requested the four recommended preservation additions and thorough cleanup
+of unneeded worktrees. Intent: localize the complete historical cost contract;
+record science-decision dispositions without adopting later equations; preserve
+selected regression evidence as historical cases; archive unique dirty and
+untracked evidence with verified recovery before retiring obsolete worktrees.
+Operational service bindings will move to the reset checkout with their existing
+policy unchanged. Source baseline is `6c3e8fb2b626a30a596496184bd04ecec3297213`.
+
+Scope excludes new physics, scientific replay, blanket worktree pruning, host GC,
+and unrelated cache deletion. The primary checkout contains the shared Git
+repository and remains retained; the reset remains the active development tree.
+Inspect the two existing detached trees and each absent temporary registration
+individually. Required recovery includes exact source and Git/index state,
+materialized inputs and unique evidence, verified by fresh restoration and hashes.
+Private recovery archives remain outside Git; commit only nonsecret inventories,
+provenance and verification records. Keep at least 125 GB free and limit archive
+cohorts to 20 GB raw. There is no capacity emergency (979 GB available on /workdir
+at initial observation); this is owner-requested lifecycle cleanup.
+
+Selected checks: local budget byte/hash identity, historical case provenance and
+links, archive integrity and restored bytes/modes/mtime, root-capable active-user
+inspection and locks, fresh path identity before deletion, protected-tree checks,
+individual registration recovery, and service configuration/tool equivalence.
+Independent cleanup review precedes deletion; review counts escalate if a proposed
+change affects science or validation authority. No model tests are selected for
+historical documentation and operational cleanup. R0/runtime/release holds remain.
+
+Service handoff executed: `routine-prune.env` and `nix-lifecycle.env` now bind
+`/workdir/openWEPP-ecohydrology-reset/tools/dev/`. Both referenced scripts are
+byte-identical to their original-checkout copies; pool names, timer schedules,
+retention policy and unit definitions are unchanged. Daemon reload, enabled/active
+timer checks, Python tool help and Nix lifecycle read-only listing passed.
+Neither prune service was invoked. Before/after bindings and results are in
+[service-rebinding](artifacts/service-rebinding/result.json). This supersedes the
+old service dependency above; shared Git custody still requires the main checkout.
+
+The [preservation index](artifacts/restart-preservation/README.md) now contains
+the complete 808-line performance budget copied byte-exactly from `dfd0926b`,
+with its Git blob/SHA-256 and an explicit archived-relative-path interpretation.
+The active specification links the local copy. Its runtime ceilings,
+evaluation-count obligations and exclusive-envelope attribution remain binding;
+historical measurements do not qualify this reset. A science-decision disposition
+table separates retained obligations from architecture to reconsider and retired
+implementation. Five compact source/input/evidence samples cover rollback,
+restart, phase transitions and receiving-owner concerns, with exact source paths
+and hashes. These remain historical investigation material outside active suites;
+no old result becomes an acceptance oracle. All six copied files were compared
+against the archived commit. No production code, contract equation or suite changed.
+
+### Completed worktree retirement
+
+Ran: source archives and fresh restore checks passed for main, the November 22
+restart tree, and the dirty October successor. Private recovery is retained at
+`/workdir/openwepp-recovery/20261126-reset-cleanup/20261126T203806Z-capture`
+under mode-0700 ancestors. It includes original staged/unstaged patches,
+untracked/ignored source and evidence, materialized inputs, the shared index,
+worktree administration, and a complete Git bundle. Fresh bare bundle import
+and commit lookup proved all recorded worktree HEADs recoverable. Archive
+restoration compared bytes, types, modes, ownership, timestamps, symlink targets
+and internal hardlink relationships. Main `.git`/target are retained live; this
+archive is not a claim to preserve external symlink targets or Nix closures.
+
+Independent `/root/cleanup_review` approved exact retirement plan
+`6c7d717ffab0d0cd46c611603383c37c0e36b01c537c3237885d81d33d7039fb`, operator
+`e906c5a2d70ba0983e2eee364b7ed57416adb0469f9cee81f7fbf31bd2e27460`.
+The launcher exited 0. All 22 selected entries were retired: 20 already-missing
+`/tmp` registrations, `/workdir/openWEPP-ecohydrology-restart`, and
+`/workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor`.
+No blanket prune or fallback was used. The exact journal has 22 intent events,
+22 successful removals and one terminal COMPLETE. Root process inspection,
+actual host/target locks, fresh recursive source/admin identity checks,
+protected Git checks and terminal protected-source comparison passed. Only
+main and reset remain registered. The old successor's retention condition
+allowed explicit supersession; the owner-directed reset/cleanup supplies that
+supersession. Historical receipt paths now recover through the archives.
+
+The [retirement result](artifacts/worktree-cleanup/retirement-result.json) records
+all selected paths and identities. Selected allocation was 18,991,501,312 bytes;
+free space rose from 915,675,361,280 to 934,573,989,888 bytes during retirement.
+That is gross working-copy retirement, not net savings after archive creation.
+The 20 temporary directories were already absent; preserving their remaining
+administration/commits does not recreate previously lost uncommitted files.
+
+Review corrected archive recursion, inventory path/type parsing, bounded
+streaming, archive/proof bindings, interrupted-removal handling, and retained
+branch/index protection before destructive execution. The first interrupted
+capture, failed preflight, superseded preparation plans, and first failed
+bundle-materialization command remain private as unsuccessful evidence. The
+corrected capture/restore and fresh bundle materialization passed; no failed
+result was relabeled PASS. No model replay, physics change or scientific
+qualification was performed. Existing R0/runtime/release holds remain.
+
+The three generated scratch restorations were subsequently released under
+independently approved plan
+`31ce913dc72bc00656141e826a093819f7dcae2d0840c14944c29ab999e5c194`, operator
+`a5482cd961623ca09b138736aea67ec3489c13405aedc83e624a544aaa8a5d04`.
+Exact archive-member union, fresh archive content/metadata comparisons,
+per-entry identity checks and root process/lock checks passed. Launcher exit 0;
+the seven-event journal records three intent/removal pairs and COMPLETE.
+Independent terminal evidence comparison confirms all seven retained source
+archive cohorts and Git recovery evidence unchanged. See
+[restore-copy result](artifacts/worktree-cleanup/restore-release-result.json).
+
+Final observation: 975,437,926,400 bytes free on `/workdir`; the entire private recovery
+collection `/workdir/openwepp-recovery/20261126-reset-cleanup` occupies
+22,920,126,464 allocated bytes (`sudo du -sB1`), including the separate initial
+invalid capture and review evidence. The successful capture subdirectory alone
+occupies 22,901,485,568 allocated bytes by the same measurement. Compared with the initial free-space observation, this
+operation uses approximately 3.93 GB more disk overall because it preserves a
+new independent archive of main's unique evidence as well as the retired trees.
+No claim of net disk reclamation is made. No external Cargo target, Nix pin,
+shared cache or host GC was released. Source-restoration scratch is gone.
+
+**Preservation additions and authorized worktree cleanup: COMPLETE.** Independent
+`/root/cleanup_review` accepted the historical preservation and service changes,
+exact worktree retirement, and exact scratch release after inspecting the
+terminal journals and unchanged recovery identities. Staged whitespace checks,
+Python compilation, shell syntax, exact six-file historical byte comparison,
+and a disposable missing-worktree removal fixture passed. Production Rust,
+Cargo inputs and simulation tests remain at the reconstructed baseline; no
+model tests were rerun for these documentary/operational changes. The earlier
+baseline correctness result and lint/dependency/runtime holds are unchanged.
+
+Continue development only in `/workdir/openWEPP-ecohydrology-reset`. Keep
+`/workdir/openWEPP` for shared Git and original dirty source custody. Keep private
+recovery until an explicit retention decision releases it; recovery instructions
+are in [RECOVERY.md](artifacts/worktree-cleanup/RECOVERY.md). The former detached
+restart and successor paths are retired, and historical links to them require
+archive recovery. Installed service bindings now use the reset scripts, with
+both timers still enabled/active and original policies intact.

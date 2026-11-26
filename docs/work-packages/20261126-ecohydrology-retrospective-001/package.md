@@ -33,6 +33,14 @@ evidence described in this retrospective. Those local records remain evidence
 only and need a separately recorded recovery route; no absence in archived main
 establishes that they never existed.
 
+The subsequent owner-authorized preservation and cleanup captured the original
+dirty source/evidence and both detached worktrees in verified private archives.
+The detached trees and 20 already-missing temporary registrations have now been
+retired; main and reset remain. See the restart package
+[completed retirement and recovery record](../20261122-ecohydrology-restart-001/package.md#completed-worktree-retirement)
+for current custody. This records a recovery route for the surviving local
+evidence; it does not recreate source that was already missing before cleanup.
+
 Deliverables: verified start/parent, complete Git interval inventory, phase-by-phase evidence and causal analysis, performance reconciliation, recoverable rewind procedure, and a concrete incremental restart proposal. Checks: Git boundary/diff inspection, primary evidence cross-checks, local link validation, whitespace checks, and independent correctness and QA review of the consolidated claims. No Cargo gates are selected because executable behavior and canonical authority remain unchanged.
 
 Review assignments: `/root/early_history` investigates August through September 19 and the exact start; `/root/late_history` investigates September 20 through November and experimental source identity. The lead integrates cross-cutting planning, governance and recovery findings. Both reviewers will inspect the consolidated document and verify fixes in their scope.

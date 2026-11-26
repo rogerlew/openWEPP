@@ -83,8 +83,10 @@ uncertainty. Never divide a failed or partial run by a guessed day count.
 The 365-day season and 365.25-days/year century conventions remain distinct.
 The per-day and whole-run ceilings are independently accepted; satisfying one
 does not establish the other. The exact archived
-[performance budget](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260901-stage3-native-vegetation-laned-watershed-throughput-recovery-001/artifacts/performance-budget.md)
-also governs evaluation-count and exclusive-envelope attribution: report those
+[performance budget](../work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/performance-budget.md)
+also governs evaluation-count and exclusive-envelope attribution; its
+[provenance wrapper](../work-packages/20261122-ecohydrology-restart-001/artifacts/restart-preservation/README.md)
+maps historical relative paths to the exact archived commit. Report those
 counts and reconcile the full envelope rather than silently waiving them. If a
 measured lower bound cannot fit the remaining budget, redesign the bounded
 capability before authoring another solver.

@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "launcher_exit": 0,
+  "plan_sha256": "31ce913dc72bc00656141e826a093819f7dcae2d0840c14944c29ab999e5c194",
+  "operator_sha256": "a5482cd961623ca09b138736aea67ec3489c13405aedc83e624a544aaa8a5d04",
+  "journal_sha256": "68d7b4bccbb9ea987a740f4dc8f29067285f022414195c0d525047bffc25a003",
+  "removed": [
+    "/workdir/openwepp-recovery/20261126-reset-cleanup/20261126T203806Z-capture/python-continuation/restore/main",
+    "/workdir/openwepp-recovery/20261126-reset-cleanup/20261126T203806Z-capture/python-continuation/restore/restart",
+    "/workdir/openwepp-recovery/20261126-reset-cleanup/20261126T203806Z-capture/python-continuation/restore/successor"
+  ],
+  "archives": "unchanged",
+  "free_bytes_after": 975437930496,
+  "recovery_root": "/workdir/openwepp-recovery/20261126-reset-cleanup/20261126T203806Z-capture"
+}

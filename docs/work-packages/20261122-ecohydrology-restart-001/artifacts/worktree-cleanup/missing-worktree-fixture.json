@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "case": "git worktree remove --force exact missing registered path",
+  "before": "worktree /tmp/openwepp-worktree-remove-fixture-boaesfdi/repo\nHEAD 02dc3b87ee85370bc9acb9b77ad792cf26a4483a\nbranch refs/heads/master\n\nworktree /tmp/openwepp-worktree-remove-fixture-boaesfdi/detached\nHEAD 02dc3b87ee85370bc9acb9b77ad792cf26a4483a\ndetached\nprunable gitdir file points to non-existent location\n\n",
+  "after": "worktree /tmp/openwepp-worktree-remove-fixture-boaesfdi/repo\nHEAD 02dc3b87ee85370bc9acb9b77ad792cf26a4483a\nbranch refs/heads/master\n\n",
+  "fixture_removed": true
+}

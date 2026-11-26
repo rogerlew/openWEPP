@@ -1,0 +1,43 @@
+{
+  "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+  "byte_comparison": "PASS",
+  "files": [
+    {
+      "path": "historical-source/snow_stage3_v11_restart_tests.rs",
+      "source": "crates/openwepp-hillslope-orchestrator/src/snow_stage3_v11_restart_tests.rs",
+      "sha256": "9a8b443bd38bdf9fecaff6a77d0dc521e42026d19a53e995dd6a0c4c8c3f85b0",
+      "bytes": 3113
+    },
+    {
+      "path": "historical-source/land_surface_energy_v3_rollback.rs",
+      "source": "crates/openwepp-hillslope-orchestrator/src/land_surface_energy_shadow/v3_rollback.rs",
+      "sha256": "c75a59f0f89eafa06bf13e21249e37577d730c987ecafa54ad7128dbb4cc6081",
+      "bytes": 2781
+    },
+    {
+      "path": "historical-fixtures/snow_stage3_v11_owner_seed_two_day.json",
+      "source": "crates/openwepp-runner/tests/fixtures/snow_stage3_v11_owner_seed_two_day.json",
+      "sha256": "e1d9d6164d4fe47a31e29266de12ca3908e3ecd8972efb0b45d1bbf56b890a4b",
+      "bytes": 35619
+    },
+    {
+      "path": "historical-evidence/vegetation-real-hydrology-rollback-evidence.md",
+      "source": "docs/work-packages/20260814-vegetation-real-hydrology-arbitration-shadow-001/artifacts/rollback-evidence.md",
+      "sha256": "8e538883ffc6f1cd2928ab4abf42d1f6f2dd60855e16d65b78e906a9690e24f5",
+      "bytes": 1348
+    },
+    {
+      "path": "historical-evidence/c3-woody-v11-restart-and-rollback-evidence.md",
+      "source": "docs/work-packages/20260820-c3-woody-v11-segmented-support-001/artifacts/restart-and-rollback-evidence.md",
+      "sha256": "a4916ceb8560f76d7eff1fede09ee77e2c8cc4429ea94db849b88aefb89184c9",
+      "bytes": 1709
+    },
+    {
+      "path": "performance-budget.md",
+      "source": "docs/work-packages/20260901-stage3-native-vegetation-laned-watershed-throughput-recovery-001/artifacts/performance-budget.md",
+      "sha256": "7881a4be782fdc1bb1139755675128e7419ff48d958e6afa1f9b2d8f4350d1c2",
+      "bytes": 48583
+    }
+  ],
+  "model_execution": "NOT RUN; historical preservation only"
+}
