@@ -1580,9 +1580,9 @@ fn withdraw_soil_evaporation(
             layer.theta_m -= withdrawn_m;
             remaining_m -= withdrawn_m;
             layer_withdrawal_m[index] = withdrawn_m;
-            if layer.theta_m < 1.0e-10 {
-                layer.theta_m = 0.0;
-            }
+            // Owner-adopted baseline deviation (SC-EVAP-001 INV-EVAP-029):
+            // preserve every positive soil-evaporation remainder.  The legacy
+            // cleanup zeroed real storage and broke later WB13 closure.
         }
         if cumulative_depth_m > WB17_SOIL_EVAPORATION_DEPTH_M {
             break;
@@ -1738,5 +1738,77 @@ fn normalize_within_zero_tolerance(value: f64) -> Result<f64, DirectRuntimeError
         Ok(0.0)
     } else {
         Ok(value)
+    }
+}
+
+#[cfg(test)]
+mod soil_evaporation_withdrawal_tests {
+    use super::*;
+
+    fn layer(theta_m: f64, depth_m: f64) -> DirectSubsurfaceLayerState {
+        let mut layer = DirectSubsurfaceLayerState::neutral();
+        layer.theta_m = theta_m;
+        layer.depth_m = depth_m;
+        layer.upper_limit_m = 1.0;
+        layer
+    }
+
+    #[test]
+    fn soil_evaporation_preserves_positive_remainder_in_partial_depth_vector() {
+        // Day-202 observed top-layer storage: only 0.10 m of this 0.20 m
+        // layer is in the soil-evaporation depth, so extraction is one half.
+        let observed_theta_m = 1.125_250_553_744_521_2e-10;
+        let mut layers = vec![layer(observed_theta_m, 0.20), layer(0.4, 0.20)];
+        let (actual_m, withdrawals) = withdraw_soil_evaporation(&mut layers, 1.0e-10)
+            .expect("finite partial-depth withdrawal");
+        let half_theta_m = observed_theta_m * 0.5;
+        assert_eq!(actual_m.to_bits(), half_theta_m.to_bits());
+        assert_eq!(withdrawals[0].to_bits(), half_theta_m.to_bits());
+        assert_eq!(layers[0].theta_m.to_bits(), half_theta_m.to_bits());
+        assert_eq!(layers[1].theta_m.to_bits(), 0.4_f64.to_bits());
+    }
+
+    #[test]
+    fn soil_evaporation_preserves_remainders_below_at_and_above_legacy_cleanup() {
+        for (remainder_m, label) in [(0.9e-10, "below"), (1.0e-10, "at"), (1.1e-10, "above")] {
+            let mut layers = vec![layer(4.0e-10, 0.05)];
+            withdraw_soil_evaporation(&mut layers, 4.0e-10 - remainder_m)
+                .unwrap_or_else(|error| panic!("{label} threshold withdrawal: {error}"));
+            assert!(
+                (layers[0].theta_m - remainder_m).abs() <= 1.0e-24,
+                "{label} threshold remainder changed: {:?}",
+                layers[0].theta_m
+            );
+        }
+
+        let mut exhausted = vec![layer(4.0e-10, 0.05)];
+        withdraw_soil_evaporation(&mut exhausted, 4.0e-10).expect("exact exhaustion");
+        assert_eq!(exhausted[0].theta_m.to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn soil_evaporation_rejects_invalid_demand_without_mutating_layers() {
+        for demand_m in [-1.0, f64::NAN] {
+            let mut layers = vec![layer(0.25, 0.05)];
+            let before = layers[0].theta_m.to_bits();
+            let error = withdraw_soil_evaporation(&mut layers, demand_m)
+                .expect_err("invalid demand must fail closed");
+            if demand_m.is_nan() {
+                assert!(matches!(
+                    error,
+                    DirectRuntimeError::NonFiniteDirectValue {
+                        field: "evapotranspiration.soil_evaporation_demand_m"
+                    }
+                ));
+            } else {
+                assert!(matches!(
+                    error,
+                    DirectRuntimeError::NegativeDirectValue {
+                        field: "evapotranspiration.soil_evaporation_demand_m"
+                    }
+                ));
+            }
+            assert_eq!(layers[0].theta_m.to_bits(), before);
+        }
     }
 }

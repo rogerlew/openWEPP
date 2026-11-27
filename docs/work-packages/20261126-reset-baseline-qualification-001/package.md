@@ -1,8 +1,9 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: DAY-202 DIAGNOSTIC COMPLETE; numerical cleanup loss attributed, correction
-PROPOSED ONLY. Frozen repair remains NOT ACCEPTED; qualification HOLD and assessment
-INCOMPLETE. No qualification campaign runs performed.
+Status: POSITIVE-REMAINDER CORRECTION IMPLEMENTED; focused consumers and independent
+closure PASS. Full regression stopped on a new cold-day failure; increment
+acceptance and qualification HOLD, assessment INCOMPLETE. No qualification
+campaign runs performed.
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
 continuation below changes production publication/provenance and focused tests.
@@ -1063,3 +1064,198 @@ bound; no unsuccessful correction cycles or second invocation. Preserve all
 custody paths/GC roots until owner-adopted correction and evidence disposition.
 The terminal local commit contains only this record and diagnostic artifacts;
 no production behavior change is included and nothing is pushed.
+
+## Owner-authorized positive-remainder correction — 2026-11-27
+
+Owner directed “proceed with the proposed correction”, adopting the explicit
+soil-evaporation baseline-cleanup deviation above. Start 01:09 UTC from clean
+`d7df002394932a968acf956c3e0bcd107156422a` in the same worktree/branch. Prior
+consumption remains approximately 66 active minutes cumulatively. Bound this
+new authorized correction checkpoint to 30 additional active minutes / two
+unsuccessful correction cycles; exclude logged pure waits. Stop on a new
+semantic consumer failure, preserving and statically attributing it, without
+expanding into other cleanup paths, physics or tolerance changes.
+
+Implementation intent: canonical SC-EVAP-001 v28 INV-EVAP-029 first documents
+retention of nonnegative post-withdrawal remainder and the narrow legacy
+supersession, with unchanged withdrawal/flux semantics, typed domains and
+TOL-WATBAL-007. Parent owns this authority amendment and package evidence;
+`/root/repair_implementation` owns targeted tests then the sole production edit
+in `withdraw_soil_evaporation`. Existing independent correctness and QA reviewers
+verify their respective scopes. No root-uptake cleanup or unrelated repair.
+
+Validation selected prospectively: contract-derived observed partial-depth and
+threshold/depletion vectors RED then GREEN; original erod16 and dff_ws3 consumer
+targets with fail-fast/serial execution; independent reconstruction of real
+corrected JSONL if those consumers complete; formatting, warnings-denied affected
+Clippy and A0/A1/A3 authority checks applicable to the canonical amendment;
+critical-change full workspace correctness with the full profile, locked Cargo
+inputs and fail-fast. Full correctness is required, not replaced by focused
+checks. Existing lint/security holds remain visible; no unrelated remediation.
+Use preserved pinned environment with zlib, durable short TMPDIR and a separate
+correction target copied from retained reset-final. No qualifying timing claim.
+The original R0 campaign remains 0/12 and active-route/frost gaps remain HOLD.
+
+Pre-implementation RED (Ran): both selected `soil_evaporation_withdrawal_tests`
+failed on zeroed positive remainder, not compile/arithmetic mismatch
+([log](artifacts/remainder-correction/focused-red.log)); 0/2 passed, 490 unrelated
+tests filtered. These are prospective expected-red tests, not a semantic retry
+or unsuccessful correction cycle. The observed partial-depth vector asserts
+independent expected half-depth retention/withdrawal; boundary tests preserve
+remainders below/at/above the retired threshold and exact depletion.
+
+Authority checks (Ran): [A0 log](artifacts/remainder-correction/a0.log) rejects
+the changed SC-EVAP-001 because its pre-existing metadata is `in_review`/`draft`;
+[binding-exposure lint](artifacts/remainder-correction/binding-exposure.log)
+rejects its pre-existing missing Binding Exposure Index. Both properties were
+verified in d7df00239, before this amendment. Do not promote the entire contract
+or manufacture an index to bypass review. Under testing-strategy section 6.1,
+continue authorized non-authoritative edit-loop verification; increment closure
+remains BLOCKED under sections 5/6.2 until authority admission is resolved.
+The initial `--help` invocation of the binding-exposure script was invalid (the
+script accepts a positional contract path); the correctly invoked retained check
+is the substantive result. No active SC-EVAP A3 suite binding exists in the
+external-authority suite/required-obligation registry, and no constitutive
+relationship changes here; A3 is not applicable to this numerical cleanup.
+A1 is exercised by the contract-derived remainder/closure tests and original
+consumer closure; required full correctness remains selected.
+
+Focused GREEN (Ran): 2/2 remainder tests passed after the sole production cleanup
+removal ([log](artifacts/remainder-correction/focused-green.log)). Independent
+correctness review accepted the narrow production/authority semantics and requested
+an explicit retained invalid-demand guard test; no exact direct-helper test existed.
+The added test initially expected `DirectDomainViolation`, but the unchanged guard
+correctly returns `NegativeDirectValue` / `NonFiniteDirectValue`. This test-predicate
+error is retained in [focused-final.log](artifacts/remainder-correction/focused-final.log)
+(2 PASS, 1 FAIL); the chained consumer command did not run. Fix only the assertion
+to the existing typed variants. Conservatively count one unsuccessful test-correction
+iteration, not a physical model failure; no production error handling changes.
+
+Frozen correction verification (Ran): [focused final corrected](artifacts/remainder-correction/focused-final-corrected.log)
+**3/3 PASS**, run `8ff7cd07-0864-4567-b52b-34410ffad13d`; [original consumers](artifacts/remainder-correction/original-consumers.log)
+**3/3 PASS, zero skipped**, run `667f50ec-0d55-4c6a-a2f6-2017af0c516e`, full profile,
+locked inputs, serial and fail-fast. Both previously failing consumer tests now
+complete, alongside the additional test in those targets. Corrected erod16 emits
+2192 complete days; its five inputs are byte-identical to the original failed
+case. [Custody](artifacts/remainder-correction/corrected-custody.json) retains
+input/output bytes and corrected ELF under
+`/workdir/.cache/openwepp/r0-day202-correction-d7df00239`; the
+[frozen source patch](artifacts/remainder-correction/corrected-source.patch) binds
+the exact change to d7df00239. No diagnostic instrumentation is active.
+
+Formatting PASS ([empty log](artifacts/remainder-correction/fmt.log)). Strict
+[Clippy](artifacts/remainder-correction/clippy.log) FAIL on unchanged
+`openwepp-hillslope-output/src/hillslope_wat.rs:66` `unnecessary_sort_by`, the
+inherited metadata-sorting failure. Do not suppress or repair it in this scope;
+this command cannot establish green lint for the correction. No dependency change
+triggered a new cargo-deny run; nine previously recorded advisories remain holds.
+[QA review](artifacts/remainder-correction/qa-review.txt) accepts the bounded diff
+and focused evidence only. Independent corrected-output reconstruction and the
+required full workspace regression are in progress. Full command:
+`cargo nextest run --workspace --profile full --locked --fail-fast` using the
+same correction target, zlib environment and `/workdir/.cache/ow-rem` scratch;
+[log](artifacts/remainder-correction/full-correctness.log). Source/tests/contracts
+remain frozen throughout this command; only evidence/package narrative may change.
+
+Independent corrected consumer reconstruction (Ran by `/root/correctness`):
+[script](artifacts/remainder-correction/independent-reconstruct.py),
+[result](artifacts/remainder-correction/independent-reconstruction.json), and
+[unaltered day-201/day-202 serialized records](artifacts/remainder-correction/day201-day202-raw.jsonl).
+All **2192 days / 1 OFE PASS**: maximum per-element (also single-OFE hillslope)
+residual `3.40406992572971708e-13 mm` at day 113, below TOL-WATBAL-007;
+day-202 residual `-7.058918945e-15 mm`. Liquid/frozen interday carries are exactly
+zero; maximum full frozen-layer/scalar discrepancy `1.3e-16 mm`.
+The 100-digit calculation consumes serialized JSON decimal operands, not producer
+identity/status/residual fields; it is distinct from the previous diagnostic
+binary64 operation replay. The production guard independently also passed.
+Provenance SHA256 `923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd`
+matches the manifest; five retained inputs and five manifest-listed outputs match
+custody hashes. The manifest reports base d7df00239; source identity is that base
+**plus corrected-source.patch**, not a clean-base-only claim.
+
+Frost operands are nonzero on 290 rows and frozen storage on 256 rows. These are
+observations from the complete corrected case, superseding any blanket statement
+that only warm zero-frost data exists. They do not by themselves close the named
+cold/freeze/thaw-complete/watpdg-positive producer acceptance gate or the unrelated
+laned-active capability regression. No cost or empirical-validation claim follows.
+The delayed previous diagnostic reviewer text is preserved as
+[prior diagnostic supplement](artifacts/remainder-correction/prior-diagnostic-review-supplement.txt);
+the frozen day202 artifacts were restored unchanged rather than rewritten.
+
+### Correction checkpoint terminal result — scoped PASS, overall HOLD
+
+[Same-reviewer correctness verification](artifacts/remainder-correction/correctness-review.txt)
+accepts the exact production/authority change, corrected typed guard tests and
+independent 2192-record reconstruction in its bounded scope. No numerical or
+publication compensation was introduced. QA independently accepted the change
+and retained test/error evidence. The only production change is removal of three
+positive-remainder cleanup lines, replaced with an authority comment; all other
+executable changes are the three focused tests. Canonical SC-EVAP v28 and its
+registry date record the explicitly owner-adopted deviation. No new physics,
+solver, physical fixture, dependency, output-schema or tolerance change.
+
+Required full correctness (Ran): [log](artifacts/remainder-correction/full-correctness.log),
+Nextest `b5e2e1e0-4987-4c21-8b39-8a23b480c0f0`, exit100, 687.190 seconds.
+**890/2405 selected tests ran: 889 PASS, 1 FAIL, 33 pre-existing profile skips;
+1515 selected tests NOT RUN due to fail-fast.** This is not full-workspace PASS.
+The failed existing test is
+`pl14s_tier_a_candidate_emission_and_replay_contract::simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage`.
+Its day-1/OFE1 residual is `-0.5754190193819732 mm` vs `1e-11 mm`;
+pre-storage `104.77411146217382 mm`, post-layer storage `105.34953048242201 mm`,
+gross RM approximately `8.66217688e-10 mm`, all logged frost/frozen terms zero.
+
+The explicit first-new-semantic-failure stop rule applies. No failure retry,
+further production repair, tolerance change or fixture adjustment follows.
+The fixture's cold climate and PMET runfile are constructed by the unchanged
+existing test, not by agent edits. [New failure custody](artifacts/remainder-correction/new-failure-custody.json)
+preserves its exact input copy and failing ELF alongside the successful corrected
+erod16 case at `/workdir/.cache/openwepp/r0-day202-correction-d7df00239`.
+No claim is made that this cold failure is caused by the clamp deletion or that
+it occurred before that deletion: no pre-correction reproduction of this fixture
+was performed. Preserve source at the correction plus tests/authority diff for
+any subsequent diagnostic checkpoint.
+
+Remaining requirement dispositions: A0 BLOCKED by draft/in-review canonical
+contract, Binding Exposure lint FAIL (missing pre-existing index), strict Clippy
+FAIL on inherited unchanged output sorting, full correctness FAIL as above.
+Affected doctests NOT RUN after semantic stop. Authored diff whitespace checks
+PASS; static terminal diff contains no placeholder/stub or external-authority
+suite/fixture-binding changes, so anti-evasion commands are not triggered.
+No cargo-deny rerun is triggered by this source-only change; inherited nine
+advisories retain their prior release-hold disposition. The current correction
+is implemented and its target failure resolved; **increment acceptance remains
+HOLD**, not waived by scoped tests. R0 campaign remains 0/12, performance unknown,
+active-route capability unresolved, and dedicated frost/thaw acceptance incomplete.
+
+[Bounded same-reviewer cold-failure attribution](artifacts/remainder-correction/new-failure-static-review.txt)
+identifies a concrete schema/accounting gap: SC-EVAP-001 INV-EVAP-025 authorizes
+positive PMET condensation return; production adds it to the top layer and
+reconciled storage, whereas M-E4 operands lack a corresponding return input.
+The observed residual is consistent with this omitted term, but its runtime
+value was not logged; exact attribution remains unproven. The proposed next
+bounded diagnostic is to freeze this correction, capture day-1 PMET return and
+pre/post-layer/reconciliation/publication operands from the retained cold fixture,
+and independently reconcile them before a separate evidence-schema correction.
+Do not infer a physics repair or alter the threshold. No such diagnostic or
+correction is executed here.
+
+Preservation/disposition: keep this scoped correction and evidence in a local
+commit; no push. The source patch in corrected-custody.json plus base d7df00239
+matches the executable/tests used for focused and full checks; the terminal commit
+contains that same source and adds only evidence/disposition afterward. Retain
+original diagnostic ELF/input/environment custody, corrected consumer ELF/case,
+new cold-failure ELF/case, both generated targets and environment GC roots through
+owner disposition; no cleanup was performed. At approximately 01:31 UTC,
+checkpoint elapsed 22 minutes, conservatively excluding only seven logged pure
+wait minutes after reviewers finished; **approximately 15 active minutes for
+this correction, 81 cumulative including prior checkpoints**, within the
+declared 30-minute continuation bound. One unsuccessful test-predicate
+iteration; no semantic retry or scope expansion. Review/verifier roles are complete
+and no job remains running. Scoped defect corrected; full increment/package
+acceptance explicitly remains HOLD for the listed unmet gates.
+
+Terminal staged whitespace check flags only the literal single-space blank
+context lines inside the preserved `corrected-source.patch`. Keep those exact
+patch bytes (whose SHA256 matches the tested source diff); authored source,
+contract, package, scripts and other artifacts pass the check with that raw patch
+excluded. This is not a claim of an all-files whitespace PASS.

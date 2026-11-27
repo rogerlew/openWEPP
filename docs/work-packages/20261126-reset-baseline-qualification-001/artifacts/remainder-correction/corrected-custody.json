@@ -1,0 +1,26 @@
+{
+  "root": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239",
+  "source_base": "d7df002394932a968acf956c3e0bcd107156422a",
+  "source_patch": "corrected-source.patch",
+  "sha256": {
+    "corrected-erod16-test": "692ed47366d4b2251ad5d189d4e3e7e155ff91cfa35cdac57f46fe3f483cbfd0",
+    "corrected-erod16-case/p4.man": "853484a8195b94ef6fde276a8770753f3f026be197b181dc4d6df6d4af9f5c30",
+    "corrected-erod16-case/p4.slp": "8d007f0ea6a7899de0903834f352f7d41f87071c04810a5c1a1e76e8f4b5f2a3",
+    "corrected-erod16-case/p4.sol": "ac93a019bafa288080db529a3f8f23caf336734b4df79133557050772168b946",
+    "corrected-erod16-case/p4.run.toml": "cec0563c34518af4b14775182919e245f568773863b5276a2551be0605209a13",
+    "corrected-erod16-case/p4.cli": "18372780d0e51428bb22989aae735559b6d9c1ddfc5049748cf7d9bfe919b073",
+    "corrected-erod16-case/output/H4.wat.parquet": "d8f8031101b1a9b9d187ad3a4e8ed689a7456d788dd079b7bbcee7e7382c5d2a",
+    "corrected-erod16-case/output/H4.pass.parquet": "c090e96c7abeb20bcb7f0a1ecf18fc6a6a76d1431361d57e9844c0c71626f2dc",
+    "corrected-erod16-case/output/H4.hbp": "49be40c259e988d74d3cbafa51aaf86a1409b120f88c72d16a7adfd5489293a7",
+    "corrected-erod16-case/output/H4.water-balance-provenance.jsonl": "923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd",
+    "corrected-erod16-case/output/openwepp_hillslope_run_manifest.json": "def82dc0b2b05be560281aef299f9b122e56f2616f07fc43f4af09fefa85ac7a",
+    "corrected-erod16-case/output/H4.loss.json": "63e90fcd04b7885053d6f8d711d7e75a1438d74da8af24d0840ede98739ada87"
+  },
+  "inputs_match_original_failure": {
+    "p4.man": true,
+    "p4.slp": true,
+    "p4.sol": true,
+    "p4.run.toml": true,
+    "p4.cli": true
+  }
+}

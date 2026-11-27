@@ -1,0 +1,140 @@
+{
+  "evidence_class": "independent Decimal reconstruction of serialized operands",
+  "source": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/H4.water-balance-provenance.jsonl",
+  "manifest": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/openwepp_hillslope_run_manifest.json",
+  "source_base_and_patch": {
+    "manifest_reported_base_commit": "d7df002394932a968acf956c3e0bcd107156422a",
+    "corrected_source_patch": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/remainder-correction/corrected-source.patch",
+    "corrected_source_patch_sha256": "86d3df2c8e0831da346dccc12e6e3d4dc928fd4abc6289e949393eae3491225e"
+  },
+  "rows": 2192,
+  "ofes": 1,
+  "provenance_sha256": "923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd",
+  "manifest_recorded_provenance_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/output/H4.water-balance-provenance.jsonl",
+  "manifest_recorded_provenance_sha256": "923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd",
+  "manifest_sha256": "def82dc0b2b05be560281aef299f9b122e56f2616f07fc43f4af09fefa85ac7a",
+  "retained_case_checksum_custody": [
+    {
+      "category": "input_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/p4.cli",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/p4.cli",
+      "expected_sha256": "18372780d0e51428bb22989aae735559b6d9c1ddfc5049748cf7d9bfe919b073",
+      "observed_sha256": "18372780d0e51428bb22989aae735559b6d9c1ddfc5049748cf7d9bfe919b073",
+      "match": true
+    },
+    {
+      "category": "input_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/p4.man",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/p4.man",
+      "expected_sha256": "853484a8195b94ef6fde276a8770753f3f026be197b181dc4d6df6d4af9f5c30",
+      "observed_sha256": "853484a8195b94ef6fde276a8770753f3f026be197b181dc4d6df6d4af9f5c30",
+      "match": true
+    },
+    {
+      "category": "input_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/p4.run.toml",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/p4.run.toml",
+      "expected_sha256": "cec0563c34518af4b14775182919e245f568773863b5276a2551be0605209a13",
+      "observed_sha256": "cec0563c34518af4b14775182919e245f568773863b5276a2551be0605209a13",
+      "match": true
+    },
+    {
+      "category": "input_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/p4.slp",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/p4.slp",
+      "expected_sha256": "8d007f0ea6a7899de0903834f352f7d41f87071c04810a5c1a1e76e8f4b5f2a3",
+      "observed_sha256": "8d007f0ea6a7899de0903834f352f7d41f87071c04810a5c1a1e76e8f4b5f2a3",
+      "match": true
+    },
+    {
+      "category": "input_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/p4.sol",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/p4.sol",
+      "expected_sha256": "ac93a019bafa288080db529a3f8f23caf336734b4df79133557050772168b946",
+      "observed_sha256": "ac93a019bafa288080db529a3f8f23caf336734b4df79133557050772168b946",
+      "match": true
+    },
+    {
+      "category": "output_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/output/H4.hbp",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/H4.hbp",
+      "expected_sha256": "49be40c259e988d74d3cbafa51aaf86a1409b120f88c72d16a7adfd5489293a7",
+      "observed_sha256": "49be40c259e988d74d3cbafa51aaf86a1409b120f88c72d16a7adfd5489293a7",
+      "match": true
+    },
+    {
+      "category": "output_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/output/H4.loss.json",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/H4.loss.json",
+      "expected_sha256": "63e90fcd04b7885053d6f8d711d7e75a1438d74da8af24d0840ede98739ada87",
+      "observed_sha256": "63e90fcd04b7885053d6f8d711d7e75a1438d74da8af24d0840ede98739ada87",
+      "match": true
+    },
+    {
+      "category": "output_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/output/H4.pass.parquet",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/H4.pass.parquet",
+      "expected_sha256": "c090e96c7abeb20bcb7f0a1ecf18fc6a6a76d1431361d57e9844c0c71626f2dc",
+      "observed_sha256": "c090e96c7abeb20bcb7f0a1ecf18fc6a6a76d1431361d57e9844c0c71626f2dc",
+      "match": true
+    },
+    {
+      "category": "output_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/output/H4.wat.parquet",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/H4.wat.parquet",
+      "expected_sha256": "d8f8031101b1a9b9d187ad3a4e8ed689a7456d788dd079b7bbcee7e7382c5d2a",
+      "observed_sha256": "d8f8031101b1a9b9d187ad3a4e8ed689a7456d788dd079b7bbcee7e7382c5d2a",
+      "match": true
+    },
+    {
+      "category": "output_checksums",
+      "recorded_path": "/workdir/.cache/ow-rem/erod16_wave1_p4_1795742101969848755/output/H4.water-balance-provenance.jsonl",
+      "retained_path": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/corrected-erod16-case/output/H4.water-balance-provenance.jsonl",
+      "expected_sha256": "923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd",
+      "observed_sha256": "923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd",
+      "match": true
+    }
+  ],
+  "day201_day202_excerpt": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/remainder-correction/day201-day202-raw.jsonl",
+  "day201_day202_excerpt_sha256": "09f8f5a5ffec2175f03fc20e191c4128e4cba2daacaaf7a490a0ff1d9df7a300",
+  "no_producer_identity_or_residual_fields_consumed": true,
+  "forbidden_alias_fields_present": [],
+  "maxima": {
+    "per_element_mm": {
+      "abs_mm": "3.40406992572971708E-13",
+      "sim_day_index": 113
+    },
+    "hillslope_mm": {
+      "abs_mm": "3.40406992572971708E-13",
+      "sim_day_index": 113
+    },
+    "layer_vs_reconciled_mm": {
+      "abs_mm": "3.7E-13",
+      "sim_day_index": 324
+    },
+    "liquid_carry_mm": {
+      "abs_mm": "0",
+      "sim_day_index": null
+    },
+    "frozen_carry_mm": {
+      "abs_mm": "0",
+      "sim_day_index": null
+    },
+    "frozen_layer_lineage_mm": {
+      "abs_mm": "1.3E-16",
+      "sim_day_index": 1846
+    }
+  },
+  "day202": {
+    "residual_mm": "-7.058918945E-15",
+    "storage_pre_liquid_mm": "361.7933996263523",
+    "storage_post_layers_mm": "361.048966037495",
+    "es_mm": "5.6262527622918945E-8"
+  },
+  "frost_nonzero_rows": 290,
+  "frozen_storage_nonzero_rows": 256,
+  "per_element_tolerance_mm": "1E-11",
+  "numeric_semantics": "100-digit Decimal arithmetic over exact serialized JSON numeric tokens; this is distinct from replaying the producer's pre-serialization binary64 values",
+  "status": "PASS",
+  "limits": "Single-OFE daily consumer: hillslope residual equals the per-element residual and no adjacent-transfer behavior is exercised. Frost operands occur observationally, but this run does not replace the outstanding dedicated frost/thaw gate. This is arithmetic closure evidence, not empirical physics validation."
+}

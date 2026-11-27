@@ -1,0 +1,20 @@
+{
+  "root": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239",
+  "original_case": "/workdir/.cache/ow-rem/simimpl18_partition_1795742873977518946",
+  "sha256": {
+    "failed-cold-case/case.run": "d5d3706d85c2b15cc69b8c061711ac264695f37e4b7e762f1061b7a34ae81a8d",
+    "failed-cold-case/case.man": "160efd42a3240fc94326bf73f10df17d58b402440a878a8b9c9af12bca55752c",
+    "failed-cold-case/pmetpara.txt": "c1ab053eedca5f4a4df3b05746e3a8660dbe44c00d92b54de60a71789742c8fa",
+    "failed-cold-case/case.sol": "df115a020475e21082c6d3ce9a1e0fc8ac4a7bdab31911c5d7ffdbc40df0f54e",
+    "failed-cold-case/case.slp": "ceaffaa5e6fbeea37a273869e1a95f41056eaf7525ab341afbac0ab258aac03d",
+    "failed-cold-case/wepp_ui.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "failed-cold-case/snow.txt": "ef900c3020ec9839900cb326129abd989431742198ddab1ace607a46cd06c746",
+    "failed-cold-case/frost.txt": "b6f81ef2040b029e361b63be4bd9591dbc3a151b9ecae927805152e365521e53",
+    "failed-cold-case/case.cli": "20ca0727465d0be676208b813045c1975dcad55840dbeaefa37a954d30e06459",
+    "failed-cold-test": "147af120474f35331ae23ea1d989cfecbe0956d086001a451fbba559e4a413a1"
+  },
+  "source_base": "d7df002394932a968acf956c3e0bcd107156422a",
+  "source_patch": "corrected-source.patch",
+  "runtime_environment": "same pinned environment-root/zlib-root as day202 preserved custody",
+  "note": "Climate/runfile modifications are existing test-owned fixture setup, not agent edits; preserve resulting failure inputs unchanged. Adjacent generated binary metadata is stale; executable bytes/hash are authoritative custody."
+}

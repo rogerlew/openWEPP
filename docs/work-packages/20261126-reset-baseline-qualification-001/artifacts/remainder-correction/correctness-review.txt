@@ -1,0 +1,83 @@
+Correctness review — positive soil-evaporation remainder correction
+2026-11-27
+
+Evidence class
+
+Static: reviewed the correction diff, SC-EVAP-001 v28 INV-EVAP-029,
+the three direct-helper tests, retained run manifest/custody, and recorded gate
+logs. Ran (reviewer): only the independent 100-digit Decimal reconstruction and
+Python syntax check; no model, Rust build, or Rust test command was run by this
+reviewer.
+
+Findings
+
+1. BLOCKING GOVERNANCE HOLD (not a correction arithmetic defect):
+   docs/specifications/science-contracts/contracts/SC-EVAP-001.md remains
+   status=in_review and maturity=draft, so the A0 authority check rejects the
+   changed contract. The binding-exposure lint also reports the pre-existing
+   missing Binding Exposure Index. The bounded correction must not be described
+   as authority-approved, campaign-qualified, or promotable while these required
+   gates remain red. No contract promotion or unrelated BEI repair was authorized.
+
+2. No correction-scope numerical or contract blocker found. The sole production
+   behavior change in
+   crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
+   is removal of the post-withdrawal `theta_m < 1e-10` zeroing. Demand, upper
+   0.10-m depth partition, actual-flux calculation, root uptake, tolerances, and
+   typed guards are unchanged. This exactly implements INV-EVAP-029's narrow,
+   owner-adopted baseline deviation: a positive remainder stays storage, exact
+   depletion remains zero, and no discarded storage is relabeled as ET. I found
+   no duplicated replacement algorithm or parallel clamp path in the reviewed
+   diff.
+
+3. The final invalid-demand test now asserts the existing error taxonomy exactly:
+   negative demand yields NegativeDirectValue and NaN yields
+   NonFiniteDirectValue, both for
+   `evapotranspiration.soil_evaporation_demand_m`; validation occurs before any
+   layer mutation. The initially incorrect DirectDomainViolation expectation is
+   transparently retained only as a failed test log, not in final source.
+
+Validation and independent reconstruction
+
+- Recorded focused correction tests: 3/3 PASS
+  (focused-final-corrected.log).
+- Recorded original consumer targets: 3/3 PASS, zero skipped
+  (original-consumers.log).
+- Independent reconstruction consumed all 2,192 serialized 1-OFE daily records
+  without reading producer identity statuses, maxima, or residuals. With
+  100-digit Decimal arithmetic over exact JSON numeric tokens, maximum
+  per-element and one-OFE hillslope residual was
+  3.40406992572971708e-13 mm (day 113), below TOL-WATBAL-007's 1e-11 mm.
+  Corrected day 202 was -7.058918945e-15 mm. Liquid and frozen carry maxima were
+  zero; frozen-layer lineage maximum was 1.3e-16 mm.
+- The retained provenance SHA-256
+  923309eec2a3813e41c7f50d104dfe8c190afb5db5f7117dac0544af01f632dd
+  matches the manifest. All five retained inputs and five manifest-listed outputs
+  match their recorded hashes. Source custody is the manifest-reported base
+  d7df002394932a968acf956c3e0bcd107156422a plus corrected-source.patch SHA-256
+  86d3df2c8e0831da346dccc12e6e3d4dc928fd4abc6289e949393eae3491225e.
+  The reconstruction is serialized-operand arithmetic, not pre-serialization
+  binary64 replay. See independent-reconstruct.py,
+  independent-reconstruction.json, and day201-day202-raw.jsonl.
+
+Residual risk and missing evidence
+
+- The required full-workspace correctness run was still in progress at review
+  freeze; this review does not claim it passed.
+- The corrected retained consumer has nonzero frost operands on 290 rows and
+  nonzero frozen storage on 256 rows, but that observational coverage does not
+  replace the outstanding dedicated frost/thaw capture gate.
+- This is a single-OFE consumer, so it does not exercise adjacent transfer
+  cancellation or resolve the previously recorded active-route capability gap.
+- Strict Clippy remains red on the unchanged
+  openwepp-hillslope-output/src/hillslope_wat.rs unnecessary_sort_by finding.
+  It is not caused by this correction, but lint is not green.
+- Arithmetic closure does not establish empirical physics validation.
+
+Verdict
+
+The narrow positive-remainder production correction, its typed-domain tests,
+and the corrected real-consumer arithmetic are accepted with no correction-scope
+correctness blocker. Whole-package/increment disposition remains HOLD because
+the authority lifecycle/binding gates and required campaign evidence are not
+complete.

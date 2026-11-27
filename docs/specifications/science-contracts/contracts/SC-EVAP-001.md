@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 27
+contract_version: 28
 producer_scope:
   - Potential and actual evapotranspiration partition surfaces
   - Evaporation/transpiration stress and availability-limited ET surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Plant-growth and residue-state consumers influenced by ET stress signals
   - Comparator/replay surfaces using Tier-A daily closure confidence signals
 evidence_level: Static
-last_reviewed: 2026-08-08
+last_reviewed: 2026-11-27
 supersedes: []
 superseded_by: []
 ---
@@ -235,6 +235,7 @@ WB17 mutates ET boundary surfaces deterministically:
 | INV-EVAP-026 | HPHYS0286 post-ET upper-limit redistribution invariant: WB17 ET phase completion must preserve baseline `watbal_hourly.for:564-590` retention semantics by moving any lower-layer `st(i)`/`wb18_perc_theta_i` above its active upper cap into the next higher layer before WB19 drainage/lateral and before aggregate storage publication. The active cap is `max(ul(i)-frzw(i),0)` when same-pass outside water is present (`fin > 1.0e-6`) and `ul(i)` otherwise. This seam must conserve layer liquid storage across the redistribution, except for prior ET extraction, and cannot be replaced by a discard clamp, scalar `wb11_soil_water` correction, or publication-only WB13 compensation. | hard-fail | REF-EVAP-LEGACY-POST-ET-UL, INV-EVAP-015, SC-PERC-001#INV-PERC-018, SC-WATBAL-001#INV-WATBAL-061 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-027 | HPHYS0295 cumulative storage-budget ET ownership invariant: after HPHYS0294 closes local WB18/WB19 identities, any production change to WB17 `Ep`/`Es` or ET storage mutation must be backed by cumulative row-to-row budget evidence that joins candidate/baseline `Ep`, `Es`, `Er`, `Total-Soil`, `SoilWaterTotal`, WB18 `D`, WB19 `latqcc`, and HPHYS0293 excluded snow/`RM` masks. A same-day `Ep`/`Es` residual is not sufficient to patch WB17 unless cumulative storage-accounting proves ET extraction magnitude or ordering is the residual owner after percolation, lateral, and snow masks are separated. | governance-hold | INV-EVAP-018, INV-EVAP-023, INV-EVAP-024, INV-EVAP-026, SC-WATBAL-001#INV-WATBAL-070 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-028 | Current WB17/PMET/`swu` ET authority remains active until atomic real-consumer cutover. A future vegetation transaction emits layer-resolved potential demand in Stage A, hydrology alone accepts and mutates layer withdrawals in Stage B, and vegetation finalizes interval-integrated actual transpiration in Stage C exactly equal to accepted withdrawals; a compatibility `Ep` is read-only and cannot be a second ET model. | governance-hold | INV-EVAP-016, SC-VEGETATION-001#INV-VEGETATION-010, SC-VEGETATION-001#INV-VEGETATION-011, SC-VEGETATION-001#INV-VEGETATION-013 | `[DIRECT][Static] + [INFERENCE][Static]` |
+| INV-EVAP-029 | Soil-evaporation extraction must retain every nonnegative post-withdrawal layer remainder; positive `st(i)` / `theta_m` below `1e-10 m` must not be discarded or relabeled as ET. Only the depth-limited modeled withdrawal changes storage. Exact depletion remains zero and invalid domains retain typed failure. This explicitly supersedes the pinned baseline's positive-small-storage cleanup for soil evaporation only; M-E4 tolerance is unchanged. | hard-fail | REF-EVAP-CH5-BAL, REF-EVAP-LEGACY-SOILX, INV-EVAP-015, SC-WATBAL-001#TOL-WATBAL-007 | `[INFERENCE][Static]` |
 
 ## Invariant Guard Map
 
@@ -267,6 +268,7 @@ WB17 mutates ET boundary surfaces deterministically:
 | `INV-EVAP-026` | runtime + governance | Post-ET lower-layer upper-limit redistribution before WB19 and aggregate writeback | Typed hard error / explicit `HOLD` when lower-layer excess remains below WB19, is discarded, or uses stale/non-authoritative outside-water/frozen-water lineage | HPHYS0286 layer-retention/WB17-WB18 coupling gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-027` | governance | Cumulative row-to-row storage-budget classifier for ET ownership across `Ep`, `Es`, `Er`, storage, `D`, `latqcc`, snow, and `RM` masks | Explicit `HOLD` when WB17 ownership is asserted from same-day comparator deltas without cumulative budget evidence separating percolation, lateral, and excluded snow producer residuals | HPHYS0295 cumulative storage-budget gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-028` | governance + future integration | Vegetation Stage A/B/C ownership and compatibility-cutover validator | Explicit `HOLD` on vegetation soil mutation, potential-as-actual aliasing, duplicate ET debit, writable adapter feedback, or cutover without a real consumer and old-owner retirement | VEGETATION-BOUNDARY-AUTHORITY gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `INV-EVAP-029` | runtime + contract regression | Depth-limited soil-withdrawal state/flux reconstruction | Preserve positive remainders; existing typed domain guards and M-E4 hard failure on unaccounted loss remain binding | Captured partial-depth tiny-storage vector, positive-remainder threshold boundaries, exact-depletion test, and real consumer closure | `[INFERENCE][Static]` |
 
 ## Symbol Alias Map
 
@@ -535,6 +537,28 @@ Minimum WB17 ET production-kernel conformance vectors:
    case and a root-uptake layer-mutation case before production code edits are
    promotable.
 
+### Soil-evaporation positive-remainder conservation decision (2026-11-27)
+
+The owner adopted the day-202 diagnostic proposal in reset-baseline qualification:
+retain the positive remainder after the modeled upper-0.10-m soil evaporation
+withdrawal. This conservation decision explicitly supersedes only the
+`st < 1e-10 m -> 0` soil-evaporation cleanup in pinned baseline
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`, `evap.for:639,643,655` and
+`evappm.for:494,499,509`. It does not change evaporation demand, depth partition,
+root uptake, process equations, negative-domain handling, or TOL-WATBAL-007.
+The discarded remainder is not an additional physical evaporation flux.
+`INV-EVAP-029` binds implementation; existing independent layer-storage and
+flux checks must remain in force. `[INFERENCE][Static]`
+
+Contract-derived regression vectors must include the observed top-layer storage
+`1.1252505537445212e-10 m` in a `0.20 m` layer with upper-`0.10 m` extraction,
+positive remainders on both sides of the retired `1e-10 m` cleanup threshold,
+and exact depletion. Check the independently expected retained storage and
+withdrawal, not just a scalar reconciled balance. Diagnostic operand provenance
+is retained in `docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/day202/`;
+those artifacts support the decision but do not replace this authority.
+`[INFERENCE][Static]`
+
 ## HPHYS0250 Final Ep Lineage Addendum
 
 1. Management-derived PL runtime activation surfaces must remain present through
@@ -623,6 +647,7 @@ Minimum WB17 ET production-kernel conformance vectors:
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-27` | `28` | `Codex` | Owner-adopted conservation correction: added INV-EVAP-029 and explicit narrow baseline deviation retaining positive post-soil-evaporation remainders; no flux compensation or tolerance change. |
 | `2026-08-08` | `27` | `Codex` | VEGETATION-BOUNDARY-AUTHORITY amendment: added `INV-EVAP-028` to bind future native vegetation to Stage A demand, hydrology-owned Stage B withdrawals, exact Stage C transpiration, and retained current WB17 authority until real-consumer cutover. |
 | `2026-06-05` | `26` | `Codex` | HPHYS0295 amendment: added cumulative storage-budget ET ownership classifier requiring row-to-row storage accounting across ET, percolation, lateral, and excluded snow/`RM` masks before WB17 production edits. |
 | `2026-06-04` | `25` | `Codex` | HPHYS0286 amendment: added `INV-EVAP-026` requiring baseline `watbal_hourly.for` post-ET lower-layer upper-limit redistribution before WB19 and aggregate storage publication. |
