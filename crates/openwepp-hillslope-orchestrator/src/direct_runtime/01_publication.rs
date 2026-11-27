@@ -292,6 +292,8 @@ pub struct DirectPublicationWaterBalanceOperands {
     pub frost_exchange_frozen_after_m: f64,
     pub watpdg_m: f64,
     pub watbtm_m: f64,
+    /// Authoritative PMET condensation return carried by storage reconciliation.
+    pub evapotranspiration_storage_return_m: f64,
     pub incoming_surface_hourly_m: [f64; DIRECT_TRANSFER_HOUR_COUNT],
     pub incoming_lateral_hourly_m: [f64; DIRECT_TRANSFER_HOUR_COUNT],
     pub outgoing_surface_hourly_m: [f64; DIRECT_TRANSFER_HOUR_COUNT],
@@ -307,7 +309,7 @@ impl Default for DirectPublicationWaterBalanceOperands {
         Self { storage_pre_liquid_m: 0.0, storage_pre_frozen_m: 0.0, storage_post_layers_m: 0.0,
             storage_post_reconciled_m: 0.0, storage_post_frozen_m: 0.0, storage_post_frozen_layers_m: 0.0, frost_net_liquid_delta_m: 0.0,
             frost_exchange_frozen_before_m: 0.0, frost_exchange_frozen_after_m: 0.0, watpdg_m: 0.0,
-            watbtm_m: 0.0, incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+            watbtm_m: 0.0, evapotranspiration_storage_return_m: 0.0, incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
             incoming_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], outgoing_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
             outgoing_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], recipient_area_m2: None, incoming_upstream_area_ratio: 0.0,
             local_surface_export_m: 0.0, local_lateral_export_m: 0.0 }
@@ -531,6 +533,7 @@ fn direct_publication_water_balance_operands(
         frost_exchange_frozen_after_m: pre_day.frost_exchange_frozen_after_m,
         watpdg_m: pre_day.watpdg_m,
         watbtm_m: pre_day.watbtm_m,
+        evapotranspiration_storage_return_m: day_frame.storage_reconciliation.evapotranspiration_storage_return_m,
         incoming_surface_hourly_m: day_frame.transfer.surface_carry_m,
         incoming_lateral_hourly_m: day_frame.transfer.lateral_carry_m,
         outgoing_surface_hourly_m: outgoing.as_ref().map_or([0.0; DIRECT_TRANSFER_HOUR_COUNT], |value| value.surface_hourly_m),

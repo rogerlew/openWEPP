@@ -1,0 +1,19 @@
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: consider using `sort_unstable_by_key`
+  --> crates/openwepp-hillslope-output/src/hillslope_wat.rs:66:5
+   |
+66 |     metadata_pairs.sort_unstable_by(|(left_key, _), (right_key, _)| left_key.cmp(right_key));
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_sort_by
+   = note: `-D clippy::unnecessary-sort-by` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unnecessary_sort_by)]`
+help: try
+   |
+66 -     metadata_pairs.sort_unstable_by(|(left_key, _), (right_key, _)| left_key.cmp(right_key));
+66 +     metadata_pairs.sort_unstable_by_key(|(left_key, _)| *left_key);
+   |
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

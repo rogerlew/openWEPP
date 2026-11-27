@@ -1,0 +1,38 @@
+{
+  "evidence_class": "100-digit Decimal reconstruction from retained diagnostic text",
+  "diagnostic": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/cold-return/diagnostic.stderr.log",
+  "diagnostic_sha256": "5ef46c0279944585aed862ca019daf4ab794f581faed764a384768c25635ece4",
+  "operands_m": {
+    "pmet_storage_return": "0.0005754190202482032",
+    "surface_storage_return": "0.0005754190202482032",
+    "raw_liquid_input": "8.662176878559968E-13",
+    "pre_scalar": "0.10477411146217382",
+    "pre_layers_independent_liquid": "0.104774111462173814",
+    "pre_layers_independent_frozen": "0.0",
+    "post_layers_independent_liquid": "0.105349530482422017",
+    "post_layers_independent_frozen": "0.0",
+    "post_aggregate_reported": "0.10534953048242202",
+    "storage_reconciled": "0.10534953048328824"
+  },
+  "residuals_mm": {
+    "reported_original": "-0.5754190193819732",
+    "independent_original": "-0.5754190193819853121440032000",
+    "independent_after_adding_authoritative_pmet_return": "8.662178878559968000E-10",
+    "reconciled_minus_independent_layers": "8.66223000E-10",
+    "raw_liquid_input": "8.662176878559968000E-10"
+  },
+  "checks": {
+    "pmet_equals_surface_return": true,
+    "pre_layers_match_pre_scalar_within_serialization_1e-15_m": true,
+    "independent_post_matches_reported_aggregate_within_serialization_1e-15_m": true,
+    "original_replay_matches_reported_within_1e-12_mm": true,
+    "return_augmented_residual_exceeds_TOL_WATBAL_007": true
+  },
+  "static_locus": {
+    "first_cutoff": "runoff.rs compute_direct_canopy_interception: rainfall_scale=0 when hyetograph_rainfall_m<=WB11_ZERO_THRESHOLD (1e-12 m)",
+    "downstream_canonicalization": "runoff.rs source_informed_partition_runoff_canonicalization: sub-threshold partition runoff becomes zero when the scaled hourly excess ledger is zero",
+    "effect": "the positive 8.662176878559968e-13 m liquid remainder remains in storage reconciliation but reaches neither layer storage nor runoff"
+  },
+  "status": "FAIL",
+  "limits": "Diagnostic replay only; no correction or qualification claim."
+}

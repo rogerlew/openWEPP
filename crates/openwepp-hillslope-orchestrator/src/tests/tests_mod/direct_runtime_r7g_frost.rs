@@ -13,7 +13,8 @@ use crate::{
     DirectSnowSolidToLiquidLedger, DirectSnowStage3Outcome, DirectSubsurfaceComputeInputs,
     DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState, DirectWb14HyetographInterval,
     DirectWb14InfiltrationProducerInputs, DirectWinterFrostComputeInputs,
-    DirectWinterFrostPartitionOutcome, Wb11HydrologyKernel, reset_direct_runtime_audit_counters,
+    DirectWinterFrostPartitionOutcome, Wb11HydrologyKernel, compute_direct_canopy_interception,
+    DirectCanopyInterceptionInputs, reset_direct_runtime_audit_counters,
 };
 
 #[test]
@@ -1189,6 +1190,99 @@ fn no_freeze_typed_frost_inputs(wint_red_enabled: bool) -> DirectActiveFrostPart
             frozen_water_m: 0.0,
         }],
         hourly,
+    }
+}
+
+#[test]
+fn r7h_preserves_positive_deferred_winter_liquid_below_wb11_threshold() {
+    let identity =
+        DirectRunIdentity::new(99, 2637, 1, 1).expect("valid direct identity should construct");
+    let mut day =
+        DirectDayFrame::seed(identity, 0, 0).expect("valid direct day frame should construct");
+    // SC-WATBAL-001 INV-WATBAL-102/103 and TOL-WATBAL-006 require custody
+    // of every positive source-backed depth, even below WB11's roundoff scale.
+    let positive_source_m = 1.0e-13;
+    day.winter_column.frost = DirectFrostLaneState::from(sample_frost_runtime_carry(
+        0.005, 0.001, 0.123,
+    ));
+    day.runoff_partition_inputs.liquid_input_m = positive_source_m;
+    day.runoff_partition_inputs.cumulative_infiltration_m = 0.0;
+    day.runoff_partition_inputs.depression_storage_delta_m = 0.0;
+    day.percolation_inputs.same_pass_infiltration_m = 0.0;
+
+    let surface = DirectEvapotranspirationSurfaceState {
+        soil_water_before_m: 0.0,
+        soil_water_after_soil_evap_m: 0.0,
+        evapotranspiration_seed_m: 0.0,
+        transpiration_demand_m: 0.0,
+        soil_evaporation_m: 0.0,
+        residue_evaporation_m: 0.0,
+        soil_evaporation_storage_return_m: 0.0,
+        residue_interception_after_m: 0.0,
+        stage_state_after: None,
+        layer_soil_evaporation_withdrawal_m: vec![0.0],
+        layer_state_after_soil_evap: vec![sample_layer(0.0)],
+    };
+    day.evapotranspiration_surface_downstream_operands =
+        DirectEvapotranspirationSurfaceDownstreamOperands::from(surface.clone());
+    day.evapotranspiration_surface_shadow_projection =
+        Some(DirectEvapotranspirationSurfaceShadowProjection {
+            lane_index: 0,
+            day_index: 0,
+            soil_water_before_m: surface.soil_water_before_m,
+            soil_water_after_soil_evap_m: surface.soil_water_after_soil_evap_m,
+            evapotranspiration_seed_m: surface.evapotranspiration_seed_m,
+            transpiration_demand_m: surface.transpiration_demand_m,
+            soil_evaporation_m: surface.soil_evaporation_m,
+            residue_evaporation_m: surface.residue_evaporation_m,
+            soil_evaporation_storage_return_m: surface.soil_evaporation_storage_return_m,
+            residue_interception_after_m: surface.residue_interception_after_m,
+            layer_soil_evaporation_withdrawal_m: surface
+                .layer_soil_evaporation_withdrawal_m
+                .clone(),
+            layer_state_after_soil_evap: surface.layer_state_after_soil_evap.clone(),
+        });
+    day.evapotranspiration_surface = surface;
+
+    day.project_r4x_winter_local_liquid_before_saturation(Some(
+        &sample_winter_frost_compute_inputs(true),
+    ))
+    .expect("positive deferred winter liquid must be projected");
+
+    assert_eq!(
+        day.runoff_partition_inputs
+            .frost_preprojected_local_liquid_m
+            .to_bits(),
+        positive_source_m.to_bits(),
+        "a positive source cannot be discarded by the WB11 threshold"
+    );
+    assert_eq!(
+        day.evapotranspiration_surface.layer_state_after_soil_evap[0]
+            .theta_m
+            .to_bits(),
+        positive_source_m.to_bits(),
+        "the retained positive liquid must reach the top-layer producer"
+    );
+}
+
+#[test]
+fn canopy_rainfall_scale_preserves_every_positive_source_depth() {
+    // SC-WATBAL-001 INV-WATBAL-102/103 and TOL-WATBAL-006 prohibit
+    // source-backed positive runoff/timing loss at and below the old cutoff.
+    for rainfall_m in [1.0e-13, 1.0e-12, 2.0e-12] {
+        let state = compute_direct_canopy_interception(DirectCanopyInterceptionInputs {
+            hyetograph_rainfall_m: rainfall_m,
+            interception_rainfall_input_m: rainfall_m,
+            canopy_cover_fraction: 0.0,
+            leaf_area_index: 0.0,
+            interception_live_biomass_kg_m2: 0.0,
+        })
+        .expect("finite positive source must be accepted");
+        assert_eq!(
+            state.rainfall_scale.to_bits(),
+            1.0_f64.to_bits(),
+            "positive {rainfall_m:e} m source must retain its hyetograph timing"
+        );
     }
 }
 

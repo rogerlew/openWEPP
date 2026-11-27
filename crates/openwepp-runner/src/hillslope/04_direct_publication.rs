@@ -591,6 +591,7 @@ struct MofeMiDayOperands {
     tile_mm: f64,
     frost_upper_overflow_mm: f64,
     frost_bottom_drainage_mm: f64,
+    evapotranspiration_storage_return_mm: f64,
     outlet_surface_export_mm: f64,
     outlet_lateral_export_mm: f64,
     storage_before_mm: f64,
@@ -633,6 +634,7 @@ impl MofeMiDayOperands {
             tile_mm: row.subsurface.tile_mm,
             frost_upper_overflow_mm: evidence.watpdg_m * 1_000.0,
             frost_bottom_drainage_mm: evidence.watbtm_m * 1_000.0,
+            evapotranspiration_storage_return_mm: evidence.evapotranspiration_storage_return_m * 1_000.0,
             outlet_surface_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_surface_export_m * 1_000.0 } else { 0.0 },
             outlet_lateral_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_lateral_export_m * 1_000.0 } else { 0.0 },
             storage_before_mm: (evidence.storage_pre_liquid_m + evidence.storage_pre_frozen_m) * 1_000.0,
@@ -650,7 +652,7 @@ impl MofeMiDayOperands {
     }
     #[cfg(test)]
     fn missing_storage_before(ofe_id: u32, sim_day_index: i32) -> Self {
-        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24] }
+        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, evapotranspiration_storage_return_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24] }
     }
 
     #[cfg(test)]
@@ -674,7 +676,7 @@ fn write_water_balance_jsonl_row(
 ) -> Result<(), HillslopeCliError> {
     let evidence = &row.water_balance;
     let value = serde_json::json!({
-        "schema": "openwepp-hillslope-water-balance-provenance-v1",
+        "schema": "openwepp-hillslope-water-balance-provenance-v2",
         "sim_day_index": row.sim_day_index, "ofe_id": row.ofe_id, "area_m2": row.area_m2,
         "recipient_area_m2": evidence.recipient_area_m2,
         "storage_pre_liquid_mm": evidence.storage_pre_liquid_m * 1_000.0,
@@ -687,6 +689,7 @@ fn write_water_balance_jsonl_row(
         "frost_exchange_frozen_before_mm": evidence.frost_exchange_frozen_before_m * 1_000.0,
         "frost_exchange_frozen_after_mm": evidence.frost_exchange_frozen_after_m * 1_000.0,
         "watpdg_mm": evidence.watpdg_m * 1_000.0, "watbtm_mm": evidence.watbtm_m * 1_000.0,
+        "evapotranspiration_storage_return_mm": evidence.evapotranspiration_storage_return_m * 1_000.0,
         "local_liquid_gross_mm": row.liquid_input.rm_mm,
         "interception_mm": row.interception.interception_mm, "ep_mm": row.evaporation.ep_mm,
         "es_mm": row.evaporation.es_mm, "er_mm": row.evaporation.er_mm, "dp_mm": row.subsurface.dp_mm,
@@ -776,19 +779,31 @@ impl MofeMiIdentityAccumulator {
         if !storage_delta_mm.is_finite() { return Err(mofe_identity_failure("storage delta is non-finite")); }
         let external_out_mm = operands.interception_mm + operands.ep_mm + operands.es_mm + operands.er_mm + operands.dp_mm + operands.tile_mm + operands.frost_upper_overflow_mm + operands.outlet_surface_export_mm + operands.outlet_lateral_export_mm;
         if !external_out_mm.is_finite() { return Err(mofe_identity_failure("external output sum is non-finite")); }
-        let per_element_residual_mm = operands.local_liquid_input_mm + frost_adjustment_mm + operands.upstream_surface_mm + operands.upstream_lateral_mm - external_out_mm - operands.downstream_surface_mm - operands.downstream_lateral_mm - storage_delta_mm;
+        let per_element_residual_mm = operands.local_liquid_input_mm
+            + frost_adjustment_mm
+            + operands.evapotranspiration_storage_return_mm
+            + operands.upstream_surface_mm
+            + operands.upstream_lateral_mm
+            - external_out_mm
+            - operands.downstream_surface_mm
+            - operands.downstream_lateral_mm
+            - storage_delta_mm;
         if !per_element_residual_mm.is_finite() { return Err(mofe_identity_failure("per-element residual is non-finite")); }
         self.per_element_identity_max_abs_mm = self.per_element_identity_max_abs_mm.max(per_element_residual_mm.abs());
         if per_element_residual_mm.abs() > MOFE_IDENTITY_TOLERANCE_MM {
             return Err(mofe_identity_failure(format!(
-                "per-element residual exceeds TOL-WATBAL-007: day={} ofe={} residual_mm={per_element_residual_mm} tolerance_mm={MOFE_IDENTITY_TOLERANCE_MM} gross_rm_mm={} interception_mm={} frost_net_mm={} frozen_before_mm={} frozen_after_mm={} watpdg_mm={} dp_mm={} incoming_surface_mm={} incoming_lateral_mm={} outgoing_surface_mm={} outgoing_lateral_mm={} storage_before_mm={} storage_after_mm={}",
+                "per-element residual exceeds TOL-WATBAL-007: day={} ofe={} residual_mm={per_element_residual_mm} tolerance_mm={MOFE_IDENTITY_TOLERANCE_MM} gross_rm_mm={} interception_mm={} frost_net_mm={} frozen_before_mm={} frozen_after_mm={} watpdg_mm={} et_storage_return_mm={} dp_mm={} incoming_surface_mm={} incoming_lateral_mm={} outgoing_surface_mm={} outgoing_lateral_mm={} storage_before_mm={} storage_after_mm={}",
                 operands.sim_day_index, operands.ofe_id, operands.local_liquid_input_mm, operands.interception_mm,
                 operands.frost_net_liquid_delta_mm, operands.frozen_water_before_mm, operands.frozen_water_after_mm,
-                operands.frost_upper_overflow_mm, operands.dp_mm, operands.upstream_surface_mm, operands.upstream_lateral_mm,
+                operands.frost_upper_overflow_mm, operands.evapotranspiration_storage_return_mm, operands.dp_mm, operands.upstream_surface_mm, operands.upstream_lateral_mm,
                 operands.downstream_surface_mm, operands.downstream_lateral_mm, operands.storage_before_mm, operands.storage_after_mm
             )));
         }
-        let hillslope_net_mm = operands.local_liquid_input_mm + frost_adjustment_mm - external_out_mm - storage_delta_mm;
+        let hillslope_net_mm = operands.local_liquid_input_mm
+            + frost_adjustment_mm
+            + operands.evapotranspiration_storage_return_mm
+            - external_out_mm
+            - storage_delta_mm;
         self.current_day_net_volume_mm_m2 += hillslope_net_mm * operands.area_m2;
         self.current_day_area_m2 += operands.area_m2;
         if !self.current_day_net_volume_mm_m2.is_finite() || !self.current_day_area_m2.is_finite() { return Err(mofe_identity_failure("hillslope aggregate overflowed")); }
@@ -818,7 +833,7 @@ impl MofeMiIdentityAccumulator {
     }
 
     fn validate_operands(&self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
-        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
+        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("ET storage return", operands.evapotranspiration_storage_return_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
             if !value.is_finite() || (name != "frost net" && value < 0.0) { return Err(mofe_identity_failure(format!("missing or invalid {name} operand"))); }
         }
         if operands.area_m2 <= 0.0 { return Err(mofe_identity_failure("area must be positive")); }

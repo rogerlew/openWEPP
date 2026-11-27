@@ -22,6 +22,7 @@ mod mofe_mi_provenance {
                 tile_mm: 0.0,
                 frost_upper_overflow_mm: 0.0,
                 frost_bottom_drainage_mm: 0.0,
+                evapotranspiration_storage_return_mm: 0.0,
                 outlet_surface_export_mm: 0.0,
                 outlet_lateral_export_mm: 0.0,
                 storage_before_mm: 3.0,
@@ -51,6 +52,7 @@ mod mofe_mi_provenance {
                 tile_mm: 0.0,
                 frost_upper_overflow_mm: 0.0,
                 frost_bottom_drainage_mm: 0.0,
+                evapotranspiration_storage_return_mm: 0.0,
                 outlet_surface_export_mm: 1.0,
                 outlet_lateral_export_mm: 0.0,
                 storage_before_mm: 2.0,
@@ -95,6 +97,7 @@ mod mofe_mi_provenance {
                 upstream_surface_mm: 0.0,
                 upstream_lateral_mm: 0.0,
                 frost_bottom_drainage_mm: 0.4,
+                evapotranspiration_storage_return_mm: 0.0,
                 downstream_surface_mm: 0.0,
                 downstream_lateral_mm: 0.0,
                 downstream_area_m2: None,
@@ -129,6 +132,7 @@ mod mofe_mi_provenance {
             tile_mm: 0.0,
             frost_upper_overflow_mm: 0.0,
             frost_bottom_drainage_mm: 0.0,
+            evapotranspiration_storage_return_mm: 0.0,
             outlet_surface_export_mm: 0.0,
             outlet_lateral_export_mm: 0.0,
             storage_before_mm: 0.0,
@@ -163,5 +167,49 @@ mod mofe_mi_provenance {
         receiver.area_m2 = 30.0;
         let error = accumulator.observe(receiver).expect_err("shifted hour must fail");
         assert!(error.to_string().contains("adjacent transfer residual"));
+    }
+
+    #[test]
+    fn includes_authoritative_pmet_storage_return_once_in_mofe_identity() {
+        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
+        let mut operands = MofeMiDayOperands::missing_storage_before(1, 1);
+        operands.storage_before_mm = 0.0;
+        operands.storage_after_mm = 0.575_419_020_248_203_2;
+        operands.evapotranspiration_storage_return_mm = 0.575_419_020_248_203_2;
+        accumulator.observe(operands).expect("authoritative return closes once");
+        assert!(
+            accumulator.hillslope_total_identity_max_abs_mm() <= MI_HILLSLOPE_TOTAL_IDENTITY_TOLERANCE_MM,
+            "single-OFE observation completes and checks the area-weighted M-I day"
+        );
+    }
+
+    #[test]
+    fn rejects_identity_that_omits_authoritative_pmet_storage_return() {
+        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
+        let mut operands = MofeMiDayOperands::missing_storage_before(1, 1);
+        operands.storage_before_mm = 0.0;
+        operands.storage_after_mm = 0.575_419_020_248_203_2;
+        let error = accumulator.observe(operands).expect_err("omitted return must fail");
+        assert!(error.to_string().contains("per-element residual"));
+    }
+
+    #[test]
+    fn rejects_negative_or_nonfinite_authoritative_pmet_storage_return() {
+        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
+        let mut negative = MofeMiDayOperands::missing_storage_before(1, 1);
+        negative.storage_before_mm = 0.0;
+        negative.evapotranspiration_storage_return_mm = -0.1;
+        let error = accumulator
+            .observe(negative)
+            .expect_err("negative storage return must fail before state mutation");
+        assert!(error.to_string().contains("ET storage return"));
+
+        let mut nonfinite = MofeMiDayOperands::missing_storage_before(1, 1);
+        nonfinite.storage_before_mm = 0.0;
+        nonfinite.evapotranspiration_storage_return_mm = f64::NAN;
+        let error = accumulator
+            .observe(nonfinite)
+            .expect_err("nonfinite storage return must fail before state mutation");
+        assert!(error.to_string().contains("ET storage return"));
     }
 }

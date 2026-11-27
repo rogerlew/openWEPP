@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 28
+contract_version: 29
 producer_scope:
   - Potential and actual evapotranspiration partition surfaces
   - Evaporation/transpiration stress and availability-limited ET surfaces
@@ -433,6 +433,25 @@ Minimum WB17 ET production-kernel conformance vectors:
     moves upward before aggregate writeback, and a positive same-pass
     outside-water vector proves `UL-frzw` cap behavior without storage discard.
 
+## Binding Exposure Index
+
+This index exposes existing addendum obligations without relocating narrative,
+changing scientific scope, or asserting that historical promotion conditions are
+satisfied. All addenda and the gap register remain binding. Registry maturity
+remains `draft`; index completeness is not whole-contract approval.
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `WB13-COUPLING` | `SC-EVAP-001.md#wb13-daily-output-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-009, INV-EVAP-011, INV-EVAP-012, INV-EVAP-016, OBL-EVAP-C-001` | `none` | Finite nonnegative unit-consistent components and final flux lineage. |
+| `WB15-INTERCEPTION` | `SC-EVAP-001.md#wb15-canopy-interception-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-009, INV-EVAP-012, OBL-EVAP-C-001, OBL-EVAP-C-004` | `none` | Distinct interception ownership and typed invalid-boundary checks; retain all test obligations. |
+| `SIMIMPL21-STAGE-UPTAKE` | `SC-EVAP-001.md#simimpl21-wb11-et-stage-memory-and-root-uptake-authority-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-013, OBL-EVAP-P-005, OBL-EVAP-C-005` | `none` | Stage and layer extraction lineage with contract-derived vector requirements. |
+| `HPHYS0242-ORDER` | `SC-EVAP-001.md#hphys0242-hourly-etinfiltration-ordering-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-014` | `none` | Same-pass infiltration and scheduler-order guards. |
+| `HPHYS0249-LAYERS` | `SC-EVAP-001.md#hphys0249-wb17-layer-storage-et-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-015, INV-EVAP-016, INV-EVAP-017` | `none` | Layer-first extraction, post-WB19 uptake, aggregate recomputation; retain test obligations. |
+| `POSITIVE-REMAINDER` | `SC-EVAP-001.md#soil-evaporation-positive-remainder-conservation-decision-2026-11-27` | `active` | `maps-to-existing-INV` | `INV-EVAP-029` | `none` | Narrow owner-adopted numerical-cleanup deviation and observed/boundary vectors. |
+| `HPHYS0250-FINAL-EP` | `SC-EVAP-001.md#hphys0250-final-ep-lineage-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-016, OBL-EVAP-C-005` | `none` | Activation, root-depth and final-flux publication; retain sentinel and flux tests. |
+| `HPHYS0251-SWU` | `SC-EVAP-001.md#hphys0251-swu-uptake-magnitude-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-017, INV-EVAP-010` | `none` | Management tolerance, potential/actual vectors; historical comparative promotion conditions remain binding and unresolved in gap register. |
+| `HPHYS0260-TRACE` | `SC-EVAP-001.md#hphys0260-wb17-trace-localization-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-018, OBL-EVAP-P-006` | `none` | Trace-localization identities and limits on residual attribution. |
+
 ## WB13 Daily Output Coupling Addendum
 
 ### WB13 ET-Coupled Output Symbols
@@ -647,6 +666,7 @@ those artifacts support the decision but do not replace this authority.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-27` | `29` | `Codex` | Added Binding Exposure Index for retained historical addenda; no binding removal, metadata promotion or gap closure. |
 | `2026-11-27` | `28` | `Codex` | Owner-adopted conservation correction: added INV-EVAP-029 and explicit narrow baseline deviation retaining positive post-soil-evaporation remainders; no flux compensation or tolerance change. |
 | `2026-08-08` | `27` | `Codex` | VEGETATION-BOUNDARY-AUTHORITY amendment: added `INV-EVAP-028` to bind future native vegetation to Stage A demand, hydrology-owned Stage B withdrawals, exact Stage C transpiration, and retained current WB17 authority until real-consumer cutover. |
 | `2026-06-05` | `26` | `Codex` | HPHYS0295 amendment: added cumulative storage-budget ET ownership classifier requiring row-to-row storage accounting across ET, percolation, lateral, and excluded snow/`RM` masks before WB17 production edits. |

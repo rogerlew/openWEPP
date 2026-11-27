@@ -1,0 +1,40 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index c022793c3..d4478b1e6 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -511,6 +511,35 @@ fn direct_publication_water_balance_operands(
+     let storage_post_frozen_layers_m: f64 = final_layers.layer_state_after_root_uptake.iter().map(|layer| {
+         layer.frozen_water_m + layer.residual_theta * layer.frozen_depth_m
+     }).sum();
++    if std::env::var_os("OPENWEPP_COLD_PMET_RETURN_DIAG").is_some()
++        && day_frame.day_index == 0
++        && day_frame.lane_index == 0
++    {
++        let storage = day_frame.storage_reconciliation_inputs;
++        let pmet_return_m = day_frame
++            .evapotranspiration_compute_inputs
++            .pmet
++            .as_ref()
++            .map_or(0.0, |pmet| pmet.soil_evaporation_storage_return_m);
++        let pre_layers = day_frame.percolation_inputs.layers.iter().map(|layer| (
++            layer.theta_m, layer.depth_m, layer.residual_theta, layer.frozen_depth_m, layer.frozen_water_m,
++        )).collect::<Vec<_>>();
++        let post_layers = final_layers.layer_state_after_root_uptake.iter().map(|layer| (
++            layer.theta_m, layer.depth_m, layer.residual_theta, layer.frozen_depth_m, layer.frozen_water_m,
++        )).collect::<Vec<_>>();
++        eprintln!(
++            "COLD_PMET_RETURN_DIAG day=1 lane=1 pmet_return_m={:?} surface_return_m={:?} pre_liquid_m={:?} storage_inputs=(initial={:?},precip={:?},snow={:?},runon={:?},frost={:?},interception={:?},et={:?},et_return={:?},deep={:?},subsurface={:?}) projection=(aggregate={:?},reconciled={:?},q={:?},dp={:?},lateral={:?},tile={:?},et={:?}) pre_layers={pre_layers:?} post_layers={post_layers:?}",
++            pmet_return_m, day_frame.evapotranspiration_surface.soil_evaporation_storage_return_m,
++            pre_day.liquid_m, storage.storage_initial_m, storage.precip_input_m,
++            storage.snow_coupling_m, storage.runon_input_m, storage.frost_liquid_delta_m,
++            storage.interception_m, storage.evapotranspiration_m,
++            storage.evapotranspiration_storage_return_m, storage.deep_seepage_m,
++            storage.subsurface_loss_m, day_frame.hydrology_projection.aggregate_storage_from_layers_m,
++            day_frame.hydrology_projection.storage_reconciled_m, day_frame.hydrology_projection.q_runoff_m,
++            day_frame.hydrology_projection.deep_percolation_m, day_frame.hydrology_projection.lateral_flow_m,
++            day_frame.hydrology_projection.tile_drainage_m, day_frame.hydrology_projection.evapotranspiration_m,
++        );
++    }
+     if !storage_post_frozen_layers_m.is_finite()
+         || (storage_post_frozen_layers_m - day_frame.hydrology_projection.frozen_soil_water_m).abs()
+             > MOFE_STORAGE_IDENTITY_TOLERANCE_M

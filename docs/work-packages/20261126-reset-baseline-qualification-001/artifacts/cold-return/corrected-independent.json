@@ -1,0 +1,59 @@
+{
+  "schema_required": "openwepp-hillslope-water-balance-provenance-v2",
+  "source": "/workdir/.cache/ow-cold/simimpl18_partition_1795747605394454830/output/H5.water-balance-provenance.jsonl",
+  "source_sha256": "15c97d776e8d006ddebe5fc3c4454eeb8e2b310896aa1daf5d8ed187379c9cae",
+  "rows": 2,
+  "days": 2,
+  "ofes": 1,
+  "storage_return_observation": {
+    "nonzero_rows": 1,
+    "maximum_mm": "0.5754190202482031",
+    "maximum_key": [
+      1,
+      1
+    ]
+  },
+  "maxima": {
+    "per_element_mm": {
+      "abs_mm": "1.72E-14",
+      "key": [
+        2,
+        1
+      ]
+    },
+    "adjacent_transfer_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "internal_cancellation_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "hillslope_mm": {
+      "abs_mm": "1.72E-14",
+      "key": 2
+    },
+    "layer_vs_reconciled_mm": {
+      "abs_mm": "1E-14",
+      "key": [
+        2,
+        1
+      ]
+    },
+    "liquid_carry_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "frozen_carry_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "frozen_layer_lineage_mm": {
+      "abs_mm": "0",
+      "key": null
+    }
+  },
+  "failures": [],
+  "status": "PASS",
+  "limits": "Serialized-operand arithmetic; no empirical-validation claim. Carry and layer-vs-reconciled maxima are observations without independently assigned tolerances."
+}

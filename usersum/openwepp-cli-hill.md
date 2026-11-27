@@ -69,14 +69,17 @@ openwepp-cli-hill \
 
 The default direct executor writes a streamed
 `<pass-stem>.water-balance-provenance.jsonl` beside the configured PASS file.
-Each record uses schema `openwepp-hillslope-water-balance-provenance-v1` and
+Each record uses schema `openwepp-hillslope-water-balance-provenance-v2` and
 identifies one simulation day and OFE. Scalar depth fields end in `_mm`; area
 fields use square metres. The hourly transfer arrays use metres: incoming arrays
 retain the upstream area basis and carry `incoming_upstream_area_ratio` for
 conversion to the receiving OFE basis; outgoing arrays use the sender's area.
 
 The records retain independently captured pre-day storage, final layer storage,
-frost exchange components and actual transfer operands. The manifest's water-
+frost exchange components, the mandatory nonnegative
+`evapotranspiration_storage_return_mm` from executed storage reconciliation,
+and actual transfer operands. Consumers must reject v1 or a missing return field;
+they must not substitute zero. The manifest's water-
 balance identity maxima are computed from these operands under SC-WATBAL-001.
 Missing operands, invalid domains or exceeded closure tolerances fail with a typed
 error. The evidence file participates in the output transaction and manifest

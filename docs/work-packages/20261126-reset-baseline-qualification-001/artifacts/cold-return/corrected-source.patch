@@ -1,0 +1,354 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index c022793c3..a974950f3 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -292,6 +292,8 @@ pub struct DirectPublicationWaterBalanceOperands {
+     pub frost_exchange_frozen_after_m: f64,
+     pub watpdg_m: f64,
+     pub watbtm_m: f64,
++    /// Authoritative PMET condensation return carried by storage reconciliation.
++    pub evapotranspiration_storage_return_m: f64,
+     pub incoming_surface_hourly_m: [f64; DIRECT_TRANSFER_HOUR_COUNT],
+     pub incoming_lateral_hourly_m: [f64; DIRECT_TRANSFER_HOUR_COUNT],
+     pub outgoing_surface_hourly_m: [f64; DIRECT_TRANSFER_HOUR_COUNT],
+@@ -307,7 +309,7 @@ impl Default for DirectPublicationWaterBalanceOperands {
+         Self { storage_pre_liquid_m: 0.0, storage_pre_frozen_m: 0.0, storage_post_layers_m: 0.0,
+             storage_post_reconciled_m: 0.0, storage_post_frozen_m: 0.0, storage_post_frozen_layers_m: 0.0, frost_net_liquid_delta_m: 0.0,
+             frost_exchange_frozen_before_m: 0.0, frost_exchange_frozen_after_m: 0.0, watpdg_m: 0.0,
+-            watbtm_m: 0.0, incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
++            watbtm_m: 0.0, evapotranspiration_storage_return_m: 0.0, incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+             incoming_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], outgoing_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+             outgoing_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], recipient_area_m2: None, incoming_upstream_area_ratio: 0.0,
+             local_surface_export_m: 0.0, local_lateral_export_m: 0.0 }
+@@ -531,6 +533,7 @@ fn direct_publication_water_balance_operands(
+         frost_exchange_frozen_after_m: pre_day.frost_exchange_frozen_after_m,
+         watpdg_m: pre_day.watpdg_m,
+         watbtm_m: pre_day.watbtm_m,
++        evapotranspiration_storage_return_m: day_frame.storage_reconciliation.evapotranspiration_storage_return_m,
+         incoming_surface_hourly_m: day_frame.transfer.surface_carry_m,
+         incoming_lateral_hourly_m: day_frame.transfer.lateral_carry_m,
+         outgoing_surface_hourly_m: outgoing.as_ref().map_or([0.0; DIRECT_TRANSFER_HOUR_COUNT], |value| value.surface_hourly_m),
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs
+index 3330ab49e..a486a2c93 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs
+@@ -329,13 +329,15 @@ impl DirectDayFrame {
+             return Ok(());
+         }
+         let deferred_local_liquid_m = self.r4a_deferred_local_partition_excess_m()?;
+-        if deferred_local_liquid_m <= WB11_ZERO_THRESHOLD {
+-            return Ok(());
+-        }
++        // INV-WATBAL-102/103 and TOL-WATBAL-006 permit no positive
++        // source-backed liquid cutoff: retain its producer-owned timing.
+         validate_nonnegative_direct_m(
+             "runoff_partition.winter_local_liquid_projection_before_saturation_m",
+             deferred_local_liquid_m,
+         )?;
++        if deferred_local_liquid_m == 0.0 {
++            return Ok(());
++        }
+         // WB18 and ET consume the WB12/WB14 same-pass infiltration producer
+         // lineage. Frost-retained local liquid enters typed storage after
+         // surface ET and before saturation/subsurface so WB18 fluxes stay
+@@ -2451,7 +2453,9 @@ pub fn compute_direct_canopy_interception(
+         });
+     }
+     let liquid_after_interception_m = liquid_after_interception_raw.max(0.0);
+-    let rainfall_scale = if inputs.hyetograph_rainfall_m <= WB11_ZERO_THRESHOLD {
++    // A positive hyetograph source retains its timing regardless of magnitude
++    // (SC-WATBAL-001 INV-WATBAL-102/103; TOL-WATBAL-006).
++    let rainfall_scale = if inputs.hyetograph_rainfall_m == 0.0 {
+         0.0
+     } else {
+         liquid_after_interception_m / inputs.hyetograph_rainfall_m
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs
+index edc8da4d3..1f38640b5 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs
+@@ -13,7 +13,8 @@ use crate::{
+     DirectSnowSolidToLiquidLedger, DirectSnowStage3Outcome, DirectSubsurfaceComputeInputs,
+     DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState, DirectWb14HyetographInterval,
+     DirectWb14InfiltrationProducerInputs, DirectWinterFrostComputeInputs,
+-    DirectWinterFrostPartitionOutcome, Wb11HydrologyKernel, reset_direct_runtime_audit_counters,
++    DirectWinterFrostPartitionOutcome, Wb11HydrologyKernel, compute_direct_canopy_interception,
++    DirectCanopyInterceptionInputs, reset_direct_runtime_audit_counters,
+ };
+ 
+ #[test]
+@@ -1192,6 +1193,99 @@ fn no_freeze_typed_frost_inputs(wint_red_enabled: bool) -> DirectActiveFrostPart
+     }
+ }
+ 
++#[test]
++fn r7h_preserves_positive_deferred_winter_liquid_below_wb11_threshold() {
++    let identity =
++        DirectRunIdentity::new(99, 2637, 1, 1).expect("valid direct identity should construct");
++    let mut day =
++        DirectDayFrame::seed(identity, 0, 0).expect("valid direct day frame should construct");
++    // SC-WATBAL-001 INV-WATBAL-102/103 and TOL-WATBAL-006 require custody
++    // of every positive source-backed depth, even below WB11's roundoff scale.
++    let positive_source_m = 1.0e-13;
++    day.winter_column.frost = DirectFrostLaneState::from(sample_frost_runtime_carry(
++        0.005, 0.001, 0.123,
++    ));
++    day.runoff_partition_inputs.liquid_input_m = positive_source_m;
++    day.runoff_partition_inputs.cumulative_infiltration_m = 0.0;
++    day.runoff_partition_inputs.depression_storage_delta_m = 0.0;
++    day.percolation_inputs.same_pass_infiltration_m = 0.0;
++
++    let surface = DirectEvapotranspirationSurfaceState {
++        soil_water_before_m: 0.0,
++        soil_water_after_soil_evap_m: 0.0,
++        evapotranspiration_seed_m: 0.0,
++        transpiration_demand_m: 0.0,
++        soil_evaporation_m: 0.0,
++        residue_evaporation_m: 0.0,
++        soil_evaporation_storage_return_m: 0.0,
++        residue_interception_after_m: 0.0,
++        stage_state_after: None,
++        layer_soil_evaporation_withdrawal_m: vec![0.0],
++        layer_state_after_soil_evap: vec![sample_layer(0.0)],
++    };
++    day.evapotranspiration_surface_downstream_operands =
++        DirectEvapotranspirationSurfaceDownstreamOperands::from(surface.clone());
++    day.evapotranspiration_surface_shadow_projection =
++        Some(DirectEvapotranspirationSurfaceShadowProjection {
++            lane_index: 0,
++            day_index: 0,
++            soil_water_before_m: surface.soil_water_before_m,
++            soil_water_after_soil_evap_m: surface.soil_water_after_soil_evap_m,
++            evapotranspiration_seed_m: surface.evapotranspiration_seed_m,
++            transpiration_demand_m: surface.transpiration_demand_m,
++            soil_evaporation_m: surface.soil_evaporation_m,
++            residue_evaporation_m: surface.residue_evaporation_m,
++            soil_evaporation_storage_return_m: surface.soil_evaporation_storage_return_m,
++            residue_interception_after_m: surface.residue_interception_after_m,
++            layer_soil_evaporation_withdrawal_m: surface
++                .layer_soil_evaporation_withdrawal_m
++                .clone(),
++            layer_state_after_soil_evap: surface.layer_state_after_soil_evap.clone(),
++        });
++    day.evapotranspiration_surface = surface;
++
++    day.project_r4x_winter_local_liquid_before_saturation(Some(
++        &sample_winter_frost_compute_inputs(true),
++    ))
++    .expect("positive deferred winter liquid must be projected");
++
++    assert_eq!(
++        day.runoff_partition_inputs
++            .frost_preprojected_local_liquid_m
++            .to_bits(),
++        positive_source_m.to_bits(),
++        "a positive source cannot be discarded by the WB11 threshold"
++    );
++    assert_eq!(
++        day.evapotranspiration_surface.layer_state_after_soil_evap[0]
++            .theta_m
++            .to_bits(),
++        positive_source_m.to_bits(),
++        "the retained positive liquid must reach the top-layer producer"
++    );
++}
++
++#[test]
++fn canopy_rainfall_scale_preserves_every_positive_source_depth() {
++    // SC-WATBAL-001 INV-WATBAL-102/103 and TOL-WATBAL-006 prohibit
++    // source-backed positive runoff/timing loss at and below the old cutoff.
++    for rainfall_m in [1.0e-13, 1.0e-12, 2.0e-12] {
++        let state = compute_direct_canopy_interception(DirectCanopyInterceptionInputs {
++            hyetograph_rainfall_m: rainfall_m,
++            interception_rainfall_input_m: rainfall_m,
++            canopy_cover_fraction: 0.0,
++            leaf_area_index: 0.0,
++            interception_live_biomass_kg_m2: 0.0,
++        })
++        .expect("finite positive source must be accepted");
++        assert_eq!(
++            state.rainfall_scale.to_bits(),
++            1.0_f64.to_bits(),
++            "positive {rainfall_m:e} m source must retain its hyetograph timing"
++        );
++    }
++}
++
+ fn sample_winter_frost_compute_inputs(wint_red_enabled: bool) -> DirectWinterFrostComputeInputs {
+     let active_inputs = no_freeze_typed_frost_inputs(wint_red_enabled);
+     DirectWinterFrostComputeInputs {
+diff --git a/crates/openwepp-runner/src/hillslope/04_direct_publication.rs b/crates/openwepp-runner/src/hillslope/04_direct_publication.rs
+index 446f03d10..2b4a3d544 100644
+--- a/crates/openwepp-runner/src/hillslope/04_direct_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/04_direct_publication.rs
+@@ -591,6 +591,7 @@ struct MofeMiDayOperands {
+     tile_mm: f64,
+     frost_upper_overflow_mm: f64,
+     frost_bottom_drainage_mm: f64,
++    evapotranspiration_storage_return_mm: f64,
+     outlet_surface_export_mm: f64,
+     outlet_lateral_export_mm: f64,
+     storage_before_mm: f64,
+@@ -633,6 +634,7 @@ impl MofeMiDayOperands {
+             tile_mm: row.subsurface.tile_mm,
+             frost_upper_overflow_mm: evidence.watpdg_m * 1_000.0,
+             frost_bottom_drainage_mm: evidence.watbtm_m * 1_000.0,
++            evapotranspiration_storage_return_mm: evidence.evapotranspiration_storage_return_m * 1_000.0,
+             outlet_surface_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_surface_export_m * 1_000.0 } else { 0.0 },
+             outlet_lateral_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_lateral_export_m * 1_000.0 } else { 0.0 },
+             storage_before_mm: (evidence.storage_pre_liquid_m + evidence.storage_pre_frozen_m) * 1_000.0,
+@@ -650,7 +652,7 @@ impl MofeMiDayOperands {
+     }
+     #[cfg(test)]
+     fn missing_storage_before(ofe_id: u32, sim_day_index: i32) -> Self {
+-        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24] }
++        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, evapotranspiration_storage_return_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24] }
+     }
+ 
+     #[cfg(test)]
+@@ -674,7 +676,7 @@ fn write_water_balance_jsonl_row(
+ ) -> Result<(), HillslopeCliError> {
+     let evidence = &row.water_balance;
+     let value = serde_json::json!({
+-        "schema": "openwepp-hillslope-water-balance-provenance-v1",
++        "schema": "openwepp-hillslope-water-balance-provenance-v2",
+         "sim_day_index": row.sim_day_index, "ofe_id": row.ofe_id, "area_m2": row.area_m2,
+         "recipient_area_m2": evidence.recipient_area_m2,
+         "storage_pre_liquid_mm": evidence.storage_pre_liquid_m * 1_000.0,
+@@ -687,6 +689,7 @@ fn write_water_balance_jsonl_row(
+         "frost_exchange_frozen_before_mm": evidence.frost_exchange_frozen_before_m * 1_000.0,
+         "frost_exchange_frozen_after_mm": evidence.frost_exchange_frozen_after_m * 1_000.0,
+         "watpdg_mm": evidence.watpdg_m * 1_000.0, "watbtm_mm": evidence.watbtm_m * 1_000.0,
++        "evapotranspiration_storage_return_mm": evidence.evapotranspiration_storage_return_m * 1_000.0,
+         "local_liquid_gross_mm": row.liquid_input.rm_mm,
+         "interception_mm": row.interception.interception_mm, "ep_mm": row.evaporation.ep_mm,
+         "es_mm": row.evaporation.es_mm, "er_mm": row.evaporation.er_mm, "dp_mm": row.subsurface.dp_mm,
+@@ -776,19 +779,31 @@ impl MofeMiIdentityAccumulator {
+         if !storage_delta_mm.is_finite() { return Err(mofe_identity_failure("storage delta is non-finite")); }
+         let external_out_mm = operands.interception_mm + operands.ep_mm + operands.es_mm + operands.er_mm + operands.dp_mm + operands.tile_mm + operands.frost_upper_overflow_mm + operands.outlet_surface_export_mm + operands.outlet_lateral_export_mm;
+         if !external_out_mm.is_finite() { return Err(mofe_identity_failure("external output sum is non-finite")); }
+-        let per_element_residual_mm = operands.local_liquid_input_mm + frost_adjustment_mm + operands.upstream_surface_mm + operands.upstream_lateral_mm - external_out_mm - operands.downstream_surface_mm - operands.downstream_lateral_mm - storage_delta_mm;
++        let per_element_residual_mm = operands.local_liquid_input_mm
++            + frost_adjustment_mm
++            + operands.evapotranspiration_storage_return_mm
++            + operands.upstream_surface_mm
++            + operands.upstream_lateral_mm
++            - external_out_mm
++            - operands.downstream_surface_mm
++            - operands.downstream_lateral_mm
++            - storage_delta_mm;
+         if !per_element_residual_mm.is_finite() { return Err(mofe_identity_failure("per-element residual is non-finite")); }
+         self.per_element_identity_max_abs_mm = self.per_element_identity_max_abs_mm.max(per_element_residual_mm.abs());
+         if per_element_residual_mm.abs() > MOFE_IDENTITY_TOLERANCE_MM {
+             return Err(mofe_identity_failure(format!(
+-                "per-element residual exceeds TOL-WATBAL-007: day={} ofe={} residual_mm={per_element_residual_mm} tolerance_mm={MOFE_IDENTITY_TOLERANCE_MM} gross_rm_mm={} interception_mm={} frost_net_mm={} frozen_before_mm={} frozen_after_mm={} watpdg_mm={} dp_mm={} incoming_surface_mm={} incoming_lateral_mm={} outgoing_surface_mm={} outgoing_lateral_mm={} storage_before_mm={} storage_after_mm={}",
++                "per-element residual exceeds TOL-WATBAL-007: day={} ofe={} residual_mm={per_element_residual_mm} tolerance_mm={MOFE_IDENTITY_TOLERANCE_MM} gross_rm_mm={} interception_mm={} frost_net_mm={} frozen_before_mm={} frozen_after_mm={} watpdg_mm={} et_storage_return_mm={} dp_mm={} incoming_surface_mm={} incoming_lateral_mm={} outgoing_surface_mm={} outgoing_lateral_mm={} storage_before_mm={} storage_after_mm={}",
+                 operands.sim_day_index, operands.ofe_id, operands.local_liquid_input_mm, operands.interception_mm,
+                 operands.frost_net_liquid_delta_mm, operands.frozen_water_before_mm, operands.frozen_water_after_mm,
+-                operands.frost_upper_overflow_mm, operands.dp_mm, operands.upstream_surface_mm, operands.upstream_lateral_mm,
++                operands.frost_upper_overflow_mm, operands.evapotranspiration_storage_return_mm, operands.dp_mm, operands.upstream_surface_mm, operands.upstream_lateral_mm,
+                 operands.downstream_surface_mm, operands.downstream_lateral_mm, operands.storage_before_mm, operands.storage_after_mm
+             )));
+         }
+-        let hillslope_net_mm = operands.local_liquid_input_mm + frost_adjustment_mm - external_out_mm - storage_delta_mm;
++        let hillslope_net_mm = operands.local_liquid_input_mm
++            + frost_adjustment_mm
++            + operands.evapotranspiration_storage_return_mm
++            - external_out_mm
++            - storage_delta_mm;
+         self.current_day_net_volume_mm_m2 += hillslope_net_mm * operands.area_m2;
+         self.current_day_area_m2 += operands.area_m2;
+         if !self.current_day_net_volume_mm_m2.is_finite() || !self.current_day_area_m2.is_finite() { return Err(mofe_identity_failure("hillslope aggregate overflowed")); }
+@@ -818,7 +833,7 @@ impl MofeMiIdentityAccumulator {
+     }
+ 
+     fn validate_operands(&self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+-        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
++        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("ET storage return", operands.evapotranspiration_storage_return_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
+             if !value.is_finite() || (name != "frost net" && value < 0.0) { return Err(mofe_identity_failure(format!("missing or invalid {name} operand"))); }
+         }
+         if operands.area_m2 <= 0.0 { return Err(mofe_identity_failure("area must be positive")); }
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs b/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs
+index 3dc68d409..c1b79d544 100644
+--- a/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs
+@@ -22,6 +22,7 @@ mod mofe_mi_provenance {
+                 tile_mm: 0.0,
+                 frost_upper_overflow_mm: 0.0,
+                 frost_bottom_drainage_mm: 0.0,
++                evapotranspiration_storage_return_mm: 0.0,
+                 outlet_surface_export_mm: 0.0,
+                 outlet_lateral_export_mm: 0.0,
+                 storage_before_mm: 3.0,
+@@ -51,6 +52,7 @@ mod mofe_mi_provenance {
+                 tile_mm: 0.0,
+                 frost_upper_overflow_mm: 0.0,
+                 frost_bottom_drainage_mm: 0.0,
++                evapotranspiration_storage_return_mm: 0.0,
+                 outlet_surface_export_mm: 1.0,
+                 outlet_lateral_export_mm: 0.0,
+                 storage_before_mm: 2.0,
+@@ -95,6 +97,7 @@ mod mofe_mi_provenance {
+                 upstream_surface_mm: 0.0,
+                 upstream_lateral_mm: 0.0,
+                 frost_bottom_drainage_mm: 0.4,
++                evapotranspiration_storage_return_mm: 0.0,
+                 downstream_surface_mm: 0.0,
+                 downstream_lateral_mm: 0.0,
+                 downstream_area_m2: None,
+@@ -129,6 +132,7 @@ mod mofe_mi_provenance {
+             tile_mm: 0.0,
+             frost_upper_overflow_mm: 0.0,
+             frost_bottom_drainage_mm: 0.0,
++            evapotranspiration_storage_return_mm: 0.0,
+             outlet_surface_export_mm: 0.0,
+             outlet_lateral_export_mm: 0.0,
+             storage_before_mm: 0.0,
+@@ -164,4 +168,48 @@ mod mofe_mi_provenance {
+         let error = accumulator.observe(receiver).expect_err("shifted hour must fail");
+         assert!(error.to_string().contains("adjacent transfer residual"));
+     }
++
++    #[test]
++    fn includes_authoritative_pmet_storage_return_once_in_mofe_identity() {
++        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
++        let mut operands = MofeMiDayOperands::missing_storage_before(1, 1);
++        operands.storage_before_mm = 0.0;
++        operands.storage_after_mm = 0.575_419_020_248_203_2;
++        operands.evapotranspiration_storage_return_mm = 0.575_419_020_248_203_2;
++        accumulator.observe(operands).expect("authoritative return closes once");
++        assert!(
++            accumulator.hillslope_total_identity_max_abs_mm() <= MI_HILLSLOPE_TOTAL_IDENTITY_TOLERANCE_MM,
++            "single-OFE observation completes and checks the area-weighted M-I day"
++        );
++    }
++
++    #[test]
++    fn rejects_identity_that_omits_authoritative_pmet_storage_return() {
++        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
++        let mut operands = MofeMiDayOperands::missing_storage_before(1, 1);
++        operands.storage_before_mm = 0.0;
++        operands.storage_after_mm = 0.575_419_020_248_203_2;
++        let error = accumulator.observe(operands).expect_err("omitted return must fail");
++        assert!(error.to_string().contains("per-element residual"));
++    }
++
++    #[test]
++    fn rejects_negative_or_nonfinite_authoritative_pmet_storage_return() {
++        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
++        let mut negative = MofeMiDayOperands::missing_storage_before(1, 1);
++        negative.storage_before_mm = 0.0;
++        negative.evapotranspiration_storage_return_mm = -0.1;
++        let error = accumulator
++            .observe(negative)
++            .expect_err("negative storage return must fail before state mutation");
++        assert!(error.to_string().contains("ET storage return"));
++
++        let mut nonfinite = MofeMiDayOperands::missing_storage_before(1, 1);
++        nonfinite.storage_before_mm = 0.0;
++        nonfinite.evapotranspiration_storage_return_mm = f64::NAN;
++        let error = accumulator
++            .observe(nonfinite)
++            .expect_err("nonfinite storage return must fail before state mutation");
++        assert!(error.to_string().contains("ET storage return"));
++    }
+ }

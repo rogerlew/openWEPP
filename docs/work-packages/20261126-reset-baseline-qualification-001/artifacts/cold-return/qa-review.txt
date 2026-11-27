@@ -1,0 +1,17 @@
+Independent QA review — cold-return correction
+
+Evidence: Static source/artifact inspection; reviewer did not run build, model, or tests.
+
+Accepted scope and evidence:
+- The diagnostic failure is separately preserved: diagnostic-result.json records byte-identical inputs, exit 101, no published/staged outputs, and restored base source.
+- The two production predicates retain every positive source and retain existing validation before the exact-zero winter-liquid skip. The focused RED log records the expected 0/2 failure before this edit.
+- focused-green.log records 9/9 passing focused tests; corrected-cold.log records the original cold consumer 1/1 PASS.
+- The v2 independent-reader selfcheck rejects both v1 and a missing PMET-return field. Production capture is a required Rust field at the sole production constructor; test-only Default rows are not a runtime fallback.
+- The PMET return is included once in emitted v2 operands and identity accounting, with negative/nonfinite typed validation.
+
+Remaining acceptance limits:
+- Full correctness was running at this review and has no result here.
+- Independent reconstruction of the actual corrected H5 JSONL remains correctness-review evidence, not established by this QA review.
+- Active-laned capability regression, cold/frost qualification limits, and unresolved A0 draft-boundary obligations remain HOLD; these results do not promote authority or sampled-baseline qualification.
+
+Verdict: No QA blocking finding in the frozen correction/evidence scope. Terminal acceptance remains pending the named outstanding evidence.

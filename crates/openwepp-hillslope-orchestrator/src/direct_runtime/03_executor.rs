@@ -1745,7 +1745,16 @@ mod cqr_executor_tests {
             DirectRunIdentity::new(93, 501, 1, 1).expect("valid aggregate diagnostic identity");
         let mut frame = DirectRunFrame::skeleton(identity).expect("aggregate diagnostic frame");
         frame.lanes[0].area_m2 = 100.0;
-        let input = calendar_input();
+        // This skeleton fixture explicitly has no frozen store; bind the
+        // required evidence operand from that fixture state rather than
+        // weakening the production missing-authority guard.
+        let frozen_pre_day_m = frame.lanes[0]
+            .winter_column
+            .frost
+            .frwatc_frozen_water_after_m;
+        assert_eq!(frozen_pre_day_m.to_bits(), 0.0_f64.to_bits());
+        let mut input = calendar_input();
+        input.water_balance_pre_frozen_m = Some(frozen_pre_day_m);
         let mut enriched = false;
         DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
             .run_publication_stream_with_interleaved_day_inputs_and_day_frames(

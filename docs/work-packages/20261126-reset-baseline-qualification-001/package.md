@@ -1,9 +1,10 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: POSITIVE-REMAINDER CORRECTION IMPLEMENTED; focused consumers and independent
-closure PASS. Full regression stopped on a new cold-day failure; increment
-acceptance and qualification HOLD, assessment INCOMPLETE. No qualification
-campaign runs performed.
+Status: COLD-DAY ACCOUNTING/SOURCE-RETENTION CORRECTION IMPLEMENTED; focused
+checks, original cold consumer and independent closure PASS. Full regression
+exposed a synthetic-input omission, now fixed with focused PASS. Final formatting
+FAIL reaches the two-cycle supervision stop. Increment/qualification HOLD and
+assessment INCOMPLETE; no qualification campaign runs performed.
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
 continuation below changes production publication/provenance and focused tests.
@@ -1259,3 +1260,238 @@ context lines inside the preserved `corrected-source.patch`. Keep those exact
 patch bytes (whose SHA256 matches the tested source diff); authored source,
 contract, package, scripts and other artifacts pass the check with that raw patch
 excluded. This is not a claim of an all-files whitespace PASS.
+
+## Owner-directed failure resolution and remaining R0 qualification
+
+Owner now directs “resolve failure and remaining qualification”. Resume at clean
+`d2988ebf8210e3d0a78e4c1e0771306862122881`, same branch/worktree, approximately
+02:31 UTC 2026-11-27. Prior cumulative active consumption remains ~81 minutes.
+This direction authorizes diagnosis and correction of the known cold-day evidence
+failure and remaining R0 qualification blockers within existing scientific
+boundaries, rather than another proposal-only stop. Preserve new failures and
+attribute them before any in-scope correction. No new physics, tolerance relaxation,
+fixture manipulation, solver redesign, native-ET invention or R1 is authorized.
+Keep the original 60-active-minute/two-unsuccessful-cycle supervision checkpoint
+for this owner-directed continuation; no change of agent/checkpoint renews it.
+
+Plan: one diagnostic-only reproduction of the preserved cold-day fixture,
+then one corrected verification if the captured source proves the omitted-return
+accounting defect. Independently reconstruct the actual operands. Resolve active
+publication/capture gaps through existing state/transfer authority only; audit
+canonical admission and binding exposure without rubberstamp promotion. Perform
+required focused/current full checks, then freeze source/release binary/input
+protocol for the original 12-invocation R0 campaign if admitted. Resolve bounded
+lint needed for current qualification; inherited dependency advisories remain
+release-debt assessment unless remediation is concretely required by this scope.
+No dependency upgrade is inferred. Qualification may end FAIL/HOLD if evidence
+shows a boundary the authorized repairs cannot resolve; it must not be reported
+PASS by waiving a gate.
+
+`/root/repair_implementation` is sole diagnostic/code writer, parent owns package,
+source custody and commands; `/root/admission` performs read-only authority-route
+extraction. Existing independent correctness and QA reviewers retain their scopes.
+Original cold ELF/input/environment remain preserved in prior custody records;
+new diagnostic output is stderr only and separate from accepted output staging.
+
+Cold diagnostic (Ran, one unchanged-fixture reproduction) preserved the same
+failure and published no output files. [Custody](artifacts/cold-return/diagnostic-custody.json)
+binds raw-only instrumentation, executable and existing inputs/environment.
+The independent reviewer reconstructed with 100-digit Decimal arithmetic
+([calculation](artifacts/cold-return/independent-reconstruction.json)). Missing
+PMET return accounts for the large residual; adding it alone leaves
+`+8.662178878559968e-10 mm`, above unchanged TOL-WATBAL-007. Static producer tracing
+locates positive liquid loss at canopy rainfall scaling and deferred winter-local
+projection thresholds. This is a state-transfer/accounting defect, not evidence
+for altering physics or compensating another flux.
+
+Prospective correction intent: capture the executed reconciliation's PMET return
+as a mandatory v2 provenance operand, validate it, and include it explicitly once
+in both element and hillslope input sums (leave the frost equation unchanged).
+Preserve all positive canopy rainfall and deferred winter-local liquid in existing
+producer/projection paths; keep exact-zero handling, negative/nonfinite guards,
+source-informed runoff canonicalization and all tolerances. Existing
+SC-EVAP-001 INV-EVAP-025 and SC-WATBAL-001 INV-WATBAL-102 / TOL-WATBAL-006/009
+supply authority: positive source-backed water cannot be erased by a threshold.
+No constitutive relation, new solver or invented timing is introduced. Add
+contract-derived boundary/guard tests before these production edits, run focused
+checks and one corrected original cold consumer, then independently reconstruct
+v2 output. If successful, run required full correctness once on frozen source.
+Any further semantic failure is preserved and classified before further action.
+
+SC-EVAP v29 adds its previously absent Binding Exposure Index without deleting
+binding text, waiving comparative conditions or promoting metadata. Strict lint
+passes all nine rows; independent correctness confirms binding conservation.
+A0 is still blocked pending the existing-authority audit, not waived by edit-loop
+verification. Campaign remains 0/12; cost remains unmeasured.
+
+Pre-implementation expected RED (Ran): both new positive-source tests fail on
+zeroed values, with no compilation failure (`focused-red.log`, 0/2 pass, 493
+filtered). Production then changes only the two positive cutoff predicates;
+partition/Green-Ampt equations and tolerance normalization remain untouched.
+Tests freeze together with the existing PMET-return correction for GREEN and
+original cold-fixture verification.
+
+Independent authority follow-up by `/root/admission` distinguishes stale migration
+wording from an actual boundary gap: PMET demand/condensation producers exist, so
+GAP-EVAP-008 is not evidence of absent physics. GAP-EVAP-005/006 explicitly define
+authority but retain implementation qualification holds; GAP-007/011 constrain
+residual attribution. GAP-003 remains substantive for draft PERC/SUBHYD coupled
+ownership/aliases, although RESIDUE is now active. No contract metadata or impact
+map is promoted to bypass that unresolved review. Current correction relies on
+the defined positive-source and condensation obligations; full coupled authority
+admission remains BLOCKED.
+
+QA initially questioned the default zero PMET field, then withdrew that blocker
+on actual call-path review: all `Default` constructions are test-only, while the
+sole production constructor explicitly captures the executed required f64.
+Missing fields cannot compile in that constructor; there is no JSON defaulting
+adapter. Independent v2 reader self-check rejects v1 and missing-field records.
+The omission regression names omission from the identity equation, not JSON
+schema-field absence. No Option/fallback adapter was introduced.
+
+Corrected focused checks (Ran): 9/9 PASS (`focused-green.log`); original cold
+consumer 1/1 PASS (`corrected-cold.log`). [Corrected custody](artifacts/cold-return/corrected-custody.json)
+retains exact test ELF and complete case in
+`/workdir/.cache/openwepp/r0-cold-return-d2988ebf8`; all nine input files match
+the failing diagnostic byte-for-byte. The frozen source patch is based on
+`d2988ebf8210e3d0a78e4c1e0771306862122881`; no stderr instrumentation remains.
+The old failing run still has no published outputs. Accepted outputs are only
+from the successful corrected transaction.
+
+Independent corrected v2 reconstruction (Ran by `/root/correctness`): all two
+days / one OFE PASS, maximum element/hillslope residual `1.72e-14 mm`, below
+unchanged `1e-11 mm` element tolerance. One day has positive PMET return
+`0.5754190202482031 mm`. Maximum layer/reconciled observation `1e-14 mm`; carry
+and frozen-layer lineage observations are zero. See
+[raw operand reconstruction](artifacts/cold-return/corrected-independent.json).
+This closes the original cold fixture's arithmetic defect, not empirical
+cold-process validation or general frost/thaw qualification. Strict reader
+self-check PASS rejects v1/missing-return records (`reader-selfcheck.log`).
+Independent QA accepts the bounded source/evidence scope (`qa-review.txt`), with
+full regression and remaining qualification holds explicit.
+
+Current full command `cargo nextest run --workspace --profile full --locked
+--fail-fast` is running on this frozen source, pinned environment and durable
+`/workdir/.cache/ow-cold` scratch (`full-correctness.log`). It selects 2410 tests
+with 33 existing profile skips. SC-EVAP Binding Exposure lint PASS9; current A0
+again BLOCKED on in_review/draft metadata (`a0-final.log`). Neither is inferred
+from prior runs. No A3 constitutive relation or external-authority binding changed.
+
+The independent cold review also traces day-1's retained tiny input explicitly:
+`8.662176878559968e-10 mm` gross liquid becomes
+`8.66217687855997e-10 mm` outlet export, while PMET return owns the soil-storage
+increase. This is custody/closure evidence, not an assertion that tiny-flux process
+allocation has been empirically validated. The JSONL checksum matches its manifest
+([review](artifacts/cold-return/corrected-independent-review.txt)).
+
+Read-only active-route audit by `/root/repair_implementation` identifies why the
+remaining capability regression cannot be removed by substituting row aliases.
+`03_executor.rs` deliberately suppresses DC01 surface transfer under router
+ownership; `laned_active_assert_no_dc01_surface_feed` rejects receiver soil runon.
+The router's `UpstreamHandoff` enters the next mesh, not receiver soil storage,
+and its independent identity includes mesh storage/outlet. Raw pre-soil/frost and
+lateral-transfer snapshots are available, but the default M-E4/M-I schema has no
+router-storage boundary. Mapping active mesh handoff to soil incoming surface
+would fabricate a double feed. Retain the typed publication failure until an
+active-specific ledger/identity with raw edge and mesh-storage operands is
+specified and independently reconstructed. No active source was changed or test
+run inferred. This remains an explicit capability regression/qualification hold,
+not an accepted route or missing scientific process implementation disguised as
+a provenance fix. Independent correctness is checking this boundary attribution.
+
+Independent correctness confirms the active boundary: dynamic publication with
+router ownership emits zero DC01 surface carry/weights/hourly payload while
+retaining lateral (`03_executor.rs:1176-1205`); routed `UpstreamHandoff` reaches
+the next mesh with width conversion (`ofe_routing/cascade.rs:235-245`). Active
+closure explicitly owns soil release minus terminal outlet minus mesh storage
+(`laned_active.rs:1199-1250`). Default v2 lacks that routed ledger. The reviewer
+therefore accepts retaining typed `MissingDirectUpstream` as fail-closed, while
+explicitly not accepting active publication capability. This is a distinct
+remaining evidence/schema task, not authority to invent soil ingress.
+
+At 02:51 UTC both reviewers and the implementer are complete/idle. Full-suite
+source remains frozen. Subsequent logged pure waits for its result are excluded
+from active work; approximately 21 active minutes consumed in this continuation
+so far (conservative rounded accounting). No unsuccessful correction cycle:
+expected pre-implementation RED was followed by successful GREEN and consumer.
+
+Full regression terminal result (Ran): 1301 PASS, one FAIL, 1108 not run,
+33 existing skips, 707.077 seconds. The failure is
+`cqr_day_execution_failure_enriches_aggregate_storage_context`, which stops at
+`MissingDirectUpstream { upstream: "runner frost pre-day authority" }` before
+its diagnostic-context assertion. [Failure custody](artifacts/cold-return/full-failure-custody.json)
+preserves the compiled synthetic input/test and exact failing ELF with the frozen
+source patch. No authentic physical input failed or was edited in this result.
+This is the first unsuccessful correction/full-verification cycle in this
+continuation; the two-cycle limit remains binding.
+
+Prospective final bounded correction: establish the synthetic helper's actual
+unfrozen initial state, explicitly supply its required pre-day frozen operand,
+and retain all original diagnostic assertions and production missing-input
+guards. No physical fixture or model behavior change is permitted. Run the full
+CQR executor test module and final source-quality/doctest checks, then one full
+regression on the terminal source. Any further failed correction reaches the
+supervision checkpoint; preserve its failure and return remaining qualification.
+The long suite wait with all agents idle ran approximately 02:52–02:59 UTC;
+exclude seven pure-wait minutes, conservatively counting other time active.
+
+## Continuation disposition — cold defect resolved; qualification HOLD
+
+The diagnostic test-only correction derives `water_balance_pre_frozen_m` from
+its actual skeleton frost state and asserts exact zero before supplying it. Both
+independent reviewers accept this fixture binding: the skeleton constructs
+`DirectWinterColumnState::zero()`, the production missing-authority guard remains
+unchanged, shared calendar-only input remains absent, and all original diagnostic
+assertions remain. Focused executor checks PASS7/7 (`cqr-focused-green.log`).
+The [terminal patch/custody](artifacts/cold-return/terminal-custody.json) preserves
+this final test-only delta as well as the already accepted cold correction.
+
+Final selected quality checks (Ran):
+- Formatting FAIL: `cargo fmt --all -- --check` requests only import ordering and
+  one line wrap in newly authored `direct_runtime_r7g_frost.rs` tests (`fmt.log`).
+  This is our current-source formatting debt, not inherited or scientific failure.
+- Strict affected Clippy FAIL101: unchanged `hillslope_wat.rs:66` metadata-sorting
+  lint prevents completion (`clippy.log`). No suppression/unrelated lint fix.
+- Affected doctest command exits0 but discovers **zero doctests** in both crates;
+  it supplies no executed-example coverage (`doctests.log`).
+- Binding Exposure lint PASS9; A0 BLOCKED on SC-EVAP in_review/draft. No A3
+  constitutive suite/binding change and no external-authority fixture/cohort
+  alteration; anti-evasion commands are not triggered. No dependency change;
+  inherited nine advisories retain their recorded release hold.
+
+Conservative supervision accounting counts the formatting failure after the
+second bounded correction as the **second unsuccessful verification cycle**.
+The prospective second full run is therefore **NOT RUN**, not deferred into PASS.
+Stop further corrections/execution now under the adopted package limit. Current
+full-workspace correctness remains FAIL from the preserved first run, even
+though its one encountered synthetic-test defect is corrected and focused PASS.
+At approximately 03:04 UTC, elapsed continuation time is ~33 minutes minus seven
+logged pure-wait minutes: **~26 active minutes**, ~107 cumulative including prior
+checkpoints. Neither the time left nor a different agent renews the spent cycle
+allowance. No build/test or reviewer job remains active.
+
+Remaining work, in order for a resumed allowance: apply the reported test-only
+formatting, recheck it, then run terminal full correctness and investigate any
+new first failure within bounds. Preserve strict Clippy's inherited disposition.
+Authority qualification requires substantive review/disposition of the coupled
+PERC/SUBHYD boundary and accurate existing A0 bindings; do not promote metadata
+solely to make the gate green. Active-route support requires explicit routed
+edge/mesh-storage provenance and independent identities, not default soil aliases.
+Dedicated frost/thaw acceptance is still open. The original authentic p61/p102
+12-invocation campaign remains **0/12**, CPU/wall/RSS **unmeasured** against the
+recorded 500/550-us/OFE-day targets. Whole-model restart remains NOT QUALIFIED;
+10/19-OFE scaling/native-ET acceptance remains outside this sampled R0 evidence.
+
+Preserve all failed and corrected source/input/ELF custody, raw suite logs,
+corrected output transactions and environment GC roots named above. Parent owns
+retention through resumed qualification and owner disposition; no cleanup, pin
+release, dependency upgrade or push occurred. Preserve the terminal change in a
+scoped local commit. The production correction and targeted original cold defect
+are resolved; **increment and whole-package qualification remain HOLD**, not
+completed by targeted passing tests or this negative checkpoint.
+
+Terminal whitespace inspection preserves exact raw patch/log bytes: Git flags
+blank context lines in patches/rustfmt output and trailing blank lines in captured
+stdout/doctest logs. Do not edit those evidence bytes. Authored source/docs/scripts
+pass whitespace inspection with raw `.patch` and `.log` evidence excluded; this
+does not override the separate real Rustfmt FAIL above.

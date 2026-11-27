@@ -329,13 +329,15 @@ impl DirectDayFrame {
             return Ok(());
         }
         let deferred_local_liquid_m = self.r4a_deferred_local_partition_excess_m()?;
-        if deferred_local_liquid_m <= WB11_ZERO_THRESHOLD {
-            return Ok(());
-        }
+        // INV-WATBAL-102/103 and TOL-WATBAL-006 permit no positive
+        // source-backed liquid cutoff: retain its producer-owned timing.
         validate_nonnegative_direct_m(
             "runoff_partition.winter_local_liquid_projection_before_saturation_m",
             deferred_local_liquid_m,
         )?;
+        if deferred_local_liquid_m == 0.0 {
+            return Ok(());
+        }
         // WB18 and ET consume the WB12/WB14 same-pass infiltration producer
         // lineage. Frost-retained local liquid enters typed storage after
         // surface ET and before saturation/subsurface so WB18 fluxes stay
@@ -2451,7 +2453,9 @@ pub fn compute_direct_canopy_interception(
         });
     }
     let liquid_after_interception_m = liquid_after_interception_raw.max(0.0);
-    let rainfall_scale = if inputs.hyetograph_rainfall_m <= WB11_ZERO_THRESHOLD {
+    // A positive hyetograph source retains its timing regardless of magnitude
+    // (SC-WATBAL-001 INV-WATBAL-102/103; TOL-WATBAL-006).
+    let rainfall_scale = if inputs.hyetograph_rainfall_m == 0.0 {
         0.0
     } else {
         liquid_after_interception_m / inputs.hyetograph_rainfall_m

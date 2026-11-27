@@ -1,0 +1,8 @@
+{
+  "base": "d2988ebf8210e3d0a78e4c1e0771306862122881",
+  "diagnostic_binary": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/diagnostic-test",
+  "binary_sha256": "1a12407244f2402150420ed37b4a769b8525651c3fae6f706c7a0d38c42a175e",
+  "patch_sha256": "fa7de752228ab54e94ade639d31a2192514f583964267d0d8b0b16449f18dae5",
+  "old_failure_custody": "../remainder-correction/new-failure-custody.json",
+  "environment_custody": "../day202/preservation.json"
+}
