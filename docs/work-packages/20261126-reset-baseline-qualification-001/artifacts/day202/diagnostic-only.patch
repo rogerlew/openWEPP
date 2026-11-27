@@ -1,0 +1,82 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index c022793c3..2f491f99e 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -511,6 +511,51 @@ fn direct_publication_water_balance_operands(
+     let storage_post_frozen_layers_m: f64 = final_layers.layer_state_after_root_uptake.iter().map(|layer| {
+         layer.frozen_water_m + layer.residual_theta * layer.frozen_depth_m
+     }).sum();
++    if std::env::var_os("OPENWEPP_DAY202_DIAG").is_some()
++        && matches!(day_frame.day_index + 1, 201 | 202)
++    {
++        let layers = final_layers.layer_state_after_root_uptake.iter().map(|layer| (
++            layer.depth_m, layer.theta_m, layer.residual_theta, layer.frozen_depth_m,
++            layer.frozen_water_m,
++        )).collect::<Vec<_>>();
++        let input_layers = day_frame.percolation_inputs.layers.iter().map(|layer| (
++            layer.depth_m, layer.theta_m, layer.residual_theta, layer.frozen_depth_m,
++            layer.frozen_water_m,
++        )).collect::<Vec<_>>();
++        let storage = day_frame.storage_reconciliation_inputs;
++        let et = &day_frame.evapotranspiration_compute;
++        eprintln!(
++            "DAY202_DIAG day={} lane={} pre_liquid={:?} pre_frozen={:?} input_layers={input_layers:?} final_layers={layers:?} final_layer_frozen={:?} projected_frozen={:?} aggregate_layers={:?} reconciled={:?} storage_outcome=(initial={:?},reconciled={:?},closure={:?}) storage_inputs=(initial={:?},precip={:?},snow={:?},runon={:?},frost={:?},interception={:?},et={:?},et_return={:?},deep={:?},subsurface={:?}) raw_inputs=(liquid={:?},interception={:?},runoff={:?}) et_root=(before={:?},after={:?},uptake_potential={:?},uptake_actual={:?},layer_potential={:?},layer_actual={:?}) projection=(q={:?},qofe={:?},dp={:?},lateral={:?},tile={:?},et={:?},soil_et={:?},residue_et={:?},plant_et={:?})",
++            day_frame.day_index + 1, day_frame.lane_index + 1, pre_day.liquid_m, pre_day.frozen_m,
++            storage_post_frozen_layers_m, day_frame.hydrology_projection.frozen_soil_water_m,
++            day_frame.hydrology_projection.aggregate_storage_from_layers_m,
++            day_frame.hydrology_projection.storage_reconciled_m,
++            day_frame.storage_reconciliation.storage_initial_m,
++            day_frame.storage_reconciliation.storage_reconciled_m,
++            day_frame.storage_reconciliation.closure_residual_m,
++            storage.storage_initial_m, storage.precip_input_m, storage.snow_coupling_m,
++            storage.runon_input_m, storage.frost_liquid_delta_m, storage.interception_m,
++            storage.evapotranspiration_m, storage.evapotranspiration_storage_return_m,
++            storage.deep_seepage_m, storage.subsurface_loss_m,
++            day_frame.liquid_input.liquid_input_m, day_frame.interception_m,
++            day_frame.runoff_downstream_operands.q_runoff_m,
++            et.soil_water_before_root_uptake_m, et.soil_water_after_m, et.uptake_potential_m,
++            et.uptake_actual_m, et.layer_uptake_potential_m, et.layer_uptake_actual_m,
++            day_frame.hydrology_projection.q_runoff_m, day_frame.hydrology_projection.q_ofe_m,
++            day_frame.hydrology_projection.deep_percolation_m,
++            day_frame.hydrology_projection.lateral_flow_m, day_frame.hydrology_projection.tile_drainage_m,
++            day_frame.hydrology_projection.evapotranspiration_m,
++            day_frame.hydrology_projection.soil_evaporation_m,
++            day_frame.hydrology_projection.residue_evaporation_m,
++            day_frame.hydrology_projection.plant_transpiration_m,
++        );
++        eprintln!(
++            "DAY202_DIAG operators day={} lane={} percolation_inputs={:?} percolation={:?} subsurface_compute={:?} evapotranspiration_surface={:?}",
++            day_frame.day_index + 1, day_frame.lane_index + 1,
++            day_frame.percolation_inputs, day_frame.percolation,
++            day_frame.subsurface_compute, day_frame.evapotranspiration_surface,
++        );
++    }
+     if !storage_post_frozen_layers_m.is_finite()
+         || (storage_post_frozen_layers_m - day_frame.hydrology_projection.frozen_soil_water_m).abs()
+             > MOFE_STORAGE_IDENTITY_TOLERANCE_M
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 6fca63141..47b243ec0 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -345,6 +345,21 @@ impl DirectFrameExecutor {
+             for lane_index in 0..frame.identity.lane_count {
+                 let day_input = build_day_input(frame, day_index, lane_index)?;
+                 let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
++                if std::env::var_os("OPENWEPP_DAY202_DIAG").is_some()
++                    && matches!(day_index + 1, 201 | 202)
++                {
++                    let lane = frame.lanes.get(lane_index).ok_or(
++                        DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: frame.lanes.len() },
++                    )?;
++                    eprintln!(
++                        "DAY202_DIAG seam day={} lane={} committed_liquid={:?} seeded_liquid={:?} committed_frozen={:?} seeded_frozen={:?} committed_layers={:?} seeded_layers={:?}",
++                        day_index + 1, lane_index + 1, lane.water.soil_water_m, day_frame.water.soil_water_m,
++                        lane.winter_column.frost.frwatc_frozen_water_after_m,
++                        day_frame.frost_runtime_carry.as_ref().map(|carry| carry.frwatc_frozen_water_after_m),
++                        lane.subsurface_layers.iter().map(|layer| (layer.theta_m, layer.frozen_depth_m, layer.frozen_water_m)).collect::<Vec<_>>(),
++                        day_frame.percolation_inputs.layers.iter().map(|layer| (layer.theta_m, layer.frozen_depth_m, layer.frozen_water_m)).collect::<Vec<_>>(),
++                    );
++                }
+                 Self::apply_publication_day_input(&mut day_frame, &day_input)?;
+                 let raw_frost = day_frame.winter_frost_outcome.as_ref();
+                 let pre_day_water_balance = DirectPublicationPreDayWaterBalance {

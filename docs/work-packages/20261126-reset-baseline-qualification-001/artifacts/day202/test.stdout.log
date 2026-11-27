@@ -1,0 +1,11 @@
+
+running 1 test
+test erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing ... FAILED
+
+failures:
+
+failures:
+    erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

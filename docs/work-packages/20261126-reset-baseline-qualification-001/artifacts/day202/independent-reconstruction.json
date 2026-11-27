@@ -1,0 +1,127 @@
+{
+  "evidence_class": "diagnostic f64 operands reconstructed with Decimal.from_float",
+  "precision_digits": 100,
+  "source": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/day202/test.stderr.log",
+  "day": 202,
+  "lane": 1,
+  "checks": {
+    "commit_to_seed": {
+      "m": "0E-54",
+      "mm": "0E-54"
+    },
+    "day201_reconciled_to_day202_committed": {
+      "m": "0E-54",
+      "mm": "0E-54"
+    },
+    "seed_to_pre_snapshot": {
+      "m": "0E-54",
+      "mm": "0E-54"
+    },
+    "pre_snapshot_to_storage_initial": {
+      "m": "0E-54",
+      "mm": "0E-54"
+    },
+    "initial_scalar_minus_initial_layer_aggregate": {
+      "m": "5.5511151231257827021181583404541015625E-17",
+      "mm": "5.5511151231257827021181583404541015625000E-14"
+    },
+    "percolation_scalar_residual": {
+      "m": "2.047448040103094779595949148642830550670623779296875E-17",
+      "mm": "2.047448040103094779595949148642830550670623779296875000E-14"
+    },
+    "surface_layer_draw": {
+      "m": "1.12525100348648265935480594635009765625000E-10",
+      "mm": "1.12525100348648265935480594635009765625000000E-7"
+    },
+    "published_soil_evaporation": {
+      "m": "5.626252762291894526924806996248662471771240234375E-11",
+      "mm": "5.626252762291894526924806996248662471771240234375000E-8"
+    },
+    "unbooked_surface_zeroing_loss": {
+      "m": "5.626257272572932066623252467252314090728759765625E-11",
+      "mm": "5.626257272572932066623252467252314090728759765625000E-8"
+    },
+    "top_remainder_before_zero": {
+      "m": "5.62625276872260598900459662582919546924831166734293219633400440216064453125E-11",
+      "mm": "5.62625276872260598900459662582919546924831166734293219633400440216064453125000E-8"
+    },
+    "subsurface_scalar_residual": {
+      "m": "-2.73218947466347117369878105819225311279296875E-17",
+      "mm": "-2.73218947466347117369878105819225311279296875000E-14"
+    },
+    "root_uptake_scalar_residual": {
+      "m": "-3.77302356024955543034593574702739715576171875E-17",
+      "mm": "-3.77302356024955543034593574702739715576171875000E-14"
+    },
+    "storage_reconciliation_rebuild_minus_published": {
+      "m": "-2.202624476040082601713265830767340958118438720703125E-17",
+      "mm": "-2.202624476040082601713265830767340958118438720703125000E-14"
+    },
+    "independent_day_residual": {
+      "m": "5.626252814807937256691428018484657513909041881561279296875E-11",
+      "mm": "5.626252814807937256691428018484657513909041881561279296875000E-8"
+    },
+    "independent_residual_minus_unbooked_zeroing": {
+      "m": "-4.457764994809931824448767656576819717884063720703125E-17",
+      "mm": "-4.457764994809931824448767656576819717884063720703125000E-14"
+    },
+    "independent_residual_minus_top_remainder": {
+      "m": "4.608533126768683139265546204466073021421834710054099559783935546875E-19",
+      "mm": "4.608533126768683139265546204466073021421834710054099559783935546875000E-16"
+    },
+    "runtime_logged_residual": {
+      "m": "5.62625339650679734404548071324825286865234375E-11",
+      "mm": "5.62625339650679734404548071324825286865234375000E-8"
+    },
+    "runtime_logged_minus_top_remainder": {
+      "m": "6.2778419135504088408741905739940403208265706780366599559783935546875E-18",
+      "mm": "6.2778419135504088408741905739940403208265706780366599559783935546875000E-15"
+    },
+    "reconciled_minus_final_layer_aggregate": {
+      "m": "5.626255017432413296774029731750488281250000E-11",
+      "mm": "5.626255017432413296774029731750488281250000000E-8"
+    },
+    "independent_layer_total_minus_producer_aggregate": {
+      "m": "1.3428682869579035418582175403034177703468586410374963069358500433736480772495269775E-18",
+      "mm": "1.3428682869579035418582175403034177703468586410374963069358500433736480772495269775000E-15"
+    },
+    "independent_day_residual_from_layer_tuples_and_individual_et": {
+      "m": "5.62625268052110856090107383266290348356726484687541519312536930641499566263519227504730225E-11",
+      "mm": "5.62625268052110856090107383266290348356726484687541519312536930641499566263519227504730225000E-8"
+    }
+  },
+  "binary64_guard_replay": {
+    "residual_mm": "5.6262533965067973e-08",
+    "hex_float": "0x1.e34a9ee000000p-25",
+    "bits_be": "3e6e34a9ee000000",
+    "equals_runtime_logged_f64": true,
+    "counterfactual_after_restoring_positive_remainder_mm_decimal": "6.2778419135504088408741905739940403208265706780366599559783935546875000E-15",
+    "counterfactual_note": "arithmetic subtraction only; no corrected executable was run"
+  },
+  "layer_aggregation": {
+    "captured_layer_count": 5,
+    "binary64_fold": "0.3610489659812325",
+    "producer_aggregate": "0.3610489659812325",
+    "binary64_fold_equals_producer": true,
+    "binary64_fold_bits_be": "3fd71b6d1f493776",
+    "producer_bits_be": "3fd71b6d1f493776",
+    "decimal_exact_total_of_captured_f64_terms_m": "0.3610489659812324849780787154321416842293952136432615203468586410374963069358500433736480772495269775"
+  },
+  "layer_transition": {
+    "day201_final_equals_day202_committed": true,
+    "day202_committed_equals_day202_input": true,
+    "maximum_component_delta_m": "0E-84"
+  },
+  "classification": {
+    "capture": "pre-day commit/seed/snapshot continuity is exact",
+    "state_transfer": "initial scalar/layer difference is binary64 noise only",
+    "operation": "soil-evaporation layer canonicalization zeroes the positive post-withdrawal remainder without booking it as a flux",
+    "physics": "not implicated by this diagnostic",
+    "authority_caveat": "the pinned Fortran baseline contains the same sub-1e-10 cleanup; changing it requires explicit adjudication against SC-EVAP-001 layer-derived aggregate and SC-WATBAL-001 TOL-WATBAL-007, not an unrecorded parity deviation"
+  },
+  "source_operation": {
+    "file": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs",
+    "lines": "1578-1585",
+    "predicate": "after modeled withdrawal, theta_m < 1e-10 => theta_m = 0"
+  }
+}

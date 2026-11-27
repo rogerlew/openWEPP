@@ -1,0 +1,8 @@
+Reviewer: /root/qa. Static/Ran-artifact inspection; no model rerun.
+Day-202 QA accepted.
+
+The patch is env-gated stderr diagnostics only; it changes no numerical state, guard, publication, or transaction behavior. One execution reproduced the original day-202 TOL-WATBAL-007 failure (5.6262533965067973e-08 mm).
+
+Custody records show all five inputs byte-identical, no published/staged outputs, and restored source. This is diagnostic evidence only; active-route/frost HOLD remains unchanged.
+
+Evidence limit: instrumentation confirms reproduction/operands only; it neither accepts a correction nor changes active-route regression/frost HOLD, and no second model run is authorized.

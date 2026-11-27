@@ -1,7 +1,8 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: BOUNDED REPAIR STOPPED at semantic regression; repair NOT ACCEPTED,
-qualification HOLD and assessment INCOMPLETE. No qualification campaign runs performed.
+Status: DAY-202 DIAGNOSTIC COMPLETE; numerical cleanup loss attributed, correction
+PROPOSED ONLY. Frozen repair remains NOT ACCEPTED; qualification HOLD and assessment
+INCOMPLETE. No qualification campaign runs performed.
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
 continuation below changes production publication/provenance and focused tests.
@@ -925,3 +926,140 @@ record PASS. The all-files staged whitespace check reports the unchanged retaine
 `repair-consumer-mofe03/case.man` CRLF input bytes; preserve those raw input bytes
 for checksum/provenance rather than normalize evidence. This is a documented raw
 artifact warning, not a claim that the all-files check passed.
+
+## Owner-authorized day-202 diagnostic checkpoint
+
+Owner now explicitly authorizes a bounded diagnostic checkpoint after the returned
+semantic stop: freeze `60969e992`, preserve failed inputs/binary/environment,
+capture prior/current/final independent operands, reconstruct at higher precision,
+and return attribution/proposed correction before changing production behavior.
+This is diagnostic authorization, not repair acceptance or resumption of R0.
+Previous consumption remains 56 active minutes; the owner-directed new checkpoint
+is bounded to 20 additional active minutes, one instrumented failing-test execution,
+and independent reconstruction/review. No semantic correction or acceptance retry.
+Start approximately 00:10 UTC 2026-11-27. Stop on the checkpoint bound or any need
+to alter physics, thresholds, input bytes, state transfer or publication behavior.
+
+Preservation: [custody hashes](artifacts/day202/preservation.json) records actual
+failed executable bytes, failed test input copy, frozen source archive and pinned
+Nix files at `/workdir/.cache/openwepp/r0-day202-diagnostic-60969e992`.
+The neighboring generated binary metadata predates this binary and names the old
+06f7d804 source; it is stale and is not used as identity evidence. The executable's
+actual SHA256 is `589b6f448dd8b0ffe4d753577eb312a5c59193e562238b444424c39731becb44`.
+Preserve the original target/environment and runtime Nix dependencies through
+checkpoint disposition. No cache disposal is authorized.
+
+Single writer `/root/repair_implementation` prepares a temporary stderr-only patch
+capturing days 201/202, layer and scalar storage lineage, individual raw fluxes,
+unit conversion and upstream operations. No numerical operation, threshold,
+branch outcome or transactional publication change is permitted. Parent retains
+the exact patch and diagnostic binary, runs only erod16 once, then restores
+production source bytes to frozen 60969e992. Diagnostics/logs live separately
+under `artifacts/day202/`; they are failure evidence, never accepted output.
+An independent reviewer reconstructs raw binary64 values with higher-precision
+arithmetic and reviews operation lineage. Existing rollback behavior stays intact.
+
+### Day-202 result — attribution complete, correction proposed only
+
+Ran: the [instrumented build](artifacts/day202/instrumented-build.json) is frozen
+60969e992 plus the retained [60-line diagnostic-only patch](artifacts/day202/diagnostic-only.patch).
+It compiled using `cargo test --locked --test erod16_wave1_continuity_fixture_conservation --no-run`
+in separate retained target `/workdir/.cache/openwepp/targets/day202-diagnostic-60969e992`
+([build log](artifacts/day202/build.log)). The pinned `tools/dev/develop` environment
+and `tools/dev/heavy` executed the preserved diagnostic ELF once with
+`--exact erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing --nocapture`,
+`OPENWEPP_DAY202_DIAG=1`, `TMPDIR=/workdir/.cache/ow-d202`, and the previously
+recorded zlib `LD_LIBRARY_PATH`. [stdout](artifacts/day202/test.stdout.log) and
+[stderr](artifacts/day202/test.stderr.log) are separate failure diagnostics.
+Exit **101**, exactly one failed test, 0.13 seconds, original day-202 residual
+reproduced exactly. The expected diagnostic reproduction is successful; the
+underlying model test remains FAIL. No corrected model or second diagnostic run.
+
+[Input and transaction checks](artifacts/day202/transaction-and-input-check.json)
+confirm all five diagnostic inputs are byte-identical to the original failed
+inputs, with **no published or staged output files**. Production source was restored
+byte-for-byte to 60969e992 after capture. No source, test, fixture, contract,
+threshold or publication behavior change is retained by this checkpoint.
+[Environment versions](artifacts/day202/environment.txt),
+[Python package versions](artifacts/day202/python-environment.json), the Nix
+`environment-root` and `zlib-root` GC roots under the custody root preserve the
+runtime/build environment. Existing `.venv` is retained; do not alter/dispose it
+before evidence recovery. Both original and instrumented ELF bytes are retained
+outside the mutable Cargo targets. The source archive named `source.bundle` is
+explicitly recorded as a tar archive produced by `git archive`, not a Git bundle.
+
+Ran, independently by `/root/correctness`:
+[100-digit reconstruction script](artifacts/day202/independent-reconstruct.py) and
+[results](artifacts/day202/independent-reconstruction.json). Round-trip Rust Debug
+values are parsed back to binary64 and then converted with `Decimal.from_float`,
+so decimal arithmetic uses the actual captured floating-point operands. The
+reviewer separately reconstructs the five layers using
+`theta + residual_theta * (depth - frozen_depth)`, individual ET components,
+percolation/subsurface losses, and the native millimetre guard operation order.
+[Terminal correctness review](artifacts/day202/correctness-review.txt) and
+[QA review](artifacts/day202/qa-review.txt) are independent of the diagnostic writer.
+
+Attribution:
+
+| Candidate cause | Evidence / disposition |
+| --- | --- |
+| Diagnostic capture | Day-202 committed → seeded → pre-snapshot → reconciliation initial liquid is identical. Native guard replay exactly matches residual bits `3e6e34a9ee000000`. Excluded as cause. |
+| Day-boundary transfer | Day-201 reconciled scalar equals day-202 committed scalar; day-201 final layer tuples equal day-202 committed and input layers exactly. Excluded as cause. |
+| Layer aggregation | Independent binary64 fold of all five final layers equals producer `0.3610489659812325 m`, bits `3fd71b6d1f493776`. Exact-decimal total differs by only `1.3428683e-18 m`. Excluded as material cause. |
+| Percolation, lateral drainage, root uptake | Independently reconstructed scalar balances differ by approximately `2.05e-17`, `-2.73e-17`, and `-3.77e-17 m` respectively. These small arithmetic effects do not account for the `5.626e-11 m` loss. |
+| Soil-evaporation numerical cleanup | **Established cause:** `withdraw_soil_evaporation`, `evapotranspiration.rs:1578–1585`, subtracts the modeled withdrawal then discards a positive remainder whenever `theta_m < 1e-10 m`. The discarded water is absent from the recorded flux. |
+| Unit conversion / arithmetic | Exact binary64 metre→millimetre conversions and sum order replay the failure. Runtime residual minus the discarded remainder is only `6.27784191355e-15 mm`. Arithmetic is secondary, not the cause of failure. |
+| Underlying process equations | No process-physics defect is implicated by this failure; the attributable defect is a numerical state-cleanup loss. This does not establish global physics correctness. |
+
+On day 202, top-layer available liquid starts at `1.1252505537445212e-10 m`.
+Upper-0.10-m extraction from a 0.20-m layer records withdrawal
+`5.626252768722606e-11 m`, leaving the same positive amount. The `< 1e-10 m`
+cleanup then changes that remaining liquid to zero. Published soil evaporation
+is `5.6262527622918945e-11 m`; its tiny difference from the layer-withdrawal
+vector arises at the `demand - remaining` flux calculation, not a second material
+loss. Demand and intermediate remaining were not separately logged, so their
+individual binary64 subtraction is not claimed replayed. The storage/flux
+mismatch is independently localized by the pre/post layer states and withdrawal.
+Final reconciled scalar is `0.36104896603749503 m`; actual final layer aggregate
+is `0.3610489659812325 m`. The existing `1e-9 m` projection allowance admits that
+mismatch, while the independently sourced `1e-14 m` M-E4 identity rejects it.
+
+The high-precision residual using independently summed layer tuples and individual
+ET terms is `5.6262526805211086e-8 mm`; native binary64 guard replay is exactly
+`5.6262533965067973e-8 mm`. Arithmetically restoring the discarded positive
+remainder leaves approximately `6.28e-15 mm`, below TOL-WATBAL-007. This is a
+**counterfactual calculation only**, not evidence of a corrected model run or
+whole-season acceptance. The remaining rounding contributions are recorded
+individually in the reconstruction JSON.
+
+Proposed correction for owner adoption: preserve the nonnegative post-withdrawal
+layer remainder instead of zeroing positive storage below `1e-10 m`. Keep the
+same upper-0.10-m withdrawal, flux ownership, typed domain guards and
+TOL-WATBAL-007. Do not relabel the discarded remainder as additional ET, replace
+independent layer storage with a reconciled scalar, or compensate in publication.
+A narrowly authorized correction should include the captured partial-depth
+small-storage vector and threshold-boundary tests, then the original two failing
+consumers and required full correctness; any new failure needs attribution.
+No such implementation or rerun is performed here.
+
+Authority decision required before that correction: pinned baseline
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70` contains the same positive-storage cleanup
+in `evap.for:639,643,655` and `evappm.for:494,499,509`. The
+[source excerpts and hashes](artifacts/day202/source-excerpts.json) retain this
+static provenance. Removing the cleanup is therefore an explicit deviation from
+legacy numerical cleanup, requiring a documented conservation-based adjudication
+against SC-EVAP-001 HPHYS0249 points 2/4 and SC-WATBAL-001 TOL-WATBAL-007, not an
+unrecorded parity change or new process equation. No legacy execution or claim
+about a baseline run's numerical residual was made.
+
+Checkpoint disposition: requested attribution and proposed correction delivered.
+Production remains frozen at 60969e992; qualification remains HOLD. Active-route
+capability and frost-active capture gaps remain unresolved. Performance is still
+unmeasured against the unchanged 500 us CPU / 550 us wall per completed OFE-day
+screen. R0 campaign remains 0/12; this checkpoint used one separately authorized
+diagnostic reproduction. Approximately 10 additional active minutes (prior 56
+retained cumulatively, approximately 66 total), within this checkpoint's 20-minute
+bound; no unsuccessful correction cycles or second invocation. Preserve all
+custody paths/GC roots until owner-adopted correction and evidence disposition.
+The terminal local commit contains only this record and diagnostic artifacts;
+no production behavior change is included and nothing is pushed.
