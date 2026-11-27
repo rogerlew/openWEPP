@@ -1,0 +1,29 @@
+EROD16 full-run strict-v2 independent reconstruction review
+
+Ran: the existing frozen strict-v2 reader `artifacts/cold-return/independent-v2-reconstruct.py` over every row of `/workdir/.cache/ow-cold/erod16_wave1_p4_1795758214463798912/output/H4.water-balance-provenance.jsonl` with `--ofes 1 --days 2192`. No model, Rust build, test, or source command was run. Result: `completion/erod16-v2-independent.json`.
+
+Custody and coverage
+
+- Source manifest reports commit `916936004ca1e2555c144b7d272d8423eefaf9c4`, daily lane, 2,192 climate/executed days, and WB13 first/last keys `(2020,1,1,1)` / `(2025,365,1,2192)`.
+- JSONL has exactly 2,192 ordered schema-v2 rows. SHA-256 is `8cf3ff1ac626768c4ea659cf91dbfde92f28c3be78e2d78a27cfcc6dfc6eb8f5`, equal to the manifest output checksum.
+- The reader requires every finite operand, mandatory non-negative ET storage return, all 24-hour transfer arrays, sequential day/OFE coverage, and independently replays the serialized raw-store/flux identity with 100-digit Decimal arithmetic.
+
+Results
+
+- PASS, no failures. Maximum per-element residual: `3.40406992572971708e-13 mm` on day 113, below unchanged `TOL-WATBAL-007 = 1e-11 mm`. For this one-OFE case the independently normalized hillslope residual is the same value, below unchanged `TOL-WATBAL-008 = 1e-9 mm`.
+- Liquid and frozen day-to-day carry maxima are exact zero. Maximum `storage_post_layers_mm - storage_post_reconciled_mm` is `3.7e-13 mm` (observational; no independently assigned tolerance). Maximum full-layer frozen sum minus published frozen scalar is `1.3e-16 mm`, below TOL-WATBAL-007.
+- `frost_net_liquid_delta_mm`: 105 positive, 185 negative, 1,902 zero rows; observed range `[-57.95975509870488, 9.409817551248478] mm`.
+- Frozen exchange delta (`frozen_after - frozen_before`): 127 positive/freezing, 129 negative/thawing, 1,936 zero rows. This comprises 91 zero-to-positive onsets, 36 positive-to-larger partial freezes, 38 positive-to-smaller partial thaws, and 91 positive-to-zero full thaws. Largest freeze delta is `14.6189470787926029 mm` (day 1125); largest thaw magnitude is `9.409817551248487 mm` (day 1128).
+- Frozen storage is positive in 165 pre-day rows and 165 post-day rows; 256 rows have positive frozen storage on either side. Maximum observed frozen storage is `18.99745308467908 mm`. `watbtm_mm` is nonzero on 79 rows and `watpdg_mm` on one row, so the frost diagnostics are not an all-zero signature.
+- `evapotranspiration_storage_return_mm` is present and valid on all rows but positive on zero rows. This run therefore adds no positive-condensation-return exercise; the previously retained corrected cold fixture remains the positive-return evidence.
+- Single-OFE incoming/outgoing transfer arrays are all zero, as required. Consequently the adjacent-transfer and internal-cancellation zeros are structural single-OFE checks, not multi-OFE transfer evidence.
+
+Disposition
+
+The raw frost-conservation observability gap is CLOSED for the demonstrated schema-v2, daily-lane, one-OFE full-run surface: the retained operands exercise positive and negative liquid frost effects, freeze/thaw storage transitions, layer-to-scalar frozen lineage, exact daily carry, bottom/upper frost diagnostics, and independently close every serialized day rather than a favorable subset.
+
+This is accounting/observability evidence only. It does not validate empirical frost magnitudes, timing, constitutive physics, cold/thaw process authority, active routing, multi-OFE cancellation, or a qualification campaign. Those scientific and campaign obligations remain HOLD. Zero condensation-return rows and the single-OFE topology are explicit evidence limits; no tolerance or profile claim changed.
+
+P61 parser/span observation
+
+`/workdir/.cache/ow-cold/erosion_p61_3707464` contains both manifest and `H61.water-balance-provenance.jsonl`. The manifest reports source `916936004ca1e2555c144b7d272d8423eefaf9c4`, hourly lane, 4,018 climate/executed days, WB13 row count 4,018, and ordered keys from simulation day 1 to 4,018; the JSONL physically has 4,018 lines and its checksum matches the manifest (`dc05bc792c30fbdb844264663d71ccb51afbaf1c5d22f5fcbe95a394a208c5d0`). This confirms parser/span availability only. The case is a mutated-storm contract test, not an authentic p61 qualification campaign, and no p61 reconstruction or campaign claim is made.

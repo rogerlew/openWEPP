@@ -1,0 +1,13 @@
+{
+  "base": "916936004ca1e2555c144b7d272d8423eefaf9c4",
+  "patch": "terminal-source.patch",
+  "patch_sha256": "650bf92618d01622423e46130334977b26fb0bcc72a149b38710df2dc1876e1c",
+  "binary": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/completion-terminal-runner-test",
+  "binary_sha256": "30bf363a641b48491e239462afdfc8db586b5db36c3ce88b12ff016d90cef96a",
+  "inputs": "compiled unchanged WAT5 synthetic fixture and r6j_multiofe_publication_row helper",
+  "case_directories": [
+    "/workdir/.cache/ow-cold/wat5-real-storage-1795759832768813980"
+  ],
+  "result": "2406 passed,4 failed,33 skipped; all 2410 selected tests ran",
+  "environment": "same package-owned pinned Nix environment and preserved target/cache; see package.md"
+}

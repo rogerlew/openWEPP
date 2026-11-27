@@ -1,0 +1,27 @@
+{
+  "base": "916936004ca1e2555c144b7d272d8423eefaf9c4",
+  "patch": "final-source.patch",
+  "patch_sha256": "73209a4f95df7e13362f13518490c90889c8dc478b2539d8331f93dca2029f11",
+  "command": "cargo nextest run --workspace --profile full --locked --no-fail-fast",
+  "environment": "package-pinned tools/dev/develop tools/dev/heavy; CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239; TMPDIR=/workdir/.cache/ow-cold; LD_LIBRARY_PATH includes /nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib",
+  "binaries": [
+    {
+      "original": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/deps/openwepp_runner-4fb6bf40239f73d2",
+      "preserved": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/completion-final-openwepp_runner-test",
+      "sha256": "8eb0bb5bf719805e142c1f76be28aec4945429a41a651636ca626f7af72d8ab4"
+    },
+    {
+      "original": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/deps/openwepp_hillslope_orchestrator-18407645062392c3",
+      "preserved": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/completion-final-openwepp_hillslope_orchestrator-test",
+      "sha256": "de9779a18dc89bae1d5d39d02e048c2331fdb70bf19af77b17526a5ea218b2b4"
+    }
+  ],
+  "result": {
+    "exit_code": 100,
+    "executed": 2410,
+    "passed": 2407,
+    "failed": 3,
+    "skipped": 33,
+    "duration_s": 748.545
+  }
+}

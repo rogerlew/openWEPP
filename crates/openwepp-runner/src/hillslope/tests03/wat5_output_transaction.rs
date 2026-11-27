@@ -142,6 +142,56 @@ fn forced_wat5_close_failure_preserves_preexisting_sibling_output_set() {
     );
 }
 
+fn wat5_closed_identity_row() -> DirectPublicationDayRow {
+    // This sink-only row is deliberately separate from the shared R6J
+    // presentation fixture.  Its raw M-E4 operands state a known 2 mm input,
+    // 1 mm interception loss, and 10 -> 11 mm liquid-store change; therefore
+    // the publication identity is closed without deriving a storage remainder
+    // from the residual.  WAT5 values below still come from `day`'s real WB14
+    // execution, not from this row.
+    let mut row = r6j_multiofe_publication_row(1, 1);
+    row.liquid_input.rm_mm = 2.0;
+    row.liquid_input.irrigation_mm = 0.0;
+    row.runoff.q_mm = 0.0;
+    row.runoff.qofe_mm = 0.0;
+    row.runoff.runvol_m3 = 0.0;
+    row.evaporation.ep_mm = 0.0;
+    row.evaporation.es_mm = 0.0;
+    row.evaporation.er_mm = 0.0;
+    row.evaporation.total_evapotranspiration_mm = 0.0;
+    row.subsurface.dp_mm = 0.0;
+    row.subsurface.latqcc_mm = 0.0;
+    row.subsurface.tile_mm = 0.0;
+    row.transfer.upstream_surface_mm = 0.0;
+    row.transfer.upstream_lateral_mm = 0.0;
+    row.storage.total_soil_mm = 11.0;
+    row.storage.soil_water_total_mm = 11.0;
+    row.storage.frozwt_mm = 0.0;
+    row.interception.interception_mm = 1.0;
+    row.interception.interception_storage_mm = Some(0.0);
+    row.water_balance.storage_pre_liquid_m = 0.010;
+    row.water_balance.storage_pre_frozen_m = 0.0;
+    row.water_balance.storage_post_layers_m = 0.011;
+    row.water_balance.storage_post_reconciled_m = 0.011;
+    row.water_balance.storage_post_frozen_m = 0.0;
+    row.water_balance.storage_post_frozen_layers_m = 0.0;
+    row.water_balance.frost_net_liquid_delta_m = 0.0;
+    row.water_balance.frost_exchange_frozen_before_m = 0.0;
+    row.water_balance.frost_exchange_frozen_after_m = 0.0;
+    row.water_balance.watpdg_m = 0.0;
+    row.water_balance.watbtm_m = 0.0;
+    row.water_balance.evapotranspiration_storage_return_m = 0.0;
+    row.water_balance.incoming_surface_hourly_m = [0.0; 24];
+    row.water_balance.incoming_lateral_hourly_m = [0.0; 24];
+    row.water_balance.outgoing_surface_hourly_m = [0.0; 24];
+    row.water_balance.outgoing_lateral_hourly_m = [0.0; 24];
+    row.water_balance.recipient_area_m2 = None;
+    row.water_balance.incoming_upstream_area_ratio = 0.0;
+    row.water_balance.local_surface_export_m = 0.0;
+    row.water_balance.local_lateral_export_m = 0.0;
+    row
+}
+
 #[test]
 fn production_runner_publishes_positive_depression_storage_for_independent_reconstruction() {
     let identity = DirectRunIdentity::new(42, 2637, 1, 1).expect("WAT5 test identity");
@@ -194,7 +244,7 @@ fn production_runner_publishes_positive_depression_storage_for_independent_recon
         },
     )
     .expect("create real WAT5 streaming sink");
-    let row = r6j_multiofe_publication_row(1, 1);
+    let row = wat5_closed_identity_row();
     sink.observe_row(&row).expect("observe publication row");
     sink.observe_subhourly_generation(&row, &day)
         .expect("map real WAT5 event into public rows");

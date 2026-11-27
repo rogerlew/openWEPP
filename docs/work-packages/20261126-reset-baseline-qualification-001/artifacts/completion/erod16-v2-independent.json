@@ -1,0 +1,59 @@
+{
+  "schema_required": "openwepp-hillslope-water-balance-provenance-v2",
+  "source": "/workdir/.cache/ow-cold/erod16_wave1_p4_1795758214463798912/output/H4.water-balance-provenance.jsonl",
+  "source_sha256": "8cf3ff1ac626768c4ea659cf91dbfde92f28c3be78e2d78a27cfcc6dfc6eb8f5",
+  "rows": 2192,
+  "days": 2192,
+  "ofes": 1,
+  "storage_return_observation": {
+    "nonzero_rows": 0,
+    "maximum_mm": "0",
+    "maximum_key": null
+  },
+  "maxima": {
+    "per_element_mm": {
+      "abs_mm": "3.40406992572971708E-13",
+      "key": [
+        113,
+        1
+      ]
+    },
+    "adjacent_transfer_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "internal_cancellation_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "hillslope_mm": {
+      "abs_mm": "3.40406992572971708E-13",
+      "key": 113
+    },
+    "layer_vs_reconciled_mm": {
+      "abs_mm": "3.7E-13",
+      "key": [
+        324,
+        1
+      ]
+    },
+    "liquid_carry_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "frozen_carry_mm": {
+      "abs_mm": "0",
+      "key": null
+    },
+    "frozen_layer_lineage_mm": {
+      "abs_mm": "1.3E-16",
+      "key": [
+        1846,
+        1
+      ]
+    }
+  },
+  "failures": [],
+  "status": "PASS",
+  "limits": "Serialized-operand arithmetic; no empirical-validation claim. Carry and layer-vs-reconciled maxima are observations without independently assigned tolerances."
+}

@@ -1,0 +1,9 @@
+{
+  "base": "916936004ca1e2555c144b7d272d8423eefaf9c4",
+  "patch": "run1-source.patch",
+  "patch_sha256": "a32245f7d783660da0710c084fa135b2b3031f92cba1a521f90e4d10312b5d63",
+  "binary": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/completion-run1-test",
+  "binary_sha256": "f2e39bc5455829e6856ee50db0b7189082032b6152d64e03c75c6f9e8f01d64a",
+  "inputs": "compiled unchanged cqr_publication_tests synthetic fixture",
+  "full_result": "1304 passed, 1 failed, 1105 not run, 33 skipped"
+}

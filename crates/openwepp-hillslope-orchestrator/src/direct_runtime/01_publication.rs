@@ -1285,6 +1285,54 @@ mod cqr_publication_tests {
         peak.peak_hour_index = Some(0);
     }
 
+    fn cqr_row_reconstruction_produced_day(mut day: DirectDayFrame) -> DirectDayFrame {
+        day.normalization.precipitation_m = 0.011;
+        day.normalization.surface_transfer_m = 0.009;
+        day.normalization.lateral_transfer_m = 0.010;
+        day.liquid_input.liquid_input_m = 0.013;
+        day.interception_m = 0.002;
+        day.hydrology_projection.q_runoff_m = 0.004;
+        day.hydrology_projection.q_ofe_m = 0.006;
+        day.hydrology_projection.plant_transpiration_m = 0.003;
+        day.hydrology_projection.soil_evaporation_m = 0.005;
+        day.hydrology_projection.residue_evaporation_m = 0.007;
+        day.hydrology_projection.evapotranspiration_m = 0.015;
+        day.hydrology_projection.deep_percolation_m = 0.008;
+        day.hydrology_projection.lateral_flow_m = 0.007;
+        day.hydrology_projection.tile_drainage_m = 0.006;
+        day.hydrology_projection.total_soil_m = 0.021;
+        day.hydrology_projection.soil_water_total_m = 0.019;
+        day.hydrology_projection.frost_depth_m = 0.012;
+        let final_layers = day
+            .evapotranspiration_compute_shadow_projection
+            .as_mut()
+            .expect("producer stream supplies post-root layer state");
+        let final_layer = final_layers
+            .layer_state_after_root_uptake
+            .first_mut()
+            .expect("row reconstruction fixture supplies a post-root layer");
+        final_layer.frozen_water_m = 0.001;
+        day.hydrology_projection.frozen_soil_water_m = final_layers
+            .layer_state_after_root_uptake
+            .iter()
+            .map(|layer| layer.frozen_water_m + layer.residual_theta * layer.frozen_depth_m)
+            .sum();
+        day.hydrology_projection.snow_water_m = 0.014;
+        day.winter_column.snow.runtime_depth_m = 0.016;
+        day.groundwater_output = DirectGroundwaterDayOutput {
+            enabled: true,
+            recharge_m3: 1.0,
+            storage_before_m3: 10.0,
+            storage_after_m3: 8.0,
+            storage_delta_m3: -2.0,
+            baseflow_m3: 3.0,
+            deep_seepage_m3: 5.0,
+            baseflow_threshold_area_ha: Some(0.01),
+        };
+        seed_single_hour_runoff_and_peak(&mut day, 0.004);
+        day
+    }
+
     #[test]
     fn cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch() {
         let run_identity = identity(1, 1);
@@ -1293,8 +1341,15 @@ mod cqr_publication_tests {
         frame.lanes[0].runoff_publication_efflen_m = 2.0;
         frame.lanes[0].runoff_publication_cumulative_length_m = 4.0;
         frame.lanes[0].runoff_publication_ofe_length_m = 1.0;
+        let pre_day_liquid_m = frame.lanes[0].water.soil_water_m;
+        let pre_day_frozen_m = frame.lanes[0]
+            .winter_column
+            .frost
+            .frwatc_frozen_water_after_m;
+        assert_eq!(pre_day_frozen_m.to_bits(), 0.0_f64.to_bits());
         let lane = frame.lanes[0].clone();
-        let input = DirectPublicationDayInput::calendar_only(calendar());
+        let mut input = DirectPublicationDayInput::calendar_only(calendar());
+        input.water_balance_pre_frozen_m = Some(pre_day_frozen_m);
         let mut reconstructed = None;
         DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
             .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
@@ -1306,39 +1361,17 @@ mod cqr_publication_tests {
                 },
                 |_, _, _| Ok(input.clone()),
                 |_, produced_day| {
-                    let mut day = produced_day.clone();
-                    day.normalization.precipitation_m = 0.011;
-                    day.normalization.surface_transfer_m = 0.009;
-                    day.normalization.lateral_transfer_m = 0.010;
-                    day.liquid_input.liquid_input_m = 0.013;
-                    day.interception_m = 0.002;
-                    day.hydrology_projection.q_runoff_m = 0.004;
-                    day.hydrology_projection.q_ofe_m = 0.006;
-                    day.hydrology_projection.plant_transpiration_m = 0.003;
-                    day.hydrology_projection.soil_evaporation_m = 0.005;
-                    day.hydrology_projection.residue_evaporation_m = 0.007;
-                    day.hydrology_projection.evapotranspiration_m = 0.015;
-                    day.hydrology_projection.deep_percolation_m = 0.008;
-                    day.hydrology_projection.lateral_flow_m = 0.007;
-                    day.hydrology_projection.tile_drainage_m = 0.006;
-                    day.hydrology_projection.total_soil_m = 0.021;
-                    day.hydrology_projection.soil_water_total_m = 0.019;
-                    day.hydrology_projection.frozen_soil_water_m = 0.001;
-                    day.hydrology_projection.frost_depth_m = 0.012;
-                    day.hydrology_projection.snow_water_m = 0.014;
-                    day.winter_column.snow.runtime_depth_m = 0.016;
-                    day.groundwater_output = DirectGroundwaterDayOutput {
-                        enabled: true,
-                        recharge_m3: 1.0,
-                        storage_before_m3: 10.0,
-                        storage_after_m3: 8.0,
-                        storage_delta_m3: -2.0,
-                        baseflow_m3: 3.0,
-                        deep_seepage_m3: 5.0,
-                        baseflow_threshold_area_ha: Some(0.01),
+                    let mut day = cqr_row_reconstruction_produced_day(produced_day.clone());
+                    let pre_day = DirectPublicationPreDayWaterBalance {
+                        liquid_m: pre_day_liquid_m,
+                        frozen_m: pre_day_frozen_m,
+                        frost_net_liquid_delta_m: 0.0,
+                        frost_exchange_frozen_before_m: 0.0,
+                        frost_exchange_frozen_after_m: 0.0,
+                        watpdg_m: 0.0,
+                        watbtm_m: 0.0,
                     };
-                    seed_single_hour_runoff_and_peak(&mut day, 0.004);
-                    let error = DirectPublicationDayRow::from_day_frame(&day, &input, &lane)
+                    let error = DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
                         .expect_err("distinct WB13 storage aliases must be rejected");
                     assert!(matches!(
                         error,
@@ -1349,7 +1382,7 @@ mod cqr_publication_tests {
                     day.hydrology_projection.soil_water_total_m =
                         day.hydrology_projection.total_soil_m;
                     reconstructed = Some(
-                        DirectPublicationDayRow::from_day_frame(&day, &input, &lane)
+                        DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
                             .expect("canonical equal storage aliases should be accepted"),
                     );
                     Ok(())

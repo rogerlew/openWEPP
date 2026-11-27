@@ -1,10 +1,13 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: COLD-DAY ACCOUNTING/SOURCE-RETENTION CORRECTION IMPLEMENTED; focused
-checks, original cold consumer and independent closure PASS. Full regression
-exposed a synthetic-input omission, now fixed with focused PASS. Final formatting
-FAIL reaches the two-cycle supervision stop. Increment/qualification HOLD and
-assessment INCOMPLETE; no qualification campaign runs performed.
+Status: OWNER-EXTENDED BOUNDED CONTINUATION FINISHED; QUALIFICATION HOLD.
+Thirteen synthetic provenance-test migrations and formatting are corrected.
+Final full correctness: **2407 PASS, three FAIL, 33 existing skips**; all2410
+selected tests executed. The three failures are real active-routing publication
+regressions. ET residue-mass lineage/authority conflict separately blocks
+scientific admission. Assessment remains INCOMPLETE; authentic campaign0/12,
+model CPU/wall/RSS unmeasured. This is a scientific/scope hold, not a spent
+execution-limit hold.
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
 continuation below changes production publication/provenance and focused tests.
@@ -1495,3 +1498,308 @@ blank context lines in patches/rustfmt output and trailing blank lines in captur
 stdout/doctest logs. Do not edit those evidence bytes. Authored source/docs/scripts
 pass whitespace inspection with raw `.patch` and `.log` evidence excluded; this
 does not override the separate real Rustfmt FAIL above.
+
+## Owner extension — complete remaining qualification
+
+Owner explicitly authorizes extending the limit to complete remaining work.
+Resume from clean local `916936004ca1e2555c144b7d272d8423eefaf9c4`, same branch
+and worktree. Preserve the consumed ledger (~107 cumulative active minutes,
+including the preceding two failed verification cycles); the spent two-cycle stop
+is superseded by this explicit continuation. Use subsequent 60-active-minute /
+two-unsuccessful-cycle boundaries as internal reassessment points with documented
+continue/reassign decisions, not repeated owner permission requests. The existing
+no-new-physics, unchanged acceptance/tolerances, real-input custody and no-push
+bounds remain. Do not infer dependency upgrades or invented physical inputs.
+
+First clear the reported test formatting, then repeat full correctness. In
+parallel, examine the actual existing coupled-contract boundaries for accurate
+admission and the active-router ledger for a capture-only restoration. Preserve
+new failures, attribute them before correcting, and obtain the same independent
+correctness/QA reviews for materially changed evidence. Complete remaining
+applicable qualification; any genuine authority/physics exclusion must remain
+explicit rather than be bypassed by metadata, aliases or weaker tests.
+
+Extended execution began approximately 05:31 UTC 2026-11-27. Formatting now PASS
+(`artifacts/completion/fmt.log`); the diff is only the previously reported test
+import order/line wrap. Full correctness is running on `916936004` plus that
+formatting diff (`completion/full-correctness-1.log`), with source/tests/contracts
+frozen. No other model invocation has been launched.
+
+Authority reconciliation is substantive: the adviser confirms the existing
+ET/PERC/SUBHYD storage-depth handoff and ET→redistribution→WB19→SWU order; broader
+companion lifecycle holds are not automatically transitive A0 blockers. QA
+corrected its earlier contrary interpretation after inspecting actual A0 matching.
+Actual changed semantics still require accurate EVAP/WATBAL and applicable
+RUNOFFPART/SNOWFREEZE mappings. Independent correctness found a real SC-EVAP
+normative omission: residue mass `Cr` is declared with Eq.5.2.13 but its ET-side
+consumption/guard is not specified. This is being traced to the cited Chapter 5
+and pinned baseline before any amendment; no mass-to-intercepted-water alias,
+physics addition, or metadata-only approval is authorized. Both current independent
+reviews and all existing implementation/parity gaps remain binding.
+
+Extended full run 1: FAIL after 1304 passing tests, one failing synthetic
+`cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch`,
+1105 unrun and 33 existing skips (707.199 s). It omits required pre-day frozen
+state and still calls the old row constructor, now fail-closed for active-only
+missing provenance. Prospectively inspect the full affected orchestrator crate
+once with `--no-fail-fast` to inventory this test-migration class before a single
+bounded test-only correction batch. Preserve all original semantic assertions;
+no production default, physics change, real-fixture mutation or guard relaxation.
+This focused diagnostic does not replace the required terminal full run.
+
+Affected-crate diagnostic completed: 481/495 PASS, 14 FAIL. Twelve are synthetic
+fixture/API migrations; two are the previously recorded real active-publication
+capability regression. The test-only batch supplies declared pre-frozen state,
+uses the explicit raw-provenance constructor and consistent synthetic final
+frozen layers, retaining every original assertion. QA caught a wrong initial
+text-replacement target and a post-state-as-pre-state mistake before execution;
+both were corrected. Focused batch result: **492/492 PASS, three active-named tests
+filtered** (`completion/orchestrator-migration-check.log`); this is not a green
+495-test crate claim. No production Rust changed in this continuation.
+
+A substantive scientific stop condition is now established independently by
+`/root/authority_resolution` and `/root/correctness`: pinned baseline
+`watbal_hourly.for:531-537` constructs residue mass `cv = rmagt + sum(rmogt)` in
+kg/m², consumed by `evap.for:160-162` and `evappm.for:438-448`. Current ET uses
+canopy-cover fraction instead, including PMET and manual branches, without an
+adopted deviation. Chapter-5 Eq.5.2.13 separately defines
+`Es = Esb exp(-0.000064 Cr)` with residue-on-soil `Cr` in kg/ha; its law/pool basis
+is not identical to the pinned expression. Choosing a law or supplying a new
+mass-based ET input would change process physics beyond the original prohibition,
+not finish a capture-only repair. Source conservation PASS does not repair this
+scientific lineage defect.
+
+SC-EVAP v30 records this truth: false cv/cancov aliases and binding attributions
+are corrected, exact storage-depth units are retained, existing INV-EVAP-004 and
+its required runtime guard remain, and new non-promotable GAP-EVAP-012 holds
+regime/precedence and typed mass-custody conformance open. No law is selected and
+no production ET implementation or metadata promotion occurs. The initial
+review claim that no residue invariant existed was retracted: INV004/guard map
+already existed. Correctness verifies the final authority-recording fixes; QA
+confirms draft/in_review and all old gap/binding conditions remain. Binding
+Exposure lint PASS9 does not supply scientific admission.
+
+Active-ledger attribution is now precise: separate soil M-E4 and SC-OFEROUTE
+router capture have existing authority, but a combined active M-I claim first
+needs canonical clarification of clamp mass, mesh end-window storage/reset,
+normalization and soil/router internal cancellation. The default soil schema
+cannot silently substitute that control volume. Keep the two active failures
+visible; do not change expected results or fabricate default operands.
+
+Internal reassessment: the owner extended execution limits, not the no-new-physics
+boundary. Finish the authorized regression/evidence inventory and source custody;
+do not launch the authentic campaign or attempt ET/routing authority promotion
+past this established scientific boundary. Prospectively run one terminal full
+workspace regression with `--no-fail-fast`, including the known active failures,
+to collect all current requirements rather than leave the remaining tests unrun.
+No accepted predicate, test or profile skip is relaxed. Further disposition will
+identify actual failures and the concrete scientific follow-on, not a budget-only
+HOLD or a false qualification PASS.
+
+Exact focused command was `cargo nextest run -p openwepp-hillslope-orchestrator
+--profile full --locked --no-fail-fast -E 'not test(cqr_laned_active_)'`.
+The three filtered tests are the topology-negative
+`cqr_laned_active_publication_rejects_non_linear_topology_before_input_build`,
+`cqr_laned_active_zero_source_publication_commits_summary_and_trace`, and
+`cqr_laned_active_positive_source_publication_routes_before_consumption`.
+The terminal full command includes all three and all original full-profile tests;
+it retains the 33 pre-existing profile skips. Source identity is `916936004`
+plus `completion/terminal-source.patch`; no production Rust differs from that
+commit. Formatting was checked immediately before terminal launch.
+
+Prospective remaining read-only evidence work: independently reconstruct the
+entire already-emitted 2192-day erod16 v2 trajectory from extended full run 1,
+including every freeze/thaw and condensation-return row, with unchanged element
+and hillslope tolerances. Classify whether this closes the raw frost/closure
+observability gap; do not infer empirical snow/frost validity or new physics
+qualification. No new model invocation or favourable-row subset is authorized by
+this read-only reconstruction.
+
+Independent extended erod16 v2 reconstruction (Ran by `/root/correctness`):
+all 2192 ordered rows PASS, maximum M-E4/single-OFE M-I residual
+`3.40406992572971708e-13 mm`; frozen carry is exact zero and frozen layer/scalar
+maximum difference is `1.3e-16 mm`. The complete trajectory includes 105 positive
+and 185 negative frost net exchanges, 127 freezing and 129 thawing frozen-store
+changes, 91 freeze onsets, 36 partial freezes, 38 partial thaws and 91 full thaws.
+There are 256 rows touching positive frozen storage, 79 bottom-drainage rows and
+one upper-overflow row. Every row has valid mandatory v2 storage-return evidence;
+none has positive return, so the separate original cold fixture retains that
+coverage. JSONL checksum matches its manifest. See
+`completion/erod16-v2-independent.json` and reviewer attribution in
+`completion/erod16-v2-independent-review.txt`.
+
+Disposition: raw daily one-OFE frost conservation observability is CLOSED for
+this executed v2 cohort, with no favourable-row selection. Frost constitutive/
+empirical authority, active and multi-OFE regimes, and authentic campaign remain
+unqualified. P61's existing mutated-storm test manifest and JSONL independently
+agree on 4018 ordered rows/span/checksum; this supplies actual parser/span
+coverage only, not an authentic campaign invocation or throughput sample.
+
+Terminal full inventory completed (Ran): **2406 PASS, four FAIL, 33 pre-existing
+profile skips**, 748.129 seconds; all 2410 selected tests executed. Three failures
+are the known real active-publication provenance regression: the zero-source and
+positive-source orchestrator cases, plus the native forest runner consumer. The
+fourth, `production_runner_publishes_positive_depression_storage_for_independent_reconstruction`,
+uses an arbitrary serialization helper with `water_balance: Default::default()`;
+it fails the new conservation requirement before its independent WB14 storage
+assertions. Preserve the original ELF, compiled fixture, exact source patch and
+remaining case directory in `completion/terminal-failure-custody.json`.
+
+Prospective correction is confined to the synthetic WAT5 publication fixture,
+with an explicitly declared coherent budget and all original WB14 depression
+assertions and fail-closed transaction guards retained. No production arithmetic,
+physical case, tolerance, or default authority changes. Then run the affected
+runner tests, final formatting/strict lint, and full workspace inventory on the
+final source. This is continued authorized test migration, not a new attempt to
+run the authentic campaign through the scientific hold. Same reviewers verify
+the fix. Previous terminal evidence remains FAIL, not rewritten.
+
+Same-reviewer static verification (`/root/correctness`, `/root/qa`) accepts the
+WAT5 fixture budget and confirms `observe_subhourly_generation` uses the real
+WB14 day, with the synthetic row supplying identity only. Initial focused build
+failed E0422 because the test named a ledger type not re-exported at crate root.
+Keep `runner-migration-check.log` and `wat5-fixture-compile-failure.patch`; correct
+only the test field assignment syntax, not the production API. This unsuccessful
+verification is an internal reassessment point under the owner extension. The
+concrete in-scope remedy is established; proceed to focused and final full tests.
+
+Runner migration validation (Ran): `cargo nextest run -p openwepp-runner
+--profile full --locked --no-fail-fast -E
+'not test(native_forest_yaml_executes_through_the_direct_production_consumer)'`
+PASS **236/236**, 30.385 seconds, 24 skipped (23 pre-existing profile skips plus
+the explicitly filtered known active consumer). This is not a green unfiltered
+runner/workspace claim. See `completion/runner-migration-green.log`. The compile
+correction uses direct assignments to the already-public operand fields only.
+
+Final quality attempt: formatting PASS; affected doctest command exits0 but
+discovers zero examples; strict Clippy FAIL101. Unlike the earlier command, this
+run also exposes the prior provenance-repair `DirectPublicationPreDayWaterBalance`
+unit-suffix naming lint and this continuation's enlarged CQR test length lint,
+besides inherited `hillslope_wat.rs:66` sorting. Do not label the entire current
+lint failure inherited from reset. Preserve `final-clippy.log`. Refactor newly
+enlarged test setup into named helpers without suppression or assertion changes;
+retain scientific `_m` field units and report the earlier repair's naming debt
+truthfully. No numerical or production behavior change is authorized by this
+quality correction. Full source freeze follows these bounded test refactors.
+
+Terminal test refactors accepted by both same independent reviewers: pre-day
+capture, layer-derived frozen scalar, alias-mismatch rejection and accepted-row
+assertions are unchanged; WAT5 helper uses every explicit raw operand and still
+leaves real WB14 storage reconstruction separate. Final focused selection of the
+two modified tests PASS2/2 (`final-refactor-focused.log`), formatting PASS
+(`final-refactor-fmt.log`); strict Clippy FAIL on prior-repair unit-suffix naming
+and inherited reset sorting, with the new test-length diagnostic resolved
+(`final-refactor-clippy.log`). No diagnostic suppression occurred.
+
+Final full run source: `916936004ca1e2555c144b7d272d8423eefaf9c4` plus
+`completion/final-source.patch`. Command: `cargo nextest run --workspace
+--profile full --locked --no-fail-fast`, pinned `tools/dev/develop` /
+`tools/dev/heavy` environment and retained day202 target as above. Log:
+`completion/full-correctness-final.log`. Source/tests/authority are frozen for
+this run. It includes the original three active-route failures, all synthetic
+migrations and every original full-profile selection.
+
+Internal reassessment at approximately06:23 UTC: ~52 elapsed minutes since
+extension, including at least8 earlier logged pure-wait minutes and ~2 additional
+pure waits. Current cumulative active estimate is ~149 minutes including prior
+107. The owner-extended numerical allowance is not the stop condition. Remaining
+work is final evidence collection, same-reviewer reconciliation, local commit and
+scientific-HOLD disposition. All reviewers/implementer are now idle. Subsequent
+pure full-suite waits will be excluded from active time.
+
+## Extended continuation disposition — final evidence and scientific HOLD
+
+Ran: terminal full workspace `cargo nextest run --workspace --profile full
+--locked --no-fail-fast` exits100: **2410 executed, 2407 PASS, three FAIL,
+33 pre-existing skips**, 748.545 seconds. See
+[full log](artifacts/completion/full-correctness-final.log) and
+[source/binary/environment custody](artifacts/completion/final-custody.json).
+The exact remaining failures are:
+
+- `cqr_laned_active_positive_source_publication_routes_before_consumption`;
+- `cqr_laned_active_zero_source_publication_commits_summary_and_trace`;
+- `native_forest_yaml_executes_through_the_direct_production_consumer`.
+
+All three fail at the preserved typed missing M-E4/M-I raw pre-day/actual-transfer
+provenance boundary. They are real active-route capability regressions, not
+synthetic migrations, expected negative tests or approved skips. Thirteen
+synthetic fixture migrations now pass, including the last WAT5 positive-depression
+storage independent reconstruction; the full run includes all previously filtered
+active tests. No retry count or selected-test total is represented as PASS.
+
+Final authored diff from916936004 is test-only Rust in four files, plus truthful
+SC-EVAP v30 authority-defect recording and this package's evidence. Production
+Rust, physical fixtures, Cargo inputs, tolerances and runtime guards are unchanged
+in this extension. Test helper extractions retain every original semantic and
+negative assertion. Final source patch SHA and preserved runner/orchestrator ELF
+hashes are in `final-custody.json`; comparison after the full run confirms no
+source drift. All prior failed source/input/binary and environment custody remains.
+
+Quality: formatting PASS (`completion/final-refactor-fmt.log`). Strict affected
+Clippy FAIL (`completion/final-refactor-clippy.log`) on reset-inherited sorting
+and the earlier provenance repair's metre-suffix naming diagnostic; the new CQR
+test-length diagnostic is fixed. This is neither a lint waiver nor an all-inherited
+claim. Affected doctests find zero examples, not executed-example coverage.
+Binding Exposure lint PASS9; A0 remains BLOCKED/FAIL on draft scientific authority.
+A1 conservation/remainder/storage-return checks are exercised by this full suite
+and independent raw-operand reconstructions. No constitutive formula or A3 suite
+binding changes in this extension: A3 is NOT APPLICABLE to the test/documentation
+diff, not an empirical validation PASS. No external-authority suite/cohort/binding
+change triggers anti-evasion commands. No dependency/resolution change triggers
+a new cargo-deny invocation; the recorded nine advisories remain unresolved.
+Authored whitespace inspection excludes immutable raw patch/log bytes. Static diff
+inspection finds no new placeholder/stub or production branch.
+
+Scientific qualification cannot finish within the retained no-new-physics scope:
+
+1. ET currently substitutes canopy fraction for the baseline residue-mass operand.
+   Chapter5 and pinned legacy additionally differ in residue pool, coefficient and
+   offset. Canonical regime/precedence adjudication and typed mass-input custody,
+   followed by an authorized implementation and independent conformance tests,
+   are required. SC-EVAP GAP012 records the defect; draft status and all other
+   implementation gaps remain. No formula was silently selected or promoted.
+2. Active publication needs explicit soil and routed-edge/mesh ledger operands.
+   Combined M-I authority must settle clamp ownership/sign, end-window mesh
+   storage/reset, area normalization and internal release/injection cancellation
+   before claiming closure. Do not double-feed receiver soil, derive storage from
+   the residual, weaken TOL007/008 or convert the failing tests into expected errors.
+
+The package's original stop rule says to stop on a "missing required physical
+input/authority" or "out-of-scope implementation need". The owner's extension
+removed the numerical checkpoint stop; it did not waive these scientific bounds.
+This is the reason qualification remains HOLD after completing the authorized
+regression and diagnostic work. Next scope belongs to owner-adopted authority/
+implementation repair addressing the two named boundaries, then full admission,
+regression and the original unchanged authentic campaign. No new package or
+physics work is started here. Recorded performance targets remain binding:
+500us CPU/550us wall per completed OFE-day screening reference; representative
+10+-OFE and regime/scaling obligations remain as stated above. Authentic campaign
+0/12 and cost UNKNOWN cannot establish budget compliance.
+
+No job remains running after final collection. Approximately11 further pure-wait
+minutes during the final full run are excluded; conservative rounded cumulative
+active estimate at disposition is ~155 minutes including the earlier107. This is
+an execution ledger, not the reason for HOLD. Parent retains the package's source,
+failed/corrected binaries, copied cases, test outputs and GC pins through owner
+disposition/follow-on qualification; no cache cleanup or pin release is justified
+while those recovery obligations remain. Changes and evidence are committed
+locally only; no push or external publication is authorized or performed.
+
+Same-reviewer terminal QA (`/root/qa`, independent of author/adviser) accepts
+source/custody/evidence fidelity and confirms all2410 selected tests ran with
+exactly three known active failures. QA correctly distinguishes the stale
+pre-refactor `final-clippy.log` from authoritative `final-refactor-clippy.log`:
+the former contains the now-fixed length lint; the latter still FAILS mandatory
+quality on the two remaining diagnostics. No qualification acceptance is inferred.
+
+Same-reviewer terminal correctness (`/root/correctness`, independent of author/
+adviser) verifies the five frozen source/authority paths exactly match the final
+patch SHA73209a4f95df7e13362f13518490c90889c8dc478b2539d8331f93dca2029f11
+and verifies both preserved ELF hashes. It accepts correctness-preserving bounded
+migrations and truthful source/custody/result reporting, with no new finding.
+It independently confirms all three remaining failures are the explicit active
+provenance boundary, focused2/2 and formatting PASS, and both remaining lint
+diagnostics. Its verdict is QUALIFICATION HOLD, not workspace-green, ET/active
+conformance, campaign or cost acceptance. Original attributable response is in
+`completion/authority-correctness-review.txt`; QA terminal verdict is recorded
+above. No required reviewer is an author or direction-setting adviser.

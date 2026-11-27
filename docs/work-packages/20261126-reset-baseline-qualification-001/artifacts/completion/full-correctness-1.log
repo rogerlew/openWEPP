@@ -1,0 +1,57 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.62s
+────────────
+ Nextest run ID f602f752-b9e6-4815-ab34-a38b9b10d0da with nextest profile: full
+    Starting 2410 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.006s] (1302/2410) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (3709718) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1358:14:
+    producer stream for row reconstruction: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 3 tests still running
+────────────
+     Summary [ 707.199s] 1305/2410 tests run: 1304 passed (3 slow), 1 failed, 33 skipped
+        FAIL [   0.006s] (1302/2410) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (3709718) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1358:14:
+    producer stream for row reconstruction: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 1105/2410 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

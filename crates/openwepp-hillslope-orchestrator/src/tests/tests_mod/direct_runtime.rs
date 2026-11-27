@@ -257,8 +257,17 @@ fn r6a_publication_capture_records_run_bound_rows_without_publication_alias() {
         output_policy: "test".to_string(),
     };
 
+    let day_inputs = calendar_days
+        .iter()
+        .copied()
+        .map(|calendar| {
+            let mut input = DirectPublicationDayInput::calendar_only(calendar);
+            input.water_balance_pre_frozen_m = Some(0.0);
+            input
+        })
+        .collect::<Vec<_>>();
     let execution = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
-        .run_publication_capture(&mut frame, metadata, &calendar_days)
+        .run_publication_capture_with_day_inputs(&mut frame, metadata, &day_inputs)
         .expect("direct publication capture should execute");
 
     assert_eq!(execution.publication_frame.rows().len(), 4);
@@ -988,13 +997,17 @@ fn r6f_typed_second_day(
 }
 
 fn r6f_typed_calendar_day(day: u16) -> DirectPublicationDayInput {
-    DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
+    let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
         year: 2026,
         julian_day: day,
         month: 1,
         day_of_month: if day == 1 { 1 } else { 2 },
         water_year: 2026,
-    })
+    });
+    // These synthetic typed-process fixtures declare an unfrozen pre-day
+    // state; keep the required provenance explicit rather than defaulted.
+    input.water_balance_pre_frozen_m = Some(0.0);
+    input
 }
 
 fn r6f_typed_subsurface_inputs(

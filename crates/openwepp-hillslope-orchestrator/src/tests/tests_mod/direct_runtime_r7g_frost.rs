@@ -1,6 +1,6 @@
 use super::direct_runtime_test_lock;
 use crate::{
-    DirectActiveFrostPartitionInputs, DirectDayFrame,
+    DirectActiveFrostPartitionInputs, DirectCanopyInterceptionInputs, DirectDayFrame,
     DirectEvapotranspirationSurfaceDownstreamOperands,
     DirectEvapotranspirationSurfaceShadowProjection, DirectEvapotranspirationSurfaceState,
     DirectExecutorMode, DirectFrameExecutor, DirectFrostControlInputs, DirectFrostFineLayerCarry,
@@ -14,7 +14,7 @@ use crate::{
     DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState, DirectWb14HyetographInterval,
     DirectWb14InfiltrationProducerInputs, DirectWinterFrostComputeInputs,
     DirectWinterFrostPartitionOutcome, Wb11HydrologyKernel, compute_direct_canopy_interception,
-    DirectCanopyInterceptionInputs, reset_direct_runtime_audit_counters,
+    reset_direct_runtime_audit_counters,
 };
 
 #[test]
@@ -1202,9 +1202,8 @@ fn r7h_preserves_positive_deferred_winter_liquid_below_wb11_threshold() {
     // SC-WATBAL-001 INV-WATBAL-102/103 and TOL-WATBAL-006 require custody
     // of every positive source-backed depth, even below WB11's roundoff scale.
     let positive_source_m = 1.0e-13;
-    day.winter_column.frost = DirectFrostLaneState::from(sample_frost_runtime_carry(
-        0.005, 0.001, 0.123,
-    ));
+    day.winter_column.frost =
+        DirectFrostLaneState::from(sample_frost_runtime_carry(0.005, 0.001, 0.123));
     day.runoff_partition_inputs.liquid_input_m = positive_source_m;
     day.runoff_partition_inputs.cumulative_infiltration_m = 0.0;
     day.runoff_partition_inputs.depression_storage_delta_m = 0.0;
@@ -1369,6 +1368,8 @@ fn sample_publication_day_input() -> DirectPublicationDayInput {
         day_of_month: 1,
         water_year: 2026,
     });
+    // The fixture starts from the skeleton's explicitly unfrozen lane state.
+    day_input.water_balance_pre_frozen_m = Some(0.0);
     day_input.initial_soil_water_m = Some(0.200);
     day_input.percolation_inputs = Some(DirectPercolationInputs {
         soil_water_initial_m: 0.200,

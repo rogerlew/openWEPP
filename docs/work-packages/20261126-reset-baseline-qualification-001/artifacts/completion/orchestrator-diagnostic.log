@@ -1,0 +1,548 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.00s
+────────────
+ Nextest run ID c2d488a3-87ca-4257-9d64-c17da0c15533 with nextest profile: full
+    Starting 495 tests across 1 binary
+        FAIL [   0.006s] ( 17/495) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (3710444) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1358:14:
+    producer stream for row reconstruction: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (263/495) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (3710952) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:192:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (264/495) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (3710950) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:236:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (296/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias' (3711018) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:262:10:
+    direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (297/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers' (3711020) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:302:10:
+    typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (298/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit' (3711022) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:458:10:
+    interleaved typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (300/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage' (3711024) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:585:10:
+    typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (307/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j' (3711037) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:504:10:
+    dynamic MOFE transfer should reach downstream lane before R4J: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (308/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage' (3711041) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:399:10:
+    direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (309/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis' (3711043) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:343:10:
+    direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (310/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer' (3711045) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:680:5:
+    assertion `left == right` failed
+      left: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+     right: MissingDirectUpstream { upstream: "R7D5 direct Wave-1 sediment producer" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (312/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake' (3711048) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:743:10:
+    the chain must accept a committed typed zero handoff from an inactive upstream lane: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (313/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers' (3711051) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:646:10:
+    typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (438/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane' (3711300) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:1094:10:
+    publication capture should commit typed frost state: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  22.767s] 495 tests run: 481 passed, 14 failed, 0 skipped
+        FAIL [   0.006s] ( 17/495) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (3710444) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1358:14:
+    producer stream for row reconstruction: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (263/495) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (3710952) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:192:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (264/495) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (3710950) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:236:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (296/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias' (3711018) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:262:10:
+    direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (297/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers' (3711020) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:302:10:
+    typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (298/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit' (3711022) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:458:10:
+    interleaved typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (300/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6i_direct_frost_carry_projection_skips_inactive_frost_storage' (3711024) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:585:10:
+    typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (307/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d4_publication_capture_copies_mofe_carry_to_downstream_lane_before_r4j' (3711037) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:504:10:
+    dynamic MOFE transfer should reach downstream lane before R4J: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (308/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d4_publication_interception_is_external_to_published_soil_storage' (3711041) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:399:10:
+    direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (309/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d4_publication_qofe_equals_q_with_independent_runvol_basis' (3711043) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:343:10:
+    direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (310/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7d5_erosion_active_publication_fails_closed_without_direct_sediment_producer' (3711045) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:680:5:
+    assertion `left == right` failed
+      left: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+     right: MissingDirectUpstream { upstream: "R7D5 direct Wave-1 sediment producer" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (312/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7g_zero_upstream_lane_publishes_no_erosion_inflow_intake' (3711048) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:743:10:
+    the chain must accept a committed typed zero handoff from an inactive upstream lane: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (313/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers' (3711051) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:646:10:
+    typed direct publication capture should execute: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (438/495) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane' (3711300) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:1094:10:
+    publication capture should commit typed frost state: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
