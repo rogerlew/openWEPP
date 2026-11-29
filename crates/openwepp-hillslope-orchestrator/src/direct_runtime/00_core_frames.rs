@@ -475,7 +475,9 @@ pub struct DirectDayConstructorInputs {
     pub normalization_inputs: DirectNormalizationInputs,
     pub interception_m: f64,
     pub storage_bounds_inputs: DirectStorageBoundsInputs,
-    pub decomposition_inputs: DirectDecompositionInputs,
+    /// Constructor payload shares its single allocation with the committed
+    /// frame, keeping the copied day-constructor envelope bounded.
+    pub decomposition_inputs: Box<DirectDecompositionInputs>,
     pub residue_partition_inputs: DirectResiduePartitionInputs,
     pub annual_growth_inputs: DirectGrowthInputs,
     pub perennial_growth_inputs: DirectGrowthInputs,
@@ -511,7 +513,7 @@ impl DirectDayConstructorInputs {
             normalization_inputs: DirectNormalizationInputs::zero(),
             interception_m: 0.0,
             storage_bounds_inputs: DirectStorageBoundsInputs::zero(),
-            decomposition_inputs: DirectDecompositionInputs::zero(),
+            decomposition_inputs: Box::new(DirectDecompositionInputs::zero()),
             residue_partition_inputs: DirectResiduePartitionInputs::zero(),
             annual_growth_inputs: DirectGrowthInputs::zero(),
             perennial_growth_inputs: DirectGrowthInputs::zero(),
@@ -1234,7 +1236,8 @@ pub struct DirectDayFrame {
     pub storage_bounds: DirectStorageBoundsState,
     pub storage_bounds_downstream_operands: DirectStorageBoundsDownstreamOperands,
     pub storage_bounds_shadow_projection: Option<DirectStorageBoundsShadowProjection>,
-    pub decomposition_inputs: DirectDecompositionInputs,
+    /// Shares the constructor allocation with the committed frame.
+    pub decomposition_inputs: Box<DirectDecompositionInputs>,
     pub decomposition: DirectDecompositionState,
     pub decomposition_downstream_operands: DirectDecompositionDownstreamOperands,
     pub decomposition_shadow_projection: Option<DirectDecompositionShadowProjection>,
@@ -1388,7 +1391,7 @@ impl DirectDayFrame {
             storage_bounds: DirectStorageBoundsState::zero(),
             storage_bounds_downstream_operands: DirectStorageBoundsDownstreamOperands::zero(),
             storage_bounds_shadow_projection: None,
-            decomposition_inputs: DirectDecompositionInputs::zero(),
+            decomposition_inputs: Box::new(DirectDecompositionInputs::zero()),
             decomposition: DirectDecompositionState::zero(),
             decomposition_downstream_operands: DirectDecompositionDownstreamOperands::zero(),
             decomposition_shadow_projection: None,

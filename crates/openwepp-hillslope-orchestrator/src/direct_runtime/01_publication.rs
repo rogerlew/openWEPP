@@ -318,13 +318,18 @@ impl Default for DirectPublicationWaterBalanceOperands {
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct DirectPublicationPreDayWaterBalance {
-    pub liquid_m: f64,
-    pub frozen_m: f64,
-    pub frost_net_liquid_delta_m: f64,
-    pub frost_exchange_frozen_before_m: f64,
-    pub frost_exchange_frozen_after_m: f64,
-    pub watpdg_m: f64,
-    pub watbtm_m: f64,
+    pub depths_m: DirectPublicationPreDayWaterDepths,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct DirectPublicationPreDayWaterDepths {
+    pub liquid: f64,
+    pub frozen: f64,
+    pub frost_net_liquid_delta: f64,
+    pub frost_exchange_frozen_before: f64,
+    pub frost_exchange_frozen_after: f64,
+    pub watpdg: f64,
+    pub watbtm: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -522,17 +527,17 @@ fn direct_publication_water_balance_operands(
         });
     }
     Ok(DirectPublicationWaterBalanceOperands {
-        storage_pre_liquid_m: pre_day.liquid_m,
-        storage_pre_frozen_m: pre_day.frozen_m,
+        storage_pre_liquid_m: pre_day.depths_m.liquid,
+        storage_pre_frozen_m: pre_day.depths_m.frozen,
         storage_post_layers_m: day_frame.hydrology_projection.aggregate_storage_from_layers_m,
         storage_post_reconciled_m: day_frame.hydrology_projection.storage_reconciled_m,
         storage_post_frozen_m: day_frame.hydrology_projection.frozen_soil_water_m,
         storage_post_frozen_layers_m,
-        frost_net_liquid_delta_m: pre_day.frost_net_liquid_delta_m,
-        frost_exchange_frozen_before_m: pre_day.frost_exchange_frozen_before_m,
-        frost_exchange_frozen_after_m: pre_day.frost_exchange_frozen_after_m,
-        watpdg_m: pre_day.watpdg_m,
-        watbtm_m: pre_day.watbtm_m,
+        frost_net_liquid_delta_m: pre_day.depths_m.frost_net_liquid_delta,
+        frost_exchange_frozen_before_m: pre_day.depths_m.frost_exchange_frozen_before,
+        frost_exchange_frozen_after_m: pre_day.depths_m.frost_exchange_frozen_after,
+        watpdg_m: pre_day.depths_m.watpdg,
+        watbtm_m: pre_day.depths_m.watbtm,
         evapotranspiration_storage_return_m: day_frame.storage_reconciliation.evapotranspiration_storage_return_m,
         incoming_surface_hourly_m: day_frame.transfer.surface_carry_m,
         incoming_lateral_hourly_m: day_frame.transfer.lateral_carry_m,
@@ -1349,6 +1354,10 @@ mod cqr_publication_tests {
         assert_eq!(pre_day_frozen_m.to_bits(), 0.0_f64.to_bits());
         let lane = frame.lanes[0].clone();
         let mut input = DirectPublicationDayInput::calendar_only(calendar());
+        let mut evapotranspiration = DirectEvapotranspirationComputeInputs::zero();
+        evapotranspiration.residue_mass_kg_m2 = 0.0;
+        evapotranspiration.residue_mass_snapshot_day = Some(0);
+        input.evapotranspiration_compute_inputs = Some(evapotranspiration);
         input.water_balance_pre_frozen_m = Some(pre_day_frozen_m);
         let mut reconstructed = None;
         DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
@@ -1363,13 +1372,7 @@ mod cqr_publication_tests {
                 |_, produced_day| {
                     let mut day = cqr_row_reconstruction_produced_day(produced_day.clone());
                     let pre_day = DirectPublicationPreDayWaterBalance {
-                        liquid_m: pre_day_liquid_m,
-                        frozen_m: pre_day_frozen_m,
-                        frost_net_liquid_delta_m: 0.0,
-                        frost_exchange_frozen_before_m: 0.0,
-                        frost_exchange_frozen_after_m: 0.0,
-                        watpdg_m: 0.0,
-                        watbtm_m: 0.0,
+                        depths_m: DirectPublicationPreDayWaterDepths { liquid: pre_day_liquid_m, frozen: pre_day_frozen_m, frost_net_liquid_delta: 0.0, frost_exchange_frozen_before: 0.0, frost_exchange_frozen_after: 0.0, watpdg: 0.0, watbtm: 0.0 },
                     };
                     let error = DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
                         .expect_err("distinct WB13 storage aliases must be rejected");

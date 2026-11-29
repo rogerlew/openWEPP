@@ -590,6 +590,8 @@ fn r4b_evapotranspiration_compute_inputs() -> DirectEvapotranspirationComputeInp
         leaf_area_index: 0.0,
         canopy_height_m: 0.0,
         canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0625,
         same_pass_infiltration_m: 0.0,
         outside_water_depth_m: 0.0,

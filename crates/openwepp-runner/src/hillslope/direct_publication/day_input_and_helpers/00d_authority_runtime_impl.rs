@@ -115,8 +115,14 @@ impl DirectProductionLaneDayInputAuthority {
 }
 
 impl DirectProductionResidueCoverAuthority {
-    fn initial_state(self) -> DirectProductionResidueCoverState {
-        DirectProductionResidueCoverState {
+    fn initial_state(&self) -> Result<DirectProductionResidueCoverState, HillslopeCliError> {
+        let residue_id = direct_production_residue_id(self.residue_type_selector)?;
+        let _ = self.residue_plant(residue_id)?;
+        Ok(DirectProductionResidueCoverState {
+            standing_residue_kg_m2: 0.0,
+            cropland_residue_ids: [residue_id, 0, 0],
+            cropland_ridge_kg_m2: [self.initial_interrill_ground_kg_m2, 0.0, 0.0],
+            cropland_rill_kg_m2: [self.initial_rill_ground_kg_m2, 0.0, 0.0],
             surface_residue_kg_m2: self.initial_surface_residue_kg_m2,
             root_residue_kg_m2: self.initial_root_residue_kg_m2,
             interrill_ground_residue_kg_m2: self.initial_interrill_ground_kg_m2,
@@ -124,17 +130,18 @@ impl DirectProductionResidueCoverAuthority {
             pending_surface_litter_kg_m2: 0.0,
             residue_depth_m: self.initial_surface_residue_kg_m2
                 * self.residue_depth_conversion_m_per_kg_m2,
-        }
+        })
     }
 
     #[allow(clippy::too_many_arguments)]
     fn project_day(
-        self,
+        &self,
         growth: &DirectProductionGrowthAuthority,
         day: &ClimateDayProjection,
         simulation_year: i32,
         ofe_index: usize,
         forcing: &HillslopeDirectClimateDayForcing,
+        layers: &[DirectSubsurfaceLayerState],
         state_before: DirectProductionResidueCoverState,
         plant_state_before: DirectGrowthStateSurface,
         plant_state_after: DirectGrowthStateSurface,
@@ -145,13 +152,13 @@ impl DirectProductionResidueCoverAuthority {
             direct_growth_i32_to_usize("simulation_year", simulation_year, 1, usize::MAX)?;
         let ofe_index_valid = direct_growth_validate_usize("ofe_index", ofe_index, 1, usize::MAX)?;
         let runtime_day = direct_growth_u16_to_usize("day", day.julian_day, 1, 366)?;
-        let active_crop = if growth.active {
-            growth
-                .active_crop(runtime_year, runtime_day, ofe_index_valid)?
-                .map(|selection| selection.crop)
-        } else {
-            None
-        };
+        let active_crop = direct_production_active_residue_crop(
+            growth,
+            runtime_year,
+            runtime_day,
+            ofe_index_valid,
+        )?;
+        let residue_plant = self.residue_plant(state_before.cropland_residue_ids[0])?;
         let surface_litter_projection = direct_production_surface_litter_projection(
             active_crop,
             day,
@@ -162,7 +169,15 @@ impl DirectProductionResidueCoverAuthority {
             plant_state_after,
             native_leaf_off_litter_kg_m2,
         )?;
-        let decomposition_inputs = self.decomposition_inputs(
+        let native_without_standing_donor =
+            matches!(residue_plant, DirectProductionResiduePlantAuthority::Native);
+        let flat_water_factor = direct_production_residue_water_factor(
+            native_without_standing_donor,
+            water_stress,
+            layers,
+        )?;
+        let water_stress = flat_water_factor;
+        let mut decomposition_inputs = self.decomposition_inputs(
             growth,
             day,
             simulation_year,
@@ -172,22 +187,37 @@ impl DirectProductionResidueCoverAuthority {
             surface_litter_projection.surface_litter_input_kg_m2,
             water_stress,
         )?;
+        let (cropland_active_cohort_count, cropland_cover_factors) =
+            if native_without_standing_donor {
+                (0, [0.0; 3])
+            } else {
+                let (active_cohort_count, cover_factors, custody_regime) = self
+                    .cropland_custody_projection(
+                        residue_plant,
+                        state_before,
+                        forcing,
+                        flat_water_factor,
+                    )?;
+                decomposition_inputs.custody_regime = custody_regime;
+                (active_cohort_count, cover_factors)
+            };
         let decomposition_state = decomposition_inputs
             .compute_state()
             .map_err(|source| direct_publication_runtime_error(&source))?;
-        let state_after = DirectProductionResidueCoverState {
-            surface_residue_kg_m2: decomposition_state.surface_residue_kg_m2,
-            root_residue_kg_m2: decomposition_state.root_residue_kg_m2,
-            interrill_ground_residue_kg_m2: decomposition_state.interrill_ground_residue_kg_m2,
-            rill_ground_residue_kg_m2: decomposition_state.rill_ground_residue_kg_m2,
-            pending_surface_litter_kg_m2: surface_litter_projection
-                .pending_surface_litter_after_kg_m2,
-            residue_depth_m: decomposition_state.residue_depth_m,
-        };
+        let state_after = direct_production_residue_state_after_decomposition(
+            state_before,
+            &decomposition_state,
+            surface_litter_projection,
+            native_without_standing_donor,
+        )?;
         Ok(DirectProductionResidueCoverProjection {
             decomposition_inputs,
             residue_partition_inputs: DirectResiduePartitionInputs {
-                standing_residue_kg_m2: 0.0,
+                standing_residue_kg_m2: if native_without_standing_donor {
+                    0.0
+                } else {
+                    state_after.standing_residue_kg_m2
+                },
                 flat_residue_offset_kg_m2: 0.0,
                 buried_residue_kg_m2: 0.0,
                 // Superseded input: the partition computes its covers
@@ -195,6 +225,16 @@ impl DirectProductionResidueCoverAuthority {
                 // the `rescov` blend on the weight below.
                 cover_fraction: 0.0,
                 rescov_interrill_weight: self.rescov_interrill_weight,
+                cropland_cover_factors: if native_without_standing_donor {
+                    [0.0; 3]
+                } else {
+                    cropland_cover_factors
+                },
+                cropland_active_cohort_count: if native_without_standing_donor {
+                    0
+                } else {
+                    cropland_active_cohort_count
+                },
             },
             state_before,
             state_after,
@@ -209,12 +249,13 @@ impl DirectProductionResidueCoverAuthority {
             fine_woody_litter_source_mode: surface_litter_projection.fine_woody_litter_source_mode,
             pending_surface_litter_after_kg_m2: surface_litter_projection
                 .pending_surface_litter_after_kg_m2,
+            native_without_standing_donor,
         })
     }
 
     #[allow(clippy::too_many_arguments)]
     fn decomposition_inputs(
-        self,
+        &self,
         growth: &DirectProductionGrowthAuthority,
         day: &ClimateDayProjection,
         simulation_year: i32,
@@ -265,11 +306,15 @@ impl DirectProductionResidueCoverAuthority {
                 )));
             }
         };
+        // `sumsrm`/surface and cropland standing are separate custody pools.
+        // Cropland custody evolves standing regionally; the ordinary surface
+        // recurrence below retains its own seed, root decay, and depth path.
+        let surface_residue_seed_kg_m2 = state_before.surface_residue_kg_m2;
         Ok(DirectDecompositionInputs {
             active_context,
             active_action: DirectDecompositionAction::None,
             residue_type_selector: self.residue_type_selector,
-            surface_residue_seed_kg_m2: state_before.surface_residue_kg_m2,
+            surface_residue_seed_kg_m2,
             root_residue_seed_kg_m2: state_before.root_residue_kg_m2,
             interrill_ground_seed_kg_m2: state_before.interrill_ground_residue_kg_m2,
             rill_ground_seed_kg_m2: state_before.rill_ground_residue_kg_m2,
@@ -286,8 +331,172 @@ impl DirectProductionResidueCoverAuthority {
             remove_surface_fraction: 0.0,
             cut_transfer_fraction: 0.0,
             grazing_digest_fraction: 0.0,
+            custody_regime: openwepp_hillslope_orchestrator::DirectResidueCustodyRegime::Native,
         })
     }
+}
+
+fn direct_production_active_residue_crop(
+    growth: &DirectProductionGrowthAuthority,
+    runtime_year: usize,
+    runtime_day: usize,
+    ofe_index: usize,
+) -> Result<Option<&DirectProductionGrowthCropAuthority>, HillslopeCliError> {
+    if growth.active {
+        Ok(growth
+            .active_crop(runtime_year, runtime_day, ofe_index)?
+            .map(|selection| selection.crop))
+    } else {
+        Ok(None)
+    }
+}
+
+fn direct_production_residue_water_factor(
+    native_without_standing_donor: bool,
+    water_stress: f64,
+    layers: &[DirectSubsurfaceLayerState],
+) -> Result<f64, HillslopeCliError> {
+    // Native S/I/R recurrence keeps its existing moisture pathway; only
+    // cropland takes the baseline normalized-cell WCF operand.
+    if native_without_standing_donor {
+        Ok(water_stress)
+    } else {
+        openwepp_hillslope_orchestrator::cropland_flat_residue_water_factor(layers)
+            .map_err(|source| direct_publication_runtime_error(&source))
+    }
+}
+
+fn direct_production_residue_state_after_decomposition(
+    state_before: DirectProductionResidueCoverState,
+    decomposition_state: &openwepp_hillslope_orchestrator::DirectDecompositionState,
+    surface_litter_projection: DirectProductionSurfaceLitterProjection,
+    native_without_standing_donor: bool,
+) -> Result<DirectProductionResidueCoverState, HillslopeCliError> {
+    let cropland_update = if native_without_standing_donor {
+        None
+    } else {
+        decomposition_state.cropland_custody_update
+    };
+    Ok(DirectProductionResidueCoverState {
+        standing_residue_kg_m2: if native_without_standing_donor {
+            0.0
+        } else {
+            cropland_update
+                .as_ref()
+                .ok_or_else(|| direct_growth_failure("cropland custody update is absent"))?
+                .state
+                .standing_kg_m2
+        },
+        cropland_residue_ids: state_before.cropland_residue_ids,
+        cropland_ridge_kg_m2: cropland_update
+            .map_or(state_before.cropland_ridge_kg_m2, |update| update.state.ridge_kg_m2),
+        cropland_rill_kg_m2: cropland_update
+            .map_or(state_before.cropland_rill_kg_m2, |update| update.state.rill_kg_m2),
+        surface_residue_kg_m2: decomposition_state.surface_residue_kg_m2,
+        root_residue_kg_m2: decomposition_state.root_residue_kg_m2,
+        interrill_ground_residue_kg_m2: decomposition_state.interrill_ground_residue_kg_m2,
+        rill_ground_residue_kg_m2: decomposition_state.rill_ground_residue_kg_m2,
+        pending_surface_litter_kg_m2: surface_litter_projection
+            .pending_surface_litter_after_kg_m2,
+        residue_depth_m: decomposition_state.residue_depth_m,
+    })
+}
+
+impl DirectProductionResidueCoverAuthority {
+    fn cropland_custody_projection(
+        &self,
+        residue_plant: DirectProductionResiduePlantAuthority,
+        state_before: DirectProductionResidueCoverState,
+        forcing: &HillslopeDirectClimateDayForcing,
+        flat_water_factor: f64,
+    ) -> Result<
+        (
+            u8,
+            [f64; 3],
+            openwepp_hillslope_orchestrator::DirectResidueCustodyRegime,
+        ),
+        HillslopeCliError,
+    > {
+        let DirectProductionResiduePlantAuthority::Cropland { oratea, fact, .. } = residue_plant else {
+            return Err(direct_growth_failure("cropland residue custody selected a native residue plant"));
+        };
+        let active_count = state_before.cropland_residue_ids.iter().take_while(|&&id| id != 0).count();
+        if active_count == 0
+            || state_before.cropland_residue_ids[active_count..].iter().any(|&id| id != 0)
+        {
+            return Err(direct_growth_failure("cropland residue identifiers must form a nonempty contiguous prefix"));
+        }
+        let mut cover_factors = [0.0; 3];
+        for (index, cover_factor) in cover_factors.iter_mut().enumerate().take(active_count) {
+            let id = state_before.cropland_residue_ids[index];
+            let factor = match self.residue_plant(id)? {
+                DirectProductionResiduePlantAuthority::Cropland { cf, .. } => cf,
+                DirectProductionResiduePlantAuthority::Native => {
+                    return Err(direct_growth_failure(
+                        "active cropland residue identifier resolves to native plant authority",
+                    ));
+                }
+            };
+            if !factor.is_finite() || factor < 0.0
+                || !state_before.cropland_ridge_kg_m2[index].is_finite()
+                || state_before.cropland_ridge_kg_m2[index] < 0.0
+                || !state_before.cropland_rill_kg_m2[index].is_finite()
+                || state_before.cropland_rill_kg_m2[index] < 0.0
+            {
+                return Err(direct_growth_failure("active cropland residue cohort operands must be finite and nonnegative"));
+            }
+            *cover_factor = factor;
+        }
+        let active_cohort_count = u8::try_from(active_count)
+            .map_err(|_| direct_growth_failure("cropland residue cohort count cannot be represented"))?;
+        let (standing_environment, flat_environment) = openwepp_hillslope_orchestrator::cropland_residue_environments(
+            forcing.tmax_c, forcing.tmin_c, forcing.prcp_m, flat_water_factor,
+        ).map_err(|source| direct_publication_runtime_error(&source))?;
+        let custody_regime = openwepp_hillslope_orchestrator::DirectResidueCustodyRegime::Cropland {
+            state_before: openwepp_hillslope_orchestrator::CroplandResidueCustodyState {
+                standing_kg_m2: state_before.standing_residue_kg_m2,
+                ridge_kg_m2: state_before.cropland_ridge_kg_m2,
+                rill_kg_m2: state_before.cropland_rill_kg_m2,
+            },
+            residue_ids: state_before.cropland_residue_ids,
+            oratea: [oratea, 0.0, 0.0], fact, standing_environment,
+            flat_environment, interrill_weight: self.rescov_interrill_weight,
+            active_cohort_count,
+        };
+        Ok((active_cohort_count, cover_factors, custody_regime))
+    }
+
+    fn residue_plant(
+        &self,
+        residue_id: u32,
+    ) -> Result<DirectProductionResiduePlantAuthority, HillslopeCliError> {
+        if residue_id == 0 {
+            return Err(direct_growth_failure("cropland residue identifier 1 is absent"));
+        }
+        let index = usize::try_from(residue_id - 1).map_err(|_| {
+            direct_growth_failure("cropland residue identifier cannot index retained residue registry")
+        })?;
+        self.residue_plants.get(index).copied().ok_or_else(|| {
+            direct_growth_failure(format!(
+                "cropland residue identifier {residue_id} has no retained residue plant authority"
+            ))
+        })
+    }
+}
+
+fn direct_production_residue_id(value: f64) -> Result<u32, HillslopeCliError> {
+    if !value.is_finite() || value < 1.0 || value.fract() != 0.0 || value > f64::from(u32::MAX) {
+        return Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_residue_id",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} iresd_seed must be a positive exact u32 residue identifier, observed {value}"
+            ),
+        });
+    }
+    value.to_string().parse::<u32>().map_err(|_| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "direct_production_residue_id",
+        detail: format!("{SIMOUT_GUARD_ID} iresd_seed is outside u32 range, observed {value}"),
+    })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -720,6 +929,8 @@ impl DirectProductionEvapotranspirationAuthority {
             leaf_area_index: self.leaf_area_index,
             canopy_height_m: self.canopy_height_m.unwrap_or(0.0),
             canopy_cover_fraction: self.canopy_cover_fraction,
+            residue_mass_kg_m2: 0.0,
+            residue_mass_snapshot_day: None,
             residue_interception_m: self.residue_interception_m,
             same_pass_infiltration_m: 0.0,
             outside_water_depth_m: 0.0,
@@ -1223,6 +1434,7 @@ impl DirectProductionGrowthAuthority {
             crop,
         }))
     }
+
     #[allow(clippy::too_many_arguments)]
     fn crop_inputs(
         &self,

@@ -170,12 +170,14 @@ mod subhourly_generation;
 mod subsurface;
 
 pub use decomposition::{
-    DirectDecompositionAction, DirectDecompositionActiveContext,
-    DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
-    DirectDecompositionShadowProjection, DirectDecompositionSpanReport, DirectDecompositionState,
-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
-    DirectResiduePartitionShadowProjection, DirectResiduePartitionSpanReport,
-    DirectResiduePartitionState, residue_ground_cover_fraction,
+    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
+    DirectDecompositionActiveContext, DirectDecompositionDownstreamOperands,
+    DirectDecompositionInputs, DirectDecompositionShadowProjection, DirectDecompositionSpanReport,
+    DirectDecompositionState, DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
+    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
+    DirectResiduePartitionSpanReport, DirectResiduePartitionState,
+    cropland_flat_residue_water_factor, cropland_residue_environments,
+    residue_ground_cover_fraction,
 };
 pub use diagnostic_events::{
     DirectEvapotranspirationTraceEvent, DirectPercolationTraceEvent,
@@ -485,6 +487,8 @@ mod cqr_row9_direct_runtime_tests {
             leaf_area_index: 2.5,
             canopy_height_m: 0.30,
             canopy_cover_fraction: 0.45,
+            residue_mass_kg_m2: 0.0,
+            residue_mass_snapshot_day: Some(0),
             residue_interception_m: 0.0002,
             same_pass_infiltration_m: 0.0,
             outside_water_depth_m: 0.0,

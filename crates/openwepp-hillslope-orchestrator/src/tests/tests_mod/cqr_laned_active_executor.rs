@@ -86,25 +86,7 @@ fn publication_day(theta_m: f64, wet: bool) -> DirectPublicationDayInput {
         drain_diameter_m: 0.1,
         layers: vec![layer_inputs],
     });
-    day.evapotranspiration_compute_inputs = Some(DirectEvapotranspirationComputeInputs {
-        et_demand_m: 0.0,
-        leaf_area_index: 0.0,
-        canopy_height_m: 0.0,
-        canopy_cover_fraction: 0.0,
-        residue_interception_m: 0.0,
-        same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
-        root_depth_m: 0.0,
-        plant_tolerance: 0.25,
-        growth_context_required: false,
-        stage_state: None,
-        pmet: Some(DirectEvapotranspirationPmetInputs {
-            soil_evaporation_m: 0.0,
-            plant_transpiration_m: 0.0,
-            soil_evaporation_storage_return_m: 0.0,
-        }),
-        pmet_compute: None,
-    });
+    day.evapotranspiration_compute_inputs = Some(zero_residue_evapotranspiration_inputs());
     day.hydrology_projection_inputs = Some(DirectHydrologyProjectionInputs {
         aggregate_storage_tolerance_m: 1.0e-12,
         snow_water_m: 0.0,
@@ -132,6 +114,30 @@ fn publication_day(theta_m: f64, wet: bool) -> DirectPublicationDayInput {
         }),
     });
     day
+}
+
+fn zero_residue_evapotranspiration_inputs() -> DirectEvapotranspirationComputeInputs {
+    DirectEvapotranspirationComputeInputs {
+        et_demand_m: 0.0,
+        leaf_area_index: 0.0,
+        canopy_height_m: 0.0,
+        canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
+        residue_interception_m: 0.0,
+        same_pass_infiltration_m: 0.0,
+        outside_water_depth_m: 0.0,
+        root_depth_m: 0.0,
+        plant_tolerance: 0.25,
+        growth_context_required: false,
+        stage_state: None,
+        pmet: Some(DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.0,
+            plant_transpiration_m: 0.0,
+            soil_evaporation_storage_return_m: 0.0,
+        }),
+        pmet_compute: None,
+    }
 }
 
 fn metadata(name: &str) -> DirectPublicationRunMetadata {

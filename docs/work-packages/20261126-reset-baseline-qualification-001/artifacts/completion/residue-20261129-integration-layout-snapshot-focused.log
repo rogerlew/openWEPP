@@ -1,0 +1,90 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.10s
+────────────
+ Nextest run ID 1032b32f-db6e-43d3-91b6-9b4562db5726 with nextest profile: default
+    Starting 339 tests across 1 binary (168 tests skipped)
+        FAIL [   0.004s] ( 11/339) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context' (324891) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1780:14:
+    aggregate diagnostic publication stream: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 6 tests still running
+        FAIL [   0.006s] ( 14/339) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (324899) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1390:14:
+    producer stream for row reconstruction: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.015s] 17/339 tests run: 15 passed, 2 failed, 168 skipped
+        FAIL [   0.004s] ( 11/339) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context' (324891) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1780:14:
+    aggregate diagnostic publication stream: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 14/339) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (324899) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1390:14:
+    producer stream for row reconstruction: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 322/339 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

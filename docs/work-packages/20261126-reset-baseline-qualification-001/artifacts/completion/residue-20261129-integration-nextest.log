@@ -1,0 +1,107 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.15s
+────────────
+ Nextest run ID 0c10e1a1-7c9d-45b8-bdae-44d4b12e9b20 with nextest profile: default
+    Starting 7 tests across 1 binary (497 tests skipped)
+        FAIL [   0.004s] (2/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 503 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone' (96948) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1226:66:
+    valid layers: DirectDomainViolation { field: "cropland_residue.first_complete_normalized_cell_domain" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 5 tests still running
+        FAIL [   0.004s] (5/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 503 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger' (96950) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1207:9:
+    assertion `left == right` failed
+      left: 5e-6
+     right: 0.0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 7 tests run: 5 passed, 2 failed, 497 skipped
+        FAIL [   0.004s] (2/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 503 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::cropland_custody_tests::flat_water_uses_frozen_depth_not_theta_alone' (96948) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1226:66:
+    valid layers: DirectDomainViolation { field: "cropland_residue.first_complete_normalized_cell_domain" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (5/7) openwepp-hillslope-orchestrator direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 503 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::cropland_custody_tests::two_day_custody_carries_weighted_ground_and_named_floor_ledger' (96950) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1207:9:
+    assertion `left == right` failed
+      left: 5e-6
+     right: 0.0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.09s
+────────────
+ Nextest run ID 3e6bd3fe-cada-42cd-8b8a-dceaa61bcf0d with nextest profile: default
+    Starting 7 tests across 1 binary (497 tests skipped)
+────────────
+     Summary [   0.007s] 7 tests run: 7 passed, 497 skipped
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.52s

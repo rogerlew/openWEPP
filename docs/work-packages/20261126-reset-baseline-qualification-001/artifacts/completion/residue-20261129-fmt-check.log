@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:132:
+         // not an alias for either contributor.
+         let flat_residue_kg_m2 = inputs.flat_residue_offset_kg_m2
+             + inputs.rescov_interrill_weight
+-                * self.decomposition_downstream_operands.interrill_ground_residue_kg_m2
++                * self
++                    .decomposition_downstream_operands
++                    .interrill_ground_residue_kg_m2
+             + (1.0 - inputs.rescov_interrill_weight)
+-                * self.decomposition_downstream_operands.rill_ground_residue_kg_m2;
++                * self
++                    .decomposition_downstream_operands
++                    .rill_ground_residue_kg_m2;
+         validate_nonnegative_direct_m("residue_partition.flat_residue_kg_m2", flat_residue_kg_m2)?;
+ 
+         let root_residue_kg_m2 = self.decomposition_downstream_operands.root_residue_kg_m2;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:1846:
+         let residue_demand = compute_manual_surface_et_demand(&residue)
+             .expect("residue demand is valid")
+             .soil_evaporation_with_residue_m;
+-        assert!(residue_demand < bare_demand, "residue mass must attenuate soil evaporation");
++        assert!(
++            residue_demand < bare_demand,
++            "residue mass must attenuate soil evaporation"
++        );
+     }
+ 
+     #[test]

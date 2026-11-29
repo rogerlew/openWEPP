@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+openwepp-runner hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once

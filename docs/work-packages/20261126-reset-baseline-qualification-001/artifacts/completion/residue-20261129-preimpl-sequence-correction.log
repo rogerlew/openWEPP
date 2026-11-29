@@ -1,0 +1,16 @@
+2026-11-29 sequence correction
+
+A partial implementation briefly changed manual and PMET attenuation to the new
+`residue_mass_kg_m2` scaffold and attempted to seed it from a weighted ground
+pool. It was reverted before tests because no required preimplementation RED
+had been recorded. The attempted weighted seed was also invalid: it would have
+used `flat_residue_offset_kg_m2` in a partition path that can include other
+surface material, risking alias/double counting.
+
+Retained behavior-neutral scaffold only:
+- DirectEvapotranspirationComputeInputs.residue_mass_kg_m2, default 0.0.
+- Runner construction supplies the same zero scaffold field.
+
+No production attenuation formula or producer wiring remains changed at this
+checkpoint. A zero default is not accepted as future missing-payload behavior;
+the required typed custody guard and tests precede formula activation.

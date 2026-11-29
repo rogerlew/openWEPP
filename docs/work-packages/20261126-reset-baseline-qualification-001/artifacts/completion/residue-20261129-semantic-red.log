@@ -1,0 +1,26 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.63s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/deps/openwepp_hillslope_orchestrator-3f1d16122d5c94cb)
+
+running 1 test
+test direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation ... FAILED
+
+failures:
+
+---- direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation stdout ----
+
+thread 'direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation' (17598) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:1831:9:
+residue mass must attenuate soil evaporation
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 495 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p openwepp-hillslope-orchestrator --lib`

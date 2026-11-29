@@ -1,0 +1,53 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.95s
+────────────
+ Nextest run ID 8e8bfe2e-bc7d-4f40-a273-d3527689fd53 with nextest profile: default
+    Starting 1 test across 1 binary (506 tests skipped)
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+  stdout ───
+
+    running 1 test
+    R7B type sizes: DirectRunConstructorInputs=72; DirectLaneConstructorInputs=1216; DirectDayConstructorInputs=4240; DirectRunFrame=352; DirectLaneFrame=1736; DirectDayFrame=15880
+    test tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded' (332264) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1540:5:
+    assertion failed: day_constructor <= 4_160
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.006s] 1 test run: 0 passed, 1 failed, 506 skipped
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+  stdout ───
+
+    running 1 test
+    R7B type sizes: DirectRunConstructorInputs=72; DirectLaneConstructorInputs=1216; DirectDayConstructorInputs=4240; DirectRunFrame=352; DirectLaneFrame=1736; DirectDayFrame=15880
+    test tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded' (332264) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1540:5:
+    assertion failed: day_constructor <= 4_160
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -316,7 +316,7 @@ struct DirectProductionForestPhenologyAuthority {
 
 include!("00e_native_canopy_trace.rs");
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct DirectProductionResidueCoverAuthority {
     initial_surface_residue_kg_m2: f64,
     initial_interrill_ground_kg_m2: f64,
@@ -325,11 +325,23 @@ struct DirectProductionResidueCoverAuthority {
     rescov_interrill_weight: f64,
     initial_root_residue_kg_m2: f64,
     residue_type_selector: f64,
+    residue_plants: Vec<DirectProductionResiduePlantAuthority>,
     residue_depth_conversion_m_per_kg_m2: f64,
 }
 
 #[derive(Clone, Copy)]
+enum DirectProductionResiduePlantAuthority {
+    Cropland { oratea: f64, fact: f64, cf: f64 },
+    Native,
+}
+
+#[derive(Clone, Copy)]
 struct DirectProductionResidueCoverState {
+    /// Cropland `rmagt`; never initialized from submerged `sumsrm`.
+    standing_residue_kg_m2: f64,
+    cropland_residue_ids: [u32; 3],
+    cropland_ridge_kg_m2: [f64; 3],
+    cropland_rill_kg_m2: [f64; 3],
     surface_residue_kg_m2: f64,
     root_residue_kg_m2: f64,
     /// GAP-SED-009 closure: the covcal ground pools (day-0 back-derived
@@ -356,6 +368,7 @@ struct DirectProductionResidueCoverProjection {
     fine_woody_litter_status: &'static str,
     fine_woody_litter_source_mode: &'static str,
     pending_surface_litter_after_kg_m2: f64,
+    native_without_standing_donor: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -1125,30 +1138,21 @@ fn direct_production_typed_residue_cover_authority(
         "iresd_seed",
     )?
     .unwrap_or(0.0);
-    let initial_residue_depth_m = direct_production_pl_projection_optional_nonnegative_scalar(
+    let residue_plant_count = direct_growth_projection_required_integral_usize(
         management_projection,
-        "frost.runtime_residue_depth_m",
-    )?
-    .or(direct_production_pl_projection_optional_nonnegative_scalar(
+        "pl_residue_plant_count",
+        1,
+        usize::MAX,
+    )?;
+    let residue_plants = direct_production_typed_residue_plants(
         management_projection,
-        "resdep",
-    )?)
-    .unwrap_or(0.0);
-    let residue_depth_conversion_m_per_kg_m2 = if initial_surface_residue_kg_m2 > 0.0 {
-        initial_residue_depth_m / initial_surface_residue_kg_m2
-    } else {
-        0.0
-    };
-    if !residue_depth_conversion_m_per_kg_m2.is_finite()
-        || residue_depth_conversion_m_per_kg_m2 < 0.0
-    {
-        return Err(HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "direct_production_typed_seed",
-            detail: format!(
-                "{SIMOUT_GUARD_ID} typed residue depth conversion must be finite and nonnegative, observed {residue_depth_conversion_m_per_kg_m2}"
-            ),
-        });
-    }
+        residue_plant_count,
+    )?;
+    let residue_depth_conversion_m_per_kg_m2 =
+        direct_production_typed_residue_depth_conversion(
+            management_projection,
+            initial_surface_residue_kg_m2,
+        )?;
     // GAP-SED-009 closure: seed the covcal ground pools from the
     // DECLARED IC covers (`init1.for:295-297` inverse) with the residue
     // plant's cover factor. Zero declared cover or zero `cf` seeds zero
@@ -1208,8 +1212,80 @@ fn direct_production_typed_residue_cover_authority(
         rescov_interrill_weight,
         initial_root_residue_kg_m2,
         residue_type_selector,
+        residue_plants,
         residue_depth_conversion_m_per_kg_m2,
     })
+}
+
+fn direct_production_typed_residue_depth_conversion(
+    management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+    initial_surface_residue_kg_m2: f64,
+) -> Result<f64, HillslopeCliError> {
+    let initial_residue_depth_m = direct_production_pl_projection_optional_nonnegative_scalar(
+        management_projection,
+        "frost.runtime_residue_depth_m",
+    )?
+    .or(direct_production_pl_projection_optional_nonnegative_scalar(
+        management_projection, "resdep",
+    )?)
+    .unwrap_or(0.0);
+    let residue_depth_conversion_m_per_kg_m2 = if initial_surface_residue_kg_m2 > 0.0 {
+        initial_residue_depth_m / initial_surface_residue_kg_m2
+    } else {
+        0.0
+    };
+    if !residue_depth_conversion_m_per_kg_m2.is_finite()
+        || residue_depth_conversion_m_per_kg_m2 < 0.0
+    {
+        return Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_typed_seed",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} typed residue depth conversion must be finite and nonnegative, observed {residue_depth_conversion_m_per_kg_m2}"
+            ),
+        });
+    }
+    Ok(residue_depth_conversion_m_per_kg_m2)
+}
+
+fn direct_production_typed_residue_plants(
+    management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+    residue_plant_count: usize,
+) -> Result<Vec<DirectProductionResiduePlantAuthority>, HillslopeCliError> {
+    let mut residue_plants = Vec::with_capacity(residue_plant_count);
+    for identifier in 1..=residue_plant_count {
+        let root = format!("pl_residue_plant_{identifier:04}");
+        let kind = direct_growth_projection_required_integral_u8(
+            management_projection,
+            &format!("{root}_kind"),
+            1,
+            2,
+        )?;
+        let authority = if kind == 2 {
+            DirectProductionResiduePlantAuthority::Native
+        } else {
+            let oratea = direct_growth_projection_required_scalar(
+                management_projection,
+                &format!("{root}_oratea"),
+            )?;
+            let fact = direct_growth_projection_required_scalar(
+                management_projection,
+                &format!("{root}_fact"),
+            )?;
+            let cf = direct_growth_projection_required_scalar(
+                management_projection,
+                &format!("{root}_cf"),
+            )?;
+            if oratea < 0.0 || !(0.0..=1.0).contains(&fact) || cf < 0.0 {
+                return Err(HillslopeCliError::RuntimeSurfaceFailure {
+                    surface: "direct_production_typed_seed",
+                    detail: format!("{SIMOUT_GUARD_ID} cropland residue plant {identifier} has invalid ORATEA, FACT, or cf"),
+                });
+            }
+            DirectProductionResiduePlantAuthority::Cropland { oratea, fact, cf }
+        };
+        residue_plants.push(authority);
+    }
+    Ok(residue_plants)
 }
 
 fn direct_production_typed_evapotranspiration_authority(

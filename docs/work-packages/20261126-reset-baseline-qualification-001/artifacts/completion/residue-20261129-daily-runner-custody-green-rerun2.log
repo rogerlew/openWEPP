@@ -1,0 +1,52 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.74s
+────────────
+ Nextest run ID 3450c91e-a55e-4baf-a12b-3ca57fb31e9a with nextest profile: default
+    Starting 3 tests across 14 binaries (260 tests skipped)
+        FAIL [   0.007s] (2/3) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 177 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days' (179757) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:88:5:
+    day 0 regional CF cover: expected 7.994791830194214e-2, observed 7.979029838889085e-2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+────────────
+     Summary [   0.009s] 3 tests run: 2 passed, 1 failed, 260 skipped
+        FAIL [   0.007s] (2/3) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 177 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days' (179757) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:88:5:
+    day 0 regional CF cover: expected 7.994791830194214e-2, observed 7.979029838889085e-2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

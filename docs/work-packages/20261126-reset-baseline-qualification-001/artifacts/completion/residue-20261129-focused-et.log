@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling serde_core v1.0.228
+   Compiling memchr v2.8.0
+   Compiling syn v2.0.117
+   Compiling serde_json v1.0.150
+   Compiling serde_derive v1.0.228
+   Compiling serde v1.0.228
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.78s
+────────────
+ Nextest run ID 9ff17d80-6c07-4867-94be-64d256f9aaa9 with nextest profile: full
+    Starting 1 test across 1 binary (495 tests skipped)
+────────────
+     Summary [   0.005s] 1 test run: 1 passed, 495 skipped

@@ -1,0 +1,258 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0308]: mismatched types
+  --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:38:32
+   |
+38 |     day.decomposition_inputs = inputs;
+   |     ------------------------   ^^^^^^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+   |     |
+   |     expected due to the type of this binding
+   |
+   = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+              found struct `decomposition::DirectDecompositionInputs`
+   = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+   |
+38 |     day.decomposition_inputs = Box::new(inputs);
+   |                                +++++++++      +
+help: consider dereferencing here to assign to the mutably borrowed value
+   |
+38 |     *day.decomposition_inputs = inputs;
+   |     +
+
+error[E0308]: mismatched types
+  --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:59:42
+   |
+59 |     assert_eq!(day.decomposition_inputs, inputs);
+   |                                          ^^^^^^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+   |
+   = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+              found struct `decomposition::DirectDecompositionInputs`
+   = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+   |
+59 |     assert_eq!(day.decomposition_inputs, Box::new(inputs));
+   |                                          +++++++++      +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:126:32
+    |
+126 |     day.decomposition_inputs = inputs;
+    |     ------------------------   ^^^^^^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |     |
+    |     expected due to the type of this binding
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+126 |     day.decomposition_inputs = Box::new(inputs);
+    |                                +++++++++      +
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+126 |     *day.decomposition_inputs = inputs;
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:154:49
+    |
+154 |     missing_upstream_day.decomposition_inputs = annual_cut_inputs();
+    |     -----------------------------------------   ^^^^^^^^^^^^^^^^^^^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |     |
+    |     expected due to the type of this binding
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+154 |     missing_upstream_day.decomposition_inputs = Box::new(annual_cut_inputs());
+    |                                                 +++++++++                   +
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+154 |     *missing_upstream_day.decomposition_inputs = annual_cut_inputs();
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:165:48
+    |
+165 |       missing_context_day.decomposition_inputs = DirectDecompositionInputs {
+    |  _____----------------------------------------___^
+    | |     |
+    | |     expected due to the type of this binding
+166 | |         active_context: DirectDecompositionActiveContext::Missing,
+167 | |         ..annual_cut_inputs()
+168 | |     };
+    | |_____^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+165 ~     missing_context_day.decomposition_inputs = Box::new(DirectDecompositionInputs {
+166 |         active_context: DirectDecompositionActiveContext::Missing,
+167 |         ..annual_cut_inputs()
+168 ~     });
+    |
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+165 |     *missing_context_day.decomposition_inputs = DirectDecompositionInputs {
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:179:50
+    |
+179 |       ambiguous_context_day.decomposition_inputs = DirectDecompositionInputs {
+    |  _____------------------------------------------___^
+    | |     |
+    | |     expected due to the type of this binding
+180 | |         active_context: DirectDecompositionActiveContext::Ambiguous,
+181 | |         ..annual_cut_inputs()
+182 | |     };
+    | |_____^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+179 ~     ambiguous_context_day.decomposition_inputs = Box::new(DirectDecompositionInputs {
+180 |         active_context: DirectDecompositionActiveContext::Ambiguous,
+181 |         ..annual_cut_inputs()
+182 ~     });
+    |
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+179 |     *ambiguous_context_day.decomposition_inputs = DirectDecompositionInputs {
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:193:47
+    |
+193 |       invalid_action_day.decomposition_inputs = DirectDecompositionInputs {
+    |  _____---------------------------------------___^
+    | |     |
+    | |     expected due to the type of this binding
+194 | |         active_action: DirectDecompositionAction::Grazing,
+195 | |         ..annual_cut_inputs()
+196 | |     };
+    | |_____^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+193 ~     invalid_action_day.decomposition_inputs = Box::new(DirectDecompositionInputs {
+194 |         active_action: DirectDecompositionAction::Grazing,
+195 |         ..annual_cut_inputs()
+196 ~     });
+    |
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+193 |     *invalid_action_day.decomposition_inputs = DirectDecompositionInputs {
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:207:46
+    |
+207 |       negative_pool_day.decomposition_inputs = DirectDecompositionInputs {
+    |  _____--------------------------------------___^
+    | |     |
+    | |     expected due to the type of this binding
+208 | |         surface_residue_seed_kg_m2: -0.1,
+209 | |         ..annual_cut_inputs()
+210 | |     };
+    | |_____^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+207 ~     negative_pool_day.decomposition_inputs = Box::new(DirectDecompositionInputs {
+208 |         surface_residue_seed_kg_m2: -0.1,
+209 |         ..annual_cut_inputs()
+210 ~     });
+    |
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+207 |     *negative_pool_day.decomposition_inputs = DirectDecompositionInputs {
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:221:49
+    |
+221 |       invalid_fraction_day.decomposition_inputs = DirectDecompositionInputs {
+    |  _____-----------------------------------------___^
+    | |     |
+    | |     expected due to the type of this binding
+222 | |         cut_transfer_fraction: 1.25,
+223 | |         ..annual_cut_inputs()
+224 | |     };
+    | |_____^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+221 ~     invalid_fraction_day.decomposition_inputs = Box::new(DirectDecompositionInputs {
+222 |         cut_transfer_fraction: 1.25,
+223 |         ..annual_cut_inputs()
+224 ~     });
+    |
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+221 |     *invalid_fraction_day.decomposition_inputs = DirectDecompositionInputs {
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:254:32
+    |
+254 |     day.decomposition_inputs = inputs;
+    |     ------------------------   ^^^^^^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |     |
+    |     expected due to the type of this binding
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+254 |     day.decomposition_inputs = Box::new(inputs);
+    |                                +++++++++      +
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+254 |     *day.decomposition_inputs = inputs;
+    |     +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:423:32
+    |
+423 |     day.decomposition_inputs = annual_cut_inputs();
+    |     ------------------------   ^^^^^^^^^^^^^^^^^^^ expected `Box<DirectDecompositionInputs>`, found `DirectDecompositionInputs`
+    |     |
+    |     expected due to the type of this binding
+    |
+    = note: expected struct `Box<decomposition::DirectDecompositionInputs>`
+               found struct `decomposition::DirectDecompositionInputs`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: store this in the heap by calling `Box::new`
+    |
+423 |     day.decomposition_inputs = Box::new(annual_cut_inputs());
+    |                                +++++++++                   +
+help: consider dereferencing here to assign to the mutably borrowed value
+    |
+423 |     *day.decomposition_inputs = annual_cut_inputs();
+    |     +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 11 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

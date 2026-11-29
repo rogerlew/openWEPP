@@ -1,4 +1,4 @@
-use super::direct_runtime_test_lock;
+use super::{bind_fixture_residue_snapshots, direct_runtime_test_lock};
 use crate::{
     DIRECT_PHASE_COUNT, DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT,
     DIRECT_R3B_PHASE_SPAN_COUNT, DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN,
@@ -132,6 +132,7 @@ fn r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters() {
         .expect("valid direct skeleton identity should construct");
     let mut frame =
         DirectRunFrame::skeleton(identity).expect("direct skeleton frame should construct");
+    bind_fixture_residue_snapshots(&mut frame);
     let executor = DirectFrameExecutor::new(DirectExecutorMode::Noop);
 
     let report = executor
@@ -228,6 +229,7 @@ fn r6a_publication_capture_records_run_bound_rows_without_publication_alias() {
         .expect("valid direct publication identity should construct");
     let mut frame =
         DirectRunFrame::skeleton(identity).expect("direct frame should construct for capture");
+    bind_fixture_residue_snapshots(&mut frame);
     for (index, lane) in frame.lanes.iter_mut().enumerate() {
         lane.area_m2 = if index == 0 { 100.0 } else { 101.0 };
         lane.publication.runoff_m = 0.875;
@@ -260,9 +262,12 @@ fn r6a_publication_capture_records_run_bound_rows_without_publication_alias() {
     let day_inputs = calendar_days
         .iter()
         .copied()
-        .map(|calendar| {
+        .enumerate()
+        .map(|(day_index, calendar)| {
             let mut input = DirectPublicationDayInput::calendar_only(calendar);
             input.water_balance_pre_frozen_m = Some(0.0);
+            input.evapotranspiration_compute_inputs =
+                Some(r6h_typed_evapotranspiration_inputs(0.0, day_index));
             input
         })
         .collect::<Vec<_>>();
@@ -401,7 +406,7 @@ fn r7d4_publication_interception_is_external_to_published_soil_storage() {
     day_input.liquid_input_inputs = Some(DirectLiquidInputInputs {
         liquid_input_handoff_m: 0.0,
     });
-    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
 
     let execution = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
         .run_publication_capture_with_day_inputs(&mut frame, metadata, &[day_input])
@@ -577,7 +582,7 @@ fn r6i_direct_frost_carry_projection_skips_inactive_frost_storage() {
     if let Some(percolation_inputs) = day_input.percolation_inputs.as_mut() {
         percolation_inputs.soil_water_initial_m = initial_soil_water_m;
     }
-    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
     day_input.frost_layer_carry_projection = Some(vec![DirectFrostLayerCarryProjection {
         layer_index: 1,
         fine_layer_count: 10,
@@ -620,7 +625,7 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
         base_layer_inputs,
         process_projection,
     );
-    first_day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    first_day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
 
     let mut replacement_layer_inputs = r6f_typed_base_layer_inputs();
     replacement_layer_inputs.theta_m = 0.123;
@@ -641,7 +646,8 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
     });
     second_day.subsurface_compute_inputs =
         Some(r6f_typed_subsurface_inputs(replacement_layer_inputs));
-    second_day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    second_day.evapotranspiration_compute_inputs =
+        Some(r6h_typed_evapotranspiration_inputs(0.0, 1));
     second_day.hydrology_projection_inputs = Some(process_projection);
 
     let metadata = DirectPublicationRunMetadata {
@@ -813,7 +819,7 @@ fn r7d4_mofe_carry_publication_day(theta_m: f64, carry_enabled: bool) -> DirectP
             depression_storage_capacity_m: 0.0,
         }),
     });
-    day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
     day.hydrology_projection_inputs = Some(r6f_typed_process_projection());
     day
 }
@@ -928,7 +934,7 @@ fn r6h_typed_second_day_from_carried(
     let mut second_day = r6f_typed_calendar_day(2);
     let soil_evaporation_m = carried_theta_m / 100.0;
     second_day.evapotranspiration_compute_inputs =
-        Some(r6h_typed_evapotranspiration_inputs(soil_evaporation_m));
+        Some(r6h_typed_evapotranspiration_inputs(soil_evaporation_m, 1));
     second_day.hydrology_projection_inputs = Some(process_projection);
     second_day
 }
@@ -992,6 +998,8 @@ fn r6f_typed_second_day(
     process_projection: DirectHydrologyProjectionInputs,
 ) -> DirectPublicationDayInput {
     let mut second_day = r6f_typed_calendar_day(2);
+    second_day.evapotranspiration_compute_inputs =
+        Some(r6h_typed_evapotranspiration_inputs(0.0, 1));
     second_day.hydrology_projection_inputs = Some(process_projection);
     second_day
 }
@@ -1031,17 +1039,20 @@ fn r6f_typed_subsurface_inputs(
 }
 
 fn r6f_typed_evapotranspiration_inputs() -> DirectEvapotranspirationComputeInputs {
-    r6h_typed_evapotranspiration_inputs(0.010)
+    r6h_typed_evapotranspiration_inputs(0.010, 0)
 }
 
 fn r6h_typed_evapotranspiration_inputs(
     soil_evaporation_m: f64,
+    snapshot_day: usize,
 ) -> DirectEvapotranspirationComputeInputs {
     DirectEvapotranspirationComputeInputs {
         et_demand_m: soil_evaporation_m,
         leaf_area_index: 0.0,
         canopy_height_m: 0.0,
         canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(snapshot_day),
         residue_interception_m: 0.0,
         same_pass_infiltration_m: 0.0,
         outside_water_depth_m: 0.0,
@@ -1069,6 +1080,7 @@ fn r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries() {
         .expect("valid direct skeleton identity should construct");
     let mut frame =
         DirectRunFrame::skeleton(identity).expect("direct skeleton frame should construct");
+    bind_fixture_residue_snapshots(&mut frame);
     let executor = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly);
 
     let report = executor
@@ -1113,6 +1125,7 @@ fn r5a_direct_skeleton_commits_day_state_back_to_lane_state() {
     frame.lanes[0].transfer.upstream_flow_m = 0.125;
     frame.lanes[0].transfer.surface_hourly_weights[5] = 1.0;
     frame.lanes[0].day_inputs = vec![r5a_peak_runoff_day_inputs(); 3];
+    bind_fixture_residue_snapshots(&mut frame);
     let executor = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly);
 
     let report = executor
@@ -1618,6 +1631,8 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
         leaf_area_index: 1.2,
         canopy_height_m: 0.35,
         canopy_cover_fraction: 0.45,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0002,
         same_pass_infiltration_m: 0.006,
         outside_water_depth_m: 0.0,
@@ -1638,6 +1653,7 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
         flat_residue_offset_kg_m2: 0.01,
         buried_residue_kg_m2: 0.005,
         cover_fraction: 0.35,
+        ..crate::DirectResiduePartitionInputs::zero()
     };
     day.snow_coupling_inputs = DirectSnowCouplingInputs {
         snow_coupling_handoff_m: 0.002,

@@ -305,6 +305,9 @@ fn r5d_day_after_residue_partition() -> DirectDayFrame {
         .expect("R5C decomposition should pass before R5D");
     day.run_r5c_residue_partition_phase()
         .expect("R5C residue partition should pass before R5D");
+    day.evapotranspiration_compute_inputs.residue_mass_kg_m2 = 0.0;
+    day.evapotranspiration_compute_inputs
+        .residue_mass_snapshot_day = Some(day.day_index);
     day
 }
 

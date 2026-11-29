@@ -1,4 +1,4 @@
-use super::direct_runtime_test_lock;
+use super::{bind_fixture_residue_snapshot_input, direct_runtime_test_lock};
 use crate::{
     DirectActiveFrostPartitionInputs, DirectCanopyInterceptionInputs, DirectDayFrame,
     DirectEvapotranspirationSurfaceDownstreamOperands,
@@ -1370,6 +1370,7 @@ fn sample_publication_day_input() -> DirectPublicationDayInput {
     });
     // The fixture starts from the skeleton's explicitly unfrozen lane state.
     day_input.water_balance_pre_frozen_m = Some(0.0);
+    bind_fixture_residue_snapshot_input(&mut day_input, 0);
     day_input.initial_soil_water_m = Some(0.200);
     day_input.percolation_inputs = Some(DirectPercolationInputs {
         soil_water_initial_m: 0.200,

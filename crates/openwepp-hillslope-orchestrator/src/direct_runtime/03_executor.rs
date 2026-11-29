@@ -348,15 +348,9 @@ impl DirectFrameExecutor {
                 Self::apply_publication_day_input(&mut day_frame, &day_input)?;
                 let raw_frost = day_frame.winter_frost_outcome.as_ref();
                 let pre_day_water_balance = DirectPublicationPreDayWaterBalance {
-                    liquid_m: day_frame.water.soil_water_m,
-                    frozen_m: day_input.water_balance_pre_frozen_m.ok_or(
+                    depths_m: DirectPublicationPreDayWaterDepths { liquid: day_frame.water.soil_water_m, frozen: day_input.water_balance_pre_frozen_m.ok_or(
                         DirectRuntimeError::MissingDirectUpstream { upstream: "runner frost pre-day authority" },
-                    )?,
-                    frost_net_liquid_delta_m: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
-                    frost_exchange_frozen_before_m: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m),
-                    frost_exchange_frozen_after_m: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m),
-                    watpdg_m: raw_frost.map_or(0.0, |value| value.watpdg_m),
-                    watbtm_m: raw_frost.map_or(0.0, |value| value.watbtm_m),
+                    )?, frost_net_liquid_delta: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m), frost_exchange_frozen_before: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m), frost_exchange_frozen_after: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m), watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m), watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m) },
                 };
                 Self::run_day_spans(
                     &mut day_frame,
@@ -890,7 +884,7 @@ impl DirectFrameExecutor {
             day_frame.evapotranspiration_compute_inputs = evapotranspiration_compute_inputs;
         }
         if let Some(decomposition_inputs) = day_input.decomposition_inputs {
-            day_frame.decomposition_inputs = decomposition_inputs;
+            *day_frame.decomposition_inputs = decomposition_inputs;
         }
         if let Some(residue_partition_inputs) = day_input.residue_partition_inputs {
             day_frame.residue_partition_inputs = residue_partition_inputs;
@@ -1383,13 +1377,18 @@ mod cqr_executor_tests {
     }
 
     fn calendar_input() -> DirectPublicationDayInput {
-        DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
+        let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
             year: 2026,
             julian_day: 1,
             month: 1,
             day_of_month: 1,
             water_year: 2026,
-        })
+        });
+        let mut evapotranspiration = DirectEvapotranspirationComputeInputs::zero();
+        evapotranspiration.residue_mass_kg_m2 = 0.0;
+        evapotranspiration.residue_mass_snapshot_day = Some(0);
+        input.evapotranspiration_compute_inputs = Some(evapotranspiration);
+        input
     }
 
     #[test]
@@ -1406,7 +1405,7 @@ mod cqr_executor_tests {
         input.percolation_inputs = Some(DirectPercolationInputs::neutral());
         input.infiltration_depression_inputs = Some(day.infiltration_depression_inputs.clone());
         input.subsurface_compute_inputs = Some(DirectSubsurfaceComputeInputs::neutral());
-        input.decomposition_inputs = Some(day.decomposition_inputs);
+        input.decomposition_inputs = Some(*day.decomposition_inputs);
         input.residue_partition_inputs = Some(day.residue_partition_inputs);
         input.annual_growth_inputs = Some(day.annual_growth_inputs);
         input.perennial_growth_inputs = Some(day.perennial_growth_inputs);

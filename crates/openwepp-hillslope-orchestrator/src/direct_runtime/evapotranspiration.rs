@@ -392,6 +392,11 @@ impl DirectDayFrame {
         let inputs = &self.evapotranspiration_compute_inputs;
         self.validate_required_growth_context_for_r4n(inputs)?;
         validate_surface_inputs(inputs)?;
+        if inputs.residue_mass_snapshot_day != Some(self.day_index) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "evapotranspiration.residue_mass_snapshot_day",
+            });
+        }
 
         let mut layers = percolation.layer_state_after.clone();
         validate_et_layers("evapotranspiration.layers", &layers)?;
@@ -632,6 +637,11 @@ pub struct DirectEvapotranspirationComputeInputs {
     pub leaf_area_index: f64,
     pub canopy_height_m: f64,
     pub canopy_cover_fraction: f64,
+    /// Baseline `cv=rmagt+sum(rmogt)` residue mass in kg m^-2.
+    pub residue_mass_kg_m2: f64,
+    /// Producer day of the immutable `cv` snapshot.  A missing stamp is not
+    /// equivalent to a physically zero residue mass.
+    pub residue_mass_snapshot_day: Option<usize>,
     pub residue_interception_m: f64,
     pub same_pass_infiltration_m: f64,
     pub outside_water_depth_m: f64,
@@ -651,6 +661,8 @@ impl DirectEvapotranspirationComputeInputs {
             leaf_area_index: 0.0,
             canopy_height_m: 0.0,
             canopy_cover_fraction: 0.0,
+            residue_mass_kg_m2: 0.0,
+            residue_mass_snapshot_day: None,
             residue_interception_m: 0.0,
             same_pass_infiltration_m: 0.0,
             outside_water_depth_m: 0.0,
@@ -948,7 +960,7 @@ pub(super) fn pmet_raw_soil_evaporation_m(
 ) -> f64 {
     if potes_m > et.residue_interception_m {
         let bpotes_m = potes_m - et.residue_interception_m;
-        let eaj = (-0.5 * (et.canopy_cover_fraction + 0.1)).exp();
+        let eaj = (-0.5 * (et.residue_mass_kg_m2 + 0.1)).exp();
         let kcmax = 1.2 + (0.04 * (fwv_m_s - 2.0) - 0.004 * (rhd_pct - 45.0)) * height_factor;
         let kecon =
             (soil_evaporation_coefficient * evaporation_reduction_coefficient).min(eaj * kcmax);
@@ -1263,6 +1275,15 @@ fn validate_surface_inputs(
         WB15_CANCOV_MAX,
     )?;
     validate_nonnegative_direct_m(
+        "evapotranspiration.residue_mass_kg_m2",
+        inputs.residue_mass_kg_m2,
+    )?;
+    if inputs.residue_mass_snapshot_day.is_none() {
+        return Err(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "residue cv producer snapshot",
+        });
+    }
+    validate_nonnegative_direct_m(
         "evapotranspiration.residue_interception_m",
         inputs.residue_interception_m,
     )?;
@@ -1368,7 +1389,7 @@ fn compute_manual_surface_et_demand(
 ) -> Result<SurfaceEtDemandComponents, DirectRuntimeError> {
     let soil_evaporation_partition_potential_m = inputs.et_demand_m
         * (-WB17_CANOPY_EAJ_COEFFICIENT
-            * (inputs.canopy_cover_fraction + WB17_CANOPY_BARE_SOIL_OFFSET))
+            * (inputs.residue_mass_kg_m2 + WB17_CANOPY_BARE_SOIL_OFFSET))
             .exp();
     validate_nonnegative_direct_m(
         "evapotranspiration.soil_evaporation_partition_potential_m",
@@ -1810,5 +1831,35 @@ mod soil_evaporation_withdrawal_tests {
             }
             assert_eq!(layers[0].theta_m.to_bits(), before);
         }
+    }
+
+    #[test]
+    fn residue_mass_not_canopy_controls_manual_attenuation() {
+        let mut bare = DirectEvapotranspirationComputeInputs::zero();
+        bare.et_demand_m = 0.01;
+        bare.canopy_cover_fraction = 0.0;
+        let bare_demand = compute_manual_surface_et_demand(&bare)
+            .expect("bare demand is valid")
+            .soil_evaporation_with_residue_m;
+        let mut residue = bare.clone();
+        residue.residue_mass_kg_m2 = 2.0;
+        let residue_demand = compute_manual_surface_et_demand(&residue)
+            .expect("residue demand is valid")
+            .soil_evaporation_with_residue_m;
+        assert!(
+            residue_demand < bare_demand,
+            "residue mass must attenuate soil evaporation"
+        );
+    }
+
+    #[test]
+    fn residue_mass_snapshot_is_required_even_when_mass_is_zero() {
+        let inputs = DirectEvapotranspirationComputeInputs::zero();
+        assert!(matches!(
+            validate_surface_inputs(&inputs),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "residue cv producer snapshot"
+            })
+        ));
     }
 }

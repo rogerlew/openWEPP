@@ -46,6 +46,7 @@ mod tests {
     include!("tests03/stage3_evaluation_publication_parity.rs");
     include!("tests03/wat5_output_transaction.rs");
     include!("tests03/mofe_mi_provenance.rs");
+    include!("tests03/residue_runner_custody.rs");
 
     #[test]
     fn wat5_named_unit_conversions_validate_known_vectors_and_domains() {
@@ -1023,10 +1024,7 @@ mod tests {
         assert!(
             manifest_json
                 .pointer("/runtime_selection/fallback_reason")
-                .is_none()
-                || manifest_json
-                    .pointer("/runtime_selection/fallback_reason")
-                    .is_some_and(serde_json::Value::is_null),
+                .is_none_or(serde_json::Value::is_null),
             "default direct production should not report a fallback reason"
         );
         assert_json_i64(
@@ -1073,10 +1071,7 @@ mod tests {
         assert!(
             manifest_json
                 .pointer("/runtime_selection/fallback_reason")
-                .is_none()
-                || manifest_json
-                    .pointer("/runtime_selection/fallback_reason")
-                    .is_some_and(serde_json::Value::is_null),
+                .is_none_or(serde_json::Value::is_null),
             "activated default candidate should not report a fallback reason"
         );
         assert_eq!(
@@ -1131,10 +1126,7 @@ mod tests {
         assert!(
             manifest_json
                 .pointer("/runtime_selection/fallback_reason")
-                .is_none()
-                || manifest_json
-                    .pointer("/runtime_selection/fallback_reason")
-                    .is_some_and(serde_json::Value::is_null),
+                .is_none_or(serde_json::Value::is_null),
             "legacy sidecar discovery direct default must not report a fallback reason"
         );
         assert_eq!(
@@ -1659,7 +1651,7 @@ mod tests {
                 interception_storage_mm: None,
             },
             erosion: DirectPublicationErosionOperands::absent_authority(),
-            water_balance: Default::default(),
+            water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
         };
 
         assert!(direct_publication_has_only_zero_or_absent_operands(
@@ -1916,7 +1908,7 @@ mod tests {
                 hourly_sediment_mass_kg: None,
                 enrichment_ratio: None,
             },
-            water_balance: Default::default(),
+            water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
         };
         DirectRunPublicationFrame {
             identity,
@@ -2070,7 +2062,7 @@ mod tests {
                 hourly_sediment_mass_kg: None,
                 enrichment_ratio: None,
             },
-            water_balance: Default::default(),
+            water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
         }
     }
 
@@ -2482,6 +2474,10 @@ mod tests {
         assert!(direct_production_typed_growth_crop_authority(&missing_scalar, 1, 1).is_err());
 
         let residue = DirectProductionResidueCoverState {
+            standing_residue_kg_m2: 0.0,
+            cropland_residue_ids: [1, 0, 0],
+            cropland_ridge_kg_m2: [0.0; 3],
+            cropland_rill_kg_m2: [0.0; 3],
             interrill_ground_residue_kg_m2: 0.0,
             rill_ground_residue_kg_m2: 0.0,
             surface_residue_kg_m2: 0.0,

@@ -1,0 +1,195 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:125:
+ pub fn cropland_flat_residue_water_factor(
+     layers: &[DirectSubsurfaceLayerState],
+ ) -> Result<f64, DirectRuntimeError> {
+-    let layer = layers.first().ok_or(DirectRuntimeError::DirectDomainViolation {
+-        field: "cropland_residue.first_complete_normalized_cell",
+-    })?;
++    let layer = layers
++        .first()
++        .ok_or(DirectRuntimeError::DirectDomainViolation {
++            field: "cropland_residue.first_complete_normalized_cell",
++        })?;
+     validate_nonnegative_direct_m("cropland_residue.layer.theta_m", layer.theta_m)?;
+     validate_nonnegative_direct_m(
+         "cropland_residue.layer.residual_theta",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:154:
+             field: "cropland_residue.optwat",
+         });
+     }
+-    let sumwat = (layer.theta_m
+-        + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m))
+-        / 0.20;
++    let sumwat =
++        (layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m)) / 0.20;
+     validate_nonnegative_direct_m("cropland_residue.sumwat", sumwat)?;
+     Ok(if sumwat <= optwat {
+         sumwat / optwat
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:177:
+     validate_finite("cropland_residue.temperature_min_c", temperature_min_c)?;
+     validate_nonnegative_direct_m("cropland_residue.precipitation_m", precipitation_m)?;
+     validate_unit_fraction("cropland_residue.flat_water_factor", flat_water_factor)?;
+-    let temperature_factor = cropland_temperature_factor(
+-        temperature_max_c,
+-        temperature_min_c,
+-    )?;
++    let temperature_factor = cropland_temperature_factor(temperature_max_c, temperature_min_c)?;
+     let tave = f64::midpoint(temperature_max_c, temperature_min_c);
+     let standing_water_factor = if tave <= 0.0 {
+         0.0
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:187:
+     } else {
+         (precipitation_m / STANDING_RAIN_SATURATION_M).min(1.0)
+     };
+-    validate_unit_fraction("cropland_residue.standing_water_factor", standing_water_factor)?;
++    validate_unit_fraction(
++        "cropland_residue.standing_water_factor",
++        standing_water_factor,
++    )?;
+     Ok((
+         temperature_factor.min(standing_water_factor),
+         temperature_factor.min(flat_water_factor),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:170:
+ mod subsurface;
+ 
+ pub use decomposition::{
+-    CroplandResidueCustodyState, CroplandResidueCustodyUpdate,
++    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
++    DirectDecompositionActiveContext, DirectDecompositionDownstreamOperands,
++    DirectDecompositionInputs, DirectDecompositionShadowProjection, DirectDecompositionSpanReport,
++    DirectDecompositionState, DirectResiduePartitionDownstreamOperands,
++    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
++    DirectResiduePartitionSpanReport, DirectResiduePartitionState,
+     cropland_flat_residue_water_factor, cropland_residue_environments,
+-    DirectDecompositionAction, DirectDecompositionActiveContext,
+-    DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
+-    DirectDecompositionShadowProjection, DirectDecompositionSpanReport, DirectDecompositionState,
+-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
+-    DirectResiduePartitionShadowProjection, DirectResiduePartitionSpanReport,
+-    DirectResiduePartitionState, residue_ground_cover_fraction,
++    residue_ground_cover_fraction,
+ };
+ pub use diagnostic_events::{
+     DirectEvapotranspirationTraceEvent, DirectPercolationTraceEvent,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:14:
+ use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductionStateSymbol};
+ 
+ pub use direct_runtime::{
+-    DIRECT_PHASE_COUNT, DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT,
+-    DIRECT_R3B_PHASE_SPAN_COUNT, DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN,
+-    DIRECT_R3C_PHASE_SPAN_COUNT, DIRECT_R4A_PHASE_SPAN_COUNT, DIRECT_R4A_RUNOFF_PARTITION_SPAN,
+-    DIRECT_R4B_PHASE_SPAN_COUNT, DIRECT_R4B_STORAGE_RECONCILIATION_SPAN,
+-    DIRECT_R4C_PHASE_SPAN_COUNT, DIRECT_R4C_STORAGE_INPUT_SPAN, DIRECT_R4D_DEEP_SEEPAGE_SPAN,
+-    DIRECT_R4D_PHASE_SPAN_COUNT, DIRECT_R4E_PHASE_SPAN_COUNT, DIRECT_R4E_SUBSURFACE_LOSS_SPAN,
++    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DIRECT_PHASE_COUNT,
++    DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT, DIRECT_R3B_PHASE_SPAN_COUNT,
++    DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN, DIRECT_R3C_PHASE_SPAN_COUNT,
++    DIRECT_R4A_PHASE_SPAN_COUNT, DIRECT_R4A_RUNOFF_PARTITION_SPAN, DIRECT_R4B_PHASE_SPAN_COUNT,
++    DIRECT_R4B_STORAGE_RECONCILIATION_SPAN, DIRECT_R4C_PHASE_SPAN_COUNT,
++    DIRECT_R4C_STORAGE_INPUT_SPAN, DIRECT_R4D_DEEP_SEEPAGE_SPAN, DIRECT_R4D_PHASE_SPAN_COUNT,
++    DIRECT_R4E_PHASE_SPAN_COUNT, DIRECT_R4E_SUBSURFACE_LOSS_SPAN,
+     DIRECT_R4F_EVAPOTRANSPIRATION_SPAN, DIRECT_R4F_PHASE_SPAN_COUNT, DIRECT_R4G_PHASE_SPAN_COUNT,
+     DIRECT_R4G_SNOW_COUPLING_SPAN, DIRECT_R4I_LIQUID_INPUT_SPAN, DIRECT_R4I_PHASE_SPAN_COUNT,
+     DIRECT_R4J_PHASE_SPAN_COUNT, DIRECT_R4J_RUNON_CARRY_SPAN,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:121:
+     DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S, Wave1InterOfeContinuity,
+     Wave1ShearClassification, Wave1ShearRegime, compute_direct_canopy_interception,
+     compute_direct_wave1_continuity, compute_direct_wave1_continuity_quantum,
+-    derive_wave1_slope_segments, direct_native_canopy_height_m, direct_runtime_audit_snapshot,
+-    CroplandResidueCustodyState, CroplandResidueCustodyUpdate,
+-    cropland_flat_residue_water_factor, cropland_residue_environments,
+-    erosion_sheart, record_direct_runtime_compatibility_edge_invocation,
++    cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
++    direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
++    record_direct_runtime_compatibility_edge_invocation,
+     record_direct_runtime_ksatadj_effective_conductivity_evaluation,
+     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+     validate_direct_native_canopy_height_parameters, wave1_classifier_shear,
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0382]: use of moved value: `residue_crop`
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:204:32
+     |
+ 162 |         let residue_crop = if growth.active {
+     |             ------------ move occurs because `residue_crop` has type `std::option::Option<DirectGrowthActiveCropSelection<'_>>`, which does not implement the `Copy` trait
+...
+ 177 |         let native_without_standing_donor = residue_crop
+     |                                             ------------ help: consider calling `.as_ref()` or `.as_mut()` to borrow the type's contents
+ 178 |             .and_then(|selection| selection.crop.forest_phenology)
+     |              ----------------------------------------------------- `residue_crop` moved due to this method call
+...
+ 204 |             let residue_crop = residue_crop.ok_or_else(|| direct_growth_failure(
+     |                                ^^^^^^^^^^^^ value used here after move
+     |
+note: `std::option::Option::<T>::and_then` takes ownership of the receiver `self`, which moves `residue_crop`
+    --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/option.rs:1541:32
+help: you could `clone` the value and consume it, if the `DirectGrowthActiveCropSelection<'_>: Clone` trait bound could be satisfied
+     |
+ 177 |         let native_without_standing_donor = residue_crop.clone()
+     |                                                         ++++++++
+help: consider annotating `DirectGrowthActiveCropSelection<'_>` with `#[derive(Clone)]`
+     |
+1478 + #[derive(Clone)]
+1479 | struct DirectGrowthActiveCropSelection<'a> {
+     |
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.01s
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0204]: the trait `Copy` cannot be implemented for this type
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:320:8
+    |
+319 | #[derive(Clone, Copy)]
+    |                 ---- in this derive macro expansion
+320 | struct DirectProductionResidueCoverAuthority {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+328 |     residue_plants: Vec<DirectProductionResiduePlantAuthority>,
+    |     ---------------------------------------------------------- this field does not implement `Copy`
+
+For more information about this error, try `rustc --explain E0204`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: field `cf` is never read
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:334:40
+    |
+334 |     Cropland { oratea: f64, fact: f64, cf: f64 },
+    |     -------- field in this variant     ^^
+    |
+    = note: `DirectProductionResiduePlantAuthority` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `residue_crop` is never used
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:1342:8
+     |
+1179 | impl DirectProductionGrowthAuthority {
+     | ------------------------------------ method in this implementation
+...
+1342 |     fn residue_crop(
+     |        ^^^^^^^^^^^^
+
+warning: `openwepp-runner` (lib) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.77s

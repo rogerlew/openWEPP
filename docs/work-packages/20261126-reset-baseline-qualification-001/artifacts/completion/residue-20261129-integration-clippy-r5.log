@@ -1,0 +1,65 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+   --> crates/openwepp-runner/src/hillslope/laned_shadow.rs:692:61
+    |
+692 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+    |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    |
+help: a struct with a similar name exists
+    |
+692 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+692 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+    |
+
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1654:61
+     |
+1654 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+     |
+help: a struct with a similar name exists
+     |
+1654 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+1654 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+     |
+
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1911:61
+     |
+1911 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+     |
+help: a struct with a similar name exists
+     |
+1911 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+1911 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+     |
+
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:2065:61
+     |
+2065 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+     |
+help: a struct with a similar name exists
+     |
+2065 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+2065 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+     |
+
+error[E0599]: no method named `parse` found for type `f64` in the current scope
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:431:11
+    |
+431 |     value.parse::<u32>().map_err(|_| HillslopeCliError::RuntimeSurfaceFailure {
+    |           ^^^^^ method not found in `f64`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0433, E0599.
+For more information about an error, try `rustc --explain E0433`.
+error: could not compile `openwepp-runner` (lib test) due to 5 previous errors

@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:5:
+     DirectDayFrame, DirectDecompositionAction, DirectDecompositionActiveContext,
+     DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
+     DirectDecompositionShadowProjection, DirectDecompositionState, DirectPhaseKind,
+-    DirectResidueCustodyRegime,
+-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
+-    DirectResiduePartitionShadowProjection, DirectResiduePartitionState, DirectRunIdentity,
+-    DirectRuntimeError, reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
++    DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
++    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
++    DirectResiduePartitionState, DirectRunIdentity, DirectRuntimeError,
++    reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+ };
+ 
+ const EPS: f64 = 1.0e-12;

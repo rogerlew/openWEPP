@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 30
+contract_version: 31
 producer_scope:
   - Potential and actual evapotranspiration partition surfaces
   - Evaporation/transpiration stress and availability-limited ET surfaces
@@ -68,7 +68,7 @@ Out of scope:
 | REF-EVAP-LEGACY-PMET | `/workdir/wepp-forest_260430_baseline/src/evappm.for:181-297` and `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:557-559` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline Penman-Monteith ET-demand branch authority (`evappm`) selected by `iflget != 1`, including `kcb`/`rawp` crop coefficients and final-hour hourly call-order. | `[DIRECT][Static]` |
 | REF-EVAP-LEGACY-PMET-DEMAND | `/workdir/wepp-forest_260430_baseline/src/evappm.for:181-388` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline-authoritative PMET demand subset: FAO-56 reference ET (`etorc`), basal crop coefficient adjustment (`kcbadj`/`kcbcon`), evaporation-reduction coefficient (`etkr`), water-stress coefficient (`etks`), potential soil evaporation (`potes`), residue-intercepted soil evaporation (`es`), and plant transpiration (`ep`) before post-ET soil redistribution. | `[DIRECT][Static]` |
 | REF-EVAP-LEGACY-PMET-SEAM | `/workdir/wepp-forest_260430_baseline/src/evappm.for:430-523`, `/workdir/wepp-forest_260430_baseline/src/swu.for:122-191`, and `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:978-981` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline PMET seam authority: `evappm` computes non-negative soil/residue evaporation `es`, transpiration demand `ep`, and `et = es + ep`; when `es - resint < 0`, `evappm` returns `-xx` to top-layer storage rather than publishing a material negative `es`; later `swu` consumes positive `ep` for root-zone uptake and publishes final `ep = Σu(k)`. PMET-mode WB17 must not re-run Priestley-Taylor/LAI partition on `pmet.ep_m`. | `[DIRECT][Static]` |
-| REF-EVAP-LEGACY-RESIDUE-MASS | `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:531-537`, `watbal.for:477-483`, `ccrpvr1.inc:18-22`, `evap.for:160-162`, and `evappm.for:438-448`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline `cv = rmagt + sum(rmogt)` is standing plus surface residue mass in `kg m^-2`, consumed by `eaj = exp(-0.5*(cv+0.1))`; it is not canopy-cover fraction or intercepted-water depth. Chapter-versus-baseline attenuation authority remains subject to GAP-EVAP-012. | `[DIRECT][Static]` |
+| REF-EVAP-LEGACY-RESIDUE-MASS | `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:531-537`, `watbal.for:477-483`, `ccrpvr1.inc:18-22`, `evap.for:160-162`, and `evappm.for:438-448`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline `cv = rmagt + sum(rmogt)` is standing plus surface residue mass in `kg m^-2`, consumed by `eaj = exp(-0.5*(cv+0.1))`; it is not canopy-cover fraction or intercepted-water depth. The owner-adopted baseline migration target selects this expression; Chapter-5 Eq. [5.2.13] is not co-applied. | `[DIRECT][Static]` |
 | REF-EVAP-LEGACY-POST-ET-UL | `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:557-590`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline-authoritative WB17/WB18 seam: after final-hour `evap`/`evappm`, lower layers above upper limit are redistributed upward before drainage/lateral and `swu`; with outside water (`fin > 1.0e-6`), the active cap is `max(ul(i)-frzw(i),0)`, otherwise it is `ul(i)`. | `[DIRECT][Static]` |
 | REF-EVAP-LEGACY-SUNMAP-RADPOT | `/workdir/wepp-forest_260430_baseline/src/sunmap.for:181-234` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline horizontal-surface potential radiation (`radpot`) used by `evappm` to derive `rso` when runtime climate projection does not provide `radpot` directly. | `[DIRECT][Static]` |
 | REF-EVAP-INFILE-PMET | `SC-INFILE-PMETPARA-001` | Canonical sidecar discoverability, `iflget`, crop-key lookup, `kcb`, `rawp`, and fallback-observability authority. | `[DIRECT][Static]` |
@@ -88,7 +88,8 @@ Out of scope:
 | `Esb` | `m d^-1` | Bare-soil and residue-adjusted process-rate lineage for actual soil evaporation (Eq. [5.2.12], [5.2.13]); final published `Es` depth is declared separately. | soil-evaporation stage logic | root-zone ET withdrawal |
 | `Tr`, `d2` | `mm d^-0.5`, `d` | Soil transmissivity and stage-two day counter driving Eq. [5.2.11]-[5.2.12]. | soil parameterization + stage state | stage-two evaporation computation |
 | `s1`, `s2`, `tu`, `tv` | `m`, `m`, `m`, `d` | Baseline stage-memory state surfaces controlling stage-one/stage-two soil-evaporation transition dynamics. | ET stage-memory pathway | stage-transition and `Es` branch logic |
-| `Cr` | `kg ha^-1` | Plant residue mass for evaporation attenuation (Eq. [5.2.13]). | residue/crop state | soil-evaporation attenuation |
+| `Cr` | `kg ha^-1` | Chapter-5 plant-residue quantity for the printed Eq. [5.2.13]. It is not the legacy-compatible runtime input below. | residue/crop state | Chapter-5 reference relation |
+| `cv` | `kg m^-2` | Legacy-compatible ET attenuation mass: daily snapshot `rmagt + sum(rmogt)` of standing plus all flat-on-ground residue cohorts. | residue boundary publisher | manual `evap` and PMET `evappm` attenuation |
 | `L` | `m^2 m^-2` | Leaf area index for ET partition and transpiration adjustment. | crop-growth state | ET partition and LAI adjustment |
 | `dx`, `ds` | `m` | Maximum and realized soil-evaporation depth (Eq. [5.3.1]-[5.3.2]). | ET root-zone pathway | soil-layer water updates |
 | `UPi`, `Ui` | `m d^-1` | Potential and actual layer `i` plant water-use rates (Eq. [5.3.3]-[5.3.4]). | ET root-zone pathway | stress-factor and layer-water updates |
@@ -116,7 +117,7 @@ Out of scope:
 |---|---|
 | Scheduler phase metadata | `phase_name`, `phase_class`, `consumer_adapter` |
 | ET consumer-boundary state family | `nsl`, `solthk`, `thetdr`, `thetfc`, `ssc` |
-| Current WB17 ET implementation inputs (not residue-lineage conformance) | `wb11_soil_water`, `wb11_et_demand`, `lai`, `cancov`, `wb17_residue_interception`; required mass-based attenuation custody is missing under GAP-EVAP-012 |
+| Legacy-compatible residue attenuation boundary | finite non-negative `cv_kg_m2 = rmagt_kg_m2 + Σ rmogt_kg_m2`, captured after the pre-ET decomposition pass and before final-hour ET; post-ET harvest reaches the next day's snapshot; `cancov` and intercepted-water remain distinct consumers |
 | WB11 ET-demand branch lineage | `pmetpara.mode.sidecar_present`, `pmetpara.mode.iflget`, selected `kcb`, selected `rawp`, selected PMET crop row, actual ET seed branch, `etorc`, `kcbadj`, `kcbcon`, `etke`, `etkr`, `etks`, `TEW`, `REW`, `wfevp`, `TAW`, `RAW`, `wftrp`, `pmet.es_m`, `pmet.ep_m`, optional `pmet.es_storage_return_m` |
 | Same-pass infiltration cadence lineage | `wb12_infiltration` or WB14-derived same-pass infiltration lineage before ET execution |
 | Baseline-authoritative ET stage-memory/state family | `s1`, `s2`, `tu`, `tv`, `wb18_perc_theta_####`, `wb18_perc_ul_####`, optional `wb18_perc_frzw_####`, `dg_####`, `thetdr_####`, `frozen_depth_####` |
@@ -133,11 +134,11 @@ Out of scope:
 ### Mutated State Surfaces
 
 WB17 mutates ET boundary surfaces deterministically:
-- current nonconforming bare-soil partition uses
-  `Esp = wb11_et_demand * exp(-0.5 * (cancov + 0.1))`. This describes the
-  implementation defect, not baseline authority: baseline `eaj` consumes
-  residue mass `cv`. GAP-EVAP-012 blocks production conformance pending
-  mass custody and Chapter/baseline regime adjudication.
+- legacy-compatible bare-soil attenuation is `eaj = exp(-0.5 * (cv + 0.1))`.
+  The baseline migration target selects this pinned routine expression, with
+  `cv` in `kg m^-2`; `cancov` and residue-intercepted water are not aliases for
+  `cv`. Chapter-5 Eq. [5.2.13] remains cited provenance for residue attenuation,
+  but its printed `Cr` relation is not an additional runtime law on this path.
 - residue-adjusted soil demand: `Esp_soil = max(Esp - wb17_residue_interception, 0)`.
 - stage-memory reduction: optional `s1`, `s2`, `tu`, `tv` state transitions
   reduce `Esp_soil` before layer extraction when the full stage family is
@@ -174,15 +175,14 @@ WB17 mutates ET boundary surfaces deterministically:
 
 ## Algorithm Specification (WB17 ET Production Execution)
 
-1. Require finite ET inputs and enforce non-negative domains. The current
-   implementation validates `wb11_soil_water`, `wb11_et_demand`, `lai`,
-   `cancov` and `wb17_residue_interception`; those inputs do not supply the
-   missing residue-mass custody required for attenuation (GAP-EVAP-012).
+1. Require finite ET inputs and enforce non-negative domains, including the
+   published finite non-negative `cv` custody payload. `cancov` and
+   `wb17_residue_interception` remain distinct inputs and cannot satisfy it.
 2. The pinned uncovered-soil reference expression is
    `eaj = exp(-0.5 * (cv + 0.1))` with mass-based `cv`, not `cancov`.
-   Its relationship to Chapter-5 attenuation must be adjudicated before claiming
-   a conforming production attenuation branch; substituting canopy fraction
-   or applying both laws is forbidden. LAI-adjusted plant transpiration demand
+   This owner-selected baseline migration law is the sole production attenuation
+   law; substituting canopy fraction or applying Chapter-5 Eq. [5.2.13] in
+   addition is forbidden. LAI-adjusted plant transpiration demand
    remains derived from `lai` and `wb11_et_demand`.
 3. Compute explicit residue evaporation partition (`Er`) and remaining
    soil-evaporation demand (`Es`) before soil-water extraction.
@@ -219,7 +219,7 @@ WB17 mutates ET boundary surfaces deterministically:
 | INV-EVAP-001 | Potential ET partition invariant: partition equations (Eq. [5.2.8]-[5.2.9]) must be applied so that emitted potential components satisfy `Eu = Esp + Etp` within declared tolerance in ET-depth units. | hard-fail | REF-EVAP-CH5-PART, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-002 | Potential ET input-domain invariant: selected potential ET pathway (Eq. [5.2.1] or [5.2.2]) requires finite climate inputs and explicit pathway declaration; negative or undefined `Eu` is invalid. | hard-fail | REF-EVAP-CH5-POT, REF-EVAP-CH2-FORCING, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-003 | Bare-soil stage invariant: stage-one/stage-two evaporation transitions and transmissivity dependence must follow Eq. [5.2.10]-[5.2.12], including explicit restart to stage one when precipitation satisfies accumulated stage-two evaporation condition. | hard-fail | REF-EVAP-CH5-STAGE | `[DIRECT][Static]` |
-| INV-EVAP-004 | Residue attenuation invariant: actual soil evaporation must follow Eq. [5.2.13], `Es = Esb * exp(-0.000064 * Cr)`, with finite non-negative `Cr` in `kg ha^-1` and `Esb` in `m d^-1`; the coefficient has reciprocal residue-mass units. The attenuation follows bare-soil stage calculation and precedes soil-layer extraction. At `Cr = 0`, `Es = Esb`; increasing residue mass cannot increase `Es`, and `0 <= Es <= Esb`. The distinct pinned-baseline mass-based expression is not an interchangeable implementation of this equation; GAP-EVAP-012 blocks a conformance claim until their regime/precedence is adjudicated. | hard-fail | REF-EVAP-CH5-STAGE, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+| INV-EVAP-004 | Legacy-compatible residue attenuation invariant: manual `evap` and PMET `evappm` must consume the same finite non-negative daily `cv = rmagt + Σrmogt` in `kg m^-2`, captured once after the pre-ET decomposition pass and before final-hour ET; post-ET harvest appears in the next day's snapshot. Attenuation is `eaj = exp(-0.5*(cv+0.1))`, monotone non-increasing in `cv`; at `cv=0`, `eaj=exp(-0.05)`. `cancov`, `resint`, buried residue, roots, and a lone surface-litter pool are not aliases for `cv`. Chapter-5 Eq. [5.2.13] and `Cr` remain a cited scientific reference but are not co-applied or unit-converted into this baseline-authoritative migration expression. Missing, non-finite, negative, stale, or branch-divergent `cv` is a typed hard failure. | hard-fail | REF-EVAP-CH5-STAGE, REF-EVAP-LEGACY-RESIDUE-MASS, REF-EVAP-LEGACY-HOURLY-ORDER, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-005 | Soil-evaporation depth invariant: Eq. [5.3.1]-[5.3.2] constraints hold with `0 <= ds <= dx`; if snowpack water satisfies `Es`, soil-water extraction branch remains zero. | hard-fail | REF-EVAP-CH5-DIST, REF-EVAP-CH5-SNOW, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-006 | Root-zone uptake distribution invariant: layer-wise potential uptake distribution (Eq. [5.3.3]) must preserve declared root-depth weighting and emit non-negative `UPi` values with finite layer sums. | hard-fail | REF-EVAP-CH5-DIST, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-007 | Water-deficit adjustment invariant: actual layer uptake branch (Eq. [5.3.4]) must enforce threshold behavior at `Θi` vs `Θc ULi`, with `0 <= Ui <= UPi` and explicit scaling in deficit branch. | hard-fail | REF-EVAP-CH5-DIST, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -253,7 +253,7 @@ WB17 mutates ET boundary surfaces deterministically:
 | `INV-EVAP-001` | runtime | ET partition assembler | Typed hard error on partition residual above tolerance | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-002` | runtime | Potential ET pathway selector/validator | Typed hard error on missing forcing inputs, undefined pathway, or negative/non-finite `Eu` | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-003` | runtime | Soil-evaporation stage state machine | Typed hard error on invalid stage transition or transmissivity branch misuse | Tier-A/B gate | `[DIRECT][Static]` |
-| `INV-EVAP-004` | runtime | Required residue attenuation calculator; current enforcement is not established (GAP-EVAP-012) | Typed hard error when `Es` violates Eq. [5.2.13] or non-negative/bounded domain | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `INV-EVAP-004` | runtime | Baseline `cv` attenuation calculator and branch-custody validator | Typed hard error on missing/stale/branch-divergent `cv`, use of a proxy, or violation of `eaj=exp(-0.5*(cv+0.1))` monotonic/domain requirements | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-005` | runtime | Root-zone soil-evaporation depth updater | Typed hard error on invalid `ds`/`dx` bounds or snow-first precedence violation | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-006` | runtime | Layer-wise potential uptake distributor | Typed hard error on negative/non-finite `UPi` or invalid root-depth weighting output | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-007` | runtime | Layer-wise actual uptake branch evaluator | Typed hard error on threshold-branch mismatch or invalid `Ui` bounds | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -291,7 +291,7 @@ equation vectors.
 | `L` | `lai` | LAI-driven partition surface | `m^2 m^-2` -> `m^2 m^-2` | `[DIRECT][Static]` |
 | `cv` | No conforming typed ET mass input currently bound | Baseline standing plus surface residue mass `rmagt + sum(rmogt)` consumed by `eaj = exp(-0.5*(cv+0.1))`; current `canopy_cover_fraction` substitution is nonconforming (GAP-EVAP-012). | `kg m^-2`; not a fraction or water depth | `[DIRECT][Static]` |
 | `cancov` | `DirectEvapotranspirationComputeInputs.canopy_cover_fraction` | Canopy cover only; cannot supply baseline `cv` or Chapter-5 `C`/`Cr` mass | fraction in `[0,1]` | `[DIRECT][Static]` |
-| `Cr` | No conforming typed ET mass input currently bound | Chapter-5 residue-on-soil mass for Eq. [5.2.13]; not `residue_interception_m` | `kg ha^-1`; not `m` intercepted water | `[DIRECT][Static]` |
+| `Cr` | no migrated runtime alias | Chapter-5 reference quantity only; it is neither a `cv` alias nor a required production input on the owner-selected baseline path. | `kg ha^-1`; not `m` intercepted water | `[DIRECT][Static]` |
 | `Er` | `wb17_residue_interception` (input) + `Er` (flux output) | residue evaporation partition surface | `m d^-1` -> `m` daily flux output -> `mm` WAT publication depth | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `Esp`, `Etp`, `Es`, `Ep` | `Esp`, `Etp` (derived runtime), `Es`, `Ep` (flux outputs) | ET partition and component output surfaces | `m d^-1` potential -> `m` daily component flux outputs -> `mm` WAT publication depths for `Es`/`Ep` | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `Ep` | `hillslope_wat.Ep`, `hillslope_wat.Ep:mm` | WAT output and explicit publication-unit aliases for daily plant transpiration depth | runtime `m` daily flux converted to registry `mm` WAT depth | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -389,8 +389,8 @@ equation vectors.
 | `WB11_ET_GUARD_NONFINITE` | status message id | `HKERNEL-WB11-ET-E-002` | Typed non-finite guard code | REF-EVAP-PHYS-BOUNDS |
 | `WB11_ET_GUARD_DOMAIN` | status message id | `HKERNEL-WB11-ET-E-003` | Typed domain guard code | REF-EVAP-PHYS-BOUNDS |
 | `WB17_ETP_ZERO_THRESHOLD` | `m d^-1` | `1e-12` | Explicit zero-demand denominator guard for `Ws` | REF-EVAP-CH5-LINK |
-| `WB17_CANOPY_BARE_SOIL_OFFSET` | `kg m^-2` | `0.1` | Historical identifier: baseline residue-mass offset, not canopy cover, in `eaj = exp(-0.5*(cv+0.1))`; implementation/adjudication HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
-| `WB17_CANOPY_EAJ_COEFF` | `m^2 kg^-1` | `0.5` | Historical identifier: coefficient applied to baseline residue mass, not canopy fraction; implementation/adjudication HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
+| `WB17_CANOPY_BARE_SOIL_OFFSET` | `kg m^-2` | `0.1` | Historical identifier: baseline residue-mass offset, not canopy cover, in `eaj = exp(-0.5*(cv+0.1))`; implementation/custody HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
+| `WB17_CANOPY_EAJ_COEFF` | `m^2 kg^-1` | `0.5` | Historical identifier: coefficient applied to baseline residue mass, not canopy fraction; implementation/custody HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
 | `WB17_SOIL_EVAP_DEPTH_M` | `m` | `0.10` | Baseline upper-zone soil evaporation depth limit for layer extraction | REF-EVAP-LEGACY-SOILX |
 | `WB17_TRANSPIRATION_LAI_FULL_COVER` | `m^2 m^-2` | `3.0` | Baseline LAI cap for potential transpiration branch | REF-EVAP-LEGACY-ETP |
 | `WB17_SWU_UB` | coefficient | `3.065` | Baseline root-uptake exponential distribution coefficient | REF-EVAP-LEGACY-SWU |
@@ -443,6 +443,11 @@ Minimum WB17 ET production-kernel conformance vectors:
 11. HPHYS0286 post-ET retention vector proves lower-layer excess above `UL`
     moves upward before aggregate writeback, and a positive same-pass
     outside-water vector proves `UL-frzw` cap behavior without storage discard.
+12. Baseline residue-custody vectors prove that manual and PMET branches consume
+    the identical post-update `cv` value; changing standing mass or one flat
+    cohort changes attenuation, while changing only canopy fraction,
+    interception water, buried mass, or root mass does not. A missing/stale or
+    branch-divergent `cv` must fail closed.
 
 ## Binding Exposure Index
 
@@ -553,7 +558,8 @@ remains `draft`; index completeness is not whole-contract approval.
 2. The baseline `evap.for` expression is `eaj = exp(-0.5*(cv+0.1))`,
    where `cv` is residue mass. Earlier versions incorrectly called `cancov`
    its baseline alias. Current canopy-based implementation is nonconforming;
-   GAP-EVAP-012 governs the unresolved Chapter/baseline regime and mass custody.
+   GAP-EVAP-012 governs the unimplemented producer custody, not selection of a
+   second attenuation regime.
    Residue interception remains a separate water-depth partition: it is removed
    before stage evaluation and split back out, and remaining soil demand is
    withdrawn from the upper `0.10 m` of layer storage.
@@ -666,7 +672,7 @@ those artifacts support the decision but do not replace this authority.
 |---|---|---|---|---|
 | GAP-EVAP-001 | Per-invariant comparator vectors for all ET invariant families are not yet curated in this package. | Limits immediate automation depth for invariant-specific acceptance checks. | promotable-with-risk | `[DIRECT][Static]` |
 | GAP-EVAP-002 | WB17 now fixes executed runtime aliases for `Eu`, `L`, and residue-partition ET symbols, but cross-domain alias harmonization for full Chapter-5 ET variable family remains incomplete. | Partial alias closure still leaves downstream harmonization risk. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
-| GAP-EVAP-003 | ET-facing liquid-state ownership, units and ET→upper-limit redistribution→WB19→SWU order are defined by INV-EVAP-015/026, INV-PERC-012/018 and INV-SUBHYD-021/023. The typed handoff is percolation `layer_state_after` → ET `layer_state_after_soil_evap` → post-WB19 `layer_state_after` → root uptake. RESIDUE defines its mass producer and cadence, but ET consumption has the explicit GAP-EVAP-012 conflict. | This interface reconciliation neither promotes companion contracts nor establishes complete coupled implementation conformance. Broader PERC/SUBHYD lifecycle holds and GAP-EVAP-005..011 remain unchanged. | non-promotable for full coupled implementation closure; defined interface authority only | `[DIRECT][Static]` |
+| GAP-EVAP-003 | ET-facing liquid-state ownership, units and ET→upper-limit redistribution→WB19→SWU order are defined by INV-EVAP-015/026, INV-PERC-012/018 and INV-SUBHYD-021/023. The typed handoff is percolation `layer_state_after` → ET `layer_state_after_soil_evap` → post-WB19 `layer_state_after` → root uptake. RESIDUE defines the selected baseline `cv` producer/cadence; GAP-EVAP-012 records its unimplemented custody. | This interface reconciliation neither promotes companion contracts nor establishes complete coupled implementation conformance. Broader PERC/SUBHYD lifecycle holds and GAP-EVAP-005..011 remain unchanged. | non-promotable for full coupled implementation closure; defined interface authority only | `[DIRECT][Static]` |
 | GAP-EVAP-004 | Chapter-5 validation emphasizes total ET and water-balance behavior; component-level partition validation (`Esp` vs `Etp` vs stage transitions) is not fully separated in available cited evidence. | Partition-subcomponent confidence is lower than aggregate ET confidence until dedicated evidence is added. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-EVAP-005 | Canonical authority now explicitly defines legacy stage-memory/state-transition, layer `st(i)` extraction, and `swu` uptake lineage (`s1`, `s2`, `tu`, `tv`, `UPi`, `Ui`), but full production WB17 runtime parity remains pending until HPHYS0249 implementation/test evidence closes layer-storage extraction and remaining snow/runtime coupling residuals are dispositioned. | Contract authority is closed for WB17 layer-first migration; implementation promotability remains blocked until HPHYS0249 evidence lands and residual families are not in known violation. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-EVAP-006 | HPHYS0251 adds explicit authority for management-derived `pltol(itype)`, legacy normalization, and layer `UPi_####`/`Ui_####` publication, but implementation promotability remains blocked until package evidence shows material `Ep`/`Ws` and aggregate-storage residual reduction without heuristic tuning. | Root-uptake deficit scaling authority is complete, but runtime parity confidence remains tied to HPHYS0251 implementation and full-suite metrics. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -675,12 +681,13 @@ those artifacts support the decision but do not replace this authority.
 | GAP-EVAP-009 | HPHYS0263 intentionally scopes to the WB11 demand seed subset of `evappm.for`; post-ET soil redistribution in `evappm.for:460-523` remains separately governed if later diagnostics assign residual ownership there. | Full routine migration includes state mutation after `es`/`ep`; this package only promotes the demand seam needed to remove PT seeding under PMET mode. | promotable-with-risk for WB11 demand, non-promotable for full `evappm` state-redistribution closure | `[DIRECT][Static]` |
 | GAP-EVAP-010 | HPHYS0264 corrects the WB11/WB17 PMET component seam but does not complete `evappm.for:460-523` post-ET soil redistribution parity beyond existing openWEPP layer-extraction behavior. | PMET component wiring can close double-partition risk, but full EVAPPM storage redistribution remains separately non-promotable until baseline-authoritative migration evidence lands. | non-promotable for full `evappm` state-redistribution closure | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-EVAP-011 | HPHYS0265 first-divergence localization is an ownership gate, not itself a proof that WB17/SWU math is wrong. | If trace identities close at the first large `Ep` divergence, the package must keep disposition in `HOLD` and hand off narrowed upstream/storage/snow-runoff ownership instead of patching WB17 heuristically. | non-promotable for production correction without baseline-authoritative defect proof | `[INFERENCE][Static]` |
-| GAP-EVAP-012 | Chapter-5 Eq. [5.2.13] uses residue-on-soil `Cr` in `kg ha^-1`; the pinned baseline uses standing-plus-surface residue `cv` in `kg m^-2` and a distinct offset exponential. Neither is equivalent to canopy cover. Both current typed ET branches instead consume `canopy_cover_fraction`, and no corresponding mass input is exposed. No adopted regime/precedence adjudication or scientific deviation was found. | Authority promotion and production-conformance/qualification remain HOLD until regime and residue-pool authority are reconciled, typed mass custody is implemented under separate authorized scope, and independent enforcement/conformance evidence exists. The existing INV-EVAP-004 runtime guard obligation remains unsatisfied; this governance HOLD does not substitute for that guard. Do not apply both laws, silently choose a new law, or relabel canopy/intercepted water as mass. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+| GAP-EVAP-012 | Baseline-compatible attenuation authority is now selected by the owner-adopted baseline migration target: `cv=rmagt+Σrmogt` and `eaj=exp(-0.5*(cv+0.1))`. Current direct production still substitutes canopy fraction and zeroes the standing/flat producer payload, so it does not meet INV-EVAP-004. | Production conformance remains HOLD until typed producer custody, both branch consumers, fail-closed guards, and independent conformance evidence land and pass review. Do not apply Eq. [5.2.13] in addition, or relabel canopy/intercepted water as mass. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Revision History
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-29` | `31` | `Codex` | Owner-authorized baseline residue-custody amendment: selects the pinned legacy `cv=rmagt+Σrmogt` expression for the compatibility migration path, retains Chapter-5 Eq. [5.2.13] as non-coapplied provenance, and adds custody/branch vectors. In-review pending dual independent review and implementation evidence. |
 | `2026-11-27` | `30` | `Codex` | Corrected false baseline cv/cancov alias, made the existing Chapter-5 residue attenuation equation/units explicit, reconciled typed liquid-storage interfaces, and recorded non-promotable GAP-EVAP-012 for conflicting attenuation authority and current mass-input substitution. No production equation, lifecycle promotion or gap waiver. |
 | `2026-11-27` | `29` | `Codex` | Added Binding Exposure Index for retained historical addenda; no binding removal, metadata promotion or gap closure. |
 | `2026-11-27` | `28` | `Codex` | Owner-adopted conservation correction: added INV-EVAP-029 and explicit narrow baseline deviation retaining positive post-soil-evaporation remainders; no flux compensation or tolerance change. |

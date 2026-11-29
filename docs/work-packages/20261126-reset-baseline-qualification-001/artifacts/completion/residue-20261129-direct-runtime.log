@@ -1,0 +1,505 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 31d861fa-ce04-4bb1-90eb-81574d435a40 with nextest profile: full
+    Starting 329 tests across 1 binary (168 tests skipped)
+        FAIL [   0.004s] ( 12/329) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context' (31863) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1786:14:
+    aggregate diagnostic publication stream: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 16/329) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (31874) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1391:14:
+    producer stream for row reconstruction: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (135/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state' (32117) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1122:10:
+    direct skeleton lifecycle should commit all day frames: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (136/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters' (32119) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:139:10:
+    direct skeleton no-op execution should pass: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (137/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers' (32122) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:311:10:
+    typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (138/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias' (32124) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:271:10:
+    direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (139/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries' (32123) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1078:10:
+    R5E direct endpoint skeleton should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (140/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit' (32126) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:467:10:
+    interleaved typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime field evapotranspiration.residue_mass_snapshot_day violates its direct-domain constraints" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (153/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers' (32155) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:655:10:
+    typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime field evapotranspiration.residue_mass_snapshot_day violates its direct-domain constraints" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (273/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects' (32392) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:711:5:
+    observed 0.3776447221322263, expected 0.6129024508215757
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (276/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent' (32396) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:289:10:
+    R4N should accept projected inactive growth context: MissingDirectUpstream { upstream: "residue cv producer snapshot" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (284/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane' (32413) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:1094:10:
+    publication capture should commit typed frost state: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (327/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane' (32496) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_snow.rs:179:10:
+    direct skeleton should commit snow lane state: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.213s] 329 tests run: 316 passed, 13 failed, 168 skipped
+        FAIL [   0.004s] ( 12/329) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context' (31863) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1786:14:
+    aggregate diagnostic publication stream: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 16/329) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (31874) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1391:14:
+    producer stream for row reconstruction: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (135/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5a_direct_skeleton_commits_day_state_back_to_lane_state' (32117) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1122:10:
+    direct skeleton lifecycle should commit all day frames: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (136/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters' (32119) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:139:10:
+    direct skeleton no-op execution should pass: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (137/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers' (32122) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:311:10:
+    typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (138/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias' (32124) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:271:10:
+    direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (139/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries' (32123) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1078:10:
+    R5E direct endpoint skeleton should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (140/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6h_publication_capture_builds_lane_day_inputs_after_direct_commit' (32126) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:467:10:
+    interleaved typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime field evapotranspiration.residue_mass_snapshot_day violates its direct-domain constraints" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (153/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers' (32155) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:655:10:
+    typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime field evapotranspiration.residue_mass_snapshot_day violates its direct-domain constraints" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (273/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5c::r5c_residue_partition_consumes_decomposition_and_shadow_projects' (32392) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:711:5:
+    observed 0.3776447221322263, expected 0.6129024508215757
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (276/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_r4n_required_growth_context_fails_closed_when_absent' (32396) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:289:10:
+    R4N should accept projected inactive growth context: MissingDirectUpstream { upstream: "residue cv producer snapshot" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (284/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r7g_frost::r7g_executor_commits_r4a_winter_column_frost_state_to_lane' (32413) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:1094:10:
+    publication capture should commit typed frost state: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (327/329) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 496 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r7g_snow::r7g_executor_commits_r4g_winter_column_snow_state_to_lane' (32496) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_snow.rs:179:10:
+    direct skeleton should commit snow lane state: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

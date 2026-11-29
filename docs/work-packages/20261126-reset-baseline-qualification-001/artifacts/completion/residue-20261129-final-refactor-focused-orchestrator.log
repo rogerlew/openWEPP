@@ -1,0 +1,101 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+focused explicit selectors: r5a_direct_skeleton_commits_day_state_back_to_lane_state r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries r6a_publication_capture_records_run_bound_rows_without_publication_alias r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers r6h_publication_capture_builds_lane_day_inputs_after_direct_commit r7b_constructor_type_size_layout_is_bounded r7h_followup_publication_layers_supersede_carried_layers r5c_residue_partition_consumes_decomposition_and_shadow_projects r5c_partition_rejects_cropland_cohort_count_mismatch_before_cover_indexing r5d_r4n_required_growth_context_fails_closed_when_absent r7g_executor_commits_r4a_winter_column_frost_state_to_lane r7g_executor_commits_r4g_winter_column_snow_state_to_lane cropland_keeps_distinct_surface_and_root_recurrence_with_truthful_decay cropland_rejects_holes_in_residue_identifier_prefix cropland_rejects_post_fact_overflow_before_publication
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 56d98750-5bde-4da1-b3ec-6778b763f98e with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 3940d283-bbb3-411c-83b1-c0a9bfc12d1e with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID eab519f6-a7e2-4f27-bfdf-43f8e77f86dd with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 4a382896-7435-41ff-baa0-55f0fd9593c3 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID e7f84c2d-f7a0-4a5c-90a5-5ec3308486cf with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 9356085e-5371-4b26-bdf9-8c95cb537d7f with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID dcf624fd-7f51-4613-8f47-308dad3a2609 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 54c75f8c-7398-47ee-80c5-a15a0e15da06 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID f05f4fc0-eaba-42e7-821c-85f8ea5524e9 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 4057ebe3-370e-4177-a12e-8430295d2df4 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 6bfe8f75-5c40-493c-9ff7-c699327895cc with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 1b104cb4-92f0-4ed9-85e3-fb1f1d4b88f0 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID b2f0ff60-106c-44d1-91ef-2dadb8303f52 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 03f9f91a-f42e-4a2c-abe0-ec0dd60f1235 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID a8ad4e3c-4927-4a2b-a0fc-8207635e077a with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID cf9e6991-555f-498d-aa34-11575978eab8 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped

@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: field `cropland_residue_cover_factors` is never read
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:343:5
+    |
+339 | struct DirectProductionResidueCoverState {
+    |        --------------------------------- field in this struct
+...
+343 |     cropland_residue_cover_factors: [f64; 3],
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `DirectProductionResidueCoverState` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.78s
+────────────
+ Nextest run ID ebacd51d-b5a0-4fb3-82a4-d28350355fe6 with nextest profile: default
+    Starting 4 tests across 14 binaries (260 tests skipped)
+────────────
+     Summary [   0.009s] 4 tests run: 4 passed, 260 skipped

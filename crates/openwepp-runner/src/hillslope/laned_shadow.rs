@@ -689,7 +689,8 @@ mod tests {
                 interception_storage_mm: None,
             },
             erosion: DirectPublicationErosionOperands::absent_authority(),
-            water_balance: Default::default(),
+            water_balance:
+                openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
         }
     }
 

@@ -1,0 +1,61 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: constant `CROPLAND_NUMERICAL_FLOOR_KG_M2` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:11:7
+   |
+11 | const CROPLAND_NUMERICAL_FLOOR_KG_M2: f64 = 1.0e-5;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: struct `CroplandResidueCustodyState` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:16:19
+   |
+16 | pub(crate) struct CroplandResidueCustodyState {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: struct `CroplandResidueCustodyUpdate` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:23:19
+   |
+23 | pub(crate) struct CroplandResidueCustodyUpdate {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: method `advance` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:34:19
+   |
+31 | impl CroplandResidueCustodyState {
+   | -------------------------------- method in this implementation
+...
+34 |     pub(crate) fn advance(
+   |                   ^^^^^^^
+
+error: function `cropland_flat_residue_water_factor` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:122:15
+    |
+122 | pub(crate) fn cropland_flat_residue_water_factor(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: all fields have the same postfix: `kg_m2`
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:16:1
+   |
+16 | / pub(crate) struct CroplandResidueCustodyState {
+17 | |     pub standing_kg_m2: f64,
+18 | |     pub ridge_kg_m2: [f64; 3],
+19 | |     pub rill_kg_m2: [f64; 3],
+20 | | }
+   | |_^
+   |
+   = help: remove the postfixes
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+   = note: `-D clippy::struct-field-names` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::struct_field_names)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 6 previous errors

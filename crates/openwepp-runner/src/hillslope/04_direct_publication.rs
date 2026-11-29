@@ -138,7 +138,7 @@ impl DirectPublicationStreamingSink {
             .simulation_start_year
             .get_or_insert(row.calendar.year);
         self.summary.observe(row)?;
-        let operands = MofeMiDayOperands::from_publication_row(row, self.outlet_ofe_id)?;
+        let operands = MofeMiDayOperands::from_publication_row(row, self.outlet_ofe_id);
         self.water_balance_identity.observe(operands)?;
         if let Some(writer) = self.water_balance_writer.as_mut() {
             write_water_balance_jsonl_row(writer, row)?;
@@ -611,13 +611,13 @@ impl MofeMiDayOperands {
     fn from_publication_row(
         row: &DirectPublicationDayRow,
         outlet_ofe_id: u32,
-    ) -> Result<Self, HillslopeCliError> {
+    ) -> Self {
         let evidence = &row.water_balance;
         let incoming_surface_mm = evidence.incoming_surface_hourly_m.iter().sum::<f64>() * evidence.incoming_upstream_area_ratio * 1_000.0;
         let incoming_lateral_mm = evidence.incoming_lateral_hourly_m.iter().sum::<f64>() * evidence.incoming_upstream_area_ratio * 1_000.0;
         let downstream_surface_mm = evidence.outgoing_surface_hourly_m.iter().sum::<f64>() * 1_000.0;
         let downstream_lateral_mm = evidence.outgoing_lateral_hourly_m.iter().sum::<f64>() * 1_000.0;
-        Ok(Self {
+        Self {
             ofe_id: row.ofe_id,
             sim_day_index: row.sim_day_index,
             area_m2: row.area_m2,
@@ -648,7 +648,7 @@ impl MofeMiDayOperands {
             upstream_lateral_hourly_mm: evidence.incoming_lateral_hourly_m.map(|value| value * evidence.incoming_upstream_area_ratio * 1_000.0),
             downstream_surface_hourly_mm: evidence.outgoing_surface_hourly_m.map(|value| value * 1_000.0),
             downstream_lateral_hourly_mm: evidence.outgoing_lateral_hourly_m.map(|value| value * 1_000.0),
-        })
+        }
     }
     #[cfg(test)]
     fn missing_storage_before(ofe_id: u32, sim_day_index: i32) -> Self {
@@ -741,8 +741,12 @@ impl MofeMiIdentityAccumulator {
         Ok(Self { lane_count, expected_transfers: vec![None; lane_count], current_day: None, current_day_area_m2: 0.0, current_day_net_volume_mm_m2: 0.0, current_day_transfer_volume_mm_m2: 0.0, transfer_identity_max_abs_mm: 0.0, per_element_identity_max_abs_mm: 0.0, aggregate_transfer_cancellation_max_abs_mm: 0.0, hillslope_total_identity_max_abs_mm: 0.0 })
     }
 
-    fn observe(&mut self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
-        self.validate_operands(operands)?;
+    fn observe(
+        &mut self,
+        operands: impl std::borrow::Borrow<MofeMiDayOperands>,
+    ) -> Result<(), HillslopeCliError> {
+        let operands = operands.borrow();
+        Self::validate_operands(operands)?;
         let ofe_index = usize::try_from(operands.ofe_id).map_err(|_| mofe_identity_failure("OFE identifier overflow"))?;
         if ofe_index == 0 || ofe_index > self.lane_count {
             return Err(mofe_identity_failure("OFE identifier is outside lane cardinality"));
@@ -832,7 +836,7 @@ impl MofeMiIdentityAccumulator {
         Ok(())
     }
 
-    fn validate_operands(&self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    fn validate_operands(operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
         for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("ET storage return", operands.evapotranspiration_storage_return_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
             if !value.is_finite() || (name != "frost net" && value < 0.0) { return Err(mofe_identity_failure(format!("missing or invalid {name} operand"))); }
         }

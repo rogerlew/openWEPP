@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0063]: missing field `custody_regime` in initializer of `DirectDecompositionInputs`
+  --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:98:18
+   |
+98 |     let inputs = DirectDecompositionInputs {
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^ missing `custody_regime`
+
+error[E0063]: missing field `custody_regime` in initializer of `DirectDecompositionInputs`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:436:5
+    |
+436 |     DirectDecompositionInputs {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^ missing `custody_regime`
+
+error[E0063]: missing field `cropland_custody_update` in initializer of `DirectDecompositionState`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:476:5
+    |
+476 |     DirectDecompositionState {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_custody_update`
+
+error[E0063]: missing field `custody_regime` in initializer of `DirectDecompositionInputs`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:744:18
+    |
+744 |     let inputs = DirectDecompositionInputs {
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^ missing `custody_regime`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

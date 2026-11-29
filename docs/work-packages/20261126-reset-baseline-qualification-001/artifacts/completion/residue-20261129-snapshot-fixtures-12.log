@@ -1,0 +1,90 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.82s
+────────────
+ Nextest run ID 2d4de9a5-c1df-4bc0-b535-f476b3662e79 with nextest profile: default
+    Starting 12 tests across 1 binary (495 tests skipped)
+        FAIL [   0.004s] ( 1/12) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries' (351429) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1088:10:
+    R5E direct endpoint skeleton should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   0.005s] ( 2/12) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters' (351427) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:140:10:
+    direct skeleton no-op execution should pass: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.008s] 8/12 tests run: 6 passed, 2 failed, 495 skipped
+        FAIL [   0.004s] ( 1/12) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries' (351429) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1088:10:
+    R5E direct endpoint skeleton should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 2/12) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters' (351427) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:140:10:
+    direct skeleton no-op execution should pass: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 4/12 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

@@ -1,0 +1,428 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+   --> crates/openwepp-runner/src/hillslope/laned_shadow.rs:692:61
+    |
+692 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+    |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    |
+help: a struct with a similar name exists
+    |
+692 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+692 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+    |
+
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1654:61
+     |
+1654 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+     |
+help: a struct with a similar name exists
+     |
+1654 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+1654 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+     |
+
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1911:61
+     |
+1911 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+     |
+help: a struct with a similar name exists
+     |
+1911 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+1911 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+     |
+
+error[E0433]: cannot find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:2065:61
+     |
+2065 |             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+     |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `DirectPublicationWaterBalanceOperands` in `openwepp_hillslope_orchestrator`
+     |
+help: a struct with a similar name exists
+     |
+2065 -             water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+2065 +             water_balance: openwepp_hillslope_orchestrator::DirectPublicationStorageOperands::default(),
+     |
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:9:22
+    |
+  9 |   ...   .observe(MofeMiDayOperands {
+    |  ________-------_^
+    | |        |
+    | |        arguments to this method are incorrect
+ 10 | | ...       ofe_id: 1,
+ 11 | | ...       sim_day_index: 1,
+ 12 | | ...       area_m2: 10.0,
+...   |
+ 35 | | ...       upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], ...
+ 36 | | ...   })
+    | |_______^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+  9 |             .observe(&MofeMiDayOperands {
+    |                      +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:39:22
+    |
+ 39 |   ...   .observe(MofeMiDayOperands {
+    |  ________-------_^
+    | |        |
+    | |        arguments to this method are incorrect
+ 40 | | ...       ofe_id: 2,
+ 41 | | ...       sim_day_index: 1,
+ 42 | | ...       area_m2: 30.0,
+...   |
+ 65 | | ...       upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], ...
+ 66 | | ...   })
+    | |_______^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+ 39 |             .observe(&MofeMiDayOperands {
+    |                      +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:77:22
+    |
+ 77 |   ...   .observe(MofeMiDayOperands {
+    |  ________-------_^
+    | |        |
+    | |        arguments to this method are incorrect
+ 78 | | ...       ofe_id: 1,
+ 79 | | ...       sim_day_index: 1,
+ 80 | | ...       area_m2: 1.0,
+...   |
+104 | | ...       upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], ...
+105 | | ...   })
+    | |_______^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+ 77 |             .observe(&MofeMiDayOperands {
+    |                      +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:113:43
+    |
+113 |         let missing = accumulator.observe(MofeMiDayOperands::missing_storage_before(1, 1));
+    |                                   ------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |                                   |
+    |                                   arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+113 |         let missing = accumulator.observe(&MofeMiDayOperands::missing_storage_before(1, 1));
+    |                                           +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:116:45
+    |
+116 |         let nonfinite = accumulator.observe(MofeMiDayOperands::nonfinite_local_input(1, 1));
+    |                                     ------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |                                     |
+    |                                     arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+116 |         let nonfinite = accumulator.observe(&MofeMiDayOperands::nonfinite_local_input(1, 1));
+    |                                             +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:119:50
+    |
+119 |   ...   let over_tolerance = accumulator.observe(MofeMiDayOperands {
+    |  ________________________________________-------_^
+    | |                                        |
+    | |                                        arguments to this method are incorrect
+120 | | ...       ofe_id: 1,
+121 | | ...       sim_day_index: 1,
+122 | | ...       area_m2: 1.0,
+...   |
+145 | | ...       upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], ...
+146 | | ...   });
+    | |_______^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+119 |         let over_tolerance = accumulator.observe(&MofeMiDayOperands {
+    |                                                  +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:160:29
+    |
+160 |         accumulator.observe(sender).expect("sender closes");
+    |                     ------- ^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |                     |
+    |                     arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+160 |         accumulator.observe(&sender).expect("sender closes");
+    |                             +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:168:41
+    |
+168 |         let error = accumulator.observe(receiver).expect_err("shifted hour must fail");
+    |                                 ------- ^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |                                 |
+    |                                 arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+168 |         let error = accumulator.observe(&receiver).expect_err("shifted hour must fail");
+    |                                         +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:179:29
+    |
+179 |         accumulator.observe(operands).expect("authoritative return closes once");
+    |                     ------- ^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |                     |
+    |                     arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+179 |         accumulator.observe(&operands).expect("authoritative return closes once");
+    |                             +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:192:41
+    |
+192 |         let error = accumulator.observe(operands).expect_err("omitted return must fail");
+    |                                 ------- ^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |                                 |
+    |                                 arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+192 |         let error = accumulator.observe(&operands).expect_err("omitted return must fail");
+    |                                         +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:203:22
+    |
+203 |             .observe(negative)
+    |              ------- ^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |              |
+    |              arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+203 |             .observe(&negative)
+    |                      +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs:211:22
+    |
+211 |             .observe(nonfinite)
+    |              ------- ^^^^^^^^^ expected `&MofeMiDayOperands`, found `MofeMiDayOperands`
+    |              |
+    |              arguments to this method are incorrect
+    |
+note: method defined here
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:8
+    |
+744 |     fn observe(&mut self, operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |        ^^^^^^^            ----------------------------
+help: consider borrowing here
+    |
+211 |             .observe(&nonfinite)
+    |                      +
+
+error: this function has too many lines (133/100)
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:1122:1
+     |
+1122 | / fn direct_production_typed_residue_cover_authority(
+1123 | |     management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+1124 | | ) -> Result<DirectProductionResidueCoverAuthority, HillslopeCliError> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (160/100)
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:137:5
+    |
+137 | /     fn project_day(
+138 | |         &self,
+139 | |         growth: &DirectProductionGrowthAuthority,
+140 | |         day: &ClimateDayProjection,
+...   |
+149 | |         _water_stress: f64,
+150 | |     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
+    | |__________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: used underscore-prefixed binding
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:179:13
+    |
+179 |             _water_stress
+    |             ^^^^^^^^^^^^^
+    |
+note: binding is defined here
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:149:9
+    |
+149 |         _water_stress: f64,
+    |         ^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#used_underscore_binding
+    = note: `-D clippy::used-underscore-binding` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::used_underscore_binding)]`
+
+error: the loop variable `index` is used to index `cropland_cover_factors`
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:207:26
+    |
+207 |             for index in 0..active_count {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+207 -             for index in 0..active_count {
+207 +             for (index, <item>) in cropland_cover_factors.iter_mut().enumerate().take(active_count) {
+    |
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:261:35
+    |
+261 |               cropland_ridge_kg_m2: cropland_update
+    |  ___________________________________^
+262 | |                 .map(|update| update.state.ridge_kg_m2)
+263 | |                 .unwrap_or(state_before.cropland_ridge_kg_m2),
+    | |_____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+    = note: `-D clippy::map-unwrap-or` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::map_unwrap_or)]`
+help: use `map_or(<a>, <f>)` instead
+    |
+262 -                 .map(|update| update.state.ridge_kg_m2)
+263 -                 .unwrap_or(state_before.cropland_ridge_kg_m2),
+262 +                 .map_or(state_before.cropland_ridge_kg_m2, |update| update.state.ridge_kg_m2),
+    |
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:264:34
+    |
+264 |               cropland_rill_kg_m2: cropland_update
+    |  __________________________________^
+265 | |                 .map(|update| update.state.rill_kg_m2)
+266 | |                 .unwrap_or(state_before.cropland_rill_kg_m2),
+    | |____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+help: use `map_or(<a>, <f>)` instead
+    |
+265 -                 .map(|update| update.state.rill_kg_m2)
+266 -                 .unwrap_or(state_before.cropland_rill_kg_m2),
+265 +                 .map_or(state_before.cropland_rill_kg_m2, |update| update.state.rill_kg_m2),
+    |
+
+error: casting `f64` to `u32` may truncate the value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:429:8
+    |
+429 |     Ok(value as u32)
+    |        ^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+
+error: casting `f64` to `u32` may lose the sign of the value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:429:8
+    |
+429 |     Ok(value as u32)
+    |        ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+    = note: `-D clippy::cast-sign-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_sign_loss)]`
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+    --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:1016:26
+     |
+1016 |             .all(|value| value.map(|value| value == 0.0).unwrap_or(true))
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+help: use `map_or(<a>, <f>)` instead
+     |
+1016 -             .all(|value| value.map(|value| value == 0.0).unwrap_or(true))
+1016 +             .all(|value| value.map_or(true, |value| value == 0.0))
+     |
+
+Some errors have detailed explanations: E0308, E0433.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-runner` (lib) due to 9 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 16 previous errors

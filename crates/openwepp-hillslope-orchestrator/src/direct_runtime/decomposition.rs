@@ -1,13 +1,233 @@
 use super::{
     DIRECT_AUDIT, DIRECT_R5C_DECOMPOSITION_PHASE_SPAN_COUNT,
     DIRECT_R5C_RESIDUE_PARTITION_PHASE_SPAN_COUNT, DirectDayFrame, DirectRuntimeError,
-    validate_finite, validate_nonnegative_direct_m,
+    DirectSubsurfaceLayerState, validate_finite, validate_nonnegative_direct_m,
 };
 
 const DECOMPOSITION_TEMP_OFFSET_C: f64 = 6.1;
 const DECOMPOSITION_TEMP_ACTIVE_UPPER_C: f64 = 49.2;
 const DECOMPOSITION_TEMP_T2: f64 = 1528.81;
 const STANDING_RAIN_SATURATION_M: f64 = 0.004;
+const CROPLAND_NUMERICAL_FLOOR_KG_M2: f64 = 1.0e-5;
+
+/// Persistent baseline cropland custody.  This intentionally is not used by
+/// the native litter recurrence, whose S/I/R ownership is separate.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CroplandResidueCustodyState {
+    pub standing_kg_m2: f64,
+    pub ridge_kg_m2: [f64; 3],
+    pub rill_kg_m2: [f64; 3],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CroplandResidueCustodyUpdate {
+    pub state: CroplandResidueCustodyState,
+    pub floor_added_standing_kg_m2: f64,
+    pub floor_added_ridge_kg_m2: [f64; 3],
+    pub floor_added_rill_kg_m2: [f64; 3],
+    pub flat_mass_kg_m2: [f64; 3],
+}
+
+/// Explicit decomposition ownership. Native recurrence remains separate from
+/// baseline cropland custody; neither regime may infer the other.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum DirectResidueCustodyRegime {
+    Native,
+    Cropland {
+        state_before: CroplandResidueCustodyState,
+        residue_ids: [u32; 3],
+        oratea: [f64; 3],
+        fact: f64,
+        standing_environment: f64,
+        flat_environment: f64,
+        interrill_weight: f64,
+        active_cohort_count: u8,
+    },
+}
+
+impl CroplandResidueCustodyState {
+    /// Pinned `decomp.for:575-633,645-661`: decay, named numerical floors,
+    /// then FACT flattening into cohort one’s regional per-area pools.
+    pub fn advance(
+        self,
+        standing_environment: f64,
+        flat_environment: f64,
+        oratea: f64,
+        fact: f64,
+        interrill_weight: f64,
+        active_cohort_count: u8,
+    ) -> Result<CroplandResidueCustodyUpdate, DirectRuntimeError> {
+        for (field, value) in [
+            (
+                "cropland_residue.standing_environment",
+                standing_environment,
+            ),
+            ("cropland_residue.flat_environment", flat_environment),
+            ("cropland_residue.fact", fact),
+            ("cropland_residue.interrill_weight", interrill_weight),
+        ] {
+            validate_unit_fraction(field, value)?;
+        }
+        validate_nonnegative_direct_m("cropland_residue.oratea", oratea)?;
+        if !(1..=3).contains(&active_cohort_count) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "cropland_residue.active_cohort_count",
+            });
+        }
+        let active_count = usize::from(active_cohort_count);
+        validate_nonnegative_direct_m("cropland_residue.standing_kg_m2", self.standing_kg_m2)?;
+        for index in 0..active_count {
+            validate_nonnegative_direct_m("cropland_residue.ridge_kg_m2", self.ridge_kg_m2[index])?;
+            validate_nonnegative_direct_m("cropland_residue.rill_kg_m2", self.rill_kg_m2[index])?;
+        }
+        let standing_factor = (-standing_environment * oratea).exp();
+        let flat_factor = (-flat_environment * oratea).exp();
+        let mut state = Self {
+            standing_kg_m2: self.standing_kg_m2 * standing_factor,
+            ridge_kg_m2: std::array::from_fn(|index| {
+                if index < active_count {
+                    self.ridge_kg_m2[index] * flat_factor
+                } else {
+                    self.ridge_kg_m2[index]
+                }
+            }),
+            rill_kg_m2: std::array::from_fn(|index| {
+                if index < active_count {
+                    self.rill_kg_m2[index] * flat_factor
+                } else {
+                    self.rill_kg_m2[index]
+                }
+            }),
+        };
+        let floor = |mass: &mut f64| {
+            let addition = (CROPLAND_NUMERICAL_FLOOR_KG_M2 - *mass).max(0.0);
+            *mass += addition;
+            addition
+        };
+        let floor_added_standing_kg_m2 = floor(&mut state.standing_kg_m2);
+        let mut floor_added_ridge_kg_m2 = [0.0; 3];
+        let mut floor_added_rill_kg_m2 = [0.0; 3];
+        for index in 0..active_count {
+            floor_added_ridge_kg_m2[index] = floor(&mut state.ridge_kg_m2[index]);
+            floor_added_rill_kg_m2[index] = floor(&mut state.rill_kg_m2[index]);
+        }
+        let before_fact = state.standing_kg_m2;
+        state.standing_kg_m2 *= fact;
+        let transferred = before_fact - state.standing_kg_m2;
+        state.ridge_kg_m2[0] += transferred;
+        state.rill_kg_m2[0] += transferred;
+        validate_nonnegative_direct_m(
+            "cropland_residue.standing_after_fact_kg_m2",
+            state.standing_kg_m2,
+        )?;
+        for index in 0..active_count {
+            validate_nonnegative_direct_m(
+                "cropland_residue.ridge_after_fact_kg_m2",
+                state.ridge_kg_m2[index],
+            )?;
+            validate_nonnegative_direct_m(
+                "cropland_residue.rill_after_fact_kg_m2",
+                state.rill_kg_m2[index],
+            )?;
+        }
+        let flat_mass_kg_m2 = std::array::from_fn(|index| {
+            if index < active_count {
+                interrill_weight * state.ridge_kg_m2[index]
+                    + (1.0 - interrill_weight) * state.rill_kg_m2[index]
+            } else {
+                0.0
+            }
+        });
+        for mass in flat_mass_kg_m2.iter().take(active_count) {
+            validate_nonnegative_direct_m("cropland_residue.flat_mass_kg_m2", *mass)?;
+        }
+        Ok(CroplandResidueCustodyUpdate {
+            state,
+            floor_added_standing_kg_m2,
+            floor_added_ridge_kg_m2,
+            floor_added_rill_kg_m2,
+            flat_mass_kg_m2,
+        })
+    }
+}
+
+/// Pinned `infpar.for:237-265` and `decomp.for:470-484` first-two-layer
+/// liquid water and porosity calculation for cropland flat-residue WCF.
+/// Canonical baseline flat-residue WCF. The normalized direct grid's first
+/// `.20 m` cell is the complete legacy tillage cell; a second direct layer is
+/// never an operand.
+pub fn cropland_flat_residue_water_factor(
+    layers: &[DirectSubsurfaceLayerState],
+) -> Result<f64, DirectRuntimeError> {
+    let layer = layers
+        .first()
+        .ok_or(DirectRuntimeError::DirectDomainViolation {
+            field: "cropland_residue.first_complete_normalized_cell",
+        })?;
+    validate_nonnegative_direct_m("cropland_residue.layer.theta_m", layer.theta_m)?;
+    validate_nonnegative_direct_m(
+        "cropland_residue.layer.residual_theta",
+        layer.residual_theta,
+    )?;
+    validate_nonnegative_direct_m("cropland_residue.layer.depth_m", layer.depth_m)?;
+    validate_finite("cropland_residue.layer.porosity", layer.porosity)?;
+    validate_nonnegative_direct_m(
+        "cropland_residue.layer.frozen_depth_m",
+        layer.frozen_depth_m,
+    )?;
+    if layer.depth_m.to_bits() != 0.20_f64.to_bits()
+        || !(0.0 < layer.porosity && layer.porosity <= 1.0)
+        || layer.frozen_depth_m > layer.depth_m
+    {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "cropland_residue.first_complete_normalized_cell_domain",
+        });
+    }
+    let avpor = layer.porosity * layer.depth_m / 0.20;
+    let optwat = 0.60 * avpor;
+    if !optwat.is_finite() || optwat <= 0.0 {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "cropland_residue.optwat",
+        });
+    }
+    let sumwat =
+        (layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m)) / 0.20;
+    validate_nonnegative_direct_m("cropland_residue.sumwat", sumwat)?;
+    Ok(if sumwat <= optwat {
+        sumwat / optwat
+    } else {
+        optwat / sumwat
+    })
+}
+
+/// Baseline cropland environmental factors: rainfall for standing, canonical
+/// normalized-cell liquid water for flat residue.
+pub fn cropland_residue_environments(
+    temperature_max_c: f64,
+    temperature_min_c: f64,
+    precipitation_m: f64,
+    flat_water_factor: f64,
+) -> Result<(f64, f64), DirectRuntimeError> {
+    validate_finite("cropland_residue.temperature_max_c", temperature_max_c)?;
+    validate_finite("cropland_residue.temperature_min_c", temperature_min_c)?;
+    validate_nonnegative_direct_m("cropland_residue.precipitation_m", precipitation_m)?;
+    validate_unit_fraction("cropland_residue.flat_water_factor", flat_water_factor)?;
+    let temperature_factor = cropland_temperature_factor(temperature_max_c, temperature_min_c)?;
+    let tave = f64::midpoint(temperature_max_c, temperature_min_c);
+    let standing_water_factor = if tave <= 0.0 {
+        0.0
+    } else {
+        (precipitation_m / STANDING_RAIN_SATURATION_M).min(1.0)
+    };
+    validate_unit_fraction(
+        "cropland_residue.standing_water_factor",
+        standing_water_factor,
+    )?;
+    Ok((
+        temperature_factor.min(standing_water_factor),
+        temperature_factor.min(flat_water_factor),
+    ))
+}
 
 impl DirectDayFrame {
     pub fn run_r5c_decomposition_phase(
@@ -19,7 +239,7 @@ impl DirectDayFrame {
         let decomposition = self.compute_r5c_decomposition()?;
         DIRECT_AUDIT.record_direct_compute_operation();
 
-        self.decomposition_inputs = DirectDecompositionInputs::from_frame(self)?;
+        *self.decomposition_inputs = DirectDecompositionInputs::from_frame(self)?;
         self.decomposition = decomposition;
         DIRECT_AUDIT.record_direct_state_mutation();
 
@@ -127,8 +347,30 @@ impl DirectDayFrame {
         }
 
         let inputs = DirectResiduePartitionInputs::from_frame(self)?;
+        let producer_cohort_count = match &self.decomposition_inputs.custody_regime {
+            DirectResidueCustodyRegime::Native => 0,
+            DirectResidueCustodyRegime::Cropland {
+                active_cohort_count,
+                ..
+            } => *active_cohort_count,
+        };
+        if inputs.cropland_active_cohort_count != producer_cohort_count {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "residue_partition.cropland_active_cohort_count_mismatch",
+            });
+        }
+        // `cv` custody is standing `rmagt` plus the area-weighted flat
+        // `rmogt` cohort.  The legacy surface/submerged seed is deliberately
+        // not an alias for either contributor.
         let flat_residue_kg_m2 = inputs.flat_residue_offset_kg_m2
-            + self.decomposition_downstream_operands.surface_residue_kg_m2;
+            + inputs.rescov_interrill_weight
+                * self
+                    .decomposition_downstream_operands
+                    .interrill_ground_residue_kg_m2
+            + (1.0 - inputs.rescov_interrill_weight)
+                * self
+                    .decomposition_downstream_operands
+                    .rill_ground_residue_kg_m2;
         validate_nonnegative_direct_m("residue_partition.flat_residue_kg_m2", flat_residue_kg_m2)?;
 
         let root_residue_kg_m2 = self.decomposition_downstream_operands.root_residue_kg_m2;
@@ -144,14 +386,47 @@ impl DirectDayFrame {
         )?;
 
         let downstream = &self.decomposition_downstream_operands;
-        let interrill_cover_fraction = residue_ground_cover_fraction(
-            downstream.residue_cover_factor,
-            downstream.interrill_ground_residue_kg_m2,
-        )?;
-        let rill_cover_fraction = residue_ground_cover_fraction(
-            downstream.residue_cover_factor,
-            downstream.rill_ground_residue_kg_m2,
-        )?;
+        let (interrill_cover_fraction, rill_cover_fraction) = if inputs.cropland_active_cohort_count
+            == 0
+        {
+            (
+                residue_ground_cover_fraction(
+                    downstream.residue_cover_factor,
+                    downstream.interrill_ground_residue_kg_m2,
+                )?,
+                residue_ground_cover_fraction(
+                    downstream.residue_cover_factor,
+                    downstream.rill_ground_residue_kg_m2,
+                )?,
+            )
+        } else {
+            let active = usize::from(inputs.cropland_active_cohort_count);
+            let custody = self.decomposition.cropland_custody_update.ok_or(
+                DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "R5C cropland residue custody update",
+                },
+            )?;
+            let ridge_exponent = (0..active)
+                .map(|index| {
+                    inputs.cropland_cover_factors[index] * custody.state.ridge_kg_m2[index]
+                })
+                .sum::<f64>();
+            let rill_exponent = (0..active)
+                .map(|index| inputs.cropland_cover_factors[index] * custody.state.rill_kg_m2[index])
+                .sum::<f64>();
+            validate_nonnegative_direct_m(
+                "residue_partition.cropland_ridge_cover_exponent",
+                ridge_exponent,
+            )?;
+            validate_nonnegative_direct_m(
+                "residue_partition.cropland_rill_cover_exponent",
+                rill_exponent,
+            )?;
+            (
+                (1.0 - (-ridge_exponent).exp()).clamp(0.0, 0.999),
+                (1.0 - (-rill_exponent).exp()).clamp(0.0, 0.999),
+            )
+        };
 
         // `covcal.for:176`: the published composite is the legacy
         // `rescov` area-weighted blend of the two covers. The weight is
@@ -160,6 +435,10 @@ impl DirectDayFrame {
         let weight = inputs.rescov_interrill_weight;
         let composite_cover_fraction =
             weight * interrill_cover_fraction + (1.0 - weight) * rill_cover_fraction;
+        validate_unit_fraction(
+            "residue_partition.composite_cover_fraction",
+            composite_cover_fraction,
+        )?;
 
         Ok(DirectResiduePartitionState {
             standing_residue_kg_m2: inputs.standing_residue_kg_m2,
@@ -175,7 +454,7 @@ impl DirectDayFrame {
 }
 
 fn decomposition_temperature_factor(
-    inputs: DirectDecompositionInputs,
+    inputs: &DirectDecompositionInputs,
 ) -> Result<f64, DirectRuntimeError> {
     let tave = f64::midpoint(inputs.temperature_max_c, inputs.temperature_min_c);
     validate_finite("decomposition.average_temperature_c", tave)?;
@@ -193,8 +472,19 @@ fn decomposition_temperature_factor(
     Ok(tmpfac)
 }
 
+fn cropland_temperature_factor(
+    temperature_max_c: f64,
+    temperature_min_c: f64,
+) -> Result<f64, DirectRuntimeError> {
+    decomposition_temperature_factor(&DirectDecompositionInputs {
+        temperature_max_c,
+        temperature_min_c,
+        ..DirectDecompositionInputs::zero()
+    })
+}
+
 fn standing_surface_water_factor(
-    inputs: DirectDecompositionInputs,
+    inputs: &DirectDecompositionInputs,
 ) -> Result<f64, DirectRuntimeError> {
     let tave = f64::midpoint(inputs.temperature_max_c, inputs.temperature_min_c);
     validate_finite("decomposition.average_temperature_c", tave)?;
@@ -222,7 +512,7 @@ fn decay_factor(
 }
 
 fn apply_decomposition_action(
-    inputs: DirectDecompositionInputs,
+    inputs: &DirectDecompositionInputs,
     mut surface_residue_kg_m2: f64,
     mut root_residue_kg_m2: f64,
 ) -> Result<(f64, f64), DirectRuntimeError> {
@@ -284,7 +574,7 @@ fn apply_decomposition_action(
 /// surface-pool transfer (`surface·cut_transfer_fraction`) — a labeled
 /// mapping; the ground-pool RULE (addition to both) is source-true.
 fn apply_ground_pool_action(
-    inputs: DirectDecompositionInputs,
+    inputs: &DirectDecompositionInputs,
     mut pool_kg_m2: f64,
     cut_mass_kg_m2: f64,
 ) -> Result<f64, DirectRuntimeError> {
@@ -395,6 +685,7 @@ pub struct DirectDecompositionInputs {
     pub remove_surface_fraction: f64,
     pub cut_transfer_fraction: f64,
     pub grazing_digest_fraction: f64,
+    pub custody_regime: DirectResidueCustodyRegime,
 }
 
 impl DirectDecompositionInputs {
@@ -421,12 +712,13 @@ impl DirectDecompositionInputs {
             remove_surface_fraction: 0.0,
             cut_transfer_fraction: 0.0,
             grazing_digest_fraction: 0.0,
+            custody_regime: DirectResidueCustodyRegime::Native,
         }
     }
 
     fn from_frame(frame: &DirectDayFrame) -> Result<Self, DirectRuntimeError> {
         frame.decomposition_inputs.validate()?;
-        Ok(frame.decomposition_inputs)
+        Ok(*frame.decomposition_inputs)
     }
 
     fn validate(self) -> Result<(), DirectRuntimeError> {
@@ -439,11 +731,15 @@ impl DirectDecompositionInputs {
         self.validate()?;
 
         if self.active_context == DirectDecompositionActiveContext::Inactive {
-            return Ok(DirectDecompositionState::inactive(self));
+            let mut state = DirectDecompositionState::inactive(&self);
+            if let Some((update, active)) = self.cropland_custody_update()? {
+                apply_cropland_ground_custody(&mut state, update, active)?;
+            }
+            return Ok(state);
         }
 
-        let temperature_factor = decomposition_temperature_factor(self)?;
-        let surface_water_factor = standing_surface_water_factor(self)?;
+        let temperature_factor = decomposition_temperature_factor(&self)?;
+        let surface_water_factor = standing_surface_water_factor(&self)?;
         let flat_water_factor = self.water_stress_fraction;
         let environmental_index = temperature_factor.min(flat_water_factor);
         validate_unit_fraction("decomposition.environment_index", environmental_index)?;
@@ -468,7 +764,7 @@ impl DirectDecompositionInputs {
         let surface_after_decay = surface_before_decay * surface_decay_factor;
         let root_after_decay = self.root_residue_seed_kg_m2 * root_decay_factor;
         let (surface_residue_kg_m2, root_residue_kg_m2) =
-            apply_decomposition_action(self, surface_after_decay, root_after_decay)?;
+            apply_decomposition_action(&self, surface_after_decay, root_after_decay)?;
         // Ground pools (`decomp.for` applies the identical decay law to
         // `rigrm`/`rilrm`; surface-litter fall lands on interrill and
         // rill areas alike): litter + decay + the ground-affecting
@@ -480,13 +776,13 @@ impl DirectDecompositionInputs {
             0.0
         };
         let interrill_ground_residue_kg_m2 = apply_ground_pool_action(
-            self,
+            &self,
             (self.interrill_ground_seed_kg_m2 + self.surface_litter_input_kg_m2)
                 * surface_decay_factor,
             ground_cut_mass_kg_m2,
         )?;
         let rill_ground_residue_kg_m2 = apply_ground_pool_action(
-            self,
+            &self,
             (self.rill_ground_seed_kg_m2 + self.surface_litter_input_kg_m2) * surface_decay_factor,
             ground_cut_mass_kg_m2,
         )?;
@@ -499,7 +795,7 @@ impl DirectDecompositionInputs {
         validate_nonnegative_direct_m("decomposition.root_residue_kg_m2", root_residue_kg_m2)?;
         validate_nonnegative_direct_m("decomposition.residue_depth_m", residue_depth_m)?;
 
-        Ok(DirectDecompositionState {
+        let mut state = DirectDecompositionState {
             active_context: self.active_context,
             active_action: self.active_action,
             residue_type_selector: self.residue_type_selector,
@@ -519,7 +815,50 @@ impl DirectDecompositionInputs {
             rill_ground_residue_kg_m2,
             residue_cover_factor: self.residue_cover_factor,
             residue_depth_m,
-        })
+            cropland_custody_update: None,
+        };
+        if let Some((update, active)) = self.cropland_custody_update()? {
+            apply_cropland_ground_custody(&mut state, update, active)?;
+        }
+        Ok(state)
+    }
+
+    fn cropland_custody_update(
+        self,
+    ) -> Result<Option<(CroplandResidueCustodyUpdate, usize)>, DirectRuntimeError> {
+        let DirectResidueCustodyRegime::Cropland {
+            state_before,
+            residue_ids,
+            oratea,
+            fact,
+            standing_environment,
+            flat_environment,
+            interrill_weight,
+            active_cohort_count,
+        } = self.custody_regime
+        else {
+            return Ok(None);
+        };
+        let active = usize::from(active_cohort_count);
+        if active == 0
+            || active > 3
+            || residue_ids[..active].contains(&0)
+            || residue_ids[active..].iter().any(|id| *id != 0)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "cropland_residue.ids",
+            });
+        }
+        state_before
+            .advance(
+                standing_environment,
+                flat_environment,
+                oratea[0],
+                fact,
+                interrill_weight,
+                active_cohort_count,
+            )
+            .map(|update| Some((update, active)))
     }
 
     fn validate_active_context(self) -> Result<(), DirectRuntimeError> {
@@ -625,6 +964,25 @@ impl DirectDecompositionInputs {
     }
 }
 
+fn apply_cropland_ground_custody(
+    state: &mut DirectDecompositionState,
+    update: CroplandResidueCustodyUpdate,
+    active: usize,
+) -> Result<(), DirectRuntimeError> {
+    state.interrill_ground_residue_kg_m2 = update.state.ridge_kg_m2[..active].iter().sum();
+    state.rill_ground_residue_kg_m2 = update.state.rill_kg_m2[..active].iter().sum();
+    validate_nonnegative_direct_m(
+        "cropland_residue.active_ridge_sum",
+        state.interrill_ground_residue_kg_m2,
+    )?;
+    validate_nonnegative_direct_m(
+        "cropland_residue.active_rill_sum",
+        state.rill_ground_residue_kg_m2,
+    )?;
+    state.cropland_custody_update = Some(update);
+    Ok(())
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DirectDecompositionState {
     pub active_context: DirectDecompositionActiveContext,
@@ -647,6 +1005,7 @@ pub struct DirectDecompositionState {
     pub rill_ground_residue_kg_m2: f64,
     pub residue_cover_factor: f64,
     pub residue_depth_m: f64,
+    pub cropland_custody_update: Option<CroplandResidueCustodyUpdate>,
 }
 
 impl DirectDecompositionState {
@@ -672,11 +1031,12 @@ impl DirectDecompositionState {
             rill_ground_residue_kg_m2: 0.0,
             residue_cover_factor: 0.0,
             residue_depth_m: 0.0,
+            cropland_custody_update: None,
         }
     }
 
     #[must_use]
-    fn inactive(inputs: DirectDecompositionInputs) -> Self {
+    fn inactive(inputs: &DirectDecompositionInputs) -> Self {
         Self {
             active_context: inputs.active_context,
             active_action: inputs.active_action,
@@ -698,6 +1058,7 @@ impl DirectDecompositionState {
             residue_cover_factor: inputs.residue_cover_factor,
             residue_depth_m: inputs.surface_residue_seed_kg_m2
                 * inputs.residue_depth_conversion_m_per_kg_m2,
+            cropland_custody_update: None,
         }
     }
 }
@@ -806,6 +1167,10 @@ pub struct DirectResiduePartitionInputs {
     /// `(rspace − width)/rspace`; the composite cover is
     /// `w·inrcov + (1−w)·rilcov`.
     pub rescov_interrill_weight: f64,
+    /// Cropland `covcal.for:153-158` operands.  These remain regional
+    /// cohorts through exponentiation; they are never collapsed to one CF.
+    pub cropland_cover_factors: [f64; 3],
+    pub cropland_active_cohort_count: u8,
 }
 
 impl DirectResiduePartitionInputs {
@@ -817,6 +1182,8 @@ impl DirectResiduePartitionInputs {
             buried_residue_kg_m2: 0.0,
             cover_fraction: 0.0,
             rescov_interrill_weight: 0.0,
+            cropland_cover_factors: [0.0; 3],
+            cropland_active_cohort_count: 0,
         }
     }
 
@@ -842,7 +1209,20 @@ impl DirectResiduePartitionInputs {
         validate_unit_fraction(
             "residue_partition.rescov_interrill_weight",
             self.rescov_interrill_weight,
-        )
+        )?;
+        if self.cropland_active_cohort_count > 3 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "residue_partition.cropland_active_cohort_count",
+            });
+        }
+        let active = usize::from(self.cropland_active_cohort_count);
+        for index in 0..active {
+            validate_nonnegative_direct_m(
+                "residue_partition.cropland_cover_factor",
+                self.cropland_cover_factors[index],
+            )?;
+        }
+        Ok(())
     }
 }
 
@@ -935,4 +1315,240 @@ pub struct DirectResiduePartitionSpanReport {
     pub shadow_projection_count: u64,
     pub compatibility_edge_invocation_count: u64,
     pub residue_partition_shadow_projection: DirectResiduePartitionShadowProjection,
+}
+
+#[cfg(test)]
+mod cropland_custody_tests {
+    use super::*;
+
+    // Floor ledger values are exact named additions. Compare IEEE identities
+    // rather than introducing a tolerance that would weaken that assertion.
+    fn assert_exact_f64(observed: f64, expected: f64) {
+        assert_eq!(observed.to_bits(), expected.to_bits());
+    }
+
+    fn assert_exact_f64_array(observed: [f64; 3], expected: [f64; 3]) {
+        for (observed, expected) in observed.into_iter().zip(expected) {
+            assert_exact_f64(observed, expected);
+        }
+    }
+
+    #[test]
+    fn floors_are_named_additions_and_fact_credits_only_cohort_one() {
+        let update = CroplandResidueCustodyState {
+            standing_kg_m2: 0.0,
+            ridge_kg_m2: [0.0; 3],
+            rill_kg_m2: [0.0; 3],
+        }
+        .advance(0.0, 0.0, 0.0, 0.5, 0.25, 3)
+        .expect("valid cropland custody");
+        assert_exact_f64(update.floor_added_standing_kg_m2, 1.0e-5);
+        assert_exact_f64_array(update.floor_added_ridge_kg_m2, [1.0e-5; 3]);
+        assert_exact_f64_array(update.floor_added_rill_kg_m2, [1.0e-5; 3]);
+        assert_exact_f64(update.state.standing_kg_m2, 5.0e-6);
+        assert!((update.state.ridge_kg_m2[0] - 1.5e-5).abs() < 1e-18);
+        assert!((update.state.rill_kg_m2[0] - 1.5e-5).abs() < 1e-18);
+        assert_exact_f64(update.state.ridge_kg_m2[1], 1.0e-5);
+        assert_exact_f64(update.state.rill_kg_m2[2], 1.0e-5);
+        assert!((update.flat_mass_kg_m2[0] - 1.5e-5).abs() < 1e-18);
+    }
+
+    #[test]
+    fn standing_and_all_ground_cohorts_use_separate_environment_factors() {
+        let update = CroplandResidueCustodyState {
+            standing_kg_m2: 4.0,
+            ridge_kg_m2: [1.0, 2.0, 3.0],
+            rill_kg_m2: [4.0, 5.0, 6.0],
+        }
+        .advance(0.5, 0.25, 2.0, 1.0, 0.25, 3)
+        .expect("valid cropland custody");
+        assert!((update.state.standing_kg_m2 - 4.0 * (-1.0_f64).exp()).abs() < 1e-12);
+        assert!((update.state.ridge_kg_m2[2] - 3.0 * (-0.5_f64).exp()).abs() < 1e-12);
+        assert!((update.state.rill_kg_m2[2] - 6.0 * (-0.5_f64).exp()).abs() < 1e-12);
+        assert!(
+            (update.flat_mass_kg_m2[2]
+                - (0.25 * update.state.ridge_kg_m2[2] + 0.75 * update.state.rill_kg_m2[2]))
+                .abs()
+                < 1e-12
+        );
+    }
+
+    #[test]
+    fn two_day_custody_carries_weighted_ground_and_named_floor_ledger() {
+        let first = CroplandResidueCustodyState {
+            standing_kg_m2: 0.0,
+            ridge_kg_m2: [0.0; 3],
+            rill_kg_m2: [0.0; 3],
+        }
+        .advance(0.0, 0.0, 0.0, 0.5, 0.25, 1)
+        .expect("first-day custody");
+        let second = first
+            .state
+            .advance(0.0, 0.0, 0.0, 1.0, 0.25, 1)
+            .expect("second-day custody");
+        assert_exact_f64(first.floor_added_standing_kg_m2, 1.0e-5);
+        assert_exact_f64(first.floor_added_ridge_kg_m2[0], 1.0e-5);
+        assert_exact_f64(first.floor_added_rill_kg_m2[0], 1.0e-5);
+        assert_exact_f64(second.floor_added_standing_kg_m2, 5.0e-6);
+        assert_exact_f64(second.floor_added_ridge_kg_m2[0], 0.0);
+        assert_exact_f64(second.floor_added_rill_kg_m2[0], 0.0);
+        assert!((second.flat_mass_kg_m2[0] - first.flat_mass_kg_m2[0]).abs() < 1e-18);
+    }
+
+    #[test]
+    fn flat_water_uses_frozen_depth_not_theta_alone() {
+        let mut layers = [
+            DirectSubsurfaceLayerState::neutral(),
+            DirectSubsurfaceLayerState::neutral(),
+        ];
+        for layer in &mut layers {
+            layer.depth_m = 0.20;
+            layer.porosity = 0.5;
+            layer.theta_m = 0.10;
+            layer.residual_theta = 0.20;
+            layer.frozen_depth_m = 0.10;
+        }
+        let factor = cropland_flat_residue_water_factor(&layers).expect("valid layers");
+        // W=.10+.20*(.20-.10)=.12; sumwat=.60; optwat=.30.
+        assert!((factor - 0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn inactive_cohorts_receive_neither_floor_nor_flat_mass() {
+        let update = CroplandResidueCustodyState {
+            standing_kg_m2: 0.0,
+            ridge_kg_m2: [0.0; 3],
+            rill_kg_m2: [0.0; 3],
+        }
+        .advance(0.0, 0.0, 0.0, 1.0, 0.5, 1)
+        .expect("one active cohort");
+        assert_exact_f64_array(update.floor_added_ridge_kg_m2, [1.0e-5, 0.0, 0.0]);
+        assert_exact_f64_array(update.floor_added_rill_kg_m2, [1.0e-5, 0.0, 0.0]);
+        assert_exact_f64_array(update.flat_mass_kg_m2, [1.0e-5, 0.0, 0.0]);
+    }
+
+    #[test]
+    fn inactive_nonzero_cohorts_are_bitwise_unchanged() {
+        let update = CroplandResidueCustodyState {
+            standing_kg_m2: 1.0,
+            ridge_kg_m2: [2.0, -7.25, f64::NAN],
+            rill_kg_m2: [3.0, 9.5, f64::INFINITY],
+        }
+        .advance(0.5, 0.5, 1.0, 1.0, 0.5, 1)
+        .expect("inactive sentinels are not custody operands");
+        assert_eq!(update.state.ridge_kg_m2[1].to_bits(), (-7.25_f64).to_bits());
+        assert_eq!(update.state.rill_kg_m2[1].to_bits(), 9.5_f64.to_bits());
+        assert!(update.state.ridge_kg_m2[2].is_nan());
+        assert!(update.state.rill_kg_m2[2].is_infinite());
+    }
+
+    #[test]
+    fn cropland_keeps_distinct_surface_and_root_recurrence_with_truthful_decay() {
+        let inputs = DirectDecompositionInputs {
+            active_context: DirectDecompositionActiveContext::AnnualOrFallow {
+                active_slot_index: 1,
+                active_crop_slot_index: 1,
+                runtime_day_of_year: 120,
+            },
+            surface_residue_seed_kg_m2: 0.8,
+            root_residue_seed_kg_m2: 0.6,
+            surface_decomposition_rate: 0.4,
+            root_decomposition_rate: 0.3,
+            water_stress_fraction: 0.5,
+            temperature_max_c: 20.0,
+            temperature_min_c: 10.0,
+            custody_regime: DirectResidueCustodyRegime::Cropland {
+                state_before: CroplandResidueCustodyState {
+                    standing_kg_m2: 0.2,
+                    ridge_kg_m2: [0.1, 0.0, 0.0],
+                    rill_kg_m2: [0.1, 0.0, 0.0],
+                },
+                residue_ids: [1, 0, 0],
+                oratea: [0.2, 0.0, 0.0],
+                fact: 1.0,
+                standing_environment: 0.5,
+                flat_environment: 0.5,
+                interrill_weight: 0.5,
+                active_cohort_count: 1,
+            },
+            ..DirectDecompositionInputs::zero()
+        };
+        let state = inputs.compute_state().expect("cropland decomposition");
+        assert!(state.surface_residue_kg_m2 < inputs.surface_residue_seed_kg_m2);
+        assert!(state.root_residue_kg_m2 < inputs.root_residue_seed_kg_m2);
+        assert!(state.surface_decay_factor < 1.0);
+        assert!(state.root_decay_factor < 1.0);
+        assert!(state.environment_index > 0.0);
+        assert_exact_f64(
+            state
+                .cropland_custody_update
+                .expect("custody")
+                .state
+                .standing_kg_m2,
+            0.2 * (-0.1_f64).exp(),
+        );
+    }
+
+    #[test]
+    fn cropland_rejects_holes_in_residue_identifier_prefix() {
+        let inputs = DirectDecompositionInputs {
+            active_context: DirectDecompositionActiveContext::AnnualOrFallow {
+                active_slot_index: 1,
+                active_crop_slot_index: 1,
+                runtime_day_of_year: 1,
+            },
+            custody_regime: DirectResidueCustodyRegime::Cropland {
+                state_before: CroplandResidueCustodyState {
+                    standing_kg_m2: 0.1,
+                    ridge_kg_m2: [0.1; 3],
+                    rill_kg_m2: [0.1; 3],
+                },
+                residue_ids: [1, 0, 2],
+                oratea: [0.0; 3],
+                fact: 1.0,
+                standing_environment: 0.0,
+                flat_environment: 0.0,
+                interrill_weight: 0.5,
+                active_cohort_count: 1,
+            },
+            ..DirectDecompositionInputs::zero()
+        };
+        assert_eq!(
+            inputs.compute_state(),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "cropland_residue.ids"
+            })
+        );
+    }
+
+    #[test]
+    fn cropland_rejects_post_fact_overflow_before_publication() {
+        let error = CroplandResidueCustodyState {
+            standing_kg_m2: f64::MAX,
+            ridge_kg_m2: [f64::MAX, 0.0, 0.0],
+            rill_kg_m2: [f64::MAX, 0.0, 0.0],
+        }
+        .advance(0.0, 0.0, 0.0, 0.5, 0.5, 1)
+        .expect_err("FACT credit overflow must fail before state publication");
+        assert_eq!(
+            error,
+            DirectRuntimeError::NonFiniteDirectValue {
+                field: "cropland_residue.ridge_after_fact_kg_m2"
+            }
+        );
+    }
+
+    #[test]
+    fn water_factor_rejects_invalid_component_before_aggregation() {
+        let mut layers = [
+            DirectSubsurfaceLayerState::neutral(),
+            DirectSubsurfaceLayerState::neutral(),
+        ];
+        layers[0].depth_m = 1.0;
+        layers[0].porosity = 0.4;
+        layers[1].depth_m = 1.0;
+        layers[1].porosity = 0.4;
+        layers[1].frozen_depth_m = 2.0;
+        assert!(cropland_flat_residue_water_factor(&layers).is_err());
+    }
 }

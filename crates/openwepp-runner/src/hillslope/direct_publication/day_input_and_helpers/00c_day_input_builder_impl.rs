@@ -136,7 +136,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let residue_cover_state = lane_authority
             .iter()
             .map(|authority| authority.residue_cover.initial_state())
-            .collect::<Vec<_>>();
+            .collect::<Result<Vec<_>, _>>()?;
         let forest_canopy_state = vec![None; lane_authority.len()];
         let canopy_research_pending = vec![None; lane_authority.len()];
         let persistent_enabled = lane_authority.iter().any(|authority| {
@@ -194,6 +194,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             simulation_year,
             lane_index,
             &forcing,
+            &lane.subsurface_layers,
             growth_state_before,
             growth_state_for_publication,
             native_canopy.map(|canopy| canopy.leaf_off_litter_kg_m2),
@@ -414,7 +415,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             Some(authority.percolation_inputs(lane_index, lane, hydrology_layers)?);
         day_input.subsurface_compute_inputs =
             Some(authority.subsurface_inputs(lane_index, hydrology_layers)?);
-        let evapotranspiration_compute_inputs = if native_canopy.is_some() {
+        let mut evapotranspiration_compute_inputs = if native_canopy.is_some() {
             authority.evapotranspiration.inputs_with_growth_surface(
                 &day,
                 &forcing,
@@ -426,6 +427,35 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         } else {
             pre_growth_evapotranspiration_compute_inputs
         };
+        // The producer has already completed the pre-ET decomposition pass.
+        // Capture one immutable day snapshot for both manual and PMET paths.
+        let residue = residue_cover_projection.residue_partition_inputs;
+        let ground_mass_kg_m2 = if residue_cover_projection.native_without_standing_donor {
+            residue.rescov_interrill_weight
+                * residue_cover_projection.state_after.interrill_ground_residue_kg_m2
+                + (1.0 - residue.rescov_interrill_weight)
+                    * residue_cover_projection.state_after.rill_ground_residue_kg_m2
+        } else {
+            residue_cover_projection
+                .state_after
+                .cropland_ridge_kg_m2
+                .iter()
+                .zip(residue_cover_projection.state_after.cropland_rill_kg_m2)
+                .take(usize::from(residue.cropland_active_cohort_count))
+                .map(|(ridge, rill)| {
+                    residue.rescov_interrill_weight * ridge
+                        + (1.0 - residue.rescov_interrill_weight) * rill
+                })
+                .sum()
+        };
+        let residue_mass_kg_m2 = residue.standing_residue_kg_m2 + ground_mass_kg_m2;
+        if !ground_mass_kg_m2.is_finite() || !residue_mass_kg_m2.is_finite() {
+            return Err(direct_growth_failure(
+                "cropland active residue snapshot mass must be finite",
+            ));
+        }
+        evapotranspiration_compute_inputs.residue_mass_kg_m2 = residue_mass_kg_m2;
+        evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(day_index);
         day_input.evapotranspiration_compute_inputs = Some(evapotranspiration_compute_inputs);
         day_input.decomposition_inputs = Some(residue_cover_projection.decomposition_inputs);
         day_input.residue_partition_inputs =
@@ -576,6 +606,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         simulation_year: i32,
         lane_index: usize,
         forcing: &HillslopeDirectClimateDayForcing,
+        layers: &[DirectSubsurfaceLayerState],
         growth_state_before: DirectGrowthStateSurface,
         growth_state_for_publication: DirectGrowthStateSurface,
         native_leaf_off_litter_kg_m2: Option<f64>,
@@ -583,7 +614,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
         let mut states = self.residue_cover_state.borrow_mut();
         if lane_index >= states.len() {
-            states.resize(lane_index + 1, authority.residue_cover.initial_state());
+            states.resize(lane_index + 1, authority.residue_cover.initial_state()?);
         }
         let projection = authority.residue_cover.project_day(
             &authority.growth,
@@ -591,6 +622,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             simulation_year,
             lane_index + 1,
             forcing,
+            layers,
             states[lane_index],
             growth_state_before,
             growth_state_for_publication,

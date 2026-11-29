@@ -1,0 +1,89 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0063]: missing fields `cropland_residue_cover_factors`, `cropland_residue_ids`, `cropland_ridge_kg_m2` and 1 other field in initializer of `hillslope::DirectProductionResidueCoverState`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:2484:23
+     |
+2484 |         let residue = DirectProductionResidueCoverState {
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_residue_cover_factors`, `cropland_residue_ids`, `cropland_ridge_kg_m2` and 1 other field
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.47s
+────────────
+ Nextest run ID 7e6c4e7b-b38f-401e-bfdf-ee80e6c4e486 with nextest profile: default
+    Starting 159 tests across 14 binaries (101 tests skipped)
+        FAIL [   0.006s] ( 52/159) openwepp-runner hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state' (104829) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:607:5:
+    the three-source sum must enter the real decomposition input once
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 10 tests still running
+────────────
+     Summary [   0.076s] 62/159 tests run: 61 passed, 1 failed, 101 skipped
+        FAIL [   0.006s] ( 52/159) openwepp-runner hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::canopy_phenology_02_real_consumers_share_the_typed_native_state' (104829) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:607:5:
+    the three-source sum must enter the real decomposition input once
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 97/159 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.05s
+────────────
+ Nextest run ID 57ff19e7-368d-4c9c-ae3d-afb2a8433f7e with nextest profile: default
+    Starting 1 test across 14 binaries (259 tests skipped)
+────────────
+     Summary [   0.007s] 1 test run: 1 passed, 259 skipped
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 766ec6e1-2edb-424e-a2bc-45903cc2dd94 with nextest profile: default
+    Starting 1 test across 14 binaries (259 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 259 skipped
