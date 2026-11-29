@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: OWNER-EXTENDED BOUNDED CONTINUATION FINISHED; QUALIFICATION HOLD.
+Status: 2026-11-29 BOUNDED CONTINUATION STOPPED; QUALIFICATION HOLD pending owner scope/authority decision.
 Thirteen synthetic provenance-test migrations and formatting are corrected.
 Final full correctness: **2407 PASS, three FAIL, 33 existing skips**; all2410
 selected tests executed. The three failures are real active-routing publication
@@ -1803,3 +1803,190 @@ diagnostics. Its verdict is QUALIFICATION HOLD, not workspace-green, ET/active
 conformance, campaign or cost acceptance. Original attributable response is in
 `completion/authority-correctness-review.txt`; QA terminal verdict is recorded
 above. No required reviewer is an author or direction-setting adviser.
+
+
+## Owner-adopted bounded continuation — 2026-11-29
+
+Execution resumes at clean `b03c6b3fa51bf1c16fcb71382d93a61a833ed4ad`, existing
+`ecohydrology-reset` branch in `/workdir/openWEPP-ecohydrology-reset`; separate
+`/workdir/openWEPP` is excluded. Owner instruction
+`/tmp/openwepp-r0-bounded-continuation-20261129.md` expands the former production
+restriction solely to active-routing conservation provenance, ET residue-mass
+input/attenuation lineage, and the two named lint defects. Earlier restrictions
+remain historical where superseded here. No solver redesign, surrogate physics,
+physical fixture/tolerance/dependency changes, branch creation or push is allowed.
+
+Targets remain 500 us CPU / 550 us wall per completed OFE-day and all regime,
+RSS, century and scaling obligations above. Costs UNKNOWN, campaign 0/12;
+2410 selected tests last executed: 2407 PASS, three active-consumer FAIL,
+33 existing skips. ET conformance is unresolved despite 2192-day conservation
+reconstruction PASS. Prior failure outputs, completion custody and Nix pins remain
+retained without overwrite or cleanup. `final-refactor-clippy.log` owns prior
+terminal lint evidence. Science intent is implementation, not calibration or
+empirical validation; observations remain DIAGNOSTIC_ONLY.
+
+Checkpoint A establishes canonical authority before implementation. Selected
+authority: SC-WATBAL combined soil/router control volume and SC-OFEROUTE actual
+transfer/mesh ledgers; SC-EVAP GAP-EVAP-012, Chapter-5 Eq.5.2.13 and pinned baseline
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70` residue producers/consumers. Baseline
+migration direction does not silently erase Chapter-5 differences. Resolve exact
+regime, mass pools, kg/m2 versus kg/ha, producer timing, consuming operations,
+internal release/injection cancellation, terminal export/lateral bypass, clamp
+sign/ownership, router end-window storage and day reset/carry, total-area depth.
+Record exact selected law and operand lineage before tests/production edits.
+Independent correctness and QA review must accept implementable authority;
+unavailable required physical inputs or an unsupported new scientific choice
+stops dependent work with concrete alternatives and recommendation.
+
+Frozen acceptance for B: actual pre/post soil states, edge transfers and mesh
+storage; no residual-derived operands, receiver-soil double feeding, weakened
+TOL-WATBAL-007/008 or error-expecting substitutes for three positive consumers.
+ET consumes authoritative residue mass in both affected branches, never canopy
+fraction/intercepted water or both competing attenuation laws. Tests distinguish
+pools/units/timing and rejected aliases, exercise multi-day routing/reset and
+nonzero transfer/storage, and include independent numerical reconstruction.
+Preserve process ordering, transactional fail-closed publication and state
+ownership. Fix metadata sorting in hillslope_wat.rs and prior provenance
+field-naming lint while preserving units and API/serialization meaning.
+
+Initial write surfaces: this package record/evidence, affected SC-WATBAL/EVAP
+contracts and necessary accurate authority bindings, routing/publication and ET
+input/consumer source plus focused tests, and the two named lint sites. Discover
+nearest guidance before each new surface. Changes are critical conservation/
+lineage/authority changes under testing-and-gate-strategy.md, requiring immediate
+full correctness at integrated increment and exact-source campaign checks.
+Check sequence: authority/schema/binding and applicable A0 admission; contract-
+derived tests with pre-implementation evidence; focused component/negative and
+three real consumers; independent conservation/ET calculations; affected strict
+Clippy/format/doctests; full workspace nextest `--profile full --locked
+--no-fail-fast`; terminal workspace quality, doctests, stub/schema and cargo-deny
+plus actual affected A1/A3 requirements. If suite posture/cohort/bindings change,
+run both specified anti-evasion checks. No metadata-only admission or waiver of
+unrelated lifecycle gaps. Exact commands/mappings will be recorded when resolved.
+
+Checkpoint C retains the original p61/p102 case-admission, complete stored spans,
+12 invocations, warm-up plus five measured repetitions each, 300-second timeout,
+single fixed CPU, fresh outputs and infrastructure-only retry protocol above.
+Freeze exact source/release binary/inputs/environment/protocol after admission;
+never treat mutated contract fixtures as campaign cases. Model/whole-process costs
+remain distinct from suite time. First authentic failure is retained/classified;
+a measured miss requiring redesign ends with a bounded cost-reduction proposal.
+No incomplete campaign or mandatory failure can yield qualification PASS.
+
+Orchestration uses one implementation writer `/root/implementation` (configured
+implementer role), then distinct correctness and QA roles with reviewer-owned fix
+verification; no nested spawning. Parent owns this record and integration.
+Numerical limits are owner-extended: two failed cycles/60 active minutes are
+internal reassessments, not permission stops. Carry prior ~155 active minutes;
+this continuation began about 17:23 UTC. Stop only at the explicit scientific,
+input, scope or performance-redesign boundary; preserve recoverable work and next
+action. Current next action: implementer's bounded primary-source authority and
+physical-input investigation, followed by independent review before production.
+
+
+### Checkpoint A finding — missing producer-owned residue mass
+
+Static, source `b03c6b3fa51bf1c16fcb71382d93a61a833ed4ad`: implementer
+`/root/implementation` and independent QA `/root/qa` identify a concrete
+missing-input boundary, rather than another routine compile/test correction.
+Pinned `watbal_hourly.for:531-537` forms `cv = rmagt + sum(rmogt)` once on the
+first hour of the day. Manual `evap.for:160-162` and PMET
+`evappm.for:438-448` consume the kg/m2 operand with
+`exp(-0.5*(cv+0.1))`. Chapter-5 Eq.5.2.13 instead consumes residue-on-soil
+`Cr` in kg/ha using `exp(-0.000064*Cr)`. Changing units alone cannot reconcile
+the pools, coefficient and offset. Their difference does not itself establish
+two valid selectable physical regimes. No new regime/law is adopted here.
+
+Production evidence (all paths under `crates/`):
+
+- `openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:332`
+  carries surface/root/interrill/rill/pending litter/depth state, with no standing
+  mass state. Its initial seed is `sumsrm_seed`.
+- The adjacent `00d_authority_runtime_impl.rs:189-197` constructs
+  `DirectResiduePartitionInputs` with literal zero standing mass, flat offset and
+  buried mass. Existing partition field names therefore do not establish a
+  producer-owned standing-mass input. The named surface state exists before ET
+  assembly, but has no proven baseline `rmogt` lineage: its `sumsrm_seed` source
+  is defined as submerged residue in
+  `docs/specifications/wepp-input-files/specs/plant-file.spec.md:433-434`.
+  Evolved interrill/rill ground pools are possible flat-blend sources, still
+  requiring exact `rmogt` custody/adjudication. Neither supplies the missing
+  standing contribution. Do not treat the named surface field as an
+  authoritative fallen-residue route.
+- `openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs`
+  uses canopy fraction in both the PMET helper (~949) and manual branch (~1366).
+  Neither canopy fraction nor intercepted-water depth is residue mass.
+- Pinned `decomp.for:580-581` independently evolves/floors standing `rmagt`;
+  `:645` onward transfers standing losses into ground pools. `resup.for:258/359`
+  can add harvest residue to standing mass. An initial zero is not an
+  authoritative all-days zero and cannot replace these state transitions.
+
+This demonstrates a dependency beyond the authorized ET input/attenuation
+correction: a source-proven standing/fallen residue producer and its persistent
+state, management transfers and daily handoff. No independent observer data are
+being demanded; the missing object is a production physical state/producer.
+No proxy, inferred mass from cover, or constant floor injection is an admissible
+wiring fix. SC-EVAP GAP012 and SC-RESIDUE INV011 remain unresolved; metadata
+promotion cannot create the missing producer. Authority amendments and B/C
+implementation are withheld under the owner's explicit missing-input/scope stop.
+
+Routing investigation remains static and unimplemented: `laned_active.rs`
+already captures soil release, router injection, outlet, mesh storage change and
+clamp volumes independently, whereas current M-I publication lacks these router
+operands. The proposed combined identity must cancel the internal release/
+injection, book clamp positively, include router storage, preserve lateral bypass
+ownership and normalize by total area. Day-boundary mesh reset/carry still needs
+canonical adjudication and multi-day tests; this proposal is not admitted
+combined-control-volume authority. The two named lint fixes also remain NOT RUN,
+not waived, because the continuation reached its explicit Checkpoint A boundary.
+
+Concrete next action recommended for owner adoption: extend this existing package
+with a bounded pinned-baseline residue-producer/custody migration before resuming
+ET correction. First inventory the initial standing and fallen pool sources for
+both p61/p102 and native consumers; then specify exactly the required persistent
+pools, decay/flattening/management/harvest transfers and first-hour ET handoff.
+Reconcile EVAP and RESIDUE Chapter/baseline authority with independent review
+before production. Freeze independent nonzero standing and surface test vectors,
+unit conversion, day-to-day carry, operation-day timing and both ET branches.
+If this inventory requires broader producer physics, return that bounded scope
+rather than silently absorbing it. Existing routing/lint repairs and original
+campaign follow after the missing-input boundary is cleared.
+
+Alternative: explicitly adopt a Chapter-5-only ET regime with its own pool and
+scope decision. This would depart from the recorded baseline migration target;
+it is not recommended as a shortcut for the missing standing producer. Neither
+alternative is selected by this execution, and no successor package is created.
+
+
+### 2026-11-29 disposition and retained evidence
+
+Assessment INCOMPLETE; sampled baseline qualification HOLD. Checkpoint A stopped
+at the explicit missing-physical-input/out-of-envelope producer boundary. No
+production, scientific contract, physical fixture, dependency or tolerance edit
+was made. Source remains `b03c6b3fa51bf1c16fcb71382d93a61a833ed4ad`; the only
+continuation changes are this record and the attributable raw review transcript
+[continuation reviews](artifacts/completion/continuation-20261129-review.txt).
+No model, test suite, authority gate, release build or timed campaign was run in
+this continuation. Ran: documentation `git diff --check`, PASS. Historical final
+suite remains 2410 executed / 2407 PASS / three FAIL / 33 existing skips, bound
+to `completion/final-custody.json` and the earlier tested source patch. Strict
+lint still has the two named failures; A0 admission and ET conformance remain
+unmet. Campaign stays 0/12; model CPU/wall/RSS UNKNOWN against unchanged targets.
+No full-suite time is represented as model time.
+
+Independent QA `/root/qa` accepted the boundary and verified its requested
+ACTIVE-to-STOPPED status correction. Independent correctness `/root/correctness`
+confirmed absent standing producer and required qualification of the named
+surface state's unproven `rmogt` lineage; that correction is recorded above.
+Their acceptance concerns the static HOLD/evidence disposition only, never
+production conformance or qualification. Final same-reviewer verification is
+retained with the original responses in the linked transcript.
+
+No job remains running. This continuation used approximately 11 active minutes
+(including review; concurrent wall time counted once), bringing the conservative
+cumulative estimate from ~155 to ~166 minutes; no unsuccessful correction/test
+cycle or campaign retry was consumed. The owner-extended numerical allowance
+is not the stop reason. Parent retains all pre-existing failed/corrected source,
+inputs, binaries, logs and Nix pins in their recorded durable locations through
+follow-on qualification/owner disposition; no cleanup, pin release or push.
+The next action is the bounded residue producer/custody scope decision above.
