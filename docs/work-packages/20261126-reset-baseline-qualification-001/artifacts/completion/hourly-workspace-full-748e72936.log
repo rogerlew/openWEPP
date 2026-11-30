@@ -1,0 +1,203 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.21s
+────────────
+ Nextest run ID 5dcda43c-0b4f-4650-b262-3cb219b2b6af with nextest profile: full
+    Starting 2466 tests across 214 binaries (34 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.138s] ( 253/2466) openwepp::dff_ws2_ksatadj_direct_runtime dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+  stdout ───
+
+    running 1 test
+    test dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (2843053) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:
+    DFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 72: direct runtime upstream span baseline fin selector must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.897s] ( 271/2466) openwepp::erosion_single_ofe_p61_sediment erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+  stdout ───
+
+    running 1 test
+    test erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime ... FAILED
+
+    failures:
+
+    failures:
+        erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+  stderr ───
+
+    thread 'erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime' (2843084) panicked at tests/integration/erosion_single_ofe_p61_sediment.rs:47:6:
+    p61 single-OFE direct-production run should complete: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=1016 ofe=1 residual_mm=-0.000000000012616685474142741 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0.0000000025310309403892006 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 et_storage_return_mm=0 dp_mm=0.24479918227733105 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=218.2200961820518 storage_after_mm=217.47908143641334" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (1042/2466) openwepp::snow_surface_eb04w_accumulation_melt_diagnostics_contract eb04w2b_contracts_bind_activation_and_independent_closure
+  stdout ───
+
+    running 1 test
+    test eb04w2b_contracts_bind_activation_and_independent_closure ... FAILED
+
+    failures:
+
+    failures:
+        eb04w2b_contracts_bind_activation_and_independent_closure
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'eb04w2b_contracts_bind_activation_and_independent_closure' (2845126) panicked at tests/integration/snow_surface_eb04w_accumulation_melt_diagnostics_contract.rs:116:9:
+    missing runoff contract marker contract_version: 48
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1410/2466) openwepp-hillslope-orchestrator direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting
+  stdout ───
+
+    running 1 test
+    test direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 538 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting' (2846421) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/subhourly_generation.rs:480:13:
+    assertion failed: error.to_string().contains("WAT5-E-003")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  10.247s] (2466/2466) openwepp-runner::watershed_cli_behavior_contract wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+  stdout ───
+
+    running 1 test
+    test wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 10.24s
+
+  stderr ───
+
+    thread 'wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity' (2850027) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:422:5:
+    sed_del should be routed sediment yield, not a detachment-minus-deposition alias
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 757.182s] 2466 tests run: 2461 passed (3 slow), 5 failed, 34 skipped
+        FAIL [   0.138s] ( 253/2466) openwepp::dff_ws2_ksatadj_direct_runtime dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+  stdout ───
+
+    running 1 test
+    test dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+  stderr ───
+
+    thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (2843053) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:
+    DFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 72: direct runtime upstream span baseline fin selector must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.897s] ( 271/2466) openwepp::erosion_single_ofe_p61_sediment erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+  stdout ───
+
+    running 1 test
+    test erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime ... FAILED
+
+    failures:
+
+    failures:
+        erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+  stderr ───
+
+    thread 'erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime' (2843084) panicked at tests/integration/erosion_single_ofe_p61_sediment.rs:47:6:
+    p61 single-OFE direct-production run should complete: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=1016 ofe=1 residual_mm=-0.000000000012616685474142741 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0.0000000025310309403892006 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 et_storage_return_mm=0 dp_mm=0.24479918227733105 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=218.2200961820518 storage_after_mm=217.47908143641334" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (1042/2466) openwepp::snow_surface_eb04w_accumulation_melt_diagnostics_contract eb04w2b_contracts_bind_activation_and_independent_closure
+  stdout ───
+
+    running 1 test
+    test eb04w2b_contracts_bind_activation_and_independent_closure ... FAILED
+
+    failures:
+
+    failures:
+        eb04w2b_contracts_bind_activation_and_independent_closure
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'eb04w2b_contracts_bind_activation_and_independent_closure' (2845126) panicked at tests/integration/snow_surface_eb04w_accumulation_melt_diagnostics_contract.rs:116:9:
+    missing runoff contract marker contract_version: 48
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (1410/2466) openwepp-hillslope-orchestrator direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting
+  stdout ───
+
+    running 1 test
+    test direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 538 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::subhourly_generation::tests::out_of_day_hyetograph_support_fails_before_splitting' (2846421) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/subhourly_generation.rs:480:13:
+    assertion failed: error.to_string().contains("WAT5-E-003")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [  10.247s] (2466/2466) openwepp-runner::watershed_cli_behavior_contract wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+  stdout ───
+
+    running 1 test
+    test wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 10.24s
+
+  stderr ───
+
+    thread 'wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity' (2850027) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:422:5:
+    sed_del should be routed sediment yield, not a detachment-minus-deposition alias
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

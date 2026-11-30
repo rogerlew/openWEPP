@@ -1,0 +1,200 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.71s
+────────────
+ Nextest run ID ecdba340-97d7-4f25-b985-b5414bf9cbc3 with nextest profile: quick
+    Starting 160 tests across 1 binary (28 tests skipped via profile.quick.default-filter)
+        FAIL [   0.008s] (115/160) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days' (2912884) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:445:44:
+    first runner day input: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   0.006s] (116/160) openwepp-runner hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface' (2912889) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:239:43:
+    active crop builder day: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (117/160) openwepp-runner hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot' (2912891) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:585:43:
+    active prefix only: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (118/160) openwepp-runner hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once' (2912890) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:539:43:
+    floor runner day input: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] (119/160) openwepp-runner hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence' (2912892) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:611:43:
+    native runner day: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   7.393s] 122/160 tests run: 117 passed, 5 failed, 28 skipped
+        FAIL [   0.008s] (115/160) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days' (2912884) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:445:44:
+    first runner day input: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (116/160) openwepp-runner hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface' (2912889) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:239:43:
+    active crop builder day: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (117/160) openwepp-runner hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot' (2912891) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:585:43:
+    active prefix only: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (118/160) openwepp-runner hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once' (2912890) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:539:43:
+    floor runner day input: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] (119/160) openwepp-runner hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 187 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence' (2912892) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:611:43:
+    native runner day: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 38/160 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

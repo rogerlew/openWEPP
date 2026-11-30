@@ -1,0 +1,22 @@
+{
+  "source_commit": "748e72936ff3a0e764610e9099f9a5cea7870c5d",
+  "built_binary": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_hillslope_orchestrator-c484bdefb785a773",
+  "retained_binary": "/workdir/.cache/openwepp/retained/r0-hourly-748e72936/77e423f2f6fc2539827c44b6cafd37bb57081a24acf8c80dee2cda9e7180ef95-libtest",
+  "binary_sha256": "77e423f2f6fc2539827c44b6cafd37bb57081a24acf8c80dee2cda9e7180ef95",
+  "binary_bytes": 5428128,
+  "argv": [
+    "/workdir/.cache/openwepp/retained/r0-hourly-748e72936/77e423f2f6fc2539827c44b6cafd37bb57081a24acf8c80dee2cda9e7180ef95-libtest",
+    "--ignored",
+    "--exact",
+    "direct_runtime::hourly_coupling_tests::hphys0321_fixed_release_cost",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "warmup_calls": 1,
+  "batches": 5,
+  "calls_per_batch": 2000,
+  "measured_completed_ofe_days": 10000,
+  "cpu_definition": "wait4 child user+system, includes binary startup/test harness/warmup, no subtraction",
+  "limits": "one-OFE warm synthetic direct day; not cold/scaling/authentic/whole-run qualification"
+}

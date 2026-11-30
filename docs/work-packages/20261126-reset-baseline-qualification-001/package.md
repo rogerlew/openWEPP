@@ -7,8 +7,8 @@ Status: 2026-11-30 owner-adopted hourly custody/cadence correction: full validat
 
 Performance acceptance remains **500us CPU / 550us wall per completed OFE-day**,
 182.625 CPU / 210 wall seconds per ten-OFE-century, with the unchanged cold,
-scaling and memory targets below. Release cost at `748e72936` is **8.1167us CPU upper bound/OFE-day**,
-wall batches **9.321/8.906/7.170/7.198/6.988us/day**, peak child RSS19.273MiB.
+scaling and memory targets below. Release cost at `8b079d2bf` is **7.629us CPU upper bound/OFE-day**,
+wall batches **8.484/7.416/7.559/7.069/7.036us/day**, peak child RSS19.535MiB.
 These measure only the retained warm synthetic binary, not current runner/cold
 or whole-run qualification. The prospectively fixed protocol is one warmup plus five batches of
 2,000 complete direct day pipelines. It includes hydrology, erosion and ledger,
@@ -25,10 +25,11 @@ volume without an exact hourly recession-loss allocation; neither proportional
 allocation nor revised publication authority is adopted here. Full producer
 restoration needs that scientific decision and is not claimed by these edits.
 
-Ran: full workspace at `748e72936` **2461PASS/5FAIL/34skip**. Subsequent
-existing p61 regression **PASS** after physical frost/builder input custody
-correction; error-label and contract-version fixes **21/21PASS**. Terminal
-full regression and independent fix verification are in progress. Qualification
+Ran: final full workspace at `8b079d2bf` **2464PASS/2FAIL/34skip**
+(758.672s); earlier `748e72936` **2461PASS/5FAIL/34skip** retained. Existing
+p61 regression and both mechanical failures are resolved. Final libraries
+**706/706PASS**, formatting and ClippyPASS; independent correctness and QA
+verify the bounded custody repair. Qualification
 remains FAIL/HOLD: supported p313 requires unavailable baseline fin; p102's
 required nonzero sediment difference has no demonstrated channel-egress binding.
 No tolerance, physical campaign fixture or required assertion has been relaxed.
@@ -5077,3 +5078,64 @@ Keep the failed assertion unchanged. A separate SC-ROUTE/output investigation
 must establish interval egress authority or an authority-backed fixture with
 necessarily nonzero channel exchange; this hourly package does not inject loss
 or extend general watershed physics.
+
+Terminal source freeze: `8b079d2bf09a10ffa7caf3ee5ebc574e23e8129e`.
+Runner/orchestrator library full selection706/706PASS21skip; final fmt and
+ClippyPASS. Fullworkspace --profile full --no-fail-fast is running on this
+source. After it completes, rebuild the same release libtest and execute the
+unchanged one-warmup+5x2000 synthetic protocol once for this new source cut,
+using distinct `hourly-cost-final-*` files. This prospective repeat is required
+by source change, not adaptive sampling; retain both complete measurements.
+It still cannot establish runner/cold/scaling/authentic performance.
+All six p61 trace streams are losslessly gzipped with decompressed SHA256/byte
+counts in `hourly-p61-trace-custody.json`; day1014–1015 extracts are readable
+JSON and the reviewer independently reconstructed actual raw operands.
+
+
+### Terminal bounded disposition — 2026-11-30
+
+Final tested source `8b079d2bf09a10ffa7caf3ee5ebc574e23e8129e`; following
+changes are evidence/package documentation only. The prior hourly implementation
+is preserved at `748e72936ff3a0e764610e9099f9a5cea7870c5d`. No push.
+
+Ran: final full workspace run47d50daf-45f0-4009-8795-50d1f66ffc30,
+**2464PASS/2FAIL/34skip**,758.672s, exit100. Complete raw log is
+`artifacts/completion/hourly-workspace-full-8b079d2bf.log`; command/environment
+and other final checks are in `hourly-final-validation.json`. Only failures:
+- DFF-WS2 p313 day72 lacks required baseline fin selector.
+- p102 watershed sediment-output assertion requires a nonzero difference not
+  established by its fixture or demonstrated channel-egress source binding.
+These remain unwaived. No new full-suite failure; p61 and both mechanical
+failures are closed. Full correctness acceptance is **FAIL**, not a partial PASS.
+Both same reviewers verify the bounded source correction; their original
+findings and final appendices are retained, including withdrawal of the initial
+p61 flux-arithmetic attribution. Scope-limited approval does not approve package,
+release, baseline producer, contract lifecycle or campaign qualification.
+
+Ran: final release libtest build39.35sPASS; the unchanged frozen protocol ran
+once on8b079d2bf. CPU upper bound7.629us/completed OFE-day (child user+system,
+no subtraction). All five wall batches in us/day:8.483544,7.416469,7.5590875,
+7.068834,7.0359285; wholeprocess wall0.07810564246s; peakchild RSS19.53515625MiB.
+The complete prior748 measurement is retained, never replaced. Binary SHA256,
+retained path, exact argv and protocol are in `hourly-cost-final-frozen.json`;
+raw/result/build evidence uses `hourly-cost-final-*` / `hourly-release-final-*`.
+This warm one-OFE synthetic full direct-day path meets its narrow500CPU/550wall
+budget. Representative native/cold, runner setup, scaling and ten-OFE-century
+feasibility remain **UNESTABLISHED**; do not extrapolate this rate. Package-owned
+retained binaries, Nix pin and target remain preserved through HOLD adjudication.
+
+Current A0 admission at committed8b079d2bf remainsFAIL (EVAPin_review/draft);
+WATBAL177unitPASS and strictBEI82rows/23deferredFAIL. Other inherited PERC/SUBHYD/
+RUNOFFPART obligations are retained unchanged. No tolerances, science statuses,
+physical campaign fixtures or failing required assertions were relaxed.
+Authentic qualification campaign remains0/12; infrastructure retryunused.
+
+Stop at the named scientific/source-authority boundaries, not an open-ended
+physics migration. Required next direction: adopt a physically authoritative
+hourly recession-loss/storage allocation for qinf (or explicitly revise hourly
+publication authority) before constructing baseline Hortonian/fin inputs;
+separately establish the actual channel-egress source for p102 sediment output
+and its authority-backed assertion. Existing evidence does not authorize guessed
+hourly proportions, a zero fin default, inserted channel loss or a tolerance
+increase. The bounded correction is implemented and independently verified;
+baseline qualification and full increment acceptance remain **FAIL/HOLD**.

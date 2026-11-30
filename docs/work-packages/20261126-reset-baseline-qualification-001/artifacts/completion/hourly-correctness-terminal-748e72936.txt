@@ -1,0 +1,51 @@
+Independent correctness/authority review — hourly cadence and physical frost-prior correction
+Reviewer: /root/correctness
+Scope: production/test/contract delta from 625b3110310450977d260e16bc43b28430ef7d56 through the post-748e72936 physical-prior correction; read-only review except this artifact.
+
+Findings
+
+No remaining bounded source blocker in the reviewed hourly-cadence or raw-prior correction.
+
+The full run at 748e72936 exposed a real TOL-WATBAL-007 failure in p61. Initial static inspection attributed it to accumulated hourly WB18/WB19 source accounting. Actual independent trace operands disproved that attribution, and that preliminary recommendation is withdrawn. The defect was mixed prior custody: the frost builder supplied the reconciled lane scalar as `soil_water_m` while supplying the independently carried raw layer vector as the layer state. A material frwatc projection then reanchored the raw layers to the scalar basis without including the scalar-minus-raw offset in the physical frost exchange.
+
+The correction uses the canonical raw aggregate of `DirectLaneFrame.subsurface_layers` as the physical runner initial water, percolation prior, typed frost prior, frost target, and diagnostic prior. The separately reconciled scalar remains finite/nonnegative and must agree within the unchanged 1e-9 m projection-consistency guard, but it cannot become physical water. Empty required raw layers now produce `MissingDirectUpstream { upstream: "persistent raw subsurface layers" }`, which preserves typed error taxonomy. WATBAL version 177 clarifies existing INV-WATBAL-029/100 and SC-SNOWFREEZE-001 INV-SNOWFREEZE-012 custody; it selects no new physics, tolerance, or closure equation.
+
+Static fix verification
+
+- `DirectLaneFrame::raw_liquid_soil_water_m` delegates to the existing canonical `projection::aggregate_storage_from_layers`; no parallel aggregation algorithm was introduced.
+- `direct_production_lane_soil_water` validates the old scalar and its difference from the raw aggregate at the existing 1e-9 m guard, then returns the raw aggregate. All builder consumers, including the typed frost solve and trace, use that helper.
+- Raw pre-day publication remains independently captured from persistent layers. Reconciled scalar and raw layers remain separate carry surfaces; publication does not substitute one for the other.
+- No WB18/WB19 flux formula, TOL-WATBAL-007, frost equation, selector rule, or fixture input was changed.
+- Synthetic residue tests that manually changed layer water now synchronize only their test scalar from the canonical raw aggregate. Their physical layer vectors and independent residue oracles are unchanged.
+- The interleaved synthetic ledger assertion was tightened from 1e-12 m to 1e-14 m; production tolerances are unchanged.
+
+Ran evidence inspected
+
+- Frozen-source full run at 748e72936: 2461 PASS, 5 FAIL, 34 skipped. This is retained as FAIL, not relabeled. Its p61 failure was the trigger for localization.
+- Unchanged amplified-p61 focused regression after the correction: 1/1 PASS in 7.205 s, `hourly-p61-after-localization.log`, SHA-256 `80089e4a853fa1187fe7322329366e33ebb217259e4adb2f6f6045db4cb1f3a6`.
+- Corrected runner/orchestrator library selection: 706/706 PASS, 21 skipped, `hourly-raw-prior-libs-final.log`, SHA-256 `749c3397ebfdba411909c703154da0024a074a3721164bec29b5170584479308`.
+- Terminal exact-source full workspace at `8b079d2bf09a10ffa7caf3ee5ebc574e23e8129e`: 2464 PASS, 2 FAIL, 34 skipped in 758.672 s, exit 100, run `47d50daf-45f0-4009-8795-50d1f66ffc30`. Log `hourly-workspace-full-8b079d2bf.log`, SHA-256 `00236e7b72e3ea40c10e2213eeb172e37e04bf5427b1ec4ea6fdd8933effa92d`. The only failures are the retained p313 missing-fin typed stop and the unchanged p102 sediment-inequality assertion. P61 and both mechanical corrections pass in this full run.
+- Terminal Rustfmt check PASS (empty log, SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`) and strict affected-crate Clippy PASS (`hourly-raw-prior-clippy.log`, SHA-256 `047f543ccbe4498ea4706e4f7087355a037be68f326686f133e1a5e0caf2075e`).
+- Before/after p61 percolation, ET, and storage traces were inspected directly. For material-frost day index 1015 after the correction:
+  raw pre/storage initial = 0.21822009618205179 m
+  frost liquid delta      = 0.00000000000254369 m
+  evapotranspiration      = 0.00041674888662188 m
+  deep seepage            = 0.00024479918227733 m
+  subsurface loss         = 0.00007946667928290 m
+  reconstructed final     = 0.21747908143641337 m
+  independent raw final   = 0.21747908143641334 m
+  residual                = 2.7755575615628914e-17 m
+  The residual is below TOL-WATBAL-007 converted to metres (1e-14 m). Prior-day raw final equals the corrected day-1015 initial, proving raw carry continuity. Before correction, the 1.2656542480726785e-14 m scalar-minus-raw prior offset reconstructed essentially the entire publication failure.
+
+Residual risk and missing terminal evidence
+
+- The qinf/HDRIVE hourly allocation remains a named scientific boundary. This bounded cadence correction is not full baseline-selector conformance.
+- The baseline signed-fin producer remains absent for p313 and other non-equivalent selector cases; typed failure must remain fail-closed.
+- The p102 sediment-yield/channel-egress assertion remains an authority investigation, not an assertion or fixture to weaken in this package.
+- EVAP A0 remains draft/in_review; strict WATBAL deferred obligations, campaign 0/12, and broader qualification HOLD remain unchanged.
+- The exact-head full workspace remains FAIL solely for the retained p313 scientific boundary and p102 authority/characterization boundary. This is expected evidence for qualification HOLD, not a bounded implementation regression to waive.
+- Cost evidence is limited to the warm synthetic single-OFE direct path; it is not cold, scaling, authentic-fixture, or whole-model performance acceptance.
+
+Bounded verdict
+
+Static + Ran: the reviewed hourly-cadence implementation and physical raw-prior correction have no remaining bounded correctness or authority blocker. The p61 conservation defect is closed by source-custody evidence without tolerance widening or residual-derived storage substitution. Overall sampled baseline qualification remains HOLD, and this verdict does not approve the missing fin producer, qinf allocation, p102 routing claim, EVAP lifecycle promotion, campaign qualification, or release qualification.
