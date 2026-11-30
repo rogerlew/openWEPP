@@ -566,9 +566,11 @@ mod tests {
         let raw_liquid_m: f64 = raw_layers.iter().map(|layer| {
             layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
         }).sum();
-        // Deliberately distinct aggregate: a provenance discriminator, not an
-        // executed conservation fixture or a permitted numerical correction.
+        // A material scalar/raw discrepancy remains a typed input failure.
         direct_frame.lanes[0].water.soil_water_m = raw_liquid_m + 1.0e-5;
+        assert!(direct_production_lane_soil_water(&direct_frame.lanes[0], 0).is_err());
+        // A small reconciled-scalar offset must not become physical water.
+        direct_frame.lanes[0].water.soil_water_m = raw_liquid_m + 1.0e-12;
         let day = direct_builder.build(&direct_frame, 0, 0).expect("wet native builder");
         assert!(day.precipitation_m > 0.0);
         assert_eq!(day.pre_builder_raw_layers.as_ref(), Some(&raw_layers));
@@ -576,9 +578,8 @@ mod tests {
         let derived_liquid_m: f64 = derived.layers.iter().map(|layer| {
             layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
         }).sum();
-        assert!((derived_liquid_m - raw_liquid_m).abs() > 1.0e-6,
-            "must exercise the native rebalance, not a coincidentally equal layer source");
-        assert!((derived_liquid_m - direct_frame.lanes[0].water.soil_water_m).abs() < 1.0e-12);
+        assert!((derived_liquid_m - raw_liquid_m).abs() <= 1.0e-14,
+            "builder must preserve the raw physical inventory");
         assert!(derived.layers.iter().all(|layer| layer.frozen_depth_m == 0.0 && layer.frozen_water_m == 0.0));
         fs::remove_dir_all(temp_run_dir).expect("remove owned fixture copy");
     }

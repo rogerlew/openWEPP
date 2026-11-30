@@ -2300,7 +2300,7 @@ mod hourly_coupling_tests {
                 + ledger.surface_storage_return_m + ledger.frost_local_projection_m
                 - ledger.deep_seepage_m - ledger.soil_evaporation_m - ledger.tile_drainage_m
                 - ledger.lateral_flow_m - ledger.saturation_runoff_m;
-            assert!((reconstructed - final_storage).abs() < 1e-12);
+            assert!((reconstructed - final_storage).abs() < 1e-14);
         }
         assert_eq!(after_tail.saturation_runoff_m, u.hourly_saturation_carry_m.iter().sum::<f64>());
         assert_eq!(after_tail.lateral_flow_m, u.lateral_layer_withdrawal_m.iter().sum::<f64>());

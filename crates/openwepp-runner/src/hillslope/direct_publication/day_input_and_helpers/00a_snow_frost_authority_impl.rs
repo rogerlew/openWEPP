@@ -135,7 +135,7 @@ impl DirectProductionSnowFrostAuthority {
                 "builder",
                 lane_index,
                 day_index,
-                lane.water.soil_water_m,
+                direct_production_lane_soil_water(lane, lane_index)?,
                 lane.subsurface_layers.iter().map(|layer| layer.theta_m).sum(),
                 lane.subsurface_layers
                     .iter()
@@ -312,7 +312,7 @@ impl DirectProductionSnowFrostAuthority {
                 controls: compute_inputs.controls,
                 thermal: compute_inputs.thermal,
                 profile_depth_m,
-                soil_water_m: context.lane.water.soil_water_m,
+                soil_water_m: direct_production_lane_soil_water(context.lane, context.lane_index)?,
                 theta_residual: compute_inputs.theta_residual,
                 theta_field_capacity: compute_inputs.theta_field_capacity,
                 soil_conductivity_m_s,

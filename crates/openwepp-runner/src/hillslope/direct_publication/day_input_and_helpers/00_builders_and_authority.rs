@@ -2493,7 +2493,7 @@ fn direct_production_typed_hydrology_projection_inputs(
         });
     }
     Ok(DirectHydrologyProjectionInputs {
-        aggregate_storage_tolerance_m: 1.0e-9,
+        aggregate_storage_tolerance_m: DIRECT_PRODUCTION_AGGREGATE_STORAGE_TOLERANCE_M,
         profile_depth_m: Some(profile_depth_m),
         profile_porosity_cap_m: Some(profile_porosity_cap_m),
         profile_field_capacity_m: Some(profile_field_capacity_m),

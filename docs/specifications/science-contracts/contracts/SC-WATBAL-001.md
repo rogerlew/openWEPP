@@ -4,7 +4,7 @@ title: Water Balance Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 176
+contract_version: 177
 producer_scope:
   - Daily root-zone water balance accounting surfaces
   - Daily evapotranspiration distribution and percolation-routing accounting surfaces
@@ -189,6 +189,13 @@ or uniform-ingress wording conflicts. It does not promote the current event
 partition to baseline Hortonian equivalence. Pinned `watbal_hourly.for:462–590`
 (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) supplies the shared hourly ordering;
 `INV-WATBAL-103` supplies the adopted current-law source timing.
+
+The physical frost/builder prior is the raw liquid aggregate of its carried
+layer vector (INV-WATBAL-029/100 and SC-SNOWFREEZE-001 INV-SNOWFREEZE-012).
+A separately reconciled carry scalar remains diagnostic; its discrepancy must
+pass the existing aggregate consistency guard but must not enter the physical
+layer inventory through frost reanchoring or be reported as a frost exchange.
+This changes no closure or projection tolerance.
 
 1. WB14 must retain separate 24-bin infiltration `I_GA,h` and depression retention
    `D_ret,h` in metres on the current OFE area, from its chronological interval

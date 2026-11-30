@@ -40,6 +40,9 @@ fn direct_production_hyetograph(
     Ok(intervals)
 }
 
+// Existing publication projection guard, shared with physical-input custody.
+const DIRECT_PRODUCTION_AGGREGATE_STORAGE_TOLERANCE_M: f64 = 1.0e-9;
+
 fn direct_production_lane_soil_water(
     lane: &openwepp_hillslope_orchestrator::DirectLaneFrame,
     lane_index: usize,
@@ -51,7 +54,21 @@ fn direct_production_lane_soil_water(
             lane.water.soil_water_m
         )));
     }
-    Ok(lane.water.soil_water_m)
+    let raw_liquid_m = lane.raw_liquid_soil_water_m().map_err(|source| {
+        direct_production_executor_blocked(format!(
+            "direct production lane {} raw layer inventory failed: {source}",
+            lane_index + 1
+        ))
+    })?;
+    if (lane.water.soil_water_m - raw_liquid_m).abs()
+        > DIRECT_PRODUCTION_AGGREGATE_STORAGE_TOLERANCE_M
+    {
+        return Err(direct_production_executor_blocked(format!(
+            "direct production lane {} raw/scalar soil-water consistency failed",
+            lane_index + 1
+        )));
+    }
+    Ok(raw_liquid_m)
 }
 
 fn direct_production_validate_layers(

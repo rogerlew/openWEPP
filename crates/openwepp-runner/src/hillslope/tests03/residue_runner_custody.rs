@@ -80,6 +80,7 @@ fn residue_custody_builder_fixture(
     layer.residual_theta = 0.0;
     layer.frozen_depth_m = 0.0;
     layer.porosity = 0.50;
+    frame.lanes[0].water.soil_water_m = frame.lanes[0].raw_liquid_soil_water_m().expect("coherent physical fixture");
     let builder = DirectProductionDayInputBuilder::new(climate_request, climate_span, &seed_authority)
         .expect("day input builder");
     (temp_run_dir, frame, builder)
@@ -129,6 +130,7 @@ fn residue_mass_builder_day(
     // storage paths select etkr=1, isolating the residue attenuation seam.
     let layer = &mut frame.lanes[0].subsurface_layers[0];
     layer.theta_m = layer.field_capacity_theta * layer.depth_m;
+    frame.lanes[0].water.soil_water_m = frame.lanes[0].raw_liquid_soil_water_m().expect("coherent wet fixture");
     *frame.lanes[0].plant_growth_state = openwepp_hillslope_orchestrator::DirectGrowthStateSurface {
         leaf_area_index: 0.1,
         canopy_cover_fraction: 0.6,

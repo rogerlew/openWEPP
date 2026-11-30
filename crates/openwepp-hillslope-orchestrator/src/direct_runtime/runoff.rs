@@ -1789,13 +1789,6 @@ pub(crate) fn compute_wb14_subhourly_profile(
     inputs: &DirectWb14InfiltrationProducerInputs,
 ) -> Result<DirectWb14SubhourlyProfile, DirectRuntimeError> {
     validate_wb14_infiltration_inputs(inputs)?;
-    if inputs.hyetograph.iter().any(|interval| {
-        interval.start_s < 0.0 || interval.end_s < 0.0 || interval.end_s > WAT5_DAY_SECONDS
-    }) {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "WAT5-E-003 hyetograph support lies outside the simulation day",
-        });
-    }
     if inputs
         .hourly_additional_supply_m
         .iter()
@@ -2144,10 +2137,14 @@ fn validate_wb14_infiltration_inputs(
             "infiltration_depression.hyetograph_intensity_m_s",
             interval.intensity_m_s,
         )?;
-        if interval.end_s < interval.start_s
-            || !(0.0..=WAT5_DAY_SECONDS).contains(&interval.start_s)
+        if !(0.0..=WAT5_DAY_SECONDS).contains(&interval.start_s)
             || !(0.0..=WAT5_DAY_SECONDS).contains(&interval.end_s)
         {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "WAT5-E-003 hyetograph support lies outside the simulation day",
+            });
+        }
+        if interval.end_s < interval.start_s {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "infiltration_depression.hyetograph_time_s",
             });

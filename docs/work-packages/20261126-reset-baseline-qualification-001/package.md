@@ -1,14 +1,16 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 owner-adopted hourly custody/cadence correction in validation;
+Status: 2026-11-30 owner-adopted hourly custody/cadence correction: full validation FAILED;
 **A0 / BASELINE PRODUCER / QUALIFICATION HOLD**. Current work is in
 `/workdir/openWEPP-ecohydrology-reset`, branch `ecohydrology-reset`, base
 `b9094465d7b0cbb319d7d532c29679b845fb3686`; no pushes or authentic campaign runs.
 
 Performance acceptance remains **500us CPU / 550us wall per completed OFE-day**,
 182.625 CPU / 210 wall seconds per ten-OFE-century, with the unchanged cold,
-scaling and memory targets below. Current release cost is **NOT MEASURED**;
-the prospectively fixed synthetic protocol is one warmup plus five batches of
+scaling and memory targets below. Release cost at `748e72936` is **8.1167us CPU upper bound/OFE-day**,
+wall batches **9.321/8.906/7.170/7.198/6.988us/day**, peak child RSS19.273MiB.
+These measure only the retained warm synthetic binary, not current runner/cold
+or whole-run qualification. The prospectively fixed protocol is one warmup plus five batches of
 2,000 complete direct day pipelines. It includes hydrology, erosion and ledger,
 with process CPU divided by10,000 measured calls, without overhead subtraction.
 The diagnostic fixture is warm/no distinguishing ice; it cannot establish cold,
@@ -23,13 +25,13 @@ volume without an exact hourly recession-loss allocation; neither proportional
 allocation nor revised publication authority is adopted here. Full producer
 restoration needs that scientific decision and is not claimed by these edits.
 
-Ran: 13 focused tests passed; subsequent complete orchestrator run passed
-534/534 with one intentionally ignored cost measurement. These are increment
-results, not terminal exact-source full-workspace qualification. The unchanged
-15,600-byte day-frame bound passes after boxing optional hourly arrays and the
-large subsurface shadow. The earlier16,536-byte failure is retained. Strict
-orchestrator+runner Clippy passed before the final malformed-time guard/test;
-terminal checks and both independent fix reviews remain pending below.
+Ran: full workspace at `748e72936` **2461PASS/5FAIL/34skip**. Subsequent
+existing p61 regression **PASS** after physical frost/builder input custody
+correction; error-label and contract-version fixes **21/21PASS**. Terminal
+full regression and independent fix verification are in progress. Qualification
+remains FAIL/HOLD: supported p313 requires unavailable baseline fin; p102's
+required nonzero sediment difference has no demonstrated channel-egress binding.
+No tolerance, physical campaign fixture or required assertion has been relaxed.
 
 Authentic campaign **0/12**, infrastructure retry unused. Inherited PERC/SUBHYD
 unit/BEI, RUNOFFPART BEI schema, WATBAL23 deferred BEI and draft-EVAP A0 failures
@@ -4993,3 +4995,85 @@ Required exact-source full-workspace Nextest includes current A1 and A3 suites;
 contract admission/strict inherited failures remain FAIL/HOLD, never waived by
 passing tests or timing. Parent owns retained source/binary/env pin until package
 qualification hold is adjudicated and evidence retention is explicitly released.
+
+
+Full regression result at frozen748e72936: **2461PASS,5FAIL,34skip**, run
+5dcda43c-0b4f-4650-b262-3cb219b2b6af,757.182s. The current increment is NOT
+accepted/complete. Failures retained in`hourly-workspace-full-748e72936.log`:
+1. DFF-WS2 p313 day72 reaches the missing baseline-fin guard; this confirms
+   a real supported-fixture blocker requiring the absent scientific producer.
+2. Erosion p61 day1016 exceeds unchanged TOL-WATBAL-007: residual
+   -1.2616685474142741e-11mm vs1e-11mm. Independent source/operand investigation
+   is required; no tolerance increase or guessed normalization authorized.
+3. EB04W2B contract assertion pins old RUNOFFPART version48 instead of amended49.
+4. WAT5 out-of-day test requires existing WAT5-E-003 label, but the new shared
+   domain guard returns a generic label earlier. Preserve that error contract.
+5. Watershed p102 positive sediment/closure assertions pass, but the test's
+   routed-yield versus detachment-minus-deposition inequality fails. Independent
+   QA is distinguishing actual publication/routing defects from a characterization
+   assumption; no fixture, tolerance or assertion weakening is authorized.
+
+Internal reassessment: the two mechanical binding/error-precedence fixes remain
+in-envelope and proceed; p61 precision and p102 publication are investigated
+without extending general watershed physics. p313 remains a genuine scientific
+block, not a reason to hide full-suite failure or fabricate fin. Actual existing
+regression fixtures are validation runs, not the reserved sampled qualification
+campaign; campaign remains0/12 with infrastructure retry unused. Previously
+reported focused/cost passes are retained with their narrower scope.
+
+
+Prospective p61 regression localization: one focused invocation of the existing
+amplified-storm integration test, with opt-in R7H percolation/ET/storage traces
+(no fixture or solver changes), after only the two mechanical fixes. Inspect
+actual same-day source/debit/return operands before modifying arithmetic. This
+is validation of the already failed regression, not a new authentic campaign.
+No residual-derived storage adjustment is authorized; existing broad no-flux
+WB18 scalar rebalance authority does not apply to positive-Dp/ET p61.
+
+
+### Physical frost prior correction after full regression
+
+Static + Ran: exact before p61 operands show the carried reconciled scalar
+exceeds the independent raw layer prior by1.2656542480726785e-14m; the final
+scalar/raw discrepancy is only2.7755575615628914e-17m. Actual same-day fluxes
+close to2.78e-17m. Frost consumed scalar soil water alongside raw coarse layers,
+then projected its outcome to the scalar basis, introducing the old offset
+without a physical exchange. Correctness review withdrew its preliminary
+suggestion to change WB18/WB19 flux arithmetic after this actual evidence.
+
+WATBAL177 clarifies existing INV029/100 and SNOWFREEZE012 physical custody.
+The canonical raw layer aggregate now supplies runner initial water, typed
+frost prior, frost target and its diagnostic trace. The separately reconciled
+scalar remains guarded at the **unchanged1e-9m** aggregate consistency limit;
+it does not become physical water. Missing required layers fail typed. No
+flux equation, TOL-WATBAL-007, selector or frost law changed. Earlier raw-pre
+capture and separate scalar/raw persistence remain intact.
+
+`hourly-raw-prior-red.log` demonstrates the missing material mismatch rejection.
+First runner attempt failed because the revised test invoked a mutable GSI
+builder twice on one date; the material rejection check now calls its owning
+input guard, then the physical small-offset case executes the builder once.
+Second runner attempt exposed synthetic residue tests that changed layer water
+without updating their old scalar. Test-only scalar consistency now follows the
+chosen physical layers; all layers and independent residue oracle assertions
+are preserved. Reviewer confirms this is fixture consistency maintenance,
+not modification of the actual p61/p313 campaign inputs. Original failures
+remain in `hourly-raw-prior-runner{,-2}.log`.
+
+The prospectively declared unchanged p61 after-run is
+`hourly-p61-after-localization.log`: **1/1PASS**,7.205s. Before/after full
+percolation, ET and storage traces are retained for independent operand review.
+This is existing amplified-storm regression validation; authentic campaign
+remains0/12. The interleaved ledger test is tightened to1e-14m (production
+tolerances unchanged). Final runner/orchestrator libraries, quality checks and
+full workspace will run on the frozen correction source before disposition.
+
+QA's p102 classification: retained positive/closure outputs pass, with
+369.016900333−219.930397435=149.08650289810035 matching sediment yield.
+Channel continuity permits zero net detachment/deposition, so mandatory
+nonzero difference is unsupported. Current totalwatsed3 derives sed_del from
+PASS concentration×volume, without a demonstrated channel-egress ledger binding.
+Keep the failed assertion unchanged. A separate SC-ROUTE/output investigation
+must establish interval egress authority or an authority-backed fixture with
+necessarily nonzero channel exchange; this hourly package does not inject loss
+or extend general watershed physics.

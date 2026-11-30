@@ -998,6 +998,18 @@ pub struct DirectLaneFrame {
 }
 
 impl DirectLaneFrame {
+    /// Physical liquid inventory of the carried layers, independently of the
+    /// separately reconciled water scalar (INV-WATBAL-100).
+    pub fn raw_liquid_soil_water_m(&self) -> Result<f64, DirectRuntimeError> {
+        if self.subsurface_layers.is_empty() {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "persistent raw subsurface layers",
+            });
+        }
+        projection::aggregate_storage_from_layers(&self.subsurface_layers)
+            .map(|(liquid_m, _)| liquid_m)
+    }
+
     fn skeleton(lane_index: usize, lane_count: usize) -> Result<Self, DirectRuntimeError> {
         let lane_id = u32::try_from(lane_index + 1)
             .map_err(|_| DirectRuntimeError::LaneIdOverflow { lane_index })?;
