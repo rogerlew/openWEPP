@@ -1,0 +1,18 @@
+Reviewer identity: /root/correctness (rust_code_reviewer), independent of authors.
+Evidence clarification: producer-ran logs were independently inspected; the reviewer did not rerun the full commands.
+
+Static + Ran-by-producer/inspected-primary-evidence:
+
+No remaining material correctness or authority findings at `7729b05cad6178e1ab81e053a9da8c85b7f4d87d`.
+
+- Verified EROD14 test correction preserves DELETED/no-active controls while using schema-valid historical enums.
+- Verified INV-WATBAL-040 preserves hourly/daily lane distinctions, SoilWaterTotal custody, and existing HPHYS0252 obligations without new authority.
+- Typed assurance adoption is valid DRAFT identity maintenance only; no approval or current SC-RESIDUE conformance is implied.
+- Full exact-source run: 2,446/2,446 passed, 33 skipped, exit 0. Log SHA256: `e6af10528a63b8389f26d673a36989b12b9a604bb5ac5aa8c32df5bbfbe7c16d`.
+
+Approve the bounded correction/adoption. Overall qualification remains HOLD: A0 fails, 30 WATBAL rows remain strict-BEI deferred, lifecycle/release holds remain, and campaign execution is 0/12.
+
+Reviewer identity: /root/qa (rust_qa_reviewer), independent of authors and correctness reviewer.
+Evidence clarification: "Ran" below refers to producer execution logs inspected by QA, not an independent rerun.
+
+QA terminal verdict (same reviewer; read-only): ACCEPTED for the bounded continuation at frozen `7729b05cad6178e1ab81e053a9da8c85b7f4d87d`; overall qualification remains HOLD. Ran evidence: full exact-head log b31c… PASS 2446/2446, 33 skipped, exit0, 746.286s; focused assurance 144/144 PASS; EROD14+AUTH11 5/5 PASS; anti-evasion PASS; final fmt PASS; targeted root+assurance clippy -Dwarnings PASS; assurance doctest PASS; validate-all and corrected genesis chain (82 transitions→16e842…) PASS. Static: no production/fixture/Cargo/toolchain change from f9; receipt is typed custody-only and canopy remains DRAFT with no approval/realization root; test strengthens schema-valid historical WATBAL assertion without allowing active/live IDs; WATBAL INV040 preserves hard-fail SC-SUBHYD025 semantics. Findings: none blocking. Nonblocking/retained debt: strict WATBAL BEI exits1 PASS-DEFERRED (30 rows), A0 EVAP draft/in_review exits1, nine advisory/broader lint holds, no fresh cargo-deny execution (Cargo inputs unchanged and existing deny hold retained), authentic campaign 0/12/cost not measured. Earlier wrong f9 verify-gen and fmt fail are resolved/retained as failed attempts. Please incorporate unchanged.

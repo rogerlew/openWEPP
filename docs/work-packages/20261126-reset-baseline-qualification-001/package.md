@@ -1,23 +1,26 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 BOUNDED REPAIR CHECKPOINT ACCEPTED; QUALIFICATION HOLD.
-Daily residue custody, finalized PT/PMET residue-driven seeding, and active-routing
-raw storage/transfer custody are implemented and independently reviewed within
-their declared limits. Management/harvest producer completeness still requires
-the growth/root/standing-identity/geometry prerequisite scope described below.
-No physical fixture files are missing; no lifecycle promotion or gate waiver occurred.
+Status: 2026-11-30 QUALIFICATION CONTINUATION CORRECTIONS ACCEPTED;
+OVERALL QUALIFICATION HOLD. Full correctness is now PASS: **2,446 passed,
+zero failed, 33 skipped**, on tested source
+`7729b05cad6178e1ab81e053a9da8c85b7f4d87d` (run 1a1e69db).
+All 81 previous assurance failures are resolved by the canonical exact-source
+adoption transaction; no tests were erased or historical evidence relabeled.
+The three WATBAL binding defects are corrected with reviewed equivalent
+reference/test changes. Strict BEI still fails on 30 existing deferred science
+bindings, and A0 still fails on draft/in_review EVAP. No lifecycle promotion.
 
-Latest full regression: **2,365 PASS, 81 FAIL, 33 skipped** (2,446 executed),
-on tested source `765a3f72078cd24fa4e5dc4c92aa9f8020325e9f`.
-There are zero new failures relative to the prior 84-failure checkpoint; all
-three original routed consumers now pass. The remaining 81 are the recorded
-assurance failures. Final eight consumer reconstructions plus the interval trace
-pass; correctness and QA accept the bounded repair. Touched-target strict Clippy,
-formatting and guard/layout checks pass. Mandatory global qualification does not.
+Authentic campaign: **0/12**, no retry consumed. Model CPU/wall/RSS remain
+NOT MEASURED against the unchanged 500/550 us per completed OFE-day and all
+other targets below. No campaign release binary was built/frozen. Nine advisory
+findings and broader energy lint retain their release/global quality holds.
 
-Authentic campaign: **0/12**. Model CPU/wall/RSS remain unmeasured against the
-unchanged targets. Admission/binding/assurance/dependency and broader-lint holds
-remain; this is not a spent execution-limit stop or a qualification PASS.
+Daily residue/ET/routing repairs remain independently accepted within their
+original limits. Actual p61/p102 crop coefficients exclude growth/senescence
+mass production in these sampled blocks; broad event completeness is not
+silently imposed as their prerequisite. This does not change frozen admission.
+The smallest next direction is EVAP lifecycle/evidence adjudication and the
+existing WATBAL deferred-binding families, not an automatic crop migration.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -4133,3 +4136,71 @@ against those paths is empty); reuse numerical repair/reconstruction evidence
 within its original limits. Dependency advisories and broader root lint remain
 unchanged holds. Freeze a scoped clean local source/evidence commit now for the
 required full regression. No later source edits during that run.
+
+### Terminal continuation disposition — 2026-11-30
+
+**Bounded corrections PASS; sampled_baseline_qualification HOLD;
+assessment_status INCOMPLETE.** Exact tested clean checkpoint:
+`7729b05cad6178e1ab81e053a9da8c85b7f4d87d`. Full run
+1a1e69db-8dc6-4590-a738-4adb94f562a9 executed 2446 tests, all 2446 passed,
+zero failures, 33 skips, exit0, 746.286 s. Primary evidence:
+`artifacts/completion/qualification-20261130-full-b31c8091f3ab4a52a89ea43846256b19.log`
+SHA256 `e6af10528a63b8389f26d673a36989b12b9a604bb5ac5aa8c32df5bbfbe7c16d`.
+This resolves all 81 prior failure obligations without changing test names or
+removing assertions; the old FAIL run remains historical. Test execution time is
+not model cost. Full profile retains its 33 recorded skips, not passed tests.
+
+Exact built diagnostic assurance executable:
+`/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/openwepp-assurance`,
+SHA256 `e75bf3074e7d94a497aac23ce2a1d598f2acd672569aecf84bbe9dd8a4eb2c18`;
+pinned locked build completed against unchanged assurance implementation.
+This is not the production campaign release binary. No hillslope binary identity,
+completed trajectory, CPU/wall/RSS rate, empirical qualification, representative
+10/19-OFE scaling or century/native/cold acceptance is claimed.
+
+Final substantive diff versus f9ed6ff6b is only generated assurance identity/
+canopy review locks and typed receipt, WATBAL existing-binding exposure, and the
+coupled EROD14 test assertion. Production crates, physical inputs, Cargo/toolchain
+and numerical fixtures are unchanged from accepted 765a3f720. Source anti-evasion,
+AUTH11 and required full regression pass. All later edits are package narrative
+and retained raw evidence; they do not supersede the exact tested source.
+No scope expansion, physics correction, fixture change, dependency upgrade,
+relaxed tolerance, approval invention or TESTGATE dispatch occurred.
+
+The admission decision is HOLD before Checkpoint B: EVAP lifecycle and WATBAL
+strict deferred bindings require actual scientific/evidence adjudication under
+existing owners and authoring gates. The specific proposed next scope is an
+EVAP gap-to-evidence reconciliation for the actual sampled PMET path, followed
+by bounded WATBAL canonical mapping/promotion work grouped by its named deferred
+families. It must distinguish existing accepted evidence from genuinely missing
+implementation obligations; any needed new physics/growth/solver work requires
+its own owner-adopted scope. No request for unspecified physical inputs or an
+unnecessary general management migration is made. A narrower admission rule
+would change adopted acceptance and is not silently substituted.
+
+Custody: scoped source/evidence retained locally on ecohydrology-reset; no push.
+The separate dirty openWEPP checkout is untouched. Retain the existing package
+Nix pins, named target and evidence under this package executor until lifecycle
+adjudication/reproduction obligations end; no cleanup or pin release occurred.
+Historical 573-minute conservative accounting is carried unchanged; this turn
+also includes pure test waits and an unrelated user-requested issue review.
+Active minutes were not measured and no execution allowance was reset.
+
+Independent terminal acceptance: correctness `/root/correctness` and QA
+`/root/qa` independently accept the bounded correction/adoption at 7729b05ca,
+with no remaining material findings in that scope. Attributable original terminal
+responses are retained in
+`artifacts/completion/qualification-20261130-terminal-reviews.txt`. Both inspect
+primary execution evidence, not claim an independent rerun of full tests.
+Same-reviewer verification closed correctness's EROD14 assertion and INV040
+lane/output findings and QA's wrong-genesis-argument/formatting findings. Both
+retain strict-BEI/A0 and global qualification HOLD; “no blocking findings” means
+no blocker to accepting these corrections, not no qualification blockers.
+No separate fresh verification wave or science adviser self-acceptance occurred.
+
+Terminal diff reconciliation: after the tested commit, only this execution record,
+full-run log and reviewer responses changed. All selected generated/reference/
+schema checks and affected/full tests are recorded above. No dependency change
+triggered a new cargo-deny run; its known nine-advisory FAIL is retained. The
+local scoped terminal evidence commit is documentation-only relative to tested
+7729b05ca. No push is authorized or performed.
