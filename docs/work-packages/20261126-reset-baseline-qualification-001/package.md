@@ -1,10 +1,12 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 bounded completion audit — final regression pending;
-OVERALL QUALIFICATION HOLD. Prior full correctness PASS: 2,446 passed,
-zero failed, 33 skipped at `7729b05cad6178e1ab81e053a9da8c85b7f4d87d`.
-New parser preparation PASS 1/1 on the recorded worktree; current exact-clean
-full verification is next. Production/Cargo/physical fixtures remain unchanged.
+Status: 2026-11-30 bounded continuation accepted; **QUALIFICATION HOLD**.
+Exact-clean full correctness: **2,447 passed, zero failed, 33 skipped** at
+`625b3110310450977d260e16bc43b28430ef7d56` (run d33c0ffc).
+Terminal strict runner Clippy and actual release build PASS at that source.
+Both independent reviewers accept the bounded corrections/evidence; they do not
+approve contract admission or sampled qualification. Production/Cargo/physical
+fixtures remain unchanged.
 
 The concrete sampled-coupling blocker is **INV-EVAP-026 selector custody**:
 production leaves the outside-water selector at zero, while reconstructing it
@@ -15,7 +17,7 @@ See the final boundary section for exact anchors and the narrowly proposed scope
 
 Seven additional WATBAL BEI entries now expose existing authority (five exact
 invariant mappings plus two WB12 entries under flagged INV105); 23 deferred
-families remain. EVAP v35 fixes guard/branch/BEI wording and records the concrete
+entries remain. EVAP v35 fixes guard/branch/BEI wording and records the concrete
 selector gap. No lifecycle approval: full profile/readiness completeness remains
 pending and A0 still fails. Earlier assurance corrections remain accepted.
 
@@ -4432,7 +4434,7 @@ No authentic run is admitted to discover it by bypassing the frozen gates.
 
 Independent preparation is complete: parser spans/selectors, unchanged input
 copies/hashes, pinned release binary and environment custody. Remaining broad
-EVAP profile/calibration-posture completeness and 23 WATBAL deferred families
+EVAP profile/calibration-posture completeness and 23 WATBAL deferred entries
 are explicitly pending; no unsupported full lifecycle approval is claimed.
 Stop dependent production/campaign work at the concrete selector boundary;
 finish bounded correction review, applicable direct checks and exact-source
@@ -4469,3 +4471,72 @@ successful checks was inaccurate. The existing binding log records only
 the failed log; it supplies no PASS evidence. Parent's captured `.venv/bin/python`
 direct checks and correctness reviewer's actual direct checks supply the current
 unit/BEI results. No test or failure record was removed.
+
+### Final resumed execution disposition — 2026-11-30
+
+**Bounded continuation accepted; baseline qualification HOLD.** The concrete
+scientific/interface stop and next scope are recorded above. No unsupported
+selector or physical law was implemented and no admission requirement changed.
+
+Ran: exact-clean full correctness **2,447/2,447 PASS, 33 skipped**, exit 0,
+757.505 seconds of test-suite execution, source
+`625b3110310450977d260e16bc43b28430ef7d56`, Nextest run
+`d33c0ffc-bc8c-4c07-85d9-bc49029abdb7`. Log:
+`artifacts/completion/qualification-resumed-full-8170b291b8b04ba88e52ffe08f4ac20d.log`,
+SHA256 `5827d6ae52a3467d9bbb06110e65ed72b82ba2a2fe72b2b8621c5dbd2e80b32d`.
+This directly closes the parser exact-source evidence finding. It is not model
+runtime evidence or closure of an untested physical selector branch.
+
+Terminal strict runner lib/test Clippy PASS and release build PASS on the same
+source with empty tracked diff; exact commands/return codes are in
+`artifacts/completion/qualification-terminal-check-83949ecb9f2f4feb81ee72ec468e3904.json`
+and its `-0.log`/`-1.log` files. Actual rebuilt release binary independently
+matches the preserved 12,045,912-byte binary:
+`f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe`.
+The earlier build is not substituted for this exact-cut check.
+
+Final direct checks at the tested source are retained in
+`artifacts/completion/qualification-20261130-direct-checks-f073bb7845934b26bb860aa7ce436798.json`:
+EVAP and WATBAL unit lint PASS, EVAP strict BEI PASS10, WATBAL strict BEI
+**PASS-DEFERRED / exit1 / 23 follow-ons**, A0 **FAIL / exit1** on draft EVAP.
+No checker failure is converted to PASS. Prior formatter, source anti-evasion
+and AUTH11/EROD14 results remain current; affected doctest evidence is unchanged
+(no new doctest or production documentation example), so no redundant doctest
+rerun was selected. Nine dependency advisories and broader energy lint remain
+unwaived release/global-quality debt; no dependency input changed or cargo-deny
+rerun was selected.
+
+Both same independent reviewers verified the terminal primary evidence and
+accepted this bounded correction/preparation cut (correctness PASS-WITH-NOTES;
+QA ACCEPT). Original terminal responses are retained in
+`artifacts/completion/qualification-resumed-terminal-reviews.txt`. They did not
+rerun the full suite. No remaining in-scope review finding is hidden: failed
+Python invocation, original dirty parser evidence and all required admission
+holds remain explicit. INV105 stays flagged/unpromoted; exposing its existing
+obligations is not lifecycle approval.
+
+Terminal custody check:
+`artifacts/completion/qualification-resumed-terminal-custody.json` verifies all
+21 original/copied fixture files against the retained input manifest. The only
+Rust differences from previous full-tested 7729b05ca are the cfg(test) include
+and parser test. Production code, Cargo/toolchain and physical fixtures remain
+unchanged. Subsequent edits are this record and raw evidence only. Scoped commits
+remain local on the existing branch; no push or separate checkout mutation.
+The retained binary/input paths and Nix pin have the package owner/release
+condition recorded above; preserve them for the pending adjudication/resumption.
+
+Campaign **NOT RUN, 0/12**, retry unused. Completed-trajectory CPU, wall, RSS,
+model-only cost, native/cold cost, century and scaling targets are **NOT MEASURED**.
+Parser expectations remain p61 4,018/4,018 and p102 3,652/7,304 days/OFE-days;
+no input expectation is used as a completed-run denominator. The adopted targets
+remain unchanged. Historical 573-minute conservative cumulative accounting is
+carried forward; adding a conservative 75-minute wall upper bound for this
+resumed audit (including waits) yields **648 minutes**, not measured active time
+and not a renewed run or implementation allowance.
+
+Next action: adopt the narrowly defined INV026/PERC018/DC01 producer/source-
+cadence adjudication, then implement the authorized binding with actual
+producer/frozen-cap evidence. Complete the remaining defined-spec profile and
+binding review obligations before reconsidering A0 and the unchanged campaign.
+No management-history request, new solver, calibration, or fixture alteration is
+needed to state this concrete decision.

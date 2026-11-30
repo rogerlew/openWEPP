@@ -1,0 +1,7 @@
+{"source": "625b3110310450977d260e16bc43b28430ef7d56", "tracked_diff": "", "argv": ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo build --release --locked -p openwepp-runner --bin openwepp-cli-hill"], "cwd": "/workdir/openWEPP-ecohydrology-reset", "start": "2026-11-30T18:53:03.604045+00:00"}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `release` profile [optimized] target(s) in 0.10s
+{"exit": 0, "end": "2026-11-30T18:53:04.847131+00:00"}

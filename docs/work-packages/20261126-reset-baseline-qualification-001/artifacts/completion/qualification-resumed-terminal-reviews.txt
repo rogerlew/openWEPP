@@ -1,0 +1,20 @@
+Reviewer /root/correctness — same independent reviewer, terminal verification.
+
+Terminal same-reviewer verification — PASS-WITH-NOTES.
+
+Findings: no new correctness or evidence-integrity blocker at frozen source `625b3110310450977d260e16bc43b28430ef7d56`. All bounded accepted fixes remain closed: EVAP v35 manual-LAI/INV025/BEI corrections and GAP009/010/013 wording preserve law/status/HOLD; WATBAL five existing mappings remain exact; INV105 remains flagged/unpromoted with no authority weakening; parser prep remains test-only.
+
+Ran/inspected primary evidence:
+- Exact-source full log SHA256 matches `5827d6ae52a3467d9bbb06110e65ed72b82ba2a2fe72b2b8621c5dbd2e80b32d`; header records source 625b311, clean `status_before_log`, full locked profile; run `d33c0ffc-bc8c-4c07-85d9-bc49029abdb7` completed 2447/2447 PASS, 33 skipped, 757.505 s, exit 0.
+- Terminal check metadata/logs record the same source and empty tracked diff: strict runner Clippy exit 0; release runner build exit 0.
+- Retained binary independently rehashed to `f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe`, matching metadata.
+- Direct-check artifact is source 625b311: unit lint PASS both; EVAP strict BEI PASS 10; WATBAL strict expected PASS-DEFERRED/exit1 with 81 rows/23 follow-ons; A0 expected FAIL because EVAP remains in_review/draft. Its dirty list contains only newly generated evidence artifacts, not tracked source.
+- `git diff --check 7729..625b311` PASS; current tracked tree remains clean. No heavy test was rerun by reviewer.
+
+Residual risk/required next evidence is unchanged: qualification stays HOLD, campaign 0/12, cost NOT MEASURED. Exact full green does not approve EVAP lifecycle or consolidate the 23 WATBAL follow-ons. The concrete next science/interface boundary remains INV-EVAP-026/INV-PERC-018/DC01 selector source-and-cadence adjudication; no `fin` proxy or production patch is authorized. Broad EVAP profile/calibration-readiness documentation remains a later promotion prerequisite.
+
+Approval: PASS-WITH-NOTES for this frozen bounded correction/evidence cut and for appending package/evidence records. Do not represent it as contract admission, sampled qualification, or campaign completion.
+
+Reviewer /root/qa — same independent QA reviewer, terminal verification.
+
+Terminal same-reviewer QA verdict — ACCEPT bounded parser-preparation / EVAP-v35 / WATBAL-v175 continuation at clean `625b3110310450977d260e16bc43b28430ef7d56`; overall qualification remains HOLD. Ran: exact-head full log SHA256 verified `5827d6…b32d`, Nextest d33c0ffc PASS 2447/2447, 33 skipped, exit0, 757.505s; terminal runner clippy -Dwarnings PASS and release build PASS on clean tracked diff, binary retained/hash `f53f…bbe`; final direct checks: EVAP/WATBAL unit PASS, EVAP strict BEI 10 PASS. Static: diff from accepted 7729 adds only parser test, contracts, package/evidence—no runtime/Cargo/fixture/toolchain change; prior dirty parser logs remain accurately limited and failed EVAP python log is preserved as non-evidence. Findings: no remaining blocker to this bounded continuation. Retained mandatory holds (not waived): WATBAL strict BEI exits1 PASS-DEFERRED/23 rows; A0 exits1 for EVAP draft/in_review; defined-spec profile/promotion and GAP013 source-cadence selector remain HOLD; cargo-deny advisory/broader lint debt retained; campaign 0/12 and all cost/RSS targets NOT_MEASURED. Do not claim full quality/admission/campaign PASS.

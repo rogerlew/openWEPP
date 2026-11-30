@@ -1,0 +1,12 @@
+{
+  "source": "625b3110310450977d260e16bc43b28430ef7d56",
+  "input_manifest": "qualification-input-copies-6cf469c939834619aef7d1f48f66c69a.json",
+  "input_manifest_sha256": "51b1d14e501cdcdf49ef8b79bff2558b271897af22606f1a538255bbc12a5b80",
+  "files_checked_in_both_original_and_copy": 21,
+  "input_checks_pass": true,
+  "changes_since_previous_full_in_code_build_fixtures": [
+    "crates/openwepp-runner/src/hillslope/03_tests.rs",
+    "crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs"
+  ],
+  "production_build_fixture_changes": []
+}

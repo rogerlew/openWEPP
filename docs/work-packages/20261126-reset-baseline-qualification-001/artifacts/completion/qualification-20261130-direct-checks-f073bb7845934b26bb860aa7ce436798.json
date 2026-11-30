@@ -1,0 +1,64 @@
+{
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "utc": "2026-11-30T18:53:09.959100+00:00",
+  "source": "625b3110310450977d260e16bc43b28430ef7d56",
+  "dirty": "?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-resumed-full-8170b291b8b04ba88e52ffe08f4ac20d.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-terminal-check-83949ecb9f2f4feb81ee72ec468e3904-0.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-terminal-check-83949ecb9f2f4feb81ee72ec468e3904-1.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-terminal-check-83949ecb9f2f4feb81ee72ec468e3904.json\n",
+  "results": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 10 binding exposure row(s) fully consolidated\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit": 1,
+      "stdout": "PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 81 binding exposure row(s), 23 science-review-follow-on row(s) not yet consolidated\nstrict mode: deferred rows are not-consolidated; failing completion gate\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "36c97783ae7186bed2bce225f790242627b5e374",
+        "--worktree"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}\n"
+    }
+  ]
+}
