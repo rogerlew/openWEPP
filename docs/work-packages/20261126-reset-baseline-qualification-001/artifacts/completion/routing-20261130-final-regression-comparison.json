@@ -1,0 +1,18 @@
+{
+  "tested_head": "765a3f72078cd24fa4e5dc4c92aa9f8020325e9f",
+  "previous_failures": 84,
+  "current_failures": 81,
+  "new_failures": [],
+  "resolved_failures": [
+    "openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption",
+    "openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace",
+    "openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer"
+  ],
+  "summary": [
+    "Summary [ 313.326s] 2446 tests run: 2365 passed (1 slow), 81 failed, 33 skipped"
+  ],
+  "nextest_run_ids": [
+    "13a7ed12-f3eb-4070-826a-d32b904030b1"
+  ],
+  "full_log_sha256": "ecc239be5e19b5352bb2803cb717fcf8ba5d9eb9816ea63425371eac2187db35"
+}

@@ -1,20 +1,23 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-29 OWNER-EXTENDED REPAIR ACTIVE; QUALIFICATION HOLD.
-Daily residue custody and actual PT/PMET residue-driven seeding are implemented
-and independently reviewed within their declared limits. Active-routing
-provenance and supported management/harvest custody remain unfinished.
-Formal admission still fails; no lifecycle promotion or gate waiver occurred.
+Status: 2026-11-30 BOUNDED REPAIR CHECKPOINT ACCEPTED; QUALIFICATION HOLD.
+Daily residue custody, finalized PT/PMET residue-driven seeding, and active-routing
+raw storage/transfer custody are implemented and independently reviewed within
+their declared limits. Management/harvest producer completeness still requires
+the growth/root/standing-identity/geometry prerequisite scope described below.
+No physical fixture files are missing; no lifecycle promotion or gate waiver occurred.
 
-Latest full regression: **2,350 PASS, 84 FAIL, 33 skips** (2,434 executed),
-on local commit `36c97783ae7186bed2bce225f790242627b5e374`. All five newly
-exposed ET integration failures are resolved. The remaining failures are the
-81 recorded assurance failures and three active-routing consumers. Final ET focused/layout checks pass 12/12;
-strict touched-target Clippy passes. Broader four-package Clippy fails on an
-unchanged out-of-scope land-surface-energy test lint. Full evidence is below.
+Latest full regression: **2,365 PASS, 81 FAIL, 33 skipped** (2,446 executed),
+on tested source `765a3f72078cd24fa4e5dc4c92aa9f8020325e9f`.
+There are zero new failures relative to the prior 84-failure checkpoint; all
+three original routed consumers now pass. The remaining 81 are the recorded
+assurance failures. Final eight consumer reconstructions plus the interval trace
+pass; correctness and QA accept the bounded repair. Touched-target strict Clippy,
+formatting and guard/layout checks pass. Mandatory global qualification does not.
 
 Authentic campaign: **0/12**. Model CPU/wall/RSS remain unmeasured against the
-unchanged targets. This is not a spent execution-limit stop or qualification.
+unchanged targets. Admission/binding/assurance/dependency and broader-lint holds
+remain; this is not a spent execution-limit stop or a qualification PASS.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -3792,7 +3795,7 @@ qualification and campaign start under the adopted sequence.
 Eighteen mislocated relative-path captures were moved without byte changes into
 `artifacts/completion/relative-capture-attempts/`; original/retained paths and
 SHA256 values are recorded in `routing-20261130-relative-capture-custody.json`.
-No failure evidence was discarded. Final independent reviews and exact-checkpoint
+All relocated files were preserved; earlier recorded writer log-custody gaps remain. Final independent reviews and exact-checkpoint
 full regression remain pending; source is frozen for those checks.
 
 
@@ -3827,3 +3830,94 @@ full rerun accounting. Global qualification remains HOLD for81 assurance
 failures, A0/BEI/dependency and recorded broader-lint holds, plus event-producer
 scope dependencies. The next local checkpoint includes only this test binding
 and retained evidence; mandatory full regression will run on that exact head.
+
+
+## Terminal bounded disposition — 2026-11-30
+
+**Bounded repair: accepted. Overall baseline qualification: HOLD.**
+Tested source is `765a3f72078cd24fa4e5dc4c92aa9f8020325e9f` on the existing
+`ecohydrology-reset` branch. Exact-head full run
+`13a7ed12-f3eb-4070-826a-d32b904030b1` executed 2,446 tests: 2,365 PASS, 81 FAIL,
+33 skipped, 313.326 s test execution, exit100. This test duration is not model
+CPU/wall performance. The retained log is
+`artifacts/completion/routing-20261130-full-workspace-final-910941a304214d7b95391ae7f858fe5b.log`
+(SHA256 `ecc239be5e19b5352bb2803cb717fcf8ba5d9eb9816ea63425371eac2187db35`).
+`routing-20261130-final-regression-comparison.json` proves zero new failing
+test names versus the earlier84 failures and all three targeted consumers
+resolved. The intermediate82-failure run remains retained. No failing mandatory
+check has been relabeled PASS.
+
+All eight final consumer JSONL reconstructions and the final actual-step trace
+reconstruction pass at this tested head. Raw files are in
+`routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/`; corresponding
+`routing-20261130-final-*-reconstruction.json` artifacts bind exact input/script
+hashes, argv and exit0. API extracts remain distinct from the actual native
+production serializer. Eight pulse cases complete, four carry actual positive
+roundoff clamp. Maximum reconstructed router/seam residuals are approximately
+4.61e-13 / 3.50e-12 mm under unchanged 1e-11 mm TOL007. The real native freeze-onset
+case and raw-versus-reconciled two-day custody are exercised. This does not
+qualify all thaw, pre-frozen, native/cold or long-run regimes.
+
+Same-reviewer terminal disposition: `/root/correctness` reports no material
+findings and approves the bounded routing/raw-storage/represented-interval
+repair at 765a3f; `/root/qa` accepts maintainability, exact-head custody, full-run
+accounting and the snapshot-fixture correction. Both explicitly preserve global
+qualification holds. Reviews inspect primary evidence but do not claim to rerun
+the full commands independently; independent numerical reconstruction is the
+separate parent script evidence. Neither direction-setting adviser accepted its
+own design. The final documentation/evidence commit changes no production,
+tests, canonical contracts, Cargo inputs or environment pins after this test.
+
+Remaining mandatory holds:
+- Full correctness FAIL: 81 recorded assurance/identity/currentness failures
+  (same failed set after removal of the three repaired consumers). Frozen
+  TESTGATE/planner tooling was not repaired or adopted as prospective authority.
+- A0 FAIL: EVAP remains in_review/draft; no metadata promotion. WATBAL strict
+  BEI FAIL retains three pre-existing binding/status findings. Both unit checks
+  and EVAP strict BEI pass, but cannot substitute for admission.
+- Cargo-deny FAIL: nine advisory findings; bans/licenses/sources pass. Dependency
+  remediation is outside this authorization. The previously recorded unchanged
+  root land-surface-energy test lint also remains outside the two named lint fixes.
+  Strict touched three-package Clippy passes; no global-quality PASS is asserted.
+- Authentic campaign NOT RUN, 0/12. No current release-binary/campaign freeze or
+  model timing/RSS measurement is claimed because the adopted admission/check
+  sequence has not cleared. The 500 us CPU / 550 us wall OFE-day targets and all
+  century/regime/scaling/RSS obligations remain unchanged and unestablished.
+
+The original missing-input stop meant missing runtime producer/state custody,
+not missing management, climate or soil files. The daily producer/ET and routing
+repairs above resolve their bounded implementation questions. Remaining event
+work is a concrete implementation/authority dependency: baseline senescence
+requires retained crop-instance last-nonsenescent vdmx and the fixed gross-loss
+law, whereas current growth supplies a different growth/decline sequence;
+standing-pool identity under imports/termination, root-owner transitions, buried
+smrm1 precedence and complete baseline effective-width normalization must be
+reconciled before supported event mass custody can be claimed. Existing fixture
+files cannot supply missing runtime history by inference. No proxy history,
+new standing-mixture law, root deletion or geometry substitution was selected.
+
+Recommended next bounded scope is the baseline crop-state/senescence producer
+prerequisite with explicit canonical standing identity, root ownership and
+buried/geometry interface decisions, followed by donor/receiver event-closure
+tests. The alternative is explicit event-free admission with unsupported event
+schedules rejected; that narrower claim would not close full baseline producer
+completeness. Neither alternative is silently implemented in this checkpoint.
+Separately, route inherited admission/assurance/dependency holds to their owners
+before restarting the unchanged qualification campaign. No owner permission is
+requested again for routine steps already completed here.
+
+Recovery: source checkpoints 36c97783 (daily ET), d5dd8097c (routing production),
+and 765a3f720 (test binding) plus full source patches, failed and final logs, raw
+JSONLs and independent scripts are retained locally under this package. Nothing
+was pushed; the separate dirty `/workdir/openWEPP` checkout was not modified.
+Retain the existing package-owned Nix/source/binary/cache pins and
+`/workdir/.cache/openwepp/targets/day202-correction-d7df00239` under their recorded
+release conditions until successor disposition/reproduction no longer needs
+them; no cache/GC cleanup occurred. Earlier explicitly recorded missing raw
+writer attempts remain provenance limits, not reconstructed execution claims.
+
+Cumulative execution ledger: carry the 523-minute conservative upper bound at 01:48 UTC
+plus 50 elapsed minutes (rounded up at 02:37 UTC), giving 573 minutes including pure waits, not
+a measured active-time total. No allowance reset and no budget-exhaustion stop.
+The terminal HOLD is due to the explicit qualification gates and follow-on
+producer scope boundaries above.

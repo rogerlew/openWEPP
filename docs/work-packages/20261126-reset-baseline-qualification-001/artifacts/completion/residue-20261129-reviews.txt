@@ -735,3 +735,10 @@ Parent count clarification: d5dd82 failures comprise81 previously recorded assur
 
 2026-11-30 /root/correctness — R7H fixture fix verification (Static)
 No findings in the targeted fixture migration. It clones the same replacement_layer already supplied to percolation/subsurface, preserves0.123m and expected success, and adds a bit-exact raw-pre assertion. Focused1/1, strict Clippy and format PASS; all eight d5dd reconstructions and trace reconstruction PASS. Approve this test-only migration; exact-checkpoint full rerun remains required, inherited assurance/advisory holds separate.
+
+
+2026-11-30 /root/correctness — terminal exact-checkpoint condition (Static)
+No material findings. The remaining exact-checkpoint condition is closed for765a3f72078cd24fa4e5dc4c92aa9f8020325e9f. Inspected2446 run/2365 pass/81 fail/33 skipped in313.326s, zero new failures and three original consumers resolved; all nine final reconstruction artifacts pass (eight consumer vectors plus interval trace). Trace has eight cases/four positive clamps, max router4.61e-13mm/seam3.50e-12mm,3600s active/108000s terminal. Only source delta fromd5dd is accepted R7H fixture snapshot binding. Commands not rerun by reviewer. Approve bounded repair;81 assurance/A0 draft/BEI3/nine advisories/unadopted event-growth-root-identity scope remain broader holds.
+
+2026-11-30 /root/qa — terminal acceptance (Static)
+Final exact-head condition CLOSED at765a3f72078cd24fa4e5dc4c92aa9f8020325e9f. Verified clean-head full log,2446/2365PASS/81FAIL/33skipped,313.326s, exit100 correctly not called green; comparison proveszero new failures and targeted three resolutions. Final trace binds log SHAecc239be5e19b5352bb2803cb717fcf8ba5d9eb9816ea63425371eac2187db35 and script hash, all eight final reconstructions pass. Accept bounded routing interval and snapshot-fixture repair. No new QA finding; this is not broad package or release qualification. A0/BEI/assurance and event-growth-standing-identity holds unchanged.
