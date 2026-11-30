@@ -1,0 +1,84 @@
+{
+  "HEAD": "d5dd8097cfc176a77c3738a77caa96c17b920266",
+  "results": [
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "error: task 'openWEPP-ecohydrology-reset-7d17adb821c3' already owns this Cargo target\nuse a separate worktree or set a unique OPENWEPP_TASK_ID\n"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 10 binding exposure row(s) fully consolidated\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit": 1,
+      "stdout": "FAIL docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 3 issue(s)\n- EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM: invalid status deleted-historical\n- EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM: invalid binding classification none\n- HPHYS0252-WB19-STORAGE-AVAILABILITY-CONTINUATION-ADDENDUM: referenced binding ID INV-WATBAL-040 not present in contract\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "36c97783ae7186bed2bce225f790242627b5e374",
+        "--worktree"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}\n"
+    }
+  ]
+}

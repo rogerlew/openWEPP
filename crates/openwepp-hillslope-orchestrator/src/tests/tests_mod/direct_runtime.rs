@@ -631,6 +631,9 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
     replacement_layer_inputs.theta_m = 0.123;
     let replacement_layer = DirectSubsurfaceLayerState::from(replacement_layer_inputs.clone());
     let mut second_day = r6f_typed_calendar_day(2);
+    // This test explicitly replaces the physical day-start layer state. Bind
+    // that same independent inventory before executor/frost transformations.
+    second_day.pre_builder_raw_layers = Some(vec![replacement_layer.clone()]);
     second_day.initial_soil_water_m = Some(replacement_layer.theta_m);
     second_day.percolation_inputs = Some(DirectPercolationInputs {
         soil_water_initial_m: replacement_layer.theta_m,
@@ -661,6 +664,14 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
         .expect("typed direct publication capture should execute");
 
     assert_eq!(execution.report.compatibility_edge_invocation_count, 0);
+    assert_eq!(
+        execution.publication_frame.rows()[1]
+            .water_balance
+            .storage_pre_liquid_m
+            .to_bits(),
+        0.123_f64.to_bits(),
+        "replacement initialization must also source the raw pre-day inventory"
+    );
     assert_eq!(
         frame.lanes[0].subsurface_layers[0].theta_m.to_bits(),
         0.123_f64.to_bits(),

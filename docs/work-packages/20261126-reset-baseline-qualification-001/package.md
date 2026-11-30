@@ -3794,3 +3794,36 @@ Eighteen mislocated relative-path captures were moved without byte changes into
 SHA256 values are recorded in `routing-20261130-relative-capture-custody.json`.
 No failure evidence was discarded. Final independent reviews and exact-checkpoint
 full regression remain pending; source is frozen for those checks.
+
+
+Exact checkpoint `d5dd8097cfc176a77c3738a77caa96c17b920266` full regression:
+2446 executed,2364 PASS,82 FAIL,33 skipped;328.267s test execution, nextest
+468478ff-8bea-492e-b27e-a1b696b86537. Log
+`routing-20261130-full-workspace-91b07cb7d4964ea480807edec6b0c743.log`.
+Compared with the prior84 failures, all three original routed consumers are
+resolved;81 known assurance failures remain and one new R7H fixture fails
+because its deliberate later-day replacement lacks the newly required raw
+snapshot. No physical model regression is inferred from that missing binding.
+All eight exact-checkpoint raw JSONL reconstructions and the successful trace
+reconstruction PASS (prefix `routing-20261130-d5dd-`); QA explicitly closes the
+earlier450a-versus-ee18 source-custody finding using this exact-HEAD evidence.
+
+The sole correction after d5dd is test-only: R7H now clones the SAME0.123m
+replacement layer into its explicit raw pre-builder snapshot and asserts the
+published pre-liquid bit identity. Original input values and expected success
+are preserved. Same correctness and QA reviewers approve this migration; no
+production code changes. Focused1/1 PASS (`final-replacement-a28c8156c86a45d3a618945c7b14604e.log`),
+strict touched Clippy PASS (`final-clippy-161c0b233821462881b9901161513386.log`),
+format check PASS (`final-format-check-f40f2925da5b4d00a10db26f91491412.log`).
+An earlier concurrent fmt-check invocation failed only the Nix target ownership
+lock, not formatting; its exact-head-small-checks artifact remains retained.
+Cargo-deny ran and FAILs on nine advisory findings, with bans/licenses/sources
+PASS (`final-deny-07cdaeb5d92142c59c7531ffad13e113.log`). No dependency repair
+or warning suppression is authorized or selected.
+
+Same-reviewer source disposition is accepted for the bounded routing/raw-storage/
+represented-interval repair and this fixture migration, conditional on terminal
+full rerun accounting. Global qualification remains HOLD for81 assurance
+failures, A0/BEI/dependency and recorded broader-lint holds, plus event-producer
+scope dependencies. The next local checkpoint includes only this test binding
+and retained evidence; mandatory full regression will run on that exact head.

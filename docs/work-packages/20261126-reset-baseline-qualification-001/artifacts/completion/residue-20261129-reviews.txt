@@ -722,3 +722,16 @@ Supported portions:
 - Herbicide’s full live-aboveground-to-standing transfer is supported by both Chapter 8 and pinned source.
 - Modern-10 ground/buried mass correction is a legitimate new ADR-0024 adjudication: rotate old G/B and identities first, preserve the merged-oldest convention, then add resad and separately ledger the explicit 1e-5 numerical seed. The baseline ordering otherwise loses/relabels old custody. This is not a new physical law, but it is not yet canonical authority.
 - Codes 12/13 remain the genuine unresolved algorithmic choices and should stay unsupported.
+
+
+2026-11-30 /root/correctness — final ee18 source review (Static)
+Disposition: approve the bounded routing/raw-storage/represented-interval repair. No source blocker remains in this cut.
+Frozen patch ee18cb62cf87cdaa54106ee8f609fed0e4cc0e5ee7d51ef0b203818689223ee5 against36c97783. Reviewed guarded IEEE predecessor, shared intervals, compensated actual source/outflow, raw pre-custody/guards, unequal raw-vs-reconciled bit discriminator, canonical status-only amendments. Full regression and A0/BEI holds not waived.
+
+2026-11-30 /root/qa — exact-cut custody fix verification (Static)
+Exact d5dd8097cfc176a77c3738a77caa96c17b920266 numerical-evidence custody is verified and accepted; all eight reconstruction artifacts pass.
+The test-only r7h snapshot fixture change is appropriate. Final package QA remains conditional on its focused checks and full rerun, since the completed exact-head full run contains that one newly exposed fixture failure.
+Parent count clarification: d5dd82 failures comprise81 previously recorded assurance failures plus1 new fixture failure, not82 inherited failures.
+
+2026-11-30 /root/correctness — R7H fixture fix verification (Static)
+No findings in the targeted fixture migration. It clones the same replacement_layer already supplied to percolation/subsurface, preserves0.123m and expected success, and adds a bit-exact raw-pre assertion. Focused1/1, strict Clippy and format PASS; all eight d5dd reconstructions and trace reconstruction PASS. Approve this test-only migration; exact-checkpoint full rerun remains required, inherited assurance/advisory holds separate.
