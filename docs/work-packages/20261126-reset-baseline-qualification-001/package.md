@@ -5139,3 +5139,10 @@ and its authority-backed assertion. Existing evidence does not authorize guessed
 hourly proportions, a zero fin default, inserted channel loss or a tolerance
 increase. The bounded correction is implemented and independently verified;
 baseline qualification and full increment acceptance remain **FAIL/HOLD**.
+
+Evidence preservation: captured libtest/Nextest logs retain their original
+trailing whitespace/blank EOF lines; the evidence-wide whitespace check reports
+those three raw-log locations. Source, contracts and package prose pass
+diff--check. Original log bytes and hashes are intentionally preserved.
+Final reviewer append and evidence manifest are documentation-only; tested
+production source remains8b079d2bf.
