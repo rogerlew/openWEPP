@@ -3921,3 +3921,215 @@ plus 50 elapsed minutes (rounded up at 02:37 UTC), giving 573 minutes including 
 a measured active-time total. No allowance reset and no budget-exhaustion stop.
 The terminal HOLD is due to the explicit qualification gates and follow-on
 producer scope boundaries above.
+
+## Qualification continuation — 2026-11-30 kickoff
+
+Owner instruction `/tmp/openwepp-r0-qualification-continuation-20261130.md`
+adopted on clean `f9ed6ff6b9904d00d477547d89f96b2fa83c77cc` in the existing
+reset worktree/branch. This section supersedes the earlier proposed prerequisite
+sequencing: determine actual selected p61/p102 dependencies, not all possible
+management events. Qualification remains HOLD pending investigation; admission
+is not granted by this kickoff. Carry 573 minutes as historical conservative
+accounting, not active time or a renewed allowance.
+
+Authorized intent: investigate and disposition all 81 assurance failures,
+SC-EVAP lifecycle admission, and three WATBAL binding findings; correct supported
+input/evidence/reference defects and routine integration within the adopted
+residue/ET/routing envelope. No new physics, growth/root/management migration,
+solver redesign, physical fixture changes, dependency upgrades, calibration,
+tolerance changes or prospective TESTGATE/planner work. One source writer;
+bounded read-only investigations and complementary independent review are assigned
+under the common package guide. Intended initial write set is this record and
+necessary durable raw evidence in `artifacts/completion/`; expand only for a
+specific supported defect after applicable instruction/authority discovery.
+
+Acceptance and checks: map each hold to its exact obligation, authority, source
+and sampled-admission/global/release consequence. Inspect retained failure logs,
+source/input identity and canonical lifecycle/binding requirements; execute
+current direct schema/binding/admission checks and focused checks for any fix.
+Authority/behavior edits trigger their canonical checks and consequence-based
+review; production-critical changes require immediate full regression. Reuse
+unchanged numerical/full-run evidence only with a bounded identity proof under
+testing strategy section 10. Do not refresh hashes or evidence to disguise stale
+claims. Preserve nine advisories and broader energy lint as release holds.
+
+Campaign remains the original Checkpoints A/B/C with owner amendments: unchanged
+fresh p61/p102 copies, parser-confirmed spans (expected 4018/3652 days,
+4018/7304 OFE-days), one correctness warm-up plus five release processes per
+admitted case, 12 model invocations maximum plus one infrastructure-only retry,
+300-second timeout and one allowed logical CPU, first semantic/closure failure
+stops dependent campaign execution. Freeze source/binary/inputs/environment,
+commands, raw closure operands/tolerances and uncertainty interpretation before
+launch. Independently reconstruct outputs and completed coverage. Whole-process
+cost is only an upper bound absent valid model instrumentation. All original
+500/550 us, century, native/cold, RSS and scaling targets above remain unchanged;
+cost currently NOT MEASURED, campaign 0/12. Do not launch before mandatory
+admission clears. If a genuine scope boundary persists, finish useful independent
+preparation and review, preserve concrete evidence and return the smallest
+supported next scope/decision. No pushes or changes to `/workdir/openWEPP`.
+
+### Supported WATBAL reference correction intent
+
+Direct pinned checks reproduced all three WATBAL findings and the EVAP admission
+failure in `artifacts/completion/qualification-20261130-direct-checks-2d3648ebc55443fcad3b72a3f0186cfe.json`.
+The first attempted stdin Python invocation through `develop` executed no Python
+payload (wrapper exited zero); it is not check evidence. The retained file-based
+capture is the actual execution.
+
+SC schema Binding Exposure Index permits historical/historical-or-superseded.
+WATBAL's EROD14 body already explicitly retires the runtime arm and declares no
+live obligations; normalize its invalid registry enums without restoring it.
+INV-WATBAL-040 already has an enforcement/guard row and the HPHYS0252 addendum
+paragraphs 1–5 plus rev79 provenance, but lacks core invariant exposure before
+the BEI. Consolidate that existing obligation, with no new method or weakened
+predicate. Read dependencies SC-SUBHYD-025 and adjacent WATBAL-039/041/043/044;
+retain daily/hourly distinction, comparator caveats and lifecycle HOLD. Delegate
+only this canonical file to the implementer; parent owns package/evidence.
+
+Classification: consequential canonical reference consolidation, requiring two
+independent reviews of equivalence and anti-drop semantics. No production,
+test, fixture, suite posture or required-case binding change is intended.
+Selected checks: strict BEI and units for WATBAL/EVAP; A0 over the retained
+repair baseline (do not pick a new base to conceal EVAP); diff/reference review.
+Any semantic authority change would instead trigger critical full regression;
+review must challenge equivalence. Existing failed full regression stays FAIL
+and cannot certify qualification. No full-run repetition solely for equivalent
+reference repair under testing strategy sections 6.2 and 10.
+
+### Assurance diagnosis and candidate-inspection intent
+
+The 81 retained failures share changed SC-RESIDUE dependency custody: 75 generated
+identity drift errors, two identified-source hash mismatches, three dependent
+canopy-report currentness rejections and one assurance-v2 currentness assertion.
+Do not confuse the report dependency planner in `openwepp-assurance` with retired
+TESTGATE/gate planning merely because both use the word planner. Existing
+`docs/specifications/assurance-amendment-and-identity-workflow.md` and
+`assurance/v2/README.md` define `amend adopt-report-source` for exactly one
+already-declared external local-content dependency. It is scientific-full,
+preserves source bytes, invalidates review authority as needed and cannot create
+human approval. Candidate inspection is authorized here for SC-RESIDUE in the
+DRAFT canopy report; application requires examining the complete receipt and
+actual affected claims first. No blanket lock regeneration or claim of scientific
+currency is authorized. If safely applicable, use the typed transaction, preserve
+old generation via Git/receipt, run direct assurance tests and full regression,
+and independently review source/claim limits. Otherwise retain the exact
+scientific mismatch as an unresolved obligation. Frozen TESTGATE remains unused.
+
+Candidate `qualification-20261130-adoption-check-8dd3cef428e24df0b36c5893b16ca58e.json`
+PASS0: exact external SC-RESIDUE path selected. Parent inspected all receipt
+roots: only canopy science/content-review/preapproval roots change; other report
+roots are identical despite transaction-wide lock membership. No authority is
+invalidated because all reports are DRAFT with no approvals. Apply this exact
+candidate with old-generation compare-and-swap. This restores internal source
+custody, not scientific validation against changed residue authority. Canopy's
+assessed realization remains c42dde3136bbbf2b9c8a62ffe96ca6d28d77e615 (report
+metadata and supplement S3); CAL evidence and manuscripts stay unchanged and
+cannot establish R0/current-v21 conformance. Review/re-evaluation of that historical
+report remains required before scientific approval/publication. The initial
+explorer recommendation to require new owner permission and conflate v2 report
+planning with TESTGATE was rejected after canonical workflow inspection.
+
+Selected post-apply checks: direct validate-all and verify-generation against
+f9ed6ff6b; focused assurance crate/integration suite; required exact-source full
+workspace regression after focused checks, and strict touched assurance Clippy,
+formatting/doctests as applicable. No gate-planner execution, public publication,
+human approval event, evidence regeneration, or numerical source edit.
+
+Correctness review identified a source-coupled assertion in
+`tests/integration/erod14_contract_authority_closure_contract.rs` requiring the
+invalid `deleted-historical` token. Accepted: migrate that assertion to exact
+schema-valid WATBAL status/classification, absent live IDs/gate and retained
+DELETED/no-active controls; do not hide the old token in notes. Expand writer
+scope to this test after tests instruction discovery. This required binding
+change is conservatively CRITICAL under testing strategy section 8. Run the
+affected EROD14 suite, source anti-evasion and AUTH11 required-suite guard, plus
+full exact-source regression; affected formatting/lint and same-reviewer fix
+verification remain required. No authority deletion or broader enum migration.
+
+### Actual case dependency audit (Static; no model invocation)
+
+`qualification-20261130-static-crop-parameters.json` retains input hashes and
+all three crop blocks. Mapping follows management parser `parse_plant_section`
+(`management.rs:1614–1630`) and projection helpers `growth_equation_parameter_values`
+/`decomposition_equation_parameter_values` (`05_projection_helpers.rs:437–524,
+660–677`). Every block has beinp=0, decfct=1, dropfc=1, dlai=0.5, spriod=90,
+oratea=orater=0. Thus growth/decomposition phases are selected, but the growth
+increment `DDM_SCALE*beinp*par` and senescence decline coefficients
+`(1-dropfc)/spriod`, `(1-decfct)/spriod` are zero regardless of the heat-unit
+threshold (`direct_runtime/growth.rs:815–863`). The baseline gross senescence
+law `vdmx*(1-hi)*(1-dropfc)/spriod` is also zero for these finite valid operands
+(`grow.for:713–725` at the pinned baseline). No vdmx history is invented.
+
+Runtime `active_on_day` in runner
+`direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:1546`
+keeps the zero planting/stop perennial schedule active. Its
+`has_seasonal_litter_signal` is false because dropfc=decfct=1; the zero-oratea
+forest fallback is not selected, and the zero-harvest pending window is unused
+(lines 1572–1596). Existing mass-difference litter projection has zero growth/
+senescence input in this coefficient regime (lines 702–730). No scheduled
+operations/import/cut/graze/termination are established by these unchanged
+nop=0/mgtopt3 schedules. This corrects the implementer's initial conservative
+“potentially selected senescence” diagnosis: branch activation is possible,
+but the missing nonzero gross-loss/history mechanism is not demonstrated as a
+sampled-case dependency. This does NOT establish full growth/root/geometry
+conformance, waive any required production custody, or change the frozen A0
+acceptance. Broader event completeness alone is not grounds to demand a general
+crop migration before these cases. The retained PMET sidecars select the
+existing legacy-compatible PMET producer; native/manual branch gaps cannot be
+silently attributed to these cases.
+
+Climate counts remain prior static 4018/3652 days; production-parser recount,
+release build, binary freeze and actual completed coverage are NOT RUN pending
+admission. No model cost or completed OFE-day denominator is inferred here.
+
+### Hold disposition after investigation
+
+| Hold | Exact obligation and governing authority | Remedy / boundary / consequence |
+| --- | --- | --- |
+| 75 drift + 2 SHA failures | Current SC-RESIDUE bytes differed from the generated identity lock; assurance source-build and typed amendment specification require admitted dependency custody. | Exact external-source typed adoption applied; receipt `assurance/v2/transactions/cdf1b928d289ffc0b086ecd1cc8bc8299f78f0349fca6731a89139e2f8364acb.json`. No manual hash edits. Pending test results determine global correctness; historical failure stays retained. |
+| 3 currentness rejections + 1 status assertion | Canopy assembly and assurance-v2 report dependency planning saw that same drift. This planner is not TESTGATE. | Same source adoption restores mechanical currency only. DRAFT/historical scientific scope unchanged. No release approval or R0 numerical conformance inferred. |
+| A0 EVAP | Changed-contract admission requires approved/active; EVAP remains draft/in_review. Authoring Promotion Gate Logic requires dual review, disposition, verified fixes, guard/enforcement and migration provenance, plus BEI. GAP-EVAP-003/005–012 retain explicit non-promotable bounds. | No status edit. Accepted daily producer/ET/routing evidence closes bounded repairs only. Full lifecycle readiness requires adjudicating existing evidence/gaps, including older uptake/storage/PMET and remaining wind/manual/event limits. This is mandatory sampled admission and qualification HOLD, not missing physical files. |
+| WATBAL three hard BEI errors | Schema enums invalid for retired EROD14; INV040 missing from core exposure despite existing guard/addendum. | Corrected schema fields and consolidated existing authority, with exact test-binding repair. Correctness review fixed lane ambiguity and restored SoilWaterTotal. No new physics. |
+| WATBAL 30 deferred rows | Strict BEI now reports PASS-DEFERRED/exit1: 81 rows, 30 active/undecidable/no-ID rows routed to science-review-follow-on. Schema says default PASS-DEFERRED is binding-safe, strict completion/promotion is not satisfied. | Existing named SCSTRUCT03 owners/next gates govern EROD12, WB12, CLIM06, WB14/15, IRRIG10, FC/WP, WB19, MOFE04, ARCH22, EROD13 and later uptake/storage/trace families. Do not invent or blanket-map bindings. WATBAL is also draft with GAP002/006/007 holds. Full consolidation/promotion remains blocked; repaired three findings do not clear strict BEI. |
+| Nine advisories / broader energy lint | Retained cargo-deny and root land-surface-energy test lint failures; testing strategy forbids converting inherited campaign/release failures to pass. | No dependency/toolchain or unrelated lint edits. Preserve release/global quality HOLD. Targeted lint cannot imply full quality PASS. |
+| Authentic campaign / cost | Original A/B/C require admission, frozen release realization and independent outputs. | 0/12, no retry consumed. CPU/wall/RSS and completed trajectory denominator NOT MEASURED. 500/550 us and all other targets unchanged. No release model binary built/frozen for this continuation. |
+
+Existing strict BEI and A0 failures prevent campaign launch under the adopted
+protocol. The concrete next direction is lifecycle/evidence adjudication for
+EVAP and the existing bounded WATBAL binding families, not automatic general
+crop/root migration or new physical inputs. A proposal to narrow the adopted
+admission acceptance would require owner disposition; none is applied here.
+
+Ran custody checks: `qualification-20261130-custody-2d28429331a24029a86a89665d611ef0.json`
+contains validate-all PASS, source anti-evasion PASS and diff-check PASS. Its
+verify-generation invocation wrongly supplied the continuation HEAD and failed
+exit4; source `verify_generation_anchor` requires the retained genesis. Corrected
+`qualification-20261130-generation-1280bf3597d946b7a47756c7b46e25a6.json` PASS0
+verifies genesis 15763d7f and all 82 transitions to 16e84204. QA verified this
+fix; no receipt or trust-root was altered. Direct-check receipt 74221df4 retains
+unit PASS both, EVAP strict BEI PASS, WATBAL strict FAIL-DEFERRED and A0 FAIL.
+
+Focused assurance PASS: run a70568a9-8fed-4508-8e7d-79337bb7329e executed
+144 tests, 144 passed, two skipped, exit0, 501.032 seconds (test cost, not model
+performance). Evidence `qualification-20261130-assurance-focused-4ca792ca86c440a18074bbfbe1108604.log`.
+This includes the affected report-source/assembly/normalization/amendment/
+publication/planner and assurance crate tests. All original 81 failure obligations
+are included in this selection; full regression remains required. Focused source
+is f9ed6ff6b plus the retained typed transaction; contemporaneous WATBAL/test
+reference edits do not enter report dependencies or selected binaries.
+
+Formatting initially failed only on the new long EROD14 assertion. Applied the
+reported wrap; final `qualification-20261130-fmt-final-fac993f306234549a749924889c94ba4.json`
+PASS0. No predicate changed. The prior failed fmt attempt remains retained.
+
+Focused authority/quality PASS in
+`qualification-20261130-targeted-697b3c396af84d36b3fa6b809f3a9c4c.json`:
+EROD14 + AUTH11 executed 5/5 with zero skips; warnings-denied Clippy passes for
+the affected root EROD14 test and all assurance targets; assurance doctests exit0
+with zero examples. Source anti-evasion already passes. Static added-line scan
+finds no placeholder/stub/production changes. Cargo inputs, crates, physical
+fixtures and Nix inputs match tested 765a3f720 exactly (`git diff --name-only`
+against those paths is empty); reuse numerical repair/reconstruction evidence
+within its original limits. Dependency advisories and broader root lint remain
+unchanged holds. Freeze a scoped clean local source/evidence commit now for the
+required full regression. No later source edits during that run.

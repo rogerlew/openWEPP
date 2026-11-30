@@ -1,0 +1,53 @@
+{
+  "evidence": "Static: field extraction following management.rs parse_plant_section and runtime_inputs/05_projection_helpers.rs; not a production parser or model execution",
+  "utc": "2026-11-30T17:40:48.888201+00:00",
+  "cases": [
+    {
+      "case": "p61",
+      "path": "tests/fixtures/erosion_single_ofe_p61/p61.man",
+      "sha256": "924daca719bcf16808720d8e10e70c3297a5e1a0c8e6fd1f81d6eb7f2d70b505",
+      "crops": [
+        {
+          "line": 14,
+          "beinp": 0.0,
+          "decfct": 1.0,
+          "dlai": 0.5,
+          "dropfc": 1.0,
+          "gddmax": 0.0,
+          "oratea": 0.0,
+          "orater": 0.0,
+          "spriod": 90.0
+        }
+      ]
+    },
+    {
+      "case": "p102",
+      "path": "tests/fixtures/erosion_multi_ofe_p102/p102.man",
+      "sha256": "61b696985cc7e382cf3d0b323f1ad30be199a665eabe9c663c30de1ab5cdfa2c",
+      "crops": [
+        {
+          "line": 14,
+          "beinp": 0.0,
+          "decfct": 1.0,
+          "dlai": 0.5,
+          "dropfc": 1.0,
+          "gddmax": 0.0,
+          "oratea": 0.0,
+          "orater": 0.0,
+          "spriod": 90.0
+        },
+        {
+          "line": 26,
+          "beinp": 0.0,
+          "decfct": 1.0,
+          "dlai": 0.5,
+          "dropfc": 1.0,
+          "gddmax": 0.0,
+          "oratea": 0.0,
+          "orater": 0.0,
+          "spriod": 90.0
+        }
+      ]
+    }
+  ]
+}

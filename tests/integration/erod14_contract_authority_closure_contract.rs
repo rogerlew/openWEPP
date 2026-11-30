@@ -32,7 +32,7 @@ fn erod14_wave2_addenda_are_present_in_required_contracts() {
 
     // E.3 stage 2e: the EROD14/Wave-2 runtime arm is DELETED — every
     // addendum must remain (historical specification) AND carry the
-    // deleted-historical disposition banner so the canonical authority
+    // deleted-runtime disposition banner so the canonical authority
     // is consistent with the runtime.
     for (path, section) in required_sections {
         let content =
@@ -58,10 +58,21 @@ fn erod14_wave2_addenda_are_present_in_required_contracts() {
                     !line.contains("| `active` |"),
                     "{path} registry row for the deleted EROD14/EROD15 arm must not be `active`: {line}"
                 );
-                assert!(
-                    line.contains("deleted-historical"),
-                    "{path} registry row for the deleted EROD14/EROD15 arm must carry the deleted-historical status: {line}"
-                );
+                if path.ends_with("SC-WATBAL-001.md")
+                    && line.contains("EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM")
+                {
+                    assert!(
+                        line.contains(
+                            "| `historical` | `historical-or-superseded` | `none` | `none` |"
+                        ),
+                        "{path} WATBAL EROD14 historical row must use valid historical BEI enums and no live IDs/gate: {line}"
+                    );
+                } else {
+                    assert!(
+                        line.contains("deleted-historical"),
+                        "{path} registry row for the deleted EROD14/EROD15 arm must carry the deleted-historical status: {line}"
+                    );
+                }
             }
         }
     }

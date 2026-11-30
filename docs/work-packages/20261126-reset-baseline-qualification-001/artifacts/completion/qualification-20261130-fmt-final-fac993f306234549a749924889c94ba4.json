@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\n",
+  "stderr": ""
+}
