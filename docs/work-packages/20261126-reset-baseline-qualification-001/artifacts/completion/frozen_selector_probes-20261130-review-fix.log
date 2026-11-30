@@ -1,0 +1,4 @@
+/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.json
+argv: .venv/bin/python docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py
+exit: 0
+change: rename unmodeled depression case; no executed partition proof claimed

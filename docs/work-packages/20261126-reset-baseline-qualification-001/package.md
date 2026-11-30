@@ -4540,3 +4540,160 @@ producer/frozen-cap evidence. Complete the remaining defined-spec profile and
 binding review obligations before reconsidering A0 and the unchanged campaign.
 No management-history request, new solver, calibration, or fixture alteration is
 needed to state this concrete decision.
+
+## Owner-authorized selector investigation — 2026-11-30
+
+Owner requests investigation before deciding the repair. Resume clean
+`334177c0adce452d10fe940e19cfc6f380a0a4d3`; retain exact-tested source625b31103
+and all qualification/performance holds. Scope is evidence and recommendation,
+not production repair or canonical law/lifecycle promotion. Work only on this
+branch/checkout; retain the same package as sole narrative. Permitted writes:
+this record and small auditable diagnostic scripts/raw evidence under completion.
+No authentic campaign, physical fixture changes, new solver, calibrated parameter,
+source-attribution assumption or synthetic result labeled case qualification.
+Campaign remains0/12; cost targets unchanged and unmeasured.
+
+Investigate the precise baseline `fin` producer, signed adjustments, stored
+runoff/carry lineage and timing at the lower-layer-cap consumer in both hourly
+and daily schedules. Compare actual current R4I/R4J/WB14/WB18/ET/frost/depression
+operands, rather than assuming matching variable names or dates imply matching
+state. Resolve whether an existing authoritative scalar/boolean suffices, what
+provenance is lost, and whether source attribution is even the correct question.
+Select contrasting analytical cases prospectively: local rain only, surface
+runon only, lateral carry only, mixed sources, depression retention without
+infiltration, zero/threshold outside water, and positive lower-layer ice with
+liquid between UL-frzw and UL. Check actual producer cadence separately from
+single-step arithmetic. Small baseline-derived arithmetic probes may falsify
+proposed aliases but cannot establish authentic execution or full equivalence.
+
+Use the existing implementer for detailed current/source tracing and a named
+science adviser for the unresolved fin/xfin versus current DC01 source/cadence
+mapping. Neither authors production or accepts their own advice. Reuse the
+independent correctness and QA reviewers for consequential conclusions. Validate
+small scripts directly with explicit assertions/provenance and preserve results;
+reuse full Rust2447/2447 evidence because production/tests/authority stay unchanged.
+Return a concrete supported repair recommendation or the smallest still-unresolved
+scientific decision, with costs/evidence limits; do not merely repeat priorHOLD.
+
+### Investigation interim correction and new cadence finding
+
+Static: deeper pinned-source inspection corrects the earlier depression argument.
+The runoff entering baseline `fin` is already post-depression (`grna` runoff
+assembly → IRS/continuous caller → water balance). Therefore depression retention
+can legitimately remain in the baseline `fin` residual. Its inclusion alone is
+not proof that `local + surface - runoff` is wrong. The decisive issue is which
+runoff/surface stage is used: `watbal_hourly:350` snapshots incoming Hortonian
+runoff in `ui_HCrunf`; `:883` hands this snapshot upstream before the later
+saturation addback. The current combined handoff does not automatically retain
+that distinction. Prior statements treating depression as an independent
+counterexample to the baseline residual are superseded by this correction.
+
+A separate cadence defect is now exposed. The hourly `do75` loop starts at462;
+ET is conditional on the last hour at549–561, but lower-layer redistribution
+at567–587 is outside that conditional and executes every hour, before hourly
+drainage/lateral flow. Current direct execution calls the complete percolation
+span, then surface ET/cap, then the complete subsurface span. A once-daily
+selector assignment cannot by itself prove equivalent state/flux timing.
+
+Daily and hourly baseline source semantics also differ: daily `watbal:357–361`
+adds upstream lateral water to `fin`; hourly `watbal_hourly:471–473` adds upstream
+lateral and saturation carry separately to `xfin`. Manual `evap:538` can mutate
+the shared `fin`; PMET does not make that assignment. Preserve these regime
+boundaries instead of generalizing a PMET/hourly conclusion to every ET path.
+
+### Investigation findings and proposed repair boundary
+
+Static: source tracing by `/root/admission` and scientific advice from
+`/root/selector_science` agree that both selected p61/p102 inputs select hourly
+mode (`wepp_ui=true`, present `wepp_ui.txt`, effective ui_run=1). Current
+`direct_seed_projections/00_wb11_projection.rs:9–33` selects 24 substeps.
+`direct_runtime/03_executor.rs:1502–1524` executes R4M(24), R4N once, R4X,
+then R4O(24). `day_input_and_helpers/00d_authority_runtime_impl.rs:948–949`
+seeds the selector to zero; `direct_runtime/runoff.rs:238` updates infiltration
+instead. R4J initially distinguishes surface/lateral carry, but combines them
+at `runoff.rs:501–624` before the nonlinear WB14 partition; its result at
+1858–2015 does not preserve the baseline Hortonian/saturation distinction.
+
+For equal normalized geometry, hourly PMET baseline uses signed
+F=L+Hu−Hc. L is rain minus net interception plus melt and irrigation; Hu/Hc
+are the post-depression, pre-water-balance Hortonian snapshots. They are same-day
+upstream/current OFE values, not previous-day runoff. If downstream F is
+negative, the baseline replaces it with upstream final runoff minus current
+runoff; upstream saturation can therefore enter through this exceptional branch.
+First-OFE negative F is retained. Ordinary hourly ingress is
+x_h=F/24+S_h+B_h, with geometry scaling required outside normalized examples.
+The cap threshold is strictly F>1e-6 m, not x_h>1e-6 or F/24>1e-6.
+Winter/frost changes to storage do not independently become F inputs.
+
+The arithmetic collision is concrete: in mm, L=2, upstream surface=4,
+lateral=1, Hc=3. Splitting surface into (Hu,S)=(4,0) gives F=3;
+(Hu,S)=(1,3) gives F=0. Both give total ingress4. These constructed operands
+prove that an aggregate cannot uniquely recover the selector; they are not
+solver-generated trajectories or proof of occurrence in p61/p102. Static inspection shows depression retention can remain in the residual;
+the analytical script does not simulate or verify depression/infiltration
+partitioning. No executed depression-only proof is claimed. An isolated cap/ET operator witness shows order can affect ET even
+while both orders conserve water; it does not simulate a baseline day.
+
+Recommendation: adopt a baseline-stage repair before implementation. Preserve
+actual Hortonian snapshots, separate hourly saturation/lateral ingress, signed
+fallback and selector custody; place redistribution at the hourly seam, with
+last-hour ET and daily/PT differences explicit. Reconcile DC01's current mixed
+partition law and affected EVAP/PERC/WATBAL contracts before changing production.
+Do not derive arbitrary source fractions from mixed runoff. If the mixed DC01
+law is intentionally retained, a new explicit selector law must be adopted;
+it cannot be presented as established baseline equivalence. This investigation
+recommends the baseline-faithful option under the repository migration target.
+
+Acceptance for that future repair must trace real producers through selector
+and frozen-layer effects, exercise threshold/signed/fallback and source-stage
+cases, retain depression/frost custody, and demonstrate hourly ordering. A
+seeded ET-only test is insufficient. No new calibration is indicated by this
+investigation. Cost remains NOT MEASURED: target500us CPU/550us wall per OFE-day;
+no gap can yet be quantified. Scalar custody is constant-size; hourly cap work
+adds layer passes, but existing 24-step loops mean no supported blanket24x
+runtime claim. A bounded performance check must accompany the eventual repair.
+
+Ran: [analytical probe](artifacts/completion/frozen_selector_probes.py), exact
+argv/exit0 in [final review-fix capture](artifacts/completion/frozen_selector_probes-20261130-review-fix.log),
+with [JSON results](artifacts/completion/frozen_selector_probes.json) containing
+source commit, script and selected probe-source hashes, units and scope.
+The source hashes do not cover every narrative source; baseline provenance
+for those remains the pinned commit and cited paths. Retry1/retry2 are earlier
+successful script iterations, not the terminal execution. Assertions cover source
+collisions, signed branches, strict threshold using daily depth and conservation
+for both isolated operator orders. Signed examples are algebra-only, not physical
+trajectories. The initial [failed capture](artifacts/completion/frozen_selector_probes-20261130-admission.log)
+was a diagnostic script parent-directory bug, fixed before retry1/retry2; it is
+not a successful run. No model invocation or case qualification occurred.
+
+No production, Rust tests, canonical contracts, fixtures or build inputs changed.
+The prior 2447/2447 full Rust correctness result remains reusable for its tested
+source cut; it does not validate the proposed repair or these cases. Authentic
+campaign remains0/12, all runtime targets unmeasured, A0/qualification HOLD
+unchanged. This bounded investigation can close independently of those holds.
+
+Independent QA `/root/qa` found a HIGH evidence overclaim: the named depression
+case had no depression/infiltration partition operands. Accepted: removed the
+executed partition-proof claim, renamed the generic residual case, and retained
+only the supported static source observation. Parent reran the final script,
+exit0, in [review-fix capture](artifacts/completion/frozen_selector_probes-20261130-review-fix.log);
+this supersedes retry2 as the terminal script run. The JSON script hash is current.
+[Raw independent reviews](artifacts/completion/frozen-selector-investigation-reviews.txt)
+retain the original finding and same-reviewer verification.
+
+### Investigation disposition
+
+Independent `/root/correctness` reconstructed the baseline formula, signed
+fallback, collision and cadence from primary sources; PASS-WITH-NOTES after
+fixing the terminal-run citation. `/root/qa` independently checked evidence and
+verified removal of the depression overclaim; PASS after fix. Both are distinct
+from the implementer and scientific adviser. Original findings and same-reviewer
+verification are preserved in the raw review artifact above. Neither review
+accepts a production repair or qualification.
+
+Bounded investigation COMPLETE. Exact terminal scope is this package record,
+analytical Python/JSON, execution captures and attributable raw reviews only.
+`git diff --check` PASS. No Rust/contract/build/fixture change and no new model
+run. Next proposed scope is owner adoption of the baseline-stage/cadence repair
+and its authority reconciliation, followed by producer-to-layer and performance
+validation. Existing qualification HOLD, campaign0/12 and unmeasured cost remain.
