@@ -4204,3 +4204,109 @@ schema checks and affected/full tests are recorded above. No dependency change
 triggered a new cargo-deny run; its known nine-advisory FAIL is retained. The
 local scoped terminal evidence commit is documentation-only relative to tested
 7729b05ca. No push is authorized or performed.
+
+## Completion audit resumed — 2026-11-30
+
+Owner requests complete execution of the same continuation. Resume clean
+0046f9c49bf6c5ea4abf3a1b94353dc3746e0b5d, preserve its accepted corrections and
+full PASS at 7729b05ca. This request does not waive original exclusions/admission.
+The prior terminal disposition left independent preparation unfinished and
+summarized lifecycle gaps without a sufficiently explicit gap-to-current-evidence
+reconciliation. Complete that useful work now: adjudicate EVAP obligations against
+retained accepted evidence and actual case branches, identify concrete remaining
+scientific decisions rather than relying on draft labels, and finish production
+parser span/input confirmation plus a pinned release build if possible without
+launching an unadmitted model. Reuse both reviewers for affected final claims.
+
+Initial write scope: this record, durable completion artifacts, and a narrowly
+scoped parser/input admission test in the existing runner test module if no
+existing command exposes the production parser/span builder. No new Rust driver,
+benchmark or runtime feature; no physical input edits. Test must invoke existing
+production parser/projection, verify the unchanged full stored cases, and execute
+zero model days. Select focused parser/test, formatting and warnings-denied lint;
+retain full exact-source correctness at the terminal boundary if test source
+changes. Release build uses existing pinned target/heavy wrapper and zlib path;
+record exact source/binary/configuration and preserve binary outside eviction.
+A build is preparation only, not an admitted campaign or measured model result.
+
+Existing strict-BEI/A0 requirements and 12-invocation/one-infrastructure-retry
+bounds remain unchanged. No campaign attempt or retry has been consumed.
+If the gap audit establishes a genuine boundary, complete preparation and return
+its smallest exact owner decision; do not promote metadata or broaden physics.
+### Lifecycle reconciliation and preparation intent
+
+Static: the earlier inference that non-promotable implementation gaps alone
+prevent defined-spec approval was too broad. The canonical authoring procedure,
+Promotion Gate Logic condition 6, permits explicitly retained open gaps. Neither
+this distinction nor a metadata edit establishes runtime conformance. Current
+EVAP v34 retains complete interface definitions in GAP-003, implementation/parity
+limits in GAP-005/006/008/009/010, conditional trace/ownership limits in
+GAP-007/011, and accepted daily residue custody with broader event/regime limits
+in GAP-012. Actual sampled PMET correctness remains NOT_EVALUATED pending the
+admitted campaign; synthetic consumer evidence is PASS for its stated scope.
+The no-event input audit excludes no general daily growth/decomposition phase.
+
+The remaining work is a concrete readiness reconciliation under the current
+artifact/profile schema and promotion procedure, not blanket closure of those
+gaps. Both EVAP and WATBAL currently lack an explicit Calibration and
+Identifiability section despite post-ADR0042 material amendments; existing
+parameter authority must support any correction, and unavailable calibration
+science cannot be invented. WATBAL's 30 deferred BEI rows need exact preservation
+of existing addendum obligations, guards and consumer links. A prior SCSTRUCT
+owner label is not by itself a reason to stop authorized binding correction.
+Read-only extraction now checks each row for existing mappings versus genuinely
+unresolved scientific choices. No lifecycle metadata changes are authorized by
+this finding alone; dual independent review and all procedure gates still bind.
+
+Ran: recovered current toolchain identity
+`8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49`
+from the wrapper's exact staged-input hash. Added lifecycle pin
+`r0-qualification-20261130` with `tools/dev/nix-lifecycle pin`; exit 0.
+No input/version upgrade occurred. Retention owner is this qualification package;
+release after qualification evidence and preserved release binary no longer need
+reproduction, or explicitly transfer that obligation at disposition. Existing
+other-package pins were preserved. Build/test target remains the adopted
+`/workdir/.cache/openwepp/targets/day202-correction-d7df00239`.
+
+Static extraction by `/root/assurance` found no new physical-law contradiction
+in the 30 deferred WATBAL entries. Its proposed ID crosswalk is advisory, not
+accepted binding evidence (several line spans are stale and must be re-resolved
+from actual headings). Continue authorized correction rather than stop on prior
+owner labels. Intended authority edits: WATBAL BEI, precise core invariant/guard
+exposure where existing rows do not conserve every addendum obligation, revision
+history, and index review metadata as required. Preserve all normative addenda,
+formulae, domains, tolerances, baseline provenance, typed failures, external-suite
+obligations, and implementation gaps. Map exact existing IDs only where complete;
+flag genuinely new ID exposure of existing text for dual review. Do not invent
+science, suppress guards, or claim production migration. EVAP schema/lifecycle
+readiness is under independent same-reviewer correctness inspection before any
+proposal. No status promotion occurs merely because binding lint can pass.
+
+Validation for binding changes: unit/schema/profile and strict BEI checks,
+source anti-evasion plus AUTH11 required-suite guard, affected contract targets,
+assurance dependency assessment (typed adoption only if supported), and exact
+terminal full correctness. Reuse unchanged runtime evidence with source identity
+checked; the release build may proceed on unchanged production sources while
+contract documentation is being corrected, but cannot launch a model before
+scientific admission. Both existing reviewers independently review the final
+binding exposure and lifecycle disposition, including retained implementation
+limits and any rejected finding rationale.
+
+Ran: production parser/projection preparation PASS, Nextest
+`c04f092d-1e85-4070-90ff-67e17e1b5b92`, 1/1 selected test, 272 unrelated tests
+filtered, exit 0. Exact argv/source/start/end are in
+`artifacts/completion/r0-admission-nextest-20261130-3.log`.
+The test matches the adopted compat + legacy-sidecar-discovery command, confirms
+p61 ordered 2000/001–2010/365 (4,018 days; 1 OFE) and p102 years 1/001–10/365
+(3,652 days; 2 OFEs; 7,304 projected OFE-days), actual no-event perennial
+coefficients, and PMET rows 3/15 without lookup fallback. Counts are input
+expectations, not completed simulation coverage. No model phase was executed.
+The first two successful focused runs are retained but the third is the final
+selector/identity test. Exact coefficient comparisons use bit identity because
+this is parser/projection fidelity, not floating-result tolerance.
+
+Strict runner Clippy PASS in `r0-admission-runner-clippy-20261130-2.log` after
+fixing introduced float-comparison lint in attempt 1; no suppression or epsilon
+relaxation. Formatting PASS in `r0-admission-format-20261130-4.log` and
+`git diff --check` PASS. Full terminal regression and independent review remain
+pending; focused counts are not a workspace qualification claim.

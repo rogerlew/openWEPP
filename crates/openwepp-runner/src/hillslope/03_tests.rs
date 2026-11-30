@@ -49,6 +49,7 @@ mod tests {
     include!("tests03/wat5_output_transaction.rs");
     include!("tests03/mofe_mi_provenance.rs");
     include!("tests03/residue_runner_custody.rs");
+    include!("tests03/r0_input_admission.rs");
 
     #[test]
     fn wat5_named_unit_conversions_validate_known_vectors_and_domains() {
