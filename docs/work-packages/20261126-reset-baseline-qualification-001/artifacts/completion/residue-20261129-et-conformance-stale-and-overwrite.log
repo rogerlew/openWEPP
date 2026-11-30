@@ -1,0 +1,38 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: unused variable: `layer`
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:212:9
+    |
+212 |     let layer = &oracle_frame.lanes[0].subsurface_layers[0];
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_layer`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib test) generated 1 warning (run `cargo fix --lib -p openwepp-runner --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.83s
+────────────
+ Nextest run ID c456899d-98e2-43f6-9aeb-291713397eed with nextest profile: default
+    Starting 2 tests across 15 binaries (774 tests skipped)
+       START [         ] (1/2) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed
+
+running 1 test
+test direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (1/2) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed
+       START [         ] (2/2) openwepp-runner hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand
+
+running 1 test
+test hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (2/2) openwepp-runner hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand
+────────────
+     Summary [   0.016s] 2 tests run: 2 passed, 774 skipped

@@ -1,0 +1,43 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0382]: use of moved value: `low_et`
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:261:9
+    |
+211 |     let low_et = low.evapotranspiration_compute_inputs.expect("PMET low ET");
+    |         ------ move occurs because `low_et` has type `openwepp_hillslope_orchestrator::DirectEvapotranspirationComputeInputs`, which does not implement the `Copy` trait
+...
+249 |     for (label, et, pmet) in [("low", low_et, low_pmet), ("high", high_et, high_pmet)] {
+    |                                       ------ value moved here
+...
+261 |         low_et.et_demand_m,
+    |         ^^^^^^^^^^^^^^^^^^ value used here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+249 |     for (label, et, pmet) in [("low", low_et.clone(), low_pmet), ("high", high_et, high_pmet)] {
+    |                                             ++++++++
+
+error[E0382]: use of moved value: `high_et`
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:266:9
+    |
+212 |     let high_et = high.evapotranspiration_compute_inputs.expect("PMET high ET");
+    |         ------- move occurs because `high_et` has type `openwepp_hillslope_orchestrator::DirectEvapotranspirationComputeInputs`, which does not implement the `Copy` trait
+...
+249 |     for (label, et, pmet) in [("low", low_et, low_pmet), ("high", high_et, high_pmet)] {
+    |                                                                   ------- value moved here
+...
+266 |         high_et.et_demand_m,
+    |         ^^^^^^^^^^^^^^^^^^^ value used here after move
+    |
+help: consider cloning the value if the performance cost is acceptable
+    |
+249 |     for (label, et, pmet) in [("low", low_et, low_pmet), ("high", high_et.clone(), high_pmet)] {
+    |                                                                          ++++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

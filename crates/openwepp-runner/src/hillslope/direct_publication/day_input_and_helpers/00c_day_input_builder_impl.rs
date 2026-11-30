@@ -99,9 +99,8 @@ struct DirectProductionEvappmSeed {
 }
 
 struct DirectProductionGrowthBuildState {
-    pre_growth_evapotranspiration_compute_inputs: DirectEvapotranspirationComputeInputs,
-    annual_growth_inputs: DirectGrowthInputs,
-    perennial_growth_inputs: DirectGrowthInputs,
+    annual_growth_inputs: DirectGrowthInputs<DeferredEtDemand>,
+    perennial_growth_inputs: DirectGrowthInputs<DeferredEtDemand>,
     growth_state_before: DirectGrowthStateSurface,
     growth_state_for_publication: DirectGrowthStateSurface,
     native_canopy: Option<openwepp_plant_phenology::ForestCanopyRealization>,
@@ -173,7 +172,6 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let rainfall_input_m = direct_publication_hyetograph_rainfall_m(&hyetograph)?;
         let snow_lane_state = authority.snow_frost.current_snow_lane_state(lane);
         let DirectProductionGrowthBuildState {
-            pre_growth_evapotranspiration_compute_inputs,
             annual_growth_inputs,
             perennial_growth_inputs,
             growth_state_before,
@@ -415,18 +413,6 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             Some(authority.percolation_inputs(lane_index, lane, hydrology_layers)?);
         day_input.subsurface_compute_inputs =
             Some(authority.subsurface_inputs(lane_index, hydrology_layers)?);
-        let mut evapotranspiration_compute_inputs = if native_canopy.is_some() {
-            authority.evapotranspiration.inputs_with_growth_surface(
-                &day,
-                &forcing,
-                lane.evapotranspiration_stage_state.as_deref().copied(),
-                &lane.subsurface_layers,
-                self.climate_request,
-                growth_state_for_publication,
-            )?
-        } else {
-            pre_growth_evapotranspiration_compute_inputs
-        };
         // The producer has already completed the pre-ET decomposition pass.
         // Capture one immutable day snapshot for both manual and PMET paths.
         let residue = residue_cover_projection.residue_partition_inputs;
@@ -454,14 +440,30 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
                 "cropland active residue snapshot mass must be finite",
             ));
         }
-        evapotranspiration_compute_inputs.residue_mass_kg_m2 = residue_mass_kg_m2;
-        evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(day_index);
+        let et_growth_surface = if native_canopy.is_some() {
+            growth_state_for_publication
+        } else {
+            growth_state_before
+        };
+        let evapotranspiration_compute_inputs = authority.evapotranspiration.inputs_with_growth_surface(
+            &day, &forcing, lane.evapotranspiration_stage_state.as_deref().copied(),
+            &lane.subsurface_layers, self.climate_request, et_growth_surface, residue_mass_kg_m2, day_index, day_index,
+        )?;
+        let actual_et_demand_m = evapotranspiration_compute_inputs.et_demand_m;
         day_input.evapotranspiration_compute_inputs = Some(evapotranspiration_compute_inputs);
         day_input.decomposition_inputs = Some(residue_cover_projection.decomposition_inputs);
         day_input.residue_partition_inputs =
             Some(residue_cover_projection.residue_partition_inputs);
-        day_input.annual_growth_inputs = Some(annual_growth_inputs);
-        day_input.perennial_growth_inputs = Some(perennial_growth_inputs);
+        day_input.annual_growth_inputs = Some(
+            annual_growth_inputs
+                .bind_et_demand(actual_et_demand_m)
+                .map_err(|source| direct_publication_runtime_error(&source))?,
+        );
+        day_input.perennial_growth_inputs = Some(
+            perennial_growth_inputs
+                .bind_et_demand(actual_et_demand_m)
+                .map_err(|source| direct_publication_runtime_error(&source))?,
+        );
         let mut hydrology_projection_inputs =
             authority.hydrology_projection_inputs(hydrology_layers);
         hydrology_projection_inputs.snow_water_m = snow_liquid.runtime_swe_after_m;
@@ -494,23 +496,16 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         lane: &DirectLaneFrame,
     ) -> Result<DirectProductionGrowthBuildState, HillslopeCliError> {
         let growth_state_before = *lane.plant_growth_state;
-        let pre_growth_evapotranspiration_compute_inputs =
-            authority.evapotranspiration.inputs_with_growth_surface(
-                day,
-                forcing,
-                lane.evapotranspiration_stage_state.as_deref().copied(),
-                &lane.subsurface_layers,
-                self.climate_request,
-                growth_state_before,
-            )?;
-        let (mut annual_growth_inputs, mut perennial_growth_inputs) = authority.growth.inputs(
+        let (mut annual_growth_inputs, mut perennial_growth_inputs) = authority.growth.growth_inputs(
             day,
             simulation_year,
             lane_index + 1,
             forcing,
             growth_state_before,
             lane.plant_water_stress,
-            &pre_growth_evapotranspiration_compute_inputs,
+            DeferredEtDemand,
+            authority.evapotranspiration.residue_interception_m,
+            authority.evapotranspiration.plant_tolerance,
         )?;
         let baseline_growth_state_for_publication = direct_production_growth_state_for_publication(
             &annual_growth_inputs,
@@ -541,7 +536,6 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             }
         }
         Ok(DirectProductionGrowthBuildState {
-            pre_growth_evapotranspiration_compute_inputs,
             annual_growth_inputs,
             perennial_growth_inputs,
             growth_state_before,
@@ -2688,20 +2682,18 @@ fn direct_production_trace_number(value: f64) -> String {
 }
 
 fn direct_production_growth_state_for_publication(
-    annual_growth_inputs: &DirectGrowthInputs,
-    perennial_growth_inputs: &DirectGrowthInputs,
+    annual_growth_inputs: &DirectGrowthInputs<DeferredEtDemand>,
+    perennial_growth_inputs: &DirectGrowthInputs<DeferredEtDemand>,
     growth_state_before: DirectGrowthStateSurface,
 ) -> Result<DirectGrowthStateSurface, HillslopeCliError> {
     if perennial_growth_inputs.active_context.is_active() {
         return (*perennial_growth_inputs)
-            .compute_perennial()
-            .map(|growth| growth.state_after)
+            .preview_perennial()
             .map_err(|source| direct_publication_runtime_error(&source));
     }
     if annual_growth_inputs.active_context.is_active() {
         return (*annual_growth_inputs)
-            .compute_annual_or_fallow()
-            .map(|growth| growth.state_after)
+            .preview_annual_or_fallow()
             .map_err(|source| direct_publication_runtime_error(&source));
     }
     Ok(growth_state_before)

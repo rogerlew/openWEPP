@@ -896,16 +896,29 @@ impl DirectProductionInfiltrationAuthority {
 
 impl DirectProductionEvapotranspirationAuthority {
     #[allow(clippy::too_many_arguments)]
-    fn inputs(
+    fn inputs_with_residue_snapshot(
         &self,
         day: &ClimateDayProjection,
         forcing: &HillslopeDirectClimateDayForcing,
         stage_state: Option<DirectEvapotranspirationStageState>,
         layers: &[DirectSubsurfaceLayerState],
         climate_request: &HillslopeClimateRuntimeRequest,
+        residue_mass_kg_m2: f64,
+        residue_mass_snapshot_day: usize,
+        execution_day: usize,
     ) -> Result<DirectEvapotranspirationComputeInputs, HillslopeCliError> {
+        if !residue_mass_kg_m2.is_finite() || residue_mass_kg_m2 < 0.0 {
+            return Err(direct_production_executor_blocked(format!(
+                "current-day residue snapshot mass must be finite and nonnegative, observed {residue_mass_kg_m2}"
+            )));
+        }
+        if residue_mass_snapshot_day != execution_day {
+            return Err(direct_production_executor_blocked(format!(
+                "residue snapshot day {residue_mass_snapshot_day} is stale for ET execution day {execution_day}"
+            )));
+        }
         let (et_demand_m, pmet) = if let Some(pmet_authority) = &self.pmet {
-            let seed = pmet_authority.compute_seed(day, forcing, layers, self, climate_request)?;
+            let seed = pmet_authority.compute_seed(day, forcing, layers, self, climate_request, residue_mass_kg_m2)?;
             (
                 seed.et_demand_m,
                 Some(DirectEvapotranspirationPmetInputs {
@@ -919,7 +932,7 @@ impl DirectProductionEvapotranspirationAuthority {
                 self.priestley_taylor.compute_demand(
                     forcing,
                     self.leaf_area_index,
-                    self.canopy_cover_fraction,
+                    residue_mass_kg_m2,
                 )?,
                 None,
             )
@@ -929,8 +942,8 @@ impl DirectProductionEvapotranspirationAuthority {
             leaf_area_index: self.leaf_area_index,
             canopy_height_m: self.canopy_height_m.unwrap_or(0.0),
             canopy_cover_fraction: self.canopy_cover_fraction,
-            residue_mass_kg_m2: 0.0,
-            residue_mass_snapshot_day: None,
+            residue_mass_kg_m2,
+            residue_mass_snapshot_day: Some(residue_mass_snapshot_day),
             residue_interception_m: self.residue_interception_m,
             same_pass_infiltration_m: 0.0,
             outside_water_depth_m: 0.0,
@@ -943,6 +956,7 @@ impl DirectProductionEvapotranspirationAuthority {
         })
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn inputs_with_growth_surface(
         &self,
         day: &ClimateDayProjection,
@@ -951,10 +965,22 @@ impl DirectProductionEvapotranspirationAuthority {
         layers: &[DirectSubsurfaceLayerState],
         climate_request: &HillslopeClimateRuntimeRequest,
         growth_surface: DirectGrowthStateSurface,
+        residue_mass_kg_m2: f64,
+        residue_mass_snapshot_day: usize,
+        execution_day: usize,
     ) -> Result<DirectEvapotranspirationComputeInputs, HillslopeCliError> {
         let mut dynamic = self.clone();
         dynamic.apply_growth_surface(growth_surface);
-        dynamic.inputs(day, forcing, stage_state, layers, climate_request)
+        dynamic.inputs_with_residue_snapshot(
+            day,
+            forcing,
+            stage_state,
+            layers,
+            climate_request,
+            residue_mass_kg_m2,
+            residue_mass_snapshot_day,
+            execution_day,
+        )
     }
 
     fn apply_growth_surface(&mut self, growth_surface: DirectGrowthStateSurface) {
@@ -970,7 +996,7 @@ impl DirectProductionPriestleyTaylorAuthority {
         &self,
         forcing: &HillslopeDirectClimateDayForcing,
         leaf_area_index: f64,
-        canopy_cover_fraction: f64,
+        residue_mass_kg_m2: f64,
     ) -> Result<f64, HillslopeCliError> {
         if forcing.rad_ly < 0.0 {
             return Err(direct_production_executor_blocked(format!(
@@ -993,7 +1019,7 @@ impl DirectProductionPriestleyTaylorAuthority {
         }
         let delta = (21.255 - 5304.0 / tk).exp() * 5304.0 / (tk * tk);
         let gamma = delta / (delta + 0.68);
-        let eaj = (-0.5 * (canopy_cover_fraction + 0.1)).exp();
+        let eaj = (-0.5 * (residue_mass_kg_m2 + 0.1)).exp();
         let alb = if leaf_area_index > 0.0 {
             0.23 * (1.0 - eaj) + self.salb * eaj
         } else {
@@ -1018,6 +1044,7 @@ impl DirectProductionPmetAuthority {
         layers: &[DirectSubsurfaceLayerState],
         et: &DirectProductionEvapotranspirationAuthority,
         climate_request: &HillslopeClimateRuntimeRequest,
+        residue_mass_kg_m2: f64,
     ) -> Result<DirectProductionEvappmSeed, HillslopeCliError> {
         direct_production_validate_layers(0, layers)?;
         if forcing.rad_ly < 0.0 || forcing.vwind_m_s < 0.0 {
@@ -1119,7 +1146,7 @@ impl DirectProductionPmetAuthority {
         let potes_m = etorc_mm * etke * 0.001;
         let es_raw_m = if potes_m > et.residue_interception_m {
             let bpotes_m = potes_m - et.residue_interception_m;
-            let eaj = (-0.5 * (et.canopy_cover_fraction + 0.1)).exp();
+            let eaj = (-0.5 * (residue_mass_kg_m2 + 0.1)).exp();
             let kcmax = 1.2 + (0.04 * (fwv_m_s - 2.0) - 0.004 * (rhd_pct - 45.0)) * height_factor;
             let kecon = (etke * etkr).min(eaj * kcmax);
             kecon * bpotes_m / etke + et.residue_interception_m
@@ -1284,6 +1311,7 @@ impl DirectProductionGrowthAuthority {
             soil_depth_m: 0.0,
         }
     }
+    #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
     fn inputs(
         &self,
@@ -1295,15 +1323,39 @@ impl DirectProductionGrowthAuthority {
         water_stress: f64,
         et_inputs: &DirectEvapotranspirationComputeInputs,
     ) -> Result<(DirectGrowthInputs, DirectGrowthInputs), HillslopeCliError> {
+        self.growth_inputs(
+            day, simulation_year, ofe_index, forcing, state_before, water_stress,
+            et_inputs.et_demand_m, et_inputs.residue_interception_m, et_inputs.plant_tolerance,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn growth_inputs<D: Copy>(
+        &self,
+        day: &ClimateDayProjection,
+        simulation_year: i32,
+        ofe_index: usize,
+        forcing: &HillslopeDirectClimateDayForcing,
+        state_before: DirectGrowthStateSurface,
+        water_stress: f64,
+        et_demand_m: D,
+        residue_interception_m: f64,
+        plant_tolerance: f64,
+    ) -> Result<(DirectGrowthInputs<D>, DirectGrowthInputs<D>), HillslopeCliError> {
         if !self.active {
-            return Ok((DirectGrowthInputs::zero(), DirectGrowthInputs::zero()));
+            return Ok((
+                DirectGrowthInputs::zero_with_demand(et_demand_m),
+                DirectGrowthInputs::zero_with_demand(et_demand_m),
+            ));
         }
         let runtime_year =
             direct_growth_i32_to_usize("simulation_year", simulation_year, 1, usize::MAX)?;
         let ofe_index = direct_growth_validate_usize("ofe_index", ofe_index, 1, usize::MAX)?;
         let runtime_day = direct_growth_u16_to_usize("day", day.julian_day, 1, 366)?;
         let Some(selection) = self.active_crop(runtime_year, runtime_day, ofe_index)? else {
-            return Ok((DirectGrowthInputs::zero(), DirectGrowthInputs::zero()));
+            return Ok((
+                DirectGrowthInputs::zero_with_demand(et_demand_m),
+                DirectGrowthInputs::zero_with_demand(et_demand_m),
+            ));
         };
         let runtime_day = direct_growth_usize_to_u16("day", runtime_day)?;
         let slot_index = direct_growth_usize_to_u16("slot_index", selection.slot_index)?;
@@ -1331,9 +1383,11 @@ impl DirectProductionGrowthAuthority {
                         forcing,
                         state_before,
                         water_stress,
-                        et_inputs,
+                        et_demand_m,
+                        residue_interception_m,
+                        plant_tolerance,
                     ),
-                    DirectGrowthInputs::zero(),
+                    DirectGrowthInputs::zero_with_demand(et_demand_m),
                 ))
             }
             2 => {
@@ -1346,7 +1400,7 @@ impl DirectProductionGrowthAuthority {
                         DirectGrowthAction::None
                     };
                 Ok((
-                    DirectGrowthInputs::zero(),
+                    DirectGrowthInputs::zero_with_demand(et_demand_m),
                     self.crop_inputs(
                         selection.crop,
                         DirectGrowthActiveContext::Perennial {
@@ -1358,7 +1412,9 @@ impl DirectProductionGrowthAuthority {
                         forcing,
                         state_before,
                         water_stress,
-                        et_inputs,
+                        et_demand_m,
+                        residue_interception_m,
+                        plant_tolerance,
                     ),
                 ))
             }
@@ -1436,7 +1492,7 @@ impl DirectProductionGrowthAuthority {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn crop_inputs(
+    fn crop_inputs<D: Copy>(
         &self,
         crop: &DirectProductionGrowthCropAuthority,
         active_context: DirectGrowthActiveContext,
@@ -1444,8 +1500,10 @@ impl DirectProductionGrowthAuthority {
         forcing: &HillslopeDirectClimateDayForcing,
         state_before: DirectGrowthStateSurface,
         water_stress: f64,
-        et_inputs: &DirectEvapotranspirationComputeInputs,
-    ) -> DirectGrowthInputs {
+        et_demand_m: D,
+        residue_interception_m: f64,
+        plant_tolerance: f64,
+    ) -> DirectGrowthInputs<D> {
         DirectGrowthInputs {
             active_context,
             active_action,
@@ -1477,9 +1535,9 @@ impl DirectProductionGrowthAuthority {
             rsr: crop.rsr,
             rtmmax: crop.rtmmax,
             rdmax: crop.rdmax,
-            et_demand_m: et_inputs.et_demand_m,
-            residue_interception_m: et_inputs.residue_interception_m,
-            plant_tolerance: et_inputs.plant_tolerance,
+            et_demand_m,
+            residue_interception_m,
+            plant_tolerance,
         }
     }
 }

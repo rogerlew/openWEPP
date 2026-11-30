@@ -28,7 +28,7 @@ use openwepp_hillslope_orchestrator::{
     FrostSeasonalTemperatureCurve,
     DirectDecompositionAction, DirectDecompositionActiveContext, DirectDecompositionInputs,
     DirectGroundwaterAuthority,
-    DirectGrowthAction, DirectGrowthActiveContext, DirectGrowthInputs, DirectGrowthStateSurface,
+    DeferredEtDemand, DirectGrowthAction, DirectGrowthActiveContext, DirectGrowthInputs, DirectGrowthStateSurface,
     DirectHydrologyProjectionInputs, DirectKsatadjEffectiveConductivityInputs,
     DirectKsatadjLayerInputs, DirectWinterFrostComputeInputs,
     DirectWinterFrostPartitionOutcome,

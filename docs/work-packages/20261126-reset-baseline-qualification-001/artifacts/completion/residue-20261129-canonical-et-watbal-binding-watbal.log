@@ -1,0 +1,4 @@
+FAIL docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 3 issue(s)
+- EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM: invalid status deleted-historical
+- EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM: invalid binding classification none
+- HPHYS0252-WB19-STORAGE-AVAILABILITY-CONTINUATION-ADDENDUM: referenced binding ID INV-WATBAL-040 not present in contract

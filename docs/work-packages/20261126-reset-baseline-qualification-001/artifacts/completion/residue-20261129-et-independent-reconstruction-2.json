@@ -1,0 +1,44 @@
+{
+  "source_log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/residue-20261129-et-conformance-preview-wet-oracle.log",
+  "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+  "pt": [
+    {
+      "eaj": 0.9512199122540304,
+      "albedo": 0.2014634026323791,
+      "demand_m": 0.0017571137627778097,
+      "actual_demand_m": 0.0017571137627778097
+    },
+    {
+      "eaj": 0.3573506328924396,
+      "albedo": 0.2192794810132268,
+      "demand_m": 0.001717910955261019,
+      "actual_demand_m": 0.0017179109552610192
+    }
+  ],
+  "pmet": [
+    {
+      "reference_mm": 1.4663546803199459,
+      "eaj": 0.9512199122540304,
+      "kecon": 1.1414638947048363,
+      "soil_evaporation_m": 0.0016737909244166705,
+      "actual_soil_evaporation_m": 0.0016737909244166705,
+      "baseline_tew_mm": 28.135929892891923,
+      "baseline_rew_mm": 16.55832359883155,
+      "baseline_water_mm": 28.135929892891923
+    },
+    {
+      "reference_mm": 1.4663546803199459,
+      "eaj": 0.3573506328924396,
+      "kecon": 0.4288207594709275,
+      "soil_evaporation_m": 0.0006288033276685483,
+      "actual_soil_evaporation_m": 0.0006288033276685483,
+      "baseline_tew_mm": 28.135929892891923,
+      "baseline_rew_mm": 16.55832359883155,
+      "baseline_water_mm": 28.135929892891923
+    }
+  ],
+  "pt_sensitivity_m": 3.920280751679075e-05,
+  "pmet_sensitivity_m": 0.001044987596748122,
+  "result": "PASS",
+  "scope": "PT demand and wet PMET residue attenuation only"
+}

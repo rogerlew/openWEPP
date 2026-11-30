@@ -401,12 +401,7 @@ mod tests {
         );
     }
 
-    #[test]
-    #[allow(clippy::too_many_lines)]
-    fn native_forest_yaml_executes_through_the_direct_production_consumer() {
-        let _execution_guard = runner_execution_lock()
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+    fn native_forest_builder_fixture_dir() -> PathBuf {
         let source_fixture_dir = fixture_path("hillslope_run_dir");
         let temp_run_dir = copy_fixture_to_temp(
             &source_fixture_dir,
@@ -456,6 +451,181 @@ mod tests {
                 ),
         )
         .expect("native forest climate cycle should be explicit");
+
+        temp_run_dir
+    }
+
+    fn reconstruct_native_pmet_plant_demand(
+        direct_builder: &DirectProductionDayInputBuilder<'_>,
+        direct_frame: &DirectRunFrame,
+        forcing: &HillslopeDirectClimateDayForcing,
+        calendar: &ClimateDayProjection,
+        residue_interception_m: f64,
+        plant_surface: (f64, f64),
+    ) -> (f64, f64, bool) {
+        let (lai, root_depth_m) = plant_surface;
+        let pmet = direct_builder.lane_authority[0]
+            .evapotranspiration
+            .pmet
+            .as_ref()
+            .expect("native fixture selects PMET");
+        // Independent `evappm.for:181-388` plant-demand reconstruction. The
+        // selected PMET branch uses its crop-row `canhgt`; the realized canopy
+        // height is still carried by the ET input but is not this equation's
+        // height coefficient.
+        let tave = 0.5 * (forcing.tmax_c + forcing.tmin_c);
+        let svp = |temperature_c: f64| {
+            0.6108 * ((17.27 * temperature_c) / (temperature_c + 237.3)).exp()
+        };
+        let ed = svp(forcing.tdpt_c);
+        let emaxt = svp(forcing.tmax_c);
+        let ee = 0.5 * (emaxt + svp(forcing.tmin_c));
+        let ra = forcing.rad_ly / 23.9;
+        let radpot = pmet.radpot_ly.unwrap_or_else(|| legacy_sunmap_horizontal_radpot_ly(
+            direct_builder.climate_request.direct_latitude_degrees(), f64::from(calendar.julian_day),
+        ));
+        let rbo = (0.34 - 0.14 * ed.sqrt()) * 4.9e-9
+            * f64::midpoint((forcing.tmax_c + 273.2).powi(4), (forcing.tmin_c + 273.2).powi(4))
+            * (1.35 * (ra / (radpot / 23.9)) - 0.35);
+        let dlt = 4098.0 * svp(tave) / (tave + 237.3).powi(2);
+        let pb = 101.3 * (1.0 - 0.0065 * direct_builder.climate_request.direct_elevation_m() / 293.0).powf(5.26);
+        let gma = 0.000_665 * pb;
+        let fwv = forcing.vwind_m_s * 4.87 / (67.8_f64.mul_add(10.0, -5.42)).ln();
+        let etorc = (0.408 * dlt * (ra * 0.77 - rbo)
+            + gma * (900.0 / (tave + 273.0)) * (ee - ed) * fwv)
+            / (dlt + gma * (1.0 + 0.34 * fwv));
+        let height_factor = (pmet.canhgt / 3.0).powf(0.3);
+        let rhd = ed / emaxt * 100.0;
+        let kcbadj = if lai > 0.0 && root_depth_m > 0.0 {
+            pmet.kcb + (0.04 * (fwv - 2.0) - 0.004 * (rhd - 45.0)) * height_factor
+        } else { 0.0 };
+        let profile_depth_m = direct_frame.lanes[0].subsurface_layers.iter().map(|layer| layer.depth_m).sum::<f64>();
+        let mut wfevp_mm = residue_interception_m * 1_000.0;
+        let mut cumulative_m = 0.0;
+        for layer in &direct_frame.lanes[0].subsurface_layers {
+            let upper_m = cumulative_m + layer.depth_m;
+            let fraction = if upper_m <= 0.1 { 1.0 } else if cumulative_m < 0.1 { (0.1 - cumulative_m) / layer.depth_m } else { 0.0 };
+            let overlap_depth_m = layer.depth_m * fraction;
+            // `theta_m` is a water depth, unlike `residual_theta`.
+            // This is the pinned EVAPPM `wfevp` water-depth expression.
+            wfevp_mm += 1_000.0
+                * (layer.theta_m * fraction + 0.7 * layer.residual_theta * overlap_depth_m);
+            cumulative_m = upper_m;
+            if cumulative_m >= 0.1 { break; }
+        }
+        let mut taw_mm = 0.0;
+        let mut wftrp_mm = wfevp_mm;
+        cumulative_m = 0.0;
+        let tpdp_m = root_depth_m.min(profile_depth_m);
+        for layer in &direct_frame.lanes[0].subsurface_layers {
+            let upper_m = cumulative_m + layer.depth_m;
+            let fraction = if upper_m <= tpdp_m { 1.0 } else if cumulative_m < tpdp_m { (tpdp_m - cumulative_m) / layer.depth_m } else { 0.0 };
+            taw_mm += (layer.field_capacity_theta - layer.residual_theta) * layer.depth_m * 1_000.0 * fraction;
+            wftrp_mm += layer.theta_m * 1_000.0 * fraction;
+            cumulative_m = upper_m;
+            if cumulative_m >= tpdp_m { break; }
+        }
+        let raw_mm = (pmet.rawp + 0.04 * (5.0 - kcbadj * etorc)) * taw_mm;
+        let etks_unity_branch = taw_mm - raw_mm <= 0.0 || taw_mm - wftrp_mm <= raw_mm;
+        let etks = if etks_unity_branch { 1.0 } else { wftrp_mm / (taw_mm - raw_mm) };
+        (
+            (etorc * etks * kcbadj * (1.0 - (-0.45 * lai).exp()) * 0.001).max(0.0),
+            etks,
+            etks_unity_branch,
+        )
+    }
+
+    #[test]
+    fn native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed() {
+        let _execution_guard = runner_execution_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let temp_run_dir = native_forest_builder_fixture_dir();
+
+        let direct_request = HillslopeRunRequest {
+            run_dir: temp_run_dir.clone(), run_file: PathBuf::from("case.run"),
+            output_dir: temp_run_dir.join("builder-output"), sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false, manifest_path: None,
+        };
+        let direct_inputs = Box::leak(Box::new(load_hillslope_run_inputs(&direct_request).expect("native inputs")));
+        let direct_targets = resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
+        let direct_sidecars = Box::leak(Box::new(resolve_hillslope_sidecars(&direct_request, direct_inputs, &direct_targets).expect("native sidecars")));
+        let direct_setup = build_static_hillslope_runtime_setup(&direct_request, direct_inputs, direct_sidecars, HillslopeRuntimeSelection::DirectProductionExecutor).expect("native setup");
+        let HillslopeClimateExecutionState { per_ofe_lane_areas_m2, per_ofe_runoff_publication_geometries, lane_context, climate_span } = direct_setup.execution_state;
+        let direct_climate = Box::leak(Box::new(build_hillslope_climate_runtime_request(&direct_inputs.climate).expect("native climate")));
+        let direct_span = Box::leak(Box::new(climate_span));
+        let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(direct_climate, direct_inputs, direct_sidecars, per_ofe_lane_areas_m2.len(), lane_context.lane).expect("native seed");
+        let direct_frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs { output_hillslope_id: direct_targets.output_hillslope_id, lane_areas_m2: &per_ofe_lane_areas_m2, runoff_publication_geometries: &per_ofe_runoff_publication_geometries, day_count: 2, seed_authority: &direct_seed }).expect("native frame");
+        let pre_growth_surface = *direct_frame.lanes[0].plant_growth_state;
+        let direct_builder = DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed).expect("native builder");
+
+        reset_native_canopy_runtime_traces();
+        let direct_day = direct_builder.build(&direct_frame, 0, 0).expect("native builder day");
+        let traces = native_canopy_builder_traces()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        assert_eq!(traces.len(), 1, "one native realization per builder day");
+        let trace = traces[0];
+        let direct_et = direct_day.evapotranspiration_compute_inputs.expect("native ET");
+        assert_eq!(
+            direct_day.annual_growth_inputs.expect("native annual handoff").et_demand_m.to_bits(),
+            direct_et.et_demand_m.to_bits(),
+            "native annual handoff must retain the finalized same-day seed",
+        );
+        assert_eq!(
+            direct_day.perennial_growth_inputs.expect("native perennial handoff").et_demand_m.to_bits(),
+            direct_et.et_demand_m.to_bits(),
+            "native perennial handoff must retain the finalized same-day seed",
+        );
+        let decomposition = direct_day.decomposition_inputs.expect("native decomposition");
+        let residue_partition = direct_day.residue_partition_inputs.expect("native residue partition");
+        let decomposed = decomposition.compute_state().expect("native decomposition state");
+
+        let expected_litter = trace.canopy.leaf_off_litter_kg_m2
+            + trace.needle_litter_input_kg_m2.expect("complete needle litter")
+            + trace.fine_woody_litter_input_kg_m2.expect("complete fine woody litter");
+        assert_eq!(decomposition.surface_litter_input_kg_m2.to_bits(), expected_litter.to_bits());
+        let final_cv = residue_partition.standing_residue_kg_m2
+            + residue_partition.rescov_interrill_weight * decomposed.interrill_ground_residue_kg_m2
+            + (1.0 - residue_partition.rescov_interrill_weight) * decomposed.rill_ground_residue_kg_m2;
+        assert!((direct_et.residue_mass_kg_m2 - final_cv).abs() <= 1.0e-12);
+
+        let (calendar, _year, forcing) = direct_builder.climate_day_for_build(0).expect("native forcing");
+
+        let (expected_same_day, same_day_etks, same_day_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
+            &direct_builder, &direct_frame, &forcing, &calendar,
+            direct_et.residue_interception_m,
+            (trace.canopy.leaf_area_index, direct_et.root_depth_m),
+        );
+        assert!(same_day_etks_unity_branch);
+        assert_eq!(same_day_etks.to_bits(), 1.0_f64.to_bits());
+        let (prior_surface_seed, _prior_etks, _prior_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
+            &direct_builder, &direct_frame, &forcing, &calendar,
+            direct_et.residue_interception_m,
+            (pre_growth_surface.leaf_area_index, pre_growth_surface.root_depth_m),
+        );
+        assert!(
+            (direct_et.et_demand_m - expected_same_day).abs() <= 1.0e-12,
+            "native actual={} expected={} cv={} same_day_lai={} pmet={:?}",
+            direct_et.et_demand_m,
+            expected_same_day,
+            final_cv,
+            trace.canopy.leaf_area_index,
+            direct_et.pmet
+        );
+        assert!((direct_et.et_demand_m - prior_surface_seed).abs() > 1.0e-9);
+        assert!((trace.canopy.leaf_area_index - pre_growth_surface.leaf_area_index).abs() > 1.0e-12);
+        let _ = fs::remove_dir_all(temp_run_dir);
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn native_forest_yaml_executes_through_the_direct_production_consumer() {
+        let _execution_guard = runner_execution_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let temp_run_dir = native_forest_builder_fixture_dir();
 
         let research_trace_path = temp_run_dir.join("canopy-research.jsonl");
         set_canopy_research_trace_test_config(Some(CanopyResearchTraceConfig {
@@ -847,6 +1017,9 @@ mod tests {
             "the real direct run must exercise a nonzero leaf-off residue handoff"
         );
 
+        let management_source = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../../tests/fixtures/infile/management/canonical_forest_nonzero_ow_lanuse_1.man.yaml",
+        );
         fs::copy(&management_source, temp_run_dir.join("case.man.yaml"))
             .expect("unrepresented-source management should restore");
         let incomplete_trace_path = temp_run_dir.join("canopy-research-incomplete.jsonl");

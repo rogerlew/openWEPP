@@ -31,6 +31,7 @@ fn r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context() 
 
     let mut day = r5d_day_after_residue_partition();
     let inputs = annual_active_inputs();
+    day.evapotranspiration_compute_inputs.et_demand_m = inputs.et_demand_m;
     day.annual_growth_inputs = inputs;
 
     let report = day
@@ -96,6 +97,7 @@ fn r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity() {
     day.run_r5d_annual_growth_phase()
         .expect("annual inactive span should execute before perennial");
     let inputs = perennial_grazing_inputs();
+    day.evapotranspiration_compute_inputs.et_demand_m = inputs.et_demand_m;
     day.perennial_growth_inputs = inputs;
 
     let report = day
@@ -138,6 +140,7 @@ fn r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel() {
     inputs.gddmax = 0.0;
     inputs.monthly_temperature_max_c = [20.0; 12];
     inputs.monthly_temperature_min_c = [10.0; 12];
+    day.evapotranspiration_compute_inputs.et_demand_m = inputs.et_demand_m;
     day.annual_growth_inputs = inputs;
 
     day.run_r5d_annual_growth_phase()

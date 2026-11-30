@@ -1,0 +1,30 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.65s
+────────────
+ Nextest run ID 77991e34-7317-4e8f-bb7c-0f58bc6921c9 with nextest profile: default
+    Starting 2 tests across 14 binaries (268 tests skipped)
+────────────
+     Summary [   0.012s] 2 tests run: 2 passed, 268 skipped
+        PASS [   0.008s] (1/2) openwepp-runner hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] (2/2) openwepp-runner hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.01s
+
+

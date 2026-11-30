@@ -1,0 +1,126 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.29s
+────────────
+ Nextest run ID b007fb3f-68ac-404b-8f42-f0a43a8355b9 with nextest profile: default
+    Starting 12 tests across 15 binaries (767 tests skipped)
+────────────
+     Summary [   0.018s] 12 tests run: 12 passed, 767 skipped
+        PASS [   0.004s] ( 1/12) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+  stdout ───
+
+    running 1 test
+    R7B type sizes: DirectRunConstructorInputs=72; DirectLaneConstructorInputs=1216; DirectDayConstructorInputs=3960; DirectRunFrame=352; DirectLaneFrame=1736; DirectDayFrame=15600
+    test tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+
+        PASS [   0.004s] ( 2/12) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed
+  stdout ───
+
+    running 1 test
+    test direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+
+        PASS [   0.007s] ( 3/12) openwepp-runner hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.007s] ( 4/12) openwepp-runner hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_crop_et_seed_uses_saved_pre_growth_surface_not_post_growth_surface ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.007s] ( 5/12) openwepp-runner hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_native_preserves_same_day_surface_root_and_depth_recurrence ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.009s] ( 6/12) openwepp-runner hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_cropland_floor_ledger_weights_regional_additions_once ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.010s] ( 7/12) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.011s] ( 8/12) openwepp-runner hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.01s
+
+
+        PASS [   0.008s] ( 9/12) openwepp-runner hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+  stderr ───
+    PT fixed rad_ly=200 tmax_c=12 tmin_c=2 lai=0.1 salb=.20; low cv=0 finalcv=0.00002 eaj=0.9512199122540304 albedo=0.2014634026323791 expected_demand=0.0017571137627778097 actual_demand=0.0017571137627778097; high cv=2 finalcv=1.9580756284922163 eaj=0.3573506328924396 albedo=0.2192794810132268 expected_demand=0.001717910955261019 actual_demand=0.0017179109552610192
+
+        PASS [   0.006s] (10/12) openwepp-runner hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_growth_preview_is_state_only_until_final_et_demand_binding ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+
+        PASS [   0.010s] (11/12) openwepp-runner hillslope::tests::runner_builder_pmet_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_pmet_residue_mass_matches_independent_baseline_oracle_and_growth_handoff ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+  stderr ───
+    PMET low: rad_ly=200 tmax_c=12 tmin_c=2 dewpoint_c=-1 wind_m_s=3 elevation_m=1000 radpot_ly=262.429564193035 lai=0.1 rootdepth_m=0.1 canopyheight_m=0 kcb=1.2 canhgt=0 layer_depth_m=0.2 theta_m=0.05627185978578384 fc_fraction=0.2813592989289192 residual_fraction=0 cv=0.00002 finalcv=0.00002 eaj=0.9512199122540304 reference_albedo=.23 etorc=1.4663546803199459 etke=1.1471969781997198 etkr=1 kcmax=1.2 resint=0 kecon=1.1414638947048363 expected_es=0.0016737909244166705 actual_es=0.0016737909244166705 actual_demand=0.00007742795815187697
+    PMET high: rad_ly=200 tmax_c=12 tmin_c=2 dewpoint_c=-1 wind_m_s=3 elevation_m=1000 radpot_ly=262.429564193035 lai=0.1 rootdepth_m=0.1 canopyheight_m=0 kcb=1.2 canhgt=0 layer_depth_m=0.2 theta_m=0.05627185978578384 fc_fraction=0.2813592989289192 residual_fraction=0 cv=1.9580756284922163 finalcv=1.9580756284922163 eaj=0.3573506328924396 reference_albedo=.23 etorc=1.4663546803199459 etke=1.1471969781997198 etkr=1 kcmax=1.2 resint=0 kecon=0.4288207594709275 expected_es=0.0006288033276685483 actual_es=0.0006288033276685483 actual_demand=0.00007742795815187697
+
+        PASS [   0.008s] (12/12) openwepp-runner hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.00s
+
+

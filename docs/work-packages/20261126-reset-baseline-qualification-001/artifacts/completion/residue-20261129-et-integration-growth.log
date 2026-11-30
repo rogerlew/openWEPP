@@ -1,0 +1,56 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.26s
+────────────
+ Nextest run ID 11d9adb4-e5cd-4e19-a910-84f05691effc with nextest profile: default
+    Starting 5 tests across 1 binary (504 tests skipped)
+────────────
+     Summary [   0.007s] 5 tests run: 5 passed, 504 skipped
+        PASS [   0.004s] (1/5) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families
+  stdout ───
+
+    running 1 test
+    test direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+
+        PASS [   0.004s] (2/5) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed
+  stdout ───
+
+    running 1 test
+    test direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+
+        PASS [   0.004s] (3/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+
+        PASS [   0.005s] (4/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+
+        PASS [   0.005s] (5/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+

@@ -455,3 +455,129 @@ No blocking findings.
 - Re-exporting DirectPublicationWaterBalanceOperands only makes the already-public row-field type nameable for explicit Default; representation and runtime arithmetic are unchanged.
 Supplied evidence is consistent: strict Clippy and format checks pass, runner custody4/4 passes, and all16 explicit focused orchestrator selectors pass. The broad run reached280 passes and only the two retained M-E4/M-I routing failures before fail-fast left226 unrun.
 Verdict: ACCEPT the bounded final quality refactor. Exact-head broad coverage remains pending the parent’s no-fail-fast run; PT/PMET ET, routing, operations, and harvest are not accepted by this review.
+
+
+SC-EVAP R3 final correctness /root/correctness:
+Static fix verification; R3 patch SHA-256 matches `108f7f96e9f9812897d7e76ed5d4cb984aa2ced9a4f9c44f7c3ec95d846f80d6`.
+
+No remaining findings.
+
+SC-EVAP v33 closes the prior non-vacuity defect:
+
+- Paired `cv` values must be finite, nonnegative, unequal, with all other operands fixed.
+- PT requires `LAI > 0`, `salb != 0.23`, positive radiation/demand, independent `eaj`, albedo, and demand reconstruction, plus an ET-depth difference exceeding `TOL-EVAP-001`.
+- PMET fixes `resint`, requires `potes > resint`, `etke > 0`, and the residue-limited inequality for both cases, with independent `kecon` and `es` reconstruction.
+- `TOL-EVAP-001` is applied only to daily ET-depth demand/`es` differences, not dimensionless intermediates or residue mass.
+
+Supplied unit, BEI, and diff checks pass. Verdict: ACCEPT SC-EVAP v33 for contract-derived test and implementation work. Prior SC-WATBAL v171 acceptance and all lifecycle/inherited holds remain unchanged.
+
+SC-EVAP R3 final QA /root/qa:
+Static scoped R3 verification: accepted.
+
+EVAP v33 now requires non-vacuous paired PT/PMET vectors, independently reconstructed values, and applies `TOL-EVAP-001` only to daily ET-depth outputs—not dimensionless or mass intermediates. R3 unit, BEI, and diff checks pass.
+
+No production, tests, lifecycle, or WATBAL changes are accepted by this review; broader holds remain.
+
+
+/root/qa ET RED final response:
+Static: the two retained red tests authentically expose the current canopy-based PT/PMET defect: 0/2 fail on intended numerical sensitivity assertions.
+
+They are incomplete. Before acceptance, EVAP33 still requires PT/PMET independent oracles and branch predicates, preview/non-provisional-demand coverage, native/crop producer timing, seed-custody overwrite rejection, and missing/stale/proxy/post-demand guards.
+
+No production or suite acceptance.
+
+Parent evidence correction to initial QA message: growth equality checks follow the failing sensitivity assertions and therefore were not executed in the RED run.
+
+
+/root/correctness observed ET draft review:
+Static review of observed draft patch SHA-256 `6e76eb431ab875c9b6b781c566a086a48b8b4c63e78e9ea3211c346cc6f2d427`.
+
+Finding:
+
+- High — PT/PMET consume an unstamped raw residue scalar, then the caller stamps it current-day after demand calculation. In 00d_authority_runtime_impl.rs:899, `inputs_with_residue_mass` calls PT/PMET with `residue_mass_kg_m2` while constructing `residue_mass_snapshot_day: None`. Only afterward does 00c_day_input_builder_impl.rs:452 assign `Some(day_index)`. Consequently a stale/post-demand mass can be consumed and relabeled as current, and missing/stale identity cannot fail before the consumers as EVAP33 requires. The consumer boundary also lacks its own finite/nonnegative guard before exponentiation; the caller checks finiteness but not negativity. Require mass domain and exact execution-day identity validation before either PT or PMET calculation, with the resulting typed payload already carrying that validated identity.
+
+Other inspected behavior appears directionally correct: the `DeferredEtDemand` preview contains no demand value, PT and PMET use mass-based `eaj`, baseline demand selects the saved pre-growth surface, native demand selects the same-day realization, final growth payloads receive the calculated demand, and runtime day-frame layout does not grow.
+
+Verdict: draft remains HOLD for the pre-consumer stamped-snapshot/domain guard. Tests are incomplete and this is not a final-source acceptance.
+
+
+/root/correctness seed-custody follow-up:
+Static — one high-severity finding.
+
+- `crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs:218-232` silently replaces the finalized `evapotranspiration_compute_inputs.et_demand_m` with the active growth operand. No equality/custody check occurs first.
+- The normal runner binds the same demand into both payloads at `00c_day_input_builder_impl.rs:452-466`, but this is only happy-path construction. `bind_et_demand` validates nonnegativity, not correspondence to the finalized ET seed.
+- `03_executor.rs:876-896` accepts ET and growth payloads independently. Constructor validation likewise checks each domain independently, while `evapotranspiration.rs:577-590` only requires that a growth shadow exists.
+
+Therefore an active publication payload with valid but unequal ET seed `A` and growth demand `B` passes intake; R5D silently overwrites `A` with `B`, and R4N consumes `B`. This violates SC-EVAP-001 INV-EVAP-004 and its seed-custody vector requiring rejection of earlier-seed overwrite.
+
+Verdict: HOLD until disagreement is a typed hard failure before mutation/ET execution, with an active mismatched-seed test.
+
+
+/root/correctness guard fix verification:
+Static + inspected supplied evidence — patch SHA matches `814671…`.
+
+Findings: none blocking for the two assigned fixes.
+
+- Snapshot guard fixed: `00d_authority_runtime_impl.rs:899-946` rejects non-finite, negative, or stale mass before selecting either PT or PMET. Both branches consume the same validated scalar, and the returned payload is already stamped. The sole production caller passes the current `day_index` as both snapshot and execution identity.
+- Seed overwrite fixed: `growth.rs:216-240` compares the bound growth demand bitwise with finalized ET demand before mutating ET context or operands, returning typed `DirectDomainViolation` on mismatch. Although growth diagnostics are computed earlier in the phase, executor paths operate on an uncommitted day frame and propagate the error before publication/commit; no persistent-state leak was found.
+
+The supplied focused log records both guards passing. The independent reconstruction correctly reproduces pinned PT demand and wet-PMET `eaj/kecon/es` values and material sensitivities. Its zero-residual wet vector intentionally does not validate nonzero-residual/drying storage math, broader PMET physics, or temporal custody.
+
+Verdict: both prior production findings are resolved in this guard cut. Temporal baseline/native vectors, final frozen-source verification, quality gates, and full regression remain open; no broader ET acceptance is implied.
+
+
+/root/qa numerical/guard review:
+Static QA/evidence review — ACCEPTED only for the completed ET guard + wet numerical slice; not temporal/full-quality acceptance. Source patch SHA-256 matches. The focused logs substantiate 2/2 guard/overwrite and 3/3 preview/wet-oracle passes. The independent reconstruction script is genuinely separate arithmetic over emitted fixture vectors: it recomputes PT eaj/albedo/demand and wet PMET radiation/reference ET, etke, wet etkr=1, strict residue-limited min branch, kecon and Es; JSON records matching values and sensitivities (PT 3.920280751679075e-05 m, PMET 0.001044987596748122 m). Its declared scope is correctly only PT demand and wet PMET attenuation—not drying/sunmap/general PMET.
+
+Guards are directly exercised for NaN/negative raw cv and stale day before branch demand, while the growth test rejects mismatch before mutation and leaves the final seed/context unchanged. Typed deferred preview/bind separation plus the preview test supports the narrow no-provisional-demand claim; it does not prove native/crop temporal sequencing. The reviewed source patch has no apparent persistent provisional ET payload from the earlier diagnostics, only builder-local work before the final bound input.
+
+Evidence custody limitation correctly remains explicit: `et-conformance-final.log` first held an earlier 4-pass/1-fail run and was overwritten by c7ae 5-pass output; the old raw failure is unavailable and is not claimed. Original e176931c numerical RED is retained separately. The conformance stale/overwrite build had an unused-variable warning, so no warning-clean/full-quality assertion should be made from it. Native realization/crop timing, temporal tests (writer still working), broader consumer/final quality, and full regression remain unaccepted.
+
+
+/root/correctness final ET quality drift:
+Static + inspected supplied evidence — final source SHA matches `0814967…`.
+
+Findings: none.
+
+- Delta from accepted `72dd69e…` cut is test-only; production guards and arithmetic are unchanged.
+- Native annual and perennial handoffs now assert bit-exact equality with the finalized same-day ET seed.
+- Extracted native PMET oracle preserves inputs, tuple outputs, wet-branch assertion, and demand arithmetic. `f64::midpoint` and the variable rename are test-only; focused execution confirms tolerance remains satisfied.
+- Corrected Clippy attempts pass, and the final focused/layout run is 12/12 PASS with `DirectDayConstructorInputs=3960` and `DirectDayFrame=15600`.
+
+Verdict: bounded quality-drift verification accepted for SHA `0814967…`. Full-workspace execution remains pending, so this is not full qualification.
+
+/root/qa final ET source/test review:
+Static QA — source/test review accepted, with one evidence gap.
+
+- No source-quality findings. Native annual and perennial handoff assertions now exact-bit match actual native ET demand in `03_tests.rs:571-580`; prior finding is resolved.
+- Focused run `b007fb3f` is authentic: 12/12 passed, including native handoff and layout assertions.
+- `et-final-source.patch` SHA matches `0814967…`; `git diff --check` passes.
+- Missing evidence: `residue-20261129-et-strict-clippy-5.log` lacks command, selected packages, `-D warnings`, and exit status. It cannot independently substantiate the claimed strict-Clippy pass. Capture exact argv and exit0.
+
+Non-blocking: full-workspace run remains in progress and is outside this focused review.
+
+
+/root/qa strict-Clippy evidence fix:
+Static fix verification: accepted. The new custody JSON records exact strict-Clippy argv, final patch SHA, session, and exit 0, closing the evidence gap. No full-suite acceptance.
+
+/root/correctness integration review:
+Static + inspected supplied focused runs — SHA matches `c0af8e9…`.
+
+Findings: none in the five integration fixes.
+
+- Negative ET test now exercises the same complete `f64` validation path used by growth computation; guard coverage is strengthened.
+- Three R5D fixtures now provide matching finalized ET seeds, reflecting the production invariant. The separate mismatch test preserves rejection coverage.
+- M-I binding now pins SC-WATBAL-001 v171’s raw storage/mesh/flux sources, terminal exports, positive clamp, internal operand comparison, mesh delta, and explicit prohibition on reconciled/residual-derived sourcing. This is stronger than the stale wording.
+- No production code changed.
+
+Focused evidence: growth 5/5, temporal 2/2, and strengthened MOFE 3/3 PASS.
+
+Quality status: the current four-package Clippy log fails on unrelated `land_surface_energy_balance_authority_contract.rs:238`; full-suite rerun remains pending. Thus the integration fixes are accepted, but full qualification remains open.
+
+/root/qa integration review:
+Static QA accepted for the five integration repairs only.
+
+Focused tests pass: growth 5/5, MOFE 3/3, temporal 2/2, strengthened MOFE 3/3. The negative-demand guard now exercises the production validation path; all three R5D fixtures align ET seeds with growth demand; M-I contract binding is strengthened.
+
+Pending: strict four-package Clippy and full-suite rerun.
+Parent clarification: four-package Clippy subsequently completed FAIL on the unchanged land-surface-energy test, as recorded above; narrow touched-target checks pass.

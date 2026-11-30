@@ -1,0 +1,95 @@
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs b/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs
+index 00514689d..fb2c19999 100644
+--- a/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs
+@@ -100,6 +100,90 @@ fn assert_exact_residue_array(actual: [f64; 3], expected: [f64; 3]) {
+     }
+ }
+ 
++fn residue_mass_builder_day(
++    residue_mass_kg_m2: f64,
++    pmet: bool,
++) -> (std::path::PathBuf, DirectPublicationDayInput) {
++    let (temp_run_dir, mut frame, mut builder) = residue_custody_builder_fixture();
++    *frame.lanes[0].plant_growth_state = openwepp_hillslope_orchestrator::DirectGrowthStateSurface {
++        leaf_area_index: 2.0,
++        canopy_cover_fraction: 0.6,
++        root_depth_m: 0.1,
++        ..openwepp_hillslope_orchestrator::DirectGrowthStateSurface::zero()
++    };
++    let authority = &mut builder.lane_authority[0].evapotranspiration;
++    authority.leaf_area_index = 2.0;
++    authority.canopy_cover_fraction = 0.6;
++    authority.root_depth_m = 0.1;
++    authority.priestley_taylor.salb = 0.20;
++    if !pmet {
++        authority.pmet = None;
++    }
++    *builder.residue_cover_state.borrow_mut() = vec![DirectProductionResidueCoverState {
++        standing_residue_kg_m2: residue_mass_kg_m2,
++        cropland_residue_ids: [1, 0, 0],
++        cropland_ridge_kg_m2: [0.0; 3],
++        cropland_rill_kg_m2: [0.0; 3],
++        surface_residue_kg_m2: 0.0,
++        root_residue_kg_m2: 0.0,
++        interrill_ground_residue_kg_m2: 0.0,
++        rill_ground_residue_kg_m2: 0.0,
++        pending_surface_litter_kg_m2: 0.0,
++        residue_depth_m: 0.0,
++    }];
++    let day = builder.build(&frame, 0, 0).expect("ET residue-mass builder day");
++    (temp_run_dir, day)
++}
++
++#[test]
++fn runner_builder_pt_residue_mass_changes_actual_demand_and_growth_handoff() {
++    let (low_dir, low) = residue_mass_builder_day(0.0, false);
++    let (high_dir, high) = residue_mass_builder_day(2.0, false);
++    let low_et = low.evapotranspiration_compute_inputs.expect("PT low ET");
++    let high_et = high.evapotranspiration_compute_inputs.expect("PT high ET");
++    assert!(low_et.leaf_area_index > 0.0);
++    assert_ne!(0.20_f64.to_bits(), 0.23_f64.to_bits());
++    assert!(low_et.et_demand_m > 0.0);
++    assert!((low_et.et_demand_m - high_et.et_demand_m).abs() > 1.0e-9);
++    assert_residue_close(
++        low.annual_growth_inputs.expect("PT low growth").et_demand_m,
++        low_et.et_demand_m,
++        "PT low growth demand",
++    );
++    assert_residue_close(
++        high.annual_growth_inputs.expect("PT high growth").et_demand_m,
++        high_et.et_demand_m,
++        "PT high growth demand",
++    );
++    let _ = std::fs::remove_dir_all(low_dir);
++    let _ = std::fs::remove_dir_all(high_dir);
++}
++
++#[test]
++fn runner_builder_pmet_residue_mass_changes_actual_soil_evaporation_and_growth_handoff() {
++    let (low_dir, low) = residue_mass_builder_day(0.0, true);
++    let (high_dir, high) = residue_mass_builder_day(2.0, true);
++    let low_et = low.evapotranspiration_compute_inputs.expect("PMET low ET");
++    let high_et = high.evapotranspiration_compute_inputs.expect("PMET high ET");
++    let low_pmet = low_et.pmet.expect("PMET low components");
++    let high_pmet = high_et.pmet.expect("PMET high components");
++    assert!(low_pmet.soil_evaporation_m > low_et.residue_interception_m);
++    assert!(low_pmet.soil_evaporation_m > 0.0);
++    assert!((low_pmet.soil_evaporation_m - high_pmet.soil_evaporation_m).abs() > 1.0e-9);
++    assert_residue_close(
++        low.annual_growth_inputs.expect("PMET low growth").et_demand_m,
++        low_et.et_demand_m,
++        "PMET low growth demand",
++    );
++    assert_residue_close(
++        high.annual_growth_inputs.expect("PMET high growth").et_demand_m,
++        high_et.et_demand_m,
++        "PMET high growth demand",
++    );
++    let _ = std::fs::remove_dir_all(low_dir);
++    let _ = std::fs::remove_dir_all(high_dir);
++}
++
+ fn consume_runner_residue_inputs(
+     identity: openwepp_hillslope_orchestrator::DirectRunIdentity,
+     day_inputs: [DirectPublicationDayInput; 2],
