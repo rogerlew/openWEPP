@@ -1,0 +1,46 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.96s
+────────────
+ Nextest run ID 62d5fa25-aced-4491-b8b0-d2011a666abb with nextest profile: full
+    Starting 1 test across 1 binary (522 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress' (2640428) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2062:132:
+    DirectClosureToleranceExceeded { field: "hydrology_projection.aggregate_storage_delta_m" }; storage=DirectStorageReconciliationInputs { storage_initial_m: 0.0, precip_input_m: 0.02, snow_coupling_m: 0.0, frost_liquid_delta_m: 0.0, runon_input_m: 0.0, interception_m: 0.0, evapotranspiration_m: 0.0, evapotranspiration_storage_return_m: 0.0, deep_seepage_m: 0.0006467222222222224, subsurface_loss_m: 0.0, closure_tolerance_m: 1e-12 }; water=DirectWaterState { soil_water_m: 0.01935327777777778, infiltration_m: 0.02, runoff_m: 0.0, evapotranspiration_m: 0.0, drainage_m: 0.0, lateral_flow_m: 0.0 }; perc=DirectPercolationState { soil_water_before_m: 0.0, computed_soil_water_before_m: 0.0, soil_water_after_m: 0.01935327777777778, deep_seepage_m: 0.0006467222222222224, recharge_m: 0.0006467222222222224, per_layer_flux_m: [0.0006467222222222224], layer_state_after: [DirectSubsurfaceLayerState { theta_m: 0.01935327777777777, field_capacity_m: 0.005, upper_limit_m: 0.1, conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5, field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8 }] }; et=DirectEvapotranspirationComputeState { soil_water_before_root_uptake_m: 0.01935327777777777, soil_water_after_m: 0.01935327777777777, evapotranspiration_m: 0.0, soil_evaporation_m: 0.0, residue_evaporation_m: 0.0, soil_evaporation_storage_return_m: 0.0, plant_transpiration_m: 0.0, transpiration_demand_m: 0.0, water_stress: 1.0, uptake_potential_m: 0.0, uptake_actual_m: 0.0, effective_plant_tolerance: 0.25, layer_uptake_potential_m: [0.0], layer_uptake_actual_m: [0.0], layer_state_after_root_uptake: [DirectSubsurfaceLayerState { theta_m: 0.01935327777777777, field_capacity_m: 0.005, upper_limit_m: 0.1, conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5, field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8 }] }; sub=DirectSubsurfaceComputeState { soil_water_before_m: 0.01935327777777777, soil_water_after_m: 0.01935327777777777, lateral_flow_m: 0.0, tile_drainage_m: 0.0, subsurface_loss_m: 0.0, lateral_potential_m: 0.0, lateral_target_m: 0.0, drainage_target_m: 0.0, lateral_capacity_m: 0.3444786666666667, water_yield_m: 0.475, saturated_depth_m: 0.2, unsaturated_depth_m: 0.0, hourly_lateral_carry_m: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hourly_saturation_carry_m: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], lateral_layer_withdrawal_m: [0.0], layer_state_after: [DirectSubsurfaceLayerState { theta_m: 0.01935327777777777, field_capacity_m: 0.005, upper_limit_m: 0.1, conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5, field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8 }] }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 522 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress' (2640428) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2062:132:
+    DirectClosureToleranceExceeded { field: "hydrology_projection.aggregate_storage_delta_m" }; storage=DirectStorageReconciliationInputs { storage_initial_m: 0.0, precip_input_m: 0.02, snow_coupling_m: 0.0, frost_liquid_delta_m: 0.0, runon_input_m: 0.0, interception_m: 0.0, evapotranspiration_m: 0.0, evapotranspiration_storage_return_m: 0.0, deep_seepage_m: 0.0006467222222222224, subsurface_loss_m: 0.0, closure_tolerance_m: 1e-12 }; water=DirectWaterState { soil_water_m: 0.01935327777777778, infiltration_m: 0.02, runoff_m: 0.0, evapotranspiration_m: 0.0, drainage_m: 0.0, lateral_flow_m: 0.0 }; perc=DirectPercolationState { soil_water_before_m: 0.0, computed_soil_water_before_m: 0.0, soil_water_after_m: 0.01935327777777778, deep_seepage_m: 0.0006467222222222224, recharge_m: 0.0006467222222222224, per_layer_flux_m: [0.0006467222222222224], layer_state_after: [DirectSubsurfaceLayerState { theta_m: 0.01935327777777777, field_capacity_m: 0.005, upper_limit_m: 0.1, conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5, field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8 }] }; et=DirectEvapotranspirationComputeState { soil_water_before_root_uptake_m: 0.01935327777777777, soil_water_after_m: 0.01935327777777777, evapotranspiration_m: 0.0, soil_evaporation_m: 0.0, residue_evaporation_m: 0.0, soil_evaporation_storage_return_m: 0.0, plant_transpiration_m: 0.0, transpiration_demand_m: 0.0, water_stress: 1.0, uptake_potential_m: 0.0, uptake_actual_m: 0.0, effective_plant_tolerance: 0.25, layer_uptake_potential_m: [0.0], layer_uptake_actual_m: [0.0], layer_state_after_root_uptake: [DirectSubsurfaceLayerState { theta_m: 0.01935327777777777, field_capacity_m: 0.005, upper_limit_m: 0.1, conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5, field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8 }] }; sub=DirectSubsurfaceComputeState { soil_water_before_m: 0.01935327777777777, soil_water_after_m: 0.01935327777777777, lateral_flow_m: 0.0, tile_drainage_m: 0.0, subsurface_loss_m: 0.0, lateral_potential_m: 0.0, lateral_target_m: 0.0, drainage_target_m: 0.0, lateral_capacity_m: 0.3444786666666667, water_yield_m: 0.475, saturated_depth_m: 0.2, unsaturated_depth_m: 0.0, hourly_lateral_carry_m: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], hourly_saturation_carry_m: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], lateral_layer_withdrawal_m: [0.0], layer_state_after: [DirectSubsurfaceLayerState { theta_m: 0.01935327777777777, field_capacity_m: 0.005, upper_limit_m: 0.1, conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5, field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8 }] }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

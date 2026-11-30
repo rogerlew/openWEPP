@@ -1,33 +1,42 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 bounded continuation accepted; **QUALIFICATION HOLD**.
-Exact-clean full correctness: **2,447 passed, zero failed, 33 skipped** at
-`625b3110310450977d260e16bc43b28430ef7d56` (run d33c0ffc).
-Terminal strict runner Clippy and actual release build PASS at that source.
-Both independent reviewers accept the bounded corrections/evidence; they do not
-approve contract admission or sampled qualification. Production/Cargo/physical
-fixtures remain unchanged.
+Status: 2026-11-30 owner-adopted hourly custody/cadence correction in validation;
+**A0 / BASELINE PRODUCER / QUALIFICATION HOLD**. Current work is in
+`/workdir/openWEPP-ecohydrology-reset`, branch `ecohydrology-reset`, base
+`b9094465d7b0cbb319d7d532c29679b845fb3686`; no pushes or authentic campaign runs.
 
-The concrete sampled-coupling blocker is **INV-EVAP-026 selector custody**:
-production leaves the outside-water selector at zero, while reconstructing it
-from DC01's mixed-source WB14 result would require an unadopted source/cadence
-mapping. Independent correctness and QA agree that neither total infiltration
-nor local-plus-surface minus all-source runoff is an established replacement.
-See the final boundary section for exact anchors and the narrowly proposed scope.
+Performance acceptance remains **500us CPU / 550us wall per completed OFE-day**,
+182.625 CPU / 210 wall seconds per ten-OFE-century, with the unchanged cold,
+scaling and memory targets below. Current release cost is **NOT MEASURED**;
+the prospectively fixed synthetic protocol is one warmup plus five batches of
+2,000 complete direct day pipelines. It includes hydrology, erosion and ledger,
+with process CPU divided by10,000 measured calls, without overhead subtraction.
+The diagnostic fixture is warm/no distinguishing ice; it cannot establish cold,
+whole-run, scaling or authentic sampled feasibility.
 
-Seven additional WATBAL BEI entries now expose existing authority (five exact
-invariant mappings plus two WB12 entries under flagged INV105); 23 deferred
-entries remain. EVAP v35 fixes guard/branch/BEI wording and records the concrete
-selector gap. No lifecycle approval: full profile/readiness completeness remains
-pending and A0 still fails. Earlier assurance corrections remain accepted.
+Current supported implementation: source-timed current-law hourly I_GA+D_ret
+custody, explicit cadence, one shared hourly layer trajectory, final-hour ET,
+every-hour cap/drainage/lateral/saturation, signed-fin unavailability guard,
+cumulative interleaved report accounting and transactional hydrology diagnostics.
+The genuine baseline `fin` producer remains absent. `qinf` corrects daily runoff
+volume without an exact hourly recession-loss allocation; neither proportional
+allocation nor revised publication authority is adopted here. Full producer
+restoration needs that scientific decision and is not claimed by these edits.
 
-Authentic campaign **0/12**, infrastructure retry unused. Model CPU/wall/RSS
-remain NOT MEASURED against unchanged 500/550 us per completed OFE-day and all
-other targets below. The actual release binary is built and preserved (SHA256
-`f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe`);
-parser-confirmed full inputs and copies/hashes are retained. Nine advisory
-findings and broader energy lint retain their release/global quality holds.
-No broad crop/management migration is imposed on the no-event sampled cases.
+Ran: 13 focused tests passed; subsequent complete orchestrator run passed
+534/534 with one intentionally ignored cost measurement. These are increment
+results, not terminal exact-source full-workspace qualification. The unchanged
+15,600-byte day-frame bound passes after boxing optional hourly arrays and the
+large subsurface shadow. The earlier16,536-byte failure is retained. Strict
+orchestrator+runner Clippy passed before the final malformed-time guard/test;
+terminal checks and both independent fix reviews remain pending below.
+
+Authentic campaign **0/12**, infrastructure retry unused. Inherited PERC/SUBHYD
+unit/BEI, RUNOFFPART BEI schema, WATBAL23 deferred BEI and draft-EVAP A0 failures
+remain visible. No lifecycle status, numerical tolerance, physical fixture,
+calibration, dependency or required-case binding was changed. Historical exact
+full-workspace2,447PASS at625b31103 and binaryf53f0a1d are prior evidence only,
+not validation or timing of the current hourly correction.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -4697,3 +4706,290 @@ analytical Python/JSON, execution captures and attributable raw reviews only.
 run. Next proposed scope is owner adoption of the baseline-stage/cadence repair
 and its authority reconciliation, followed by producer-to-layer and performance
 validation. Existing qualification HOLD, campaign0/12 and unmeasured cost remain.
+
+## Owner-adopted baseline selector/cadence repair — 2026-11-30
+
+Owner says “proceed as recommended,” adopting the investigation's recommended
+baseline-stage repair and necessary DC01/EVAP/PERC/WATBAL authority reconciliation.
+Start clean b9094465d on the existing ecohydrology-reset checkout/branch. This
+extends the prior investigation-only boundary to implementation; it does not
+adopt new source-fraction physics or waive qualification admission. Preserve
+all original continuation exclusions, no new package/branch/worktree, local
+commits only. Historical accounting648min is not a measured active budget or
+new allowance; internal reassessment remains60 active minutes/two failed cycles.
+
+Performance prerequisite:500us CPU/550us wall per completed OFE-day,182.625CPU/
+210wall seconds ten-OFE-century; nativeET250us; cold750/1500/2500us;
+RSS128MiB+16MiB/OFE and scaling<=12/<=2.2. Current cost and gap NOT MEASURED.
+Prefer reuse/interleaving of existing hourly kernels; do not multiply complete
+24-step routines inside another24-step loop. Establish bounded synthetic cost
+feasibility as part of the repair, explicitly distinct from authentic whole-run
+acceptance. Original p61/p102 campaign0/12 and one infrastructure retry remain;
+no authentic run until unchanged admission requirements clear.
+
+Intent: preserve the actual Hortonian snapshot producer and normalized geometry,
+separate hourly saturation/lateral ingress, signed fin fallback and strict daily
+threshold; couple ingress/percolation, last-hour ET, every-hour cap, drainage,
+lateral and saturation publication with nonduplicated depression/frost custody.
+Daily/PT semantics must be explicit and not silently treated as hourly PMET.
+Amend affected canonical contracts first, write contract-derived tests, retain
+pre-implementation contract-gate evidence, then modify production. No dependency,
+fixture, tolerance, calibration or general plant/root/management migration.
+
+Intended write surfaces: affected RUNOFFPART/PERC/EVAP/WATBAL and required
+SUBHYD authority sections/bindings; direct runtime hydrology state and executor,
+runoff/percolation/ET/subsurface handlers, runner projections and their focused
+contract/consumer tests. Expand within these dependencies only when source
+tracing proves necessity. Sole source writer `/root/admission`; parent owns
+record/integration, same independent correctness and QA reviewers own acceptance.
+Read relevant nearest instructions before new surfaces. Science adviser only
+for a concrete unresolved scientific choice, never own-design acceptance.
+
+Critical risk: shared state/chronology, conservation operand lineage and production
+selector activation. Required checks: affected contract/schema/unit/BEI checks,
+A0 admission and touched A1/A3, failing-before/passing-after producer-to-layer
+vectors including signed/threshold/source/cadence and depression/frost closure,
+real-consumer and independent conservation reconstruction, affected formatting/
+warnings-denied lint/doctests, immediate full-workspace correctness at substantive
+cut, assurance impact and exact terminal diff. Preserve applicable anti-evasion
+checks if required-suite bindings change. Prior Rust pass cannot validate changed
+production. Independent dual review and same-reviewer fix verification required.
+Bounded feasibility evidence must report its exact denominator and limitations;
+full qualification remains HOLD until all separately required obligations pass.
+
+### Dependency reassessment before production
+
+Static source inspection corrects the preliminary “separate depression store”
+assumption: current WB14 retains a daily partition/output operand, not a persistent
+water pool. There is no prior depression-water state input; current storage
+accounting uses full precipitation minus runoff without subtracting depression.
+For ordinary normalized baseline geometry, preserve
+L+H_in=I_GA+D_ret+H_out and fin0=L+H_in−H_out=I_GA+D_ret. Keep event infiltration
+I_GA distinct from layer ingress fin; do not subtract D_ret twice or invent a
+second pool. Signed fallback and geometry still apply separately.
+
+A deeper producer prerequisite is concrete: current WB14 lacks IRS four-case
+selection, equivalent-plane weighted Ke/psi/depression, dynamic efflen and
+rochek/qinf/eplane dependencies. Source migration of these known baseline methods
+is not automatically solver redesign, and routine dependency work is not a new
+owner-approval boundary. However, qinf supplies a scalar recession decrement;
+current hourly runoff authority forbids inventing proportional bin debits. The
+producer migration must recover an authoritative timing law before replacing
+the current hourly output. No baseline Hc claim can follow merely from removing
+S/B from the current Green-Ampt supply. Adviser `/root/selector_science` is
+resolving that named timing join; implementation keeps that claim on HOLD.
+
+Continue independent useful work: canonical exact fin/depression/cadence clauses,
+contract-derived failing vectors, and a bounded shared hourly execution correction
+where existing per-hour kernels/ingress have sufficient authority. Do not nest
+24-step loops, synthesize unavailable H snapshots, activate an infiltration alias,
+or label a cadence-only correction the completed selector repair. Record exact
+runtime activation boundary before production edits. This is internal sequencing
+within the owner-adopted repair, not completion or a new approval request.
+
+### Bounded runtime activation decision
+
+Parent authorizes the supported first implementation increment while the
+Hortonian producer timing join remains unresolved. Hourly lanes use one shared
+24-step schedule with one-hour primitives; daily scheduling stays distinct.
+Until a genuine baseline producer exists, current Green-Ampt event magnitudes
+are explicitly current-law inputs, not baseline Hc/fin. Retain separate I_GA/D
+and consume I_GA+D once as soil ingress, because D has no persistent store.
+Baseline signed ingress/source-stage carriers may be consumed only with real
+provenance; runner may not synthesize them from mixed totals.
+
+Where unavailable fin provenance could change the frozen cap, a typed failure
+must replace silent inactive selection and leave transactional state unchanged.
+Where no frozen-cap distinction is possible, execute the supported UL operation
+without claiming baseline selector conformance. This is a limited cadence/custody
+increment, not completion of the adopted full selector repair. Add explicit
+negative/rollback tests. Do not publish fake baseline operands merely to keep
+frozen fixtures running. Dependent authentic campaign remains unadmitted.
+
+Science intent is implementation plus deterministic diagnostic verification;
+no empirical calibration or independent observational validation is requested.
+All constructed vectors are DIAGNOSTIC_ONLY. No tunable method is introduced.
+Calibration/identifiability for this bookkeeping/scheduling increment are
+NOT_APPLICABLE; the existing constitutive parameters retain their owning
+contracts. Implementation status stays NOT_IMPLEMENTED until evidence below
+establishes the bounded scope; full producer-dependent repair remains incomplete.
+
+### Confirmed remaining scientific boundary
+
+Static `/root/selector_science` traced the qinf temporal dependency: IRS393–398
+builds excess `s/re`; qinf422–423 adjusts only scalar `runtmp`, supplied to
+watbal546–549. HDRIVE107,145–146 uses that scalar as a95% stopping target;
+its discharge still uses the original excess and has no recession infiltration
+sink or exact-volume rescaling. IRS664–699 also has APPMTH branches without a
+hydrograph. Chapter4 §4.4.3 explicitly describes uncoupled routing/infiltration
+and a volume correction, not a conservative time-resolved loss operator.
+Consequently sampling HDRIVE cannot furnish the exact adjusted hourly series
+required by current INV-WATBAL-102/103. This is an actual authority gap, not
+missing observed data or simply a large port.
+
+Complete the authorized useful cadence/custody increment, but do not invent the
+missing temporal recession-loss/storage operator or silently alter hourly
+publication authority. Full baseline Hortonian producer restoration requires
+explicit scientific adoption of one of those choices. No proportional allocation,
+end-bin subtraction,95%-truncated hydrograph normalization or daily-to-hourly
+fabrication is authorized by the present recommendation. Independent reviewers
+must verify this boundary and the bounded increment separately.
+
+Internal execution reassessment: the initial implementer produced EVAP/PERC
+amendments and source-seam analysis but returned repeated checkpoints without
+tests or runtime edits. Complexity alone is not a scientific stop. Source
+ownership transferred from `/root/admission` (stopped) to `/root/hourly_impl`
+with the concrete shared-layer-loop deliverable; no concurrent source writers.
+Same independent correctness/QA review route retained. This reassignment neither
+renews campaign allowances nor changes acceptance/scope.
+
+Early independent correctness `/root/correctness` confirms the qinf/HDRIVE
+scientific boundary and identifies two implementation requirements (accepted):
+1. The limited CURRENT-law ingress must preserve actual WB14 interval timing.
+   Emit separate hourly I_GA and D_ret from its existing chronological pass;
+   use corresponding hourly bins, not daily-total/24. The latter is the baseline
+   fin cadence only after a genuine baseline fin producer is available.
+2. Missing fin must compare complete lower-to-upper redistribution results under
+   both caps, including cascading transfers. Only equivalent results may proceed
+   without a selector claim. Any difference requires typed failure and whole-day
+   transactional rollback, including late-hour failure and transfer/publication
+   state. Do not introduce a new tolerance to permit this branch.
+
+Also accepted: explicitly reconcile this observational-equivalence branch in
+canonical authority, repair BEI table structure, and describe hours1–23 as hourly
+tails rather than ET completion. Required test vectors now include nonuniform
+per-hour I/D/Q closure, positive depression, hour1/hour24 cap effects and complete
+pre-day state equality after late failure. These are prospective corrections
+before production, not reinterpretations of measured output.
+
+Prospective bounded cost protocol (approved, NOT RUN): release-build real direct
+hourly consumer on a fixed warm/no-distinguishing-ice diagnostic fixture; one
+complete OFE-day warmup followed by five fixed batches of2000 complete calls.
+Measure each batch wall and process CPU user+system as an upper bound, including
+harness/warmup overhead without guessed subtraction. Timing denominator is10000
+measured completed direct OFE-day calls; warmup is separately1. No adaptive
+repetitions. Compare only this synthetic direct-path cost with500us CPU/550us
+wall targets. This does not establish cold, 10/19-OFE scaling, authentic sampled
+trajectory or whole-run feasibility. Freeze exact source/binary/command before
+execution. Invocation allowance for authentic cases remains untouched.
+
+Second internal reassessment: the replacement implementer also returned incomplete
+bounded edits (including a corrected duplicate invariant ID), without runtime
+or test evidence. All delegated source writers are stopped. Parent takes sole
+integration/source ownership to complete the authorized work; independent reviews
+remain separate. No unfinished draft or claimed validator result is accepted as
+implementation. Premature runtime edits were restored before contract/test gates;
+current source diff is contracts and package evidence only.
+
+Preimplementation evidence: contract validators captured in
+`artifacts/completion/hourly-preimplementation-contracts-7dcaa105a2b14df2b485a509c6c7374e.json`.
+EVAP units/BEI and RUNOFFPART/WATBAL units pass. Existing PERC missing BEI and
+6 unit findings, SUBHYD10 unit findings, RUNOFFPART2 retired-EROD14 schema errors,
+and WATBAL23 deferred bindings remain failures; independent QA confirmed exact
+b909 inheritance. These do not establish lifecycle admission or qualification.
+The touched equations/guard authority is explicitly drafted for repair, with no
+status promotion. Whole-contract readiness remains HOLD.
+
+Ran before production: `cargo nextest run -p openwepp-hillslope-orchestrator
+--lib --profile full -E 'test(hphys0321)'` through retained Nix/heavy environment.
+`hourly-selector-red-4.log`: 3 actual tests run,3 FAIL as intended: missing fin
+silently selects UL, finite negative fin is rejected as water mass, and positive
+WB14 depression retention is absent from layer ingress. Earlier red1 exposed a
+test fixture missing residue snapshot; red2 exposed unintended percolation in
+the frozen-cap fixture; both are retained, corrected before decisive red3/red4.
+No production source changed before these tests. Scoped production correction
+now proceeds against the explicit contract authority; final acceptance remains
+subject to all required tests, checks and independent reviews.
+
+Operand lineage before code: I_GA/D_ret are WB14 event outputs, metres per current
+OFE area (authoritative for current partition, not baseline fin); hourly I/D
+arrays come from the same interval pass with no second geometry conversion;
+soil increments consume their sum once; q hourly is WB14 excess plus WB19 hourly
+saturation; D/Pe and Qdd/q losses are actual hourly kernel accumulations; layer
+soil water is sum(theta + residual_theta*(depth-frozen_depth)), all current-OFE
+depths. Optional fin is finite signed metre predicate with separate provenance,
+not an ingress total. Aggregate published rows/shadows remain diagnostics and
+cannot independently prove these operands. Daily single-pass scheduling stays;
+the exactly-once depression-to-soil custody correction applies to its ingress
+also, rather than preserving a known daily storage omission.
+
+Cadence preimplementation test: `hourly-cadence-red-5.log` executes the actual
+hydrology executor on hour1 versus hour24 forcing and fails the expected bottom
+seepage value before source-bin/scheduler edits. Earlier red1 was test-only lock
+visibility; red2–4 identified new-fixture zero closure tolerances (no production
+tolerance changed). Final fixture uses1e-12m accounting tolerance, with expected
+seepage0.000864m early and0.000036m late from conductivity1e-8m/s and24/1 hourly
+opportunities, zero ET/lateral and0.02m rain. It separates uniform scalar ingress
+from producer timing and checks final storage independently.
+
+
+Review correction checkpoint: all eight correctness findings are accepted:
+explicit execution cadence, split-before-solve hourly GA, ET/frost retention
+custody, interleaved storage report basis, identical physical layer parameters,
+transactional diagnostics, per-hour source closure/stale-array clearing, and
+private signed-fin provenance. Parent remains sole source writer after a brief
+reassignment produced only a fixture correction. The positive-D ET and nonlinear
+cross-hour tests precede those production corrections. No authentic cases run;
+full regression and fixed cost measurement remain NOT RUN.
+
+
+Review-fix verification sequence (all raw logs under `artifacts/completion/`):
+- `hourly-review-red-1.log`: 9run,6PASS/3FAIL; positive-D ET and nonlinear
+  cross-hour bins fail before their corrections; remaining hour24 fixture
+  required actual sufficient late ingress and frozen projection inventory.
+- `hourly-review-red-2.log`:11run,10PASS/1FAIL; mismatched layer parameters
+  reached a downstream aggregate error instead of the required early typed guard.
+- `hourly-review-red-3.log`: late cap failure left global audit counts; corrected
+  with thread-local staged audit/optional traces, never global reset/rollback.
+- `hourly-review-red-4.log`: compile failure from local test audit lifetime;
+  test-local static counter fixed it. `red-5`:12PASS/1FAIL proves missing
+  single-OFE hourly saturation before explicit shared-loop clipping.
+- `hourly-review-green-3.log`:13/13PASS. Earlier `*-green-*` filenames are
+  historical iteration labels, NOT verdicts: cadence-green-2/3 and review-green-1/2
+  contain failures and remain retained as such.
+- `hourly-orchestrator-full-1.log`:533PASS/1FAIL (layout16536>15600).
+  `hourly-orchestrator-full-2.log`:534PASS/1ignored after boxed layout correction.
+- `hourly-clippy-1/2.log`: FAIL; owned findings corrected without tolerance
+  changes. `hourly-clippy-3.log`:PASS for orchestrator+runner all targets.
+- Reviewer identified a finite huge timestamp that could stall hour splitting.
+  `hourly-time-red-1.log` checks input validation without invoking the potential
+  infinite loop; domain/forward-progress guards correct it. Direct v2 trace
+  serialization assertions added as requested.
+
+Independent QA `/root/qa` confirms A1 native-canopy and WAT5 runtime inventories
+and applicable SUBHYD A3 Level4 HPHYS0224–0227, all covered by full-workspace
+Nextest; no formula, cohort or required-case binding exemption is asserted.
+Its raw `hourly-qa-contract-validation-20261130-1.log` preserves inherited
+validator failures and A0FAIL. Independent correctness `/root/correctness`
+reconstructed the single-layer S case without using the ledger residual:
+I=.02, hour1 seep=.000036, S=.009964, subsequent seep=.000828,
+final soil=.009172. It accepts the corrected joins statically subject to the
+remaining guard/test/full/cost evidence. Neither reviewer has given terminal
+approval yet. Audit/trace commit means successful hydrology candidate only,
+not a later successful erosion/output/whole-day publication claim.
+
+
+Source-freeze checkpoint: `hourly-final-focused-1.log`20/20PASS includes
+malformed-time guard, v2trace serialization, fullcascade/strictfin/nonfinite,
+perhour tamper rejection, positiveD frost/ET, realhourly timing/saturation,
+interleaved ledger and diagnostic rollback. `hourly-configured-trace-rollback.log`
+1/1PASS under fresh configured saturationtrace path proves nofailedcandidate
+trace bytes; the retained JSONL contains only the two successful diagnostic
+selector controls. `hourly-clippy-final.log` and `hourly-fmt-final.log` PASS;
+`git diff --check`PASS. Correctness reviewer confirms no remaining static
+source blocker; final execution/evidence disposition is pending.
+
+Freeze the scoped local source commit before release build/fullworkspace.
+Cost binary is the release libtest executable for the actual full direct day
+pipeline, invoked only for ignored test
+`direct_runtime::hourly_coupling_tests::hphys0321_fixed_release_cost` with
+`--ignored --exact --nocapture --test-threads=1`. Onewarmup+5x2000 actual day
+pipelines; five printed batch durations; Linux wait4 child user+system CPU
+(including all binary startup/harness/warmup) divided by10000, no subtraction.
+Capture child RSS and wholeprocess wall as diagnostic limits; this single-OFE
+warm synthetic fixture is not whole-run/cold/scaling acceptance. Record source,
+binary hash/path and argv in a frozen JSON artifact before invoking it once.
+Required exact-source full-workspace Nextest includes current A1 and A3 suites;
+contract admission/strict inherited failures remain FAIL/HOLD, never waived by
+passing tests or timing. Parent owns retained source/binary/env pin until package
+qualification hold is adjudicated and evidence retention is explicitly released.

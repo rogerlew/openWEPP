@@ -825,6 +825,7 @@ fn direct_production_typed_lane_seed_authority(
             &soil_projection,
             &layer_seed,
             lane_substeps.wb18_perc_lane_substeps,
+            if matches!(execution_lane, ExecutionLane::Hourly) { openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Hourly } else { openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Daily },
         )?,
         subsurface: direct_production_typed_subsurface_inputs(
             &soil_projection,
@@ -2361,6 +2362,7 @@ fn direct_production_typed_percolation_inputs(
     soil: &TypedSoilWb11RuntimeProjection,
     layer_seed: &DirectProductionTypedLayerSeed,
     lane_substeps_f64: f64,
+    water_balance_cadence: openwepp_hillslope_orchestrator::DirectWaterBalanceCadence,
 ) -> Result<DirectPercolationInputs, HillslopeCliError> {
     let lane_substeps = scalar_to_usize("wb18_perc_lane_substeps", lane_substeps_f64)?;
     let restrictive_layer_enabled = soil
@@ -2382,6 +2384,7 @@ fn direct_production_typed_percolation_inputs(
         0.0
     };
     Ok(DirectPercolationInputs {
+        water_balance_cadence,
         soil_water_initial_m: layer_seed.soil_water_m,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,

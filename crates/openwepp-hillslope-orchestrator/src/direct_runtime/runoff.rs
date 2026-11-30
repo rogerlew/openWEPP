@@ -30,16 +30,7 @@ fn r7h_runoff_trace_number(value: f64) -> String {
 }
 
 fn r7h_runoff_append_trace_line(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
-    }
+    super::append_direct_trace(path, line);
 }
 
 // WP-2 frost-solve diagnostic trace: since the single-solve rewire the only
@@ -222,9 +213,14 @@ impl DirectDayFrame {
             if let Some(producer_inputs) = &self.infiltration_depression_inputs.producer_inputs {
                 let outcome = compute_wb14_infiltration_depression_with_profile(producer_inputs)?;
                 self.wb14_hourly_excess_m = outcome.hourly_excess_m;
+                self.wb14_hourly_infiltration_m = Some(Box::new(outcome.hourly_infiltration_m));
+                self.wb14_hourly_depression_retention_m =
+                    Some(Box::new(outcome.hourly_depression_retention_m));
                 self.wb14_hourly_rainfall_m = outcome.hourly_rainfall_m;
                 outcome.state
             } else {
+                self.wb14_hourly_infiltration_m = None;
+                self.wb14_hourly_depression_retention_m = None;
                 self.compute_r4k_infiltration_depression()?
             };
         DIRECT_AUDIT.record_direct_compute_operation();
@@ -241,10 +237,15 @@ impl DirectDayFrame {
             infiltration_depression.cumulative_infiltration_m;
         self.runoff_partition_inputs.depression_storage_delta_m =
             infiltration_depression.depression_storage_delta_m;
-        self.percolation_inputs.same_pass_infiltration_m = same_pass_infiltration_m;
+        self.percolation_inputs.same_pass_infiltration_m =
+            same_pass_infiltration_m + infiltration_depression.depression_storage_delta_m;
+        validate_nonnegative_direct_m(
+            "percolation.event_ingress_m",
+            self.percolation_inputs.same_pass_infiltration_m,
+        )?;
         self.percolation_inputs.same_pass_infiltration_lineage = true;
         self.evapotranspiration_compute_inputs
-            .same_pass_infiltration_m = same_pass_infiltration_m;
+            .same_pass_infiltration_m = self.percolation_inputs.same_pass_infiltration_m;
         DIRECT_AUDIT.record_direct_state_mutation();
         self.infiltration_depression_downstream_operands =
             DirectInfiltrationDepressionDownstreamOperands::from(infiltration_depression);
@@ -1008,7 +1009,8 @@ impl DirectDayFrame {
         let same_pass_consumed_local_m = normalize_r4a_nonnegative_depth(
             "runoff_partition.same_pass_consumed_local_liquid_m",
             self.percolation_inputs.same_pass_infiltration_m
-                - self.runoff_partition_inputs.cumulative_infiltration_m,
+                - (self.runoff_partition_inputs.cumulative_infiltration_m
+                    + self.runoff_partition_inputs.depression_storage_delta_m),
         )?;
         validate_finite(
             "runoff_partition.same_pass_consumed_local_liquid_m",
@@ -1688,6 +1690,8 @@ const WAT5_DAY_SECONDS: f64 = 86_400.0;
 pub(crate) struct DirectWb14OutcomeWithProfile {
     pub state: DirectInfiltrationDepressionState,
     pub hourly_excess_m: [f64; DC01_HOUR_BIN_COUNT],
+    pub hourly_infiltration_m: [f64; DC01_HOUR_BIN_COUNT],
+    pub hourly_depression_retention_m: [f64; DC01_HOUR_BIN_COUNT],
     /// SC-SED-001 1b-C: per-hour RAINFALL depth (m), binned on the same
     /// basis as `hourly_excess_m`. Feeds the erosion `effint`; unread
     /// until the Wave-1 seed is enabled.
@@ -1754,7 +1758,7 @@ pub(crate) fn dc01_hourly_supply_basis(
         .collect()
 }
 
-fn wb14_hourly_local_rainfall_m(
+pub(super) fn wb14_hourly_local_rainfall_m(
     hyetograph: &[DirectWb14HyetographInterval],
 ) -> [f64; DC01_HOUR_BIN_COUNT] {
     let mut hourly_rainfall_m = [0.0_f64; DC01_HOUR_BIN_COUNT];
@@ -1858,6 +1862,7 @@ fn compute_wb14_infiltration_depression_with_optional_subhourly(
     let mut cumulative_infiltration_m = 0.0_f64;
     let mut total_rainfall_m = 0.0_f64;
     let mut hourly_excess_m = [0.0_f64; DC01_HOUR_BIN_COUNT];
+    let mut hourly_infiltration_m = [0.0_f64; DC01_HOUR_BIN_COUNT];
     let mut subhourly = if collect_subhourly {
         Some(DirectWb14SubhourlyProfile {
             rainfall_m: [0.0; WAT5_INTERVALS_PER_DAY],
@@ -1880,7 +1885,8 @@ fn compute_wb14_infiltration_depression_with_optional_subhourly(
     // With material additional supply, re-bin onto the 24 x 1 h basis: local
     // hyetograph depth plus producer-timed routed melt and inter-OFE runon.
     // This is the baseline hourly xfin loop shape. A direct-rain-only lane
-    // keeps its exact interval basis.
+    // retains its within-hour interval boundaries; all intervals are split
+    // at hour edges before infiltration is solved below.
     let additional_supply_total_m = sum_nonnegative_direct_m(
         "infiltration_depression.hourly_additional_supply_m",
         &inputs.hourly_additional_supply_m,
@@ -1894,7 +1900,27 @@ fn compute_wb14_infiltration_depression_with_optional_subhourly(
         &inputs.hyetograph
     };
 
+    let mut hourly_segments = Vec::new();
     for interval in intervals {
+        let mut start_s = interval.start_s;
+        while start_s < interval.end_s {
+            let end_s = interval
+                .end_s
+                .min(((start_s / DC01_HOUR_BIN_SECONDS).floor() + 1.0) * DC01_HOUR_BIN_SECONDS);
+            if end_s <= start_s {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "infiltration_depression.hourly_split_progress",
+                });
+            }
+            hourly_segments.push(DirectWb14HyetographInterval {
+                start_s,
+                end_s,
+                intensity_m_s: interval.intensity_m_s,
+            });
+            start_s = end_s;
+        }
+    }
+    for interval in &hourly_segments {
         let duration_s = interval.end_s - interval.start_s;
         if duration_s <= 0.0 || interval.intensity_m_s <= 0.0 {
             continue;
@@ -1960,6 +1986,13 @@ fn compute_wb14_infiltration_depression_with_optional_subhourly(
         let interval_excess_m =
             (rainfall_m - (cumulative_infiltration_m - cumulative_before_m)).max(0.0);
         let interval_infiltration_m = rainfall_m - interval_excess_m;
+        add_depth_to_fixed_bins(
+            &mut hourly_infiltration_m,
+            DC01_HOUR_BIN_SECONDS,
+            interval.start_s,
+            interval.end_s,
+            interval_infiltration_m,
+        );
         if let Some(profile) = subhourly.as_mut() {
             add_depth_to_fixed_bins(
                 &mut profile.infiltration_m,
@@ -1995,11 +2028,25 @@ fn compute_wb14_infiltration_depression_with_optional_subhourly(
     // Remove that retained depth from the hourly runoff lineage here so the
     // profile, rather than a later normalized proxy, closes to the WB14
     // post-depression runoff operand.
+    let before_retention_m = hourly_excess_m;
     remove_depth_from_bins_earliest(
         &mut hourly_excess_m,
         depression_storage_delta_m,
         "infiltration_depression.hourly_post_depression_runoff_m",
     )?;
+    let hourly_depression_retention_m =
+        std::array::from_fn(|h| before_retention_m[h] - hourly_excess_m[h]);
+    for hour in 0..DC01_HOUR_BIN_COUNT {
+        let source_m = hourly_rainfall_m[hour] + inputs.hourly_additional_supply_m[hour];
+        let accounted_m = hourly_infiltration_m[hour]
+            + hourly_depression_retention_m[hour]
+            + hourly_excess_m[hour];
+        if (source_m - accounted_m).abs() > crate::constants::WB18_STORAGE_ROUNDOFF_TOLERANCE_M {
+            return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "infiltration_depression.hourly_source_closure_m",
+            });
+        }
+    }
     if let Some(profile) = subhourly.as_mut() {
         let pre_depression_excess_m = profile.post_depression_excess_m;
         remove_depth_from_bins_earliest(
@@ -2027,6 +2074,8 @@ fn compute_wb14_infiltration_depression_with_optional_subhourly(
                 depression_storage_delta_m,
             },
             hourly_excess_m,
+            hourly_infiltration_m,
+            hourly_depression_retention_m,
             hourly_rainfall_m,
         },
         subhourly,
@@ -2095,7 +2144,10 @@ fn validate_wb14_infiltration_inputs(
             "infiltration_depression.hyetograph_intensity_m_s",
             interval.intensity_m_s,
         )?;
-        if interval.end_s < interval.start_s {
+        if interval.end_s < interval.start_s
+            || !(0.0..=WAT5_DAY_SECONDS).contains(&interval.start_s)
+            || !(0.0..=WAT5_DAY_SECONDS).contains(&interval.end_s)
+        {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: "infiltration_depression.hyetograph_time_s",
             });
@@ -2885,4 +2937,33 @@ pub struct DirectPeakRunoffSpanReport {
     pub shadow_projection_count: u64,
     pub compatibility_edge_invocation_count: u64,
     pub peak_runoff_shadow_projection: DirectPeakRunoffShadowProjection,
+}
+
+#[cfg(test)]
+mod hphys0321_time_domain_tests {
+    use super::*;
+    #[test]
+    fn hphys0321_rejects_out_of_day_and_nonprogressing_time_domain() {
+        let mut inputs = DirectWb14InfiltrationProducerInputs {
+            hyetograph: Vec::new(),
+            hourly_additional_supply_m: [0.0; 24],
+            effective_conductivity_m_s: 1e-6,
+            matric_potential_m: 0.01,
+            storage_capacity_m: 0.1,
+            depression_storage_capacity_m: 0.0,
+        };
+        // Validate before invoking the splitter: the previous implementation
+        // can hang on the large finite interval, so the red test must not run it.
+        for (start_s, end_s) in [(86400.0, 86401.0), (1e30, 2e30), (-1.0, 1.0)] {
+            inputs.hyetograph = vec![DirectWb14HyetographInterval {
+                start_s,
+                end_s,
+                intensity_m_s: 1e-6,
+            }];
+            assert!(
+                validate_wb14_infiltration_inputs(&inputs).is_err(),
+                "{start_s}..{end_s}"
+            );
+        }
+    }
 }

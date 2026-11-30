@@ -1,3 +1,60 @@
+// Audit counts outside this scope retain their historical operation-attempt
+// semantics. Within hydrology, counters and optional trace lines publish only
+// on successful hydrology completion; this is not a final OFE-day commit claim.
+#[derive(Default)]
+struct HydrologyDiagnostics {
+    increments: Vec<(&'static AtomicU64, u64)>,
+    lines: Vec<(std::path::PathBuf, String)>,
+}
+thread_local! {
+    static HYDROLOGY_DIAGNOSTICS: std::cell::RefCell<Option<HydrologyDiagnostics>> = const { std::cell::RefCell::new(None) };
+}
+struct HydrologyDiagnosticsGuard;
+impl HydrologyDiagnosticsGuard {
+    fn begin() -> Result<Self, DirectRuntimeError> {
+        HYDROLOGY_DIAGNOSTICS.with(|slot| {
+            let mut slot = slot.borrow_mut();
+            if slot.is_some() {
+                return Err(DirectRuntimeError::DirectDomainViolation { field: "hydrology.diagnostic_transaction_nested" });
+            }
+            *slot = Some(HydrologyDiagnostics::default());
+            Ok(Self)
+        })
+    }
+    fn commit(self) {
+        if let Some(pending) = HYDROLOGY_DIAGNOSTICS.with(|slot| slot.borrow_mut().take()) {
+            for (counter, count) in pending.increments { counter.fetch_add(count, Ordering::Relaxed); }
+            for (path, line) in pending.lines { append_direct_trace_now(&path, &line); }
+        }
+        drop(self);
+    }
+}
+impl Drop for HydrologyDiagnosticsGuard {
+    fn drop(&mut self) { HYDROLOGY_DIAGNOSTICS.with(|slot| { slot.borrow_mut().take(); }); }
+}
+fn record_direct_audit_increment(counter: &'static AtomicU64) {
+    HYDROLOGY_DIAGNOSTICS.with(|slot| {
+        if let Some(pending) = slot.borrow_mut().as_mut() {
+            if let Some((_, count)) = pending.increments.iter_mut().find(|(stored, _)| std::ptr::eq(*stored, counter)) {
+                *count += 1;
+            } else { pending.increments.push((counter, 1)); }
+        } else { counter.fetch_add(1, Ordering::Relaxed); }
+    });
+}
+fn append_direct_trace(path: &std::path::Path, line: &str) {
+    HYDROLOGY_DIAGNOSTICS.with(|slot| {
+        if let Some(pending) = slot.borrow_mut().as_mut() {
+            pending.lines.push((path.to_path_buf(), line.to_owned()));
+        } else { append_direct_trace_now(path, line); }
+    });
+}
+fn append_direct_trace_now(path: &std::path::Path, line: &str) {
+    if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
+    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DirectRuntimeAuditSnapshot {
     pub run_frame_constructions: u64,
@@ -82,74 +139,68 @@ impl DirectRuntimeAuditCounters {
         }
     }
 
-    fn record_run_frame_construction(&self) {
-        self.run_frame_constructions.fetch_add(1, Ordering::Relaxed);
+    fn record_run_frame_construction(&'static self) {
+        record_direct_audit_increment(&self.run_frame_constructions);
     }
 
-    fn record_day_frame_construction(&self) {
-        self.day_frame_constructions.fetch_add(1, Ordering::Relaxed);
+    fn record_day_frame_construction(&'static self) {
+        record_direct_audit_increment(&self.day_frame_constructions);
     }
 
-    fn record_day_frame_commit(&self) {
-        self.day_frame_commits.fetch_add(1, Ordering::Relaxed);
+    fn record_day_frame_commit(&'static self) {
+        record_direct_audit_increment(&self.day_frame_commits);
     }
 
-    fn record_executor_construction(&self) {
-        self.executor_constructions.fetch_add(1, Ordering::Relaxed);
+    fn record_executor_construction(&'static self) {
+        record_direct_audit_increment(&self.executor_constructions);
     }
 
-    fn record_skeleton_run(&self) {
-        self.skeleton_runs.fetch_add(1, Ordering::Relaxed);
+    fn record_skeleton_run(&'static self) {
+        record_direct_audit_increment(&self.skeleton_runs);
     }
 
-    fn record_publication_capture_run(&self) {
-        self.publication_capture_runs
-            .fetch_add(1, Ordering::Relaxed);
+    fn record_publication_capture_run(&'static self) {
+        record_direct_audit_increment(&self.publication_capture_runs);
     }
 
-    fn record_phase_view_construction(&self) {
-        self.phase_view_constructions
-            .fetch_add(1, Ordering::Relaxed);
+    fn record_phase_view_construction(&'static self) {
+        record_direct_audit_increment(&self.phase_view_constructions);
     }
 
-    fn record_phase_span_run(&self) {
-        self.phase_span_runs.fetch_add(1, Ordering::Relaxed);
+    fn record_phase_span_run(&'static self) {
+        record_direct_audit_increment(&self.phase_span_runs);
     }
 
-    fn record_direct_phase_entry(&self) {
-        self.direct_phase_entries.fetch_add(1, Ordering::Relaxed);
+    fn record_direct_phase_entry(&'static self) {
+        record_direct_audit_increment(&self.direct_phase_entries);
     }
 
-    fn record_direct_compute_operation(&self) {
-        self.direct_compute_operations
-            .fetch_add(1, Ordering::Relaxed);
+    fn record_direct_compute_operation(&'static self) {
+        record_direct_audit_increment(&self.direct_compute_operations);
     }
 
-    fn record_direct_state_mutation(&self) {
-        self.direct_state_mutations.fetch_add(1, Ordering::Relaxed);
+    fn record_direct_state_mutation(&'static self) {
+        record_direct_audit_increment(&self.direct_state_mutations);
     }
 
-    fn record_wave1_flux_refused_quantum(&self) {
-        self.wave1_flux_refused_quanta.fetch_add(1, Ordering::Relaxed);
+    fn record_wave1_flux_refused_quantum(&'static self) {
+        record_direct_audit_increment(&self.wave1_flux_refused_quanta);
     }
 
-    fn record_downstream_operand_production(&self) {
-        self.downstream_operand_productions
-            .fetch_add(1, Ordering::Relaxed);
+    fn record_downstream_operand_production(&'static self) {
+        record_direct_audit_increment(&self.downstream_operand_productions);
     }
 
-    fn record_shadow_projection(&self) {
-        self.shadow_projections.fetch_add(1, Ordering::Relaxed);
+    fn record_shadow_projection(&'static self) {
+        record_direct_audit_increment(&self.shadow_projections);
     }
 
-    fn record_compatibility_edge_invocation(&self) {
-        self.compatibility_edge_invocations
-            .fetch_add(1, Ordering::Relaxed);
+    fn record_compatibility_edge_invocation(&'static self) {
+        record_direct_audit_increment(&self.compatibility_edge_invocations);
     }
 
-    fn record_ksatadj_effective_conductivity_evaluation(&self) {
-        self.ksatadj_effective_conductivity_evaluations
-            .fetch_add(1, Ordering::Relaxed);
+    fn record_ksatadj_effective_conductivity_evaluation(&'static self) {
+        record_direct_audit_increment(&self.ksatadj_effective_conductivity_evaluations);
     }
 
     fn snapshot(&self) -> DirectRuntimeAuditSnapshot {
@@ -932,7 +983,8 @@ mod cqr_direct_runtime_error_display_tests {
 
     #[test]
     fn direct_runtime_audit_counter_records_specialized_events_locally() {
-        let audit = DirectRuntimeAuditCounters::new();
+        static TEST_AUDIT: DirectRuntimeAuditCounters = DirectRuntimeAuditCounters::new();
+        let audit = &TEST_AUDIT;
         audit.record_wave1_flux_refused_quantum();
         audit.record_compatibility_edge_invocation();
         audit.record_ksatadj_effective_conductivity_evaluation();

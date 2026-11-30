@@ -353,6 +353,7 @@ fn daily_percolation_inputs(
     restrictive_layer_enabled: bool,
 ) -> DirectPercolationInputs {
     DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,

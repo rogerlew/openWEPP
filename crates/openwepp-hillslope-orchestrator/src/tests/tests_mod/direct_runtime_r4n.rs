@@ -34,7 +34,7 @@ fn r4n_surface_et_matches_wb17_soil_evaporation_layer_mutation_fixture() {
         residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.0,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -111,7 +111,7 @@ fn r4n_root_uptake_matches_swu_fixture_and_finalizes_aggregate_et() {
         residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.20,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -198,7 +198,7 @@ fn r4o_consumes_r4n_surface_et_mutated_layer_state_when_present() {
         residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.0,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -259,7 +259,7 @@ fn r4n_feeds_r4b_final_et_not_handoff_or_publication_aliases() {
         residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.01,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.20,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -367,7 +367,7 @@ fn r4n_fails_closed_on_missing_upstream_and_invalid_domain() {
             residue_mass_snapshot_day: Some(0),
             residue_interception_m: 0.0,
             same_pass_infiltration_m: 0.0,
-            outside_water_depth_m: 0.0,
+            baseline_fin: None,
             root_depth_m: 0.10,
             plant_tolerance: 0.25,
             growth_context_required: false,
@@ -468,5 +468,61 @@ fn assert_close(actual: f64, expected: f64) {
     assert!(
         (actual - expected).abs() <= TOL,
         "expected {actual} to equal {expected}"
+    );
+}
+
+#[test]
+fn hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit() {
+    let _guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut lower = layer_state(0.009, 0.1, 0.010);
+    lower.frozen_water_m = 0.004;
+    let mut day = seeded_day_with_layers(vec![layer_state(0.0005, 0.1, 0.010), lower]);
+    day.evapotranspiration_compute_inputs.et_demand_m = 0.0;
+    day.evapotranspiration_compute_inputs
+        .residue_mass_snapshot_day = Some(0);
+    day.percolation_inputs.restrictive_layer_enabled = true;
+    day.percolation_inputs.restrictive_layer_conductivity_m_s = 0.0;
+    day.run_r4m_percolation_span().unwrap();
+    let before = day.clone();
+    let result = day.run_r4n_surface_et_span();
+    assert!(
+        matches!(
+            result,
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "baseline fin selector"
+            })
+        ),
+        "missing selector must not silently choose UL: {result:?}"
+    );
+    assert_eq!(day, before);
+}
+
+#[test]
+fn hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass() {
+    let _guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut lower = layer_state(0.009, 0.1, 0.010);
+    lower.frozen_water_m = 0.004;
+    let mut day = seeded_day_with_layers(vec![layer_state(0.0005, 0.1, 0.010), lower]);
+    day.evapotranspiration_compute_inputs.et_demand_m = 0.0;
+    day.evapotranspiration_compute_inputs
+        .residue_mass_snapshot_day = Some(0);
+    day.evapotranspiration_compute_inputs.baseline_fin =
+        Some(crate::direct_runtime::DirectBaselineFin::diagnostic(-0.001));
+    day.percolation_inputs.restrictive_layer_enabled = true;
+    day.percolation_inputs.restrictive_layer_conductivity_m_s = 0.0;
+    day.run_r4m_percolation_span().unwrap();
+    day.run_r4n_surface_et_span()
+        .expect("finite signed fin selects UL without becoming ingress");
+    assert_close(
+        day.evapotranspiration_surface.layer_state_after_soil_evap[1].theta_m,
+        0.009,
+    );
+    assert_close(
+        day.evapotranspiration_surface.layer_state_after_soil_evap[0].theta_m,
+        0.0005,
     );
 }

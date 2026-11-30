@@ -453,8 +453,12 @@ fn r7h_r4a_frost_uses_local_partition_excess_without_rewriting_wb14_capacity() {
 }
 
 #[test]
-#[allow(clippy::too_many_lines)]
 fn r7h_winter_local_liquid_projects_after_surface_et_before_saturation() {
+    assert_winter_local_liquid_projection(0.0);
+}
+
+#[allow(clippy::too_many_lines)]
+fn assert_winter_local_liquid_projection(retention_m: f64) {
     let _audit_guard = direct_runtime_test_lock()
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -486,7 +490,7 @@ fn r7h_winter_local_liquid_projects_after_surface_et_before_saturation() {
             effective_conductivity_m_s: 1.0e-9,
             matric_potential_m: 0.100,
             storage_capacity_m: 0.020,
-            depression_storage_capacity_m: 0.0,
+            depression_storage_capacity_m: retention_m,
         });
 
     day.run_r4i_liquid_input_span()
@@ -545,14 +549,14 @@ fn r7h_winter_local_liquid_projects_after_surface_et_before_saturation() {
 
     assert_eq!(
         day.percolation_inputs.same_pass_infiltration_m.to_bits(),
-        cumulative_infiltration_m.to_bits(),
+        (cumulative_infiltration_m + retention_m).to_bits(),
         "WB18 must consume the WB14 same-pass infiltration operand without frost-retained liquid"
     );
     assert_eq!(
         day.evapotranspiration_compute_inputs
             .same_pass_infiltration_m
             .to_bits(),
-        cumulative_infiltration_m.to_bits(),
+        (cumulative_infiltration_m + retention_m).to_bits(),
         "ET must consume the WB14 same-pass infiltration operand without frost-retained liquid"
     );
     assert!(
@@ -1373,6 +1377,7 @@ fn sample_publication_day_input() -> DirectPublicationDayInput {
     bind_fixture_residue_snapshot_input(&mut day_input, 0);
     day_input.initial_soil_water_m = Some(0.200);
     day_input.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: 0.200,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -1581,4 +1586,9 @@ fn solve_test_winter_frost_outcome(
         hourly: compute_inputs.hourly,
     })
     .expect("test winter frost outcome should solve")
+}
+
+#[test]
+fn hphys0321_positive_retention_is_not_debited_from_frost_excess_twice() {
+    assert_winter_local_liquid_projection(0.002);
 }

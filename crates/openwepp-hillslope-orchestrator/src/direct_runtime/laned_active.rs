@@ -1338,8 +1338,9 @@ mod tests {
             q_runoff_m,
             closure_residual_m: 0.0,
         });
-        day.subsurface_compute_shadow_projection =
-            Some(super::super::DirectSubsurfaceComputeShadowProjection {
+        day.subsurface_compute_shadow_projection = Some(Box::new(
+            super::super::DirectSubsurfaceComputeShadowProjection {
+                interleaved_ledger: None,
                 lane_index: 0,
                 day_index: 0,
                 soil_water_before_m: 0.0,
@@ -1354,7 +1355,8 @@ mod tests {
                 hourly_saturation_carry_m: [0.0; SEAM_HOUR_BINS],
                 layer_state_after: Vec::new(),
                 lateral_layer_withdrawal_m: Vec::new(),
-            });
+            },
+        ));
         day
     }
 

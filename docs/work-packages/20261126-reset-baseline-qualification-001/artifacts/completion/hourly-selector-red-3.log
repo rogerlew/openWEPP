@@ -1,0 +1,84 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+────────────
+ Nextest run ID 57ebb904-a600-4fe5-adcc-87411db563fc with nextest profile: full
+    Starting 2 tests across 1 binary (519 tests skipped)
+        FAIL [   0.004s] (1/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass' (2627648) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:503:35:
+    finite signed fin selects UL without becoming ingress: NegativeDirectValue { field: "evapotranspiration.outside_water_depth_m" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit' (2627649) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:487:5:
+    missing selector must not silently choose UL: Ok(DirectEvapotranspirationSurfaceSpanReport { phase_count: 1, phase_entry_count: 1, direct_compute_count: 1, state_mutation_count: 1, downstream_operand_count: 1, shadow_projection_count: 1, compatibility_edge_invocation_count: 0, evapotranspiration_surface_shadow_projection: DirectEvapotranspirationSurfaceShadowProjection { lane_index: 0, day_index: 0, soil_water_before_m: 0.0095, soil_water_after_soil_evap_m: 0.0095, evapotranspiration_seed_m: 0.0, transpiration_demand_m: 0.0, soil_evaporation_m: 0.0, residue_evaporation_m: 0.0, soil_evaporation_storage_return_m: 0.0, residue_interception_after_m: 0.0, layer_soil_evaporation_withdrawal_m: [0.0, 0.0], layer_state_after_soil_evap: [DirectSubsurfaceLayerState { theta_m: 0.0005, field_capacity_m: 0.01, upper_limit_m: 0.01, conductivity_m_s: 1.0, depth_m: 0.1, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 1.0, field_capacity_theta: 0.5, coca: 1.0, lateral_conductivity_m_s: 1.0 }, DirectSubsurfaceLayerState { theta_m: 0.009, field_capacity_m: 0.01, upper_limit_m: 0.01, conductivity_m_s: 1.0, depth_m: 0.1, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.004, porosity: 1.0, field_capacity_theta: 0.5, coca: 1.0, lateral_conductivity_m_s: 1.0 }] } })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.006s] 2 tests run: 0 passed, 2 failed, 519 skipped
+        FAIL [   0.004s] (1/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass' (2627648) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:503:35:
+    finite signed fin selects UL without becoming ingress: NegativeDirectValue { field: "evapotranspiration.outside_water_depth_m" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit' (2627649) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:487:5:
+    missing selector must not silently choose UL: Ok(DirectEvapotranspirationSurfaceSpanReport { phase_count: 1, phase_entry_count: 1, direct_compute_count: 1, state_mutation_count: 1, downstream_operand_count: 1, shadow_projection_count: 1, compatibility_edge_invocation_count: 0, evapotranspiration_surface_shadow_projection: DirectEvapotranspirationSurfaceShadowProjection { lane_index: 0, day_index: 0, soil_water_before_m: 0.0095, soil_water_after_soil_evap_m: 0.0095, evapotranspiration_seed_m: 0.0, transpiration_demand_m: 0.0, soil_evaporation_m: 0.0, residue_evaporation_m: 0.0, soil_evaporation_storage_return_m: 0.0, residue_interception_after_m: 0.0, layer_soil_evaporation_withdrawal_m: [0.0, 0.0], layer_state_after_soil_evap: [DirectSubsurfaceLayerState { theta_m: 0.0005, field_capacity_m: 0.01, upper_limit_m: 0.01, conductivity_m_s: 1.0, depth_m: 0.1, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 1.0, field_capacity_theta: 0.5, coca: 1.0, lateral_conductivity_m_s: 1.0 }, DirectSubsurfaceLayerState { theta_m: 0.009, field_capacity_m: 0.01, upper_limit_m: 0.01, conductivity_m_s: 1.0, depth_m: 0.1, residual_theta: 0.0, frozen_depth_m: 0.0, frozen_water_m: 0.004, porosity: 1.0, field_capacity_theta: 0.5, coca: 1.0, lateral_conductivity_m_s: 1.0 }] } })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

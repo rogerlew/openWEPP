@@ -339,16 +339,7 @@ fn r7h_storage_trace_allows(config: &R7hStorageTraceConfig, day_frame: &DirectDa
 }
 
 fn r7h_storage_append_trace_line(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
-    }
+    super::append_direct_trace(path, line);
 }
 
 impl DirectDayFrame {

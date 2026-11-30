@@ -21,7 +21,7 @@ mod direct_runtime_r7g_frost;
 mod direct_runtime_r7g_snow;
 mod direct_runtime_wave1_continuity;
 
-fn direct_runtime_test_lock() -> &'static Mutex<()> {
+pub(crate) fn direct_runtime_test_lock() -> &'static Mutex<()> {
     static DIRECT_RUNTIME_TEST_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
     DIRECT_RUNTIME_TEST_LOCK.get_or_init(|| Mutex::new(()))
 }

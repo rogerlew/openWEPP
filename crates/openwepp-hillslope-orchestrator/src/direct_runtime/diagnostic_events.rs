@@ -113,6 +113,7 @@ impl DirectEvapotranspirationTraceEvent {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPercolationTraceEvent {
+    pub interleaved_ledger: Option<super::DirectInterleavedHydrologyLedger>,
     pub day_index: usize,
     pub lane_index: usize,
     pub lane_substeps: usize,
@@ -136,6 +137,7 @@ impl DirectPercolationTraceEvent {
         inputs: &DirectPercolationInputs,
     ) -> Self {
         Self {
+            interleaved_ledger: state.interleaved_ledger,
             day_index,
             lane_index,
             lane_substeps: inputs.lane_substeps,

@@ -1203,6 +1203,9 @@ pub struct DirectDayFrame {
     /// DC01: WB14 per-hour infiltration-excess profile (INV-RUNOFFPART-031),
     /// set at R4K, consumed by the downstream surface-transfer publication.
     pub wb14_hourly_excess_m: [f64; 24],
+    /// Producer-timed current-law soil ingress, distinct from baseline fin.
+    pub wb14_hourly_infiltration_m: Option<Box<[f64; 24]>>,
+    pub wb14_hourly_depression_retention_m: Option<Box<[f64; 24]>>,
     /// SC-SED-001 1b-C: WB14 per-hour RAINFALL depth (m), the parallel of
     /// `wb14_hourly_excess_m`, set at R4K. Feeds the erosion `effint`
     /// (mean rainfall intensity over excess periods); unread until the
@@ -1288,7 +1291,7 @@ pub struct DirectDayFrame {
     pub subsurface_compute_inputs: DirectSubsurfaceComputeInputs,
     pub subsurface_compute: DirectSubsurfaceComputeState,
     pub subsurface_compute_downstream_operands: DirectSubsurfaceComputeDownstreamOperands,
-    pub subsurface_compute_shadow_projection: Option<DirectSubsurfaceComputeShadowProjection>,
+    pub subsurface_compute_shadow_projection: Option<Box<DirectSubsurfaceComputeShadowProjection>>,
     pub storage_input: DirectStorageInputState,
     pub storage_input_downstream_operands: DirectStorageInputDownstreamOperands,
     pub storage_input_shadow_projection: Option<DirectStorageInputShadowProjection>,
@@ -1375,6 +1378,8 @@ impl DirectDayFrame {
             water: DirectWaterState::zero(),
             transfer: DirectTransferBuffers::zero(),
             wb14_hourly_excess_m: [0.0; 24],
+            wb14_hourly_infiltration_m: None,
+            wb14_hourly_depression_retention_m: None,
             wb14_hourly_rainfall_m: [0.0; 24],
             wat5_subhourly_requested: false,
             wat5_subhourly_generation: None,
@@ -2509,10 +2514,9 @@ fn validate_direct_evapotranspiration_compute_inputs(
         "constructor.et.same_pass_infiltration_m",
         inputs.same_pass_infiltration_m,
     )?;
-    validate_nonnegative_direct_m(
-        "constructor.et.outside_water_depth_m",
-        inputs.outside_water_depth_m,
-    )?;
+    if let Some(fin) = inputs.baseline_fin {
+        validate_finite("constructor.et.baseline_fin", fin.metres())?;
+    }
     validate_nonnegative_direct_m("constructor.et.root_depth_m", inputs.root_depth_m)?;
     validate_finite("constructor.et.plant_tolerance", inputs.plant_tolerance)?;
     if let Some(stage) = inputs.stage_state {

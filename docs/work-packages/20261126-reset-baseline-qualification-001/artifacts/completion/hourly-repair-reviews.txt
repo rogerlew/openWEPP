@@ -1,0 +1,13 @@
+2026-11-30 /root/correctness — early independent review, original final response
+Static review only; no runs and no implementation approval.
+
+Findings:
+
+- High: Baseline `qinf` only adjusts scalar runoff volume. Neither `qinf`, `HDRIVE`, nor `APPMTH` supplies a conservative adjusted hourly series. Full baseline `Hc/fin` production remains blocked pending an adopted temporal operator compatible with `INV-WATBAL-102/103`.
+- High: Current-law layer ingress must be `I_GA + D_ret` exactly once. WB14 closes supply as `I_GA + D_ret + Q`, while storage uses full input minus `Q` and has no persistent depression pool. Hourly implementation must publish source-timed I/D bins from the chronological WB14 pass, not uniformly divide daily totals.
+- High: Missing-`fin` execution is permissible only when complete UL and frozen-adjusted-cap redistributions produce exactly identical post-cap layer vectors. Any difference requires typed failure before commit. No tolerance is authorized; later aggregate coincidence is insufficient.
+- High: Late-hour selector failure must restore all pre-day persistent state. Tests must exercise a late failure, full cascade behavior, and whole-state equality.
+- Medium: Hourly lanes require one interleaved `ingress → WB18 → cap → WB19` primitive per hour, with ET only between hour-24 WB18 and cap. Daily scheduling remains distinct; nested 24-step routines are invalid.
+- Medium: The new `HPHYS0321` Binding Exposure Index row precedes the Markdown separator in `SC-EVAP-001.md`, making the table malformed. `INV-EVAP-026` should also avoid implying ET precedes caps during hours 1–23.
+
+No final approval: production code and contract-derived evidence were not yet present.

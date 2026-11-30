@@ -946,7 +946,7 @@ impl DirectProductionEvapotranspirationAuthority {
             residue_mass_snapshot_day: Some(residue_mass_snapshot_day),
             residue_interception_m: self.residue_interception_m,
             same_pass_infiltration_m: 0.0,
-            outside_water_depth_m: 0.0,
+            baseline_fin: None,
             root_depth_m: self.root_depth_m,
             plant_tolerance: self.plant_tolerance,
             growth_context_required: false,

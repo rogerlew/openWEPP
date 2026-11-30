@@ -519,22 +519,24 @@ mod tests {
         let mut day = day_with(inputs(Vec::new()));
         let mut hourly_saturation_carry_m = [0.0; 24];
         hourly_saturation_carry_m[3] = 0.012;
-        day.subsurface_compute_shadow_projection = Some(DirectSubsurfaceComputeShadowProjection {
-            lane_index: 0,
-            day_index: 0,
-            soil_water_before_m: 0.0,
-            soil_water_after_m: 0.0,
-            lateral_flow_m: 0.0,
-            tile_drainage_m: 0.0,
-            subsurface_loss_m: 0.0,
-            lateral_target_m: 0.0,
-            drainage_target_m: 0.0,
-            lateral_capacity_m: 0.0,
-            hourly_lateral_carry_m: [0.0; 24],
-            hourly_saturation_carry_m,
-            layer_state_after: Vec::new(),
-            lateral_layer_withdrawal_m: Vec::new(),
-        });
+        day.subsurface_compute_shadow_projection =
+            Some(Box::new(DirectSubsurfaceComputeShadowProjection {
+                interleaved_ledger: None,
+                lane_index: 0,
+                day_index: 0,
+                soil_water_before_m: 0.0,
+                soil_water_after_m: 0.0,
+                lateral_flow_m: 0.0,
+                tile_drainage_m: 0.0,
+                subsurface_loss_m: 0.0,
+                lateral_target_m: 0.0,
+                drainage_target_m: 0.0,
+                lateral_capacity_m: 0.0,
+                hourly_lateral_carry_m: [0.0; 24],
+                hourly_saturation_carry_m,
+                layer_state_after: Vec::new(),
+                lateral_layer_withdrawal_m: Vec::new(),
+            }));
         day.runoff_downstream_operands.q_runoff_m = 0.012;
         day.run_wat5_subhourly_generation()
             .expect("saturation WAT5");
@@ -561,22 +563,24 @@ mod tests {
         }]));
         let mut hourly_saturation_carry_m = [0.0; 24];
         hourly_saturation_carry_m[0] = 0.012;
-        day.subsurface_compute_shadow_projection = Some(DirectSubsurfaceComputeShadowProjection {
-            lane_index: 0,
-            day_index: 0,
-            soil_water_before_m: 0.0,
-            soil_water_after_m: 0.0,
-            lateral_flow_m: 0.0,
-            tile_drainage_m: 0.0,
-            subsurface_loss_m: 0.0,
-            lateral_target_m: 0.0,
-            drainage_target_m: 0.0,
-            lateral_capacity_m: 0.0,
-            hourly_lateral_carry_m: [0.0; 24],
-            hourly_saturation_carry_m,
-            layer_state_after: Vec::new(),
-            lateral_layer_withdrawal_m: Vec::new(),
-        });
+        day.subsurface_compute_shadow_projection =
+            Some(Box::new(DirectSubsurfaceComputeShadowProjection {
+                interleaved_ledger: None,
+                lane_index: 0,
+                day_index: 0,
+                soil_water_before_m: 0.0,
+                soil_water_after_m: 0.0,
+                lateral_flow_m: 0.0,
+                tile_drainage_m: 0.0,
+                subsurface_loss_m: 0.0,
+                lateral_target_m: 0.0,
+                drainage_target_m: 0.0,
+                lateral_capacity_m: 0.0,
+                hourly_lateral_carry_m: [0.0; 24],
+                hourly_saturation_carry_m,
+                layer_state_after: Vec::new(),
+                lateral_layer_withdrawal_m: Vec::new(),
+            }));
         day.run_wat5_subhourly_generation()
             .expect("rain plus saturation WAT5");
         let event = day.wat5_subhourly_generation.expect("composed event");

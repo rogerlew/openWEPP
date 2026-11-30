@@ -1,0 +1,52 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.85s
+────────────
+ Nextest run ID 715e5da9-a0ce-415d-8721-0800c3dc6a76 with nextest profile: full
+    Starting 7 tests across 1 binary (519 tests skipped)
+        FAIL [   0.004s] (5/7) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 525 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day' (2653953) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2160:9:
+    assertion failed: matches!(DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters,
+        None),
+        Err(DirectRuntimeError::MissingDirectUpstream
+        { upstream: "baseline fin selector" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 7 tests run: 6 passed, 1 failed, 519 skipped
+        FAIL [   0.004s] (5/7) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 525 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day' (2653953) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2160:9:
+    assertion failed: matches!(DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters,
+        None),
+        Err(DirectRuntimeError::MissingDirectUpstream
+        { upstream: "baseline fin selector" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

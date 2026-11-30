@@ -1,0 +1,58 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:228:5
+    |
+227 | pub use evapotranspiration::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+228 |     DirectBaselineFin,
+    |     ^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.27s
+────────────
+ Nextest run ID 6f67480c-4452-4dba-ad85-59cd13c76ed3 with nextest profile: full
+    Starting 11 tests across 1 binary (519 tests skipped)
+        FAIL [   0.004s] ( 4/11) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 529 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional' (2679958) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2237:9:
+    Err(DirectClosureToleranceExceeded { field: "hydrology_projection.aggregate_storage_delta_m" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.010s] 11 tests run: 10 passed, 1 failed, 519 skipped
+        FAIL [   0.004s] ( 4/11) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 529 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_shared_layer_basis_mismatch_is_transactional' (2679958) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2237:9:
+    Err(DirectClosureToleranceExceeded { field: "hydrology_projection.aggregate_storage_delta_m" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

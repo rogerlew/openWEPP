@@ -495,6 +495,7 @@ fn r4b_day_after_r4g(identity: DirectRunIdentity) -> DirectDayFrame {
 
 fn r4b_percolation_inputs() -> DirectPercolationInputs {
     DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: 0.046_875,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -594,7 +595,7 @@ fn r4b_evapotranspiration_compute_inputs() -> DirectEvapotranspirationComputeInp
         residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0625,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.0,
         plant_tolerance: 0.25,
         growth_context_required: false,

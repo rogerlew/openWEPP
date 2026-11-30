@@ -1,0 +1,49 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: expected identifier, found `:`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/diagnostic_events.rs:139:31
+    |
+131 | impl DirectPercolationTraceEvent {
+    |                                  - while parsing this item list starting here
+...
+139 |             interleaved_ledger: state.interleaved_ledger,
+    |                               ^ expected identifier
+...
+155 | }
+    | - the item list ends here
+
+warning: unused imports: `DirectPercolationInputs` and `DirectPercolationState`
+ --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/diagnostic_events.rs:2:21
+  |
+2 |     DirectDayFrame, DirectPercolationInputs, DirectPercolationState, DirectSubsurfaceComputeInputs,
+  |                     ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0599]: no function or associated item named `from_state` found for struct `diagnostic_events::DirectPercolationTraceEvent` in the current scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:387:77
+    |
+387 |             maybe_write_r7h_percolation_trace(&DirectPercolationTraceEvent::from_state(
+    |                                                                             ^^^^^^^^^^ function or associated item not found in `diagnostic_events::DirectPercolationTraceEvent`
+    |
+   ::: crates/openwepp-hillslope-orchestrator/src/direct_runtime/diagnostic_events.rs:115:1
+    |
+115 | pub struct DirectPercolationTraceEvent {
+    | -------------------------------------- function or associated item `from_state` not found for this struct
+
+error[E0063]: missing field `interleaved_ledger` in initializer of `subsurface::DirectPercolationShadowProjection`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs:407:46
+    |
+407 |     day.percolation_shadow_projection = Some(DirectPercolationShadowProjection {
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `interleaved_ledger`
+
+error[E0063]: missing field `interleaved_ledger` in initializer of `DirectSubsurfaceComputeShadowProjection`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4pqz.rs:417:53
+    |
+417 |     day.subsurface_compute_shadow_projection = Some(DirectSubsurfaceComputeShadowProjection {
+    |                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `interleaved_ledger`
+
+Some errors have detailed explanations: E0063, E0599.
+For more information about an error, try `rustc --explain E0063`.
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 4 previous errors; 1 warning emitted
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator --lib` exited with code 101

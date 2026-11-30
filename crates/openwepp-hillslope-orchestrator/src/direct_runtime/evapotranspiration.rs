@@ -192,16 +192,7 @@ fn r7h_et_trace_allows(
 }
 
 fn r7h_append_trace_line(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
-    }
+    super::append_direct_trace(path, line);
 }
 
 impl DirectDayFrame {
@@ -438,10 +429,7 @@ impl DirectDayFrame {
 
         let (soil_evaporation_m, layer_soil_evaporation_withdrawal_m) =
             withdraw_soil_evaporation(&mut layers, soil_evaporation_extraction_demand_m)?;
-        apply_post_et_upper_limit_redistribution(
-            &mut layers,
-            inputs.outside_water_depth_m > 1.0e-6,
-        )?;
+        apply_upper_limit_with_selector(&mut layers, inputs.baseline_fin)?;
         validate_et_layers("evapotranspiration.layers_after_soil_evap", &layers)?;
         let soil_water_after_soil_evap_m = aggregate_soil_water(&layers)?;
         let evapotranspiration_seed_m = residue_evaporation_m + soil_evaporation_m;
@@ -631,6 +619,22 @@ pub struct DirectEvapotranspirationPmetComputeInputs {
     pub solthk_m: Vec<Option<f64>>,
 }
 
+/// Signed baseline selector, distinct from current-law infiltration. Production
+/// construction is intentionally unavailable until the baseline producer exists.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DirectBaselineFin {
+    fin_m: f64,
+}
+impl DirectBaselineFin {
+    pub(super) const fn metres(self) -> f64 {
+        self.fin_m
+    }
+    #[cfg(test)]
+    pub(crate) const fn diagnostic(fin_m: f64) -> Self {
+        Self { fin_m }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectEvapotranspirationComputeInputs {
     pub et_demand_m: f64,
@@ -644,7 +648,7 @@ pub struct DirectEvapotranspirationComputeInputs {
     pub residue_mass_snapshot_day: Option<usize>,
     pub residue_interception_m: f64,
     pub same_pass_infiltration_m: f64,
-    pub outside_water_depth_m: f64,
+    pub baseline_fin: Option<DirectBaselineFin>,
     pub root_depth_m: f64,
     pub plant_tolerance: f64,
     pub growth_context_required: bool,
@@ -665,7 +669,7 @@ impl DirectEvapotranspirationComputeInputs {
             residue_mass_snapshot_day: None,
             residue_interception_m: 0.0,
             same_pass_infiltration_m: 0.0,
-            outside_water_depth_m: 0.0,
+            baseline_fin: None,
             root_depth_m: 0.0,
             plant_tolerance: 0.0,
             growth_context_required: false,
@@ -1291,10 +1295,9 @@ fn validate_surface_inputs(
         "evapotranspiration.same_pass_infiltration_m",
         inputs.same_pass_infiltration_m,
     )?;
-    validate_nonnegative_direct_m(
-        "evapotranspiration.outside_water_depth_m",
-        inputs.outside_water_depth_m,
-    )?;
+    if let Some(fin) = inputs.baseline_fin {
+        validate_finite("evapotranspiration.baseline_fin", fin.metres())?;
+    }
     if let Some(stage) = inputs.stage_state {
         validate_stage_state(stage)?;
     }
@@ -1617,6 +1620,41 @@ fn withdraw_soil_evaporation(
     Ok((soil_evaporation_actual_m, layer_withdrawal_m))
 }
 
+/// INV-EVAP-026 / INV-WATBAL-106: absence is not an inactive selector.
+/// Compare the complete cascade, not each layer's unredistributed state.
+pub(super) fn apply_upper_limit_with_selector(
+    layers: &mut [DirectSubsurfaceLayerState],
+    fin: Option<DirectBaselineFin>,
+) -> Result<(), DirectRuntimeError> {
+    if let Some(fin) = fin {
+        validate_finite("evapotranspiration.baseline_fin", fin.metres())?;
+        return apply_post_et_upper_limit_redistribution(layers, fin.metres() > 1.0e-6);
+    }
+    // Identical cap definitions need no candidate allocations.
+    if layers
+        .iter()
+        .skip(1)
+        .all(|layer| layer.frozen_water_m == 0.0)
+    {
+        return apply_post_et_upper_limit_redistribution(layers, false);
+    }
+    let mut unfrozen = layers.to_vec();
+    let mut frozen = layers.to_vec();
+    apply_post_et_upper_limit_redistribution(&mut unfrozen, false)?;
+    apply_post_et_upper_limit_redistribution(&mut frozen, true)?;
+    if unfrozen
+        .iter()
+        .zip(&frozen)
+        .any(|(a, b)| a.theta_m.to_bits() != b.theta_m.to_bits())
+    {
+        return Err(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "baseline fin selector",
+        });
+    }
+    layers.clone_from_slice(&unfrozen);
+    Ok(())
+}
+
 fn apply_post_et_upper_limit_redistribution(
     layers: &mut [DirectSubsurfaceLayerState],
     outside_water_active: bool,
@@ -1861,5 +1899,58 @@ mod soil_evaporation_withdrawal_tests {
                 upstream: "residue cv producer snapshot"
             })
         ));
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::float_cmp)] // Exact selector output identity is the required predicate.
+mod hphys0321_selector_tests {
+    use super::*;
+    #[test]
+    fn hphys0321_signed_threshold_and_nonfinite_selector() {
+        let mut lower = DirectSubsurfaceLayerState::neutral();
+        lower.theta_m = 0.009;
+        lower.upper_limit_m = 0.01;
+        lower.frozen_water_m = 0.004;
+        let layers = vec![DirectSubsurfaceLayerState::neutral(), lower];
+        for fin in [-0.001, 0.0, 1e-6, f64::from_bits(1e-6_f64.to_bits() + 1)] {
+            let mut candidate = layers.clone();
+            apply_upper_limit_with_selector(
+                &mut candidate,
+                Some(DirectBaselineFin::diagnostic(fin)),
+            )
+            .unwrap();
+            assert_eq!(candidate[1].theta_m, if fin > 1e-6 { 0.006 } else { 0.009 });
+        }
+        for fin in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                apply_upper_limit_with_selector(
+                    &mut layers.clone(),
+                    Some(DirectBaselineFin::diagnostic(fin))
+                )
+                .is_err()
+            );
+        }
+    }
+    #[test]
+    fn hphys0321_unknown_selector_compares_complete_cascade() {
+        let mut middle = DirectSubsurfaceLayerState::neutral();
+        middle.theta_m = 0.0055;
+        middle.upper_limit_m = 0.01;
+        middle.frozen_water_m = 0.004;
+        let mut bottom = middle.clone();
+        bottom.theta_m = 0.015;
+        bottom.frozen_water_m = 0.0;
+        // Middle is initially below both caps; bottom redistribution makes
+        // its choice observable. Checking only pre-cap layers would miss it.
+        let mut layers = vec![DirectSubsurfaceLayerState::neutral(), middle, bottom];
+        let before = layers.clone();
+        assert!(matches!(
+            apply_upper_limit_with_selector(&mut layers, None),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "baseline fin selector"
+            })
+        ));
+        assert_eq!(layers, before);
     }
 }

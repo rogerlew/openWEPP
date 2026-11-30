@@ -225,11 +225,11 @@ pub use erosion_seed::{
     assemble_wave1_continuity_inputs_quantum,
 };
 pub use evapotranspiration::{
-    DirectEvapotranspirationComputeDownstreamOperands, DirectEvapotranspirationComputeInputs,
-    DirectEvapotranspirationComputeShadowProjection, DirectEvapotranspirationComputeSpanReport,
-    DirectEvapotranspirationComputeState, DirectEvapotranspirationPmetComputeInputs,
-    DirectEvapotranspirationPmetInputs, DirectEvapotranspirationStageState,
-    DirectEvapotranspirationSurfaceDownstreamOperands,
+    DirectBaselineFin, DirectEvapotranspirationComputeDownstreamOperands,
+    DirectEvapotranspirationComputeInputs, DirectEvapotranspirationComputeShadowProjection,
+    DirectEvapotranspirationComputeSpanReport, DirectEvapotranspirationComputeState,
+    DirectEvapotranspirationPmetComputeInputs, DirectEvapotranspirationPmetInputs,
+    DirectEvapotranspirationStageState, DirectEvapotranspirationSurfaceDownstreamOperands,
     DirectEvapotranspirationSurfaceShadowProjection, DirectEvapotranspirationSurfaceSpanReport,
     DirectEvapotranspirationSurfaceState,
 };
@@ -362,11 +362,12 @@ pub use subhourly_generation::{
     DirectFiveMinuteGenerationEvent, DirectFiveMinuteGenerationInterval,
 };
 pub use subsurface::{
-    DirectPercolationDownstreamOperands, DirectPercolationInputs,
+    DirectInterleavedHydrologyLedger, DirectPercolationDownstreamOperands, DirectPercolationInputs,
     DirectPercolationShadowProjection, DirectPercolationSpanReport, DirectPercolationState,
     DirectSubsurfaceComputeDownstreamOperands, DirectSubsurfaceComputeInputs,
     DirectSubsurfaceComputeShadowProjection, DirectSubsurfaceComputeSpanReport,
     DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
+    DirectWaterBalanceCadence,
 };
 
 include!("direct_runtime/00_core_frames.rs");
@@ -491,7 +492,7 @@ mod cqr_row9_direct_runtime_tests {
             residue_mass_snapshot_day: Some(0),
             residue_interception_m: 0.0002,
             same_pass_infiltration_m: 0.0,
-            outside_water_depth_m: 0.0,
+            baseline_fin: None,
             root_depth_m: 0.18,
             plant_tolerance: 0.25,
             growth_context_required: false,
@@ -547,6 +548,7 @@ mod cqr_row9_direct_runtime_tests {
         let soil_water_after_m = row9_aggregate_soil_water(&layers);
         let mut day = DirectDayFrame::seed(identity, 0, 0).expect("day frame");
         day.percolation = DirectPercolationState {
+            interleaved_ledger: None,
             soil_water_before_m: soil_water_after_m,
             computed_soil_water_before_m: soil_water_after_m,
             soil_water_after_m,
@@ -556,6 +558,7 @@ mod cqr_row9_direct_runtime_tests {
             layer_state_after: layers.clone(),
         };
         day.percolation_shadow_projection = Some(DirectPercolationShadowProjection {
+            interleaved_ledger: None,
             lane_index: 0,
             day_index: 0,
             soil_water_before_m: soil_water_after_m,

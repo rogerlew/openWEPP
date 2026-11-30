@@ -636,6 +636,7 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
     second_day.pre_builder_raw_layers = Some(vec![replacement_layer.clone()]);
     second_day.initial_soil_water_m = Some(replacement_layer.theta_m);
     second_day.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: replacement_layer.theta_m,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -788,6 +789,7 @@ fn r7d4_mofe_carry_publication_day(theta_m: f64, carry_enabled: bool) -> DirectP
         liquid_input_handoff_m: if carry_enabled { 0.050 } else { 0.0 },
     });
     day.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: theta_m,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -988,6 +990,7 @@ fn r6f_typed_first_day(
     let mut first_day = r6f_typed_calendar_day(1);
     first_day.initial_soil_water_m = Some(0.200);
     first_day.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: 0.200,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -1066,7 +1069,7 @@ fn r6h_typed_evapotranspiration_inputs(
         residue_mass_snapshot_day: Some(snapshot_day),
         residue_interception_m: 0.0,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.0,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -1646,7 +1649,7 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
         residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0002,
         same_pass_infiltration_m: 0.006,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.35,
         plant_tolerance: 0.2,
         growth_context_required: false,

@@ -135,6 +135,7 @@ fn run_percolation(fixture: &RelaxFixture) -> Result<DirectDayFrame, DirectRunti
     let identity = DirectRunIdentity::new(1, 1, 1, 1)?;
     let mut day = DirectDayFrame::seed(identity, 0, 0)?;
     day.percolation_inputs = DirectPercolationInputs {
+        water_balance_cadence: openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: theta,
         layers: vec![layer],
         ..DirectPercolationInputs::neutral()

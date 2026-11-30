@@ -1491,6 +1491,21 @@ impl DirectFrameExecutor {
         counters: &mut DirectExecutionCounters,
         winter_frost_compute_inputs: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
     ) -> Result<(), DirectRuntimeError> {
+        let diagnostics = HydrologyDiagnosticsGuard::begin()?;
+        let mut candidate = day_frame.clone();
+        let mut candidate_counters = *counters;
+        Self::run_day_spans_hydrology_candidate(&mut candidate, &mut candidate_counters, winter_frost_compute_inputs)?;
+        *day_frame = candidate;
+        *counters = candidate_counters;
+        diagnostics.commit();
+        Ok(())
+    }
+
+    fn run_day_spans_hydrology_candidate(
+        day_frame: &mut DirectDayFrame,
+        counters: &mut DirectExecutionCounters,
+        winter_frost_compute_inputs: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
+    ) -> Result<(), DirectRuntimeError> {
         day_frame.frost_daily_consumers = winter_frost_compute_inputs.map(|inputs| {
             DirectFrostDailyConsumers {
                 residue_depth_m: inputs.thermal.residue_depth_m,
@@ -1510,10 +1525,17 @@ impl DirectFrameExecutor {
         record_direct_span_report!(counters, day_frame.run_r4i_liquid_input_span());
         record_direct_span_report!(counters, day_frame.run_r4j_runon_carry_span());
         record_direct_span_report!(counters, day_frame.run_r4k_infiltration_depression_span());
-        record_direct_span_report!(counters, day_frame.run_r4m_percolation_span());
-        record_direct_span_report!(counters, day_frame.run_r4n_surface_et_span());
-        day_frame.project_r4x_winter_local_liquid_before_saturation(winter_frost_compute_inputs)?;
-        record_direct_span_report!(counters, day_frame.run_r4o_subsurface_compute_span());
+        if day_frame.percolation_inputs.water_balance_cadence == crate::DirectWaterBalanceCadence::Hourly {
+            let (percolation, et, subsurface) = day_frame.run_hourly_hydrology_span(winter_frost_compute_inputs)?;
+            record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(percolation));
+            record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(et));
+            record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(subsurface));
+        } else {
+            record_direct_span_report!(counters, day_frame.run_r4m_percolation_span());
+            record_direct_span_report!(counters, day_frame.run_r4n_surface_et_span());
+            day_frame.project_r4x_winter_local_liquid_before_saturation(winter_frost_compute_inputs)?;
+            record_direct_span_report!(counters, day_frame.run_r4o_subsurface_compute_span());
+        }
         record_direct_span_report!(counters, day_frame.run_r4n_root_uptake_span());
         record_direct_span_report!(counters, day_frame.run_r4g_snow_coupling_span());
         record_direct_span_report!(counters, day_frame.run_r4l_saturation_addback_span());
@@ -2013,4 +2035,315 @@ mod cqr_executor_tests {
             .expect("aggregate diagnostic publication stream");
         assert!(enriched);
     }
+}
+
+#[cfg(test)]
+// Exact comparisons assert custody and branch equivalence, not numerical fit.
+#[allow(clippy::float_cmp)]
+mod hourly_coupling_tests {
+    use super::*;
+
+    fn timed_day(hour: usize) -> DirectDayFrame {
+        let mut day = DirectDayFrame::seed(DirectRunIdentity::new(7, 2637, 1, 1).unwrap(), 0, 0).unwrap();
+        let layer = DirectSubsurfaceLayerInputs {
+            theta_m: 0.0, field_capacity_m: 0.005, upper_limit_m: 0.1,
+            conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0,
+            frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5,
+            field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8,
+        };
+        day.water.soil_water_m = 0.0;
+        day.normalization_inputs.storage_initial_m = 0.0;
+        day.normalization_inputs.precipitation_m = 0.02;
+        day.forcing.precipitation_m = 0.02;
+        day.storage_input_inputs.precip_input_handoff_m = Some(0.02);
+        day.storage_reconciliation_inputs.closure_tolerance_m = 1e-12;
+        day.hydrology_projection_inputs.aggregate_storage_tolerance_m = 1e-12;
+        day.liquid_input_inputs.liquid_input_handoff_m = 0.02;
+        day.percolation_inputs.soil_water_initial_m = 0.0;
+        day.percolation_inputs.layers = vec![DirectSubsurfaceLayerState::from(layer.clone())];
+        day.percolation_inputs.lane_substeps = 24;
+        day.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Hourly;
+        day.percolation_inputs.restrictive_layer_enabled = false;
+        day.subsurface_compute_inputs.layers = vec![layer];
+        day.subsurface_compute_inputs.lane_substeps = 24;
+        day.subsurface_compute_inputs.avg_slope = 0.0;
+        day.subsurface_compute_inputs.soil_depth_m = 0.2;
+        day.subsurface_compute_inputs.drain_enabled = false;
+        day.evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(0);
+        day.evapotranspiration_compute_inputs.et_demand_m = 0.0;
+        let start_s = f64::from(u32::try_from(hour).unwrap()) * 3600.0;
+        day.infiltration_depression_inputs.producer_inputs = Some(DirectWb14InfiltrationProducerInputs {
+            hyetograph: vec![DirectWb14HyetographInterval { start_s, end_s: start_s + 3600.0, intensity_m_s: 0.02 / 3600.0 }],
+            hourly_additional_supply_m: [0.0; 24], effective_conductivity_m_s: 1.0,
+            matric_potential_m: 0.01, storage_capacity_m: 0.1, depression_storage_capacity_m: 0.0,
+        });
+        day
+    }
+
+    #[test]
+    fn hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut early = timed_day(0);
+        let mut late = timed_day(23);
+        DirectFrameExecutor::run_day_spans_hydrology(&mut early, &mut DirectExecutionCounters::default(), None).unwrap_or_else(|e| panic!("{e:?}; storage={:?}; water={:?}; perc={:?}; et={:?}; sub={:?}",early.storage_reconciliation_inputs,early.water,early.percolation,early.evapotranspiration_compute,early.subsurface_compute));
+        DirectFrameExecutor::run_day_spans_hydrology(&mut late, &mut DirectExecutionCounters::default(), None).unwrap();
+        // No lateral/ET loss: early ingress permits 24 bottom seepage steps;
+        // hour24 ingress permits one. A uniform daily scalar split aliases both.
+        assert!((early.percolation.deep_seepage_m - 0.000_864).abs() < 1e-12);
+        assert!((late.percolation.deep_seepage_m - 0.000_036).abs() < 1e-12);
+        assert!((early.water.soil_water_m + early.percolation.deep_seepage_m - 0.02).abs() < 1e-12);
+        assert!((late.water.soil_water_m + late.percolation.deep_seepage_m - 0.02).abs() < 1e-12);
+    }
+    #[test]
+    fn hphys0321_source_bins_close_and_depression_enters_soil_once() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.forcing.precipitation_m = 0.04;
+        day.normalization_inputs.precipitation_m = 0.04;
+        day.storage_input_inputs.precip_input_handoff_m = Some(0.04);
+        day.liquid_input_inputs.liquid_input_handoff_m = 0.04;
+        let producer = day.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        producer.storage_capacity_m = 0.005;
+        producer.depression_storage_capacity_m = 0.003;
+        producer.hyetograph.push(DirectWb14HyetographInterval { start_s: 82800.0, end_s: 86400.0, intensity_m_s: 0.02 / 3600.0 });
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let infiltration = day.wb14_hourly_infiltration_m.unwrap();
+        let retention = day.wb14_hourly_depression_retention_m.unwrap();
+        for h in 0..24 {
+            let supplied = if h == 0 || h == 23 { 0.02 } else { 0.0 };
+            assert!((supplied - infiltration[h] - retention[h] - day.wb14_hourly_excess_m[h]).abs() < 1e-12);
+        }
+        assert!((infiltration[0] - 0.005).abs() < 1e-12);
+        assert!((retention[0] - 0.003).abs() < 1e-12);
+        assert_eq!(infiltration[23], 0.0);
+        assert_eq!(retention[23], 0.0);
+        assert!((day.water.soil_water_m + day.deep_seepage.deep_seepage_m - 0.008).abs() < 1e-12);
+        assert!((day.water.runoff_m - 0.032).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hphys0321_daily_regime_remains_a_single_pass() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(23);
+        day.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
+        day.percolation_inputs.lane_substeps = 1;
+        day.subsurface_compute_inputs.lane_substeps = 1;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let exponent = -2.655 / (0.005_f64 / 0.1).log10();
+        let expected = 86400.0 * 1e-8 * (0.02_f64 / 0.1).powf(exponent).max(0.002);
+        assert!((day.percolation.deep_seepage_m - expected).abs() < 1e-12);
+        assert!((day.water.soil_water_m + expected - 0.02).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hphys0321_hour24_missing_selector_rolls_back_complete_day() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(23);
+        let mut top = day.percolation_inputs.layers[0].clone();
+        top.field_capacity_m = 0.0;
+        top.conductivity_m_s = 1.0;
+        let mut lower = top.clone();
+        lower.theta_m = 0.00599;
+        lower.field_capacity_m = 0.01;
+        lower.upper_limit_m = 0.01;
+        lower.frozen_water_m = 0.004;
+        day.percolation_inputs.layers = vec![top, lower];
+        day.percolation_inputs.soil_water_initial_m = 0.00599;
+        day.water.soil_water_m = 0.00599;
+        day.normalization_inputs.storage_initial_m = 0.00599;
+        day.percolation_inputs.restrictive_layer_enabled = true;
+        day.percolation_inputs.restrictive_layer_conductivity_m_s = 0.0;
+        day.percolation_inputs.restrictive_layer_thickness_m = 0.2;
+        day.subsurface_compute_inputs.layers = day.percolation_inputs.layers.iter().map(|l| DirectSubsurfaceLayerInputs {
+            theta_m: l.theta_m, field_capacity_m: l.field_capacity_m, upper_limit_m: l.upper_limit_m,
+            conductivity_m_s: l.conductivity_m_s, depth_m: l.depth_m, residual_theta: l.residual_theta,
+            frozen_depth_m: l.frozen_depth_m, frozen_water_m: l.frozen_water_m, porosity: l.porosity,
+            field_capacity_theta: l.field_capacity_theta, coca: l.coca, lateral_conductivity_m_s: l.lateral_conductivity_m_s,
+        }).collect();
+        day.subsurface_compute_inputs.soil_depth_m = 0.4;
+        day.hydrology_projection_inputs.frozen_soil_water_m = 0.004;
+        let before = day.clone();
+        let mut counters = DirectExecutionCounters::default();
+        let before_counters = counters;
+        let audit_before = direct_runtime_audit_snapshot();
+        let trace_path = std::env::var_os("OPENWEPP_R7H_SUBSURFACE_SATURATION_TRACE_PATH").map(std::path::PathBuf::from);
+        let trace_before = trace_path.as_ref().and_then(|path| std::fs::read(path).ok());
+        let result = DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None);
+        assert!(matches!(result, Err(DirectRuntimeError::MissingDirectUpstream { upstream: "baseline fin selector" })), "{result:?}");
+        assert_eq!(day, before);
+        assert_eq!(counters, before_counters);
+        assert_eq!(direct_runtime_audit_snapshot(), audit_before);
+        if let Some(path) = &trace_path { assert_eq!(std::fs::read(path).ok(), trace_before); }
+        let mut inactive = before.clone();
+        inactive.evapotranspiration_compute_inputs.baseline_fin = Some(crate::direct_runtime::DirectBaselineFin::diagnostic(0.0));
+        DirectFrameExecutor::run_day_spans_hydrology(&mut inactive, &mut counters, None).unwrap();
+        let mut active = before;
+        active.evapotranspiration_compute_inputs.baseline_fin = Some(crate::direct_runtime::DirectBaselineFin::diagnostic(2e-6));
+        DirectFrameExecutor::run_day_spans_hydrology(&mut active, &mut DirectExecutionCounters::default(), None).unwrap();
+        assert!(inactive.subsurface_compute.layer_state_after[1].theta_m > 0.006);
+        assert!((active.subsurface_compute.layer_state_after[1].theta_m - 0.006).abs() < 1e-12);
+        for candidate in [&inactive, &active] {
+            assert!((candidate.water.soil_water_m - 0.02599).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn hphys0321_manual_wetting_includes_retention() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        let producer = day.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        producer.storage_capacity_m = 0.005;
+        producer.depression_storage_capacity_m = 0.003;
+        day.run_r4k_infiltration_depression_span().unwrap();
+        assert!((day.evapotranspiration_compute_inputs.same_pass_infiltration_m - 0.008).abs() < 1e-12);
+        day.infiltration_depression_inputs.producer_inputs = None;
+        day.run_r4k_infiltration_depression_span().unwrap();
+        assert!(day.wb14_hourly_infiltration_m.is_none());
+        assert!(day.wb14_hourly_depression_retention_m.is_none());
+    }
+
+    #[test]
+    fn hphys0321_cross_hour_infiltration_matches_explicit_segments() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut whole = timed_day(0);
+        let producer = whole.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        producer.effective_conductivity_m_s = 1e-6;
+        producer.matric_potential_m = 0.02;
+        producer.hyetograph = vec![DirectWb14HyetographInterval { start_s: 1800.0, end_s: 5400.0, intensity_m_s: 0.02 / 3600.0 }];
+        let mut split = whole.clone();
+        split.infiltration_depression_inputs.producer_inputs.as_mut().unwrap().hyetograph = vec![
+            DirectWb14HyetographInterval { start_s: 1800.0, end_s: 3600.0, intensity_m_s: 0.02 / 3600.0 },
+            DirectWb14HyetographInterval { start_s: 3600.0, end_s: 5400.0, intensity_m_s: 0.02 / 3600.0 },
+        ];
+        whole.run_r4k_infiltration_depression_span().unwrap();
+        split.run_r4k_infiltration_depression_span().unwrap();
+        assert_eq!(whole.wb14_hourly_infiltration_m, split.wb14_hourly_infiltration_m);
+        assert_eq!(whole.wb14_hourly_excess_m, split.wb14_hourly_excess_m);
+    }
+
+    #[test]
+    fn hphys0321_daily_mofe_bins_do_not_select_hourly_cadence() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut early = timed_day(0);
+        early.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
+        early.subsurface_compute_inputs.mofe_hourly_carry_arrays_enabled = true;
+        let mut late = timed_day(23);
+        late.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
+        late.subsurface_compute_inputs.mofe_hourly_carry_arrays_enabled = true;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut early, &mut DirectExecutionCounters::default(), None).unwrap();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut late, &mut DirectExecutionCounters::default(), None).unwrap();
+        assert_eq!(early.percolation.deep_seepage_m, late.percolation.deep_seepage_m);
+        assert_eq!(early.water.soil_water_m, late.water.soil_water_m);
+    }
+
+    #[test]
+    fn hphys0321_shared_layer_basis_mismatch_is_transactional() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.subsurface_compute_inputs.layers[0].residual_theta = 0.01;
+        let before = day.clone();
+        let result = DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None);
+        assert!(matches!(result, Err(DirectRuntimeError::DirectDomainViolation { field: "hourly_hydrology.layer_parameter_identity" })), "{result:?}");
+        assert_eq!(day, before);
+    }
+
+    #[test]
+    fn hphys0321_single_ofe_hourly_saturation_is_source_timed() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.percolation_inputs.layers[0].upper_limit_m = 0.01;
+        day.subsurface_compute_inputs.layers[0].upper_limit_m = 0.01;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let saturation = day.subsurface_compute.hourly_saturation_carry_m;
+        assert!((saturation[0] - 0.009_964).abs() < 1e-12);
+        assert!(saturation[1..].iter().all(|s| *s == 0.0));
+        assert!((day.water.runoff_m - saturation[0]).abs() < 1e-12);
+        assert!((day.water.soil_water_m + day.water.runoff_m + day.deep_seepage.deep_seepage_m - 0.02).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hphys0321_diagnostic_trace_transaction_discards_failure() {
+        let path = std::env::temp_dir().join(format!("openwepp-hphys0321-trace-{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        {
+            let _candidate = HydrologyDiagnosticsGuard::begin().unwrap();
+            append_direct_trace(&path, "failed candidate\n");
+            assert!(!path.exists());
+        }
+        assert!(!path.exists());
+        let candidate = HydrologyDiagnosticsGuard::begin().unwrap();
+        append_direct_trace(&path, "successful hydrology\n");
+        candidate.commit();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "successful hydrology\n");
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn hphys0321_interleaved_reports_reconstruct_storage() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.percolation_inputs.layers[0].upper_limit_m = 0.01;
+        day.subsurface_compute_inputs.layers[0].upper_limit_m = 0.01;
+        day.subsurface_compute_inputs.avg_slope = 0.05;
+        day.evapotranspiration_compute_inputs.et_demand_m = 0.001;
+        DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let p = &day.percolation;
+        let u = &day.subsurface_compute;
+        let before_et = p.interleaved_ledger.unwrap();
+        let after_tail = u.interleaved_ledger.unwrap();
+        assert_eq!(before_et.completed_tail_hours, 23);
+        assert_eq!(after_tail.completed_tail_hours, 24);
+        assert_eq!(before_et.soil_evaporation_m, 0.0);
+        assert!(after_tail.soil_evaporation_m > 0.0);
+        for (initial, final_storage, ledger) in [(p.soil_water_before_m, p.soil_water_after_m, before_et), (u.soil_water_before_m, u.soil_water_after_m, after_tail)] {
+            let reconstructed = initial + ledger.infiltration_m + ledger.depression_retention_m
+                + ledger.surface_storage_return_m + ledger.frost_local_projection_m
+                - ledger.deep_seepage_m - ledger.soil_evaporation_m - ledger.tile_drainage_m
+                - ledger.lateral_flow_m - ledger.saturation_runoff_m;
+            assert!((reconstructed - final_storage).abs() < 1e-12);
+        }
+        assert_eq!(after_tail.saturation_runoff_m, u.hourly_saturation_carry_m.iter().sum::<f64>());
+        assert_eq!(after_tail.lateral_flow_m, u.lateral_layer_withdrawal_m.iter().sum::<f64>());
+        assert_eq!(after_tail.deep_seepage_m, p.per_layer_flux_m[0]);
+        let raw_final: f64 = u.layer_state_after.iter().map(|l| l.theta_m + l.residual_theta * (l.depth_m-l.frozen_depth_m)).sum();
+        assert_eq!(raw_final, u.soil_water_after_m);
+        assert_eq!(day.percolation_downstream_operands.interleaved_ledger, Some(before_et));
+        assert_eq!(day.percolation_shadow_projection.as_ref().unwrap().interleaved_ledger, Some(before_et));
+        assert_eq!(day.subsurface_compute_downstream_operands.interleaved_ledger, Some(after_tail));
+        assert_eq!(day.subsurface_compute_shadow_projection.as_ref().unwrap().interleaved_ledger, Some(after_tail));
+    }
+
+    /// Frozen synthetic cost protocol: one warmup, five batches of 2000 full
+    /// day pipelines. External process CPU includes startup and warmup.
+    #[test]
+    #[ignore = "explicit frozen release cost measurement only"]
+    #[allow(clippy::assertions_on_constants)] // Ignored debug test must refuse measurement at runtime.
+    fn hphys0321_fixed_release_cost() {
+        assert!(!cfg!(debug_assertions), "release build required");
+        let fixture = timed_day(0);
+        let run = || {
+            let mut day = fixture.clone();
+            DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+            std::hint::black_box(day);
+        };
+        run();
+        for batch in 0..5 {
+            let start = std::time::Instant::now();
+            for _ in 0..2000 { run(); }
+            println!("batch={batch} completed_ofe_days=2000 wall_ns={}", start.elapsed().as_nanos());
+        }
+    }
+
+    #[test]
+    fn hphys0321_consumer_rejects_hourly_mass_moved_between_bins() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.run_r4k_infiltration_depression_span().unwrap();
+        let infiltration = day.wb14_hourly_infiltration_m.as_mut().unwrap();
+        infiltration[0] -= 0.001;
+        infiltration[1] += 0.001; // Daily total still closes.
+        let result = day.run_hourly_hydrology_span(None);
+        assert!(matches!(result, Err(DirectRuntimeError::DirectClosureToleranceExceeded { field: "hourly_hydrology.source_closure_m" })));
+    }
+
 }

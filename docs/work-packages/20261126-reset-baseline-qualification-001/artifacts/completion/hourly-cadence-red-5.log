@@ -1,0 +1,46 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+────────────
+ Nextest run ID 1e9783b5-a8bf-4385-b38e-9901abbc8dfb with nextest profile: full
+    Starting 1 test across 1 binary (522 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress' (2641792) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2067:9:
+    assertion failed: (early.percolation.deep_seepage_m - 0.000864).abs() < 1e-12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 522 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress' (2641792) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2067:9:
+    assertion failed: (early.percolation.deep_seepage_m - 0.000864).abs() < 1e-12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
