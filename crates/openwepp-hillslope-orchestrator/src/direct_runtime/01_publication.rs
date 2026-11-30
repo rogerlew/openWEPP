@@ -41,6 +41,10 @@ pub struct DirectPublicationDayInput {
     pub storage_input_inputs: Option<DirectStorageInputInputs>,
     pub liquid_input_inputs: Option<DirectLiquidInputInputs>,
     pub percolation_inputs: Option<DirectPercolationInputs>,
+    /// Source-owned, pre-builder/pre-frost layer snapshot for raw M-I
+    /// pre-storage provenance. Native derived/rebalanced layers must not use
+    /// this surface unless their producer captured the source state first.
+    pub pre_builder_raw_layers: Option<Vec<DirectSubsurfaceLayerState>>,
     pub infiltration_depression_inputs: Option<DirectInfiltrationDepressionInputs>,
     pub subsurface_compute_inputs: Option<DirectSubsurfaceComputeInputs>,
     pub decomposition_inputs: Option<DirectDecompositionInputs>,
@@ -77,6 +81,7 @@ impl DirectPublicationDayInput {
             storage_input_inputs: None,
             liquid_input_inputs: None,
             percolation_inputs: None,
+            pre_builder_raw_layers: None,
             infiltration_depression_inputs: None,
             subsurface_compute_inputs: None,
             decomposition_inputs: None,
@@ -302,23 +307,68 @@ pub struct DirectPublicationWaterBalanceOperands {
     pub incoming_upstream_area_ratio: f64,
     pub local_surface_export_m: f64,
     pub local_lateral_export_m: f64,
+    /// Active-router evidence is retained independently of the optional trace.
+    /// Volumes are solver/soil books on their declared physical bases (m3).
+    pub active_router_owned: bool,
+    pub active_soil_release_m3: f64,
+    pub active_solver_injected_m3: f64,
+    pub active_solver_inflow_m3: f64,
+    pub active_solver_outflow_m3: f64,
+    pub active_mesh_storage_delta_m3: f64,
+    pub active_clamp_m3: f64,
 }
 
 impl Default for DirectPublicationWaterBalanceOperands {
     fn default() -> Self {
-        Self { storage_pre_liquid_m: 0.0, storage_pre_frozen_m: 0.0, storage_post_layers_m: 0.0,
-            storage_post_reconciled_m: 0.0, storage_post_frozen_m: 0.0, storage_post_frozen_layers_m: 0.0, frost_net_liquid_delta_m: 0.0,
-            frost_exchange_frozen_before_m: 0.0, frost_exchange_frozen_after_m: 0.0, watpdg_m: 0.0,
-            watbtm_m: 0.0, evapotranspiration_storage_return_m: 0.0, incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
-            incoming_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], outgoing_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
-            outgoing_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], recipient_area_m2: None, incoming_upstream_area_ratio: 0.0,
-            local_surface_export_m: 0.0, local_lateral_export_m: 0.0 }
+        Self {
+            storage_pre_liquid_m: 0.0,
+            storage_pre_frozen_m: 0.0,
+            storage_post_layers_m: 0.0,
+            storage_post_reconciled_m: 0.0,
+            storage_post_frozen_m: 0.0,
+            storage_post_frozen_layers_m: 0.0,
+            frost_net_liquid_delta_m: 0.0,
+            frost_exchange_frozen_before_m: 0.0,
+            frost_exchange_frozen_after_m: 0.0,
+            watpdg_m: 0.0,
+            watbtm_m: 0.0,
+            evapotranspiration_storage_return_m: 0.0,
+            incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+            incoming_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+            outgoing_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+            outgoing_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+            recipient_area_m2: None,
+            incoming_upstream_area_ratio: 0.0,
+            local_surface_export_m: 0.0,
+            local_lateral_export_m: 0.0,
+            active_router_owned: false,
+            active_soil_release_m3: 0.0,
+            active_solver_injected_m3: 0.0,
+            active_solver_inflow_m3: 0.0,
+            active_solver_outflow_m3: 0.0,
+            active_mesh_storage_delta_m3: 0.0,
+            active_clamp_m3: 0.0,
+        }
     }
 }
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct DirectPublicationPreDayWaterBalance {
     pub depths_m: DirectPublicationPreDayWaterDepths,
+}
+
+/// Run-scope active routing capture passed directly to publication.  It is
+/// deliberately not held in `DirectDayFrame`: active rows need it even when
+/// trace output is disabled, while the fixed day-frame layout must not grow.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct DirectPublicationActiveRoutingEvidence {
+    pub active: bool,
+    pub soil_release_m3: f64,
+    pub solver_injected_m3: f64,
+    pub solver_inflow_m3: f64,
+    pub solver_outflow_m3: f64,
+    pub mesh_storage_delta_m3: f64,
+    pub clamp_m3: f64,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -397,23 +447,13 @@ fn direct_publication_precomputed_operands(
 }
 
 impl DirectPublicationDayRow {
-    fn from_day_frame(
-        day_frame: &DirectDayFrame,
-        day_input: &DirectPublicationDayInput,
-        lane: &DirectLaneFrame,
-    ) -> Result<Self, DirectRuntimeError> {
-        let _ = (day_frame, day_input, lane);
-        Err(DirectRuntimeError::MissingDirectUpstream {
-            upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication",
-        })
-    }
-
     pub(crate) fn from_day_frame_with_water_balance(
         day_frame: &DirectDayFrame,
         day_input: &DirectPublicationDayInput,
         lane: &DirectLaneFrame,
         pre_day: DirectPublicationPreDayWaterBalance,
         outgoing: Option<DirectPublishedTransfer>,
+        active_routing: Option<DirectPublicationActiveRoutingEvidence>,
     ) -> Result<Self, DirectRuntimeError> {
         validate_direct_publication_lane(lane)?;
         let sim_day_index = i32::try_from(day_frame.day_index + 1).map_err(|_| {
@@ -500,7 +540,10 @@ impl DirectPublicationDayRow {
             },
             erosion: precomputed.erosion,
             water_balance: direct_publication_water_balance_operands(
-                day_frame, pre_day, outgoing,
+                day_frame,
+                pre_day,
+                outgoing,
+                active_routing,
             )?,
         })
     }
@@ -510,14 +553,20 @@ fn direct_publication_water_balance_operands(
     day_frame: &DirectDayFrame,
     pre_day: DirectPublicationPreDayWaterBalance,
     outgoing: Option<DirectPublishedTransfer>,
+    active_routing: Option<DirectPublicationActiveRoutingEvidence>,
 ) -> Result<DirectPublicationWaterBalanceOperands, DirectRuntimeError> {
     const MOFE_STORAGE_IDENTITY_TOLERANCE_M: f64 = 1.0e-14;
-    let final_layers = day_frame.evapotranspiration_compute_shadow_projection.as_ref().ok_or(
-        DirectRuntimeError::MissingDirectUpstream { upstream: "post-root-uptake layer state for M-E4 provenance" },
-    )?;
-    let storage_post_frozen_layers_m: f64 = final_layers.layer_state_after_root_uptake.iter().map(|layer| {
-        layer.frozen_water_m + layer.residual_theta * layer.frozen_depth_m
-    }).sum();
+    let final_layers = day_frame
+        .evapotranspiration_compute_shadow_projection
+        .as_ref()
+        .ok_or(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "post-root-uptake layer state for M-E4 provenance",
+        })?;
+    let storage_post_frozen_layers_m: f64 = final_layers
+        .layer_state_after_root_uptake
+        .iter()
+        .map(|layer| layer.frozen_water_m + layer.residual_theta * layer.frozen_depth_m)
+        .sum();
     if !storage_post_frozen_layers_m.is_finite()
         || (storage_post_frozen_layers_m - day_frame.hydrology_projection.frozen_soil_water_m).abs()
             > MOFE_STORAGE_IDENTITY_TOLERANCE_M
@@ -526,10 +575,13 @@ fn direct_publication_water_balance_operands(
             field: "mofe_e4.final_frozen_layer_storage",
         });
     }
+    let active_routing = active_routing.unwrap_or_default();
     Ok(DirectPublicationWaterBalanceOperands {
         storage_pre_liquid_m: pre_day.depths_m.liquid,
         storage_pre_frozen_m: pre_day.depths_m.frozen,
-        storage_post_layers_m: day_frame.hydrology_projection.aggregate_storage_from_layers_m,
+        storage_post_layers_m: day_frame
+            .hydrology_projection
+            .aggregate_storage_from_layers_m,
         storage_post_reconciled_m: day_frame.hydrology_projection.storage_reconciled_m,
         storage_post_frozen_m: day_frame.hydrology_projection.frozen_soil_water_m,
         storage_post_frozen_layers_m,
@@ -538,16 +590,209 @@ fn direct_publication_water_balance_operands(
         frost_exchange_frozen_after_m: pre_day.depths_m.frost_exchange_frozen_after,
         watpdg_m: pre_day.depths_m.watpdg,
         watbtm_m: pre_day.depths_m.watbtm,
-        evapotranspiration_storage_return_m: day_frame.storage_reconciliation.evapotranspiration_storage_return_m,
+        evapotranspiration_storage_return_m: day_frame
+            .storage_reconciliation
+            .evapotranspiration_storage_return_m,
         incoming_surface_hourly_m: day_frame.transfer.surface_carry_m,
         incoming_lateral_hourly_m: day_frame.transfer.lateral_carry_m,
-        outgoing_surface_hourly_m: outgoing.as_ref().map_or([0.0; DIRECT_TRANSFER_HOUR_COUNT], |value| value.surface_hourly_m),
-        outgoing_lateral_hourly_m: outgoing.as_ref().map_or([0.0; DIRECT_TRANSFER_HOUR_COUNT], |value| value.lateral_hourly_m),
+        outgoing_surface_hourly_m: outgoing
+            .as_ref()
+            .map_or([0.0; DIRECT_TRANSFER_HOUR_COUNT], |value| {
+                value.surface_hourly_m
+            }),
+        outgoing_lateral_hourly_m: outgoing
+            .as_ref()
+            .map_or([0.0; DIRECT_TRANSFER_HOUR_COUNT], |value| {
+                value.lateral_hourly_m
+            }),
         recipient_area_m2: outgoing.map(|value| value.recipient_area_m2),
         incoming_upstream_area_ratio: day_frame.upstream_area_ratio,
         local_surface_export_m: day_frame.hydrology_projection.q_runoff_m,
         local_lateral_export_m: day_frame.hydrology_projection.lateral_flow_m,
+        active_router_owned: active_routing.is_active(),
+        active_soil_release_m3: active_routing.soil_release_m3,
+        active_solver_injected_m3: active_routing.solver_injected_m3,
+        active_solver_inflow_m3: active_routing.solver_inflow_m3,
+        active_solver_outflow_m3: active_routing.solver_outflow_m3,
+        active_mesh_storage_delta_m3: active_routing.mesh_storage_delta_m3,
+        active_clamp_m3: active_routing.clamp_m3,
     })
+}
+
+impl DirectPublicationActiveRoutingEvidence {
+    fn is_active(self) -> bool {
+        self.active
+    }
+}
+
+/// Canonical pre-publication active-day control-volume validation.  The
+/// executor calls this before exposing any staged row to a consumer or
+/// committing a lane frame; runner-side accumulation remains an independent
+/// audit of the published rows.
+pub(crate) fn validate_active_publication_day_rows(
+    rows: &[DirectPublicationDayRow],
+) -> Result<(), DirectRuntimeError> {
+    const PER_OFE_TOL_MM: f64 = 1.0e-11;
+    const HILLSLOPE_TOL_MM: f64 = 1.0e-9;
+    if rows.is_empty() {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "active_publication.rows",
+        });
+    }
+    let total_area_m2 = rows.iter().map(|row| row.area_m2).sum::<f64>();
+    if !total_area_m2.is_finite() || total_area_m2 <= 0.0 {
+        return Err(DirectRuntimeError::InvalidPublicationArea {
+            lane_id: 0,
+            area_m2: total_area_m2,
+        });
+    }
+    let mut combined_m3 = 0.0;
+    for (index, row) in rows.iter().enumerate() {
+        let evidence = &row.water_balance;
+        if !evidence.active_router_owned {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "active router publication evidence",
+            });
+        }
+        validate_active_publication_handoff(rows, index, PER_OFE_TOL_MM)?;
+        let area = row.area_m2;
+        let soil_delta_m = evidence.storage_post_layers_m + evidence.storage_post_frozen_layers_m
+            - evidence.storage_pre_liquid_m
+            - evidence.storage_pre_frozen_m;
+        let frost_m = evidence.frost_net_liquid_delta_m + evidence.frost_exchange_frozen_after_m
+            - evidence.frost_exchange_frozen_before_m
+            + evidence.watpdg_m;
+        let base_soil_balance_m = row.liquid_input.rm_mm / 1_000.0
+            + frost_m
+            + evidence.evapotranspiration_storage_return_m
+            - row.interception.interception_mm / 1_000.0
+            - row.evaporation.ep_mm / 1_000.0
+            - row.evaporation.es_mm / 1_000.0
+            - row.evaporation.er_mm / 1_000.0
+            - row.subsurface.dp_mm / 1_000.0
+            - row.subsurface.tile_mm / 1_000.0
+            - evidence.watpdg_m
+            - soil_delta_m;
+        let lateral_in_m = evidence.incoming_lateral_hourly_m.iter().sum::<f64>()
+            * evidence.incoming_upstream_area_ratio;
+        // Internal lateral transfer leaves this lane through the dynamic
+        // transfer buffers. The terminal lane has no receiver and therefore
+        // retains its actual lateral export on the local hydrology surface.
+        // Both terms are raw operands; neither is reconstructed from storage.
+        let lateral_out_m = evidence.outgoing_lateral_hourly_m.iter().sum::<f64>()
+            + if index + 1 == rows.len() {
+                evidence.local_lateral_export_m
+            } else {
+                0.0
+            };
+        let soil_balance_m = base_soil_balance_m + lateral_in_m
+            - lateral_out_m
+            - evidence.active_soil_release_m3 / area;
+        let router_balance_m3 = evidence.active_solver_injected_m3
+            + evidence.active_solver_inflow_m3
+            + evidence.active_clamp_m3
+            - evidence.active_solver_outflow_m3
+            - evidence.active_mesh_storage_delta_m3;
+        let release_seam_m3 = evidence.active_solver_injected_m3 - evidence.active_soil_release_m3;
+        for (field, residual_m3) in [
+            ("active_publication.soil", soil_balance_m * area),
+            ("active_publication.router", router_balance_m3),
+            ("active_publication.soil_router_seam", release_seam_m3),
+        ] {
+            if !residual_m3.is_finite() || residual_m3.abs() * 1_000.0 / area > PER_OFE_TOL_MM {
+                #[cfg(test)]
+                eprintln!("raw_publication_failure field={field} lane={index} area_m2={area:.17e} residual_m3={residual_m3:.17e} injected_m3={:.17e} inflow_m3={:.17e} clamp_m3={:.17e} outflow_m3={:.17e} mesh_delta_m3={:.17e}", evidence.active_solver_injected_m3, evidence.active_solver_inflow_m3, evidence.active_clamp_m3, evidence.active_solver_outflow_m3, evidence.active_mesh_storage_delta_m3);
+                return Err(DirectRuntimeError::DirectClosureToleranceExceeded { field });
+            }
+        }
+        combined_m3 += base_soil_balance_m * area + evidence.active_clamp_m3
+            - evidence.active_mesh_storage_delta_m3
+            - if index + 1 == rows.len() {
+                evidence.active_solver_outflow_m3 + evidence.local_lateral_export_m * area
+            } else {
+                0.0
+            };
+    }
+    if !combined_m3.is_finite() || combined_m3.abs() * 1_000.0 / total_area_m2 > HILLSLOPE_TOL_MM {
+        return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "active_publication.hillslope_total",
+        });
+    }
+    Ok(())
+}
+
+fn validate_active_publication_handoff(
+    rows: &[DirectPublicationDayRow],
+    index: usize,
+    tolerance_mm: f64,
+) -> Result<(), DirectRuntimeError> {
+    let row = &rows[index];
+    let evidence = &row.water_balance;
+    let area = row.area_m2;
+    if index == 0 {
+        for (field, residual_m3) in [
+            (
+                "active_publication.first_lane_router_inflow",
+                evidence.active_solver_inflow_m3,
+            ),
+            (
+                "active_publication.first_lane_lateral_in",
+                evidence.incoming_lateral_hourly_m.iter().sum::<f64>()
+                    * evidence.incoming_upstream_area_ratio
+                    * area,
+            ),
+        ] {
+            if !residual_m3.is_finite() || residual_m3.abs() * 1_000.0 / area > tolerance_mm {
+                return Err(DirectRuntimeError::DirectClosureToleranceExceeded { field });
+            }
+        }
+        return Ok(());
+    }
+    let upstream = &rows[index - 1].water_balance;
+    let upstream_area = rows[index - 1].area_m2;
+    let router_handoff_m3 = upstream.active_solver_outflow_m3 - evidence.active_solver_inflow_m3;
+    if !router_handoff_m3.is_finite() || router_handoff_m3.abs() * 1_000.0 / area > tolerance_mm {
+        return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "active_publication.router_handoff",
+        });
+    }
+    for hour in 0..DIRECT_TRANSFER_HOUR_COUNT {
+        let residual_m = (upstream.outgoing_lateral_hourly_m[hour]
+            - evidence.incoming_lateral_hourly_m[hour])
+            * evidence.incoming_upstream_area_ratio;
+        if !residual_m.is_finite() || residual_m.abs() * 1_000.0 > tolerance_mm {
+            return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "active_publication.lateral_handoff_hourly",
+            });
+        }
+        let residual_m3 = upstream.outgoing_lateral_hourly_m[hour] * upstream_area
+            - evidence.incoming_lateral_hourly_m[hour]
+                * evidence.incoming_upstream_area_ratio
+                * area;
+        if !residual_m3.is_finite() || residual_m3.abs() * 1_000.0 / area > tolerance_mm {
+            return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "active_publication.lateral_handoff_volume",
+            });
+        }
+    }
+    let residual_m = (upstream.outgoing_lateral_hourly_m.iter().sum::<f64>()
+        - evidence.incoming_lateral_hourly_m.iter().sum::<f64>())
+        * evidence.incoming_upstream_area_ratio;
+    if !residual_m.is_finite() || residual_m.abs() * 1_000.0 > tolerance_mm {
+        return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "active_publication.lateral_handoff_total",
+        });
+    }
+    let residual_m3 = upstream.outgoing_lateral_hourly_m.iter().sum::<f64>() * upstream_area
+        - evidence.incoming_lateral_hourly_m.iter().sum::<f64>()
+            * evidence.incoming_upstream_area_ratio
+            * area;
+    if !residual_m3.is_finite() || residual_m3.abs() * 1_000.0 / area > tolerance_mm {
+        return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "active_publication.lateral_handoff_total_volume",
+        });
+    }
+    Ok(())
 }
 
 fn direct_publication_terminal_groundwater_output(
@@ -754,18 +999,15 @@ fn direct_publication_peak_runoff_operands(
                 field: "publication.runoff.runoff_duration_s",
             });
         }
-        let peak_runoff_rate_m_s = peak_runoff.peak_runoff_rate_m_s * q_runoff_m
-            / peak_runoff.q_runoff_m;
+        let peak_runoff_rate_m_s =
+            peak_runoff.peak_runoff_rate_m_s * q_runoff_m / peak_runoff.q_runoff_m;
         validate_finite(
             "publication.runoff.basis_adjusted_peak_runoff_rate_m_s",
             peak_runoff_rate_m_s,
         )?;
         let peak_runoff_m3_s = peak_runoff_rate_m_s * area_m2;
         validate_finite("publication.runoff.peak_runoff_m3_s", peak_runoff_m3_s)?;
-        return Ok((
-            Some(peak_runoff_m3_s),
-            Some(peak_runoff.runoff_duration_s),
-        ));
+        return Ok((Some(peak_runoff_m3_s), Some(peak_runoff.runoff_duration_s)));
     }
     if q_runoff_m == 0.0 {
         return Ok((Some(0.0), Some(0.0)));
@@ -1108,8 +1350,7 @@ mod cqr_publication_tests {
             (Some(0.0), Some(0.0))
         );
         assert_eq!(
-            direct_publication_peak_runoff_operands(&day, 0.01, 1.0)
-                .expect("missing wet peak"),
+            direct_publication_peak_runoff_operands(&day, 0.01, 1.0).expect("missing wet peak"),
             (None, None)
         );
         day.peak_runoff_shadow_projection = Some(DirectPeakRunoffShadowProjection {
@@ -1131,9 +1372,7 @@ mod cqr_publication_tests {
             direct_publication_peak_runoff_operands(&day, 0.01, 200.0)
                 .expect("area-scaled public peak");
         assert!(
-            (peak_100_m3_s.expect("public peak") - (0.002 / 3_600.0) * 0.5 * 100.0)
-                .abs()
-                < 1.0e-15
+            (peak_100_m3_s.expect("public peak") - (0.002 / 3_600.0) * 0.5 * 100.0).abs() < 1.0e-15
         );
         assert_eq!(
             peak_200_m3_s.expect("public peak").to_bits(),
@@ -1172,8 +1411,8 @@ mod cqr_publication_tests {
         let stage3_outcome = DirectSnowStage3Outcome {
             enabled: true,
             meltwater_temperature_c: Some(
-            openwepp_unit_boundary::TemperatureCelsius::try_new(value_c)
-                .expect("finite snow temperature"),
+                openwepp_unit_boundary::TemperatureCelsius::try_new(value_c)
+                    .expect("finite snow temperature"),
             ),
             sublimation_m: 0.0,
         };
@@ -1372,10 +1611,20 @@ mod cqr_publication_tests {
                 |_, produced_day| {
                     let mut day = cqr_row_reconstruction_produced_day(produced_day.clone());
                     let pre_day = DirectPublicationPreDayWaterBalance {
-                        depths_m: DirectPublicationPreDayWaterDepths { liquid: pre_day_liquid_m, frozen: pre_day_frozen_m, frost_net_liquid_delta: 0.0, frost_exchange_frozen_before: 0.0, frost_exchange_frozen_after: 0.0, watpdg: 0.0, watbtm: 0.0 },
+                        depths_m: DirectPublicationPreDayWaterDepths {
+                            liquid: pre_day_liquid_m,
+                            frozen: pre_day_frozen_m,
+                            frost_net_liquid_delta: 0.0,
+                            frost_exchange_frozen_before: 0.0,
+                            frost_exchange_frozen_after: 0.0,
+                            watpdg: 0.0,
+                            watbtm: 0.0,
+                        },
                     };
-                    let error = DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
-                        .expect_err("distinct WB13 storage aliases must be rejected");
+                    let error = DirectPublicationDayRow::from_day_frame_with_water_balance(
+                        &day, &input, &lane, pre_day, None, None,
+                    )
+                    .expect_err("distinct WB13 storage aliases must be rejected");
                     assert!(matches!(
                         error,
                         DirectRuntimeError::DirectClosureToleranceExceeded {
@@ -1385,8 +1634,10 @@ mod cqr_publication_tests {
                     day.hydrology_projection.soil_water_total_m =
                         day.hydrology_projection.total_soil_m;
                     reconstructed = Some(
-                        DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
-                            .expect("canonical equal storage aliases should be accepted"),
+                        DirectPublicationDayRow::from_day_frame_with_water_balance(
+                            &day, &input, &lane, pre_day, None, None,
+                        )
+                        .expect("canonical equal storage aliases should be accepted"),
                     );
                     Ok(())
                 },
@@ -1412,5 +1663,31 @@ mod cqr_publication_tests {
             row.storage.total_soil_mm.to_bits(),
             row.storage.soil_water_total_mm.to_bits()
         );
+
+        assert_first_lane_lateral_ingress_rejected(row);
+    }
+
+    fn assert_first_lane_lateral_ingress_rejected(row: DirectPublicationDayRow) {
+        let mut first_lane = row;
+        first_lane.area_m2 = 100.0;
+        first_lane.liquid_input.rm_mm = 0.0;
+        first_lane.interception.interception_mm = 0.0;
+        first_lane.evaporation.ep_mm = 0.0;
+        first_lane.evaporation.es_mm = 0.0;
+        first_lane.evaporation.er_mm = 0.0;
+        first_lane.subsurface.dp_mm = 0.0;
+        first_lane.subsurface.tile_mm = 0.0;
+        first_lane.water_balance = DirectPublicationWaterBalanceOperands {
+            active_router_owned: true,
+            ..DirectPublicationWaterBalanceOperands::default()
+        };
+        validate_active_publication_day_rows(std::slice::from_ref(&first_lane))
+            .expect("zero first-lane router operands close");
+        first_lane.water_balance.incoming_lateral_hourly_m[0] = 1.0e-4;
+        first_lane.water_balance.incoming_upstream_area_ratio = 1.0;
+        assert!(matches!(
+            validate_active_publication_day_rows(std::slice::from_ref(&first_lane)),
+            Err(DirectRuntimeError::DirectClosureToleranceExceeded { .. })
+        ));
     }
 }

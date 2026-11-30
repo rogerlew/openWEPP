@@ -1,0 +1,53 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.99s
+────────────
+ Nextest run ID f0ceb154-ab34-4e55-b6ad-4dbcabbf2631 with nextest profile: default
+    Starting 3 tests across 1 binary (507 tests skipped)
+        FAIL [   0.008s] (3/3) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 509 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (813220) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:243:10:
+    positive-source active stream: DirectClosureToleranceExceeded { field: "active_publication.soil" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.011s] 3 tests run: 2 passed, 1 failed, 507 skipped
+        FAIL [   0.008s] (3/3) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 509 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (813220) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:243:10:
+    positive-source active stream: DirectClosureToleranceExceeded { field: "active_publication.soil" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+COMMAND_EXIT=100

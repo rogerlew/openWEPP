@@ -1,0 +1,635 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index a41581f0f..197dca1c7 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -302,6 +302,15 @@ pub struct DirectPublicationWaterBalanceOperands {
+     pub incoming_upstream_area_ratio: f64,
+     pub local_surface_export_m: f64,
+     pub local_lateral_export_m: f64,
++    /// Active-router evidence is retained independently of the optional trace.
++    /// Volumes are solver/soil books on their declared physical bases (m3).
++    pub active_router_owned: bool,
++    pub active_soil_release_m3: f64,
++    pub active_solver_injected_m3: f64,
++    pub active_solver_inflow_m3: f64,
++    pub active_solver_outflow_m3: f64,
++    pub active_mesh_storage_delta_m3: f64,
++    pub active_clamp_m3: f64,
+ }
+ 
+ impl Default for DirectPublicationWaterBalanceOperands {
+@@ -312,7 +321,11 @@ impl Default for DirectPublicationWaterBalanceOperands {
+             watbtm_m: 0.0, evapotranspiration_storage_return_m: 0.0, incoming_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+             incoming_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], outgoing_surface_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT],
+             outgoing_lateral_hourly_m: [0.0; DIRECT_TRANSFER_HOUR_COUNT], recipient_area_m2: None, incoming_upstream_area_ratio: 0.0,
+-            local_surface_export_m: 0.0, local_lateral_export_m: 0.0 }
++            local_surface_export_m: 0.0, local_lateral_export_m: 0.0,
++            active_router_owned: false, active_soil_release_m3: 0.0,
++            active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0,
++            active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0,
++            active_clamp_m3: 0.0 }
+     }
+ }
+ 
+@@ -321,6 +334,20 @@ pub(crate) struct DirectPublicationPreDayWaterBalance {
+     pub depths_m: DirectPublicationPreDayWaterDepths,
+ }
+ 
++/// Run-scope active routing capture passed directly to publication.  It is
++/// deliberately not held in `DirectDayFrame`: active rows need it even when
++/// trace output is disabled, while the fixed day-frame layout must not grow.
++#[derive(Debug, Clone, Copy, Default)]
++pub(crate) struct DirectPublicationActiveRoutingEvidence {
++    pub active: bool,
++    pub soil_release_m3: f64,
++    pub solver_injected_m3: f64,
++    pub solver_inflow_m3: f64,
++    pub solver_outflow_m3: f64,
++    pub mesh_storage_delta_m3: f64,
++    pub clamp_m3: f64,
++}
++
+ #[derive(Debug, Clone, Copy)]
+ pub(crate) struct DirectPublicationPreDayWaterDepths {
+     pub liquid: f64,
+@@ -397,23 +424,13 @@ fn direct_publication_precomputed_operands(
+ }
+ 
+ impl DirectPublicationDayRow {
+-    fn from_day_frame(
+-        day_frame: &DirectDayFrame,
+-        day_input: &DirectPublicationDayInput,
+-        lane: &DirectLaneFrame,
+-    ) -> Result<Self, DirectRuntimeError> {
+-        let _ = (day_frame, day_input, lane);
+-        Err(DirectRuntimeError::MissingDirectUpstream {
+-            upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication",
+-        })
+-    }
+-
+     pub(crate) fn from_day_frame_with_water_balance(
+         day_frame: &DirectDayFrame,
+         day_input: &DirectPublicationDayInput,
+         lane: &DirectLaneFrame,
+         pre_day: DirectPublicationPreDayWaterBalance,
+         outgoing: Option<DirectPublishedTransfer>,
++        active_routing: Option<DirectPublicationActiveRoutingEvidence>,
+     ) -> Result<Self, DirectRuntimeError> {
+         validate_direct_publication_lane(lane)?;
+         let sim_day_index = i32::try_from(day_frame.day_index + 1).map_err(|_| {
+@@ -500,7 +517,7 @@ impl DirectPublicationDayRow {
+             },
+             erosion: precomputed.erosion,
+             water_balance: direct_publication_water_balance_operands(
+-                day_frame, pre_day, outgoing,
++                day_frame, pre_day, outgoing, active_routing,
+             )?,
+         })
+     }
+@@ -510,6 +527,7 @@ fn direct_publication_water_balance_operands(
+     day_frame: &DirectDayFrame,
+     pre_day: DirectPublicationPreDayWaterBalance,
+     outgoing: Option<DirectPublishedTransfer>,
++    active_routing: Option<DirectPublicationActiveRoutingEvidence>,
+ ) -> Result<DirectPublicationWaterBalanceOperands, DirectRuntimeError> {
+     const MOFE_STORAGE_IDENTITY_TOLERANCE_M: f64 = 1.0e-14;
+     let final_layers = day_frame.evapotranspiration_compute_shadow_projection.as_ref().ok_or(
+@@ -526,6 +544,7 @@ fn direct_publication_water_balance_operands(
+             field: "mofe_e4.final_frozen_layer_storage",
+         });
+     }
++    let active_routing = active_routing.unwrap_or_default();
+     Ok(DirectPublicationWaterBalanceOperands {
+         storage_pre_liquid_m: pre_day.depths_m.liquid,
+         storage_pre_frozen_m: pre_day.depths_m.frozen,
+@@ -547,9 +566,22 @@ fn direct_publication_water_balance_operands(
+         incoming_upstream_area_ratio: day_frame.upstream_area_ratio,
+         local_surface_export_m: day_frame.hydrology_projection.q_runoff_m,
+         local_lateral_export_m: day_frame.hydrology_projection.lateral_flow_m,
++        active_router_owned: active_routing.is_active(),
++        active_soil_release_m3: active_routing.soil_release_m3,
++        active_solver_injected_m3: active_routing.solver_injected_m3,
++        active_solver_inflow_m3: active_routing.solver_inflow_m3,
++        active_solver_outflow_m3: active_routing.solver_outflow_m3,
++        active_mesh_storage_delta_m3: active_routing.mesh_storage_delta_m3,
++        active_clamp_m3: active_routing.clamp_m3,
+     })
+ }
+ 
++impl DirectPublicationActiveRoutingEvidence {
++    fn is_active(self) -> bool {
++        self.active
++    }
++}
++
+ fn direct_publication_terminal_groundwater_output(
+     day_frame: &DirectDayFrame,
+     lane: &DirectLaneFrame,
+@@ -1374,7 +1406,7 @@ mod cqr_publication_tests {
+                     let pre_day = DirectPublicationPreDayWaterBalance {
+                         depths_m: DirectPublicationPreDayWaterDepths { liquid: pre_day_liquid_m, frozen: pre_day_frozen_m, frost_net_liquid_delta: 0.0, frost_exchange_frozen_before: 0.0, frost_exchange_frozen_after: 0.0, watpdg: 0.0, watbtm: 0.0 },
+                     };
+-                    let error = DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
++                    let error = DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None, None)
+                         .expect_err("distinct WB13 storage aliases must be rejected");
+                     assert!(matches!(
+                         error,
+@@ -1385,7 +1417,7 @@ mod cqr_publication_tests {
+                     day.hydrology_projection.soil_water_total_m =
+                         day.hydrology_projection.total_soil_m;
+                     reconstructed = Some(
+-                        DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
++                        DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None, None)
+                             .expect("canonical equal storage aliases should be accepted"),
+                     );
+                     Ok(())
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 7516c04c9..3f1216b75 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -374,7 +374,7 @@ impl DirectFrameExecutor {
+                     DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: frame.lanes.len() },
+                 )?;
+                 let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
+-                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing,
++                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing, None,
+                 )?;
+                 consume_row(&row, &day_frame)?;
+                 row_count = row_count.checked_add(1).ok_or(
+@@ -451,6 +451,8 @@ impl DirectFrameExecutor {
+         lane_count: usize,
+         counters: &mut DirectExecutionCounters,
+         build_day_input: &mut F,
++        pre_day_water_balances: &mut Vec<DirectPublicationPreDayWaterBalance>,
++        outgoing_transfers: &mut Vec<Option<DirectPublishedTransfer>>,
+     ) -> Result<
+         (
+             Vec<DirectDayFrame>,
+@@ -468,10 +470,31 @@ impl DirectFrameExecutor {
+     {
+         let mut day_frames: Vec<DirectDayFrame> = Vec::with_capacity(lane_count);
+         let mut day_inputs: Vec<DirectPublicationDayInput> = Vec::with_capacity(lane_count);
++        pre_day_water_balances.clear();
++        outgoing_transfers.clear();
+         for lane_index in 0..lane_count {
+             let day_input = build_day_input(frame, day_index, lane_index)?;
+             let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
+             Self::apply_publication_day_input(&mut day_frame, &day_input)?;
++            let raw_frost = day_frame.winter_frost_outcome.as_ref();
++            pre_day_water_balances.push(DirectPublicationPreDayWaterBalance {
++                depths_m: DirectPublicationPreDayWaterDepths {
++                    liquid: day_frame.water.soil_water_m,
++                    frozen: day_input.water_balance_pre_frozen_m.ok_or(
++                        DirectRuntimeError::MissingDirectUpstream {
++                            upstream: "runner frost pre-day authority",
++                        },
++                    )?,
++                    frost_net_liquid_delta: raw_frost
++                        .map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
++                    frost_exchange_frozen_before: raw_frost
++                        .map_or(0.0, |value| value.frwatc_frozen_water_before_m),
++                    frost_exchange_frozen_after: raw_frost
++                        .map_or(0.0, |value| value.frwatc_frozen_water_after_m),
++                    watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m),
++                    watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m),
++                },
++            });
+             Self::run_day_spans_hydrology(
+                 &mut day_frame,
+                 counters,
+@@ -480,10 +503,13 @@ impl DirectFrameExecutor {
+             .map_err(|source| {
+                 Self::day_execution_failure(&day_frame, lane_index, day_index, &source)
+             })?;
+-            if Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, &day_frame, true)?.is_some()
+-            {
++            let outgoing = Self::publish_dynamic_transfer_to_downstream_with_ownership(
++                frame, &day_frame, true,
++            )?;
++            if outgoing.is_some() {
+                 counters.record_dynamic_transfer_publication();
+             }
++            outgoing_transfers.push(outgoing);
+             day_inputs.push(day_input);
+             day_frames.push(day_frame);
+         }
+@@ -542,6 +568,9 @@ impl DirectFrameExecutor {
+                 Some(Box::new(laned_active::DirectLanedActiveDayRouting {
+                     canopy_height_m_consumed: None,
+                     source_m3: 0.0,
++                    soil_release_m3: 0.0,
++                    solver_injected_m3: 0.0,
++                    solver_inflow_m3: 0.0,
+                     outlet_m3: 0.0,
+                     mesh_end_storage_m3: 0.0,
+                     clamp_m3: 0.0,
+@@ -568,9 +597,11 @@ impl DirectFrameExecutor {
+         lane_sources: &[laned_active::LanedActiveLaneSource],
+         day_index: usize,
+         window_s: Option<f64>,
++        routing_evidence: &mut Vec<DirectPublicationActiveRoutingEvidence>,
+     ) -> Result<laned_active::DirectLanedActiveDayBooks, DirectRuntimeError> {
+         let lane_count = frame.identity.lane_count;
+         let mut books = laned_active::DirectLanedActiveDayBooks::default();
++        routing_evidence.clear();
+         let mut upstream: Option<crate::ofe_routing::cascade::UpstreamHandoff> = None;
+         for lane_index in 0..lane_count {
+             let area_m2 = frame
+@@ -604,6 +635,20 @@ impl DirectFrameExecutor {
+                     Self::day_execution_failure(day_frame, lane_index, day_index, &source)
+                 })?;
+                 upstream = Some(handoff);
++                let routing = day_frame.laned_active_routing.as_deref().ok_or(
++                    DirectRuntimeError::MissingDirectUpstream {
++                        upstream: "active router solver ledger capture",
++                    },
++                )?;
++                routing_evidence.push(DirectPublicationActiveRoutingEvidence {
++                    active: true,
++                    soil_release_m3: routing.soil_release_m3,
++                    solver_injected_m3: routing.solver_injected_m3,
++                    solver_inflow_m3: routing.solver_inflow_m3,
++                    solver_outflow_m3: routing.outlet_m3,
++                    mesh_storage_delta_m3: routing.mesh_end_storage_m3,
++                    clamp_m3: routing.clamp_m3,
++                });
+             } else {
+                 Self::mark_laned_active_zero_source_lane(
+                     day_frame,
+@@ -614,6 +659,10 @@ impl DirectFrameExecutor {
+                     config.trace_enabled,
+                     &mut books,
+                 )?;
++                routing_evidence.push(DirectPublicationActiveRoutingEvidence {
++                    active: true,
++                    ..DirectPublicationActiveRoutingEvidence::default()
++                });
+             }
+         }
+         Ok(books)
+@@ -624,6 +673,9 @@ impl DirectFrameExecutor {
+         frame: &mut DirectRunFrame,
+         day_frames: &mut [DirectDayFrame],
+         day_inputs: &[DirectPublicationDayInput],
++        pre_day_water_balances: &[DirectPublicationPreDayWaterBalance],
++        outgoing_transfers: &[Option<DirectPublishedTransfer>],
++        routing_evidence: &[DirectPublicationActiveRoutingEvidence],
+         books: &laned_active::DirectLanedActiveDayBooks,
+         summary: &mut laned_active::DirectLanedActiveRunSummary,
+         phase_plan: [DirectPhaseKind; DIRECT_PHASE_COUNT],
+@@ -668,8 +720,29 @@ impl DirectFrameExecutor {
+                         lane_index,
+                         lane_count: frame.lanes.len(),
+                     })?;
+-            let row =
+-                DirectPublicationDayRow::from_day_frame(day_frame, &day_inputs[lane_index], lane)?;
++            let active_routing = *routing_evidence.get(lane_index).ok_or(
++                DirectRuntimeError::MissingDirectUpstream {
++                    upstream: "active router publication evidence",
++                },
++            )?;
++            let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
++                day_frame,
++                &day_inputs[lane_index],
++                lane,
++                *pre_day_water_balances.get(lane_index).ok_or(
++                    DirectRuntimeError::LaneIndexOutOfRange {
++                        lane_index,
++                        lane_count: pre_day_water_balances.len(),
++                    },
++                )?,
++                outgoing_transfers.get(lane_index).ok_or(
++                    DirectRuntimeError::LaneIndexOutOfRange {
++                        lane_index,
++                        lane_count: outgoing_transfers.len(),
++                    },
++                )?.clone(),
++                Some(active_routing),
++            )?;
+             consume_row(&row, day_frame)?;
+             *row_count =
+                 row_count
+@@ -731,6 +804,12 @@ impl DirectFrameExecutor {
+             config.max_dt_s,
+             config.trace_enabled,
+         );
++        let lane_count = frame.identity.lane_count;
++        // Reused run-scope vectors retain raw publication provenance without
++        // enlarging the fixed `DirectDayFrame` or allocating trace records.
++        let mut pre_day_water_balances = Vec::with_capacity(lane_count);
++        let mut outgoing_transfers = Vec::with_capacity(lane_count);
++        let mut routing_evidence = Vec::with_capacity(lane_count);
+ 
+         let transfer_span_report = frame.run_r3c_lane_transfer_span()?;
+         counters.record_span(
+@@ -742,7 +821,6 @@ impl DirectFrameExecutor {
+             transfer_span_report.compatibility_edge_invocation_count,
+         );
+ 
+-        let lane_count = frame.identity.lane_count;
+         for day_index in 0..frame.identity.day_count {
+             // Phase 1: hydrology for every lane, in lane order, with the
+             // SURFACE transfer suppressed (router ownership) and the LATERAL
+@@ -754,6 +832,8 @@ impl DirectFrameExecutor {
+                     lane_count,
+                     &mut counters,
+                     &mut build_day_input,
++                    &mut pre_day_water_balances,
++                    &mut outgoing_transfers,
+                 )?;
+ 
+             // The shared day window (rev-27 window row): last active source
+@@ -771,6 +851,7 @@ impl DirectFrameExecutor {
+                 &lane_sources,
+                 day_index,
+                 window_s,
++                &mut routing_evidence,
+             )?;
+ 
+             laned_active::laned_active_enforce_day_closure(day_index, &books, &mut summary)?;
+@@ -784,6 +865,9 @@ impl DirectFrameExecutor {
+                 frame,
+                 &mut day_frames,
+                 &day_inputs,
++                &pre_day_water_balances,
++                &outgoing_transfers,
++                &routing_evidence,
+                 &books,
+                 &mut summary,
+                 phase_plan,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/laned_active.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/laned_active.rs
+index 7b2e01aa5..930845b90 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/laned_active.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/laned_active.rs
+@@ -404,6 +404,12 @@ pub struct DirectLanedActiveDayRouting {
+     /// Exact post-growth canopy height consumed by active Lane D.
+     pub canopy_height_m_consumed: Option<f64>,
+     pub source_m3: f64,
++    /// Soil-side release, retained independently from solver injection.
++    pub soil_release_m3: f64,
++    /// Scheme-actual local source injection (not upstream routed inflow).
++    pub solver_injected_m3: f64,
++    /// Scheme-actual upstream routed inflow.
++    pub solver_inflow_m3: f64,
+     pub outlet_m3: f64,
+     pub mesh_end_storage_m3: f64,
+     pub clamp_m3: f64,
+@@ -1014,6 +1020,7 @@ pub(crate) fn laned_active_route_lane(
+     let source_m3 = source.depths_m.iter().sum::<f64>() * area_m2;
+     let soil_release_m3 = source.q_runoff_m * area_m2;
+     let injected_m3 = result.mass_balance.rainfall_excess_m2 * width;
++    let solver_inflow_m3 = result.mass_balance.inflow_m2 * width;
+     let outlet_m3 = result.mass_balance.outflow_m2 * width;
+     let mesh_storage_m3 = result.mass_balance.storage_change_m2 * width;
+     let clamp_m3 = result.mass_balance.positivity_clamp_m2 * width;
+@@ -1095,6 +1102,9 @@ pub(crate) fn laned_active_route_lane(
+     day_frame.laned_active_routing = Some(Box::new(DirectLanedActiveDayRouting {
+         canopy_height_m_consumed: Some(dynamic_operands.canopy_height_m),
+         source_m3,
++        soil_release_m3,
++        solver_injected_m3: injected_m3,
++        solver_inflow_m3,
+         outlet_m3,
+         mesh_end_storage_m3: mesh_storage_m3,
+         clamp_m3,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+index 783ba7f2b..25d1087f1 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+@@ -56,6 +56,7 @@ fn publication_day(theta_m: f64, wet: bool) -> DirectPublicationDayInput {
+     };
+     day.precipitation_m = if wet { 0.050 } else { 0.0 };
+     day.initial_soil_water_m = Some(theta_m);
++    day.water_balance_pre_frozen_m = Some(0.0);
+     day.liquid_input_inputs = Some(DirectLiquidInputInputs {
+         liquid_input_handoff_m: day.precipitation_m,
+     });
+@@ -246,3 +247,30 @@ fn cqr_laned_active_positive_source_publication_routes_before_consumption() {
+     assert_eq!(summary.days_routed, 1);
+     assert!(summary.total_source_m3 > 0.0);
+ }
++
++#[test]
++fn cqr_laned_active_zero_source_publishes_without_trace_capture() {
++    let identity = DirectRunIdentity::new(17, 502, 1, 1).expect("valid active identity");
++    let mut frame = DirectRunFrame::skeleton(identity).expect("active frame");
++    frame.lanes[0].area_m2 = 100.0;
++    frame.laned_active = Some(Box::new(active_config(1, false)));
++    let day_input = publication_day(0.700, false);
++    DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
++        .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
++            &mut frame,
++            metadata("cqr_active_zero_source_trace_off"),
++            |_, _, _| Ok(day_input.clone()),
++            |row, _| {
++                assert!(row.water_balance.active_router_owned);
++                assert_eq!(row.water_balance.active_solver_injected_m3, 0.0);
++                assert_eq!(row.water_balance.active_mesh_storage_delta_m3, 0.0);
++                Ok(())
++            },
++        )
++        .expect("trace-off zero-source active stream");
++    assert!(frame
++        .laned_active_summary
++        .as_ref()
++        .and_then(|summary| summary.trace_records.as_ref())
++        .is_none());
++}
+diff --git a/crates/openwepp-runner/src/hillslope/04_direct_publication.rs b/crates/openwepp-runner/src/hillslope/04_direct_publication.rs
+index 7e96cc48f..c9b6a2ee5 100644
+--- a/crates/openwepp-runner/src/hillslope/04_direct_publication.rs
++++ b/crates/openwepp-runner/src/hillslope/04_direct_publication.rs
+@@ -605,6 +605,13 @@ struct MofeMiDayOperands {
+     upstream_lateral_hourly_mm: [f64; 24],
+     downstream_surface_hourly_mm: [f64; 24],
+     downstream_lateral_hourly_mm: [f64; 24],
++    active_router_owned: bool,
++    active_soil_release_m3: f64,
++    active_solver_injected_m3: f64,
++    active_solver_inflow_m3: f64,
++    active_solver_outflow_m3: f64,
++    active_mesh_storage_delta_m3: f64,
++    active_clamp_m3: f64,
+ }
+ 
+ impl MofeMiDayOperands {
+@@ -648,11 +655,18 @@ impl MofeMiDayOperands {
+             upstream_lateral_hourly_mm: evidence.incoming_lateral_hourly_m.map(|value| value * evidence.incoming_upstream_area_ratio * 1_000.0),
+             downstream_surface_hourly_mm: evidence.outgoing_surface_hourly_m.map(|value| value * 1_000.0),
+             downstream_lateral_hourly_mm: evidence.outgoing_lateral_hourly_m.map(|value| value * 1_000.0),
++            active_router_owned: evidence.active_router_owned,
++            active_soil_release_m3: evidence.active_soil_release_m3,
++            active_solver_injected_m3: evidence.active_solver_injected_m3,
++            active_solver_inflow_m3: evidence.active_solver_inflow_m3,
++            active_solver_outflow_m3: evidence.active_solver_outflow_m3,
++            active_mesh_storage_delta_m3: evidence.active_mesh_storage_delta_m3,
++            active_clamp_m3: evidence.active_clamp_m3,
+         }
+     }
+     #[cfg(test)]
+     fn missing_storage_before(ofe_id: u32, sim_day_index: i32) -> Self {
+-        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, evapotranspiration_storage_return_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24] }
++        Self { ofe_id, sim_day_index, area_m2: 1.0, local_liquid_input_mm: 0.0, frost_net_liquid_delta_mm: 0.0, frozen_water_before_mm: 0.0, frozen_water_after_mm: 0.0, interception_mm: 0.0, ep_mm: 0.0, es_mm: 0.0, er_mm: 0.0, dp_mm: 0.0, tile_mm: 0.0, frost_upper_overflow_mm: 0.0, frost_bottom_drainage_mm: 0.0, evapotranspiration_storage_return_mm: 0.0, outlet_surface_export_mm: 0.0, outlet_lateral_export_mm: 0.0, storage_before_mm: f64::NAN, storage_after_mm: 0.0, upstream_surface_mm: 0.0, upstream_lateral_mm: 0.0, downstream_surface_mm: 0.0, downstream_lateral_mm: 0.0, downstream_area_m2: None, upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24], active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0 }
+     }
+ 
+     #[cfg(test)]
+@@ -701,6 +715,13 @@ fn write_water_balance_jsonl_row(
+         "incoming_upstream_area_ratio": evidence.incoming_upstream_area_ratio,
+         "outgoing_surface_hourly_m_sender_basis": evidence.outgoing_surface_hourly_m,
+         "outgoing_lateral_hourly_m_sender_basis": evidence.outgoing_lateral_hourly_m,
++        "active_router_owned": evidence.active_router_owned,
++        "active_soil_release_m3": evidence.active_soil_release_m3,
++        "active_solver_injected_m3": evidence.active_solver_injected_m3,
++        "active_solver_inflow_m3": evidence.active_solver_inflow_m3,
++        "active_solver_outflow_m3": evidence.active_solver_outflow_m3,
++        "active_mesh_storage_delta_m3": evidence.active_mesh_storage_delta_m3,
++        "active_clamp_m3": evidence.active_clamp_m3,
+     });
+     serde_json::to_writer(&mut *writer, &value).map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
+         surface: "water_balance_provenance", detail: source.to_string(),
+@@ -718,6 +739,7 @@ struct MofeTransferExpectation {
+     lateral_mm: f64,
+     surface_hourly_mm: [f64; 24],
+     lateral_hourly_mm: [f64; 24],
++    active_router_outflow_m3: Option<f64>,
+ }
+ 
+ struct MofeMiIdentityAccumulator {
+@@ -772,6 +794,18 @@ impl MofeMiIdentityAccumulator {
+                 self.note_transfer_residual(expected.surface_hourly_mm[hour] - operands.upstream_surface_hourly_mm[hour])?;
+                 self.note_transfer_residual(expected.lateral_hourly_mm[hour] - operands.upstream_lateral_hourly_mm[hour])?;
+             }
++            match (expected.active_router_outflow_m3, operands.active_router_owned) {
++                (Some(sender_outflow_m3), true) => self.note_transfer_residual(
++                    (sender_outflow_m3 - operands.active_solver_inflow_m3) * 1_000.0
++                        / operands.area_m2,
++                )?,
++                (Some(_), false) | (None, true) => {
++                    return Err(mofe_identity_failure(
++                        "active router sender/receiver provenance mode mismatch",
++                    ));
++                }
++                (None, false) => {}
++            }
+             self.current_day_transfer_volume_mm_m2 -= (operands.upstream_surface_mm + operands.upstream_lateral_mm) * operands.area_m2;
+         } else if operands.upstream_surface_mm != 0.0 || operands.upstream_lateral_mm != 0.0 {
+             return Err(mofe_identity_failure("single/upstream-most OFE has nonzero incoming transfer"));
+@@ -781,7 +815,8 @@ impl MofeMiIdentityAccumulator {
+         if !frost_adjustment_mm.is_finite() { return Err(mofe_identity_failure("frost adjustment is non-finite")); }
+         let storage_delta_mm = operands.storage_after_mm - operands.storage_before_mm;
+         if !storage_delta_mm.is_finite() { return Err(mofe_identity_failure("storage delta is non-finite")); }
+-        let external_out_mm = operands.interception_mm + operands.ep_mm + operands.es_mm + operands.er_mm + operands.dp_mm + operands.tile_mm + operands.frost_upper_overflow_mm + operands.outlet_surface_export_mm + operands.outlet_lateral_export_mm;
++        let routed_surface_export_mm = if operands.active_router_owned { 0.0 } else { operands.outlet_surface_export_mm };
++        let external_out_mm = operands.interception_mm + operands.ep_mm + operands.es_mm + operands.er_mm + operands.dp_mm + operands.tile_mm + operands.frost_upper_overflow_mm + routed_surface_export_mm + operands.outlet_lateral_export_mm;
+         if !external_out_mm.is_finite() { return Err(mofe_identity_failure("external output sum is non-finite")); }
+         let per_element_residual_mm = operands.local_liquid_input_mm
+             + frost_adjustment_mm
+@@ -792,6 +827,12 @@ impl MofeMiIdentityAccumulator {
+             - operands.downstream_surface_mm
+             - operands.downstream_lateral_mm
+             - storage_delta_mm;
++        let per_element_residual_mm = per_element_residual_mm
++            - if operands.active_router_owned {
++                operands.active_soil_release_m3 * 1_000.0 / operands.area_m2
++            } else {
++                0.0
++            };
+         if !per_element_residual_mm.is_finite() { return Err(mofe_identity_failure("per-element residual is non-finite")); }
+         self.per_element_identity_max_abs_mm = self.per_element_identity_max_abs_mm.max(per_element_residual_mm.abs());
+         if per_element_residual_mm.abs() > MOFE_IDENTITY_TOLERANCE_MM {
+@@ -809,6 +850,21 @@ impl MofeMiIdentityAccumulator {
+             - external_out_mm
+             - storage_delta_mm;
+         self.current_day_net_volume_mm_m2 += hillslope_net_mm * operands.area_m2;
++        if operands.active_router_owned {
++            let routed_volume_m3 = operands.active_clamp_m3
++                - operands.active_mesh_storage_delta_m3
++                - if operands.ofe_id == u32::try_from(self.lane_count).map_err(|_| mofe_identity_failure("lane count overflow"))? {
++                    operands.active_solver_outflow_m3
++                } else {
++                    0.0
++                };
++            self.current_day_net_volume_mm_m2 += routed_volume_m3 * 1_000.0;
++            self.note_transfer_residual(
++                (operands.active_solver_injected_m3 - operands.active_soil_release_m3)
++                    * 1_000.0
++                    / operands.area_m2,
++            )?;
++        }
+         self.current_day_area_m2 += operands.area_m2;
+         if !self.current_day_net_volume_mm_m2.is_finite() || !self.current_day_area_m2.is_finite() { return Err(mofe_identity_failure("hillslope aggregate overflowed")); }
+ 
+@@ -816,7 +872,7 @@ impl MofeMiIdentityAccumulator {
+             let recipient_area_m2 = operands.downstream_area_m2.ok_or_else(|| mofe_identity_failure("sender lacks a recipient-area snapshot"))?;
+             if !recipient_area_m2.is_finite() || recipient_area_m2 <= 0.0 { return Err(mofe_identity_failure("recipient area snapshot is invalid")); }
+             let ratio = operands.area_m2 / recipient_area_m2;
+-            self.expected_transfers[ofe_index] = Some(MofeTransferExpectation { day: operands.sim_day_index, recipient_ofe: operands.ofe_id + 1, surface_mm: operands.downstream_surface_mm * ratio, lateral_mm: operands.downstream_lateral_mm * ratio, surface_hourly_mm: operands.downstream_surface_hourly_mm.map(|value| value * ratio), lateral_hourly_mm: operands.downstream_lateral_hourly_mm.map(|value| value * ratio) });
++            self.expected_transfers[ofe_index] = Some(MofeTransferExpectation { day: operands.sim_day_index, recipient_ofe: operands.ofe_id + 1, surface_mm: operands.downstream_surface_mm * ratio, lateral_mm: operands.downstream_lateral_mm * ratio, surface_hourly_mm: operands.downstream_surface_hourly_mm.map(|value| value * ratio), lateral_hourly_mm: operands.downstream_lateral_hourly_mm.map(|value| value * ratio), active_router_outflow_m3: operands.active_router_owned.then_some(operands.active_solver_outflow_m3) });
+             self.current_day_transfer_volume_mm_m2 += (operands.downstream_surface_mm + operands.downstream_lateral_mm) * operands.area_m2;
+         }
+         if operands.ofe_id == u32::try_from(self.lane_count).map_err(|_| mofe_identity_failure("lane count overflow"))? { self.finish_day()?; }
+@@ -837,7 +893,7 @@ impl MofeMiIdentityAccumulator {
+     }
+ 
+     fn validate_operands(operands: &MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+-        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("ET storage return", operands.evapotranspiration_storage_return_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm)] {
++        for (name, value) in [("area", operands.area_m2), ("local liquid", operands.local_liquid_input_mm), ("frost net", operands.frost_net_liquid_delta_mm), ("frozen before", operands.frozen_water_before_mm), ("frozen after", operands.frozen_water_after_mm), ("interception", operands.interception_mm), ("ep", operands.ep_mm), ("es", operands.es_mm), ("er", operands.er_mm), ("dp", operands.dp_mm), ("tile", operands.tile_mm), ("frost upper overflow", operands.frost_upper_overflow_mm), ("frost bottom drainage", operands.frost_bottom_drainage_mm), ("ET storage return", operands.evapotranspiration_storage_return_mm), ("outlet surface", operands.outlet_surface_export_mm), ("outlet lateral", operands.outlet_lateral_export_mm), ("storage before", operands.storage_before_mm), ("storage after", operands.storage_after_mm), ("incoming surface", operands.upstream_surface_mm), ("incoming lateral", operands.upstream_lateral_mm), ("outgoing surface", operands.downstream_surface_mm), ("outgoing lateral", operands.downstream_lateral_mm), ("active soil release", operands.active_soil_release_m3), ("active solver injection", operands.active_solver_injected_m3), ("active solver inflow", operands.active_solver_inflow_m3), ("active solver outflow", operands.active_solver_outflow_m3), ("active mesh storage", operands.active_mesh_storage_delta_m3), ("active clamp", operands.active_clamp_m3)] {
+             if !value.is_finite() || (name != "frost net" && value < 0.0) { return Err(mofe_identity_failure(format!("missing or invalid {name} operand"))); }
+         }
+         if operands.area_m2 <= 0.0 { return Err(mofe_identity_failure("area must be positive")); }
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs b/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs
+index c1b79d544..c451510af 100644
+--- a/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/mofe_mi_provenance.rs
+@@ -33,6 +33,7 @@ mod mofe_mi_provenance {
+                 downstream_lateral_mm: 0.3,
+                 downstream_area_m2: Some(30.0),
+                 upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
++                active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
+             })
+             .expect("upstream row should close without counting internal transfer");
+         accumulator
+@@ -63,6 +64,7 @@ mod mofe_mi_provenance {
+                 downstream_lateral_mm: 0.0,
+                 downstream_area_m2: None,
+                 upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
++                active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
+             })
+             .expect("outlet row should close without treating incoming transfer as external");
+ 
+@@ -102,6 +104,7 @@ mod mofe_mi_provenance {
+                 downstream_lateral_mm: 0.0,
+                 downstream_area_m2: None,
+                 upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
++                active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
+             })
+             .expect("frost-adjusted row should close");
+         assert!(accumulator.hillslope_total_identity_max_abs_mm() <= 1.0e-9);
+@@ -143,6 +146,7 @@ mod mofe_mi_provenance {
+             downstream_lateral_mm: 0.0,
+             downstream_area_m2: None,
+             upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
++            active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
+         });
+         assert!(over_tolerance.is_err(), "M-I residual above 1e-9 mm must fail");
+     }
+@@ -169,6 +173,19 @@ mod mofe_mi_provenance {
+         assert!(error.to_string().contains("adjacent transfer residual"));
+     }
+ 
++    #[test]
++    fn rejects_active_solver_injection_that_differs_from_raw_soil_release() {
++        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
++        let mut operands = MofeMiDayOperands::missing_storage_before(1, 1);
++        operands.storage_before_mm = 0.0;
++        operands.storage_after_mm = 0.0;
++        operands.local_liquid_input_mm = 1.0;
++        operands.active_router_owned = true;
++        operands.active_soil_release_m3 = 0.001;
++        operands.active_solver_injected_m3 = 0.002;
++        assert!(accumulator.observe(operands).is_err());
++    }
++
+     #[test]
+     fn includes_authoritative_pmet_storage_return_once_in_mofe_identity() {
+         let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");

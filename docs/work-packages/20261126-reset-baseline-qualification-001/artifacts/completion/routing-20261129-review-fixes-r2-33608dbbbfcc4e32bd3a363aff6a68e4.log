@@ -1,0 +1,14 @@
+COMMAND_ARGV=['tools/dev/develop', 'bash', '-c', 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239; export TMPDIR=/workdir/.cache/ow-cold; export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run --locked -p openwepp-hillslope-orchestrator cqr_laned_active_ cqr_erosion_inflow_publisher_covers_errors_and_downstream_publication -p openwepp-runner wat5_output_transaction mofe_mi --no-fail-fast']
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.21s
+────────────
+ Nextest run ID c9379ca9-f4d4-4173-b8fd-733a2db98a79 with nextest profile: default
+    Starting 27 tests across 15 binaries (757 tests skipped)
+────────────
+     Summary [   4.787s] 27 tests run: 27 passed, 757 skipped
+COMMAND_EXIT=0

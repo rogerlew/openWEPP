@@ -581,3 +581,144 @@ Focused tests pass: growth 5/5, MOFE 3/3, temporal 2/2, strengthened MOFE 3/3. T
 
 Pending: strict four-package Clippy and full-suite rerun.
 Parent clarification: four-package Clippy subsequently completed FAIL on the unchanged land-surface-energy test, as recorded above; narrow touched-target checks pass.
+
+
+/root/correctness — active-routing draft static review (original response)
+Static review of draft SHA `14d46a…`.
+
+High — M-I closure is not transactional at the day boundary. In `03_executor.rs::publish_laned_active_day`, each lane row is delivered to `consume_row` and its day frame committed before the outlet row exists. In `04_direct_publication.rs::MofeMiIdentityAccumulator::observe`, TOL-WATBAL-008 is evaluated only when the outlet row calls `finish_day`. Thus an upstream row and frame can be consumed/committed before a later hillslope-total failure. Runner output staging protects final files, but the executor callback and run frame still observe a partial day, contrary to the required pre-publication hillslope residual.
+
+No additional formula defect found beyond the parent’s open missing-evidence, lateral-return, and separated-residual findings:
+- `mm·m²` soil terms and `m³×1000` router terms share the correct numerator basis before division by total area.
+- Clamp is positive; mesh delta and terminal surface outflow are negative.
+- Only terminal solver outflow is external; adjacent solver outflow/inflow are compared as volumes.
+- Raw layer storage, not reconciled storage, feeds the identity.
+- Active surface routing remains protected by the existing DC01 double-feed guard.
+
+Required nonzero clamp/mesh/lateral, unequal geometry, perturbation, reset, and real-consumer vectors remain pending; no draft acceptance.
+
+
+/root/correctness — transactional draft follow-up (original response)
+Static findings:
+
+- High — the positive-source failure is a validator omission, not evidence of a producer imbalance. `01_publication.rs:622-633` computes `soil_balance_m` without adjacent lateral input/output or terminal lateral export. The runner’s canonical local residual includes those terms. The observed residual is exactly the missing terminal lateral volume: `3.438847e-7 m × 100 m² = 3.438847e-5 m³`. Units and timing otherwise align.
+- High — after adding `+Lin-Lout` to the local soil residual, `01_publication.rs:658-665` must not subtract terminal lateral again. A local residual containing terminal `Lout`, followed by the existing explicit terminal-lateral subtraction, would double-count `L_terminal`.
+- High — callback and `commit_day_frame` prefixes are now correctly deferred until validation, but the persistent frame is still mutated beforehand. `03_executor.rs:748-750` publishes erosion intake into downstream `frame.lanes`, and the earlier hydrology transfer publisher mutates downstream transfer state before validation. A closure failure can therefore leave persistent transfer/intake changes despite the transactional comment.
+- Medium — orchestrator and runner now contain separate production implementations of the same WATBAL171 residual. The first draft already diverged on lateral terms. If retained as an intentional independent audit, exact equivalence/perturbation evidence is required to prevent silent contract drift.
+
+Verdict: the original callback/commit portion is structurally repaired, but raw-soil arithmetic and persistent-frame transactionality remain open. No acceptance of unfinished routing vectors.
+
+
+/root/correctness — authority consistency (original response)
+Static — authority consistency review only; no tests run.
+
+- Medium: SC-WATBAL-001.md:84 and line 296 contain malformed OFEROUTE references. Only INV-OFEROUTE-001 through 013 exist. The fake suffixes match former/current source line coordinates:
+  - 280 → Branch and Guard Table row “Active day window and inter-day reset”; correct authority is that row under #branch-and-guard-table, mapped there to INV-OFEROUTE-006 and INV-OFEROUTE-012.
+  - 480 → text inside #tolerance-and-numeric-notes, Rev-27 items (b)–(d); use that named section for router-internal, independent seam-ledger, clamp, and mesh-storage booking. INV-OFEROUTE-006 separately anchors scheme-actual flux booking; INV-OFEROUTE-012 anchors active full-hillslope closure/wiring.
+  - 511 → #tolerance-and-numeric-notes, “Rev 27 mesh-basis conversion”; this is the exact authority for A_lane/(slplen×width) and latqcc booking. No existing invariant ID states that exact conversion, so it must remain a named-section citation rather than being replaced by an approximate invariant.
+
+- No tolerance contradiction found. SC-OFEROUTE-001.md:473 binds a 1e-9 relative router-internal/seam ledger guard. SC-WATBAL-001.md:875, INV-WATBAL-100, its guard map, and the M-I addendum retain the stricter absolute normalized internal-transfer check of <= 1e-11 mm. These are conjunctive checks with different normalization, not alternative regimes; OFEROUTE does not declare its relative threshold exclusive or authorize downstream acceptance to weaken it.
+
+Therefore a 1.09e-11 mm release/injection mismatch still fails the adopted WATBAL bound even if it passes OFEROUTE’s relative check. The malformed citations should be corrected, but they do not alter the accepted physics, signs, or tolerances.
+
+
+/root/qa — captured-step evidence review (original response)
+Static routing evidence review (no source acceptance): no mathematical/source-lineage blocker for the narrowly stated compensated accumulation proposal. CSV SHA f9251423… matches; it has 1,034 records (+ header), fixed width 10 m, and the retained expected-red log is an authentic one-test run/exit100 reaching `active_publication.soil_router_seam`. Source lineage is direct: `kinematic_wave.rs:1469` records scheme-actual `rainfall_excess_step_m2`; `laned_active.rs:807` converts each record by width to m³. Independent JSON uses those m² records in execution order: explicit sequential += exactly reproduces original ledger 24.999134567145344 m³, while `math.fsum` gives 24.999134567145774 m³, changing seam from -1.0906830993917538e-11 to -6.608047442568932e-12 mm under unchanged 1e-11 mm tolerance; endpoints documented contiguous 0..25200 s. The correction scope in package 3321-53 properly replaces (not falls back from) only the actual-source accumulator and resets per solve.
+
+Evidence limits/follow-ups: this proves accumulation sensitivity only for the one-lane positive-source captured path; no code, test green, independent implementation/oracle, reset proof, negative/zero source, multi-lane/width, or consumer/full-regression evidence yet. The raw-attribution note’s terminal-lateral correction is a distinct previously acknowledged accounting correction; do not use these records to claim it validates that law. Require final source to preserve source-m2×width lineage and use a run-local compensated state without altering routing physics/tolerance. ET remains unchanged/not reviewed.
+
+
+/root/correctness — frozen 4f97d3 source review (original response)
+Static — frozen patch hash `4f97d3…b7991cf5`; no tests run.
+
+Findings:
+- High — active multi-lane erosion handoff ordering regressed. 03_executor.rs:694 runs erosion for every lane using the preexisting persistent intake. Upstream erosion is not published until line 753, after all downstream erosion solves have completed. Thus lane N+1 cannot consume lane N’s same-day erosion output, contrary to the comment and prior lane-ordered behavior. The focused tests contain no active multi-lane same-day erosion-handoff assertion.
+- Medium — publication is validated before callbacks, but is not fully transactional across callback/commit failure. Callbacks run at lines 758–760, followed by fallible commits at lines 763–770. commit_day has post-mutation failure points, including storage validation and frost projection at 00_core_frames.rs:1105. Internal lanes/groundwater are restored, but successful callback effects cannot be recalled if a later callback or commit fails. Existing testing proves internal rollback only, not absence/cleanup of partial external publication.
+
+Verified fixes:
+- The original raw-validation HIGH is corrected: rows are staged and the soil/router/adjacent/hillslope checks execute before callbacks.
+- Local soil arithmetic now includes + lateral_in - lateral_out, with terminal lateral exported once; first-lane and adjacent router/lateral guards are present.
+- Raw evidence timing is sound: pre-day state precedes hydrology, lateral transfer is captured from the hydrology producer, and solver injection/inflow/outflow/storage/clamp are captured immediately from the route result.
+- The compensated source ledger accumulates the same per-step scratch.v × dx × dt source, resets per solver run, and changes no forcing, state update, timestep, or tolerance. The supplied independent reconstruction supports the numerical correction.
+- Day failure restores lane and groundwater state. Pre-day R3C ledger initialization and audit counters remain outside rollback, but I found no day-physics mutation outside the restored lane/groundwater surfaces.
+- The malformed WATBAL references are correctly replaced with INV-OFEROUTE-006, INV-OFEROUTE-012, and the named branch/tolerance sections at SC-WATBAL-001.md:84 and line 296.
+
+Residual risk: the new per-day full frame.lanes.clone() rollback snapshot has no runtime-cost evidence. Geometry/clamp/reset/JSONL vectors remain pending as declared.
+Verdict: arithmetic, provenance, ledger, raw-validation, rollback, and citation fixes are statically accepted in their bounded scope; daily routing integration remains blocked by the same-day multi-lane erosion regression.
+
+/root/qa — frozen 4f97d3 slice and custody fix (original final responses)
+Static QA: accepted for the frozen routing slice, with one low-severity custody wording fix.
+- routing-20261129-step-diagnostic-source.patch should describe the CSV as an extracted/reconstructed printed trace record set, not an “exact” captured solver artifact without extraction-script/hash linkage.
+- Kahan source lineage, run-local reset, raw pre-frozen rejection, callback rollback, groundwater preservation, and original-consumer coverage are adequately evidenced for this slice.
+- Focused 27/27 pass is valid; prior 26/27 failed guard log is retained.
+Broader geometry, mesh/clamp, two-day, JSONL, quality, and full-regression acceptance remain pending.
+
+Static custody-fix verification: resolved.
+The artifact now accurately calls the CSV an extracted printed trace and includes a reproducible checker tying both duplicate log blocks to the 1,034 CSV records with hashes and exit 0. Source patch remains unchanged.
+
+
+/root/correctness — callback guarantee clarification (original response)
+Static clarification: no adopted authority requires a generic transactional `FnMut` callback API.
+The bounded fix is sufficient if:
+- All conservation and fallible commit checks complete before any callback.
+- Internal lane/groundwater state rolls back on callback failure.
+- Generic callback side effects are explicitly caller-owned.
+- The production runner stages outputs and removes them on failure, with the cited transaction/cleanup tests retained.
+`INV-WATBAL-100` and OFEROUTE require fail-closed validation before public publication; they prescribe the outcome, not a generic callback transaction mechanism. The runner’s `HillslopeOutputTransaction`, delayed `publish_outputs`, rollback/`Drop` cleanup, and failure tests are the appropriate production guarantee. No new generic callback API is required.
+
+
+/root/correctness — structural fix verification (original response)
+Static — frozen hash `4ffbd5…74c04d`; structural verification only.
+No structural blocker found in the two fixes:
+- Same-day erosion ordering is restored. Each lane now completes erosion and publishes its downstream intake inside the lane-staging loop, before the next lane clones its intake and solves. Any later failure restores the day-start lane snapshot.
+- All fallible row validation and lane commits now precede callbacks. Commit failure invokes the enclosing lane/groundwater rollback with no callback exposure; callback failure likewise restores internal state. Arbitrary callback effects remain caller-owned, consistent with the clarified scope.
+- Supporting extraction/Copy usage introduces no arithmetic or custody change in the retained patch.
+Evidence hold remains: the required active two-lane same-day erosion regression is absent from this cut. The 27 focused passes therefore support surrounding behavior but do not yet close the original HIGH finding. Structural fix accepted pending the dedicated RED/GREEN regression.
+
+
+/root/correctness — dedicated erosion regression verification (original response)
+Static + inspected supplied execution evidence.
+The dedicated regression closes the original HIGH finding.
+- The callback inspects lane 2’s completed DirectDayFrame, not frame.lanes[1] persistent intake.
+- Before that callback, lane 2’s erosion assembly passes erosion_inflow_intake into build_wave1_hourly_plan; positive upstream water constructs hourly Wave1InflowOperands, including upstream sediment, and the resulting plan is solved.
+- Assertions require nonzero upstream solved water and sediment, so the fixture is not satisfied by an empty/default intake.
+- The controlled old-order build fails at the missing completed-day-frame intake; restored ordering passes 1/1, and the active suite passes 7/7.
+The unretained preliminary fixture errors do not weaken this evidence; the retained old-order RED exercises the final valid fixture against the isolated ordering defect.
+Verdict: same-day active two-lane erosion custody and consumption are accepted. Final quality acceptance still awaits the declared strict Clippy run; broader geometry/clamp/reset/JSONL holds remain unchanged.
+
+
+/root/qa — preliminary supported-event authority review (original final response)
+Static preliminary review: authority blockers remain before authoring.
+- Code-10 buried rotation is a new source-intent disposition; ADR-0024 does not already adopt it.
+- Herbicide/silage selectors and existing PL17 compatibility-pool modifiers need explicit non-overlap/disposition.
+- Bind every physical input, especially smrm1 initialization, ridge geometry, tillage factors, operation fields, and cohort identity.
+- Preserve root-update behavior as an explicit noninterference boundary.
+- Add non-tautological weighted/cohort/floor/event-collision/history/preview tests.
+No implementation or lifecycle acceptance.
+
+
+/root/correctness — nonzero clamp acceptance clarification (original response)
+Static: one evidence gap remains.
+- Medium — end-to-end clamp custody is still required. SC-WATBAL171 permits the required properties to be covered across multiple vectors; it does not require every real consumer, or one monolithic case, to have nonzero lateral, mesh, and clamp simultaneously. However, at least one of the three real-consumer reconstructions must carry an actual positive clamp from the solver ledger through the in-runner residual/publication seam. An isolated actual solver-step clamp vector plus synthetic raw-row guard tests and zero-clamp consumer reconstructions does not prove that seam.
+- Roundoff-scale clamp is sufficient. Rev-41 explicitly expects material clamp elimination and retained roundoff-scale clamp. The vector must assert clamp > 0, not merely clamp <= 1e-18, retain its actual value, and independently reconstruct its positive-input contribution under unchanged tolerances.
+- Synthetic positive-clamp rows remain useful only for sign, ownership, and rejection behavior. They must not be counted as actual producer/runtime or real-consumer clamp coverage.
+- The three real consumers may divide other coverage—unequal geometry, lateral export, mesh delta/reset—but all must independently reconstruct their actual operands. Any previously failing required vector remains a hold; a new roundoff-clamp vector cannot replace or erase it.
+Bounded verdict: the proposed combined evidence is acceptable only if the actual solver-step clamp case is carried through and reconstructed by at least one real consumer. Without that join, SC-WATBAL171’s nonzero-clamp requirement remains open. No execution performed.
+
+
+/root/correctness — preliminary supported-event authority review (original response)
+Static — preliminary authority review only; no edits or tests.
+Findings:
+- High — senescence donor wording currently conflates two different laws. Pinned grow.for makes growth and senescence mutually exclusive; it retains vdmx on nonsenescence updates and later subtracts fixed delvd = vdmx*(1-hi)*(1-dropfc)/spriod. Current Rust instead adds daily growth and multiplicatively declines the resulting biomass. Therefore “preserve current growth equations” and the proposed growth-plus-decline vector are not baseline authority. The residue handoff should consume the gross decrement selected by canonical SC-PLANT, but SC-PLANT must first state whether it is retaining the pinned/Chapter 8 law or explicitly superseding it. Existing implementation behavior cannot supply that authority.
+- High — silage has an explicit authority conflict. Chapter 8 §8.3.1.2 says the silage management option removes all above-ground biomass, while pinned ptgra.for:210-232 retains either 5% or the below-cut-height fraction as standing residue. Baseline migration direction supports adopting the later pinned algorithm, but the amendment must explicitly identify and supersede the Chapter text through an ADR-0024 source-intent adjudication. It is not already adopted. The cuthgt(nowcrp) lookup is a well-supported indexing defect: cuthgt is plant-ID indexed and the active plant is itype(nowcrp,iplane). That correction is routine canonical adjudication, not a new model. Zero-biomass silage must also state whether termination/reset occurs; the source warning branch does not terminate, while the proposal is ambiguous.
+- High — modern-10 conserves mass and identities only for ground/buried cohorts; standing parameter identity remains unspecified. Installing imported identity in cohort 1 while leaving standing mass unchanged can relabel the preexisting standing pool because current INV-RESIDUE-024 and baseline decomposition use iresd(1) for standing decay. Herbicide and silage similarly add current-crop biomass to standing without defining its residue identity. Canonical text must explicitly preserve/select standing identity or ratify a named shared-identity approximation. This is a real unresolved custody choice, unlike the uniquely supported ground/buried rotation.
+- Medium — buried decay must reconcile existing INV-RESIDUE-002/003. Chapter 9 names a buried environmental factor; baseline currently assigns benvin=fenvin and then happens to reuse the flat exponential for smrm. The amendment should retain a named buried-environment surface, even if the adopted baseline producer makes it numerically equal to flat, or explicitly amend the invariant to ratify the alias. “Reuse flat environment” alone silently weakens current authority.
+- Medium — root noninterference needs an executable boundary. ptgra transfers rtm15 and then zeros live-root state; harvest has a separate root rotation. An above-ground-only implementation must either leave all root fields untouched or invoke the existing root handler exactly once before reset. It cannot use “root qualification remains separate” to permit a generic termination reset that deletes live roots.
+- Medium — the compatibility surface pool needs consumer-level precedence, not only a statement that it is nonphysical. Once terminal_line[1] seeds physical buried B, the same value cannot independently seed/update cropland surface S, frost depth, cover, ET, or management transfers. Canonical text should make S derived/quarantined for this regime and require an initial-nonzero-smrm1 vector proving buried mass does not become surface inventory.
+- Medium — exact geometry binding remains incomplete. Current projection’s rspace<=0 → 1 and width<=rspace handling does not reproduce all pinned infile.for:1385-1423 branches, notably zero-width behavior by rill type/model. The contract must consume a baseline-normalized effective width or name the complete normalization; raw aliases plus the current shortened helper are insufficient.
+Supported portions:
+- Initial B=[smrm1,0,0], separate root seed, cohort identity, weighted G=wI+(1-w)R, ordinary-tillage burial closure, burn/cut/removal ordering, modern-11 removal, and numerical-floor ledgers are source-supported.
+- Harvest history as valid crop-instance vdmx—the last nonsenescence update, not a maximum—is supported. Y=hia·vdmx, D=V-Y, p=cuthgt/hmax, exact donor closure, pre/post-senescence rotation distinction, and post-ET visibility are supported, with missing history and impossible yield failing closed.
+- Herbicide’s full live-aboveground-to-standing transfer is supported by both Chapter 8 and pinned source.
+- Modern-10 ground/buried mass correction is a legitimate new ADR-0024 adjudication: rotate old G/B and identities first, preserve the merged-oldest convention, then add resad and separately ledger the explicit 1e-5 numerical seed. The baseline ordering otherwise loses/relabels old custody. This is not a new physical law, but it is not yet canonical authority.
+- Codes 12/13 remain the genuine unresolved algorithmic choices and should stay unsupported.

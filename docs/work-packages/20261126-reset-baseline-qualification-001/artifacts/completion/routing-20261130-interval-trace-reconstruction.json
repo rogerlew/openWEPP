@@ -1,0 +1,240 @@
+{
+  "input": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261130-interval-consumers-85c61300362f4a9096bfa1ca532bcfef.log",
+  "input_sha256": "f6f4b5aeeb63c78a8db0435e7b7c0a95e02ef493b05cbc4a7dfdac52ab5e1cd2",
+  "script_sha256": "28d0188e5fa87527e55f22ad9168fa802bd0f8a614b9a16d3fa91bec6c6ead7e",
+  "cases": [
+    {
+      "case": "clamp_probe cells=10 slope=0.01 clamp_m3=0.00000000000000000e0",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 1486,
+          "router_residual_mm": -4.079102173558925e-14,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.742384359891677,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.249887493729037,
+          "outflow_fsum_m2": 3.2489120514130967,
+          "independent_residual_mm": -4.079102173558925e-14
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": -1.9912377786783712e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 22.742384359891723,
+          "outflow_m3": 22.721418744374716
+        }
+      ],
+      "adjacent_seam_mm": -3.2297397080004553e-13
+    },
+    {
+      "case": "clamp_probe cells=10 slope=0.5 clamp_m3=1.05571620425932392e-20",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 4410,
+          "router_residual_mm": -2.087047481951039e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.748262908240577,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.2498874937290365,
+          "outflow_fsum_m2": 3.249751844034368,
+          "independent_residual_mm": -2.087047481951039e-13
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": -1.0148144202582323e-13,
+          "clamp_m3": 1.0557162042593239e-20,
+          "inflow_m3": 22.74826290824034,
+          "outflow_m3": 22.745325027561
+        }
+      ],
+      "adjacent_seam_mm": 1.6645581572002347e-12
+    },
+    {
+      "case": "clamp_probe cells=11 slope=0.01 clamp_m3=0.00000000000000000e0",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 1605,
+          "router_residual_mm": -8.857097747535428e-15,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.74233841546952,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.249887493729037,
+          "outflow_fsum_m2": 3.2489054879242167,
+          "independent_residual_mm": -8.857097747535428e-15
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": 1.0666066030662004e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 22.742338415469536,
+          "outflow_m3": 22.721362786519258
+        }
+      ],
+      "adjacent_seam_mm": -1.2422075800001752e-13
+    },
+    {
+      "case": "clamp_probe cells=11 slope=0.5 clamp_m3=1.37908656566133014e-19",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 4831,
+          "router_residual_mm": 1.1202518947206475e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.748251762972757,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.2498874937290365,
+          "outflow_fsum_m2": 3.249750251853251,
+          "independent_residual_mm": 1.1202518947206475e-13
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": 3.159520695260671e-13,
+          "clamp_m3": 1.3790865656613301e-19,
+          "inflow_m3": 22.74825176297312,
+          "outflow_m3": 22.74531192345001
+        }
+      ],
+      "adjacent_seam_mm": -2.5341034632003573e-12
+    },
+    {
+      "case": "clamp_probe cells=13 slope=0.01 clamp_m3=0.00000000000000000e0",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 1843,
+          "router_residual_mm": 9.270762576422206e-14,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.742292630344032,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.2498874937290374,
+          "outflow_fsum_m2": 3.2488989471920044,
+          "independent_residual_mm": 9.270762576422206e-14
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": 8.471407514475872e-15,
+          "clamp_m3": 0.0,
+          "inflow_m3": 22.742292630343965,
+          "outflow_m3": 22.72129411941553
+        }
+      ],
+      "adjacent_seam_mm": 4.720388804000666e-13
+    },
+    {
+      "case": "clamp_probe cells=13 slope=0.5 clamp_m3=6.74564089383971257e-20",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 5675,
+          "router_residual_mm": 2.370357849638213e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.748242559370183,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.2498874937290374,
+          "outflow_fsum_m2": 3.2497489370528836,
+          "independent_residual_mm": 2.370357849638213e-13
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": -9.106980531729217e-15,
+          "clamp_m3": 6.745640893839713e-20,
+          "inflow_m3": 22.748242559370397,
+          "outflow_m3": 22.745298668886154
+        }
+      ],
+      "adjacent_seam_mm": -1.4906490960002102e-12
+    },
+    {
+      "case": "clamp_probe cells=17 slope=0.01 clamp_m3=0.00000000000000000e0",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 2322,
+          "router_residual_mm": -1.4845229746339985e-14,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.742239472086677,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.249887493729038,
+          "outflow_fsum_m2": 3.2488913531552397,
+          "independent_residual_mm": -1.4845229746339985e-14
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": -4.613035374401069e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 22.742239472086542,
+          "outflow_m3": 22.7212217954104
+        }
+      ],
+      "adjacent_seam_mm": 9.440777608001332e-13
+    },
+    {
+      "case": "clamp_probe cells=17 slope=0.5 clamp_m3=1.16607979251379208e-19",
+      "lanes": [
+        {
+          "width_m": 7.0,
+          "area_m2": 91.0,
+          "steps": 7365,
+          "router_residual_mm": -2.3245294578089215e-13,
+          "clamp_m3": 0.0,
+          "inflow_m3": 0.0,
+          "outflow_m3": 22.74823201737741,
+          "active_duration_s": 3600.0,
+          "end_s": 108000.0,
+          "source_fsum_m2": 3.249887493729038,
+          "outflow_fsum_m2": 3.249747431053916,
+          "independent_residual_mm": -2.3245294578089215e-13
+        },
+        {
+          "width_m": 13.0,
+          "area_m2": 143.0,
+          "steps": 0,
+          "router_residual_mm": 2.2948786053418256e-14,
+          "clamp_m3": 1.166079792513792e-19,
+          "inflow_m3": 22.74823201737691,
+          "outflow_m3": 22.745284653396688
+        }
+      ],
+      "adjacent_seam_mm": 3.503025375600494e-12
+    }
+  ],
+  "pass": true
+}

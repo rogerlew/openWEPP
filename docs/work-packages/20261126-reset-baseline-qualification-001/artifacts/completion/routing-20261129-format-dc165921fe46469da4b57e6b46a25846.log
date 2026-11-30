@@ -1,0 +1,70 @@
+COMMAND_ARGV=['tools/dev/develop', 'bash', '-c', 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239; export TMPDIR=/workdir/.cache/ow-cold; export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec cargo fmt --all -- --check']
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:1:
+ use crate::{
+     DirectEvapotranspirationComputeInputs, DirectEvapotranspirationPmetInputs, DirectExecutorMode,
+-    DirectFrameExecutor, DirectGroundwaterAuthority, DirectHydrologyProjectionInputs, DirectInfiltrationDepressionInputs,
+-    DirectLanedActiveConfig, DirectLanedActiveLaneConfig, DirectLanedActiveMeshPolicy,
+-    DirectLanedActiveTraceDetailFilter, DirectLiquidInputInputs, DirectPercolationInputs,
+-    DirectPublicationCalendarDay, DirectPublicationDayInput, DirectPublicationRunMetadata,
+-    DirectRunFrame, DirectRunIdentity, DirectRuntimeError, DirectSubsurfaceComputeInputs,
+-    DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState, DirectWb14HyetographInterval,
+-    DirectWb14InfiltrationProducerInputs,
++    DirectFrameExecutor, DirectGroundwaterAuthority, DirectHydrologyProjectionInputs,
++    DirectInfiltrationDepressionInputs, DirectLanedActiveConfig, DirectLanedActiveLaneConfig,
++    DirectLanedActiveMeshPolicy, DirectLanedActiveTraceDetailFilter, DirectLiquidInputInputs,
++    DirectPercolationInputs, DirectPublicationCalendarDay, DirectPublicationDayInput,
++    DirectPublicationRunMetadata, DirectRunFrame, DirectRunIdentity, DirectRuntimeError,
++    DirectSubsurfaceComputeInputs, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
++    DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs,
+ };
+ 
+ fn active_config(lane_count: usize, trace_enabled: bool) -> DirectLanedActiveConfig {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:279:
+                 }
+                 Ok(day)
+             },
+-            |_, _| { callbacks += 1; Ok(()) },
++            |_, _| {
++                callbacks += 1;
++                Ok(())
++            },
+         )
+         .expect_err("raw operand perturbation must precede callbacks");
+-    assert!(matches!(error, DirectRuntimeError::DirectClosureToleranceExceeded { .. }));
++    assert!(matches!(
++        error,
++        DirectRuntimeError::DirectClosureToleranceExceeded { .. }
++    ));
+     assert_eq!(callbacks, 0);
+     assert_eq!(frame.lanes, lanes_before);
+     assert_eq!(frame.groundwater, groundwater_before);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:312:
+             |_, _| {
+                 callbacks += 1;
+                 if callbacks == 2 {
+-                    Err(DirectRuntimeError::DirectDomainViolation { field: "test.callback" })
++                    Err(DirectRuntimeError::DirectDomainViolation {
++                        field: "test.callback",
++                    })
+                 } else {
+                     Ok(())
+                 }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:319:
+             },
+         )
+         .expect_err("callback failure must precede commits");
+-    assert!(matches!(error, DirectRuntimeError::DirectDomainViolation { field: "test.callback" }));
++    assert!(matches!(
++        error,
++        DirectRuntimeError::DirectDomainViolation {
++            field: "test.callback"
++        }
++    ));
+     assert_eq!(callbacks, 2);
+     assert_eq!(frame.lanes, lanes_before);
+     assert_eq!(frame.groundwater, groundwater_before);
+COMMAND_EXIT=1

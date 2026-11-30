@@ -1,0 +1,13 @@
+argv: ['tools/dev/develop', 'env', 'OPENWEPP_ROUTING_RAW_CAPTURE_DIR=docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920', 'CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239', 'TMPDIR=/workdir/.cache/ow-cold', 'bash', '-c', 'export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator cqr_laned_active --locked']
+exit: 0
+
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 67c525cb-971e-4280-973e-69bc38e803ea with nextest profile: default
+    Starting 8 tests across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.023s] 8 tests run: 8 passed, 507 skipped

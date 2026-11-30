@@ -369,6 +369,11 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         day_input.effective_temperature_c = day.effective_temperature_c;
         day_input.interception_m = interception_state.interception_m;
         day_input.canopy_cover_fraction = Some(growth_state_for_publication.canopy_cover_fraction);
+        // The persistent lane layers are immutable during this builder pass;
+        // capture them rather than the frost/native derived hydrology layers,
+        // which may be rebalanced against the reconciled scalar. M-I
+        // publication must consume this raw pre-day layer inventory.
+        day_input.pre_builder_raw_layers = Some(lane.subsurface_layers.clone());
         day_input.initial_soil_water_m = Some(direct_production_lane_soil_water(lane, lane_index)?);
         day_input.storage_input_inputs = Some(DirectStorageInputInputs {
             precip_input_handoff_m: Some(precipitation_m),

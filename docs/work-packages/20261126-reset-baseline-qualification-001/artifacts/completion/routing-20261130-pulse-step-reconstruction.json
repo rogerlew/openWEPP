@@ -1,0 +1,31 @@
+{
+  "input": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261130-pulse-step-attribution-7b466a9c9ac2450cb94ccee3542d394e.log",
+  "input_sha256": "e9cdd387ee9996494f7f84bd9e5c6490e864a54e16a830fed237906af103b7ab",
+  "script_sha256": "0a5855cc4413cf84a9f410208fd1d58565214c4b7f23d8f1336ec47d93d62007",
+  "results": [
+    {
+      "steps": 1486,
+      "width_m": 7.0,
+      "area_m2": 91.0,
+      "actual_source_fsum_m2": 3.2498874937291142,
+      "actual_outflow_fsum_m2": 3.248912051413173,
+      "sequential_outflow_m2": 3.2489120514131247,
+      "storage_delta_m2": 0.000975442315940803,
+      "reported_residual_mm": 3.75060559532924e-12,
+      "accurate_residual_mm": 2.7088374278714757e-14,
+      "accurate_pass_TOL007": true
+    },
+    {
+      "steps": 4410,
+      "width_m": 7.0,
+      "area_m2": 91.0,
+      "actual_source_fsum_m2": 3.249887493728862,
+      "actual_outflow_fsum_m2": 3.249751844034193,
+      "sequential_outflow_m2": 3.2497518440343676,
+      "storage_delta_m2": 0.00013564969467129336,
+      "reported_residual_mm": -1.3605498772211434e-11,
+      "accurate_residual_mm": -1.803403513595408e-13,
+      "accurate_pass_TOL007": true
+    }
+  ]
+}

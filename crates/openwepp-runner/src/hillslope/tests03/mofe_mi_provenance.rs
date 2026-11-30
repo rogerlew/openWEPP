@@ -33,6 +33,7 @@ mod mofe_mi_provenance {
                 downstream_lateral_mm: 0.3,
                 downstream_area_m2: Some(30.0),
                 upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
+                active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
             })
             .expect("upstream row should close without counting internal transfer");
         accumulator
@@ -63,6 +64,7 @@ mod mofe_mi_provenance {
                 downstream_lateral_mm: 0.0,
                 downstream_area_m2: None,
                 upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
+                active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
             })
             .expect("outlet row should close without treating incoming transfer as external");
 
@@ -102,6 +104,7 @@ mod mofe_mi_provenance {
                 downstream_lateral_mm: 0.0,
                 downstream_area_m2: None,
                 upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
+                active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
             })
             .expect("frost-adjusted row should close");
         assert!(accumulator.hillslope_total_identity_max_abs_mm() <= 1.0e-9);
@@ -143,6 +146,7 @@ mod mofe_mi_provenance {
             downstream_lateral_mm: 0.0,
             downstream_area_m2: None,
             upstream_surface_hourly_mm: [0.0; 24], upstream_lateral_hourly_mm: [0.0; 24], downstream_surface_hourly_mm: [0.0; 24], downstream_lateral_hourly_mm: [0.0; 24],
+            active_router_owned: false, active_soil_release_m3: 0.0, active_solver_injected_m3: 0.0, active_solver_inflow_m3: 0.0, active_solver_outflow_m3: 0.0, active_mesh_storage_delta_m3: 0.0, active_clamp_m3: 0.0,
         });
         assert!(over_tolerance.is_err(), "M-I residual above 1e-9 mm must fail");
     }
@@ -167,6 +171,19 @@ mod mofe_mi_provenance {
         receiver.area_m2 = 30.0;
         let error = accumulator.observe(receiver).expect_err("shifted hour must fail");
         assert!(error.to_string().contains("adjacent transfer residual"));
+    }
+
+    #[test]
+    fn rejects_active_solver_injection_that_differs_from_raw_soil_release() {
+        let mut accumulator = MofeMiIdentityAccumulator::new(1).expect("construct");
+        let mut operands = MofeMiDayOperands::missing_storage_before(1, 1);
+        operands.storage_before_mm = 0.0;
+        operands.storage_after_mm = 0.0;
+        operands.local_liquid_input_mm = 1.0;
+        operands.active_router_owned = true;
+        operands.active_soil_release_m3 = 0.001;
+        operands.active_solver_injected_m3 = 0.002;
+        assert!(accumulator.observe(operands).is_err());
     }
 
     #[test]

@@ -404,6 +404,12 @@ pub struct DirectLanedActiveDayRouting {
     /// Exact post-growth canopy height consumed by active Lane D.
     pub canopy_height_m_consumed: Option<f64>,
     pub source_m3: f64,
+    /// Soil-side release, retained independently from solver injection.
+    pub soil_release_m3: f64,
+    /// Scheme-actual local source injection (not upstream routed inflow).
+    pub solver_injected_m3: f64,
+    /// Scheme-actual upstream routed inflow.
+    pub solver_inflow_m3: f64,
     pub outlet_m3: f64,
     pub mesh_end_storage_m3: f64,
     pub clamp_m3: f64,
@@ -1014,7 +1020,30 @@ pub(crate) fn laned_active_route_lane(
     let source_m3 = source.depths_m.iter().sum::<f64>() * area_m2;
     let soil_release_m3 = source.q_runoff_m * area_m2;
     let injected_m3 = result.mass_balance.rainfall_excess_m2 * width;
+    let solver_inflow_m3 = result.mass_balance.inflow_m2 * width;
     let outlet_m3 = result.mass_balance.outflow_m2 * width;
+    #[cfg(test)]
+    if std::env::var_os("OPENWEPP_ROUTING_STEP_LEDGER_CAPTURE").is_some() {
+        eprintln!(
+            "raw_solver_ledger width={width:.17e} area={area_m2:.17e} mass={:?}",
+            result.mass_balance
+        );
+        if let Some(records) = &result.step_trace {
+            for record in records {
+                eprintln!(
+                    "raw_solver_step,{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e}",
+                    record.t_start_s,
+                    record.dt_s,
+                    record.source_m2,
+                    record.upstream_inflow_m2,
+                    record.outflow_m2,
+                    record.clamp_injected_m2,
+                    record.storage_before_m2,
+                    record.storage_after_m2
+                );
+            }
+        }
+    }
     let mesh_storage_m3 = result.mass_balance.storage_change_m2 * width;
     let clamp_m3 = result.mass_balance.positivity_clamp_m2 * width;
     let step_trace = result.step_trace.as_ref().map(|records| {
@@ -1095,6 +1124,9 @@ pub(crate) fn laned_active_route_lane(
     day_frame.laned_active_routing = Some(Box::new(DirectLanedActiveDayRouting {
         canopy_height_m_consumed: Some(dynamic_operands.canopy_height_m),
         source_m3,
+        soil_release_m3,
+        solver_injected_m3: injected_m3,
+        solver_inflow_m3,
         outlet_m3,
         mesh_end_storage_m3: mesh_storage_m3,
         clamp_m3,

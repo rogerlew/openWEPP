@@ -1,0 +1,27 @@
+Temporary test-only instrumentation removed after capture.  Applied to
+`crates/openwepp-hillslope-orchestrator/src/direct_runtime/laned_active.rs`
+immediately after `let clamp_m3 = result.mass_balance.positivity_clamp_m2 * width;`:
+
+    #[cfg(test)]
+    if trace_steps {
+        for record in result.step_trace.as_ref().expect("trace steps requested") {
+            eprintln!(
+                "active routing step source_m2={} width_m={} t_start_s={} t_end_s={} dt_s={}",
+                record.source_m2, width, record.t_start_s, record.t_end_s, record.dt_s,
+            );
+        }
+    }
+
+It only emitted the already retained `RoutingResult::step_trace` values used
+to make `routing-20261129-positive-source-step-records-r2.csv`; it changed no
+solver operand, state, or output.  The nextest output duplicated the trace
+block, and the CSV retains one byte-identical 1,034-record block.
+
+Custody clarification: despite this artifact's historical .patch suffix, it
+is a reconstructed instrumentation snippet, not an applyable Git patch or
+a complete frozen source snapshot. The CSV is extracted from printed trace
+records, not an independently serialized solver artifact.
+`routing_trace_extraction_check.py` verifies both printed blocks against all
+CSV field strings; `routing-20261129-trace-extraction-check.json` retains the
+command, exit 0 and hashes of both inputs. “Byte-identical” above refers only
+to duplicate printed record contents, not source recovery or CSV/log files.

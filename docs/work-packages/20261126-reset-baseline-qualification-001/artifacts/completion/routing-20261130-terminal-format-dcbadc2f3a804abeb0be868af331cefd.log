@@ -1,0 +1,7 @@
+argv: ["tools/dev/develop", "cargo", "fmt", "--all"]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+
+exit: 0

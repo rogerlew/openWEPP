@@ -1,0 +1,13 @@
+COMMAND_ARGV=['tools/dev/develop', 'bash', '-c', 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239; export TMPDIR=/workdir/.cache/ow-cold; export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run --locked -p openwepp-hillslope-orchestrator rainfall_ledger_compensation_retains_small_actual_contributions_and_resets cqr_laned_active_ --no-fail-fast']
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.66s
+────────────
+ Nextest run ID 46bc8c0e-5208-4c68-8b15-5a71d7ef1889 with nextest profile: default
+    Starting 7 tests across 1 binary (506 tests skipped)
+────────────
+     Summary [   0.013s] 7 tests run: 7 passed, 506 skipped
+COMMAND_EXIT=0

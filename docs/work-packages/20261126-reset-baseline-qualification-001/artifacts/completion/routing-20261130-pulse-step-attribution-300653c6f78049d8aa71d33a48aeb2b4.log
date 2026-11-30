@@ -1,0 +1,56 @@
+base: 36c97783ae7186bed2bce225f790242627b5e374
+patch_sha256: 2d1acbdff070a8f077fe51122f44c228bb7d759a6be97309bd7887f9a37a2da6
+argv: ["tools/dev/develop", "env", "OPENWEPP_ROUTING_STEP_LEDGER_CAPTURE=1", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E \"test(raw_pre_liquid_separates) | test(upstream_pulse_clamp_diagnostic)\" --locked"]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.72s
+────────────
+ Nextest run ID 281ac80d-154f-4408-8f3e-f7734e2f7178 with nextest profile: default
+    Starting 2 tests across 1 binary (516 tests skipped)
+        FAIL [   0.004s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic' (977333) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:397:42:
+    cells=10 slope=0.01 semantic failure: direct runtime field laned_active.step_trace_enabled violates its direct-domain constraints
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.007s] 2 tests run: 1 passed, 1 failed, 516 skipped
+        FAIL [   0.004s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 517 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_upstream_pulse_clamp_diagnostic' (977333) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:397:42:
+    cells=10 slope=0.01 semantic failure: direct runtime field laned_active.step_trace_enabled violates its direct-domain constraints
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+exit: 100

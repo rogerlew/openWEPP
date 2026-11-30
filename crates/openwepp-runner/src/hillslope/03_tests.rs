@@ -28,6 +28,8 @@ mod tests {
         DatverSource, DistanceMode, SlopeOfe, SlopePoint, SlopeProfile,
     };
     use std::fs;
+    use std::fs::OpenOptions;
+    use std::io::Write;
     use std::path::Path;
     use std::sync::{Mutex, OnceLock};
 
@@ -536,6 +538,51 @@ mod tests {
     }
 
     #[test]
+    fn native_builder_raw_pre_survives_wet_no_final_frost_rebalance() {
+        let _execution_guard = runner_execution_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let temp_run_dir = native_forest_builder_fixture_dir();
+
+        let direct_request = HillslopeRunRequest {
+            run_dir: temp_run_dir.clone(), run_file: PathBuf::from("case.run"),
+            output_dir: temp_run_dir.join("builder-output"), sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false, manifest_path: None,
+        };
+        let direct_inputs = Box::leak(Box::new(load_hillslope_run_inputs(&direct_request).expect("native inputs")));
+        let direct_targets = resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
+        let direct_sidecars = Box::leak(Box::new(resolve_hillslope_sidecars(&direct_request, direct_inputs, &direct_targets).expect("native sidecars")));
+        let direct_setup = build_static_hillslope_runtime_setup(&direct_request, direct_inputs, direct_sidecars, HillslopeRuntimeSelection::DirectProductionExecutor).expect("native setup");
+        let HillslopeClimateExecutionState { per_ofe_lane_areas_m2, per_ofe_runoff_publication_geometries, lane_context, climate_span } = direct_setup.execution_state;
+        let direct_climate = Box::leak(Box::new(build_hillslope_climate_runtime_request(&direct_inputs.climate).expect("native climate")));
+        let direct_span = Box::leak(Box::new(climate_span));
+        let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(direct_climate, direct_inputs, direct_sidecars, per_ofe_lane_areas_m2.len(), lane_context.lane).expect("native seed");
+        let mut direct_frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs { output_hillslope_id: direct_targets.output_hillslope_id, lane_areas_m2: &per_ofe_lane_areas_m2, runoff_publication_geometries: &per_ofe_runoff_publication_geometries, day_count: 2, seed_authority: &direct_seed }).expect("native frame");
+        let mut direct_builder = DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed).expect("native builder");
+
+        direct_builder.lane_authority[0].snow_frost.frost_active = true;
+        let raw_layers = direct_frame.lanes[0].subsurface_layers.clone();
+        let raw_liquid_m: f64 = raw_layers.iter().map(|layer| {
+            layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
+        }).sum();
+        // Deliberately distinct aggregate: a provenance discriminator, not an
+        // executed conservation fixture or a permitted numerical correction.
+        direct_frame.lanes[0].water.soil_water_m = raw_liquid_m + 1.0e-5;
+        let day = direct_builder.build(&direct_frame, 0, 0).expect("wet native builder");
+        assert!(day.precipitation_m > 0.0);
+        assert_eq!(day.pre_builder_raw_layers.as_ref(), Some(&raw_layers));
+        let derived = day.percolation_inputs.as_ref().expect("derived hydrology");
+        let derived_liquid_m: f64 = derived.layers.iter().map(|layer| {
+            layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
+        }).sum();
+        assert!((derived_liquid_m - raw_liquid_m).abs() > 1.0e-6,
+            "must exercise the native rebalance, not a coincidentally equal layer source");
+        assert!((derived_liquid_m - direct_frame.lanes[0].water.soil_water_m).abs() < 1.0e-12);
+        assert!(derived.layers.iter().all(|layer| layer.frozen_depth_m == 0.0 && layer.frozen_water_m == 0.0));
+        fs::remove_dir_all(temp_run_dir).expect("remove owned fixture copy");
+    }
+
+    #[test]
     fn native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed() {
         let _execution_guard = runner_execution_lock()
             .lock()
@@ -651,6 +698,21 @@ mod tests {
         set_canopy_research_trace_test_config(None);
 
         assert!(report.output_pass.is_file());
+        if let Ok(directory) = std::env::var("OPENWEPP_ROUTING_RAW_CAPTURE_DIR")
+            .or_else(|_| std::env::var("NEXTEST_OPENWEPP_ROUTING_RAW_CAPTURE_DIR")) {
+            let output_dir = temp_run_dir.join("output");
+            let provenance = fs::read_dir(&output_dir)
+                .expect("read native production output")
+                .map(|entry| entry.expect("native output entry").path())
+                .find(|path| path.to_string_lossy().ends_with(".water-balance-provenance.jsonl"))
+                .expect("native production water-balance provenance");
+            let bytes = fs::read(provenance).expect("read native production provenance bytes");
+            fs::create_dir_all(&directory).expect("create opt-in routing capture directory");
+            let mut capture = OpenOptions::new().write(true).create_new(true)
+                .open(Path::new(&directory).join("native-forest-production.water-balance-provenance.jsonl"))
+                .expect("exclusive native provenance capture");
+            capture.write_all(&bytes).expect("copy native provenance bytes");
+        }
         let research_text = fs::read_to_string(&research_trace_path)
             .expect("enabled research trace must exercise the actual JSONL writer");
         let first_research: serde_json::Value = serde_json::from_str(

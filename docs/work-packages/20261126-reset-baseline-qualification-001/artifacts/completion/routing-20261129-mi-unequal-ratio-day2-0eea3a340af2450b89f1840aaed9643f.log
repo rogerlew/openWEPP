@@ -1,0 +1,54 @@
+argv: ['tools/dev/develop', 'env', 'CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239', 'TMPDIR=/workdir/.cache/ow-cold', 'bash', '-c', 'export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator cqr_laned_active_two_day_unequal_geometry_required_vector --locked']
+exit: 100
+
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.98s
+────────────
+ Nextest run ID cc958db1-103a-4e87-82bb-7f702e1e812a with nextest profile: default
+    Starting 1 test across 1 binary (514 tests skipped)
+        FAIL [   0.016s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 514 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector' (908474) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:403:10:
+    area-scaled unequal-geometry active vector: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime field runoff_partition.hourly_partition_runoff_m exceeds declared closure tolerance" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.018s] 1 test run: 0 passed, 1 failed, 514 skipped
+        FAIL [   0.016s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 514 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_two_day_unequal_geometry_required_vector' (908474) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:403:10:
+    area-scaled unequal-geometry active vector: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime field runoff_partition.hourly_partition_runoff_m exceeds declared closure tolerance" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

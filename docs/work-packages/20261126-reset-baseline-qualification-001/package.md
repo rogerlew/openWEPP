@@ -6,10 +6,10 @@ and independently reviewed within their declared limits. Active-routing
 provenance and supported management/harvest custody remain unfinished.
 Formal admission still fails; no lifecycle promotion or gate waiver occurred.
 
-Latest full regression: **2,345 PASS, 89 FAIL, 33 skips** (2,434 executed).
-Five newly exposed integration failures are corrected in focused tests; the
-exact-commit full rerun is pending. The other 84 failures are previously
-recorded assurance/routing failures. Final ET focused/layout checks pass 12/12;
+Latest full regression: **2,350 PASS, 84 FAIL, 33 skips** (2,434 executed),
+on local commit `36c97783ae7186bed2bce225f790242627b5e374`. All five newly
+exposed ET integration failures are resolved. The remaining failures are the
+81 recorded assurance failures and three active-routing consumers. Final ET focused/layout checks pass 12/12;
 strict touched-target Clippy passes. Broader four-package Clippy fails on an
 unchanged out-of-scope land-surface-energy test lint. Full evidence is below.
 
@@ -3203,3 +3203,594 @@ MOFE text assertion. The corrected format/check log is
 drift preserves the reviewed assertion and all focused evidence. The failed
 format log remains retained; the earlier blanket formatting statement applies
 only after this correction.
+
+
+## Exact-commit ET result and active-routing implementation
+
+Scoped local checkpoint: `36c97783ae7186bed2bce225f790242627b5e374`; worktree
+was clean before testing. Its code differs from reviewed c0af8e9 only by one
+rustfmt line wrap in the MOFE test. Checkpoint code patch SHA-256:
+`028af17803987461524892ab9c9b519c31bfe2ccf09d78b3a4c6b70cf6b060e0`.
+No push occurred.
+
+Ran: full workspace on that exact commit, run
+`448aba04-b5cc-4e89-af59-bb99dc6a10b9`, **2,434 executed, 2,350 PASS, 84 FAIL,
+33 skips**, 326.889 seconds, exit 100 (compile 29.95 seconds). Exact source,
+argv and exit are in `residue-20261129-et-full-workspace-2.log`. Source remained
+frozen throughout. Failure comparison confirms no new failures and resolution
+of all five ET integration failures; the remaining set is the 81 recorded
+assurance failures plus the three original routing consumers. Artifact:
+`residue-20261129-et-checkpoint-regression-comparison.json`. This supports the
+bounded ET repair; it does not clear full qualification, A0, broader lint,
+management custody, or campaign requirements.
+
+Sole writer `/root/routing_repair` is released from read-only preparation to
+the authorized active-routing correction. Accepted authority is SC-WATBAL v171
+M-E4/M-I with existing SC-OFEROUTE geometry, actual flux ledger, shared window
+and no-carry reset. Intended surfaces: active executor raw pre-day capture;
+trace-independent per-lane route operands; publication water-balance schema;
+runner combined identity/JSONL; focused tests. Preserve all existing tolerances
+and transactional failure. Reuse run-scope capture capacity where possible;
+do not grow the 15,600-byte day frame or add receiver-soil feeding.
+
+First implementation boundary: compile and run the three actual consumers with
+genuine operands, plus trace-off zero-source and independently perturbed ledger
+guards. Existing three consumer failures provide authentic pre-implementation
+evidence; new meaningful regressions precede behavioral fixes where feasible.
+Subsequent required vectors retain unequal areas/widths, nonzero lateral/mesh/
+clamp, two-day reset, independent JSONL reconstruction, review and critical full
+regression. No solver redesign, inferred storage, tolerance changes, or fixture
+weakening. Parent owns the record and next broad run. Runtime budgets remain
+unchanged and unmeasured; campaign stays 0/12.
+
+
+## Active-routing pre-publication review and raw-closure attribution
+
+Static: independent correctness reviewer `/root/correctness` identified a HIGH
+transactionality defect in draft patch `routing-20261129-draft-source.patch`
+(SHA-256 `14d46ab02e400472e1d941ee5cd56538294a797f196cf1a7fbf0c16f5f199cad`).
+The executor consumed and committed upstream rows before the runner could test
+the outlet-triggered combined identity. Output-file staging did not protect the
+generic callback or persistent frames. Required correction: complete raw-day
+validation before callbacks and defer frame commits until callbacks succeed.
+The reviewer found no additional formula error in the reviewed signs, volume
+conversion, terminal-only exports, raw layer storage or DC01 double-feed guard.
+This is not acceptance: required nonzero and geometry/reset vectors remain open.
+
+Ran: first routing slice passed the three original consumers in focused runs,
+plus trace-off zero-source and an injection mismatch guard. Those results did
+not establish transactional pre-publication closure. The subsequent staging
+check in `routing-20261129-transactional-active.log` executes three tests:
+two pass and the positive-source CQR fails `active_publication.soil`, exit 100.
+Reported raw residual is approximately 3.438847e-5 m³ over 100 m², or
+3.438847e-4 mm, above unchanged TOL-WATBAL-007. This failure is retained and
+is not corrected using reconciled storage or a relaxed tolerance.
+
+The sole writer now traces whether the discrepancy is omitted/mistimed raw
+provenance or an actual physical producer defect, preserving complete operands
+durably. Negative late-outlet transaction tests and valid zero-source tests
+remain executable independently of that attribution. The same correctness
+reviewer checks the validator and transaction fix; no new physical law is
+authorized. Remaining routing vectors, independent reconstruction, supported
+management/harvest, admission and campaign remain open. Costs are unknown and
+the authentic campaign remains 0/12.
+
+
+Static attribution resolves the apparent soil defect: `/root/correctness`
+independently confirms the validator omitted exactly the terminal lateral
+volume (3.438847e-7 m × 100 m²). This is an implementation accounting omission,
+not evidence of unsupported solver physics. Continue within authorization.
+The local residual must include lateral input/export while combined closure
+counts terminal export once. Review also finds pre-validation hydrology
+transfer and erosion-intake mutation of persistent downstream lanes; deferred
+callbacks/commits alone are insufficient. Both findings remain HIGH until
+corrected and tested. Duplicated runner/executor validation requires shared
+logic or explicit equivalence/perturbation evidence. Preserve the original
+positive-consumer success assertions; add separate negative transaction tests.
+
+
+The second transactional attempt still fails local soil closure because its
+local lateral output uses only downstream transfer slots; the terminal lane
+has no downstream recipient, so its separate local lateral export is still
+omitted. Parent identified this concrete capture distinction. The first writer
+returned another incomplete slice; rights are revoked and `/root/routing_completion`
+is the sole replacement writer. Its deliverable includes corrected local/combined
+accounting and meaningful transactional regression, preserving original success
+consumers. The temporary negative test that merely expects a wet outlet to fail
+is not acceptable regression evidence; it must deliberately perturb a raw operand.
+
+Parent prepared `artifacts/completion/routing_raw_reconstruction.py` for
+independent SI-volume reconstruction from actual runner JSONL. It ignores
+reconciled storage and reported residuals, evaluates local soil/router/seams
+and combined closure under unchanged tolerances. NOT RUN on actual retained
+JSONL yet; no numerical acceptance follows from preparation. Geometry/forcing
+integration and mesh reset require separate evidence.
+
+
+Internal reassessment near 00:45 UTC on 2026-11-30: carry the 400-minute
+conservative cumulative upper bound through 23:45 UTC and add this elapsed
+hour, giving 460 minutes including pure waits, not a precise active-time
+measurement. No owner allowance is reset. The ET exact-commit regression
+and concrete lateral/transactional findings support continued bounded repair,
+not a new physical model. Repeated incomplete writer returns caused a focused
+reassignment rather than another owner permission stop. Required routing
+vectors, management/harvest custody and admission remain unfinished. Original
+cost targets are unchanged; model CPU/wall/RSS are still unknown, campaign 0/12.
+
+
+## Bounded actual-ledger summation correction
+
+Ran: terminal lateral capture is fixed; the original positive consumer now
+reaches a distinct soil/router seam failure. Actual release is
+24.999134567146434 m³ and solver injection is 24.999134567145344 m³ over
+100 m²: 1.0906830993917538e-11 mm exceeds unchanged TOL-007. No tolerance
+change is selected. The same run's 1,034 actual source/time step records are
+retained in `routing-20261129-positive-source-step-records-r2.csv`, SHA-256
+`f9251423866f3767afa2dbf207ac1a0e44686a80a5a5a5020d3de9fbca8b1050`.
+
+Parent independently folds the recorded m² contributions in execution order:
+24.999134567145344 m³, exactly reproducing the existing ledger. Python
+`math.fsum` of those same actual contributions gives 24.999134567145774 m³,
+with seam 6.608047442568932e-12 mm, inside the existing bound. Step endpoints
+are contiguous from 0 to 25,200 s. This supports an accumulation-accuracy
+correction without substituting soil release for actual injection. Evidence:
+`routing-20261129-step-independent-reconstruction-2.json`. The first JSON
+incorrectly labeled modern Python's improved built-in `sum` as naive; it is
+retained but superseded for that comparison by an explicit sequential `+=`.
+
+Implementation intent before solver-file edits: retain the one existing
+KinematicWaveSolver and its production route through laned_active_route_lane.
+Replace only naive cumulative source-ledger addition with compensated summation
+of the identical scheme-actual step contributions, with run-local correction
+state reset on each solve. No solver dispatch, successor/fallback, forcing,
+step selection, hydraulic update, clamp, floor, output quadrature or tolerance
+change. SC-OFEROUTE Algorithm item 5/INV-006 requires scheme-actual bookkeeping;
+SC-WATBAL v171 requires independent release/injection comparison. The old naive
+accumulation is replaced, not retained as a fallback. The existing failed
+positive test and captured records are expected-red evidence. The sole writer
+may touch the owning kinematic_wave file and focused regression under discovered
+instructions; retain layout checks, actual consumers, independent arithmetic,
+two complementary reviews, strict quality and critical full regression.
+
+Static: correctness review also finds malformed WATBAL references using source
+line coordinates as OFEROUTE invariant IDs (280/480/511). Correct them to actual
+INV-006/012 and the named Branch and Guard Table / Tolerance and Numeric Notes
+sections without changing accepted law. OFEROUTE's relative 1e-9 guard and
+WATBAL's absolute 1e-11 mm guard are conjunctive, not selectable alternatives.
+
+
+Static QA `/root/qa` independently accepts the captured-step arithmetic and
+source lineage as support for the narrow summation correction. CSV identity,
+1,034 records, exact reproduction of the original ledger and unchanged
+tolerance are verified. This is one-lane accumulation evidence only, not
+source acceptance or proof of reset, geometry, raw local balance, consumer
+impact or full regression. The same reviewer will inspect those completed
+claims; ET acceptance remains unchanged.
+
+
+## Routing transaction and summation review cut
+
+Frozen scoped source against `36c97783ae7186bed2bce225f790242627b5e374`:
+`routing-20261129-transactional-source.patch`, SHA-256
+`4f97d3ebc128100e666f903cded263170b54749b311b45cde75f65c8b7991cf5`.
+Writer is paused for the same independent correctness and QA reviewers.
+The cut includes terminal lateral accounting, preflight first-lane/adjacent
+transfer checks, staged validation/callbacks, lane and groundwater rollback,
+and run-local compensated accumulation of unchanged actual source terms.
+WATBAL's malformed citations are corrected without changing physical authority.
+
+Ran: latest focused checks pass 27/27, log
+`routing-20261129-preflight-guard-fix-3817e02e404140f58883a1cab61d293c.log`.
+A preceding guard test failed because its assertion required one specific error
+field; that attempt remains retained. Original-consumer selection passed 9/9
+in `routing-20261129-original-consumers-postfix-1d832d6ba7444c5bab776c8be9467bf3.log`
+before the last preflight-guard additions. No final consumer or qualification
+acceptance is inferred until the affected cut is verified. Strict touched-target
+quality is running now. Unequal geometry/width, nonzero clamp/mesh/lateral,
+two-day reset, full output reconstruction, remaining management/harvest and
+terminal checks remain pending. Campaign 0/12; model costs unknown.
+
+
+QA accepts the frozen code/test slice within its stated limits, with a low
+custody-wording correction. `routing-20261129-step-diagnostic-source.patch`
+is a reconstructed instrumentation snippet despite its suffix, not a complete
+applyable source patch. CSV records are extracted from printed step traces.
+Parent's independent extraction check verifies both 1,034-record printed blocks
+against every CSV field string; log SHA, CSV SHA, exact command and exit 0
+are retained in `routing-20261129-trace-extraction-check.json`. The artifact
+now states these limits explicitly. Final correctness review remains pending.
+
+First strict-quality invocation failed before compilation because parent used
+the nonexistent package name `openwepp-output`; the correct existing target is
+`openwepp-hillslope-output`. Attempt 1 is retained; attempt 2 runs the established
+three-package selection. Neither is yet a passing-quality claim.
+
+
+Independent correctness accepts the bounded raw arithmetic, capture timing,
+actual-source compensation, raw preflight, lane/groundwater rollback and
+citation fixes, but finds a HIGH same-day multi-lane erosion regression:
+upstream erosion handoff moved after every downstream erosion solve. Restore
+lane-ordered handoff during staging, with rollback on later rejection, and
+add an active multi-lane erosion regression. A medium commit-order finding
+is also accepted: fallible commit validation must precede callbacks. Arbitrary
+callback-owned side effects cannot be recalled by this FnMut API; no such
+guarantee is claimed. Actual runner final-file staging remains required.
+
+Strict three-package Clippy attempt 2 fails two introduced diagnostics:
+131-line preflight helper and clone-on-Copy groundwater snapshot. Correct by
+meaningful helper extraction and Copy use, not lint suppression. Same writer
+is resumed solely for these fixes and verification; no other source writer.
+QA's low custody wording finding is resolved by that reviewer. Broader
+geometry/reset/JSONL vectors and full regression remain pending.
+
+
+Same correctness reviewer clarifies the medium finding: no adopted authority
+requires a new generic transactional FnMut API. The bounded requirement is
+all conservation and fallible commit checks before callbacks, internal
+lane/groundwater rollback on callback failure, explicit caller ownership of
+generic external effects, and production runner output staging/cleanup.
+Existing `HillslopeOutputTransaction` and its failure tests supply the latter
+mechanism; these tests are included in the affected verification selection.
+
+
+Integration-fix cut: `routing-20261129-integration-fixes-source.patch`, SHA-256
+`4ffbd5d55146e54b8f73a4500562e2c828cb80ef4409033d602246e0b274c04d` against
+36c97783. Same-day erosion handoff is restored during lane-ordered staging;
+fallible commits precede callbacks. Strict three-package Clippy passes in
+`routing-20261129-strict-clippy-r4-f185c748d97f43148dc69a491adf9929.log`.
+Selected active/erosion/M-I/WAT5 transaction tests pass 27/27 in
+`routing-20261129-review-fixes-r2-33608dbbbfcc4e32bd3a363aff6a68e4.log`,
+run c9379ca9-f4d4-4173-b8fd-733a2db98a79. These existing tests do not yet
+discriminate the active multi-lane erosion ordering regression.
+
+After two incomplete returns on that explicitly required regression, the
+writer's rights are revoked. `/root/routing_erosion_regression` is the sole
+writer, assigned only a meaningful active two-lane same-day erosion test
+and old-order RED/current GREEN verification. Correctness reviews the retained
+production fix cut independently; no test acceptance is inferred before the
+new regression runs. Parent retains the broader routing/management backlog.
+
+
+Same correctness reviewer accepts the structural fixes on 4ffbd5: lane-ordered
+erosion propagation precedes downstream solve, all fallible validation/commit
+precedes callbacks, rollback covers lanes/groundwater, and helper/Copy changes
+preserve arithmetic. The HIGH remains evidence-open until the dedicated
+active two-lane RED/GREEN regression runs.
+
+In parallel, existing science adviser `/root/residue_projection_advice` is
+read-only preparing canonical amendment wording for already-authorized supported
+management/harvest custody from the recorded baseline/Chapter-9 analysis. No
+authority or implementation edits yet; independent review is still required.
+Modern operations 12/13 remain fail-closed pending genuine adjudication.
+
+
+Dedicated active two-lane erosion regression is complete. Retained source
+`routing-20261129-erosion-regression-source.patch` SHA-256
+`dd0ed156d7f5ed52d0675dcbed4b30d378cf41c629dc7b76154afbc0e4e502bb`.
+Controlled delayed-handoff build fails at missing completed downstream day-frame
+intake; restored ordering passes 1/1 and active suite 7/7 (run
+839cc629-2693-4db5-8d9a-dbe3ee951eb5). Same correctness reviewer verifies the
+hourly Wave-1 plan actually consumes the asserted nonzero upstream water and
+sediment, and closes the original HIGH. Logs share prefix
+`routing-20261129-same-day-erosion-handoff-` (old-order-red/green/suite-green).
+
+Custody limitation: the writer overwrote its preliminary new-fixture domain
+failure at `erosion.erod13.te_s`; that raw attempt is unavailable. Final new
+fixture disables only the retained pointwise arm and enables the real hourly
+continuity chain. The meaningful old-order RED against that same valid fixture
+is retained. Its header reports normalized wrapper exit 100, not independently
+retained raw process status. Post-test strict Clippy was not run by that writer;
+prior quality applies to the earlier cut only. No blanket retention/quality claim.
+
+The same focused test writer continues as sole writer for remaining routing
+evidence: unequal actual/mesh areas and adjacent widths, nonzero lateral/mesh/
+clamp, two-day no-carry reset, executor/runner proof equivalence, actual raw
+consumer operands and retained production JSONL. Parent reconstructs independently.
+Synthetic clamp sign guards must not be mislabeled actual solver-clamp coverage.
+Existing physical fixtures/tolerances remain protected. Every new attempt must
+use exclusive-create unique logs with actual subprocess status. Strict quality,
+layout and full regression remain required before final routing disposition.
+
+
+Unadopted residue proposals are retained as raw adviser evidence in
+`residue-20261130-supported-management-harvest-advice.txt` and
+`residue-20261130-supported-management-followup.txt`. Preliminary QA requires
+explicit new canonical adjudication of modern-10 rotation (ADR-0024 is a route,
+not prior adoption), exact initial smrm1/typed operand bindings, herbicide/silage
+branch disposition, root noninterference and non-tautological mass/history tests.
+Follow-up recovers post-ET herbicide and silage algorithms and distinguishes
+current canopy height from hmax; it proposes active-plant cuthgt indexing as an
+explicit source-index defect correction, still unadopted. Independent correctness
+now inspects both proposals. No canonical or production implementation of these
+new event transitions is authorized by a proposal alone. User authorization to
+repair remains in force; contract-first adjudication/review is pending.
+
+The required new unequal-area/width two-day routing vector produced a retained
+combined-closure failure (`routing-20261129-mi-unequal-reset-eb984c839fba4155a36835136be190e4.log`).
+Parent directs preservation of the failed vector and exact geometry, not removal
+or selection of an easier passing vector. First attribution checks the manual
+fixture's upstream-area ratio and the preflight's depth-only lateral comparison
+against independently area-weighted sent/received volumes. No physical/tolerance
+change is selected; distinguish invalid fixture setup from actual provenance defect.
+
+
+## Raw consumer reconstruction and remaining lineage issue
+
+Actual captured files are retained in
+`artifacts/completion/routing-raw-capture-directbin-9ce01444bac84a8b8960787e067be964/`:
+zero and positive API consumer rows (1 each), unequal two-day API rows (4),
+and unchanged native production water-balance JSONL (2). API extracts are
+explicitly labeled; only the native file comes from the production serializer.
+Nextest's environment filtering blocked opt-in capture; direct execution of
+the built test binaries supplies these records. Normal selected API nextest
+tests pass 8/8 and direct native consumer passes 1/1. Exact binary/command
+custody and this harness-specific fallback must remain explicit.
+
+Ran: parent independent `routing_raw_reconstruction.py` passes all four files
+under unchanged TOL-007/008. Result artifacts use prefix
+`routing-20261130-` and suffix `-reconstruction.json`, retaining exact input
+hashes, script hash, commands and exit 0. Positive-source combined residual
+is 1.0587086762825493e-11 mm; unequal day-1/day-2 combined residuals are
+1.2146029671112823e-13 / 1.518253708889103e-14 mm. Native residuals are
+8.881784197001252e-15 / 1.5210055437364645e-14 mm. This is genuine numerical
+arithmetic evidence, not an all-exact-zero suite.
+
+However, a subsequent parent source audit finds a raw-pre lineage defect:
+`DirectLaneFrame::commit_day` writes reconciled aggregate storage into
+`lane.water.soil_water_m`; active executor then reads this aggregate for its
+next pre-day liquid snapshot absent an explicit input override. The current
+carried-day test permits near-equality with raw layers, so it does not separate
+these aliases. Writer confirms the source chain; independent correctness
+audit is in progress. The arithmetic results remain valid for their recorded
+operands, but they do NOT clear raw-pre provenance until corrected capture
+and a discriminating test pass. No reconciled operand is accepted as raw.
+
+All captured clamp values are zero. Correctness clarifies that at least one
+real consumer must carry actual positive solver clamp through the publication
+seam; roundoff-scale positive clamp is sufficient. Component-only clamp plus
+synthetic sign tests cannot close this join. Bounded probe retained zero clamps
+for valid resolutions 11/13/17/19; parent's proposed resolution 3 was invalid
+under the existing minimum-10-cell rule and is retained as a configuration
+failure, not a physics defect. Probe scope and negative result are not erased.
+Raw-pre correction takes priority before further clamp work.
+
+
+Preliminary correctness review of the unadopted event proposals identifies
+real authority/dependency boundaries before implementation. Pinned growth has
+mutually exclusive growth/senescence and fixed decline from retained vdmx; the
+current Rust growth-plus-multiplicative-decline path cannot supply baseline
+authority merely by exposing its gross decrement. Standing identity is also
+unresolved when import/herbicide/silage mixes existing standing material with
+a new cohort identity while decomposition uses iresd(1). Silage's later pinned
+retained-stubble law conflicts with Chapter 8's all-aboveground removal text
+and needs explicit canonical reconciliation; the active-plant cutting-height
+index correction is supported, but zero-biomass reset semantics need definition.
+
+Additional required boundaries: named buried environment/flat alias, executable
+root noninterference before termination, quarantine/derived precedence for the
+old S alias so initial buried smrm1 never becomes surface/frost/ET inventory,
+and complete baseline geometry normalization rather than the shortened current
+helper. Supported mass/rotation equations do not waive these dependencies.
+No new growth law, standing-pool approximation, root migration or silent
+geometry substitution is selected. Event implementation remains unadopted;
+routing work continues independently. These are authority/implementation-scope
+issues, not missing fixture files or a request to invent physical inputs.
+
+
+## Internal reassessment — 2026-11-30 01:48 UTC
+
+Carry the prior 460-minute conservative cumulative upper bound at 00:45 UTC
+plus 63 elapsed minutes: 523 minutes, including waits, not a measured active-time
+claim. No allowance resets. Continue the authorized raw-pre provenance repair
+because source inspection establishes a concrete in-scope defect and a bounded
+next investigation. Both capture sites now read persistent raw layers, but the
+first focused unequal vector fails the soil identity. This alone does not prove
+a physical accounting conflict: that generic vector explicitly replaces its
+first-day layer initialization, which the initial change did not bind. Writer
+must attribute day/lane and actual operands, support independently sourced
+pre-frost initialization, and distinguish it from native builder rebalance.
+Correctness independently checks this boundary. No physical or tolerance change
+is selected; raw-pre acceptance and subsequent reconstructions remain pending.
+
+The writer's initial return omitted the required discriminator tests and raw
+operand attribution; assignment continues with those explicit deliverables.
+Clamp exploration remains paused. Event/harvest authority dependencies above
+remain unadopted while independent routing work proceeds.
+
+
+Custody correction from parent filesystem audit: the earlier attribution of
+missing captures to nextest environment filtering was unsupported and is
+withdrawn. The first API capture command used a relative destination; its
+three files exist under `crates/openwepp-hillslope-orchestrator/docs/` followed
+by the requested package-relative path and
+`routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/`. Thus nextest received
+the variable and wrote relative to the crate test working directory. Other
+mislocated capture attempts are retained there too. Future captures use an
+absolute destination with nextest. Existing direct-binary results remain actual
+executions, but environment filtering does not justify that fallback. No claim
+that their exact command/binary custody is complete until inspected.
+
+Independent correctness and writer now attribute the raw-pre soil failure to
+day-zero empty skeleton layers versus explicit physical initialization, not
+a carried-day accounting conflict. The generic explicit-layer selection passes
+that focused vector but still cannot distinguish native derived layers; it is
+not full provenance acceptance. Writer continues the explicit native pre-builder
+snapshot binding and required discriminating tests.
+
+
+Raw-pre implementation ownership reassigned to the existing `implementation`
+agent after repeated partial returns from `routing_erosion_regression`; the latter's
+source write rights are revoked. Parent inspection confirms its interim
+`pre_builder_raw_layers` field has no runner producer and thus cannot yet
+establish native provenance. Its generic day-zero layer fallback and presence-only
+scalar guard are incomplete. The new sole writer owns completing source binding,
+scalar validation and the raw/reconciled, native-clear and frost-timing
+discriminators. No accepted status attaches to the interim field declaration.
+
+QA's static documentation audit also identifies stale implementation-status prose
+in SC-EVAP (cv binding, GAP-EVAP-012) and SC-WATBAL (GAP-WATBAL-007). Reconcile
+these against the final implementation/evidence while retaining all lifecycle,
+event/identity and remaining qualification holds; historical revision entries
+remain unchanged. Exact-source terminal quality/full regression remains pending.
+
+
+Parent completed the missing raw-pre runner binding tests after revoking the
+second writer's source rights for incomplete return. New helper test separates
+explicit initialization, carried raw layers versus a distinct reconciled scalar,
+and pre-frost snapshot versus a thawed hydrology payload. Real native builder
+discriminator uses a deliberately distinct aggregate in a new test only; its
+first attempt did not activate frost context and failed the branch-witness
+assertion (retained `routing-20261130-rawpre-discriminators-972f33a14a874417b206a19b9970a552.log`).
+Explicit frost-context activation makes the wet/no-final-frost branch observable
+and the test passes (`routing-20261130-native-rawpre-594b97d42b8f4a9dab6ade1d2794c727.log`).
+This is a producer provenance test, not a conservation-run claim for that
+deliberately changed aggregate. No original physical fixture changes.
+
+Ran: 38/38 focused consumers, M-I, transaction and layout selections pass,
+nextest run 29fea3a1-e476-4342-b161-7ec822eab799; log
+`routing-20261130-rawpre-consumers-5a0ce0fda1a7446db18e3e06f14abee9.log`.
+Absolute capture destination `routing-rawpre-capture-5a0ce0fda1a7446db18e3e06f14abee9/`
+contains the three API vectors and actual native production JSONL. Parent
+independent reconstruction passes all four; artifacts start
+`routing-20261130-corrected-` and retain input/script hashes and actual exit.
+Correctness is reviewing remaining source/acceptance issues; full raw-pre
+acceptance is not claimed from these focused checks alone.
+
+Next bounded clamp probe: preserve the prior four valid single-lane resolutions
+and the invalid three-cell attempt. Add eight prospectively specified two-lane
+wet-upstream/dry-downstream cases: cells 10/11/13/17 crossed with slope 0.01/0.5,
+widths 7/13, areas 91/143 and exact upstream area ratio. These new synthetic
+cases test an upstream pulse without modifying existing fixtures. Total
+prospective attempted cases 13 including the invalid three-cell attempt, below
+the 16-case probe limit. Record every actual clamp and stop on semantic failure;
+no source-math, tolerance or forcing calibration is authorized.
+
+
+The pulse probe stopped at its second new case as preregistered: cells10/slope0.01
+passes with zero clamp; cells10/slope0.5 fails `active_publication.router`.
+Correctness confirms slope0.5 is inside admitted positive-gradient authority.
+Seven distinct probe cases have been attempted cumulatively (one invalid initial
+mesh, four single-lane resolutions, two pulse cases); six planned pulse cases
+remain unattempted. Do not count retries/instrumentation as new physical cases.
+
+Attribution log `routing-20261130-pulse-attribution-573755fae4f04b6d8a92c5f8ff217b68.log`
+retains lane0 residual -1.23943260169068203e-12 m3 over 91m2. A first step-trace
+setup attempt omitted the mandatory lane filter and failed configuration;
+`pulse-step-attribution-300653c6f78049d8aa71d33a48aeb2b4.log` preserves it.
+Corrected diagnostic log `routing-20261130-pulse-step-attribution-7b466a9c9ac2450cb94ccee3542d394e.log`
+and matching full source patch retain actual solver ledgers and step operands.
+The parent reconstruction script `routing_pulse_step_reconstruction.py` verifies
+two identical nextest output copies and reproduces sequential outflow exactly.
+For the failed 4410-step lane, accurate summation of the same actual outflows
+gives -1.803403513595408e-13 mm, below unchanged TOL007; sequential outflow
+accumulation is the demonstrated discrepancy. Independent numerical review is
+pending before any further accumulator change. Clamp remains zero, no witness.
+
+Correctness identified two additional raw-pre admission defects; parent now
+rejects later-day nonempty layer replacement without an explicit source snapshot
+and compares raw pre-storage with the scalar actually selected after input
+application, using that day frame's existing aggregate-storage tolerance. This
+is input coherence only; strict independent TOL007 publication is unchanged.
+Constructor layer initialization is retained when no explicit day-zero layers
+exist. Focused guard test passes; terminal consumer recapture after these final
+guards remains required. QA statically finds this selection coherent but retains
+frost-active end-to-end and actual-positive-clamp evidence holds.
+
+
+Named numerical advice from `residue_projection_advice` (read-only, not an
+acceptance reviewer) independently confirms the time-interval discrepancy:
+4006 active dt sum 3599.9999999998067s while represented endpoint differences
+sum 3600s, no gaps, maximum per-step discrepancy 1.723066134218243e-13s.
+It recommends a bounded common represented-interval correction under existing
+OFEROUTE Algorithm5 actual flux, Algorithm6 actual downstream integration and
+rev27 no-source-discontinuity-straddle authority. This changes floating-point
+step realization, not equations, CFL policy, forcing, mesh or limiter.
+
+Adopted bounded implementation intent: retain proposed clipped dt as a cap,
+choose its representable endpoint, round that endpoint down by one representable
+value if its realized duration exceeds the cap, then validate finite positive
+progress and existing time/CFL/breakpoint bounds. Use endpoint-minus-start as
+the SAME duration for physics, source/flux ledgers, upstream integral, trace,
+bins and clock advancement. Reject nonrepresentable progress or actual source
+breakpoint straddling; no epsilon/tolerance increase, forcing rescale, source
+replacement or residual-derived storage. A compensated second clock is not used.
+The existing near-breakpoint selector may skip a future breakpoint within
+1e-12s; do not silently absorb that issue. If exercised, retain the typed failure
+and separately attribute the exact selection defect.
+
+Required verification: original failed pulse and exact actual-step reconstruction;
+noninteger dt, represented no-progress, bound rounding, near-breakpoint rejection,
+partial bins/cutoffs, trace-on/off and booked/scheme outflow consistency plus
+existing full routing tests. Same two independent reviewers verify final code
+and evidence; the adviser cannot accept its design. No general solver redesign
+is selected. Cost remains unmeasured against the unchanged model budgets.
+
+Before this interval change, touched three-package strict Clippy passes in
+`routing-20261130-clippy-3756bf5b3f944f7db39915ae30972087.log`; its prior failed
+new-test length/float-compare diagnostics are retained separately and fixed by
+factoring assertions and comparing bit identities, with no new lint allowances.
+
+
+## Routing source freeze and terminal verification
+
+Frozen review cut: base `36c97783ae7186bed2bce225f790242627b5e374` plus
+`artifacts/completion/routing-20261130-review-final-source.patch`, SHA256
+`ee18cb62cf87cdaa54106ee8f609fed0e4cc0e5ee7d51ef0b203818689223ee5`.
+The exact diff contains raw pre-builder layer custody and typed consistency
+guards; staged transactional active publication and early same-day erosion
+handoff; actual routing/transfer ledgers; same-step compensated source/outflow
+accumulation; one represented step interval for physics/fluxes/clock; tests and
+status-only canonical prose/citation reconciliation. No physics equation, forcing,
+mesh policy, tolerance, dependency, branch or lifecycle promotion changed.
+Represented endpoint rounding uses guarded positive-finite IEEE bit predecessor
+to preserve the existing Rust1.85 MSRV (the initial next_down lint failure is
+retained). Daily snapshot cloning/rollback allocations and model costs remain
+unmeasured; no performance acceptance claim.
+
+Ran: 73/73 selected routing/real-consumer/guard/layout checks, run
+648fa027-de48-45fb-8540-73779377d375; retained successful traces in
+`routing-20261130-interval-consumers-85c61300362f4a9096bfa1ca532bcfef.log`.
+All eight captured JSONL vectors independently reconstruct under unchanged
+TOL007/008: original zero/positive consumers, unequal two-day vector, actual
+native serializer and four positive-clamp pulse cases. Results use prefix
+`routing-20261130-interval-` plus the capture stem and `-reconstruction.json`.
+`routing_interval_trace_reconstruction.py` and its retained result independently
+verify all eight pulse cases' completed ledgers/handoffs and traced upstream
+intervals: continuous 108000s window, exactly3600s source-active duration,
+no breakpoint straddle, accurate same-step source/outflow sums and strict closure.
+Four of eight pulse cases have actual positive roundoff clamps, not eight.
+
+Correctness and QA accept removing the obsolete four-resolution exploratory
+assertion that some unrelated single-lane resolution must have positive clamp.
+Its failed source/log remain historical; the retained eight-case required pulse
+vector includes the original failing10-cell/slope0.5 case and actual positive
+clamp witnesses. No required conservation failure was removed or converted
+to expected success. The unequal vector now explicitly proves bit-exact raw
+carry and inequality with prior reconciled storage. The actual native day2
+serializer proves nonzero freeze exchange; both reviewers withdraw the earlier
+claim that a complete frost-active consumer vector is missing. Thaw/nonzero
+pre-frozen carry remain broader coverage limits.
+
+Terminal current-cut checks: strict touched three-package Clippy PASS
+(`routing-20261130-terminal-clippy-a4f9b1ad1e8d430589f1896634a2af6c.log`);
+affected doctests PASS with zero examples (9163e7d55d144fdfa4d9b9f08322cb65);
+final guard/layout selection11/11 PASS, run0855a406-3493-41a7-be4b-c431d3f18761
+(log987e22a7635648d2921e544fe7f6b8a7). Source matches frozen patch, diff check
+and recorded added-line stub scan pass. Formatting applied; final check and
+full critical workspace regression follow at the local source checkpoint.
+
+Authority checks retain qualification HOLD: both unit-compliance checks PASS;
+EVAP strict BEI PASS10 rows; WATBAL BEI FAIL for the same three inherited
+EROD14/status/classification/absentINV040 findings; A0 FAIL because EVAP remains
+in_review/draft. Artifact `routing-20261130-terminal-authority-31127e8b4554473fa3cb8213265cd0c4.json`.
+No lifecycle promotion or anti-evasion/registry bypass. Contracts now report
+implemented daily ET and routing evidence truthfully while keeping event,
+identity, regime and admission holds. Authentic campaign remains0/12 and model
+CPU/wall/RSS unknown against unchanged targets; admission failures prevent
+qualification and campaign start under the adopted sequence.
+
+Eighteen mislocated relative-path captures were moved without byte changes into
+`artifacts/completion/relative-capture-attempts/`; original/retained paths and
+SHA256 values are recorded in `routing-20261130-relative-capture-custody.json`.
+No failure evidence was discarded. Final independent reviews and exact-checkpoint
+full regression remain pending; source is frozen for those checks.
