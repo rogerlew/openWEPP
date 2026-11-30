@@ -1,0 +1,132 @@
+{
+  "source": "fbdc6b3ec44509ea0fed09b197be43218fcd3c64",
+  "created": "2026-11-30T18:19:58.348527+00:00",
+  "purpose": "immutable input preparation; no model invocation; each eventual process requires separate fresh copy",
+  "cases": [
+    {
+      "case": "p61",
+      "source": "/workdir/openWEPP-ecohydrology-reset/tests/fixtures/erosion_single_ofe_p61",
+      "owned_copy": "/workdir/.cache/openwepp/retained/r0-qualification-20261130/inputs-6cf469c939834619aef7d1f48f66c69a/p61",
+      "files": [
+        {
+          "path": ".gitattributes",
+          "sha256": "6f56880d500140d68c3ce53575a9241ce83b9f9ed1814b803dadfbb2b552fb50",
+          "bytes": 424
+        },
+        {
+          "path": "README.md",
+          "sha256": "521f9aa95068bcc1b68be28770b46d15924118784932f6161208d08f096c452a",
+          "bytes": 1087
+        },
+        {
+          "path": "frost.txt",
+          "sha256": "b6f81ef2040b029e361b63be4bd9591dbc3a151b9ecae927805152e365521e53",
+          "bytes": 43
+        },
+        {
+          "path": "p61.cli",
+          "sha256": "5f31450d6328539b7eb5d6cb5e1bd860af3578fac932c493912fea80df4299a2",
+          "bytes": 282254
+        },
+        {
+          "path": "p61.man",
+          "sha256": "924daca719bcf16808720d8e10e70c3297a5e1a0c8e6fd1f81d6eb7f2d70b505",
+          "bytes": 3096
+        },
+        {
+          "path": "p61.run",
+          "sha256": "2168bf6eb1953cdd0cd237ecf1b678f7cf82d58d0ce792ed182d4e213a1eaa59",
+          "bytes": 330
+        },
+        {
+          "path": "p61.slp",
+          "sha256": "0ea06ec58a8e25ee533c44c044f3954c672d8c46c8ee1d18e534b675c70b5744",
+          "bytes": 159
+        },
+        {
+          "path": "p61.sol",
+          "sha256": "e0c1a7a795e70467cb62af266cc7ec9f86ccffc4127efc57ce0964969e3e44e6",
+          "bytes": 4687
+        },
+        {
+          "path": "pmetpara.txt",
+          "sha256": "7f67616e491e293a41ef3a79940108cf5de5cb0b780ab9728234ee1eb2aaf9b2",
+          "bytes": 2690
+        },
+        {
+          "path": "snow.txt",
+          "sha256": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba",
+          "bytes": 87
+        },
+        {
+          "path": "wepp_ui.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ],
+      "expected_days": 4018,
+      "expected_ofes": 1,
+      "expected_ofe_days": 4018
+    },
+    {
+      "case": "p102",
+      "source": "/workdir/openWEPP-ecohydrology-reset/tests/fixtures/erosion_multi_ofe_p102",
+      "owned_copy": "/workdir/.cache/openwepp/retained/r0-qualification-20261130/inputs-6cf469c939834619aef7d1f48f66c69a/p102",
+      "files": [
+        {
+          "path": "README.md",
+          "sha256": "8a4e18ec84a0e88bd21a627929cfff42cf997c1ce77f459099830631acfb96bc",
+          "bytes": 1250
+        },
+        {
+          "path": "frost.txt",
+          "sha256": "b6f81ef2040b029e361b63be4bd9591dbc3a151b9ecae927805152e365521e53",
+          "bytes": 43
+        },
+        {
+          "path": "p102.cli",
+          "sha256": "05aec431a2d033f01f0844b7f396b8cf973d03737df8a6acbd652c995cbadf11",
+          "bytes": 260214
+        },
+        {
+          "path": "p102.man",
+          "sha256": "61b696985cc7e382cf3d0b323f1ad30be199a665eabe9c663c30de1ab5cdfa2c",
+          "bytes": 11932
+        },
+        {
+          "path": "p102.run",
+          "sha256": "1cabf3319ccf83baaf00d4c94c6de6804a09918307f162275b58fc6ea64b577f",
+          "bytes": 343
+        },
+        {
+          "path": "p102.slp",
+          "sha256": "c9a641285332da593a093773960b132cfe1460043f3cf0bf45aac74db45a0e06",
+          "bytes": 205
+        },
+        {
+          "path": "p102.sol",
+          "sha256": "e66ac38f4d08d00b63190782ccf1d320f710a113df3a683d425a6b78be953b2a",
+          "bytes": 1694
+        },
+        {
+          "path": "pmetpara.txt",
+          "sha256": "7f67616e491e293a41ef3a79940108cf5de5cb0b780ab9728234ee1eb2aaf9b2",
+          "bytes": 2690
+        },
+        {
+          "path": "snow.txt",
+          "sha256": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba",
+          "bytes": 87
+        },
+        {
+          "path": "wepp_ui.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ],
+      "expected_days": 3652,
+      "expected_ofes": 2,
+      "expected_ofe_days": 7304
+    }
+  ]
+}

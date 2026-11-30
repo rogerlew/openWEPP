@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "bash",
+    "-c",
+    "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo build --release --locked -p openwepp-runner --bin openwepp-cli-hill"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source": "0046f9c49bf6c5ea4abf3a1b94353dc3746e0b5d",
+  "start": "2026-11-30T18:19:01.710020+00:00",
+  "status": " M crates/openwepp-runner/src/hillslope/03_tests.rs\n M docs/work-packages/20261126-reset-baseline-qualification-001/package.md\n?? crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-format-20261130-1.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-format-20261130-2.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-format-20261130-3.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-format-20261130-4.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-nextest-20261130-1.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-nextest-20261130-2.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-nextest-20261130-3.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-runner-clippy-20261130-1.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/r0-admission-runner-clippy-20261130-2.log\n",
+  "exit": 0,
+  "end": "2026-11-30T18:20:12.700038+00:00",
+  "binary": "/workdir/.cache/openwepp/retained/r0-qualification-20261130/f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe/openwepp-cli-hill",
+  "sha256": "f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe",
+  "bytes": 12045912
+}

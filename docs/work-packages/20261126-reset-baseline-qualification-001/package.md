@@ -1,26 +1,31 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 QUALIFICATION CONTINUATION CORRECTIONS ACCEPTED;
-OVERALL QUALIFICATION HOLD. Full correctness is now PASS: **2,446 passed,
-zero failed, 33 skipped**, on tested source
-`7729b05cad6178e1ab81e053a9da8c85b7f4d87d` (run 1a1e69db).
-All 81 previous assurance failures are resolved by the canonical exact-source
-adoption transaction; no tests were erased or historical evidence relabeled.
-The three WATBAL binding defects are corrected with reviewed equivalent
-reference/test changes. Strict BEI still fails on 30 existing deferred science
-bindings, and A0 still fails on draft/in_review EVAP. No lifecycle promotion.
+Status: 2026-11-30 bounded completion audit — final regression pending;
+OVERALL QUALIFICATION HOLD. Prior full correctness PASS: 2,446 passed,
+zero failed, 33 skipped at `7729b05cad6178e1ab81e053a9da8c85b7f4d87d`.
+New parser preparation PASS 1/1 on the recorded worktree; current exact-clean
+full verification is next. Production/Cargo/physical fixtures remain unchanged.
 
-Authentic campaign: **0/12**, no retry consumed. Model CPU/wall/RSS remain
-NOT MEASURED against the unchanged 500/550 us per completed OFE-day and all
-other targets below. No campaign release binary was built/frozen. Nine advisory
+The concrete sampled-coupling blocker is **INV-EVAP-026 selector custody**:
+production leaves the outside-water selector at zero, while reconstructing it
+from DC01's mixed-source WB14 result would require an unadopted source/cadence
+mapping. Independent correctness and QA agree that neither total infiltration
+nor local-plus-surface minus all-source runoff is an established replacement.
+See the final boundary section for exact anchors and the narrowly proposed scope.
+
+Seven additional WATBAL BEI entries now expose existing authority (five exact
+invariant mappings plus two WB12 entries under flagged INV105); 23 deferred
+families remain. EVAP v35 fixes guard/branch/BEI wording and records the concrete
+selector gap. No lifecycle approval: full profile/readiness completeness remains
+pending and A0 still fails. Earlier assurance corrections remain accepted.
+
+Authentic campaign **0/12**, infrastructure retry unused. Model CPU/wall/RSS
+remain NOT MEASURED against unchanged 500/550 us per completed OFE-day and all
+other targets below. The actual release binary is built and preserved (SHA256
+`f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe`);
+parser-confirmed full inputs and copies/hashes are retained. Nine advisory
 findings and broader energy lint retain their release/global quality holds.
-
-Daily residue/ET/routing repairs remain independently accepted within their
-original limits. Actual p61/p102 crop coefficients exclude growth/senescence
-mass production in these sampled blocks; broad event completeness is not
-silently imposed as their prerequisite. This does not change frozen admission.
-The smallest next direction is EVAP lifecycle/evidence adjudication and the
-existing WATBAL deferred-binding families, not an automatic crop migration.
+No broad crop/management migration is imposed on the no-event sampled cases.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -4310,3 +4315,157 @@ fixing introduced float-comparison lint in attempt 1; no suppression or epsilon
 relaxation. Formatting PASS in `r0-admission-format-20261130-4.log` and
 `git diff --check` PASS. Full terminal regression and independent review remain
 pending; focused counts are not a workspace qualification claim.
+
+Ran: release build PASS, exit 0, optimized `openwepp-cli-hill`, retained log and
+metadata `artifacts/completion/qualification-release-build-51365a583fe145089b84207238bb3833.{log,json}`.
+Binary SHA256 `f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe`,
+12,045,912 bytes, preserved under
+`/workdir/.cache/openwepp/retained/r0-qualification-20261130/f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe/openwepp-cli-hill`.
+Build began at 0046f9c49 with the parser-only test diff now committed as
+fbdc6b3ec; production/Cargo/toolchain inputs were unchanged. Later authority edits
+cannot silently confer admission; reconcile exact source before campaign launch.
+
+Fresh byte-identical input seed copies and per-file SHA256 are retained in
+`artifacts/completion/qualification-input-copies-6cf469c939834619aef7d1f48f66c69a.json`.
+No source fixture changed. Each eventual invocation needs its own fresh copy.
+Prepared binary dynamic dependencies, available CPU affinity, timing-tool versions
+and observational host load are in
+`artifacts/completion/qualification-20261130-prepared-runtime.json`.
+These are preparation measurements only; no model invocation or cost denominator.
+The package owns retained binary/input storage and its Nix pin until qualification
+reproduction no longer needs them or custody is explicitly transferred.
+
+Implementation reassessment: the remaining 25 mappings are distinct substantive
+binding exposures, not safe bulk keyword edits. No scientific contradiction has
+been found. Continue in bounded family increments beginning WB12; lack of a
+one-turn implementation is not a new owner boundary. All new binding IDs require
+independent review and remain flagged until verified. Campaign remains 0/12.
+
+EVAP current-readiness review by `/root/correctness` identifies concrete,
+existing-authority documentation defects rather than an automatic veto from
+implementation gap labels. Accepted first correction increment: expose the
+missing INV-EVAP-025 condensation/negative-transpiration guard-map row; qualify
+the LAI partition as manual-only consistently with INV-EVAP-022; normalize the
+residue-custody BEI review-gate vocabulary while retaining prior v32/v33 review
+history. Intended writes are EVAP core/guard/BEI/revision history only; no runtime,
+physical law, tolerance, lifecycle approval or gap closure. Selected checks are
+unit and strict BEI plus same-reviewer verification. Broader profile/calibration
+posture, per-vector evidence and dual promotion review remain open. Before any
+large schema pass, independently trace the actual sampled PMET post-ET path
+against pinned evappm 460–523; GAP009/010's historical labels alone do not prove
+that later condensation/upper-limit/soil-extraction migrations are missing.
+
+Same-reviewer Static verification `/root/correctness`: INV025 guard exposure
+accepted. Accepted wording fixes remain: qualify Algorithm step 3 as manual-only
+as well as the mutated-state paragraph; label prior review/vector evidence
+retained/attributable rather than binding authority. Canonical INV004 is binding.
+
+The same reviewer independently traced pinned `evappm.for:461–523` to current
+surface ET/extraction and found common-path state/formula equivalence, including
+residue-surplus/negative-raw-Es returns, partial-depth/exhaustion and final actual
+flux. INV029 explicitly adopts the positive-small soil-water preservation
+exception. Therefore GAP009/010's blanket missing-migration wording is stale;
+do not launch another EVAPPM migration. A concrete separate INV026 custody bug
+exists: runner initializes `outside_water_depth_m=0`, WB14 updates only
+`same_pass_infiltration_m`, and post-ET redistribution selects the frozen-adjusted
+cap solely from `outside_water_depth_m>1e-6`. The true predicate cannot be excluded
+from the multi-year sampled inputs. Implementer is tracing pinned `fin` and the
+canonical existing producer mapping before any runtime fix; equating cumulative
+infiltration and `fin` without that proof is prohibited. This is a candidate
+existing-authority ET/routing integration correction, not yet an implemented fix
+or a proved out-of-scope boundary.
+
+Additional accepted doc-readiness work, if this path remains in scope: explicit
+calibration/identifiability posture and readiness matrix (no fitting/empirical
+claim), Unit-Governance Map, owner-contract aliases, branch-priority/parameter
+provenance exposure, and per-vector evidence mapping. Existing authoritative
+constants and external parameter ownership must be conserved. The reviewer
+reports no need for new ET physics or calibration to document these obligations;
+NOT_CALIBRATION_READY / NOT_ASSESSED must remain truthful where appropriate.
+Defined-spec approval still requires two complete independent reviews and
+same-reviewer fix verification. Neither a full green test count nor schema
+compliance alone establishes sampled qualification.
+
+### Concrete scientific stop: INV026 selector custody
+
+Static: `/root/admission` traced a candidate `fin` reconstruction and then
+withdrew it after checking the actual producer and existing tests.
+`/root/correctness` independently confirms the withdrawal. No production edit
+has been made. This is an unresolved existing-authority producer/source-cadence mapping boundary under
+the owner's continuation, not an administrative task-size or draft-label stop.
+
+- Runner `00d_authority_runtime_impl.rs` seeds `outside_water_depth_m=0`; WB14
+  `direct_runtime/runoff.rs:238–247` updates only same-pass total infiltration.
+  ET `evapotranspiration.rs:441–444` consequently never selects INV026's positive
+  outside-water frozen-adjusted lower-layer cap in production.
+- Pinned `watbal_hourly.for:344–385` forms signed `fin` from local supply,
+  interception, surface runon and runoff, with a downstream negative fallback.
+  Hillslope lateral carry is added separately to hourly `xfin` at 471–473;
+  the post-ET branch at 573 still tests `fin>1e-6`. Channel-specific handling
+  is not authority for the sampled hillslope lanes.
+- Current `SC-RUNOFFPART-001#INV-RUNOFFPART-031` DC01 intentionally combines
+  local, surface and lateral supply before the nonlinear WB14 partition.
+  R4J carries are already on recipient-area depth basis. Do not introduce a
+  second effective-width/area normalization. The emitted WB14 runoff is
+  post-depression, all-source runoff, with no source-specific runoff attribution.
+- Therefore `local + surface - WB14_Q` equals
+  `total infiltration + depression delta - lateral supply` under current
+  closure; it is not proved equivalent to baseline `fin` or the PERC018
+  local-liquid infiltration selector. Using total infiltration is also not
+  equivalent. A carry-only or depression-retention case can change the cap
+  predicate. Later R4A frost-retained liquid cannot silently be moved before ET
+  to define this selector. No proportional split, source priority, reconstructed
+  history, or signed-water clamp is authorized by existing authority.
+
+Required next scope is narrowly the **INV-EVAP-026 / INV-PERC-018 / DC01 selector
+source-and-cadence adjudication**, followed by producer-owned signed predicate
+custody and actual producer→two-layer frozen-cap tests. Decide whether and how
+the current mixed-source WB14 law preserves baseline `fin`/`xfin` selection,
+including depression and frost-retention timing. If no current mapping is
+scientifically valid, explicitly adopt the required source separation/authority
+amendment before implementation. This is not a request for management history,
+a general crop/root migration, solver redesign or new calibration.
+The exact divergence predicate is positive authoritative outside water above
+`1e-6 m`, a lower layer with frozen water, and post-ET liquid above `UL-frzw`;
+the stored multi-year p61/p102 inputs cannot statically exclude that overlap.
+No authentic run is admitted to discover it by bypassing the frozen gates.
+
+Independent preparation is complete: parser spans/selectors, unchanged input
+copies/hashes, pinned release binary and environment custody. Remaining broad
+EVAP profile/calibration-posture completeness and 23 WATBAL deferred families
+are explicitly pending; no unsupported full lifecycle approval is claimed.
+Stop dependent production/campaign work at the concrete selector boundary;
+finish bounded correction review, applicable direct checks and exact-source
+full regression. Campaign remains 0/12, infrastructure retry unused, all model
+cost targets NOT MEASURED. Historical 573-minute accounting is not a renewed
+allowance; this continuation has used no additional model invocation allowance.
+
+### Review disposition before exact-source regression
+
+Static: same independent correctness reviewer `/root/correctness` returns
+PASS-WITH-NOTES for current EVAP v35 corrections/gaps, WATBAL five exact mappings
+and flagged INV105, and the parser-only test. Same independent QA `/root/qa`
+accepts these bounded changes and the concrete source/cadence HOLD rationale.
+Neither approves contract lifecycle or model qualification. Existing accepted
+runtime repairs were not reimplemented. INV105 remains visibly flagged as a
+binding addition; both reviews verify that it exposes retained authority only.
+
+All accepted review fixes are implemented: both manual-LAI statements agree;
+INV025 has an exact guard; BEI evidence is retained/attributable rather than
+called authority; WB12 reconciled identity is not raw conservation evidence.
+QA's formatter-evidence finding is cured by actual `cargo fmt --all -- --check`
+PASS. Anti-evasion PASS and AUTH11/EROD14 PASS 5/5 (run d65908db) are retained in
+`artifacts/completion/qualification-resumed-check-b0d8b3e42e854cbcae3c89c8db7d64b6*.{log,json}`.
+QA's test-identity finding remains pending exact-clean full regression: early
+parser/clippy logs identify 0046 plus uncommitted test bytes, not an exact tested
+fbdc commit. Do not relabel them. Current direct checks are in
+`qualification-20261130-direct-checks-41c35240eea34c49b8a5c01df384cda0.json`:
+EVAP/WATBAL units PASS, EVAP strict BEI PASS10, WATBAL strict PASS-DEFERRED exit1
+(23 rows), A0 FAIL on draft EVAP. Required failures remain failures.
+
+Evidence correction: implementer's claim that `evap-v35-*-admission.log` proved
+successful checks was inaccurate. The existing binding log records only
+`python: command not found`; the named unit/diffcheck logs do not exist. Preserve
+the failed log; it supplies no PASS evidence. Parent's captured `.venv/bin/python`
+direct checks and correctness reviewer's actual direct checks supply the current
+unit/BEI results. No test or failure record was removed.

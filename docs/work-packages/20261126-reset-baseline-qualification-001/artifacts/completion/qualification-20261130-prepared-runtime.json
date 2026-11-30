@@ -1,0 +1,37 @@
+{
+  "utc": "2026-11-30T18:21:36.001144+00:00",
+  "source": "fbdc6b3ec44509ea0fed09b197be43218fcd3c64",
+  "binary": "/workdir/.cache/openwepp/retained/r0-qualification-20261130/f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe/openwepp-cli-hill",
+  "binary_sha256": "f53f0a1d95b7e0893cedb0caee2a341f08834699909ed4129bbc4b5f2cfb3bbe",
+  "allowed_cpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "proposed_fixed_cpu": 0,
+  "ldd": "\tlinux-vdso.so.1 (0x00007d151ab15000)\n\tlibc.so.6 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libc.so.6 (0x00007d1519c00000)\n\tlibm.so.6 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6 (0x00007d1519f08000)\n\tlibgcc_s.so.1 => /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libgcc_s.so.1 (0x00007d151aae0000)\n\t/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/ld-linux-x86-64.so.2 => /lib64/ld-linux-x86-64.so.2 (0x00007d151ab17000)\n",
+  "time_version": "time (GNU Time) UNKNOWN\nCopyright (C) 2018 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by David Keppel, David MacKenzie, and Assaf Gordon.\n",
+  "timeout_version": "timeout (uutils coreutils) 0.10.0\n",
+  "load_at_preparation": [
+    1.4130859375,
+    1.11181640625,
+    1.18017578125
+  ],
+  "campaign_runs": 0,
+  "model_only_cost": "NOT_MEASURED",
+  "instrumentation": "whole-process /usr/bin/time upper bound; no guessed overhead subtraction",
+  "source_identity_note": "release built from0046 plus test-only parser diff now committed fbdc6b3ec; later edits currently canonical authority only; final source reconciliation required before launch"
+}

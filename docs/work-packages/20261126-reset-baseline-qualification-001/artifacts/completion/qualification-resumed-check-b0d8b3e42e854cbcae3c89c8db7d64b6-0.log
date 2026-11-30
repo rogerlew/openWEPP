@@ -1,0 +1,6 @@
+{"argv": ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "cargo fmt --all -- --check"], "cwd": "/workdir/openWEPP-ecohydrology-reset", "source": "fbdc6b3ec44509ea0fed09b197be43218fcd3c64", "worktree": true, "start": "2026-11-30T18:36:59.104459+00:00"}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{"exit": 0, "end": "2026-11-30T18:37:01.264624+00:00"}
