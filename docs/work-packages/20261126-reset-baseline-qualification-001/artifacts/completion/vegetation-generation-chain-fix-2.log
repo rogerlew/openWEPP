@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s
+────────────
+ Nextest run ID d5c4165b-ccdb-4ff0-a4e1-5cbcd7d6abf5 with nextest profile: default
+    Starting 1 test across 1 binary (11 tests skipped)
+       START [         ] (1/1) openwepp::vegetation_boundary_authority_contract assurance_receipts_form_the_recorded_generation_chain
+
+running 1 test
+test assurance_receipts_form_the_recorded_generation_chain ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+        PASS [   0.005s] (1/1) openwepp::vegetation_boundary_authority_contract assurance_receipts_form_the_recorded_generation_chain
+────────────
+     Summary [   0.005s] 1 test run: 1 passed, 11 skipped
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s

@@ -1,3 +1,4 @@
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
 use std::process::Command;
@@ -96,6 +97,63 @@ fn json_number_after(text: &str, key: &str) -> f64 {
     value
         .parse::<f64>()
         .unwrap_or_else(|error| panic!("invalid numeric JSON value for {key}: {error}"))
+}
+
+fn json_string_after(text: &str, key: &str) -> String {
+    let marker = format!("\"{key}\": \"");
+    text.split_once(&marker)
+        .unwrap_or_else(|| panic!("missing string JSON key {key}"))
+        .1
+        .split_once('"')
+        .unwrap_or_else(|| panic!("unterminated string JSON key {key}"))
+        .0
+        .to_owned()
+}
+
+fn receipt_chain_reaches_historical_generation(identity: &str, historical: &str) {
+    let mut predecessor_by_generation = BTreeMap::new();
+    for entry in fs::read_dir("assurance/v2/transactions").expect("read assurance transactions") {
+        let path = entry.expect("read receipt entry").path();
+        if path.extension().and_then(|extension| extension.to_str()) != Some("json") {
+            continue;
+        }
+        let receipt = fs::read_to_string(&path)
+            .unwrap_or_else(|error| panic!("read receipt {}: {error}", path.display()));
+        if !receipt.contains("\"old_generation_id\": \"")
+            || !receipt.contains("\"new_generation_id\": \"")
+        {
+            continue;
+        }
+        let old = json_string_after(&receipt, "old_generation_id");
+        let new = json_string_after(&receipt, "new_generation_id");
+        assert!(
+            predecessor_by_generation.insert(new.clone(), old).is_none(),
+            "ambiguous predecessor receipts for generation {new}"
+        );
+    }
+    let current_generation = json_string_after(identity, "generation_id");
+    let expected_first_predecessor = json_string_after(identity, "previous_generation_id");
+    let mut current = current_generation.clone();
+    let mut seen = BTreeSet::new();
+    loop {
+        assert!(
+            seen.insert(current.clone()),
+            "cyclic assurance generation chain at {current}"
+        );
+        let predecessor = predecessor_by_generation
+            .remove(&current)
+            .unwrap_or_else(|| panic!("missing predecessor receipt for generation {current}"));
+        if current == current_generation {
+            assert_eq!(
+                predecessor, expected_first_predecessor,
+                "identity previous generation disagrees with current receipt"
+            );
+        }
+        if predecessor == historical {
+            return;
+        }
+        current = predecessor;
+    }
 }
 
 fn inclusive_section<'a>(text: &'a str, start: &str, end: &str) -> &'a str {
@@ -542,7 +600,10 @@ fn assurance_receipts_form_the_recorded_generation_chain() {
     ] {
         assert!(terminal_residue.contains(required));
     }
-    assert!(identity.contains("90313e7b476cb5366605a1a708c29b5c2eeb68ecac36f90b00b9160b882c4fd8"));
+    receipt_chain_reaches_historical_generation(
+        &identity,
+        "90313e7b476cb5366605a1a708c29b5c2eeb68ecac36f90b00b9160b882c4fd8",
+    );
     assert!(impact.contains(
         "initial `SC-PLANT-001.md` | `3208ab181e5eb9261a51bb3d8ea63d25c133244b8cf25b6949b4f4eb3a26cc1f`"
     ));

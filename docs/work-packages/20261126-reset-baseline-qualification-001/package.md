@@ -4,9 +4,11 @@ Status: 2026-11-30 soil holds resolved; baseline-prefix diagnostic accepted.
 Owner-adopted baseline-IDAT zero-TLIVE lane is implemented and focused-reviewed; corrected full regression and fresh cost are pending.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
-first TLIVE full-tested source `66c643aa27b27d397a1ce422ee5ad284e93e3671`
-returned 2403 PASS /89 FAIL /36 skipped. The 88 newly exposed assurance/test
-issues are corrected with 166/166 focused PASS; exact corrected full is pending.
+latest TLIVE full-tested source `6e90c37391c9c96c792fdebe917fb52d6f4e5a5f`
+returned 2490 PASS /2 FAIL /36 skipped. Remaining failures are the known
+compatibility p313 day74 selector and a historical assurance ancestry assertion;
+the latter is now corrected and focused-reviewed without changing production.
+The next in-scope zero-capacity predicate is entering contract-first execution.
 Prior cost binaries at `93ea75375201721488cb9b7c78afdd91fa6c68a2` are historical.
 No push, separate `/workdir/openWEPP` untouched, authentic campaign **0/12**.
 
@@ -20,8 +22,9 @@ CPU upper/build. Proof+cap wall2.1241–2.1473us/Daily transaction and
 peak childRSS19.7461MiB; exact binaries/argv retained below. These establish
 bounded diagnostic feasibility only: authentic, cold, scaling and whole-run
 acceptance remain unmeasured. Modified TLIVE source cannot reuse those costs;
-initial new-mode builder cost is54.6728us CPU upper/build with161.918MiB
-capture-inclusive RSS; production trajectory/RSS acceptance remains unmeasured.
+capture-disabled builder cost at6e90c3739 is40.329us CPU upper/build with
+19.65625MiB peak childRSS. Initial54.6728us/161.918MiB capture-inclusive result
+is retained as superseded diagnostic evidence; trajectory acceptance is unmeasured.
 
 Resolved: p102 bundled sediment-output alias, obsolete output-request rejection,
 independent terminal-egress evidence; bounded sealed no-IRS cap proof with
@@ -6249,3 +6252,83 @@ execution, original capture-inclusive results preserved; warm-control reuse is
 accepted because no orchestrator/production arithmetic changed. Public runfile
 contract now documents the already-implemented optional selector and links its
 narrow canonical regime; no new behavior or lifecycle authority added.
+
+
+Capture-disabled measurement at exact6e90c37391c9c96c792fdebe917fb52d6f4e5a5f:
+release runnerSHA088289328a6ec732d8082fbe13798f767ec7c722eda0d0de21204debce7f7802;
+compilerJSONLSHAd038faeb247ef7c95ef9206ddba4fcc196eb057f7d482ea8028a915c34a3346f.
+QA independently verified clean scopedsource/build/retainedbinary custody and
+five2000-build batches with zero retained receipts. CPUupper40.329us/build,
+wallbatches40.3824725/39.809737/39.5206465/39.6190085/39.741458us/build,
+RSS19.65625MiB; rc0/protocolvalid. Warmcontrolbc7.7106us/completedOFEday remains
+reusable because orchestrator/production arithmetic unchanged. The original
+capture-inclusive54.6728us/161.918MiB probe remains valid only as its explicitly
+instrumented diagnostic and is not substituted for production cost. No complete
+new-mode trajectory/cold/scaling/authentic claim. Retained binaries under
+`/workdir/.cache/openwepp/retained/tlive-nocapture-6e90c37391c9/` and
+`/workdir/.cache/openwepp/retained/tlive-bc695fbaacdf/`; package owns retention
+until qualification closure/replacement, original pinned build environment
+remains required. Final full workspace at6e90 is running, raw
+`tlive-full-6e90c3739.log`; no Rust/contract edits during this freeze.
+
+
+Next-proof scientific reassessment before implementation: independent correctness
+identified and advisor fin_resolution confirmed that raw-Ep sign/history is NOT
+required for the new zero-plant-capacity case. Earlier raw-sign proposal is
+withdrawn for this narrow branch; it belonged to the positive-capacity theorem.
+Pinned IDAT290–312 yields A=0; WATBAL344–346 clears carry, WATBAL926–933 and
+SWU110–119 only create/consume plant carry under A>0. More strongly, WATBAL334–343
+handles arbitrary admissible nonnegative carry: above1e-8 it transfers into
+plant/residue interception and cancels; below/equal1e-8 its maximum addition is
+the cutoff. Thus fin<=round(round(P+1e-8)+M) separately in f64/f32, preserving
+nonnegative residue/runoff deductions. K=0 means PLANT capacity only; residue
+capacity may remain positive. No extra raw-sign receipt, water store or new
+history is needed. Negative raw Ep alone does not disqualify this theorem.
+
+Prospective remaining zero-capacity predicate stays within adopted follow-on:
+sealed actual pre-growth plant-capacity receipt, explicit baseline-IDAT mode,
+existing consecutive successful PMET-cleanup/run-day/lane custody, actual-
+compute-only admission, authoritative P/M and all source reconciliation, Daily
+single-OFE exclusions, first-day unknown, inactive-only dual bound<=1e-6.
+Preserve old active/hourly predicates and EVAP025. Canonical EVAP026/crossbinding
+amendment then RED must precede implementation; tests include negativeEp,
+large/small carry transfer, threshold disagreement, positive residue/runoff,
+stale/replay/rollback and actual opt-in consumer. zero_cap_proof has read-only
+preparation only; no source changes until full6e freeze is released.
+
+
+Ran final TLIVE full at6e90:2492 executed,2490PASS/2FAIL/36skip in759.630s.
+Raw log/copiedJUnit/JSON retained as `tlive-full-6e90c3739*`. All88 earlier
+assurance-currentness/syntheticidentity/version/seam issues no longer fail;
+the current run reveals one historical ancestry assertion previously satisfied
+because its known90313...generation happened to be the immediate predecessor.
+After legitimate typed adoption, chain is e2c94...<-16e842...<-90313... .
+Test must verify preserved ancestry rather than searching current identity text
+for a fixed ancestor. tlive_tests owns this bounded test-only correction;
+correctness reviewer verifies it. Original historical receipts/content markers
+remain unchanged. The other failure is unchanged default compatibility p313 at
+day74, baseline-fin selector missing. New opt-in TLIVE lane source/focused/cost
+is accepted within its envelope; no qualification/campaign/lifecycle PASS.
+Full source freeze released after copied evidence; next critical proof increment
+will retain exact-source full regression. Test-only ancestry repair gets focused
+execution now and is included in that next full, with no retrospective claim
+that full6e had only1failure.
+
+
+Historical ancestry test correction independently accepted: start at current
+generation_id, require first receipt predecessor to match identity.previous,
+then traverse retained receipts to90313... with missing/cycle/ambiguity failures.
+All named historical receipt/content assertions unchanged. Exact integration
+test and strict root-test Clippy PASS in
+`artifacts/completion/vegetation-generation-chain-fix-2.log`; initial incomplete
+traversal finding retained and same reviewer verified correction. No production
+code change. Full6e remains recorded2490/2; this focused correction closes its
+new test-only failure prospectively. The original compatibility p313 hold remains.
+
+Checkpoint disposition: explicit zero-TLIVE lane implemented, dual focused/source
+review accepted, independent arithmetic reconstruction accepted, bounded fresh
+capture-disabled builder cost accepted. A0/qualification remainHOLD; authentic0/12.
+Release next in-scope zero-capacity predicate authoring/RED/implementation to
+zero_cap_proof as sole writer after this preservation commit. Use corrected
+zero-K theorem above, no rawsign/newhistory machinery, preserve strict unknown
+cases and original compatibility regression. Parent owns package and final gates.
