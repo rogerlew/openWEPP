@@ -1,11 +1,13 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — further hold resolution authorized and underway.**
+Status: **2026-12-01 — completed-prefix runtime measured; qualification HOLD.**
 The adopted baseline-IDAT zero-TLIVE lane and narrow Daily
 inactive proof are implemented and independently accepted within scope.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`.
-Exact final tested source: `79b4d80ea15633529ab4da9e8e3b8900b5199044`; full
+Latest test-only prefix source: `54150518611d078a8b58501cd157973dcd9b4cb1`.
+Production/contracts unchanged from full-tested
+`79b4d80ea15633529ab4da9e8e3b8900b5199044`; full
 workspace **2,504 executed / 2,502 PASS / 2 FAIL / 36 skipped**, 760.764 test
 seconds, exit100. The two retained failures are compatibility p313 at day74
 and opt-in p313 at day84. The earlier assurance ancestry failure is resolved.
@@ -13,16 +15,17 @@ No push; separate `/workdir/openWEPP` untouched; authentic campaign **0/12**.
 
 Performance targets remain **500us CPU /550us wall per completed OFE-day**,
 182.625 CPU /210 wall seconds per ten-OFE-century; native ET250us, cold
-750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Fresh fixed release
-probes at the exact source above measure **40.9697us CPU upper/input build**
-for the baseline-IDAT builder and **7.6492us CPU upper/completed OFE-day** for
-a separate warm control. Peak child RSS is19.59766/19.58594MiB respectively.
-Each probe uses one warmup plus five2000-unit batches, wait4 user+system,
-including startup/setup without subtraction. These distinct denominators must
-not be combined into a new-mode trajectory rate. Authentic, cold, scaling,
-whole-run and new-mode completed-day cost remain **NOT MEASURED**; deployable
-feasibility is not established by these component/control probes. Raw batches,
-release source/binary identities and independent QA are retained below.
+750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. The actual opt-in
+83-day prefix now measures **226.1904us CPU/completed OFE-day**, including
+process startup, setup, executor, closure and output costs without subtraction.
+Five independent processes: CPU214.65–241.10us/day, wall244.80–247.67us/day,
+peak RSS35.84375MiB. One preceding correctness warmup also passed; all six
+produce identical WAT/PASS/provenance bytes. Independent source/output/conservation verification accepted this prefix.
+This demonstrates bounded prefix feasibility only: authentic, full-trajectory,
+representative cold, native and scaling targets remain **NOT MEASURED**.
+The prior builder40.9697us/input and warm-control7.6492us/day remain separate
+component/control evidence and are not added to these costs. No century or
+whole-run extrapolation is claimed. Raw results and retained binaries are below.
 
 This continuation resolved actual pre-growth TLIVE/WB15 provenance, private
 PMET producer custody, strict source/phase/cleanup/commit checks, and the tiny
@@ -43,9 +46,9 @@ active fin. A0 still rejects draft EVAP; six WATBAL binding follow-ons, nine
 dependency advisories and broader inherited lint remain separately recorded.
 None was waived or promoted to unlock the campaign.
 
-Next recommended bounded scope: investigate baseline residue-interception and
-IRS runoff operand custody for day84, alongside completed-run performance
-feasibility before further physics implementation. Pinned IDAT uses all three
+Next recommended bounded scope: establish baseline melt-peak and final INFPAR
+conductivity custody at the actual day84 IRS phase, then evaluate the exact
+zero-runoff branch before considering any further physics implementation. Pinned IDAT uses all three
 rmogt pools, rescov and IDAT-stage snow cover; the PMET residue snapshot is not
 that receipt. Melt above1e-4 also needs the governing IRS runoff branch. An
 active classification requires a separately supported lower-bound theorem or
@@ -6695,3 +6698,93 @@ whitespace, both Python AST parses and formatting. The ignored release test has
 NOT RUN at this premeasurement freeze. No production or canonical authority
 changed. Parent reviewed the terminal diff and approves this bounded experiment;
 this GO does not admit the unchanged authentic campaign or qualify the model.
+
+### Completed-prefix measurement at 541505186
+
+Ran: exact release build and fixed protocol both exit0 at
+`54150518611d078a8b58501cd157973dcd9b4cb1`. One warmup and five independent
+processes each completed83 OFE-days with active groundwater configuration,
+streamed WAT/PASS/provenance, terminal TLIVE reconciliation and hydout closure.
+All outputs were byte-identical; source and fixture hashes remained unchanged.
+Raw evidence: `artifacts/completion/zero-k-prefix-cost-{release-build-source,
+frozen,result}.json`, compiler JSONL/stderr, execution/run logs and
+`zero-k-prefix-cost-outputs/{warmup,run-0,run-1,run-2,run-3,run-4}/`.
+
+| Repetition | CPU us/completed OFE-day | Wall us/completed OFE-day | RSS MiB |
+| --- | ---: | ---: | ---: |
+| 0 | 241.0964 | 244.8048 | 35.84375 |
+| 1 | 228.1325 | 247.3556 | 35.84375 |
+| 2 | 214.6506 | 247.6733 | 35.84375 |
+| 3 | 230.2651 | 246.0237 | 35.84375 |
+| 4 | 216.8072 | 247.2812 | 35.84375 |
+
+CPU mean226.1904, sample SD10.7677us/day; wall mean246.6277, sample
+SD1.1977us/day. Denominator is415 measured completed OFE-days, excluding the
+separate83-day warmup. wait4 CPU is child user+system, including process startup
+and setup without subtraction. Wall includes the harness's10ms exit-polling
+resolution, so these are conservative process-cost observations, not isolated
+model-interval measurements. CPU affinity is logicalCPU0. All measured values
+are below500CPU/550wall us/day and one-OFE144MiB RSS screening ceilings; this
+short prefix cannot establish full-trajectory, representative cold, native,
+10/19-OFE scaling or century acceptance. Those remain NOT MEASURED. No extra
+repetitions or authentic campaign calls were consumed.
+
+CompilerJSONL SHA256
+`0b390631d81be60a7906c36b21c52d58a558dedd64fbe0454a99beed2ea67a9c`;
+runner binarySHA256
+`807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5`.
+Retained binary directory:
+`/workdir/.cache/openwepp/retained/zero-k-prefix-54150518611d/`.
+This package owns retention until qualification closure or explicit replacement,
+with the existing pinned Nix environment retained. Model source/contracts remain
+identical to79b4d80ea; only the new ignored test and experiment scripts differ.
+No full-workspace rerun was selected for this bounded test-only increment;
+2502PASS/2FAIL/36skip remains the prior exact-source full result, not a claim
+about a newly executed suite. Independent final output verification accepted this prefix; details follow.
+
+### Independent final prefix acceptance and remaining boundary
+
+Ran: `prefix_qa` independently accepted frozen541505186 after verifying clean
+scoped source, compilerJSONL and retained runner hashes (16,928,120-byte binary),
+all nine fixture hashes and all six successful process logs. Each output set has
+83 exact chronological JSONL days1–83 for OFE1; independent PyArrow metadata
+confirms83 WAT and83 PASS rows. All three output hashes match across all six sets.
+Independent raw-operand stream-identity reconstruction, including liquid/frozen
+stores and watpdg, has maximum absolute residual1.2612133559741778e-13mm,
+below the existing1e-11mm per-element guard. QA independently recomputed the
+226.190361us/day pooled CPU, all five wall/CPU values and35.84375MiB RSS.
+No publication residual was used to infer a missing operand.
+
+Disposition: this bounded diagnostic increment is accepted. The actual completed
+baseline-IDAT prefix now has successful output, conservation and runtime evidence;
+its cost lies below the adopted screening ceilings. Overall qualification remains
+HOLD and the last full regression remains FAIL with two retained trajectory
+failures. Authentic campaign remains0/12 with its infrastructure retry unused.
+A0 draft EVAP, six WATBAL binding rows, nine dependency advisories and the broader
+inherited lint remain open under their existing scopes; none is waived.
+
+The concrete next scientific deliverable is an exact daily-phase custody map and
+producer receipt for baseline INFPAR `ks` and DISAG melt peak, sufficient to
+resolve IRS `xmxint > aveks` on day84. Only a proved no-excess branch can avoid
+GRNA here; an active-fin classification also needs canonical lower-bound/carry
+reasoning and independent authority review. Current fallback matric/depression,
+PMET residue mass/interception or current-law runoff cannot supply those aliases.
+General physics migration, active-fin production changes and broader crop/management
+remain outside this diagnostic increment. Preserve current typed failure.
+
+Final diff reconciliation: production/contracts/fixtures/dependencies are identical
+to79b4d80ea. The only Rust diff is82 added lines for the ignored prefix experiment;
+no old test/assertion changed. Scoped local source freeze541505186 and ensuing
+documentation/evidence commit preserve the work. No push or branch switch; the
+separate dirty `/workdir/openWEPP` remains untouched.
+
+Durable independent reconstruction:
+`artifacts/completion/tlive-qa/reconstruct_prefix_cost_outputs.py` and
+`artifacts/completion/tlive-qa/prefix-cost-output-reconstruction.json`.
+Reviewer executed the saved script in the pinned environment and verified the
+retained result byte-for-byte. It explicitly checks every omitted transfer and
+active-router operand is zero before using the one-OFE closure equation. This
+was read-only artifact verification, not an extra model invocation.
+
+Terminal whitespace check flags only the six verbatim libtest logs' final blank
+lines; raw evidence is preserved unchanged. Source/script formatting checks pass.
