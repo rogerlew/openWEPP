@@ -1,69 +1,57 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 soil holds resolved; baseline-prefix diagnostic accepted.
-Owner-adopted baseline-IDAT zero-TLIVE lane is implemented and focused-reviewed; corrected full regression and fresh cost are pending.
+Status: **2026-12-01 — adopted baseline-IDAT zero-TLIVE lane and narrow Daily
+inactive proof implemented and independently accepted within scope.**
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
-Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
-latest TLIVE full-tested source `6e90c37391c9c96c792fdebe917fb52d6f4e5a5f`
-returned 2490 PASS /2 FAIL /36 skipped. Remaining failures are the known
-compatibility p313 day74 selector and a historical assurance ancestry assertion;
-the latter is now corrected and focused-reviewed without changing production.
-The next in-scope zero-capacity predicate is entering contract-first execution.
-Prior cost binaries at `93ea75375201721488cb9b7c78afdd91fa6c68a2` are historical.
-No push, separate `/workdir/openWEPP` untouched, authentic campaign **0/12**.
+Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`.
+Exact final tested source: `79b4d80ea15633529ab4da9e8e3b8900b5199044`; full
+workspace **2,504 executed / 2,502 PASS / 2 FAIL / 36 skipped**, 760.764 test
+seconds, exit100. The two retained failures are compatibility p313 at day74
+and opt-in p313 at day84. The earlier assurance ancestry failure is resolved.
+No push; separate `/workdir/openWEPP` untouched; authentic campaign **0/12**.
 
 Performance targets remain **500us CPU /550us wall per completed OFE-day**,
 182.625 CPU /210 wall seconds per ten-OFE-century; native ET250us, cold
-750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Historical frozen93ea
-warm synthetic result: **7.7722us CPU upper/completed OFE-day**, five wall
-batches8.6381/7.8084/7.3401/7.2973/7.2727us/day. Builder+day0 cost39.9419us
-CPU upper/build. Proof+cap wall2.1241–2.1473us/Daily transaction and
-5.0820–5.1443us/24-cap Hourly transaction. All three fixed probes valid,
-peak childRSS19.7461MiB; exact binaries/argv retained below. These establish
-bounded diagnostic feasibility only: authentic, cold, scaling and whole-run
-acceptance remain unmeasured. Modified TLIVE source cannot reuse those costs;
-capture-disabled builder cost at6e90c3739 is40.329us CPU upper/build with
-19.65625MiB peak childRSS. Initial54.6728us/161.918MiB capture-inclusive result
-is retained as superseded diagnostic evidence; trajectory acceptance is unmeasured.
+750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Fresh fixed release
+probes at the exact source above measure **40.9697us CPU upper/input build**
+for the baseline-IDAT builder and **7.6492us CPU upper/completed OFE-day** for
+a separate warm control. Peak child RSS is19.59766/19.58594MiB respectively.
+Each probe uses one warmup plus five2000-unit batches, wait4 user+system,
+including startup/setup without subtraction. These distinct denominators must
+not be combined into a new-mode trajectory rate. Authentic, cold, scaling,
+whole-run and new-mode completed-day cost remain **NOT MEASURED**; deployable
+feasibility is not established by these component/control probes. Raw batches,
+release source/binary identities and independent QA are retained below.
 
-Resolved: p102 bundled sediment-output alias, obsolete output-request rejection,
-independent terminal-egress evidence; bounded sealed no-IRS cap proof with
-actual prior-PMET commit custody and run/day/lane/cadence/source validation;
-transactional builder rollback. P313 advances from day72 to day74, where tiny
-positive rain can expose missing baseline canopy carry through IDAT. That
-source regime remains correctly fail-closed; no zero-carry assumption or
-small-rain normalization was introduced.
+This continuation resolved actual pre-growth TLIVE/WB15 provenance, private
+PMET producer custody, strict source/phase/cleanup/commit checks, and the tiny
+positive frost-retention double-export exposed by TLIVE=0. Original compatibility
+behavior and the zero-rain active/inactive rule remain; the new positive-rain
+proof is inactive-only. There is no numerical fin, guessed carry history,
+solver redesign, physical fixture change or tolerance relaxation. Independent
+reconstruction accepts83 committed prefix days (max water residual
+1.1557768631043075e-13mm),84 capacity/biomass source records,24 actual strict
+inactive decisions, and an uncommitted failed day84 attempt. Final core25/25,
+source-callsite guard, format, touched strictClippy and affected doctests pass
+(doctests contain zero examples).
 
-Documentation: PERC BEI and unit aliases repaired; RUNOFFPART historical enums
-and stale analytical-peak authority reconciled; WATBAL deferred rows reduced
-**23 -> 6** with exact existing-authority exposure. Frozen/liquid aliases,
-normalized seed versus emitted FC grids, irrigation metres/public-mm and
-standard-frost activation are explicit. Remaining six rows are WB14/WB15 whole
-regime/surface/rule reconciliation; no blanket promotion. Narrow SC-SOIL
-v25 metadata correction now passes the unit checker (29 findings resolved);
-both independent reviews accepted it. v26 now exposes all14BEIaddenda and
-passes46focused tests plus strictBEI/units/anti-evasion; both independent
-reviews accepted after the two correctness fixes.
-A0 still rejects draft EVAP; nine advisories/broader inherited lint remain.
+Remaining holds: opt-in day84 has P=0, M=L=0.006127975461352157m and K=TLIVE=0,
+valid PMET custody, but lies outside both existing proof envelopes; it correctly
+fails for the missing baseline-fin selector. Zero plant capacity cannot establish
+active fin. A0 still rejects draft EVAP; six WATBAL binding follow-ons, nine
+dependency advisories and broader inherited lint remain separately recorded.
+None was waived or promoted to unlock the campaign.
 
-Ran: terminal full workspace at81105a559 **2483PASS /1FAIL /36skip** out of
-2484executed,747.373s,exit100. Sole failure is p313day74's missing baseline-fin
-selector. No new failure names versus pre-hold8b079d2bf; p102 and the intermediate
-EROD14 schema assertion are resolved. Focused proof/hourly/layout34/34 and final
-erosion/alias/snow/AUTH1122/22PASS; touched strictClippy/format and affected
-doctestsPASS (zero examples). Independent correctness and QA verify the fixes
-and final evidence, while retaining the full-regression and qualification HOLD.
-The36skips are prior34 plus2explicit ignored cost probes; profile filters unchanged.
-
-Next bounded work: explicit baseline-IDAT TLIVE initialization, transition and
-pre-IDAT handoff authority. Current seed derives interception biomass from
-vdmt/hia and its consumer can fall back to vdmt; SC-PLANT-025 does not establish
-TLIVE. A positive field value cannot mint the proposed history certificate.
-The completed baseline diagnostic records zero carry and positive raw PMET for
-all74days, but baseline TLIVE/K are zero on its three IDAT days and day74 has
-zero rain/melt, unlike current operands. This is not a production certificate.
-Six WB14/WB15 bindings still require explicit retained compatibility semantics.
-Proposed authority patch remains unaccepted; no new runtime or guard widening.
+Next recommended bounded scope: investigate baseline residue-interception and
+IRS runoff operand custody for day84, alongside completed-run performance
+feasibility before further physics implementation. Pinned IDAT uses all three
+rmogt pools, rescov and IDAT-stage snow cover; the PMET residue snapshot is not
+that receipt. Melt above1e-4 also needs the governing IRS runoff branch. An
+active classification requires a separately supported lower-bound theorem or
+authoritative numerical selector, contract-first review and owner-adopted scope;
+the current authorization remains inactive-only. No broader crop/management or
+hourly qinf migration follows from this result. Detailed history and evidence
+below retain prior failures, rejected prototypes and superseded measurements.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -6541,3 +6529,73 @@ finalfixverification pending; earlier core/theorem/phase/callsite fixes accepted
 Freeze for fullcorrectness and prospectiveQA-approved fixedrelease probes.
 Day84M=.006127975461352157m remains outsideproofscope, A0/campaign HOLD,0/12.
 No fulltrajectory/cold/scaling costclaim; old40.329us/inputbuild is historical.
+
+
+## Baseline-IDAT continuation disposition — 2026-12-01
+
+Ran final exact-source full regression at79b4d80ea15633529ab4da9e8e3b8900b5199044:
+2504executed/2502PASS/2FAIL/36skip,760.764testseconds,802.583seconds including
+build. `artifacts/completion/zero-k-full-79b4d80ea{.log,-junit.xml,-result.json,
+-summary.json}` retain rawargv/exit, copiedJUnit and classification. Failures:
+`dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect` (unchanged
+compatibility day74) and renamed, unweakened
+`baseline_idat_tlive_p313_actual_optin_trajectory_completes` (day84unknown).
+No other failure. The test-name change corrects the former misleading prefix74
+name; its full-completion assertion remains RED.
+
+Correctness same-reviewer terminal source acceptance verifies original signed-
+zero compatibility, actual WB15/PMET callback custody, mandatory strict receipt,
+phase-aware payload, source/threshold/cleanup/commit guards, overflow vectors and
+aggregate source-callsite guard. Latest core25/25, strict touchedClippy andfmt
+PASS. Affected doctests PASS with0examples in `zero-k-doctests-79b4d80ea.log`.
+EVAP39 unit/strictBEIPASS; A0 againstb18→79b FAIL EVAPin_review/draft in
+`zero-k-contracts-79b4d80ea.log`. Unchanged PERC/WATBAL unit/BEI evidence is reused
+from7157934e2; WATBAL's six deferred rows remain unresolved. No lifecycle edit.
+
+Independent QA accepted final decision captureSHA256bc9d548c81dad0453799389d2df6d3ad76ab202d31d67f6283f799e65afb23ae and script/result
+in `artifacts/completion/tlive-qa/`:84K64/K32/P/M/L/hourly calculations,24
+actual strictinactive decisions,83water rows maxabsolute residual
+1.1557768631043075e-13mm,84TLIVE arithmetic/transaction records (f32 sine
+comparison retains the previously declared one-ULP cross-libm observation;
+zero-growth/committedTLIVE remain exact). Finalday_index83 is uncommitted,
+selectedstrictdecisionNone, not inferredinactive. The rawdiagnostic returns
+exit100 atday84 and is not a successful fulltrajectory. Earlierall-null decision
+artifact remains retained and superseded only for the decision-provenance claim.
+
+Fresh release build and QA-approved fixedcost protocol at79b4d80ea bothexit0.
+CompilerJSONLSHA2569c6d737ec8ae158636b9b9401a32d71433579c54b6e67889b5198dbddee32c37.
+OrchestratorbinarySHA256cd27a61e5492fcc5ef6b8ca2f49f622ecc81556380dbe028a94fbbcc6720a064;
+runnerbinarySHA25680da7c5c91102910c3d17cd6c642f771dcf961f568717ef2d02412ae95ac599a.
+`zero-k-release-build-source.json`, compilerJSONL/stderr, control logs, and
+`zero-k-cost-{warm-control,baseline-builder}-{frozen,result}.json`/runlogs retain
+exactargv, CPU affinity, binaries, commands and all five measured batches.
+Warm CPUupper7.6492us/completedOFEday; wallbatches8.214351,7.4699855,7.4242715,
+7.2670345,7.290279us/day; RSS19.5859375MiB. Builder CPUupper40.9697us/inputbuild;
+wallbatches40.494476,40.6663025,40.3133895,40.563191,40.4201365us/build;
+RSS19.59765625MiB. Both1warmup+5x2000, protocolvalid, captureoff, no guessed
+startup subtraction. QA independently verified exactsource/JSONL/retainedbinary
+hashes, protocol, denominators and limits. No broader performance acceptance.
+
+Retained exact binaries: `/workdir/.cache/openwepp/retained/zero-k-79b4d80ea156/`.
+This package owns retention until qualification closure or explicit replacement;
+existing package-pinned Nix environment/lock remains required. Prior retained
+TLIVE binaries and raw failed/capture-inclusive measurements remain historical
+evidence under their recorded release conditions. No cache cleanup or push.
+
+Static direction advice from fin_resolution (not independent acceptance): next
+recover pinned IDAT267–312 rmogt(1:3),rescov,snodpy residuecapacity and IRS
+branch under contin860,960–964 / watbal368. IRS370–423 may depend on GRNA/qinf;
+current-law runoff is not a baseline alias. A supported no-excess branch might
+establish zero runoff, or a sufficient interception upper/lower bound might
+classify the selector, but currentdata cannot. Smallest next deliverable is a
+source-custody table and proposed focused branch diagnostic; if insufficient,
+scope the missing single-OFE Daily IRS/fin producer explicitly. No new raw-Ep
+sign receipt or carryhistory is needed for the accepted arbitrary-nonnegative-
+carry theorem. This advice does not authorize newactive physics here.
+
+Disposition: adopted narrow lane, prerequisite retention fix and inactiveproof
+are implemented, locally preserved and independently accepted within their
+limits. Full regression and overall qualification remain FAIL/HOLD. Authentic
+campaign0/12 and infrastructure retry unused; no release or whole-run speed
+claim. The remaining scientific boundary and inherited admission/release holds
+are explicit; further activation requires separately supported scope/evidence.

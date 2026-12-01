@@ -1,0 +1,25 @@
+{
+  "source_commit": "79b4d80ea15633529ab4da9e8e3b8900b5199044",
+  "built_binary": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_hillslope_orchestrator-5a2c5d02f38f87af",
+  "retained_binary": "/workdir/.cache/openwepp/retained/zero-k-79b4d80ea156/cd27a61e5492fcc5ef6b8ca2f49f622ecc81556380dbe028a94fbbcc6720a064-libtest",
+  "binary_sha256": "cd27a61e5492fcc5ef6b8ca2f49f622ecc81556380dbe028a94fbbcc6720a064",
+  "binary_bytes": 5601728,
+  "argv": [
+    "/workdir/.cache/openwepp/retained/zero-k-79b4d80ea156/cd27a61e5492fcc5ef6b8ca2f49f622ecc81556380dbe028a94fbbcc6720a064-libtest",
+    "--ignored",
+    "--exact",
+    "direct_runtime::hourly_coupling_tests::hphys0321_fixed_release_cost",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "batches": 5,
+  "calls_per_batch": 2000,
+  "warmups": 1,
+  "denominator": "completed_ofe_days",
+  "cpu_definition": "wait4 child user+system including setup/startup/warmup; no subtraction",
+  "limits": "fixed warm control or baseline-IDAT fresh builder/day0 with capture disabled; test harness/setup overhead included without subtraction; not authentic/cold/scaling/whole-run qualification or new-mode completed-day measurement",
+  "cpu_affinity": [
+    0
+  ]
+}

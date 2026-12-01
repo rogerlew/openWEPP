@@ -1,0 +1,47 @@
+{
+  "exit_code": 0,
+  "denominator": "completed_ofe_days",
+  "batches": [
+    {
+      "scenario": "warm-control",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 16428702,
+      "wall_us_per_unit": 8.214351
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 14939971,
+      "wall_us_per_unit": 7.4699855
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 14848543,
+      "wall_us_per_unit": 7.4242715
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 14534069,
+      "wall_us_per_unit": 7.267034499999999
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 14580558,
+      "wall_us_per_unit": 7.290279000000001
+    }
+  ],
+  "process_wall_seconds": 0.08235665783286095,
+  "user_seconds": 0.07649199999999999,
+  "system_seconds": 0.0,
+  "process_cpu_us_per_measured_unit_upper_bound": 7.649199999999999,
+  "peak_child_rss_mib": 19.5859375,
+  "protocol_valid": true
+}

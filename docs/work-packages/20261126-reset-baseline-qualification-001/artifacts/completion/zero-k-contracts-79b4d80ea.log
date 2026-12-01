@@ -1,0 +1,9 @@
+{"argv": ["bash", "tools/release/check_science_contract_admission.sh", "--base-ref", "b18ae6495", "--head-ref", "79b4d80ea"], "head": "79b4d80ea15633529ab4da9e8e3b8900b5199044", "exit": 1}
+ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}
+
+{"argv": [".venv/bin/python", "tools/release/check_sc_unit_compliance.py", "--path", "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"], "head": "79b4d80ea15633529ab4da9e8e3b8900b5199044", "exit": 0}
+PASS: SC unit compliance lint found no findings
+
+{"argv": [".venv/bin/python", "tools/check_sc_binding_exposure.py", "--strict", "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"], "head": "79b4d80ea15633529ab4da9e8e3b8900b5199044", "exit": 0}
+PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 12 binding exposure row(s) fully consolidated
+
