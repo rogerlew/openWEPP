@@ -4,7 +4,7 @@ title: Soil State and Erodibility Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 23
+contract_version: 24
 producer_scope:
   - Soil-state evolution surfaces (roughness, ridge state, bulk density, porosity)
   - Infiltration-facing conductivity parameter surfaces (effective and saturated conductivity)
@@ -14,7 +14,7 @@ consumer_scope:
   - Percolation and water-balance consumers requiring conductivity and storage-domain consistency
   - Erosion/hydraulics consumers requiring valid interrill/rill erodibility and shear-threshold surfaces
 evidence_level: Static
-last_reviewed: 2026-06-02
+last_reviewed: 2026-11-30
 supersedes: []
 superseded_by: []
 ---
@@ -302,7 +302,9 @@ bit-for-bit parity). `[DIRECT][Static]`
 1. Contract-derived robustness vectors for soil-water publication lineage must
    include deterministic checks for:
    - `Total-Soil` publication from runtime-owned `wb11_soil_water` lineage,
-   - aggregate closure `SoilWaterTotal = Total-Soil + frozwt`,
+   - liquid alias `SoilWaterTotal = Total-Soil`; frost-active total-storage
+     audits use `Total-Soil + frozwt` separately under
+     `SC-WATBAL-001#INV-WATBAL-095` and FDHP01,
    - non-negative and finite publication-domain behavior for
      `Total-Soil`/`SoilWaterTotal`.
 2. Robustness vectors must include deterministic perturbation checks that
@@ -316,18 +318,25 @@ bit-for-bit parity). `[DIRECT][Static]`
 
 1. Soil runtime projection must publish canonical WB11 seed threshold-lineage
    symbols for each emitted layer:
-   - `por_####` from normalized corrected-layer porosity authority,
+   - `wb19_por_####` from normalized corrected-layer porosity authority,
    - `cpm_####` from normalized corrected-layer coarse-fragment correction
      authority,
-   - `thetfc_####`, `thetdr_####`, and `dg_####` from the same
+   - `wb19_thetfc_####`, `wb19_thetdr_####`, and `wb19_dg_####` from the same
      normalized corrected-layer mapping authority,
    - profile saturation control `sat`.
-2. `por_####`/`cpm_####` authority must share deterministic normalized-layer
-   overlap mapping with `thetfc_####`/`thetdr_####`; mixed raw/corrected source
+2. `wb19_por_####`/`cpm_####` authority must share deterministic normalized-layer
+   overlap mapping with `wb19_thetfc_####`/`wb19_thetdr_####`; mixed raw/corrected source
    publication is invalid.
 3. Missing/non-finite/domain-invalid threshold-lineage projection symbols are
    fail-closed runtime-boundary states and must not be repaired by surrogate
    FC/WP seed reconstruction.
+
+HPHYS0254/INV-WATBAL-041 and SC-SOIL-001#INV-SOIL-015 resolve these
+equation symbols on the normalized hydrology grid: `wb11_nsl`,
+`wb19_solthk_####` and the named hydrology aliases share cardinality, with
+`Σ(wb19_dg_####)*1000=wb13_profile_depth_mm` under existing tolerance.
+Generic constitutive FC/WP symbols retain AUTH03/AUTH05 corrected-parser
+authority; no overwrite, tail truncation or scalar tail compensation is allowed.
 
 ## HPHYS0254 WB11 Normalized Seed-Grid Addendum
 
@@ -502,6 +511,7 @@ promotes direct-theta cohort governance back to blocking Level-4 posture.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `24` | `Codex` | Correct HPHYS0203 liquid alias under WATBAL095/FDHP01 and resolve H0208 normalized seed aliases under HPHYS0254; preserve parser constitutive aliases and separate frozen-store audits. |
 | `2026-06-07` | `23` | `Codex` | FQ1 amendment: added `INV-SOIL-017` requiring valid parser-layer corrected diagnostics to cover parser profile depth by extending the deepest normalized corrected interval, while preserving normalized hydrology seed-grid authority and fail-closed invalid-layer guards. |
 | `2026-06-02` | `22` | `Codex` | HPHYS0255 amendment: added `INV-SOIL-016` separating MOFE OFE-qualified soil provenance from unqualified active WB11 hydrology seed aliases and prohibiting static per-OFE storage synthesis. |
 | `2026-06-02` | `21` | `Codex` | HPHYS0254 amendment: added `INV-SOIL-015` requiring hydrology WB11/WB18/WB19 seed aliases to use the baseline-normalized corrected-layer grid while preserving AUTH03/AUTH05 generic constitutive FC/WP symbols. |

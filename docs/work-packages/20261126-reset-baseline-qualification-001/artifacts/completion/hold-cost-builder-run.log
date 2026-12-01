@@ -1,0 +1,11 @@
+
+running 1 test
+test hillslope::tests::no_irs_fixed_release_builder_cost ... batch=0 input_builds=2000 wall_ns=80396103
+batch=1 input_builds=2000 wall_ns=78691428
+batch=2 input_builds=2000 wall_ns=78725155
+batch=3 input_builds=2000 wall_ns=78576704
+batch=4 input_builds=2000 wall_ns=78455904
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 193 filtered out; finished in 0.40s
+

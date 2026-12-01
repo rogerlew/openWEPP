@@ -4,7 +4,7 @@ title: Water Balance Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 179
+contract_version: 180
 producer_scope:
   - Daily root-zone water balance accounting surfaces
   - Daily evapotranspiration distribution and percolation-routing accounting surfaces
@@ -469,6 +469,153 @@ These IDs expose existing obligations; current frozen-threshold and `solwpv`
 branch authority remains controlling. No suite posture, fixture, tolerance,
 compatibility-pool expansion or new clamp is authorized. Evidence: `[DIRECT][Static]`.
 
+## Explicit retained coupling and evidence obligations
+
+The following obligations expose retained clauses, not implementation completion,
+lifecycle promotion, new tolerances or a new scientific acceptance policy.
+Their detailed addenda remain canonical. Evidence mode: `[DIRECT][Static]`.
+
+- OBL-WATBAL-P-033 (HPHYS0208): WB11 seed arithmetic inputs are `sat`,
+  `cpm_####`, `wb19_dg_####`, `wb19_thetfc_####`, `wb19_thetdr_####` and
+  `wb19_por_####`. Separately, INV-WATBAL-041 and SC-SOIL-001#INV-SOIL-015
+  require structural `wb11_nsl`/`wb19_solthk_####` grid closure and normalized
+  cardinality continuity across `wb19_coca_####`, `ssc_####` and the WB18
+  store/threshold family; these are not additional H0208 arithmetic inputs.
+  All share normalized cardinality;
+  `Σ(wb19_dg_####)*1000=wb13_profile_depth_mm` within existing numeric tolerance.
+  The following equation symbols resolve to these hydrology aliases, not generic
+  constitutive FC/WP symbols; AUTH03/AUTH05 corrected-parser symbols remain
+  unchanged and may not be overwritten or truncated to satisfy seeding.
+  Compute `FCi=dg_i*(thetfc_i-thetdr_i)`, `ULi=(por_i-thetdr_i)*dg_i`;
+  sequentially apply producer initialization floor
+  `sat=max(sat,thetdr_i/(por_i*cpm_i))` before
+  `st(i)=(((sat*por_i)*cpm_i)-thetdr_i)*dg_i`, then
+  `soilw(i)=st(i)+thetdr_i*dg_i`. Publish `wb18_perc_theta_####=st(i)`,
+  `wb18_perc_fc_####=FCi`, `wb18_perc_ul_####=ULi`,
+  `wb11_soil_water=Σsoilw(i)` and
+  `wb11_drainable_storage=Σmax(st(i)-FCi,0)` in declared units.
+  Missing/non-finite/domain-invalid required seed inputs hard-fail WB11 seeding;
+  FC/WP surrogate reconstruction is prohibited. The floor is initialization
+  only, never a per-step clamp. SC-PERC-001 OBL-PERC-P-009 owns the corresponding
+  initialization consumer obligation; no competing producer is introduced.
+- OBL-WATBAL-P-034 (ARCH22): Covered production boundary-state/flux interfaces
+  use `HillslopeProductionStateSymbol` and `HillslopeProductionFluxSymbol`;
+  covered guard/accessor signatures must not accept raw `&str` identifiers
+  where typed symbols exist. Preserve WB11/WB12/WB14/WB15/WB16 missing,
+  non-finite and domain failure classes and message IDs. Require all three
+  evidence classes: static typed-accessor inspection, nominal deterministic
+  state/flux execution, and invalid-input boundary/guard-continuity vectors.
+  This does not expand coverage to unrelated APIs or declare migration complete.
+- OBL-WATBAL-P-035 (IRRIG10): Required surfaces are
+  `irrigation.runtime_schedule_source`, `irrigation.runtime_depth_m`, `Irr`,
+  `Q`, `wb12_runoff_reconciled`, `wb12_runoff_closure_delta`,
+  `wb12_storage_reconciled` and `wb12_storage_closure_delta`.
+  Let `Irr_m` denote the existing `irrigation.runtime_depth_m` in the following
+  equations only; it is not a new runtime surface. This depth is finite and
+  non-negative in m. Public WB13/WAT `Irr` is mm, converted once at publication
+  (`Irr=1000*Irr_m`). Irrigation storage identity (all terms in m) is
+  `wb12_storage_reconciled=wb12_storage_initial+wb12_precip_input+S+Irr_m-I-Q-ET-D-Qd`.
+  Irr_m enters this storage identity exactly once, not also inside precip input;
+  forward-lane storage closure uses the same identity. This does not specify a
+  new irrigation-to-runoff allocation. Missing/non-finite/domain-invalid active
+  scheduling/storage symbols hard-fail without fallback under the retained
+  `HKERNEL-WB14-RUNOFF-E-001..003` and `HKERNEL-WB12-STORAGE-E-001..003` families.
+  Require positive fixed-date and depletion sprinkler cases plus missing-input
+  and non-finite/domain-invalid scheduling/storage vectors (all four classes).
+- OBL-WATBAL-P-036 (HPHYS0209): WP publication remains direct runtime projection
+  of `wb13_profile_wp_store_mm`, with typed missing/non-finite/domain guards;
+  no surrogate reconstruction or reprojection closes the residual lane.
+  Isolated hillslope residuals with stable sign/magnitude may receive only the
+  retained diagnostic classification when ProfileDepth/ProfilePorosityCap do
+  not regress and no new profile-ordering violation occurs. Spread beyond the
+  isolated lane, ordering regressions or depth/capacity regressions retain HOLD
+  as unresolved lineage. Diagnostic classification is not independent process
+  correctness, conformance, tolerance relaxation or lifecycle acceptance.
+- OBL-WATBAL-P-037 (HPHYS0203): Robustness vectors cover profile
+  (ProfileDepth/ProfilePorosityCap/ProfileFCStore/ProfileWPStore), soil-water
+  (Total-Soil/SoilWaterTotal), and subsurface-loss (latqcc/Dp) families.
+  Require liquid-alias equality `SoilWaterTotal=Total-Soil`, separate frost-active
+  audit storage `Total-Soil+frozwt` under INV-WATBAL-095/FDHP01, ordering
+  `ProfilePorosityCap>=ProfileFCStore>=ProfileWPStore`, nonnegative depth/flux
+  domains and non-finite guards. Bounded deterministic input perturbations at
+  WB13 assembly preserve ordering/closure and fail closed on invalid domains.
+  At least one deterministic passing contract fixture per family is required;
+  semantic parity remains diagnostic and cannot override correctness authority.
+- OBL-WATBAL-P-038 (HPHYS0207): FC publication uses
+  `Σ(thetfc_i*dg_i)*1000+wb13_profile_fc_tail_mm` under HPARITY02 and
+  SC-SOIL-001 HPHYS0216/0216D; `wb13_profile_fc_store_mm` is diagnostic and
+  reconciliation only. WP remains direct `wb13_profile_wp_store_mm`.
+  Baseline-authoritative emitted/corrected-parser FC layers plus explicit
+  normalized residual FC tail and the direct normalized WP aggregate cover the
+  authoritative depth/domain of `wb13_profile_depth_mm` and
+  `wb13_profile_porosity_cap_mm`; this does not conflate their layer grids. Tail truncation or silent parser-domain
+  substitution is forbidden. Preserve
+  `ProfilePorosityCap>=ProfileFCStore>=ProfileWPStore`; missing/non-finite/
+  domain-invalid profile lineage hard-fails under WB13 guard continuity.
+- OBL-WATBAL-P-039 (MOFE04 aggregate branch): Until the implementation gate and
+  explicit publication-policy flip of INV-WATBAL-097 M-E0, preserve the retained
+  aggregate-policy obligations; this binding asserts no flip or live per-OFE
+  publication. That branch emits one daily WB13/H.wat row with canonical id
+  `OFE=1`, not a contributor-count claim; `QOFE=Q` without synthesized per-OFE
+  runoff. Provenance is `publication_ofe_policy=single-row-canonicalized-hillslope-aggregate`,
+  `contributor_ofe_count=slope.ofe_count`, `area_policy=sum-ofe-geometry-area`,
+  `publication_area_m2=Σ(fwidth_i*slplen_i)`. WB13 and H.wat Area equal that
+  aggregate for both single- and multi-OFE cases. Missing/non-finite/nonpositive
+  contributor geometry or invalid aggregate area hard-fails with
+  `HKERNEL-WB13-HWAT-E-003`. Require deterministic multi-OFE aggregate/provenance,
+  single-OFE identical-policy, and invalid-geometry/no-malformed-row vectors.
+  Aggregate Area does not authorize static/area-weighted synthesis of
+  Total-Soil/SoilWaterTotal or profile stores: INV-WATBAL-042/097 require
+  simulation-owned runtime-state lineage. Any future transition remains gated
+  by INV-WATBAL-097/098 and the explicit publication-policy flip.
+- OBL-WATBAL-P-040 (CLIM06): Standard `ksflag` activation and explicit
+  parsed/default-control provenance follow SC-SNOWFREEZE-001#INV-SNOWFREEZE-009;
+  file absence alone is not inactivity. Snowpack alone can invoke winter
+  processing but does not prove the frost/thermal trigger for frozen-soil
+  coupling. Nonstandard modes retain their own
+  activation authority. Required parsed controls: `wintRed`, `fineTop`,
+  `fineBot`, `kfactor1`, `kfactor2`, `kfactor3`, `frost_file_present` in
+  `frost.options`; runtime surfaces: `frost.runtime_dfrost`, `runtime_dthaw`,
+  `runtime_nft`, `runtime_ws_frz`, `runtime_infcap_frz` (each frost-prefixed),
+  and every `frost.runtime_frwatc_` soil/frozen before/after, freeze-debit,
+  thaw-credit and net-liquid-delta surface in the retained table. Reconciliation
+  requires `wb12_infiltration`, `Q`, `wb12_runoff_closure_delta`,
+  `wb12_runoff_reconciled`, `wb12_storage_reconciled`. Active WB14 consumes
+  `frost.runtime_infcap_frz`; require dfrost/dthaw in [0,profile_depth_m],
+  nft/ws_frz nonnegative, infcap_frz in [0,ssc]. Require
+  `freeze_debit=max(frozen_after-frozen_before,0)`,
+  `thaw_credit=max(frozen_before-frozen_after,0)`,
+  `net_liquid_delta=thaw_credit-freeze_debit`,
+  `soil_after=soil_before+net_liquid_delta`, and post-exchange
+  `wb11_soil_water=soil_after`. FDHP01/INV-WATBAL-095 govern frozen-store lineage.
+  Missing/non-finite/domain-or-closure-invalid active symbols fail with
+  `HKERNEL-WB14-RUNOFF-E-001/002/003`, respectively, without fallback.
+  All five retained vector classes bind: active coupling; missing; non-finite;
+  invalid domain; and both freeze-onset and warm-thaw exchange signs before
+  WB13/WAT residual attribution. No new frozen-conductivity formula is introduced.
+
+- OBL-WATBAL-P-041 (EROD13): On the retained enabled hydraulic-or-inflow
+  path, bind `Q` -> `DirectErod13Inputs::q_runoff_m` (m), internal
+  `peakro_depth` -> `peakro_m_s` (m/s), and rectangular-equivalent
+  `watdur_rect`/`watdur` -> `watdur_s` (s). Positive local events preserve
+  `watdur=Q/peakro_depth`; local dry events carry zero local peak/duration,
+  without disabling positive-upstream-inflow deposition under SED016 or
+  inventing a local peak. INV-WATBAL-102/103/104 and SC-SED-001#INV-SED-014
+  own the closing hourly peak/source lineage. Public volumetric peak is
+  publication-only (`peakro_depth*Area` exactly once), not erosion forcing.
+  WATBAL/RUNOFFPART own producers; SC-SED-001 INV-SED-004/014 and its retained
+  Wave-1 guard/vector sections own consumer acceptance. Missing/non-finite/
+  domain-invalid required payload hard-fails with
+  `HKERNEL-EROD13-CORE-E-001..003`; no analytical replacement, fallback
+  reconstruction or fabricated temporal allocation. Upstream producer timing,
+  method/hour and volume provenance must remain real; no added ingress fields
+  or changes to existing activation gates are implied. Existing WB16 hourly
+  vectors and SED Wave-1 consumer vectors remain required.
+
+| Obligation | Enforcement and required evidence |
+|---|---|
+| OBL-WATBAL-P-041 | Producer hourly/source closure under INV-WATBAL-102/103/104; consumer `HKERNEL-EROD13-CORE-E-001..003`; positive local/dry/inflow-only applicability and current WB16/SED guard vectors. |
+
 ## Binding Exposure Index
 
 Status: `phase2-hold-preconsolidation`
@@ -494,28 +641,28 @@ This index is intentionally conservative. It does not relocate addendum narrativ
 | `CLIM05-SNOW-COUPLED-RECONCILIATION-ADDENDUM` | `lines 953-954` `CLIM05 Snow-Coupled Reconciliation Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-013` | `none` | SCSTRUCT03 batch 4: mapped to existing signed-S WB12 storage closure invariant; retained in core with adjacent CLIM05 test-vector context. |
 | `CLIM05-REQUIRED-COUPLING-SURFACE` | `lines 955-960` `CLIM05 Required Coupling Surface` | `active` | `maps-to-existing-INV` | `INV-WATBAL-013` | `none` | SCSTRUCT03 batch 4: signed `S` required surface maps to `INV-WATBAL-013`; retained in core. |
 | `CLIM05-DETERMINISTIC-COUPLING-RULE` | `lines 961-977` `CLIM05 Deterministic Coupling Rule` | `active` | `maps-to-existing-INV` | `INV-WATBAL-013` | `none` | SCSTRUCT03 batch 4: deterministic signed-S storage equation and hard-fail posture map to `INV-WATBAL-013`; retained in core. |
-| `CLIM06-FROZEN-SOIL-INFILTRATION-COUPLING-ADDENDUM` | `lines 978-979` `CLIM06 Frozen-Soil Infiltration Coupling Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: live frozen-soil infiltration coupling is not fully exposed by current WATBAL invariant rows. Owner: SCSTRUCT03-CLIM06-BEI-PROMOTION. Next gate: promote/map CLIM06 active frost controls, runtime frozen-state surfaces, WB14 consumption, and typed guard posture before relocation. |
-| `CLIM06-REQUIRED-COUPLING-SURFACES` | `lines 980-987` `CLIM06 Required Coupling Surfaces` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: CLIM06 required parsed frost/runtime/output surfaces require exact binding exposure. Owner: SCSTRUCT03-CLIM06-BEI-PROMOTION. Next gate: flagged binding promotion or complete mapping proof before relocation. |
-| `CLIM06-DETERMINISTIC-COUPLING-RULES` | `lines 988-1021` `CLIM06 Deterministic Coupling Rules` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: CLIM06 deterministic active-coupling rules and domain guards require exact canonical exposure. Owner: SCSTRUCT03-CLIM06-BEI-PROMOTION. Next gate: promote/map before relocation. |
+| `CLIM06-FROZEN-SOIL-INFILTRATION-COUPLING-ADDENDUM` | `lines 978-979` `CLIM06 Frozen-Soil Infiltration Coupling Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-040` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
+| `CLIM06-REQUIRED-COUPLING-SURFACES` | `lines 980-987` `CLIM06 Required Coupling Surfaces` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-040` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
+| `CLIM06-DETERMINISTIC-COUPLING-RULES` | `lines 988-1021` `CLIM06 Deterministic Coupling Rules` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-040` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `WB14-INFILTRATION-AND-HYETOGRAPH-COUPLING-ADDENDUM` | `lines 1022-1023` `WB14 Infiltration and Hyetograph Coupling Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: live WB14 hyetograph/infiltration and ksatadj coupling authority is not fully exposed by current WATBAL rows. Owner: SCSTRUCT03-WB14-BEI-PROMOTION. Next gate: promote/map WB14 required surfaces, formulas, tolerances, guard codes, and test vectors before relocation. |
 | `WB14-REQUIRED-COUPLING-SURFACES` | `lines 1024-1033` `WB14 Required Coupling Surfaces` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: WB14 required coupling surfaces require exact binding exposure. Owner: SCSTRUCT03-WB14-BEI-PROMOTION. Next gate: flagged binding promotion or complete mapping proof before relocation. |
 | `WB14-DETERMINISTIC-COUPLING-RULES` | `lines 1034-1096` `WB14 Deterministic Coupling Rules` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: WB14 deterministic hyetograph, runoff, same-pass carryover, and closure-delta semantics require exact canonical exposure. Owner: SCSTRUCT03-WB14-BEI-PROMOTION. Next gate: promote/map before relocation. |
 | `WB15-CANOPY-INTERCEPTION-COUPLING-ADDENDUM` | `lines 1097-1098` `WB15 Canopy Interception Coupling Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: live canopy interception coupling carries equation-input caps, ordering, closure, guard, and vector obligations beyond current `INV-WATBAL-003`. Owner: SCSTRUCT03-WB15-BEI-PROMOTION. Next gate: promote/map WB15 authority before relocation. |
 | `WB15-REQUIRED-COUPLING-SURFACES` | `lines 1099-1106` `WB15 Required Coupling Surfaces` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: WB15 required plant/runtime/closure surfaces require exact binding exposure. Owner: SCSTRUCT03-WB15-BEI-PROMOTION. Next gate: flagged binding promotion or complete mapping proof before relocation. |
 | `WB15-DETERMINISTIC-COUPLING-RULES` | `lines 1107-1163` `WB15 Deterministic Coupling Rules` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: WB15 deterministic interception equation, cap/canonicalization, closure integration, and typed guard semantics require exact exposure. Owner: SCSTRUCT03-WB15-BEI-PROMOTION. Next gate: promote/map before relocation. |
-| `IRRIG10-IRRIGATION-STORAGE-COUPLING-ADDENDUM` | `lines 1164-1165` `IRRIG10 Irrigation Storage-Coupling Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: live irrigation storage-coupling authority is not fully exposed by current WATBAL rows. Owner: SCSTRUCT03-IRRIG10-BEI-PROMOTION. Next gate: promote/map irrigation schedule/depth, runoff/storage equations, guard codes, and vectors before relocation. |
-| `IRRIG10-REQUIRED-COUPLING-SURFACES` | `lines 1166-1201` `IRRIG10 Required Coupling Surfaces` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 4 narrower HOLD: IRRIG10 required surfaces and coupled runoff/storage semantics require exact canonical exposure. Owner: SCSTRUCT03-IRRIG10-BEI-PROMOTION. Next gate: flagged binding promotion or complete mapping proof before relocation. |
+| `IRRIG10-IRRIGATION-STORAGE-COUPLING-ADDENDUM` | `lines 1164-1165` `IRRIG10 Irrigation Storage-Coupling Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-035` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
+| `IRRIG10-REQUIRED-COUPLING-SURFACES` | `lines 1166-1201` `IRRIG10 Required Coupling Surfaces` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-035` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `WB16-PEAK-RUNOFF-CLOSURE-DIAGNOSTICS-ADDENDUM` | `lines 1202-1203` `WB16 Peak Runoff Closure-Diagnostics Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-102, INV-WATBAL-103, INV-WATBAL-104` | `none` | PEAK-HOURLY promoted the live shared-hourly peak, source-timing custody, unit, guard, and closure authority into canonical invariant rows. |
 | `WB16-REQUIRED-COUPLING-SURFACES` | `lines 1204-1307` `WB16 Required Coupling Surfaces` | `active` | `maps-to-existing-INV` | `INV-WATBAL-102, INV-WATBAL-103, INV-WATBAL-104` | `none` | PEAK-HOURLY maps the retained hourly coupling surfaces, deterministic rules, guard codes, and contract-test vectors to canonical peak invariants. |
 | `WB13-DAILY-OUTPUT-SURFACE-AUTHORITY-ADDENDUM` | `lines 1308-1480` `WB13 Daily Output-Surface Authority Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-026, INV-WATBAL-029, INV-WATBAL-064` | `none` | SCSTRUCT03 batch 3: retained in core. The section includes active WB13 schema/order/guard/test-vector and lineage-register authority beyond the preliminary mapped IDs; not sidecar-eligible until exact binding exposure is proven or promoted. |
 | `HPHYS0202-PROFILEFC-PROFILEWP-LAYER-AGGREGATION-LINEAGE-CLOSURE-HISTORIC` | `provenance/SC-WATBAL-001-provenance.md#hphys0202-profilefc-profilewp-layer-aggregation-lineage-closure-historic` `HPHYS0202 ProfileFC/ProfileWP Layer-Aggregation Lineage Closure (Historical)` | `superseded` | `historical-or-superseded` | `INV-WATBAL-041, INV-WATBAL-042` | `none` | SCSTRUCT03 batch 1: narrative relocated; live residue conserved by cited binding IDs and retained HPARITY02 core rules. |
 | `HPHYS0205-CORRECTED-LAYER-AUTHORITY-CLOSURE-HISTORICAL` | `provenance/SC-WATBAL-001-provenance.md#hphys0205-corrected-layer-authority-closure-historical` `HPHYS0205 Corrected-Layer Authority Closure (Historical)` | `superseded` | `historical-or-superseded` | `INV-WATBAL-041, INV-WATBAL-042` | `none` | SCSTRUCT03 batch 1: narrative relocated; live residue conserved by cited binding IDs and retained HPARITY02 core rules. |
 | `HPHYS0206-CORRECTED-LAYER-NORMALIZATION-AND-MAPPING-CLOSURE-HISTORICAL` | `provenance/SC-WATBAL-001-provenance.md#hphys0206-corrected-layer-normalization-and-mapping-closure-historical` `HPHYS0206 Corrected-Layer Normalization and Mapping Closure (Historical)` | `superseded` | `historical-or-superseded` | `INV-WATBAL-041, INV-WATBAL-042` | `none` | SCSTRUCT03 batch 1: narrative relocated; live residue conserved by cited binding IDs and retained HPARITY02 core rules. |
-| `HPHYS0207-FC-WP-DEPTH-AUTHORITY-AND-NORMALIZED-TAIL-CLOSURE` | `lines 1541-1562` `HPHYS0207 FC/WP Depth-Authority and Normalized-Tail Closure` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT02 routed: binding status or precise canonical mapping requires science review; narrative remains in core and is not sidecar-eligible. |
+| `HPHYS0207-FC-WP-DEPTH-AUTHORITY-AND-NORMALIZED-TAIL-CLOSURE` | `lines 1541-1562` `HPHYS0207 FC/WP Depth-Authority and Normalized-Tail Closure` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-038` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `HPHYS0216-PROFILEFC-LAYER-AUTHORITY-REALIGNMENT` | `provenance/SC-WATBAL-001-provenance.md#hphys0216-profilefc-layer-authority-realignment` `HPHYS0216 ProfileFC Layer-Authority Realignment` | `superseded` | `historical-or-superseded` | `INV-WATBAL-041, INV-WATBAL-042` | `none` | SCSTRUCT03 batch 1: narrative relocated; live residue conserved by cited binding IDs and retained HPARITY02 core rules. |
 | `HPHYS0216D-PROFILEFC-LAYER-TAIL-AUTHORITY-RECONCILIATION` | `provenance/SC-WATBAL-001-provenance.md#hphys0216d-profilefc-layer-tail-authority-reconciliation` `HPHYS0216D ProfileFC Layer+Tail Authority Reconciliation` | `historical` | `historical-or-superseded` | `INV-WATBAL-041, INV-WATBAL-042` | `none` | SCSTRUCT03 batch 1: narrative relocated; live residue conserved by cited binding IDs and retained HPARITY02 core rules. |
-| `HPHYS0203-PHYSICS-ROBUSTNESS-VALIDATION-ADDENDUM` | `lines 1601-1624` `HPHYS0203 Physics-Robustness Validation Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT02 routed: binding status or precise canonical mapping requires science review; narrative remains in core and is not sidecar-eligible. |
-| `HPHYS0208-FC-THRESHOLD-COUPLED-RESIDUAL-CLOSURE-ADDENDUM` | `lines 1625-1654` `HPHYS0208 FC-Threshold Coupled Residual Closure Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT02 routed: binding status or precise canonical mapping requires science review; narrative remains in core and is not sidecar-eligible. |
+| `HPHYS0203-PHYSICS-ROBUSTNESS-VALIDATION-ADDENDUM` | `lines 1601-1624` `HPHYS0203 Physics-Robustness Validation Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-037` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
+| `HPHYS0208-FC-THRESHOLD-COUPLED-RESIDUAL-CLOSURE-ADDENDUM` | `lines 1625-1654` `HPHYS0208 FC-Threshold Coupled Residual Closure Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-033` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `HPHYS0218-WB19-DRFC-EQUIVALENT-THRESHOLD-CLOSURE-ADDENDUM` | `lines 1655-1670` `HPHYS0218 WB19 `drfc`-Equivalent Threshold Closure Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-009` | `none` | SCSTRUCT03 batch 5: mapped to existing WB17/WB18/WB19 production execution invariant for WB19 threshold/coupling state; retained in core pending exact SUBHYD cross-contract exposure. |
 | `HPHYS0221-WB19-WATER-YIELD-SATURATED-DEPTH-COUPLING-ADDENDUM` | `lines 1671-1694` `HPHYS0221 WB19 Water-Yield + Saturated-Depth Coupling Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-009` | `none` | SCSTRUCT03 batch 5: mapped to existing WB17/WB18/WB19 production execution invariant; retained in core with branch/coupling context. |
 | `HPHYS0222-WB19-SOLWPV-BRANCH-AUTHORITY-CORRECTION-ADDENDUM` | `lines 1695-1711` `HPHYS0222 WB19 `solwpv` Branch-Authority Correction Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-009` | `none` | same-section invariant references provide a preliminary binding exposure map; relocation still requires conservation crosswalk |
@@ -526,12 +673,12 @@ This index is intentionally conservative. It does not relocate addendum narrativ
 | `HPHYS0234-WB13-SUBSURFACE-FLUX-AUTHORITY-ANTI-SHADOW-ADDENDUM` | `lines 1774-1789` `HPHYS0234 WB13 Subsurface Flux-Authority Anti-Shadow Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-031` | `none` | SCSTRUCT03 batch 5: mapped to existing WB19->WB12->WB13 flux-authority handoff invariant; retained in core. |
 | `HPHYS0235-WB18-HOURLY-ITERATIVE-LANE-REANCHORING-ADDENDUM` | `lines 1790-1802` `HPHYS0235 WB18 Hourly Iterative-Lane Reanchoring Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-034, INV-WATBAL-036` | `none` | SCSTRUCT03 batch 5: mapped to hourly cadence/ordering and hourly restrictive-bottom authority; retained in core. |
 | `HPHYS0248-WB18-HOURLY-RESTRICTIVE-BOTTOM-ADDENDUM` | `lines 1803-1820` `HPHYS0248 WB18 Hourly Restrictive-Bottom Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-036` | `none` | SCSTRUCT03 batch 5: mapped to H39 hourly Dp/Pe restrictive-bottom invariant; retained in core. |
-| `HPHYS0209-PROFILEWP-NEAR-CLOSED-ADJUDICATION-ADDENDUM` | `lines 1821-1840` `HPHYS0209 ProfileWP Near-Closed Adjudication Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT02 routed: binding status or precise canonical mapping requires science review; narrative remains in core and is not sidecar-eligible. |
+| `HPHYS0209-PROFILEWP-NEAR-CLOSED-ADJUDICATION-ADDENDUM` | `lines 1821-1840` `HPHYS0209 ProfileWP Near-Closed Adjudication Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-036` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `AUTH03-LEVEL-4-CONSTITUTIVE-GATE-BOOTSTRAP-ADDENDUM` | `lines 1841-1863` `AUTH03 Level-4 Constitutive Gate Bootstrap Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-006` | `none` | same-section invariant references provide a preliminary binding exposure map; relocation still requires conservation crosswalk |
-| `MOFE04-MULTI-OFE-WB13-WAT-PUBLICATION-POLICY-ADDENDUM` | `lines 1864-1895` `MOFE04 Multi-OFE WB13/WAT Publication Policy Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 6 narrower HOLD: MOFE WB13/WAT publication policy carries live row-id, contributor-cardinality, area, and storage-lineage semantics not fully exposed by current mapped IDs. Owner: SCSTRUCT03-MOFE04-BEI-PROMOTION. Next gate: promote/map exact publication policy obligations before relocation. |
-| `ARCH22-TYPED-PRODUCTION-SURFACE-ADDENDUM` | `lines 1896-1916` `ARCH22 Typed Production-Surface Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 6 narrower HOLD: typed production-surface migration authority spans covered WB11/WB12/WB14/WB15/WB16 interfaces and needs exact binding exposure. Owner: SCSTRUCT03-ARCH22-BEI-PROMOTION. Next gate: promote/map typed-boundary obligations before relocation. |
+| `MOFE04-MULTI-OFE-WB13-WAT-PUBLICATION-POLICY-ADDENDUM` | `lines 1864-1895` `MOFE04 Multi-OFE WB13/WAT Publication Policy Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-039` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
+| `ARCH22-TYPED-PRODUCTION-SURFACE-ADDENDUM` | `lines 1896-1916` `ARCH22 Typed Production-Surface Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-034` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `SIMIMPL03-PRODUCTION-EXECUTION-OWNERSHIP-AND-INTAKE-GUARDRAIL-ADDENDUM` | `lines 1917-1948` `SIMIMPL03 Production Execution Ownership and Intake Guardrail Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-018, INV-WATBAL-019, INV-WATBAL-020, INV-WATBAL-021` | `none` | SCSTRUCT03 batch 6: mapped to production execution ownership, mode-selection, simulation-owned output, and selective consolidated-intake invariants; retained in core. |
-| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `lines 1949-1961` `EROD13 Wave-1 Active Producer-Coupling Addendum` | `active` | `undecidable` | `none` | `science-review-follow-on` | SCSTRUCT03 batch 6 narrower HOLD: Wave-1 erosion producer-coupling surfaces are live cross-domain ingress obligations. Owner: SCSTRUCT03-EROD13-BEI-PROMOTION. Next gate: promote/map WATBAL producer and SED consumer binding IDs before relocation. |
+| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `lines 1949-1961` `EROD13 Wave-1 Active Producer-Coupling Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-041` | `flagged-binding-addition` | Existing hourly peak/source custody, internal/public units, unchanged hydraulic-or-inflow activation and SED consumer guards exposed explicitly. |
 | `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `lines 1962-1975` `EROD14 Wave-2 Active Producer-Coupling Addendum` | `historical` | `historical-or-superseded` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. |
 | `SIMIMPL14-CONTINUOUS-RUNNER-AND-WB13-SPAN-KEY-ADDENDUM` | `lines 1976-1991` `SIMIMPL14 Continuous Runner and WB13 Span/Key Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-022` | `none` | SCSTRUCT03 batch 6: mapped to continuous WB13 span/key invariant; retained in core. |
 | `SIMIMPL15-REPLAY-COMPARATOR-TOOLING-ALIGNMENT-ADDENDUM` | `lines 1992-2009` `SIMIMPL15 Replay Comparator Tooling Alignment Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-023, INV-WATBAL-024` | `none` | SCSTRUCT03 batch 6: mapped to strict-lane/source-provenance and parquet semantic-alias diagnostics invariants; retained in core. |
@@ -811,7 +958,7 @@ water-balance symbols retain existing canonical or explicitly typed mappings.
 
 ## Producer Obligations
 
-The pre-index OBL-WATBAL-P-032 definition above is part of this inventory;
+The pre-index OBL-WATBAL-P-032 through OBL-WATBAL-P-041 definitions above are part of this inventory;
 it precedes the BEI so the binding checker can resolve its complete clauses.
 
 - OBL-WATBAL-P-001: Emit daily closure terms (`Θ`, `Θin`, `P`, `I`, `S`, `Q`, `ET`, `D`, `Qd`) with declared units and sign conventions. `[DIRECT][Static] + [INFERENCE][Static]`
@@ -1160,6 +1307,7 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 
 | Surface | Symbols |
 |---|---|
+| Activation regime/provenance | Producer-owned standard `ksflag` regime selection, snow/frost/thermal trigger state, and parsed-versus-default control provenance under `SC-SNOWFREEZE-001#INV-SNOWFREEZE-009` |
 | Parsed frost controls | `frost.options.wintRed`, `frost.options.fineTop`, `frost.options.fineBot`, `frost.options.kfactor1`, `frost.options.kfactor2`, `frost.options.kfactor3`, `frost.options.frost_file_present` |
 | Frozen-state runtime outputs | `frost.runtime_dfrost`, `frost.runtime_dthaw`, `frost.runtime_nft`, `frost.runtime_ws_frz`, `frost.runtime_infcap_frz` |
 | Frost/water exchange diagnostics | `frost.runtime_frwatc_soil_water_before_m`, `frost.runtime_frwatc_soil_water_after_m`, `frost.runtime_frwatc_frozen_water_before_m`, `frost.runtime_frwatc_frozen_water_after_m`, `frost.runtime_frwatc_freeze_debit_m`, `frost.runtime_frwatc_thaw_credit_m`, `frost.runtime_frwatc_net_liquid_delta_m` |
@@ -1167,8 +1315,14 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 
 ### CLIM06 Deterministic Coupling Rules
 
-1. Active CLIM06 coupling is explicit when
-   `frost.options.frost_file_present = 1` and `frost.options.wintRed = 1`.
+1. For standard `ksflag` frost, activation follows
+   `SC-SNOWFREEZE-001#INV-SNOWFREEZE-009`: `wintRed=1` with declared runtime
+   frost/thermal triggers. Existing snowpack alone may trigger the winter
+   routine, but does not establish active frozen-soil coupling. File presence is
+   control provenance only; explicit missing-file parsed defaults remain valid
+   controls. This supersedes the file-presence gate for that standard regime.
+   Other mode-specific activation remains under its existing authority; this
+   clause does not make `wintRed` alone a universal activation gate.
 2. WB14 runoff reconciliation must consume `frost.runtime_infcap_frz` as the
    frozen-soil effective infiltration-capacity term when active CLIM06 coupling
    is enabled.
@@ -1382,17 +1536,21 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 
 | Surface | Symbols |
 |---|---|
-| Runtime irrigation schedule traces | `irrigation.runtime_schedule_source`, `irrigation.runtime_depth_m`, `Irr` |
+| Runtime irrigation schedule traces | `irrigation.runtime_schedule_source`, `irrigation.runtime_depth_m`, public `Irr` (mm) |
 | Runoff reconciliation coupled outputs | `Q`, `wb12_runoff_reconciled`, `wb12_runoff_closure_delta` |
 | Storage reconciliation outputs | `wb12_storage_reconciled`, `wb12_storage_closure_delta` |
 
 ### IRRIG10 Deterministic Storage Rules
 
 1. Storage reconciliation consumes daily irrigation depth as explicit input:
-   `Irr = irrigation.runtime_depth_m`.
-2. Storage closure equation under irrigation is explicit:
-   `wb12_storage_reconciled = wb12_storage_initial + wb12_precip_input + S + Irr - I - Q - ET - D - Qd`.
-3. `Irr` must be finite and non-negative whenever published.
+   `irrigation.runtime_depth_m` in m (local equation notation `Irr_m`; no new
+   runtime surface). WB13/WAT `Irr` is mm, with
+   exactly one boundary conversion `Irr = 1000 * Irr_m`.
+2. Storage closure equation under irrigation is explicit (all terms in m;
+   Irr_m is additive exactly once and is not included again in precip input):
+   `wb12_storage_reconciled = wb12_storage_initial + wb12_precip_input + S + Irr_m - I - Q - ET - D - Qd`.
+3. `irrigation.runtime_depth_m` (denoted `Irr_m` in the equation) must be
+   finite and non-negative when published or consumed by storage reconciliation.
 4. Missing/non-finite/out-of-domain irrigation storage symbols are hard-fail
    invalid states; no fallback/default branch is allowed.
 
@@ -1670,21 +1828,23 @@ HPHYS0207 closes the normalized-profile versus parser-layer depth mismatch by
 aligning WB13 FC/WP publication authority to normalized-profile storage symbols
 that share domain authority with profile depth/capacity surfaces:
 
-1. `ProfileFCStore` publication authority is `wb13_profile_fc_store_mm` when
-   present and valid.
-2. `ProfileWPStore` publication authority is `wb13_profile_wp_store_mm` when
-   present and valid.
-3. `wb13_profile_fc_store_mm`/`wb13_profile_wp_store_mm` must be runtime-owned
-   normalized-profile aggregates from baseline-corrected layer lineage and must
-   share depth-domain authority with `wb13_profile_depth_mm` and
-   `wb13_profile_porosity_cap_mm`.
-4. Residual normalized-tail depth beyond OFE parser-layer publication depth is
-   consumed by normalized-profile storage projection authority
-   (`wb13_profile_fc_store_mm`/`wb13_profile_wp_store_mm`); normalized-tail
-   truncation is forbidden and no fallback may silently republish
-   parser-domain aggregates as WB13 profile storage authority.
+1. As superseded by HPARITY02 and SC-SOIL-001 HPHYS0216/0216D,
+   `ProfileFCStore = Σ(thetfc_i * dg_i) * 1000 + wb13_profile_fc_tail_mm`.
+   `wb13_profile_fc_store_mm` is a diagnostic/reconciliation surface, not
+   direct FC publication authority.
+2. `ProfileWPStore` publication authority remains
+   `wb13_profile_wp_store_mm` when present and valid.
+3. FC layer aggregation uses baseline-authoritative emitted/corrected-parser
+   layers plus the explicit normalized residual tail; WP uses the direct
+   normalized-profile aggregate. Together they cover the authoritative profile
+   depth/domain of `wb13_profile_depth_mm` and `wb13_profile_porosity_cap_mm`;
+   this does not identify the emitted FC grid with the normalized seed grid.
+4. Residual normalized-tail depth must be retained in the explicit FC tail
+   and normalized-profile WP authority. Tail truncation is forbidden; no
+   fallback may silently republish parser-domain aggregates as WB13 authority.
 5. Required WB13 profile ordering remains:
    `ProfilePorosityCap >= ProfileFCStore >= ProfileWPStore`.
+
 
 ### HPHYS0203 Physics-Robustness Validation Addendum
 
@@ -1717,10 +1877,10 @@ HPHYS0208 closes the coupled WB11 threshold-lineage residual seam by requiring
 baseline-authoritative WB11 seed symbols for per-layer storage initialization.
 
 1. Required WB11 seed symbols for each layer `i` are:
-   - `dg_i` via `dg_####`,
-   - `thetfc_i` via `thetfc_####`,
-   - `thetdr_i` via `thetdr_####`,
-   - `por_i` via `por_####`,
+   - `dg_i` via `wb19_dg_####`,
+   - `thetfc_i` via `wb19_thetfc_####`,
+   - `thetdr_i` via `wb19_thetdr_####`,
+   - `por_i` via `wb19_por_####`,
    - `cpm_i` via `cpm_####`,
    - profile saturation control `sat`.
 2. WB11 seed calculations must follow baseline-authoritative lineage
@@ -1737,9 +1897,16 @@ baseline-authoritative WB11 seed symbols for per-layer storage initialization.
    - `wb11_soil_water = Σ soilw(i)`,
    - `wb11_drainable_storage = Σ max(st(i) - FCi, 0)`.
 4. Missing/non-finite/domain-invalid threshold-lineage symbols
-   (`sat`, `por_####`, `cpm_####`, `thetfc_####`, `thetdr_####`, `dg_####`)
+   (`sat`, `wb19_por_####`, `cpm_####`, `wb19_thetfc_####`, `wb19_thetdr_####`, `wb19_dg_####`)
    are typed hard-fail WB11 seed states; FC/WP surrogate reconstruction is
    prohibited.
+
+HPHYS0254/INV-WATBAL-041 and SC-SOIL-001#INV-SOIL-015 resolve these
+equation symbols on the normalized hydrology grid: `wb11_nsl`,
+`wb19_solthk_####` and the named hydrology aliases share cardinality, with
+`Σ(wb19_dg_####)*1000=wb13_profile_depth_mm` under existing tolerance.
+Generic constitutive FC/WP symbols retain AUTH03/AUTH05 corrected-parser
+authority; no overwrite, tail truncation or scalar tail compensation is allowed.
 
 ### HPHYS0218 WB19 `drfc`-Equivalent Threshold Closure Addendum
 
@@ -2037,16 +2204,23 @@ signals.
 
 ## EROD13 Wave-1 Active Producer-Coupling Addendum
 
-1. When `erod13_core_enabled = 1`, water-balance owned runoff/peak-duration
-   coupling surfaces (`Q`, `peakro`, `watdur`, and WB16 branch diagnostics) are
-   required erosion-core ingress payloads and must retain finite domain-valid
-   values.
-2. Producer ownership remains in `SC-WATBAL-001` and `SC-RUNOFFPART-001`;
-   erosion-core consumer guard ownership is enforced in `SC-SED-001` through
-   `HKERNEL-EROD13-CORE-E-001..003`.
-3. Enabled-path missing/non-finite/domain-invalid runoff coupling surfaces must
-   hard-fail; no fallback reconstruction of erosion-core forcing symbols is
-   allowed.
+1. On the existing enabled Wave-1 ingress path, required water-side payload
+   is `Q` in m, internal `peakro_depth` in m/s and `watdur` with rectangular-
+   equivalent `watdur_rect` semantics. For a positive local runoff event,
+   `watdur_rect=Q/peakro_depth` with finite positive local Q/peak/duration.
+   Local dry runoff has zero local peak/duration; this does not disable a
+   downstream deposition solve with positive upstream erosion inflow under
+   SC-SED-001#INV-SED-016. Existing hydraulic-or-inflow applicability gates
+   remain unchanged; no local peak is fabricated to activate an inflow-only run.
+   Production peak/source custody follows INV-WATBAL-102/103/104 and
+   SC-SED-001#INV-SED-014. Public volumetric `peakro` and historical analytical
+   WB16 branch diagnostics cannot substitute for internal erosion forcing.
+2. Producer ownership remains SC-WATBAL-001 and SC-RUNOFFPART-001;
+   SC-SED-001 owns consumer guards `HKERNEL-EROD13-CORE-E-001..003`.
+3. Missing/non-finite/domain-invalid required forcing hard-fails under those
+   guards. No fallback reconstruction, analytical replacement peak or fabricated
+   temporal allocation is allowed. The closing 24-bin/method/hour provenance is
+   producer-owned; it is not an invented field of `DirectErod13Inputs`.
 
 ## EROD14 Wave-2 Active Producer-Coupling Addendum
 
@@ -2636,6 +2810,7 @@ assigning post-HPHYS0259 residual ownership to publication or shadowing.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `180` | `Codex` | Expose eleven retained coupling/evidence bindings; reconcile normalized hydrology seed aliases, emitted FC layers plus tail, standard frost activation, local metre irrigation notation versus public mm, liquid-storage aliases and MOFE no-static-storage-synthesis limits and EROD13 hourly peak supersession; no lifecycle or runtime change. |
 | `2026-11-30` | `179` | `Codex` | Specify sealed no-IRS cap proof with intake, committed cleanup, source custody and conservative precision bounds; no numerical fin producer or lifecycle promotion. |
 | `2026-11-30` | `178` | `Codex` | Expose retained EROD12 and HPHYS0224–27 clauses through exact bindings and P032; no lifecycle, suite or physical-law promotion. |
 | `2026-11-30` | `177` | `Codex` | Draft bounded no-IRS selector custody amendment; implementation and independent acceptance remain pending. |

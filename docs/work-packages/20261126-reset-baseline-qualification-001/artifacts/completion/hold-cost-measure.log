@@ -1,0 +1,179 @@
+{
+  "probe": "warm",
+  "exit_code": 0,
+  "denominator": "completed_ofe_days",
+  "batches": [
+    {
+      "scenario": "warm",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 17276210,
+      "wall_us_per_unit": 8.638105
+    },
+    {
+      "scenario": "warm",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 15616864,
+      "wall_us_per_unit": 7.808432
+    },
+    {
+      "scenario": "warm",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 14680249,
+      "wall_us_per_unit": 7.3401245
+    },
+    {
+      "scenario": "warm",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 14594684,
+      "wall_us_per_unit": 7.2973419999999996
+    },
+    {
+      "scenario": "warm",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 14545374,
+      "wall_us_per_unit": 7.2726869999999995
+    }
+  ],
+  "process_wall_seconds": 0.08410044759511948,
+  "user_seconds": 0.076713,
+  "system_seconds": 0.001009,
+  "process_cpu_us_per_measured_unit_upper_bound": 7.7722,
+  "peak_child_rss_mib": 19.74609375,
+  "protocol_valid": true
+}
+{
+  "probe": "builder",
+  "exit_code": 0,
+  "denominator": "input_builds",
+  "batches": [
+    {
+      "scenario": "builder",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 80396103,
+      "wall_us_per_unit": 40.1980515
+    },
+    {
+      "scenario": "builder",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 78691428,
+      "wall_us_per_unit": 39.345714
+    },
+    {
+      "scenario": "builder",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 78725155,
+      "wall_us_per_unit": 39.3625775
+    },
+    {
+      "scenario": "builder",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 78576704,
+      "wall_us_per_unit": 39.288351999999996
+    },
+    {
+      "scenario": "builder",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 78455904,
+      "wall_us_per_unit": 39.227951999999995
+    }
+  ],
+  "process_wall_seconds": 0.3996003298088908,
+  "user_seconds": 0.396424,
+  "system_seconds": 0.002995,
+  "process_cpu_us_per_measured_unit_upper_bound": 39.9419,
+  "peak_child_rss_mib": 19.74609375,
+  "protocol_valid": true
+}
+{
+  "probe": "proof",
+  "exit_code": 0,
+  "denominator": "transactions",
+  "batches": [
+    {
+      "scenario": "daily_proof_cap",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 4294676,
+      "wall_us_per_unit": 2.1473380000000004
+    },
+    {
+      "scenario": "daily_proof_cap",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 4261694,
+      "wall_us_per_unit": 2.130847
+    },
+    {
+      "scenario": "daily_proof_cap",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 4251456,
+      "wall_us_per_unit": 2.125728
+    },
+    {
+      "scenario": "daily_proof_cap",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 4259316,
+      "wall_us_per_unit": 2.129658
+    },
+    {
+      "scenario": "daily_proof_cap",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 4248129,
+      "wall_us_per_unit": 2.1240645
+    },
+    {
+      "scenario": "hourly_24_cap",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 10163973,
+      "wall_us_per_unit": 5.0819865
+    },
+    {
+      "scenario": "hourly_24_cap",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 10166113,
+      "wall_us_per_unit": 5.0830565
+    },
+    {
+      "scenario": "hourly_24_cap",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 10288619,
+      "wall_us_per_unit": 5.1443095
+    },
+    {
+      "scenario": "hourly_24_cap",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 10175576,
+      "wall_us_per_unit": 5.087788
+    },
+    {
+      "scenario": "hourly_24_cap",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 10225170,
+      "wall_us_per_unit": 5.112585
+    }
+  ],
+  "process_wall_seconds": 0.0733488081023097,
+  "user_seconds": 0.073243,
+  "system_seconds": 0.0,
+  "process_cpu_us_per_measured_unit_upper_bound": 3.66215,
+  "peak_child_rss_mib": 19.74609375,
+  "protocol_valid": true
+}

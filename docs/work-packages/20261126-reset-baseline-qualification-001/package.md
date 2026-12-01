@@ -1,39 +1,49 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 owner-directed HOLD resolution; bounded corrections prepared
-for final frozen-source validation. **A0 / BASELINE CANOPY-CARRY / QUALIFICATION
-HOLD**. Worktree `/workdir/openWEPP-ecohydrology-reset`, branch `ecohydrology-reset`;
-base `1221200f181157bd8930b7fa97199b0d4683f68e` plus scoped changes below. No push.
+Status: 2026-11-30 HOLD resolution; bounded source corrections and supported
+binding repairs are ready for terminal validation. **QUALIFICATION HOLD**.
+Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
+production/test source at `93ea75375201721488cb9b7c78afdd91fa6c68a2` plus the
+reviewed documentation and two mechanical test-binding corrections below.
+No push, separate `/workdir/openWEPP` untouched, authentic campaign **0/12**.
 
-Performance targets remain **500us CPU / 550us wall per completed OFE-day**,
+Performance targets remain **500us CPU /550us wall per completed OFE-day**,
 182.625 CPU /210 wall seconds per ten-OFE-century; native ET250us, cold
-750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Prior warm synthetic
-cost at8b079d2bf: CPU7.629us upper/day, wall8.484/7.416/7.559/7.069/7.036us/day,
-RSS19.535MiB. These are not current source/builder/proof/cold/whole-run costs.
-Final fixed warm, builder and activated-proof diagnostic measurements pending;
-authentic sampled-case and representative feasibility remain unestablished.
+750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Current frozen93ea
+warm synthetic result: **7.7722us CPU upper/completed OFE-day**, five wall
+batches8.6381/7.8084/7.3401/7.2973/7.2727us/day. Builder+day0 cost39.9419us
+CPU upper/build. Proof+cap wall2.1241–2.1473us/Daily transaction and
+5.0820–5.1443us/24-cap Hourly transaction. All three fixed probes valid,
+peak childRSS19.7461MiB; exact binaries/argv retained below. These establish
+bounded diagnostic feasibility only: authentic, cold, scaling and whole-run
+acceptance remain unmeasured. Runtime source is unchanged after these probes.
 
-Resolved within scope: p102 bundled totalwatsed3 alias removed (dedicated
-aggregation CLI preserved), CLIWAT-E-049 rejects obsolete requests before sidecar
-discovery, independent terminal-egress operands replace unsupported inequality.
-Unit/alias checks now pass for EVAP/PERC/SUBHYD/RUNOFFPART/WATBAL; PERC BEI added,
-RUNOFFPART historical labels corrected, WATBAL23deferred reduced to18 through
-explicit reviewed bindings. Lifecycle states and physical fixtures unchanged.
+Resolved: p102 bundled sediment-output alias, obsolete output-request rejection,
+independent terminal-egress evidence; bounded sealed no-IRS cap proof with
+actual prior-PMET commit custody and run/day/lane/cadence/source validation;
+transactional builder rollback. P313 advances from day72 to day74, where tiny
+positive rain can expose missing baseline canopy carry through IDAT. That
+source regime remains correctly fail-closed; no zero-carry assumption or
+small-rain normalization was introduced.
 
-New sealed no-IRS cap proof preserves numeric DirectBaselineFin, actual prior
-PMET commit custody, strict f64/f32 bounds, run/day/lane/cadence/source identity,
-and transactional builder carry. Daily and hourly tests pass; p313 advances
-from day72 to day74. Positive day74 rain can expose unrepresented baseline
-canopy carry pintlv through IDAT; the fresh-source-only bound is invalid.
-No assumed zero carry or tiny-rain normalization is implemented. Baseline carry
-migration is outside this bounded qualification correction.
+Documentation: PERC BEI and unit aliases repaired; RUNOFFPART historical enums
+and stale analytical-peak authority reconciled; WATBAL deferred rows reduced
+**23 -> 6** with exact existing-authority exposure. Frozen/liquid aliases,
+normalized seed versus emitted FC grids, irrigation metres/public-mm and
+standard-frost activation are explicit. Remaining six rows are WB14/WB15 whole
+regime/surface/rule reconciliation; no blanket promotion. Narrow SC-SOIL
+companion corrections leave its pre-existing29unit-metadata findings and
+missingBEI unchanged, as directly compared before/after. These are unmet gates.
+A0 still rejects draft EVAP; nine advisories/broader inherited lint remain.
 
-Ran: final focused34/34PASS; touched strict Clippy and formatting PASS. Last
-full workspace at8b079d2bf:2464PASS/2FAIL/34skip; current exact-source full
-regression pending. Correctness and QA accept bounded source for final checks,
-not p313 resolution or qualification. A0 rejects draft EVAP; strict WATBAL BEI
-retains18deferred rows. Anti-evasion PASS. Authentic campaign **0/12**, retry
-unused. Nine dependency advisories and broader inherited lint stay out of scope.
+Ran at93ea: full2482PASS/2FAIL/36skip (760.436s). P102 passes; failures are
+p313day74 and the stale EROD14 RUNOFFPART enum assertion. The latter is now
+corrected to exact historical/no-live-ID/no-gate schema fields. Focused
+proof/hourly/layout34/34 and final erosion/alias/snow/AUTH1122/22PASS;
+touched strictClippy/format and affecteddoctestsPASS (zero doctest examples).
+Same independent correctness and QA reviewers accept the bounded source and
+binding fixes for final full execution. Terminal full regression pending;
+no p313, lifecycle, empirical or broader qualification acceptance is claimed.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -5383,3 +5393,71 @@ Denominators are proof-cap transactions / 24-cap batches, never OFE-days.
 Setup and assertions stay included in process cost; no overhead subtraction.
 This complements, rather than substitutes for, the builder and warm pipeline
 checks. Protocol fixed before measurements.
+
+
+Frozen source93ea75375201721488cb9b7c78afdd91fa6c68a2 full regression:
+2484executed /2482PASS /2FAIL /36skip,760.436s. P102 is resolved. P313 retains
+same day74 typed missing-fin failure. New EROD14 contract-test failure is a stale
+RUNOFFPART enum expectation: exact schema-valid historical/no-live-ID/no-gate
+assertion already used for WATBAL must also apply to RUNOFFPART. Prospective
+mechanical repair preserves the deletion banner, absence of active status and
+exact historical BEI fields. No test removal or weakening.
+
+Ran fixed release probes at93ea, source/binaries/argv retained in
+hold-cost-{warm,builder,proof}-frozen.json and results/logs. Warm full-day
+CPU7.7722us upper/completedOFE-day; wall8.6381/7.8084/7.3401/7.2973/7.2727us.
+Builder+day0 CPU39.9419us upper/build; five wall39.2280–40.1981us/build.
+Proof+cap wall Daily2.1241–2.1473us/transaction; Hourly5.0820–5.1443us/24-cap
+transaction. Combined proof process CPU0.073243s across10000Daily+10000Hourly
+transactions; mixed mean3.66215us is not separately measured scenario CPU.
+All three probes valid, same pinned allowedCPU, peak childRSS19.7461MiB.
+These costs establish bounded diagnostic feasibility, not authentic/cold/
+whole-run/scaling acceptance. Targets and campaign0/12 unchanged.
+
+Next bounded documentation intent: expose11existing WATBAL clauses inP033–040,
+leaving7deferred WB14x3/WB15x3/EROD13. Explicit original-body repairs resolve
+existing H0208normalizedhydrology vsparseraliases, H0207emittedFC+tail,
+IRRIG10metres vspublicmm, standardksflag frost-vswinteractivation, and
+SC-SOILH0203liquidalias; MOFEaggregatearea neverauthorizesstaticstorage synthesis.
+No runtime/lifecycle/fixture/tolerance/suite change. Draftworkerpatchv1 rejected
+beforeapplication (missingfullclauses/mappings/repairs); parentv2 rebuilt it.
+Correctnessfound4authority ambiguities inv2; v3 fixes plusv4input/notation
+scope corrections address them. QAwithdrawsitsv2GO and verifiesv3 fixes;
+same-reviewer verification ofappliedv4 required. Preserve draftpatches as
+preparation evidence, not accepted authority. Required checks: units/BEI/A0,
+focused EROD14/AUTH11 and applicable contracttests, final sourcequality/doctests,
+then exactterminalfullregression for conservative integrated validation.
+
+
+Final supported EROD13 exposure intent: science adviser and independent
+correctness traced RUNOFFPART's stale active APPMTH/floor/branch tables against
+already-controlling WATBAL102–104/WB16rule8 and SED014. Correct current alias/
+boundary/ownership rows; explicitly retain oldanalyticaltext as diagnostic
+history only, preserve WB16guards/currenthourlyvectors. P041 binds unchanged
+Wave1activation/producerconsumerownership/currentpayload/no fallback; RUNOFFPART
+P013 crossbinds. LocaldryQ0 haszerolocalpeak/duration but MUST NOT disable
+SED016positive-upstream-inflow deposition. Do not inventWb16PeakroDepth enum;
+actualdirectfields own internaldepthrate, publicpeakusesAreaexactlyonce.
+No runtimephysicschange. BumpRUNOFFPART51 andmechanicalversionassertion; run
+focusedpeak/alias/snow/EROD14/AUTH11,units/BEI,finalfull. SixWB14/WB15whole-regime
+rows remain unresolved. SOIL29unit/missingBEIchecks are provedidenticalbefore/
+after narrowcompanionrepair andremainunmet, notwaived.
+
+
+Terminal pre-freeze review: correctness /root/correctness verified appliedv4
+and EROD join against93ea, including its own four scientific and two wording
+findings; no remaining bounded source blocker. QA /root/qa verified actualv4,
+corrected its prematurev2GO and call-site-log attribution, then acceptedERO
+join and22/22focused evidence. Both explicitly require fullterminal results and
+retain all qualification holds. No extra reviewer wave. No runtime source
+changed since93ea cost probes; both reviewers authorize narrow cost reuse with
+unchanged denominators/limits. Final raw historical logs retain their original
+whitespace; source/docs/test diff checks pass separately.
+
+Artifact custody: parent owns source commits and package artifacts, existing
+Nix/environment pins and `/workdir/.cache/openwepp/targets/day202-correction-d7df00239`.
+New exact libtest binaries are retained in
+`/workdir/.cache/openwepp/retained/r0-hold-93ea75375/` by SHA256; freeze JSON
+records build path, retained path, hash, byte count, argv, affinity and protocol.
+Retain until hold resolution/reproduction is complete and retention review
+explicitly releases them. No cache/worktree cleanup or remote publication.

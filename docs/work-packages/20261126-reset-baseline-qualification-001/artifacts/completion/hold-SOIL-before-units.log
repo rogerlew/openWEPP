@@ -1,0 +1,32 @@
+git show 93ea75375201721488cb9b7c78afdd91fa6c68a2:docs/specifications/science-contracts/contracts/SC-SOIL-001.md
+argv=['.venv/bin/python', 'tools/release/check_sc_unit_compliance.py', '--path'] [temporary exact original]
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'ProfileDepth' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'dg' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'solthk' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'thetdr' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'thetfc' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'por' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'ssc' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'nsl' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-009: registry symbol 'sat' for SC-SOIL-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.ProfileDepth' for canonical symbol 'ProfileDepth' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'wb13_profile_depth_mm' for canonical symbol 'ProfileDepth' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.ProfileDepth:mm' for canonical symbol 'ProfileDepth' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'dg_{idx4}' for canonical symbol 'dg' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_dg_{idx4}' for canonical symbol 'dg' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'solthk_{idx4}' for canonical symbol 'solthk' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_solthk' for canonical symbol 'solthk' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_solthk_{idx4}' for canonical symbol 'solthk' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'thetdr_{idx4}' for canonical symbol 'thetdr' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_thetdr_{idx4}' for canonical symbol 'thetdr' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'thetfc_{idx4}' for canonical symbol 'thetfc' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_thetfc_{idx4}' for canonical symbol 'thetfc' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'por_{idx4}' for canonical symbol 'por' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_por_{idx4}' for canonical symbol 'por' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ssc_{idx4}' for canonical symbol 'ssc' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_ssc_{idx4}' for canonical symbol 'ssc' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'wb11_nsl' for canonical symbol 'nsl' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'wb19_nsl' for canonical symbol 'nsl' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_nsl' for canonical symbol 'nsl' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SOIL-001.md:1: SCUNIT-E-011: registered alias 'ofe{ofe}_sat' for canonical symbol 'sat' is missing from Symbol Alias Map
+FAIL: 29 SC unit compliance finding(s)

@@ -58,14 +58,14 @@ fn erod14_wave2_addenda_are_present_in_required_contracts() {
                     !line.contains("| `active` |"),
                     "{path} registry row for the deleted EROD14/EROD15 arm must not be `active`: {line}"
                 );
-                if path.ends_with("SC-WATBAL-001.md")
+                if (path.ends_with("SC-WATBAL-001.md") || path.ends_with("SC-RUNOFFPART-001.md"))
                     && line.contains("EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM")
                 {
                     assert!(
                         line.contains(
                             "| `historical` | `historical-or-superseded` | `none` | `none` |"
                         ),
-                        "{path} WATBAL EROD14 historical row must use valid historical BEI enums and no live IDs/gate: {line}"
+                        "{path} EROD14 historical row must use valid historical BEI enums and no live IDs/gate: {line}"
                     );
                 } else {
                     assert!(

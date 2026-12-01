@@ -1,0 +1,3 @@
+git show 93ea75375201721488cb9b7c78afdd91fa6c68a2:docs/specifications/science-contracts/contracts/SC-SOIL-001.md
+argv=['.venv/bin/python', 'tools/check_sc_binding_exposure.py', '--strict'] [temporary exact original]
+FAIL docs/specifications/science-contracts/contracts/SC-SOIL-001.md: missing Binding Exposure Index

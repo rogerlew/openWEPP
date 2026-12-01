@@ -1,0 +1,61 @@
+[
+  {
+    "name": "hold-binding-units-WATBAL",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-binding-bei-WATBAL",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+    ],
+    "exit_code": 1
+  },
+  {
+    "name": "hold-binding-units-SOIL",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+    ],
+    "exit_code": 1
+  },
+  {
+    "name": "hold-binding-bei-SOIL",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+    ],
+    "exit_code": 1
+  },
+  {
+    "name": "hold-binding-a0",
+    "argv": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "1221200f181157bd8930b7fa97199b0d4683f68e",
+      "--worktree"
+    ],
+    "exit_code": 1
+  },
+  {
+    "name": "hold-binding-antievasion",
+    "argv": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "exit_code": 0
+  }
+]

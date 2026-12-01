@@ -1,0 +1,2 @@
+argv=['.venv/bin/python', 'tools/check_sc_binding_exposure.py', '--strict', 'docs/specifications/science-contracts/contracts/SC-SOIL-001.md']
+FAIL docs/specifications/science-contracts/contracts/SC-SOIL-001.md: missing Binding Exposure Index

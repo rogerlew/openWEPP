@@ -4,7 +4,7 @@ title: Surface Runoff Partition Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 50
+contract_version: 51
 producer_scope:
   - Event-scale infiltration accounting and rainfall-excess partition surfaces
   - Depression-storage satisfaction/release and runoff onset transition surfaces
@@ -212,8 +212,10 @@ runoff partition internals.
 | `Qv`, `qp` | identity names | routed-runoff and peak-runoff outputs | `m` and `m^2 s^-1` preserved | `[DIRECT][Static]` |
 | `Q` | `HillslopeProductionFluxSymbol::Wb12RunoffQ -> Q` | runoff-depth handoff to daily water-balance and erosion consumers | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `wb20_forward_solver_lane_enabled` | `wb20_forward_solver_lane_enabled` | WB20 runoff closure lane selector (`1` forward-solver, `0`/absent compatibility) for WB12 closure-delta semantics | scalar in `{0,1}` preserved | `[INFERENCE][Static]` |
-| `peakro`, `watdur` | `HillslopeProductionStateSymbol::{Wb16Peakro,Wb16Watdur}` | WB16 peak-runoff/duration state aliases exported for erosion and routing intake | `m^3 s^-1`, `s` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` | `HillslopeProductionStateSymbol::{Wb16MethodBranch,Wb16Tstar,Wb16Qpstar,Wb16Vstar}` | WB16 branch-traceability surfaces required by downstream contract diagnostics | branch metadata + scalar continuity diagnostics preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `peakro_depth` | `DirectPeakRunoffDownstreamOperands::peak_runoff_rate_m_s` -> `DirectErod13Inputs::peakro_m_s` | Internal maximum hourly mean runoff-depth rate for erosion under WATBAL102–104/SED014 | `m s^-1` | `[DIRECT][Static]` |
+| `watdur_rect`, erosion alias `watdur` | `runoff_duration_s` -> `DirectErod13Inputs::watdur_s` | Rectangular-equivalent Q/internal-peak duration, not rainfall duration | `s` | `[DIRECT][Static]` |
+| public `peakro` | public `peakro_m3_s` | Internal depth rate times exact public event Area once; never the erosion depth-rate operand | `m^3 s^-1` | `[DIRECT][Static]` |
+| `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` | `HillslopeProductionStateSymbol::{Wb16MethodBranch,Wb16Tstar,Wb16Qpstar,Wb16Vstar}` | Historical analytical diagnostics only; not required production peak or erosion forcing | historical metadata only; no production-validity claim | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `De` | identity name | effective-runoff-duration coupling surface | `s` preserved | `[DIRECT][Static]` |
 | `Qj-1`, `Vj`, `Qj` | identity names | multi-OFE case-classification surfaces | `m` preserved | `[DIRECT][Static]` |
 | `ui_SUrunf(ii)` | `ui_SUrunf_{hour:04}` state symbol | MOFE hourly upstream saturation-runoff carry into current-OFE runon closure | `m` preserved; `hour=1..24` | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -231,14 +233,14 @@ runoff partition internals.
 
 | Boundary ID | Canonical symbols | Runtime alias surface | Producer ownership | Consumer ownership | Evidence |
 |---|---|---|---|---|---|
-| `EROD-BND-001` | `Q`, `peakro`, `watdur`, `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` | `HillslopeProductionFluxSymbol::Wb12RunoffQ`; `HillslopeProductionStateSymbol::{Wb16Peakro,Wb16Watdur,Wb16MethodBranch,Wb16Tstar,Wb16Qpstar,Wb16Vstar}` | `SC-RUNOFFPART-001` via WB12/WB16 outputs | `SC-SED-001`, `SC-HYDRAULICS-001`, `SC-ROUTE-001`, `SC-WATBAL-001` | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `EROD-BND-001` | Internal erosion: `Q`, `peakro_depth`, `watdur` (`watdur_rect` semantics); public: `peakro` | `DirectErod13Inputs::{q_runoff_m,peakro_m_s,watdur_s}`; public volumetric peak is a separate boundary | SC-RUNOFFPART-001 and SC-WATBAL-001 INV-WATBAL-102/103/104 | SC-SED-001 uses depth rate; SC-HYDRAULICS-001, SC-ROUTE-001 and SC-WATBAL-001 retain their separately declared public boundaries | `[DIRECT][Static]` |
 | `EROD-BND-006` | `Qj-1`, `Vj`, `Qj`, `Ka`, `(Ψθd)a`, `Sa`, `Fp`, `Fh` | canonical identity boundary symbols (runtime projection owner deferred under erosion-physics `HOLD`) | `SC-RUNOFFPART-001` | downstream OFE cascade and erosion-coupled routing lanes | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## EROD12 Cross-Domain Ownership and Guard Closure Addendum
 
 | Cross-domain lane | Producer ownership | Consumer guard ownership | Closure posture | Evidence |
 |---|---|---|---|---|
-| Runoff and peak-duration export (`Q`, `peakro`, `watdur`, `wb16_*`) | `SC-RUNOFFPART-001` (`INV-RUNOFFPART-009`, `INV-RUNOFFPART-011`) + `SC-WATBAL-001` (`INV-WATBAL-007`, `INV-WATBAL-016`) | `SC-SED-001` (`INV-SED-004`), `SC-HYDRAULICS-001` (`INV-HYDRAULICS-008`, `INV-HYDRAULICS-011`), `SC-ROUTE-001` (`INV-ROUTE-011`) | Required Wave-0 producer/consumer guard ownership is explicit and canonicalized. | `[DIRECT][Static] + [INFERENCE][Static]` |
+| Runoff/internal peak-duration export (`Q`, `peakro_depth`, `watdur`); separate public `peakro` | `SC-RUNOFFPART-001` (`INV-RUNOFFPART-009`, `INV-RUNOFFPART-011`) + `SC-WATBAL-001` (`INV-WATBAL-007`, `INV-WATBAL-016`, `INV-WATBAL-102/103/104`) | `SC-SED-001` (`INV-SED-004`, `INV-SED-014`), `SC-HYDRAULICS-001` (`INV-HYDRAULICS-008`, `INV-HYDRAULICS-011`), `SC-ROUTE-001` (`INV-ROUTE-011`) | Required Wave-0 producer/consumer guard ownership is explicit and canonicalized. | `[DIRECT][Static] + [INFERENCE][Static]` |
 | Multi-OFE downstream handoff (`Qj-1`, `Vj`, `Qj`, `Ka`, `(Ψθd)a`, `Sa`, `Fp`, `Fh`) | `SC-RUNOFFPART-001` (`INV-RUNOFFPART-007`..`009`) | downstream erosion/routing consumers (`SC-SED-001`, `SC-ROUTE-001`) | Cross-domain ownership semantics are explicit for required erosion-lane OFE boundary surfaces. | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Allowed Degenerate States
@@ -284,6 +286,16 @@ runoff partition internals.
 - OBL-RUNOFFPART-P-010: For HPHYS0296 acceptance, preserve `RM` producer-consumer identity evidence showing that WB12/WB14 liquid forcing and WB13 `RM` publication consume the same `snow.routed_melt_m` and `snow.post_winter_rain_m` surfaces, with residual `Q` closed, and require the `SC-SNOWFREEZE-001#INV-SNOWFREEZE-027` per-window defective-model verdict before any snow/`RM` residual leaves the failing set; closed runoff identity alone only excludes runoff/storage compensation. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-RUNOFFPART-P-011: For HPHYS0297, preserve closed residual `Q`, WB12/WB14 liquid forcing, and WB13 `RM` publication identity alongside the snow/`RM` reconstruction ledger so runoff remains excluded only as evidence, never as a downstream compensation path. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-RUNOFFPART-P-012: For HPHYS0298, publish runoff-consumer identity evidence for each target window in the paired partition ledger and preserve `Q`/WB12/WB14/WB13 closure only as first-divergence context, not as snow/`RM` acceptance or downstream compensation authority. `[DIRECT][Static] + [INFERENCE][Static]`
+
+- OBL-RUNOFFPART-P-013: Production WB16 and enabled EROD13 water-side forcing
+  satisfy SC-WATBAL-001 INV-WATBAL-102/103/104 and OBL-WATBAL-P-041: internal
+  depth-rate/public volumetric separation, rectangular-equivalent duration,
+  real hourly source/volume custody, producer ownership, unchanged hydraulic-or-
+  inflow activation and domain guards, and no substitute analytical forcing.
+  Historical WB16 calculations cannot discharge this obligation. Current WATBAL
+  WB16 vectors and SED Wave-1 consumer guard/vector obligations remain required.
+  Local dry zero peak/duration does not disable SED016 inflow-only deposition.
+  `[DIRECT][Static]`
 
 ## Consumer Obligations
 
@@ -678,7 +690,24 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 
 ## WB16 Peak-Runoff Kernel Addendum
 
-### WB16 Required Surfaces
+Production WB16 required inputs, outputs, deterministic rules and contract-test
+vectors follow SC-WATBAL-001's WB16 Peak Runoff Closure-Diagnostics Addendum
+and INV-WATBAL-102/103/104. These supersede the analytical input table, rules
+and analytical-specific vectors retained below. APPMTH's peak floor, rainfall-
+duration/intensity construction, dimensionless branches and ealpha compatibility
+seeding are historical diagnostics only; they cannot supply production peak or
+EROD13 forcing. Retirement applies to their use as WB16 peak operands, not
+separately governed uses elsewhere. The WB16 typed guard family remains active.
+
+Current production uses closing post-partition 24-bin runoff depths, with dry
+zero peak/duration and no positive floor. Positive hourly sources are preserved;
+peak is the maximum hourly mean (earliest maximum hour), rectangular duration is
+Q/internal peak, and public peak multiplies exact event Area once. Require the
+current concentrated/spread, source-hour, missing-timing, invalid-domain,
+dry-zero, positive-small-flow and public-area/unit vectors of WATBAL WB16.
+Historical branch-vector success cannot discharge these current obligations.
+
+### Historical analytical WB16 surfaces
 
 | Surface | Symbols |
 |---|---|
@@ -687,7 +716,7 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 | WB16 outputs | `peakro`, `watdur`, `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` |
 | WB16 provenance outputs | `wb16_ealpha_compatibility_seed_used`, `wb16_ealpha_seed_policy` |
 
-### WB16 Deterministic Peak-Runoff Rule
+### Historical analytical WB16 rules
 
 1. WB16 peak runoff consumes accepted WB14/WB15/IRRIG10-coupled runoff depth
    `Q` at closure diagnostics.
@@ -751,7 +780,7 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 | Non-finite required symbol | `HKERNEL-WB16-PEAK-E-002` |
 | Domain/closure violation | `HKERNEL-WB16-PEAK-E-003` |
 
-### WB16 Contract-Test Vectors
+### Historical analytical WB16 vectors
 
 1. Nominal WB16 vector emits finite `peakro` and `watdur` with continuity
    `watdur = Q/peakro`.
@@ -798,16 +827,23 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 
 ## EROD13 Wave-1 Active Producer-Coupling Addendum
 
-1. When `erod13_core_enabled = 1`, runoff producer surfaces
-   (`Q`, `peakro`, `watdur`, `wb16_peak_method_branch`, `wb16_tstar`,
-   `wb16_qpstar`, `wb16_vstar`) are mandatory for Wave-1 erosion-core
-   consumer execution.
-2. Producer ownership remains in `SC-RUNOFFPART-001` with continuity across
-   WB12/WB16 authorities; consumer-side typed guard ownership is enforced in
-   `SC-SED-001` through `HKERNEL-EROD13-CORE-E-001..003`.
-3. Missing/non-finite/out-of-domain runoff coupling symbols on the enabled
-   Wave-1 path must hard-fail; fallback synthesis of peak/duration or runoff
-   inputs is prohibited.
+1. On the existing enabled Wave-1 ingress path, required water-side payload
+   is `Q` in m, internal `peakro_depth` in m/s and `watdur` with rectangular-
+   equivalent `watdur_rect` semantics. For a positive local runoff event,
+   `watdur_rect=Q/peakro_depth` with finite positive local Q/peak/duration.
+   Local dry runoff has zero local peak/duration; this does not disable a
+   downstream deposition solve with positive upstream erosion inflow under
+   SC-SED-001#INV-SED-016. Existing hydraulic-or-inflow applicability gates
+   remain unchanged; no local peak is fabricated to activate an inflow-only run.
+   Production peak/source custody follows INV-WATBAL-102/103/104 and
+   SC-SED-001#INV-SED-014. Public volumetric `peakro` and historical analytical
+   WB16 branch diagnostics cannot substitute for internal erosion forcing.
+2. Producer ownership remains SC-WATBAL-001 and SC-RUNOFFPART-001;
+   SC-SED-001 owns consumer guards `HKERNEL-EROD13-CORE-E-001..003`.
+3. Missing/non-finite/domain-invalid required forcing hard-fails under those
+   guards. No fallback reconstruction, analytical replacement peak or fabricated
+   temporal allocation is allowed. The closing 24-bin/method/hour provenance is
+   producer-owned; it is not an invented field of `DirectErod13Inputs`.
 
 ## EROD14 Wave-2 Active Producer-Coupling Addendum
 
@@ -966,9 +1002,9 @@ row requiring new binding promotion.
 | `IRRIG10-IRRIGATION-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#irrig10-irrigation-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-009, INV-RUNOFFPART-016` | `none` | SCSTRUCT09 map-in-core: irrigation forcing participates in event closure and daily `Q` coupling, while same-pass infiltration/runoff availability maps to `INV-RUNOFFPART-016`; schedule guard detail stays core-resident. |
 | `CLIM05-SNOW-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#clim05-snow-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-015, INV-RUNOFFPART-017` | `none` | SCSTRUCT09 map-in-core: signed snow liquid forcing maps to event closure and routed-melt infiltration forcing, while projected snow-state guard posture maps to `INV-RUNOFFPART-017`. |
 | `CLIM06-FROZEN-SOIL-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#clim06-frozen-soil-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-004, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: frozen infiltration-capacity consumption and domains are exposed by event closure, infiltration-domain, and downstream coupling invariants; frost control guard detail remains core. |
-| `WB16-PEAK-RUNOFF-KERNEL-ADDENDUM` | `SC-RUNOFFPART-001.md#wb16-peak-runoff-kernel-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: peak/runoff-duration branch equations, near-zero behavior, and `m`/`ealpha` producer provenance are exposed by peak-discharge and runoff-surface coupling invariants. |
+| `WB16-PEAK-RUNOFF-KERNEL-ADDENDUM` | `SC-RUNOFFPART-001.md#wb16-peak-runoff-kernel-addendum` | `active` | `unpromoted-binding` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `flagged-binding-addition` | Current hourly production authority: SC-WATBAL-001 INV-WATBAL-102/103/104 and SC-SED-001 INV-SED-014. Analytical branches/floors remain diagnostic history only; no lifecycle or implementation promotion. |
 | `ARCH22-TYPED-PRODUCTION-SURFACE-ADDENDUM` | `SC-RUNOFFPART-001.md#arch22-typed-production-surface-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-009, INV-RUNOFFPART-011` | `none` | SCSTRUCT09 map-in-core: typed production surfaces preserve required runoff boundary payloads and WB12/WB16 guard behavior already exposed by coupling and forward-lane invariants; migration detail remains core. |
-| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod13-wave-1-active-producer-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: Wave-1 mandatory `Q`, `peakro`, `watdur`, and branch surfaces map to existing peak-discharge and downstream coupling invariants; enabled-path guard detail remains core. |
+| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod13-wave-1-active-producer-coupling-addendum` | `active` | `unpromoted-binding` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `flagged-binding-addition` | Current hourly production authority: SC-WATBAL-001 INV-WATBAL-102/103/104 and SC-SED-001 INV-SED-014. Analytical branches/floors remain diagnostic history only; no lifecycle or implementation promotion. |
 | `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod14-wave-2-active-producer-coupling-addendum` | `historical` | `historical-or-superseded` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. The mapped runoff invariants (INV-RUNOFFPART-007/008/009) remain live in their own right. |
 | `HPHYS0240-HOURLY-RUNOFF-CARRYOVER-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0240-hourly-runoff-carryover-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-012` | `none` | SCSTRUCT09 map-in-core: same-pass carryover precedence, republished carryover, anti-shadow behavior, and malformed flux rejection are directly exposed by `INV-RUNOFFPART-012`. |
 | `HPHYS0241-MOFE-HOURLY-CARRY-ARRAY-RUNOFF-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0241-mofe-hourly-carry-array-runoff-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-013` | `none` | SCSTRUCT09 map-in-core: hourly upstream carry-array authority, aggregate anti-shadow, area-scaling provenance, and malformed-array rejection are directly exposed by `INV-RUNOFFPART-013`. |
@@ -991,6 +1027,7 @@ row requiring new binding promotion.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `51` | `Codex` | Reconcile WB16/EROD13 with existing hourly peak authority: internal depth-rate versus public volumetric units, hydraulic-or-inflow activation, historical analytical-only rules/vectors, unchanged typed guards and current hourly vectors. |
 | `2026-11-30` | `50` | `Codex` | Use schema-defined historical/nonbinding BEI labels for the already deleted EROD14 arm; no revived or removed obligation and no validator change. |
 | `2026-11-30` | `49` | `Codex` | HPHYS0321: bound current-law source-timed `I_GA`/`D_ret` hourly custody and prohibited daily/24 or qinf timing fabrication. |
 | `2026-07-04` | `47` | `Claude Code` | E.3 stage 2e (Codex round-2): the EROD14/EROD15 binding-exposure REGISTRY rows flipped `active` → `deleted-historical` (the body-addendum banners landed in the prior revision; the registry posture now matches — no live obligations, SCSTRUCT promotion gates void). |
