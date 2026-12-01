@@ -1,0 +1,61 @@
+{
+  "scope": "passive p313 prefix diagnostic; not a production certificate",
+  "baseline": {
+    "path": "/workdir/wepp-forest_260430_baseline",
+    "commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "release_binary_sha256": "3b2fdd2b7a9e264b84f1e7b161dfb0730d49d3cb652218139efeb3ba17d7a160"
+  },
+  "observer_source": {
+    "modified_fortran_combined_sha256": "c9b80ccecce2192039f0279f506bf8b44762e950034a75c95b7400450c0e6bc5",
+    "source_only_patch": "p313-prefix-qa2-repaired-source-only.patch",
+    "source_only_patch_sha256": "e09a8eba0859cc97d30caa9cb89ce6b5d341611a1c7026aa763feb3523d13b5d",
+    "replay": "patch -p0 -d reconstruction-qa2-repaired-v2 < patch; dry-run and eight source hashes match"
+  },
+  "build": {
+    "compiler": "/nix/store/l6hhi4f0xihry7bwb4ggsvi0lhfj9p16-gfortran-wrapper-15.2.0/bin/gfortran",
+    "compiler_version": "GNU Fortran (GCC) 15.2.0",
+    "command": "tools/dev/develop tools/dev/heavy bash -lc 'cd /workdir/.cache/openwepp/retained/r0-p313-prefix/source/src && make COMPILER=gfortran FC=/nix/store/l6hhi4f0xihry7bwb4ggsvi0lhfj9p16-gfortran-wrapper-15.2.0/bin/gfortran wepp_hill'",
+    "flags": "-fno-align-commons -mcmodel=medium -g -fbacktrace -O2 -ffixed-form -ffixed-line-length-72 -ffpe-trap=invalid,zero,overflow -finit-local-zero",
+    "repaired_build_exit": 0,
+    "observer_binary": "/workdir/.cache/openwepp/retained/r0-p313-prefix/evidence/wepp_hill_p313_qa2_repaired_observer",
+    "observer_binary_sha256": "a9e355058507b196fa1dcdaeccfb3149b3054e69d5b4c736d19aa2f0e380aeb2",
+    "invalid_prior_copy": "wepp_hill_p313_qa2_observer.INVALID.txt"
+  },
+  "run": {
+    "runner": "run_p313_prefix_qa2_repaired.py",
+    "output_protocol": "water output No; output-only infrastructure repair retained; physical daily inputs unchanged",
+    "runtime_library_path": "/nix/store/x1dhxxbwyg11259s6iinby13f7cxm5kc-gfortran-15.2.0-lib/lib",
+    "stack_limit": "unlimited for release control and OFF/ON",
+    "stdin_sha256": "e490d5e47f50d9b294314e2d60c4af6716b42f0cff613273638a1b489f41ea44",
+    "release_off_equal": true,
+    "off_on_equal": true,
+    "all_standard_products_equal": true,
+    "release_off_on_exit_codes": [0, 0, 0],
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "raw_trace": "p313-prefix-qa2-repaired.trace",
+    "raw_trace_sha256": "dbedf479ccfcccf3868cbd8968be7fd8c354022cc6db5d3205a58b2a85d0953e",
+    "raw_trace_lines": 2214
+  },
+  "coverage": {
+    "calendar": "fixture year 1989 days 1..74; one hillslope plane",
+    "init_records": "20 allocated pintlv slots; plane 1 bits=00000000",
+    "caller": "74 records each for norflg, noirr, irsyst, nomelt, and actual IRS branch",
+    "caller_irs_days": [65, 66, 67],
+    "idat": "3 records each for days 65..67: mass, computed plant/residue K, tlive/cancov, snow, rm, and post-rm interception",
+    "daily_water_and_pmet": "74 records each for carry stages, FIN operands/preclip/final, raw EP/ETORC/ETKS/KCBCON/root-depth/LAI, SWU post EP/carry, and cleanup",
+    "mutation_assertions": "no P313_MUT record emitted"
+  },
+  "analysis": {
+    "carry": "WB pre, SWU, before-cleanup, and post-cleanup pintlv are raw-REAL4 zero on all 74 days",
+    "capacity": "on IDAT days 65..67: plant K=0 and post-rm plaint=0; residue K=0.000128501837..0.000128502463 and post-rm resint=0",
+    "fin": "raw-bit reconstruction matches all 74 observations using REAL4 ordered P-((A-C)+R)+M+irdept+iraplo, then later -Q; rain, A, C, R, irrigation, and Q are zero; melt and FIN are nonzero only days 65..67, max 0.0117000006",
+    "pmet": "raw EP is positive on all 74 days, min 2.90891367e-05 max 2.22339178e-04; this records factors but does not claim ETKS derivation branching",
+    "day74": "rain=0, melt=0, preclip FIN=0, final FIN=0, raw EP=0.000120239289 (bits 38FC28FA)"
+  },
+  "limits": [
+    "waterbalance output is disabled, so no WAT equality or closure claim",
+    "the observation is case-specific p313 prefix evidence, not a production/campaign certificate",
+    "capacity source/history outside the three actual IDAT days and the 74-day prefix is not established"
+  ]
+}

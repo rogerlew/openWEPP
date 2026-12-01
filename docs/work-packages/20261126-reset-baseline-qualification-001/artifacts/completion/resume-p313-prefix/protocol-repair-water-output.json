@@ -1,0 +1,26 @@
+{
+  "protocol_id": "resume-p313-prefix-001-water-output-repair",
+  "authorization": "orchestrator-adopted output-only repair before any completed physical trajectory",
+  "cause": {
+    "source": "pinned baseline src/outfil.for",
+    "path": "water-output Yes -> unit 35 header write FORMAT 1500",
+    "evidence": "crash-localization.json; retained build warning and GDB format-error backtrace"
+  },
+  "stdin_change": {
+    "water_balance_answer": "No",
+    "water_balance_filename_removed": true,
+    "all_other_legacy_runfile_text_answers": "unchanged"
+  },
+  "unchanged": [
+    "exact p313 cli/man/slp/sol bytes",
+    "pmetpara.txt, snow.txt, gwcoeff.txt",
+    "no wepp_ui",
+    "soil 9002",
+    "six-year Daily mode",
+    "pinned release binary and frozen observer binary",
+    "release/off/on lane shape"
+  ],
+  "preflight": "Static lunw/useout scan found lunw only opens/closes or writes output unit 35 and is passed through Daily/Hourly water-balance calls; no branch changing physical calculations was found.",
+  "evidence_limit": "No H313.wat.dat exists in the amended product set. This diagnostic cannot establish WAT-output equality or water-closure from WAT rows; observer carry/capacity evidence remains conditional on successful release/off/on equality.",
+  "acceptance": "All three lanes must exit zero and have byte-identical complete amended requested products plus stdout and stderr before trace interpretation."
+}

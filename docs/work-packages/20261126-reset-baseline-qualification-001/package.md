@@ -1,6 +1,7 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 renewed HOLD resolution in progress from af0100d13.
+Status: 2026-11-30 soil holds resolved; baseline-prefix diagnostic accepted.
+Production carry extension is blocked on canonical TLIVE producer/regime authority.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
 exact tested source `81105a55901ddf7bee05890613a9e54f691983da`; runtime source
@@ -47,12 +48,15 @@ doctestsPASS (zero examples). Independent correctness and QA verify the fixes
 and final evidence, while retaining the full-regression and qualification HOLD.
 The36skips are prior34 plus2explicit ignored cost probes; profile filters unchanged.
 
-Next bounded work: establish producer-owned baseline canopy-carry or a rigorous
-prefix bound through day74, including initial carry, capacity transitions,
-signed raw PMET demand and SWU/non-SWU cleanup. Current constant canopy capacity
-and nonnegative openWEPP demand do not prove baseline carry bounds. Six WB14/WB15
-bindings separately require explicit retained compatibility-regime decisions.
-Neither can be cleared by a status edit or fabricated physical input.
+Next bounded work: explicit baseline-IDAT TLIVE initialization, transition and
+pre-IDAT handoff authority. Current seed derives interception biomass from
+vdmt/hia and its consumer can fall back to vdmt; SC-PLANT-025 does not establish
+TLIVE. A positive field value cannot mint the proposed history certificate.
+The completed baseline diagnostic records zero carry and positive raw PMET for
+all74days, but baseline TLIVE/K are zero on its three IDAT days and day74 has
+zero rain/melt, unlike current operands. This is not a production certificate.
+Six WB14/WB15 bindings still require explicit retained compatibility semantics.
+Proposed authority patch remains unaccepted; no new runtime or guard widening.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -5749,3 +5753,184 @@ layer+tail fixes hold, AUTH11controls/AUTH12supersession and measuredfamilies
 remain scoped; no blocking finding or lifecycle/runtime promotion. Terminal
 7binary focusedrun is complete46/46PASS (not pending). SOIL unitmetadata and
 BEI holds are cleared within scope; A0/p313/campaign/qualification remainHOLD.
+
+SC-SOIL v26 accepted and committed locally ea7430d70. Exact-source terminal
+check batch `resume-terminal-doc-checks.json`: all6unitchecksPASS; EVAP/PERC/
+SUBHYD/RUNOFFPART/SOIL strictBEIPASS; WATBALFAIL6deferred; A0FAILdraftEVAP.
+No production/test/fixture/Cargo/profile diff since81105a559. Prior fullFAIL and
+93ea cost evidence remain reused within their original limits, not rerun.
+
+Calendar-repaired diagnostic yielded544records and exact amendedoutputidentity.
+Supported partial facts: plane1dailycarrypre/SWU/post are rawREAL4zero on all74
+days; rawPMET ep positive throughout; day74baselinefinzero. Initialization20rows
+are allocatedslots, not20activeOFEs. No capacity/source certificate yet: IDAT
+lacks calendarcommon, suppressing its trace; its oldCAPtag was also after
+rain-clipping and would mislabel actualinterception as potentialcapacity.
+Other requested source/root/PMETcoefficient records were not implemented.
+Internal reassessment rejects treating observerbugs as a scienceboundary.
+Authorize targeted complete-hook repair after QA audit, then one OFF/ON pair
+against the same successfulrelease control. Predicates, physicalinputs and
+output-onlylimit stay unchanged; no productionphysics or thresholds change.
+Require preclipcomputedK separately from postclipA/R (no recomputation), valid
+calendarcustody, dailyIDATexecution/skip, fin sourceoperands, signedPMET and
+actualSWU/nonSWUbranch/cleanup. QA will verify repairedcoverage and reconstruct
+from rawoperands. Preserve partialevidence and patches; do not claimfullprotocol
+acceptance until missingcoverage is resolved.
+
+QA prebuild audit found remaining caller/no-IRS coverage, missing irrigation
+operands and pre-cleanup placement. Author corrected these before any newbuild;
+same QA accepts frozen source45ea5762a307545b37de44af242f21c678b579ccb79170a294b8e2580b0e2c0e
+for the declared singlebuild/OFF-ONpair. Exactcallerpredicate unchanged; trace
+now includes actualcallerbranches, irdept/iraplo, post-cleanupplaint/carry.
+PMET claim is factor-value custody, not independent derivation-branch tracing.
+Runtimecoverage, independentoperandreconstruction and outputidentity remain due.
+
+Named science review `/root/fin_resolution` resolves the prospective proof
+question: no shadowcanopywaterstore is necessary if actualproducer receipts
+prove capacity/history in both representations. Its initial requirement for a
+separately recomputed baselineREAL4PMETtrajectory was stronger than adopted
+EVAP026 M-as-f32 methodology and is withdrawn. The precise claim is same
+canonical current operands evaluated in both declared representations, not
+independent baseline trajectory reproduction. Exact pinned fin order
+P-((A-C)+R)+M admits monotone-rounding bound when storedA>=C; no newepsilon.
+Capacity must be evaluated separately in bothformats, and actualPMETfactor/raw
+sign receipts must precede EVAP025 clamp. Existingreceipt/history state is not
+sufficient; explicitbinding and guard-derivedtests/reviews are required.
+
+A read-only detailed design is assigned to carry_bound for this bounded
+proof-domain correction, within continued ET HOLD resolution: no newphysics,
+solver, managementmigration, fixture, tolerance or dependency change. Initial
+scope excludes nativeGSI, vdmtfallback, precomputedPMET and unequalpre/preview
+canopyphase. Canonicalcapacity and rawPMETfactor receipts, consecutive successful
+whole-day commit/rollback and separate f64/f32 history govern eligibility.
+Capacitydecrease/unknown-or-negative rawdemand/missingtransition invalidate it;
+no guessed reset. Active no-IRS theorem remains unchanged; newpredicateinactive
+only and no numericalfin fabricated. No edits yet: design reply precedes writer
+handoff and contract-first implementation. Requiredlaterverification if adopted:
+redtests, independentmath/custody/QA, actualp313, touchedgates, exactfullregression
+and fresh boundedcost against500usCPU/550uswall target. Priorcost is not evidence
+for modifiedruntime. Authenticcampaign remains0/12 until A0 clears.
+
+### Adopted bounded positive-rain inactive-cap correction
+
+Read-only design is adopted as an in-envelope extension of the existing sealed
+predicate, using the same authoritative current operands in both representations.
+This is proof/custody implementation, not a new process model or fitted relation.
+Initial new domain is Daily only. Use conservative union
+U=round(round(P+1e-8)+M) separately in f64 and sequentialf32; inactive only if
+bothU<=1e-6. This covers IDAT and skipped-IDAT without fabricating an IRS trigger.
+Existing no-rain active predicate, unknown bands and hourly scope remain intact.
+CanonicalC0=0 plus nondecreasing eligible K and nonnegative actualrawPMET demand
+preserve carry<=K. Store certificate validity/day and K64/K32, never a physical
+canopywaterstore. No daynumber/fixturelookup or newepsilon is permitted.
+
+Operand lineage before edits: P is authoritative pre-interception postwinter
+rain(m); M is routedliquid(m) with existing hourly-sum/source reconciliation;
+K is computed potentialcapacity(m) before min(rain), from explicitpositive
+TLIVE(kg/m2), cancov(fraction), LAI(m2/m2), all exactpre/previewphase matched.
+The rawPMET receipt contains actualetorc(mm), etks/kcbcon(dimensionless) and
+rawEp(m) before the canonicalzero-demand clamp; f32 checks the sequentialproduct
+of these same producerfactors, not an independentlyrecomputedbaselinePMET run.
+No area/volume normalization enters this predicate. All are proof operands,
+not new public flux/store outputs; actual cap redistribution retains existing
+layerwater/frozenstorage authority and independent conservation acceptance.
+
+Writer carry_bound may amend affected canonical authority first (EVAP026 and
+producer obligations; PERC018/WATBAL061 and narrowWB15/plantcrossbindings as
+required), then contract-derivedtests and RED evidence, then productionreceipt/
+commit integration. Exclude nativeGSI, vdmtfallback, precomputed/manualPMET,
+unsupported managementtransition, nonpositiveactivation or phase mismatch.
+Negative/unknown rawdemand, capacitydecrease or missing committedtransition
+invalidates history; laterlast-success marker cannot reseed it. Failed whole-day
+transactions restore prior committedhistory and advance nothing; their receipts
+cannot establish a laterday. Do not persist poison from a rolled-back attempt.
+Malformed suppliedproof remains typedfailure; validoutside-scope remainsunknown.
+
+Acceptance: independent recurrence/precision/branch proofs, scope/replay/failed-
+transaction negatives, actualp313consumer execution with sourceoperand custody,
+independent layerwater reconstruction and realclosure, touchedauthoritygates,
+fullworkspace correctness, stricttouchedClippy/format, fixed frozenproof/cost
+probe with actualdenominators. Targets remain500usCPU/550uswall completedOFE-day;
+newruntime cost is NOT MEASURED until execution. FullregressionFAIL and all
+campaign/admission bounds remain. Runtimequalification cannot close on a proof
+unit test or copieddiagnostictrace. No branch/dependency/fixture/tolerance edits.
+
+### Completed baseline-prefix diagnostic and producer boundary
+
+Ran: final observer build and OFF/ON pair complete; unchanged successful release
+control reused with exactinput/stdin/environment identity. Allthreeexit0; six
+amended non-WAT products plus stdout/stderr byte-identical. Binary
+`a9e355058507b196fa1dcdaeccfb3149b3054e69d5b4c736d19aa2f0e380aeb2`,
+trace2214rows SHA `dbedf479ccfcccf3868cbd8968be7fd8c354022cc6db5d3205a58b2a85d0953e`.
+Source-onlypatch `e09a8eba0859cc97d30caa9cb89ce6b5d341611a1c7026aa763feb3523d13b5d`
+replays against pinneddac3c950 and reconstructs all8modifiedsourcefiles exactly.
+Exactprotocol/commands/compiler/flags/results are in
+`resume-p313-prefix/protocol-qa2-repaired.json`; rawtrace/patch/logs retained.
+
+Independent `/root/qa` accepts this boundeddiagnostic after same-reviewer hook
+fix verification and rawREAL4 reconstruction (`qa_reconstruct.py`,
+`qa-reconstruction.json`): all74caller/dailyrecords present, IRS/IDAT only
+on65–67, no mutationrecords, zero reconstructionfailures. Carrypre/SWU/post-
+cleanup rawbits arezero all74days; rawEp strictlypositive (2.908913666e-5 to
+2.223391784e-4m). IDAT's TLIVE/Kplant arezero on its3days; residuepotential
+~1.285e-4m is snow-limited tozero. Rain iszero throughout; melt/fin onlydays65–67
+(3.3/11.7/10.4mm). Day74rain/melt/fin arezero and rawEp=0.000120239289m.
+These facts refute negative-PMETcarry as the observed cause in thisprefix,
+not as a possible different-regime mechanism. Current74day inputs instead have
+positive projectedbiomass/capacity and tinyday74liquid; do not equate trajectories.
+Limits: wateroutput disabled after pinnedFORMAT startupdefect, hence noWAT
+closure/equality; no nonzero cleanuptransition witness; factor-value custody,
+not ETKS derivationbranching; not a global/production/campaign certificate.
+
+Custody owner is thisR0package. Retain isolatedsource, allattemptlogs, physical
+input copies, outputs and binaries at `/workdir/.cache/openwepp/retained/r0-p313-prefix`;
+source-onlypatch/rawtrace/evidence are in packageartifacts. Compiler retained via
+`gfortran-gcroot` indirectNixroot at thatcachepath, using exactexistingnixpkgs pin.
+Release only after accepted replacement/qualificationclosure and verified source
+recovery. No baselinecheckout mutation, branch switch, push or othercheckout edit.
+
+Critical proposedproof prerequisite failed staticlineage audit: baseline
+inidat initializesTLIVEseparately tozero; initgr derivesvdmt/LAI but notTLIVE;
+grow advancesTLIVE separately and IDAT consumesit directly. Currentrunner
+`direct_growth_state_surface_from_pl_projection` instead seeds
+interception_live_biomass fromvdmt/hia; itsconsumer alsohasvdmtfallback.
+SC-PLANT025 initialcanopy assimilation namesvdmt/LAI/rootstate, notTLIVE.
+The proposedmathematicalbound is not an authority for substituting thisseed.
+`resume-carry-proposed-authority.patch` preserves the unaccepted fivecontract
+proposal byte-for-byte for review; no REDtest or productionedit was made because
+the required canonicalproducer was not established. Independent sourceauthority
+review is pending before finaldisposition/reversion of these proposededits.
+
+### Terminal source-authority review and next behavior choice
+
+Independent `/root/correctness` confirms a genuine source-authority gap, not
+missing empirical data: current vdmt/hia-derived seed and zero-to-vdmt fallback
+cannot represent pinnedTLIVEzero; WB15same-daypreview phase differs from pinned
+pre-growthconsumption; acceptedPLANT025 doesnotestablishTLIVE, and proposed
+INV036 reference incorrectlypoints toNativeordering excludedbythetheorem.
+No runtimeproof widening is accepted. Theexactfivecontractproposal was preserved
+as `resume-carry-proposed-authority.patch` SHA
+bb41703fb67997a9e92434c93fa3a12327446c65a498c90d6832d63d63856fee,
+byte-compared toitsdiff, then ONLYthoseunacceptededits restored toea7430d70.
+AcceptedSOILv26 remains. No Rust/tests/fixtures/Cargo/profile orproductionguard
+changed duringthiscontinuation; no newfull/costrun is claimed.
+
+Smallest concrete nextscope is a baseline-IDAT TLIVE lane: typedTLIVE distinct
+fromvdmt/nativeBf; pinnedcoldstartTLIVE0=0 with validzero/no fallback; prior-
+committedpre-IDATconsumerphase; latergrow/senescence/reset transitions committed
+transactionally. Either prove a narrow source-backed no-transition regime or
+migrate only namedrequiredTLIVEtransitions; ambiguity staysunknown/HOLD. Retain
+existingvdmt-proxy compatibility separately unlessexplicitlyretired. This is
+narrower than generalcrop/root/managementmigration, but chooses actualproducer/
+consumer semantics beyond the existingapprovedproof scope. The alternative is
+to preservecurrentcompatibilitybehavior and retain thep313hold. Owner'soriginal
+continuation forbids unsupportedscientificchoices/implementationexpansion; the
+choice cannot be inferred from a checkerPASS or case-specificzerocarry.
+
+Disposition: SOILunitmetadata andbindingexposure RESOLVED; p313prefixdiagnostic
+COMPLETE/independentlyaccepted with explicitlimits; newpositive-rainproof
+NOT IMPLEMENTED because canonicalTLIVEproducer/regimeauthority isunmet.
+Qualification remainsFAIL/HOLD, full2483PASS/1FAIL/36skip reusedat81105a559;
+authentic0/12 andinfrastructurecampaignretryunspent. RemainingsixWATBALrows,
+draftEVAPadmission,9dependencyadvisories/inheritedlint andunmeasuredauthentic/
+cold/scaling/whole-run targets remain. Localcommitsonly; nopush.

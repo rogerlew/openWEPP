@@ -1,0 +1,32 @@
+{
+  "protocol_id": "resume-p313-prefix-001-calendar1989-observer-repair",
+  "authorization": "bounded observer-gate implementation repair after zero-trace root cause",
+  "predicate": "initialization separately, then calendar year 1989 and Julian days 1 through 74 inclusive",
+  "basis": {
+    "fixture": "p313.cli header and first daily row declare 1989",
+    "baseline_driver": "src/contin.for initializes/increments calendar year; the original observer incorrectly assumed year == 1"
+  },
+  "source": {
+    "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "source_only_patch": "p313-prefix-calendar1989-source-only.patch",
+    "source_only_patch_sha256": "2a04be7b263b4d71d4947433294f3e27cd54177b6bcb56d23b70dcdc2b1cbadb",
+    "replay_check": "patch --dry-run -p1 -d reconstruction",
+    "reconstruction_content_hash_diff_bytes": 0,
+    "nonreplayable_build_noise_patch_retained_cache_only": "/workdir/.cache/openwepp/retained/r0-p313-prefix/patches/p313-prefix-calendar1989.patch sha256 9f773496517305830e96cc6a01da900e6641a3fe59a9bda89c35b98767a2de2c"
+  },
+  "build": {
+    "command": "tools/dev/develop tools/dev/heavy bash -lc 'export PATH=/nix/store/l6hhi4f0xihry7bwb4ggsvi0lhfj9p16-gfortran-wrapper-15.2.0/bin:$PATH; cd /workdir/.cache/openwepp/retained/r0-p313-prefix/source/src; make COMPILER=gfortran wepp_hill'",
+    "compiler": "locked nixpkgs 02e08985a27c65ffd33d434eeb2e660a2e4dc84d gfortran wrapper 15.2.0",
+    "run_environment": "LD_LIBRARY_PATH=/nix/store/x1dhxxbwyg11259s6iinby13f7cxm5kc-gfortran-15.2.0-lib/lib; child stack unlimited; distinct OPENWEPP_TASK_ID per retained run",
+    "binary": "/workdir/.cache/openwepp/retained/r0-p313-prefix/evidence/wepp_hill_p313_calendar1989_observer",
+    "binary_sha256": "f2fceb4220a4fe0c0f0017b819f95078bd7d19138c1a2956bd9f55b1ec5bb428"
+  },
+  "runs": {
+    "release": "reused successful output-only release evidence after unchanged amended stdin, fixture hashes, output policy, runtime library path and unlimited stack proof",
+    "observer_off": {"exit": 0, "seconds": 0.022551209665834904},
+    "observer_on": {"exit": 0, "seconds": 0.033139302395284176},
+    "equality": "release/off/on complete amended requested products plus stdout/stderr byte-identical",
+    "trace": {"rows": 544, "sha256": "bf3d8cab9facdc4420f4137d90d4b662f3087449bc05dec5300c57ef1d98d7e8"}
+  },
+  "limits": "No WAT output/closure evidence under output-only repair. IDAT capacity hooks have zero rows because idat.for lacks cupdate calendar state; no capacity or complete interception-source certificate follows."
+}

@@ -1,0 +1,21 @@
+{
+  "protocol_id": "resume-p313-prefix-001",
+  "status": "frozen-before-results",
+  "scope": "passive baseline p313 prefix diagnostic only; no production, contract, package, fixture, or baseline-source modification",
+  "baseline": {
+    "path": "/workdir/wepp-forest_260430_baseline",
+    "commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "isolation": "archive copy in owned cache; baseline checkout remains read-only"
+  },
+  "fixture": "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml",
+  "fixture_requirements": ["exact bytes", "no wepp_ui", "actual soil 9002"],
+  "runs": ["release", "off", "on"],
+  "run_count": "one build and one run per lane",
+  "observer": {
+    "days": "first 74 days; record skipped IDAT and completed-day coverage",
+    "mode": "passive source patch in isolated copy",
+    "real4": "record raw REAL4 bit patterns before clipping",
+    "hooks": ["inidat:439", "irs/idat forcing branch", "idat:290-312 capacity before clip", "watbal:334-368 carry/runoff/signed fin", "evappm:458 raw-sign coefficients", "watbal:920-951 and swu roots/LAI/ep/carry cleanup"]
+  },
+  "interpretation": "release/off/on standard product equality is required before observer interpretation; infrastructure repair is recorded only; no production certificate or lookup claim"
+}

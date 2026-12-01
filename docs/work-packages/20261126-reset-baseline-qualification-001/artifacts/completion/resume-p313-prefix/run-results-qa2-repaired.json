@@ -1,0 +1,82 @@
+{
+  "equality": {
+    "all_standard_products_equal": true,
+    "off_on": true,
+    "release_off": true
+  },
+  "observer_sha256": "a9e355058507b196fa1dcdaeccfb3149b3054e69d5b4c736d19aa2f0e380aeb2",
+  "off": {
+    "fixture_sha256": {
+      "gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+      "p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3",
+      "p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+      "p313.run": "e490d5e47f50d9b294314e2d60c4af6716b42f0cff613273638a1b489f41ea44",
+      "p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+      "p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+      "pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+      "snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba"
+    },
+    "output": {
+      "H313.ebe.dat": "70b0b925612b1a330b0bfc591aee7621b99eb5eec03773ea4fc42d000d54d392",
+      "H313.element.dat": "682d8d5c696182915f8e3b90dcbc0096fa31b12023c99e71e5a42b4bd9d3cd15",
+      "H313.loss.dat": "f33186585eed8ea1544da2f067f62247af488441656e90acaaee75b13ce36aeb",
+      "H313.pass.dat": "c488ba7f505302dbd6a1cfb18ae171b1bd7af71b1d9f89f076f7a6c21ec113b1",
+      "H313.plot.dat": "f5a577b26dd14ea5cf2d19fbbe6f962b8ae1be0ed894d34af1855c2c92126d56",
+      "H313.soil.dat": "e35854137a9d49a6519669c829a049a1bbb6342929641e1f6af1ee0fc5d4a85a"
+    },
+    "rc": 0,
+    "seconds": 0.024439736269414425,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdin_sha256": "e490d5e47f50d9b294314e2d60c4af6716b42f0cff613273638a1b489f41ea44",
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "trace_lines": 0,
+    "trace_sha256": null
+  },
+  "on": {
+    "fixture_sha256": {
+      "gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+      "p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3",
+      "p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+      "p313.run": "e490d5e47f50d9b294314e2d60c4af6716b42f0cff613273638a1b489f41ea44",
+      "p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+      "p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+      "p313_prefix.on": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "p313_prefix.trace": "dbedf479ccfcccf3868cbd8968be7fd8c354022cc6db5d3205a58b2a85d0953e",
+      "pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+      "snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba"
+    },
+    "output": {
+      "H313.ebe.dat": "70b0b925612b1a330b0bfc591aee7621b99eb5eec03773ea4fc42d000d54d392",
+      "H313.element.dat": "682d8d5c696182915f8e3b90dcbc0096fa31b12023c99e71e5a42b4bd9d3cd15",
+      "H313.loss.dat": "f33186585eed8ea1544da2f067f62247af488441656e90acaaee75b13ce36aeb",
+      "H313.pass.dat": "c488ba7f505302dbd6a1cfb18ae171b1bd7af71b1d9f89f076f7a6c21ec113b1",
+      "H313.plot.dat": "f5a577b26dd14ea5cf2d19fbbe6f962b8ae1be0ed894d34af1855c2c92126d56",
+      "H313.soil.dat": "e35854137a9d49a6519669c829a049a1bbb6342929641e1f6af1ee0fc5d4a85a"
+    },
+    "rc": 0,
+    "seconds": 0.03044453263282776,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdin_sha256": "e490d5e47f50d9b294314e2d60c4af6716b42f0cff613273638a1b489f41ea44",
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "trace_lines": 2214,
+    "trace_sha256": "dbedf479ccfcccf3868cbd8968be7fd8c354022cc6db5d3205a58b2a85d0953e"
+  },
+  "release": {
+    "output": {
+      "H313.ebe.dat": "70b0b925612b1a330b0bfc591aee7621b99eb5eec03773ea4fc42d000d54d392",
+      "H313.element.dat": "682d8d5c696182915f8e3b90dcbc0096fa31b12023c99e71e5a42b4bd9d3cd15",
+      "H313.loss.dat": "f33186585eed8ea1544da2f067f62247af488441656e90acaaee75b13ce36aeb",
+      "H313.pass.dat": "c488ba7f505302dbd6a1cfb18ae171b1bd7af71b1d9f89f076f7a6c21ec113b1",
+      "H313.plot.dat": "f5a577b26dd14ea5cf2d19fbbe6f962b8ae1be0ed894d34af1855c2c92126d56",
+      "H313.soil.dat": "e35854137a9d49a6519669c829a049a1bbb6342929641e1f6af1ee0fc5d4a85a"
+    },
+    "rc": 0,
+    "seconds": 0.027045374736189842,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "trace_lines": 0,
+    "trace_sha256": null
+  },
+  "runfile_sha256": "e490d5e47f50d9b294314e2d60c4af6716b42f0cff613273638a1b489f41ea44",
+  "runtime_library_path": "/nix/store/x1dhxxbwyg11259s6iinby13f7cxm5kc-gfortran-15.2.0-lib/lib"
+}

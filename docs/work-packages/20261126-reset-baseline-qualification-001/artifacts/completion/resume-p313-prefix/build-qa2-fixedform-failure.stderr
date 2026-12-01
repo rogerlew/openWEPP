@@ -1,0 +1,11 @@
+contin.for:963:72:
+
+  963 |             call p313_observe_int('P313_CONT_IRSYST',year,sdate,0,irsyst)
+      |                                                                        1
+Error: Syntax error in argument list at (1)
+contin.for:964:72:
+
+  964 |             call p313_observe_int('P313_CONT_NOMELT',year,sdate,0,nomelt)
+      |                                                                        1
+Error: Syntax error in argument list at (1)
+make: *** [makefile:195: contin_hill.o] Error 1

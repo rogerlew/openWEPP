@@ -1,0 +1,293 @@
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for:1:      subroutine close(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-2-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-3-c     + + + PURPOSE + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-4-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-23-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-24-c     + + + ARGUMENT DECLARATIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-25-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for:26:      integer lunp, luns, lunw, lun1
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-27-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-28-c     + + + ARGUMENT DEFINITIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-29-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for:30:c     lunp,luns,lunw - plant, and soil, water balance, output flags
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-31-c              respectively (0 - no; 1 - yes)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-32-c     lun1   - distance and sediment loss output flag
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-33-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-128-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-129-c     ...water balance daily output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-130-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for:131:      if (lunw.eq.1) close (unit=35)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-132-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-133-c     ...plant and residue daily output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/close.for-134-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for:1:      subroutine watbalPrint(lunw)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-2-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-3-c     + + + PURPOSE + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-4-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-12-c     NSERL
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-13-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-14- 
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for:15:      integer lunw 
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-16-          
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-17-      real surfmm,watcon,rm,subrin,frozwt,baseflow,profile_depth,
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-18-     1     por_profile,profile_fcstore,profile_wpstore
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-95-        baseflow = 0.0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-96-      endif
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-97-CAS End Adding
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for:98:          if (lunw.eq.1) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-99-              if(lcwbflg.eq.1) then !to generate water balance of last channel ofe
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-100-                  if(iplane.eq.nplane) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbalprint.for-101-            write (35,3300) iplane, sdate, year, prcp*1000., rm,
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for:1:      subroutine watbal(lunp,luns,lunw,nowcrp,elevm)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-2-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-3-c     + + + PURPOSE + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-4-c     Updates the soil water balance during the simulation period.
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-90-      include 'pmxchr.inc'
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-91-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-92-c     + + + ARGUMENT DECLARATIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for:93:      integer lunp,luns,lunw,nowcrp
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-94-      real elevm
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-95-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-96-c     + + + ARGUMENT DEFINITIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-97-c     lunp   - Flag for plant output to be written to files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-98-c     luns   - Flag for soil output to be written to files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for:99:c     lunw   - Flag for water output to be written to files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-100-c     nowcrp - current crop
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-101-c     elevm - passed value of weather station elevation (meters)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-102-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-250-c     Feburary 15, 2011 jrf
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-251-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-252-      if (ui_run.eq.1) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for:253:         call watbal_hourly(lunp,luns,lunw,nowcrp,elevm)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-254-         return
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-255-      endif
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-256-      
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-1085-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-1086-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-1087-c       -------- Write output to Water Balance File.
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for:1088:        if ((lunw.eq.1).and.(ivers.ne.3))  then    
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-1089-cd    Modified by S.Dun Jan 28, 2004
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-1090-          if ((contrs(nowcrp,iplane).ne.0)) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal.for-1091-            write (35,1300) iplane, sdate, year, prcp*1000., rm,
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for:1:       subroutine watbal_hourly(lunp,luns,lunw,nowcrp,elevm)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-2-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-3-c     + + + PURPOSE + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-4-c     Updates the soil water balance during the simulation period.
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-93-      include 'pmxchr.inc'
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-94-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-95-c     + + + ARGUMENT DECLARATIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for:96:      integer lunp,luns,lunw,nowcrp
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-97-      real elevm
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-98-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-99-c     + + + ARGUMENT DEFINITIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-100-c     lunp   - Flag for plant output to be written to files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-101-c     luns   - Flag for soil output to be written to files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for:102:c     lunw   - Flag for water output to be written to files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-103-c     nowcrp - current crop
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-104-c     elevm - passed value of weather station elevation (meters)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-105-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-1130-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-1131-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-1132-c       -------- Write output to Water Balance File.
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for:1133:        if ((lunw.eq.1).and.(ivers.ne.3)) then    
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-1134-cd    Modified by S.Dun Jan 28, 2004
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-1135-          if ((contrs(nowcrp,iplane).ne.0)) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/watbal_hourly.for-1136-            write (35,1300) iplane, sdate, year, prcp*1000., rm,
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-200-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-201-cd    Added by S. Dun June 07,2003
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-202-      include 'coutfg.inc'
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:203:c    read: lunp,luns,lunw
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-204-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-205-      include 'cxmxint.inc'
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-206-c    maximum rainfall intensity.
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-380-      pkefdn = 0.0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-381-      lunp = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-382-      luns = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:383:      lunw = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-384-      lun1 = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-385-      noout = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-386-      ipass = 0
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-426-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-427-c     OPEN OUTPUT FILES
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-428-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:429:      call outfil(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-430-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-431-c     OPEN INPUT FILES
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-432-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-494-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-495-c       INITIALIZE SOIL WATER CONTENT
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-496-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:497:        call watbal(lunp,luns,lunw,nowcrp(iplane),elev)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-498-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-499-c       INITIALIZE DECOMPOSITION INDICES
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-500-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1064-c             update water balance and plant growth
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1065-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1066-              if ((imodel.eq.1) .and. (watblf(iplane).eq.0)) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:1067:                     call watbal(lunp,luns,lunw,nowcrp(iplane),elev)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1068-              endif
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1069-c              
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1070-cd	added by S. Dun, Nov 16, 2006
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1391-            end if
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1392-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1393-            if (imodel.eq.2) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:1394:              call close(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1395-              return
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1396-            end if
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1397-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1807-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1808-c     close all open files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1809-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for:1810:      call close(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1811-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1812-      return
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/contin.for-1813-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-138-c       read: nmon
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-139-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-140-      include 'coutfg.inc'
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for:141:c       read: lunp,luns,lunw
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-142-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-143-      include 'cxmxint.inc'
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-144-c       read: xmxint(mxplan)
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-561-                  runsav(ii) = runoff(ii)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-562-                  runoff(ii) = runtmp(ii)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-563-   33         continue
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for:564:              call watbal(lunp,luns,lunw,nowcrp(iplane),elev)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-565-c             This flag indicates that the water balance has been computed for this day+OFE
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-566-c             so in contin() the water balance will not be called. This sequence is 
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/irs.for-567-c             different from the original design of WEPP, it may be effecting other 
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:1:      subroutine outfil(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-2-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-3-c     + + + PURPOSE + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-4-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-61-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-62-c     + + + ARGUMENT DECLARATIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-63-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:64:      integer lunp, luns, lunw, lun1
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-65-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-66-c     + + + ARGUMENT DEFINITIONS + + +
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-67-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:68:c     lunp,luns,lunw - flags for plant, soil, and water output respectively
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-69-c     lun1   - flag for plotting output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-70-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-71-c     + + + COMMON BLOCKS + + +
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-187-          write (31,2800) header
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-188-c         detailed output for water data
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-189-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:190:          if (useout('water balance').eq.1) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-191-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-192-c           ... open file for water balance output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-193-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-208-               write (35,1510)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-209-            endif
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-210-           
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:211:            lunw = 1
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-212-          end if
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-213-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-214-          if (useout('crop').eq.1) then
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-418-        if (imodel.eq.1) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-419-c         ... detailed output for water data
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-420-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:421:          if (useout('water balance').eq.1) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-422-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-423-c           ... open file for water balance output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-424-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-438-            else
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-439-               write (35,1510)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-440-            endif
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for:441:            lunw = 1
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-442-          end if
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-443-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/outfil.for-444-          if (useout('crop').eq.1) then
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-227-     1    i, j, lp, ijk, i9, jj, k, switch(mxplan), iiyear, oldind,
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-228-     1    iofe, itemp, limyr, lyear, myear, nomelt, nrots,
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-229-     1    nsurf, nyears, jstruc, froday(mxplan), l, norflg, nptsc,
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:230:     1    minyr, lun1, luns, lunp, lunw, idout, bigcrp(mxplan), mm, nn,
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-231-     1    ipart,i1,i2, luntc, itcch, itcimp, itc
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-232-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-233-cd      real dslost(mxplan,100), xmxint(mxplan), mxint, effdrr(mxplan),
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-280-c               (1 - yes ;  0 - no )
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-281-c     lunp    - flag indicating that user wants plant output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-282-c               (1 - yes ;  0 - no )
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:283:c     lunw    - flag indicating that user wants water output
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-284-c               (1 - yes ;  0 - no )
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-285-c     idout   -
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-286-c     bigcrp(mxplan) -
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-336-      lun1 = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-337-      luns = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-338-      lunp = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:339:      lunw = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-340-      luntc = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-341-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-342-c     initialize other local variables
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-347-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-348-c     open output files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-349-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:350:      call outfil(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-351-      
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-352-      luntc = 0
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-353-      open(unit=65,file='tc.txt',status='old',err=401)
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-427-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-428-c       initialize soil water content
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-429-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:430:        call watbal(lunp,luns,lunw,nowcrp(iplane),elev)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-431-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-432-c       initialize decomposition indices
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-433-c
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-953-c               update water balance and plant growth
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-954-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-955-                if (imodel.eq.1) then 
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:956:                  call watbal(lunp,luns,lunw,nowcrp(iplane),elev)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-957-                  if ((runoff(iplane).gt.0.0).and.(watdur(ielmt).le.0.0)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-958-     1                .and.(ivers.eq.3).and.(dur.le.0.0)) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-959-                      watdur(ielmt) = 24.0*60.0*60.0
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1191-                  end if
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1192-                end if
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1193-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:1194:                if (lunw.eq.1) then
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:1195:                   call watbalPrint(lunw)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1196-                 endif
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1197-                 
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1198-              end if
+--
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1442-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1443-c     close all open files
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1444-c
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for:1445:      call close(lunp,luns,lunw,lun1)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1446-      close (59)
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1447-c Added by L. Wang for channel routing, 08/20/2009.
+/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src/wshdrv.for-1448-      if(ipeak>2 .and. ichout>0) then
