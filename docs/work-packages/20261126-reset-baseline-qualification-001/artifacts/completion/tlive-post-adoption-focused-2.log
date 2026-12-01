@@ -1,0 +1,14 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.74s
+────────────
+ Nextest run ID f699bf5f-7d17-4f50-a722-7841069bfe41 with nextest profile: default
+    Starting 166 tests across 219 binaries (2374 tests skipped)
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract implementation_rebind_adopts_only_the_finite_contract_surface
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract manifest_adoption_accepts_complete_owned_internal_source_set
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+────────────
+     Summary [ 497.889s] 166 tests run: 166 passed (5 slow), 2374 skipped

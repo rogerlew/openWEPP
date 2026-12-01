@@ -462,7 +462,7 @@ fn laned_shadow_consumes_live_dynamic_friction_operands() {
     let builder_source = direct_publication_day_input_and_helpers_source();
 
     assert!(
-        runner_source.contains("run_publication_stream_with_interleaved_day_inputs_and_day_frames"),
+        runner_source.contains("run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer"),
         "Lane D shadow must use the frame-aware stream so dynamic operands come from the executed day frame"
     );
     assert!(

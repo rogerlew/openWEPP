@@ -2557,6 +2557,7 @@ mod tests {
             2.0,
         );
         for (root, value) in [
+            ("itype", 1.0),
             ("imngmt", 2.0),
             ("jdplt", 0.0),
             ("jdharv", 100.0),
@@ -2712,6 +2713,19 @@ mod tests {
                 1, 1, "btemp",
             )));
         assert!(direct_production_typed_growth_crop_authority(&missing_scalar, 1, 1).is_err());
+
+        let mut missing_itype = cqr_row7_growth_projection();
+        missing_itype.pl_growth_surface.remove(&BoundarySymbol::from(
+            direct_growth_slot_crop_symbol(1, 1, "itype"),
+        ));
+        assert!(direct_production_typed_growth_crop_authority(&missing_itype, 1, 1).is_err());
+        let mut fractional_itype = cqr_row7_growth_projection();
+        cqr_row7_insert_projection_scalar(
+            &mut fractional_itype.pl_growth_surface,
+            direct_growth_slot_crop_symbol(1, 1, "itype"),
+            1.5,
+        );
+        assert!(direct_production_typed_growth_crop_authority(&fractional_itype, 1, 1).is_err());
 
         let residue = DirectProductionResidueCoverState {
             standing_residue_kg_m2: 0.0,

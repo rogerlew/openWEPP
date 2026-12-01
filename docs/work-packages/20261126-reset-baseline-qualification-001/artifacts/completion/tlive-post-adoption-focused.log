@@ -1,0 +1,15 @@
+  error: operator didn't match any binary names
+   ╭────
+ 1 │ package(openwepp-assurance) | binary(assurance) | test(cqr_growth_crop_authority) | test(cqr_row7_growth_crop) | test(native_forest_runtime_authority) | test(laned_shadow_consumes_live_dynamic_friction_operands) | test(baseline_idat_tlive) | test(compatibility_vdmt_absent) | test(forest_lanuse_projects_full_growth_symbol_surface) | binary(snow_surface_eb04w)
+   ·                                      ────┬────
+   ·                                          ╰── no binary names matched this
+   ╰────
+
+  error: operator didn't match any binary names
+   ╭────
+ 1 │ package(openwepp-assurance) | binary(assurance) | test(cqr_growth_crop_authority) | test(cqr_row7_growth_crop) | test(native_forest_runtime_authority) | test(laned_shadow_consumes_live_dynamic_friction_operands) | test(baseline_idat_tlive) | test(compatibility_vdmt_absent) | test(forest_lanuse_projects_full_growth_symbol_surface) | binary(snow_surface_eb04w)
+   ·                                                                                                                                                                                                                                                                                                                                                      ─────────┬────────
+   ·                                                                                                                                                                                                                                                                                                                                                               ╰── no binary names matched this
+   ╰────
+
+error: failed to parse filterset

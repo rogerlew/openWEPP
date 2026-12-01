@@ -1,0 +1,461 @@
+{
+  "tests": 2492,
+  "failures": 89,
+  "skipped": 0,
+  "root": {
+    "name": "openwepp-nextest-full",
+    "tests": "2492",
+    "failures": "89",
+    "errors": "0",
+    "uuid": "d8f33952-b664-44fe-afb4-177730ec42c6",
+    "timestamp": "2026-11-30T22:17:30.216-08:00",
+    "time": "329.196"
+  },
+  "failed_cases": [
+    [
+      "openwepp::assurance_dossier_build_contract",
+      "public_builder_stays_zero_report_while_validation_admits_internal_v2",
+      "thread 'public_builder_stays_zero_report_while_validation_admits_internal_v2' (4145326) panicked at tests/integration/assurance_dossier_build_contract.rs:38:10:\nrun public and internal-source validate CLI: Invalid(\"SHA-256 mismatch for identified source 'docs/specifications/science-contracts/contracts/SC-PLANT-001.md'\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "attribution_check_is_read_only_and_apply_is_layer_proportional",
+      "thread 'attribution_check_is_read_only_and_apply_is_layer_proportional' (4145345) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "implementation_rebind_adopts_only_the_finite_contract_surface",
+      "thread 'implementation_rebind_adopts_only_the_finite_contract_surface' (4145388) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "manifest_adoption_accepts_complete_owned_internal_source_set",
+      "thread 'manifest_adoption_accepts_complete_owned_internal_source_set' (4145436) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "inspect_exposes_layered_identity_without_mutation",
+      "thread 'inspect_exposes_layered_identity_without_mutation' (4145435) panicked at tests/integration/assurance_v2_amendment_contract.rs:251:50:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "manifest_adoption_admits_new_declared_external_local_content",
+      "thread 'manifest_adoption_admits_new_declared_external_local_content' (4145476) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "manifest_adoption_rejects_invalid_new_external_sources_without_mutation",
+      "thread 'manifest_adoption_rejects_invalid_new_external_sources_without_mutation' (4145497) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "manifest_adoption_rejects_drift_owned_by_another_report",
+      "thread 'manifest_adoption_rejects_drift_owned_by_another_report' (4145496) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "new_report_admission_checks_applies_and_repeats_as_no_op",
+      "thread 'new_report_admission_checks_applies_and_repeats_as_no_op' (4145517) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "production_generation_chain_and_recovery_inspection_are_current",
+      "thread 'production_generation_chain_and_recovery_inspection_are_current' (4145536) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "report_source_adoption_rejects_noncanonical_unchanged_reset_repair",
+      "thread 'report_source_adoption_rejects_noncanonical_unchanged_reset_repair' (4145556) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "role_assignment_is_typed_receipted_and_idempotent",
+      "thread 'role_assignment_is_typed_receipted_and_idempotent' (4145571) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_amendment_contract",
+      "stale_optional_generation_rejects_check_and_apply_without_writes",
+      "thread 'stale_optional_generation_rejects_check_and_apply_without_writes' (4145573) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "canopy_named_and_all_builds_are_byte_equivalent_and_complete",
+      "thread 'canopy_named_and_all_builds_are_byte_equivalent_and_complete' (4145690) panicked at tests/integration/assurance_v2_assembly_contract.rs:98:10:\nbuild named canopy report: Invalid(\"report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed",
+      "thread 'malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed' (4145725) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "manifest_markdown_metadata_is_escaped_without_creating_external_links",
+      "thread 'manifest_markdown_metadata_is_escaped_without_creating_external_links' (4145727) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "mtime_changes_do_not_affect_assembly_bytes",
+      "thread 'mtime_changes_do_not_affect_assembly_bytes' (4145729) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "real_cli_selects_v2_staging_without_weakening_zero_public_operations",
+      "thread 'real_cli_selects_v2_staging_without_weakening_zero_public_operations' (4145731) panicked at tests/integration/assurance_v2_assembly_contract.rs:558:6:\nbuild all reports through real CLI: Invalid(\"report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "real_named_and_all_builds_are_deterministic_equivalent_and_checkable",
+      "thread 'real_named_and_all_builds_are_deterministic_equivalent_and_checkable' (4145753) panicked at tests/integration/assurance_v2_assembly_contract.rs:37:10:\nbuild all reports: Invalid(\"report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_assembly_contract",
+      "stale_missing_unit_precision_orphan_and_figure_drift_fail_closed",
+      "thread 'stale_missing_unit_precision_orphan_and_figure_drift_fail_closed' (4145830) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_normalization_contract",
+      "apply_rebinds_complete_graph_builds_and_is_idempotent",
+      "thread 'apply_rebinds_complete_graph_builds_and_is_idempotent' (4145840) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_normalization_contract",
+      "check_detects_converter_diff_without_writing",
+      "thread 'check_detects_converter_diff_without_writing' (4145842) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_normalization_contract",
+      "current_report_is_american_english_and_check_is_read_only",
+      "thread 'current_report_is_american_english_and_check_is_read_only' (4145844) panicked at tests/integration/assurance_v2_normalization_contract.rs:28:10:\ncurrent production DRAFT is normalized: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_normalization_contract",
+      "equivalent_inputs_emit_identical_receipts",
+      "thread 'equivalent_inputs_emit_identical_receipts' (4145931) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_normalization_contract",
+      "lifecycle_review_and_packet_boundaries_fail_before_writing",
+      "thread 'lifecycle_review_and_packet_boundaries_fail_before_writing' (4145933) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "content_changes_select_expected_transitive_consumers",
+      "thread 'content_changes_select_expected_transitive_consumers' (4145935) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "current_one_and_all_plans_are_equivalent_stable_and_cli_consumed",
+      "thread 'current_one_and_all_plans_are_equivalent_stable_and_cli_consumed' (4145937) panicked at tests/integration/assurance_v2_planner_contract.rs:68:5:\nassertion `left == right` failed\n  left: String(\"selected\")\n right: \"current\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "malformed_authority_remains_an_explicit_blocker",
+      "thread 'malformed_authority_remains_an_explicit_blocker' (4146157) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "manifest_method_figure_review_and_software_changes_select_the_report",
+      "thread 'manifest_method_figure_review_and_software_changes_select_the_report' (4146159) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "mtime_only_change_does_not_change_plan_bytes",
+      "thread 'mtime_only_change_does_not_change_plan_bytes' (4146161) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "named_selection_isolated_and_all_plan_does_not_select_unrelated_report",
+      "thread 'named_selection_isolated_and_all_plan_does_not_select_unrelated_report' (4146163) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "stale_consumer_cannot_mask_a_blocked_prerequisite",
+      "thread 'stale_consumer_cannot_mask_a_blocked_prerequisite' (4146167) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "unavailable_declared_content_blocks_consumers_with_relative_reasons",
+      "thread 'unavailable_declared_content_blocks_consumers_with_relative_reasons' (4146169) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_planner_contract",
+      "unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan",
+      "thread 'unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan' (4146171) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "aliased_usersum_root_fails_closed",
+      "thread 'aliased_usersum_root_fails_closed' (4146480) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation",
+      "thread 'all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation' (4146482) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "approval_conflicts_and_release_mismatch_fail_before_publication",
+      "thread 'approval_conflicts_and_release_mismatch_fail_before_publication' (4146484) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "authority_bound_byte_negative_matrix_is_fail_closed",
+      "thread 'authority_bound_byte_negative_matrix_is_fail_closed' (4146486) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "bootstrap_empty_directory_fails_closed",
+      "thread 'bootstrap_empty_directory_fails_closed' (4146488) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "bootstrap_unowned_readme_fails_closed",
+      "thread 'bootstrap_unowned_readme_fails_closed' (4146490) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "canonical_public_path_and_real_markdown_narrative_link_are_mandatory",
+      "thread 'canonical_public_path_and_real_markdown_narrative_link_are_mandatory' (4146492) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "concurrent_reader_observes_only_complete_old_or_new_report_bytes",
+      "thread 'concurrent_reader_observes_only_complete_old_or_new_report_bytes' (4146496) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "every_precommit_fault_boundary_preserves_the_prior_public_generation",
+      "thread 'every_precommit_fault_boundary_preserves_the_prior_public_generation' (4146531) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "in_review_source_cannot_publish",
+      "thread 'in_review_source_cannot_publish' (4146533) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "missing_competence_fails_closed",
+      "thread 'missing_competence_fails_closed' (4146535) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "missing_independence_fails_closed",
+      "thread 'missing_independence_fails_closed' (4146537) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "missing_release_transfer_fails_closed",
+      "thread 'missing_release_transfer_fails_closed' (4146539) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "multi_report_production_snapshot_replays_complete_authority",
+      "thread 'multi_report_production_snapshot_replays_complete_authority' (4146541) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "multiply_linked_staging_bytes_fail_before_publication",
+      "thread 'multiply_linked_staging_bytes_fail_before_publication' (4146543) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "named_publication_preserves_receipted_peer_and_all_mode_converges",
+      "thread 'named_publication_preserves_receipted_peer_and_all_mode_converges' (4146545) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "named_publication_rejects_unreceipted_prior_catalog_entries",
+      "thread 'named_publication_rejects_unreceipted_prior_catalog_entries' (4146547) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "narrative_drift_fails_closed",
+      "thread 'narrative_drift_fails_closed' (4146549) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "receipt_preparation_is_reused_only_when_bytes_match",
+      "thread 'receipt_preparation_is_reused_only_when_bytes_match' (4146554) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "reconstructed_production_snapshot_passes_and_forged_roots_fail",
+      "thread 'reconstructed_production_snapshot_passes_and_forged_roots_fail' (4146561) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "release_driver_persists_verified_v2_artifacts_and_discovery_sidecar",
+      "thread 'release_driver_persists_verified_v2_artifacts_and_discovery_sidecar' (4146580) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "simultaneous_publishers_serialize_and_converge_on_one_generation",
+      "thread 'simultaneous_publishers_serialize_and_converge_on_one_generation' (4146587) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "special_files_on_public_and_immutable_surfaces_fail_closed",
+      "thread 'special_files_on_public_and_immutable_surfaces_fail_closed' (4146589) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "staging_fifo_fails_closed",
+      "thread 'staging_fifo_fails_closed' (4146591) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "staging_symlink_fails_closed",
+      "thread 'staging_symlink_fails_closed' (4146593) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication",
+      "thread 'stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication' (4146595) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "superseded_report_fails_closed",
+      "thread 'superseded_report_fails_closed' (4146597) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it",
+      "thread 'synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it' (4146599) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "withdrawn_report_fails_closed",
+      "thread 'withdrawn_report_fails_closed' (4146601) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "wrong_principal_kind_fails_closed",
+      "thread 'wrong_principal_kind_fails_closed' (4146603) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "wrong_principal_role_fails_closed",
+      "thread 'wrong_principal_role_fails_closed' (4146605) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_publication_contract",
+      "wrong_principal_trust_domain_fails_closed",
+      "thread 'wrong_principal_trust_domain_fails_closed' (4146608) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "content_schema_contract_and_report_versions_are_enforced",
+      "thread 'content_schema_contract_and_report_versions_are_enforced' (4146609) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "named_validation_isolated_from_an_unselected_broken_report",
+      "thread 'named_validation_isolated_from_an_unselected_broken_report' (4146615) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "every_record_family_has_executable_field_consumption",
+      "thread 'every_record_family_has_executable_field_consumption' (4146613) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "paths_symlinks_and_special_entries_fail_closed",
+      "thread 'paths_symlinks_and_special_entries_fail_closed' (4146617) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "real_source_and_cli_validate_named_and_all_deterministically",
+      "thread 'real_source_and_cli_validate_named_and_all_deterministically' (4146621) panicked at tests/integration/assurance_v2_source_contract.rs:34:41:\nvalidate all sources: Invalid(\"SHA-256 mismatch for identified source 'docs/specifications/science-contracts/contracts/SC-PLANT-001.md'\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "restricted_evidence_and_draft_lifecycle_contradictions_fail_closed",
+      "thread 'restricted_evidence_and_draft_lifecycle_contradictions_fail_closed' (4146627) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "schema_required_nullable_fields_cannot_be_omitted",
+      "thread 'schema_required_nullable_fields_cannot_be_omitted' (4146629) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::assurance_v2_source_contract",
+      "unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed",
+      "thread 'unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed' (4146631) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::dff_ws2_ksatadj_direct_runtime",
+      "dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect",
+      "thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (36951) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:\nDFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: \"r7c_direct_production_executor\", detail: \"HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 74: direct runtime upstream span baseline fin selector must execute before this span\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp::snow_surface_eb04w_accumulation_melt_diagnostics_contract",
+      "eb04w2b_contracts_bind_activation_and_independent_closure",
+      "thread 'eb04w2b_contracts_bind_activation_and_independent_closure' (39143) panicked at tests/integration/snow_surface_eb04w_accumulation_melt_diagnostics_contract.rs:116:9:\nmissing runoff contract marker contract_version: 51\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "cli::tests::amendment_recovery_command_reaches_typed_backend",
+      "thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (39807) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:\ncalculate implementation rebind: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths",
+      "thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (39811) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:\ncalled `Result::unwrap()` on an `Err` value: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing",
+      "thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (39819) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:\ncopy exact v2 fixture: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state",
+      "thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (39879) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:\ncopy fixture: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation",
+      "thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (39881) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:\ncopy fixture: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "v2::transaction::tests::every_precommit_fault_preserves_the_active_generation",
+      "thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (39882) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:\ncopy fixture: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-assurance",
+      "v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members",
+      "thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (39886) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:\ncopy fixture: Drift(\"generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-runner",
+      "hillslope::tests::cqr_growth_authority::cqr_growth_crop_authority_binds_every_required_scalar_error_arm",
+      "thread 'hillslope::tests::cqr_growth_authority::cqr_growth_crop_authority_binds_every_required_scalar_error_arm' (41961) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_growth_authority.rs:24:9:\nwrong error for btemp: CLIHILL-E-011 runtime surface failure for direct_publication_frame: HS-SIMOUT-E-001 missing required direct growth symbol pl_growth_slot_0001_crop_0001_itype\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-runner",
+      "hillslope::tests::cqr_growth_authority::cqr_growth_crop_authority_preserves_schedule_precedence_and_integral_guards",
+      "thread 'hillslope::tests::cqr_growth_authority::cqr_growth_crop_authority_preserves_schedule_precedence_and_integral_guards' (41964) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_growth_authority.rs:91:10:\nschedule authority controls perennial date branch: RuntimeSurfaceFailure { surface: \"direct_publication_frame\", detail: \"HS-SIMOUT-E-001 missing required direct growth symbol pl_growth_slot_0001_crop_0001_itype\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-runner",
+      "hillslope::tests::cqr_growth_authority::cqr_growth_crop_authority_rejects_nan_required_scalar",
+      "thread 'hillslope::tests::cqr_growth_authority::cqr_growth_crop_authority_rejects_nan_required_scalar' (41969) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_growth_authority.rs:108:5:\nNaN scalar error must retain bbb identity: CLIHILL-E-011 runtime surface failure for direct_publication_frame: HS-SIMOUT-E-001 missing required direct growth symbol pl_growth_slot_0001_crop_0001_itype\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-runner",
+      "hillslope::tests::cqr_row7_growth_crop_and_surface_litter_projection_cover_schedule_paths",
+      "thread 'hillslope::tests::cqr_row7_growth_crop_and_surface_litter_projection_cover_schedule_paths' (42024) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:2676:14:\ntyped growth crop authority should project: RuntimeSurfaceFailure { surface: \"direct_publication_frame\", detail: \"HS-SIMOUT-E-001 missing required direct growth symbol pl_growth_slot_0001_crop_0001_itype\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-runner",
+      "hillslope::tests::laned_shadow_consumes_live_dynamic_friction_operands",
+      "thread 'hillslope::tests::laned_shadow_consumes_live_dynamic_friction_operands' (42055) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:464:5:\nLane D shadow must use the frame-aware stream so dynamic operands come from the executed day frame\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ],
+    [
+      "openwepp-runner",
+      "hillslope::tests::native_forest_runtime_authority_rejects_gaps_and_stays_active_across_years",
+      "thread 'hillslope::tests::native_forest_runtime_authority_rejects_gaps_and_stays_active_across_years' (42078) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:2635:14:\ncontinuous native forest authority: RuntimeSurfaceFailure { surface: \"direct_publication_frame\", detail: \"HS-SIMOUT-E-001 missing required direct growth symbol pl_growth_slot_0001_crop_0001_itype\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+    ]
+  ]
+}

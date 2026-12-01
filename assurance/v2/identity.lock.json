@@ -7,7 +7,7 @@
     "base_ref": "15763d7f6d5d4125333d9b7583424c714f5f5ea4",
     "legacy_catalog_sha256": "063bfb0d3b63b1aa5abccdf877e97ffd3fa447b08458aced723963e8461c3a64"
   },
-  "previous_generation_id": "90313e7b476cb5366605a1a708c29b5c2eeb68ecac36f90b00b9160b882c4fd8",
+  "previous_generation_id": "16e8420408a02708aff5b5d7c275f4531ddae719b9fff0766ba9bf6f187ea548",
   "sources": {
     "assurance/v2/README.md": "44a10480c37ac73435885bad01d26688bcd8da43c749991a21fd68ac00bd5942",
     "assurance/v2/catalog.yaml": "1289473939310b18a3a0ef1c14a6947a02aa5e6bac3a590ac66017f2a7877311",
@@ -68,7 +68,7 @@
     "crates/openwepp-runner/src/hillslope/snowbench_jennings_phase.rs": "fde95cdc7bb56f244c40f61af098d618e45dcf8215ec795f5676b097b35ea1f3",
     "docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md": "97ee00e87df4a87221aa34fc1f44c77176f43922bcfac96c69d4b6de8e230d60",
     "docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md": "752c834592654cf0b7017a46dc82b5b6483e0c3a5b3279dffe77a5e71e5b027d",
-    "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "76c876d91ec95dfb18b436ebd1ff232f31d412bf42bc82cdd272d158a7ee459c",
+    "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "ca68dc55251e2265e454e31991b2ba2a6fc0d6db33d15fda5e95087a48dc954e",
     "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "74ad4de0346eef3a675f6898c060f90b5d37e6317f6293ae11f64d243b3dfd70",
     "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "95b52d75170c1a3f588c2ab0b801508e147bc27d4a2aed562ed7262c945f2468",
     "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "a562f128a7ff613594831c41749383c1ad47014432415169e3606fe56e3fdb5d",
@@ -134,8 +134,8 @@
   },
   "review_locks": {
     "assurance/v2/reports/linear-groundwater-reservoir-recurrence/review.lock.json": "ac2dc30278685b4e3dc6e50b49dcf0960ffe1eaaa10bef29a335e4d455d71b31",
-    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "614a29960ee4bc483849a1c2985df92bf9c64fa3cda6e79a35937030728ab178",
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "b4e605e20364500a42ecae19a33eb1d9dbc52dd036932fd437f7e79c673564e1",
     "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "abf9186842a03c8de148e4dae22a5b66c50881230287ed9ca7a3198aa4e533f9"
   },
-  "generation_id": "16e8420408a02708aff5b5d7c275f4531ddae719b9fff0766ba9bf6f187ea548"
+  "generation_id": "e2c94d5c2671c359be1cb857c86672779f18313a4300551ee70d16b294249011"
 }

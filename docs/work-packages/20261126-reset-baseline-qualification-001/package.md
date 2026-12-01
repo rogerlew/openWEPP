@@ -1,23 +1,26 @@
 # R0 — Reset baseline consumer and cost qualification
 
 Status: 2026-11-30 soil holds resolved; baseline-prefix diagnostic accepted.
-Owner adopted the baseline-IDAT TLIVE lane; contract-first implementation is active.
+Owner-adopted baseline-IDAT zero-TLIVE lane is implemented and focused-reviewed; corrected full regression and fresh cost are pending.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
-exact tested source `81105a55901ddf7bee05890613a9e54f691983da`; runtime source
-and fixed cost binaries remain at `93ea75375201721488cb9b7c78afdd91fa6c68a2`.
+first TLIVE full-tested source `66c643aa27b27d397a1ce422ee5ad284e93e3671`
+returned 2403 PASS /89 FAIL /36 skipped. The 88 newly exposed assurance/test
+issues are corrected with 166/166 focused PASS; exact corrected full is pending.
+Prior cost binaries at `93ea75375201721488cb9b7c78afdd91fa6c68a2` are historical.
 No push, separate `/workdir/openWEPP` untouched, authentic campaign **0/12**.
 
 Performance targets remain **500us CPU /550us wall per completed OFE-day**,
 182.625 CPU /210 wall seconds per ten-OFE-century; native ET250us, cold
-750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Current frozen93ea
+750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Historical frozen93ea
 warm synthetic result: **7.7722us CPU upper/completed OFE-day**, five wall
 batches8.6381/7.8084/7.3401/7.2973/7.2727us/day. Builder+day0 cost39.9419us
 CPU upper/build. Proof+cap wall2.1241–2.1473us/Daily transaction and
 5.0820–5.1443us/24-cap Hourly transaction. All three fixed probes valid,
 peak childRSS19.7461MiB; exact binaries/argv retained below. These establish
 bounded diagnostic feasibility only: authentic, cold, scaling and whole-run
-acceptance remain unmeasured. Runtime source is unchanged after these probes.
+acceptance remain unmeasured. Modified TLIVE source cannot reuse those costs;
+new-mode cost is NOT MEASURED until the frozen release protocol below executes.
 
 Resolved: p102 bundled sediment-output alias, obsolete output-request rejection,
 independent terminal-egress evidence; bounded sealed no-IRS cap proof with
@@ -6154,3 +6157,59 @@ QA independent actual-capture reconstruction PASS for f64 values and f32 bits,
 with the limited one-day consumer/transaction claim in its JSON. Both reviewers
 are checking the final focused cut. Full workspace, touched orchestrator Clippy,
 A0 and release cost follow on frozen source; authentic remains0/12.
+
+
+Frozen local source `66c643aa27b27d397a1ce422ee5ad284e93e3671` includes code,
+contracts and retained focused evidence; no push. Full nextest workspace profile
+running against that source with pinned target/scratch, raw log
+`tlive-full-66c643aa2.log`. Correctness independently accepts final source/focused
+matrix with no remaining blocker; QA final focused disposition pending.
+Ran A0 with base c32bfbbba/head66c643aa2: FAIL at first changed draft contract,
+SC-RUNOFFPART-001 in_review/draft (`tlive-a0-66c643aa2.log`). This is the actual
+current first rejection, distinct from the earlier EVAP-first base comparison;
+no lifecycle promotion is inferred. Draft WATBAL/EVAP obligations remain and
+campaign stays0/12. Scientific binding review does not waive A0 lifecycle.
+
+
+Ran full workspace at66c643aa2:2492 executed,2403PASS/89FAIL (JUnit time329.196s;
+Nextest skip count remains to reconcile from terminal summary). Raw log, copied
+JUnit and JSON summary retained under `tlive-full-66c643aa2*`. Categorization:
+75 generated-identity PLANT drift plus6 related assurance SHA/currentness/plan
+failures;5 synthetic growth projections missing existing-authority itype;
+1 source assertion naming the former frame-aware executor method;1 literal
+RUNOFFPART version51 assertion; and the known compatibility p313 day74 failure.
+No production-native regression was established: reviewer traced production
+itype emission for both forest/cropland and canonical alias; keep strict typed
+itype, repair only the stale synthetic projection plus missing/fractional guard
+coverage. Keep every substantive shadow/snow authority assertion while removing
+obsolete exact seam/version assumptions. tlive_tests owns these bounded fixes.
+
+Assurance repair is the existing typed `amend adopt-report-source` transaction
+for draft native-forest-canopy-phenology-evaluation and SC-PLANT only, after final
+binding review disposition. Expected generated identity/canopy review lock plus
+transaction receipt only; preserve other report roots, DRAFT lifecycle, empty
+approvals/events and historical realization. Never refresh the historical
+canopy source-object-manifest fixture or unrelated goldens. Parent owns check,
+independent inspection and apply after sole source writer hands off.
+
+
+Post-adoption correction checkpoint: independent reviewer verified actual
+transaction bytes/root diff against check: only identity lock, canopy review
+lock and typed receipt changed; descriptor/other roots/approvals unchanged.
+Ran focused regression166/166PASS in497.889s (`tlive-post-adoption-focused-2.log`);
+first invalid Nextest filter attempt rc94 executed no tests and is retained.
+All previously failing synthetic/native guards are included in the successful
+focused rerun. Strict touched runner+orchestrator Clippy PASS
+(`tlive-touched-clippy.log`); rustfmt PASS and affected doctests0examples PASS
+(`tlive-fmt-doctests.log`). Initial full66 had36skips, confirmed from summary.
+Corrected source will now be locally committed before release/full validation.
+
+Cost protocol frozen before measurement in `tlive-cost-measure.py` and
+`tlive-release-build.py`: exact clean source and release compiler JSONL/binary
+hash custody, one warmup plus5x2000, CPU affinity, whole-child CPU without
+subtraction. Separate warm-control completed-OFE-days and baseline-IDAT fresh
+builder input-build denominators. New builder includes test-only capture
+allocations; upper-bound diagnostic only, not complete new-mode trajectory or
+authentic/cold/scaling evidence. No campaign invocation. QA script review
+required explicit source/build custody and dirty/untracked-source guards; those
+fixes are present, build custody inspection remains after actual build.

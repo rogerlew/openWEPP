@@ -2257,6 +2257,7 @@ description 3
         // The 19 growth-kernel symbols are emitted at slot 1 / crop 1 with the
         // forest operands (lookup-owned values reconciled with the authoritative
         // `forest high sev fire` row).
+        assert_scalar_close(forest_growth_scalar(&surfaces, "itype"), 1.0);
         assert_scalar_close(forest_growth_scalar(&surfaces, "bb"), 14.0);
         assert_scalar_close(forest_growth_scalar(&surfaces, "bbb"), 3.0);
         assert_scalar_close(forest_growth_scalar(&surfaces, "btemp"), 2.0);
