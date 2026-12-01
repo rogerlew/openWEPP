@@ -1003,6 +1003,11 @@ pub struct DirectLaneFrame {
 }
 
 impl DirectLaneFrame {
+    #[must_use]
+    pub const fn last_successful_pmet_day(&self) -> Option<usize> {
+        self.last_successful_pmet_day
+    }
+
     /// Physical liquid inventory of the carried layers, independently of the
     /// separately reconciled water scalar (INV-WATBAL-100).
     pub fn raw_liquid_soil_water_m(&self) -> Result<f64, DirectRuntimeError> {

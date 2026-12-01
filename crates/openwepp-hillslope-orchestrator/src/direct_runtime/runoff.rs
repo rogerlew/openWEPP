@@ -2470,23 +2470,16 @@ pub fn compute_direct_canopy_interception(
 ) -> Result<DirectCanopyInterceptionState, DirectRuntimeError> {
     validate_direct_canopy_interception_inputs(inputs)?;
 
+    let plant_capacity_m = direct_canopy_interception_plant_capacity_m(inputs)?;
+    // The historical canopy/LAI cutoff returned literal +0.0 before it could
+    // meet signed-zero rainfall. Preserve only that cutoff behavior; a zero
+    // capacity reached through other inputs retains the ordinary `min` path.
     let interception_m = if inputs.canopy_cover_fraction <= WB11_ZERO_THRESHOLD
         || inputs.leaf_area_index <= WB11_ZERO_THRESHOLD
     {
         0.0
     } else {
-        let biomass_kg_ha = inputs.interception_live_biomass_kg_m2 * WB15_BIOMASS_TO_KG_HA;
-        validate_finite("canopy_interception.biomass_kg_ha", biomass_kg_ha)?;
-        let interception_biomass_kg_ha = biomass_kg_ha.min(WB15_INTERCEPT_BIOMASS_MAX_KG_HA);
-        let potential_interception_m = inputs.canopy_cover_fraction
-            * ((WB15_INTERCEPT_LINEAR_COEFF * interception_biomass_kg_ha
-                - WB15_INTERCEPT_QUADRATIC_COEFF * interception_biomass_kg_ha.powi(2))
-                / WB15_INTERCEPT_MM_TO_M);
-        validate_nonnegative_direct_m(
-            "canopy_interception.potential_interception_m",
-            potential_interception_m,
-        )?;
-        potential_interception_m.min(inputs.interception_rainfall_input_m)
+        plant_capacity_m.min(inputs.interception_rainfall_input_m)
     };
     validate_nonnegative_direct_m("canopy_interception.interception_m", interception_m)?;
     if interception_m > inputs.interception_rainfall_input_m + WB11_ZERO_THRESHOLD {
@@ -2521,6 +2514,32 @@ pub fn compute_direct_canopy_interception(
         liquid_after_interception_m,
         rainfall_scale,
     })
+}
+
+/// Plant-only WB15 capacity before the rainfall minimum. This is shared with
+/// the strict baseline-IDAT source receipt so it retains the exact canonical
+/// f64 expression rather than a reconstructed canopy proxy.
+pub(crate) fn direct_canopy_interception_plant_capacity_m(
+    inputs: DirectCanopyInterceptionInputs,
+) -> Result<f64, DirectRuntimeError> {
+    validate_direct_canopy_interception_inputs(inputs)?;
+    if inputs.canopy_cover_fraction <= WB11_ZERO_THRESHOLD
+        || inputs.leaf_area_index <= WB11_ZERO_THRESHOLD
+    {
+        return Ok(0.0);
+    }
+    let biomass_kg_ha = inputs.interception_live_biomass_kg_m2 * WB15_BIOMASS_TO_KG_HA;
+    validate_finite("canopy_interception.biomass_kg_ha", biomass_kg_ha)?;
+    let interception_biomass_kg_ha = biomass_kg_ha.min(WB15_INTERCEPT_BIOMASS_MAX_KG_HA);
+    let potential_interception_m = inputs.canopy_cover_fraction
+        * ((WB15_INTERCEPT_LINEAR_COEFF * interception_biomass_kg_ha
+            - WB15_INTERCEPT_QUADRATIC_COEFF * interception_biomass_kg_ha.powi(2))
+            / WB15_INTERCEPT_MM_TO_M);
+    validate_nonnegative_direct_m(
+        "canopy_interception.potential_interception_m",
+        potential_interception_m,
+    )?;
+    Ok(potential_interception_m)
 }
 
 fn validate_direct_canopy_interception_inputs(

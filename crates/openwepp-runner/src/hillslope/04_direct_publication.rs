@@ -621,6 +621,7 @@ struct MofeMiDayOperands {
 std::thread_local! {
     static MOFE_MI_TEST_OPERAND_CAPTURES: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
     static MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static MOFE_MI_TEST_OPERAND_CAPTURE_MAX_DAY: std::cell::Cell<usize> = const { std::cell::Cell::new(2) };
 }
 
 #[cfg(test)]
@@ -634,12 +635,22 @@ impl MofeMiTestOperandCaptureGuard {
         });
         Self
     }
+
+    fn capture_through_day(max_day: usize) {
+        assert!(max_day >= 2, "M-I capture limit must retain the standard two-day window");
+        assert!(
+            MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED.with(std::cell::Cell::get),
+            "M-I capture limit requires an active scoped capture guard"
+        );
+        MOFE_MI_TEST_OPERAND_CAPTURE_MAX_DAY.with(|limit| limit.set(max_day));
+    }
 }
 
 #[cfg(test)]
 impl Drop for MofeMiTestOperandCaptureGuard {
     fn drop(&mut self) {
         MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED.with(|enabled| enabled.set(false));
+        MOFE_MI_TEST_OPERAND_CAPTURE_MAX_DAY.with(|limit| limit.set(2));
     }
 }
 
@@ -658,7 +669,11 @@ fn capture_mofe_mi_test_operands(operands: &MofeMiDayOperands) {
     if !MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED.with(std::cell::Cell::get) {
         return;
     }
-    if !(1..=2).contains(&operands.sim_day_index) {
+    if operands.sim_day_index <= 0
+        || usize::try_from(operands.sim_day_index)
+            .ok()
+            .is_none_or(|day| day > MOFE_MI_TEST_OPERAND_CAPTURE_MAX_DAY.with(std::cell::Cell::get))
+    {
         return;
     }
     let mut values = serde_json::Map::new();

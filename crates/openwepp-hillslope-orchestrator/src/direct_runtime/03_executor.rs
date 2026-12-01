@@ -1129,6 +1129,7 @@ impl DirectFrameExecutor {
                 .frost_runtime_carry
                 .clone_from(&day_input.frost_runtime_carry);
         }
+        day_frame.accept_strict_v1_source_receipt(day_input.strict_v1_source_receipt.clone())?;
         day_frame.accept_no_irs_proof(day_input.no_irs_cap_proof.clone())?;
         Ok(())
     }

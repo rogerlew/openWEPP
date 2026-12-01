@@ -6454,3 +6454,90 @@ growth projections are distinguished from substitution. Existing PMET cleanup
 and successful daycommit remain the transaction boundary; no physicalhistory
 added. All targets/campaignholds unchanged, authentic0/12. Current production
 retention fix cost not yet remeasured; combined nextincrement cost required.
+
+
+Post-regression implementation reassessment: first newproof cut again used a
+public raw-K/raw-WB15 binder against preexisting PMET. Parent rejected it before
+acceptance; `zero-k-rejected-raw-mint-prototype.patch` preserves it, owned source
+restored. Its reported day84 diagnostic is not accepted advancement evidence.
+Correctness confirmed concrete replacement signatures: opaque scoped daybinding;
+independent WB15 inputs callback invokes canonicalcompute and returns state plus
+opaque receipt; later PMET producer callback returns ET plusopaque receipt; final
+binder consumes only bothreceipts andsharedbinding. Preserve actualWB15-before-
+PMET order. Typed generic capture error retains producer/runtime error distinction.
+No raw receipt constructors; source-audited callsites supply committed TLIVE and
+private canonical PMET origin. Implementation now follows these exact boundaries.
+
+
+2026-12-01 incremental implementation: callback bridge/runner WB15 focused tests
+and runner check passed at their intermediate cuts (zero-k-scoped-bridge-*
+logs). Predicate-focused check also passed; complete acceptance remains pending.
+Reviewer found missing mandatory-receipt handling, unconditional payload/residue
+validation, compatibility assertion drift and source-callsite guards; parent
+found threshold-source disagreement and oldactive-rule preservation risks.
+Writer is correcting those in the same scope. Actual partial-cut run
+`zero-k-p313-bridge-predicate-20261201.log` fails day72 missing-fin, EARLIER than
+verified7157934e2 opt-in day74, and is not labeled inherited/accepted progress.
+Exact actual K/P/M/L/custody capture is required before classifying it; no
+threshold widening or inferred operands permitted. Full/cost on newproof await
+focused fixes and reviews. Prospective fixed1+5x2000 cost scripts zero-k-release-
+build.py/zero-k-cost-measure.py independently accepted by QA, NOT RUN; old
+measurements retained, denominators and qualification limits explicit.
+
+
+Further reassessment: actual stored-source capture now reaches human day84
+(day_index83), P0, M=L0.006127975461352157m, K64=K32=TLIVE0, priorPMET82.
+This is outside original M-only maximum1e-4m and newinactive1e-6m; it remains
+unknown, and no broader fin/residue-history migration is authorized. Earlier
+day72 partial-cut regression was not inherited; preserved zero-rain active
+dispatch restored progression. Captureindex71 M1.030444645595844e-5m is old
+active regime; index73 P5.819327669253291e-13m andM4.103489329571542e-10m
+exercises newinactive branch. Filenames retain day72 diagnostic naming; actual
+error/captureidentity governs claims.
+
+Parent focused check22run/21PASS/1retainedtrajectoryRED, quality fmtPASS but
+Clippy6newerrors at that cut; logs zero-k-parent-{focused,quality}-20261201.log.
+Writer corrections need newevidence. EVAP39 clarifies full source-time payload
+validation beforeR5D and immutable-subset latechecks; initialcanopy provenance
+is retained, not wronglycomparedafterlegitgrowthprojection. Correctness has
+identified payloadvalidation/sourcecallsiteguard fixes; acceptance stillpending.
+
+Source writer reassigned to fresh strict_receipt_tests for complete strict
+negative/threshold/transaction matrix and quality checks after previouswriter
+reported inability to completeframe-leveltests. Supported nextaction remains
+in-scope verification, notnewphysics. QA independently reconstructed available
+84producerrows but noted missingfullprefixwater/initialcanopy/decision evidence.
+Extend actualtestcapture, notresidual-derivedfluxes ornewphysicalcarryhistory;
+independent REAL4 reconstruction uses actualrawoperands and capturedresults.
+Finalpredicate/full/cost/review remainpending.
+
+
+Final predicate source freeze (2026-12-01), baseb18ae649551fb729c6460b738ea8708490628267
+plus retained scoped implementation: actualproducer callback receipts, mandatory
+strictmode/identity custody, phase-aware PMET validation underEVAP39, inactive
+positive-rain bound with independentledger/hourlyf64/f32 decisions, original
+zero-rain active law, samecleanup/commit/rollback boundary. No rawfin/newhistory.
+Core25/25PASS (`zero-k-decision-final-core.log`), fmt/strict touchedClippyPASS
+(`zero-k-decision-final-{fmt,clippy}.log`). Aggregatecallsiteguard1/1PASS.
+Broaderfocused31PASS/1intentionalfulltrajectoryRED; renamed fulltrajectory test
+accurately to `baseline_idat_tlive_p313_actual_optin_trajectory_completes`, without
+weakening assertion. Latest full will bind terminalname/source.
+
+Finalcapture `zero-k-p313-day84-capture-decision-final.json` and same-named.log
+retain84source/TLIVE rows,83actualwaterprechecks,83committed/cleanuptrue rows,
+finalfailed index83 uncommitted. Storeddecisions now read afteractualproofbind:
+76genericproofs(73inactive,3active),24strictinactive proofs; strictsubset not
+anextraexecution. Earliernull-decisionartifact retained as incompleteevidence.
+QA independently accepted preceding numericalreconstruction: all84K/PML/TLIVE
+calculations, all83waterbudgets maxabsolute1.1557768631043075e-13mm, transactional
+counts0..83; decisionfix recheckpending. REAL4 independentreplay uses actual
+roundtrippablef64 inputs, not a duplicateproducerformula. No newbaselinecarry
+state; existing independentbothcarrybranch evidence remains separate.
+
+Latecompatibility check restored the exact originalcanopy/LAI cutoff condition
+for signedzero rain; generic zero-capacity normalization was rejected. Both
+originalcutoff and positivecanopy/zeroTLIVE min paths bit-tested. Correctness
+finalfixverification pending; earlier core/theorem/phase/callsite fixes accepted.
+Freeze for fullcorrectness and prospectiveQA-approved fixedrelease probes.
+Day84M=.006127975461352157m remains outsideproofscope, A0/campaign HOLD,0/12.
+No fulltrajectory/cold/scaling costclaim; old40.329us/inputbuild is historical.

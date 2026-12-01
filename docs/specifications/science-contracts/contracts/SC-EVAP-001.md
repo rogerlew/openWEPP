@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 38
+contract_version: 39
 producer_scope:
   - Potential and actual evapotranspiration partition surfaces
   - Evaporation/transpiration stress and availability-limited ET surfaces
@@ -301,14 +301,17 @@ single-OFE execution already admitted by `SC-PLANT-001#INV-PLANT-041`.
    numerical water. First day, active, hourly, uncertain, or excluded regimes
    retain their existing behavior.
 6. It uses sealed production-PMET provenance, not bare `pmet.is_some()`: the
-   authoritative runner-owned PMET producer result bound to its exact ET
-   payload, demand/components/canopy/residue/snapshot and run/day/lane
-   generation, or the canonical orchestrator-compute route. The consumer
-   rechecks payload equality, PMET-vs-PT mode, snapshot day and existing
-   cleanup/commit custody. PT/manual and arbitrary supplied PMET are excluded;
-   payload equality alone is not custody and does not prove producer origin;
-   the private producer-minted receipt plus identity is custody and equality
-   is revalidation.
+   authoritative runner-owned PMET producer result binds its exact initial
+   demand/components/canopy/residue/snapshot payload and run/day/lane
+   generation, or the canonical orchestrator-compute route. The opaque join
+   and day-input acceptance recheck that full initial payload before R5D
+   growth projection. Thereafter, cleanup and selector consumption recheck
+   only immutable PMET components, demand, residue mass/interception and
+   snapshot; they retain the captured initial canopy provenance but do not
+   compare LAI/cover/height after their legitimate R5D projection. PT/manual
+   and arbitrary supplied PMET are excluded; payload equality alone is not
+   custody and does not prove producer origin; the private producer-minted
+   receipt plus identity is custody and equality is revalidation.
 
 Required vectors include both f64/f32 cutoff sides and cast overflow; both carry
 branches; zero and positive R/runoff; P/M/L source-threshold disagreement;
@@ -788,6 +791,7 @@ those artifacts support the decision but do not replace this authority.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-01` | `39` | `Codex` | Clarified INV-EVAP-026 phase-aware PMET payload custody: full initial canopy/residue payload is rechecked at join and day-input acceptance; late cleanup/selector checks immutable PMET/residue fields only, preserving initial canopy provenance across legitimate R5D projection. |
 | `2026-11-30` | `38` | `Codex` | Added the unpromoted strict-v1 baseline-IDAT Daily zero-plant-capacity inactive branch to `INV-EVAP-026`, preserving every existing M-only inactive/active/uncertain/hourly law and binding P/M, actual-compute, residue, custody, vectors, and downstream consumers. |
 | `2026-11-30` | `37` | `Codex` | Separate sealed no-IRS cap predicate with run/source/cleanup custody and conservative threshold comparisons; retain unknown and typed-invalid behavior, no numerical fin or lifecycle promotion. |
 | `2026-11-30` | `36` | `Codex` | HPHYS0321 correction: bound exact full-vector unknown-selector guard and clarified final-hour ET versus every-hour cap cadence. |

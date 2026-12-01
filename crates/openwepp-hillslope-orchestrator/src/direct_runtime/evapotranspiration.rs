@@ -1346,6 +1346,26 @@ fn validate_pmet_inputs(
     Ok(())
 }
 
+pub(crate) fn validate_direct_pmet_capture_inputs(
+    inputs: &DirectEvapotranspirationComputeInputs,
+) -> Result<(), DirectRuntimeError> {
+    validate_nonnegative_direct_m("evapotranspiration.et_demand_m", inputs.et_demand_m)?;
+    validate_nonnegative_direct_m(
+        "evapotranspiration.residue_mass_kg_m2",
+        inputs.residue_mass_kg_m2,
+    )?;
+    validate_nonnegative_direct_m(
+        "evapotranspiration.residue_interception_m",
+        inputs.residue_interception_m,
+    )?;
+    let Some(pmet) = inputs.pmet else {
+        return Err(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "actual PMET producer",
+        });
+    };
+    validate_pmet_inputs(pmet)
+}
+
 struct SurfaceEtDemandComponents {
     soil_evaporation_with_residue_m: f64,
     transpiration_demand_m: f64,

@@ -1,0 +1,85 @@
+{
+  "schema": "openwepp-secondary-qa-zero-k-84-row-reconstruction-v1",
+  "review_class": {
+    "static": "capture schema and current test-only producer hook inspected",
+    "ran": "independent arithmetic reconstruction from retained capture only; no Rust or model execution run"
+  },
+  "input": {
+    "path": "artifacts/completion/zero-k-p313-day72-actual-capture.json",
+    "sha256": "df8addae01ce1b0f2b54120482c59b3cf227f6616d3ad6cfd12e5a09a514fe35",
+    "schema": "openwepp-zero-k-p313-mofe-identity-red-v1",
+    "optin_error": "day84 baseline fin selector",
+    "compatibility_error": "day74 baseline fin selector"
+  },
+  "observed": {
+    "actual_optin_source_rows": 84,
+    "index_domain": "zero-based day_index 0 through 83; index 83 is human day 84",
+    "all_rows_reported_k_zero_bits": {
+      "k64_bits": 0,
+      "k32_bits": 0
+    },
+    "u64_formula": "(p + 1e-8_f64) + m",
+    "u64_f64_inactive_envelope_rows": 74,
+    "u64_outside_envelope_indices": [48, 64, 65, 66, 67, 68, 69, 70, 71, 83],
+    "selected_rows": [
+      {
+        "day_index": 71,
+        "human_day": 72,
+        "p": 0.0,
+        "m": 0.00001030444645595844,
+        "l": 0.00001030444645595844,
+        "hourly_m_sum": 0.000010304446455957575,
+        "u64": 0.00001031444645595844,
+        "u32_sequential": 0.00001031444662658032,
+        "classification": "outside the strict inactive envelope; existing active/unknown dispatch remains required"
+      },
+      {
+        "day_index": 72,
+        "human_day": 73,
+        "p": 0.0,
+        "m": 1.498476349203727e-10,
+        "l": 1.498476349203727e-10,
+        "hourly_m_sum": 1.498476349203727e-10,
+        "u64": 1.0149847634920373e-8,
+        "u32_sequential": 1.0149847184948158e-8,
+        "classification": "arithmetically inside both envelope forms when the retained f64 P/M values are independently cast to f32; actual producer decision/receipt remains uncaptured"
+      },
+      {
+        "day_index": 83,
+        "human_day": 84,
+        "p": 0.0,
+        "m": 0.006127975461352157,
+        "l": 0.006127975461352157,
+        "hourly_m_sum": 0.006127975461352156,
+        "u64": 0.006127985461352157,
+        "u32_sequential": 0.006127985194325447,
+        "classification": "outside the strict inactive envelope; no inactive-proof inference"
+      }
+    ]
+  },
+  "static_capture_limit": {
+    "current_hook": "00c_day_input_builder_impl.rs lines 778-794 emits final K outputs plus f64-looking P/M/L and hourly values before strict source binding",
+    "available_for_independent_arithmetic": [
+      "the JSON f64 P/M values round-trip as Rust f64 values and may be independently cast to f32",
+      "therefore U64=(P+1e-8_f64)+M and U32=((P as f32)+1e-8_f32)+(M as f32) are independently reproducible without mirroring producer intermediates",
+      "hourly f64 vector sum and L may likewise be independently compared at the recorded precision"
+    ],
+    "missing_for_exact_k_reconstruction": [
+      "cancov and livems inputs",
+      "the actual evaluated plant-interception result",
+      "the computed K32/K64 receipt at the same producer cutpoint"
+    ],
+    "missing_for_actual_decision_comparison": [
+      "the producer's evaluated U64/U32 decisions and selected dispatch/strict-receipt result",
+      "not mirrored arithmetic intermediates: those are optional diagnostic detail, not a prerequisite to independent replay"
+    ],
+    "missing_for_accepted_prefix": [
+      "per-day water and closure inputs/results for all 83 completed days, rather than only days 1 and 2",
+      "actual plant interception and residue/interception operands",
+      "per-day biomass pre/post and commit/rollback custody",
+      "full PMET payload/mode or a stable payload receipt, plus cleanup pre/post state",
+      "no actual baseline-carry history: the narrow theorem instead needs separately labelled synthetic nonnegative carry-branch vectors"
+    ]
+  },
+  "conclusion": "This capture supports independent f64 and sequential REAL*4 arithmetic replay from recorded P/M values, but does not capture the actual producer decision/receipt, K/interception operands, or a water/carry-closed accepted prefix. It must not be cited as production, trajectory, campaign, or zero-K implementation acceptance."
+}

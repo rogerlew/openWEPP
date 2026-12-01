@@ -229,6 +229,8 @@ fn execute_direct_publication_stream(
                     })?;
                 #[cfg(test)]
                 record_native_canopy_consumer_trace(day_frame);
+                #[cfg(test)]
+                record_zero_k_source_test_cleanup(day_frame);
                 if let Some(collector) = laned_shadow.as_mut() {
                     let operand_span = collector.profile_span_start();
                     let operands = Box::new(

@@ -17,6 +17,8 @@ const SNOW_STAGE3_EVALUATION_OPERATOR_ENV: &str =
 std::thread_local! {
     static BASELINE_IDAT_TLIVE_TEST_RECEIPTS: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
     static BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static ZERO_K_SOURCE_TEST_CAPTURES: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
+    static ZERO_K_SOURCE_TEST_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 #[cfg(test)]
@@ -52,6 +54,51 @@ fn take_baseline_idat_tlive_test_receipts() -> Vec<serde_json::Value> {
 #[cfg(test)]
 fn baseline_idat_tlive_test_receipt_count() -> usize {
     BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow().len())
+}
+
+#[cfg(test)]
+struct ZeroKSourceTestCaptureGuard;
+#[cfg(test)]
+impl ZeroKSourceTestCaptureGuard { fn enable() -> Self { ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(|enabled| { assert!(!enabled.replace(true)); }); Self } }
+#[cfg(test)]
+impl Drop for ZeroKSourceTestCaptureGuard { fn drop(&mut self) { ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(|enabled| enabled.set(false)); } }
+#[cfg(test)]
+fn reset_zero_k_source_test_captures() { ZERO_K_SOURCE_TEST_CAPTURES.with(|values| values.borrow_mut().clear()); }
+#[cfg(test)]
+fn take_zero_k_source_test_captures() -> Vec<serde_json::Value> { ZERO_K_SOURCE_TEST_CAPTURES.with(|values| std::mem::take(&mut *values.borrow_mut())) }
+
+#[cfg(test)]
+fn record_zero_k_source_test_cleanup(day: &DirectDayFrame) {
+    if !ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
+    ZERO_K_SOURCE_TEST_CAPTURES.with(|captures| {
+        let mut captures = captures.borrow_mut();
+        if let Some(capture) = captures.iter_mut().rev().find(|capture| {
+            capture["day_index"].as_u64() == Some(day.day_index as u64)
+                && capture["lane_index"].as_u64() == Some(day.lane_index as u64)
+        }) {
+            capture["pmet_cleanup_completed"] = serde_json::json!(
+                day.strict_v1_diagnostic_pmet_cleanup_complete()
+            );
+        }
+    });
+}
+
+#[cfg(test)]
+fn record_zero_k_source_test_commit(day_index: usize, lane_index: usize) {
+    if !ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
+    ZERO_K_SOURCE_TEST_CAPTURES.with(|captures| {
+        let mut captures = captures.borrow_mut();
+        if let Some(capture) = captures.iter_mut().rev().find(|capture| {
+            capture["day_index"].as_u64() == Some(day_index as u64)
+                && capture["lane_index"].as_u64() == Some(lane_index as u64)
+        }) {
+            capture["committed"] = serde_json::json!(true);
+        }
+    });
 }
 #[derive(Clone, Debug)]
 struct CanopyResearchTraceConfig {
@@ -260,6 +307,8 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         if receipt.pending_day_index == Some(day_index) {
             receipt.pending_day_index = None;
             receipt.committed_day_count += 1;
+            #[cfg(test)]
+            record_zero_k_source_test_commit(day_index, lane_index);
         }
     }
 
@@ -412,6 +461,17 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         } else {
             None
         };
+        let strict_v1_binding = if baseline_idat_tlive_receipt.is_some() {
+            frame
+                .strict_v1_day_binding(day_index, lane_index)
+                .map_err(|source| direct_publication_runtime_error(&source))?
+                .ok_or_else(|| {
+                    direct_growth_failure("baseline_idat_tlive requires the configured Daily scope")
+                })
+                .map(Some)?
+        } else {
+            None
+        };
         let residue_cover_projection = self.residue_cover_projection_for_build(
             authority,
             day,
@@ -512,8 +572,27 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
                 )?
             },
         };
-        let interception_state = compute_direct_canopy_interception(interception_inputs)
-            .map_err(|source| direct_publication_runtime_error(&source))?;
+        let strict_v1_wb15 = if let Some(binding) = strict_v1_binding.as_ref() {
+            Some(
+                compute_strict_v1_wb15(binding, || {
+                    Ok::<_, HillslopeCliError>(interception_inputs)
+                })
+                .map_err(|source| match source {
+                    DirectSourceCaptureError::Producer(source) => source,
+                    DirectSourceCaptureError::Runtime(source) => {
+                        direct_publication_runtime_error(&source)
+                    }
+                })?,
+            )
+        } else {
+            None
+        };
+        let interception_state = if let Some(computation) = strict_v1_wb15.as_ref() {
+            computation.state()
+        } else {
+            compute_direct_canopy_interception(interception_inputs)
+                .map_err(|source| direct_publication_runtime_error(&source))?
+        };
         if let Some(daily) = native_canopy_daily {
             let trace = NativeCanopyBuilderTrace {
                 day_index,
@@ -686,12 +765,81 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         } else {
             growth_state_before
         };
-        let evapotranspiration_compute_inputs = authority.evapotranspiration.inputs_with_growth_surface(
-            &day, &forcing, lane.evapotranspiration_stage_state.as_deref().copied(),
-            &lane.subsurface_layers, self.climate_request, et_growth_surface, residue_mass_kg_m2, day_index, day_index,
-        )?;
+        let strict_v1_pmet = if let Some(binding) = strict_v1_binding.as_ref() {
+            Some(
+                capture_strict_v1_pmet(binding, || {
+                    authority.evapotranspiration.inputs_with_growth_surface(
+                        &day,
+                        &forcing,
+                        lane.evapotranspiration_stage_state.as_deref().copied(),
+                        &lane.subsurface_layers,
+                        self.climate_request,
+                        et_growth_surface,
+                        residue_mass_kg_m2,
+                        day_index,
+                        day_index,
+                    )
+                })
+                .map_err(|source| match source {
+                    DirectSourceCaptureError::Producer(source) => source,
+                    DirectSourceCaptureError::Runtime(source) => {
+                        direct_publication_runtime_error(&source)
+                    }
+                })?,
+            )
+        } else {
+            None
+        };
+        let evapotranspiration_compute_inputs = if let Some(computation) = strict_v1_pmet.as_ref() {
+            computation.inputs().clone()
+        } else {
+            authority.evapotranspiration.inputs_with_growth_surface(
+                &day,
+                &forcing,
+                lane.evapotranspiration_stage_state.as_deref().copied(),
+                &lane.subsurface_layers,
+                self.climate_request,
+                et_growth_surface,
+                residue_mass_kg_m2,
+                day_index,
+                day_index,
+            )?
+        };
         let actual_et_demand_m = evapotranspiration_compute_inputs.et_demand_m;
         day_input.evapotranspiration_compute_inputs = Some(evapotranspiration_compute_inputs);
+        #[cfg(test)]
+        let mut source_capture = None;
+        if let (Some(binding), Some(wb15), Some(pmet)) =
+            (strict_v1_binding, strict_v1_wb15, strict_v1_pmet)
+        {
+            #[cfg(test)]
+            if ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+                source_capture = Some(serde_json::json!({
+                    "day_index": binding.day_index(), "lane_index": binding.lane_index(), "generation": binding.generation(),
+                    "strict_v1_dispatch_selected": true,
+                    "k64": wb15.plant_capacity_k64(), "k64_bits": wb15.plant_capacity_k64().to_bits(),
+                    "k32": wb15.plant_capacity_k32(), "k32_bits": wb15.plant_capacity_k32().to_bits(),
+                    "source_canopy": {"cancov": wb15.inputs().canopy_cover_fraction, "lai": wb15.inputs().leaf_area_index, "tlive_kg_m2": wb15.inputs().interception_live_biomass_kg_m2},
+                    "iplant_m": wb15.state().interception_m,
+                    "p": snow_liquid.post_winter_rain_m,
+                    "m": snow_liquid.solid_to_liquid_ledger().liquid_handoff_m,
+                    "hourly_m": snow_liquid.hourly_routed_melt_m,
+                    "l": day_input.liquid_input_inputs.as_ref().map(|value| value.liquid_input_handoff_m),
+                    "prior_pmet_day": lane.last_successful_pmet_day(),
+                    "pmet_snapshot_day": pmet.inputs().residue_mass_snapshot_day,
+                    "pmet_compute_is_none": pmet.inputs().pmet_compute.is_none(),
+                    "pmet_mode": if pmet.inputs().pmet.is_some() { "actual_pmet" } else { "absent" },
+                    "pmet_payload": pmet.inputs().pmet.map(|value| serde_json::json!({"soil_evaporation_m": value.soil_evaporation_m, "plant_transpiration_m": value.plant_transpiration_m, "soil_evaporation_storage_return_m": value.soil_evaporation_storage_return_m})),
+                    "et_demand_m": pmet.inputs().et_demand_m,
+                    "residue_mass_kg_m2": pmet.inputs().residue_mass_kg_m2,
+                    "residue_interception_m": pmet.inputs().residue_interception_m,
+                    "pmet_canopy": {"lai": pmet.inputs().leaf_area_index, "cancov": pmet.inputs().canopy_cover_fraction, "height_m": pmet.inputs().canopy_height_m},
+                }));
+            }
+            day_input
+                .bind_strict_v1_zero_k_sources(binding, wb15, pmet)
+                .map_err(|source| direct_publication_runtime_error(&source))?;
+        }
         day_input.decomposition_inputs = Some(residue_cover_projection.decomposition_inputs);
         day_input.residue_partition_inputs =
             Some(residue_cover_projection.residue_partition_inputs);
@@ -716,6 +864,20 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             direct_publication_frost_runtime_carry_from_lane_state(&lane.winter_column.frost);
         day_input.bind_no_irs_cap_source(frame, day_index, lane_index)
             .map_err(|source| direct_publication_runtime_error(&source))?;
+        #[cfg(test)]
+        if let Some(mut source_capture) = source_capture {
+            source_capture["selected_no_irs_cap_decision"] = serde_json::json!(
+                day_input.no_irs_cap_proof.as_deref().map(
+                    openwepp_hillslope_orchestrator::DirectNoIrsCapProof::diagnostic_decision,
+                )
+            );
+            source_capture["selected_strict_zero_k_decision"] = serde_json::json!(
+                day_input.no_irs_cap_proof.as_deref().and_then(
+                    openwepp_hillslope_orchestrator::DirectNoIrsCapProof::strict_v1_diagnostic_decision,
+                )
+            );
+            ZERO_K_SOURCE_TEST_CAPTURES.with(|captures| captures.borrow_mut().push(source_capture));
+        }
         maybe_write_r7h_direct_production_snow_trace(
             &snow_diagnostic_capture,
             &snow_trace_row,

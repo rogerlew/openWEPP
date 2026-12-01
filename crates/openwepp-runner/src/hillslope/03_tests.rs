@@ -3237,7 +3237,12 @@ mod tests {
         let mut wrong_run = frame.clone();
         wrong_run.identity.run_id += 1;
         let error = builder.build(&wrong_run, 0, 0).expect_err("late receipt rollback");
-        assert!(error.to_string().contains("no_irs.run_day_lane"), "{error}");
+        assert!(
+            error
+                .to_string()
+                .contains("no_irs.strict_v1_binding_identity"),
+            "{error}"
+        );
         assert_eq!(
             builder.baseline_idat_tlive_receipts.borrow()[0],
             BaselineIdatTliveReceipt::COLD_START,
@@ -3277,12 +3282,16 @@ mod tests {
     }
 
     #[test]
-    fn baseline_idat_tlive_p313_actual_optin_prefix_completes_through_day_74() {
+    fn baseline_idat_tlive_p313_actual_optin_trajectory_completes() {
         let _execution_guard = runner_execution_lock()
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let _capture = MofeMiTestOperandCaptureGuard::enable();
         reset_mofe_mi_test_operand_captures();
+        let _zero_k_capture = ZeroKSourceTestCaptureGuard::enable();
+        reset_zero_k_source_test_captures();
+        let _tlive_capture = BaselineIdatTliveTestReceiptCaptureGuard::enable();
+        reset_baseline_idat_tlive_test_receipts();
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
         let default_run_dir = copy_fixture_to_temp(&source, "compatibility_p313_day74_control");
@@ -3304,6 +3313,7 @@ mod tests {
         .expect_err("the preserved default-compatibility p313 failure must remain visible");
         eprintln!("P313_COMPATIBILITY_CONTROL={default_error}");
         let compatibility_operands = take_mofe_mi_test_operand_captures();
+        MofeMiTestOperandCaptureGuard::capture_through_day(83);
         let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_p313_day74");
         let run_path = run_dir.join("p313.run.toml");
         let runfile = fs::read_to_string(&run_path)
@@ -3329,21 +3339,25 @@ mod tests {
                 HillslopeDefaultRuntimeActivation::default(),
             ),
         )
-        .expect_err("RED: actual opt-in p313 execution must complete the day-74 prefix");
+        .expect_err("RED: actual opt-in p313 execution must complete the full trajectory");
         let optin_operands = take_mofe_mi_test_operand_captures();
+        let optin_zero_k_sources = take_zero_k_source_test_captures();
+        let optin_tlive_receipts = take_baseline_idat_tlive_test_receipts();
         let capture = serde_json::json!({
-            "schema": "openwepp-zero-k-p313-mofe-identity-red-v1",
+            "schema": "openwepp-zero-k-p313-mofe-identity-red-v2",
             "compatibility_error": default_error.to_string(),
             "optin_error": optin_error.to_string(),
             "compatibility_precheck_operands": compatibility_operands,
             "optin_precheck_operands": optin_operands,
+            "optin_actual_zero_k_sources": optin_zero_k_sources,
+            "optin_actual_tlive_receipts": optin_tlive_receipts,
         });
         if let Some(path) = std::env::var_os("NEXTEST_OPENWEPP_ZERO_K_MI_CAPTURE_PATH") {
             fs::write(&path, format!("{}\n", serde_json::to_string_pretty(&capture).expect("serialize M-I RED capture")))
                 .expect("write requested M-I RED capture");
         }
         eprintln!("ZERO_K_MI_RED_CAPTURE={}", serde_json::to_string(&capture).expect("serialize M-I RED capture"));
-        panic!("RED: actual opt-in p313 execution must complete the day-74 prefix: {optin_error}");
+        panic!("RED: actual opt-in p313 execution must complete the full trajectory: {optin_error}");
     }
 
     #[test]

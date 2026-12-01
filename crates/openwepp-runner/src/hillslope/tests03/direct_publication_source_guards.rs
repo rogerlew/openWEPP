@@ -141,6 +141,26 @@ fn r7f_typed_day_input_hot_loop_excludes_runtime_surface_reads() {
 }
 
 #[test]
+fn strict_zero_k_uses_the_two_actual_producer_callbacks() {
+    let source = direct_publication_day_input_and_helpers_source();
+    assert_eq!(source.matches("compute_strict_v1_wb15(binding").count(), 1);
+    assert_eq!(source.matches("capture_strict_v1_pmet(binding").count(), 1);
+    assert!(source.contains("inputs_with_growth_surface("));
+    assert_eq!(source.matches("bind_strict_v1_zero_k_sources(binding, wb15, pmet)").count(), 1);
+    for forbidden in [
+        "bind_baseline_idat_zero_k_source",
+        "bind_strict_v1_zero_k_sources(binding, k64",
+        "DirectStrictV1PmetComputation {",
+        "DirectStrictV1Wb15Computation {",
+    ] {
+        assert!(
+            !source.contains(forbidden),
+            "strict zero-K builder must not mint a raw source receipt: {forbidden}"
+        );
+    }
+}
+
+#[test]
 fn r7g_runfile_mode_uses_sibling_snow_and_frost_sidecars() {
     let temp_dir = std::env::temp_dir().join(format!(
         "openwepp-r7g-sidecars-{}-{}",

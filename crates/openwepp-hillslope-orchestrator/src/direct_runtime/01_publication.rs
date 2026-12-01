@@ -1,3 +1,5 @@
+use crate::direct_runtime::no_irs_cap::DirectStrictV1SourceReceipt;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPublicationFrame {
     pub runoff_m: f64,
@@ -32,6 +34,7 @@ pub struct DirectPublicationCalendarDay {
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPublicationDayInput {
     pub no_irs_cap_proof: Option<Box<DirectNoIrsCapProof>>,
+    strict_v1_source_receipt: Option<Box<DirectStrictV1SourceReceipt>>,
     pub calendar: DirectPublicationCalendarDay,
     pub precipitation_m: f64,
     pub effective_temperature_c: f64,
@@ -73,6 +76,7 @@ impl DirectPublicationDayInput {
     pub fn calendar_only(calendar: DirectPublicationCalendarDay) -> Self {
         Self {
             no_irs_cap_proof: None,
+            strict_v1_source_receipt: None,
             calendar,
             precipitation_m: 0.0,
             effective_temperature_c: 0.0,

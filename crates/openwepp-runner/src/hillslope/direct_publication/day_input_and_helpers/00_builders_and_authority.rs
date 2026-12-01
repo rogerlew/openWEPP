@@ -592,7 +592,7 @@ impl DirectProductionSeedAuthority {
             direct_production_typed_multi_ofe_wave1_chained(inputs, lane_count)?;
 
         let no_irs_scope = if lane_count == 1 {
-            use openwepp_hillslope_orchestrator::{DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectNoIrsDiscoveryMode, DirectWaterBalanceCadence};
+            use openwepp_hillslope_orchestrator::{DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectNoIrsDiscoveryMode, DirectWaterBalanceCadence};
             DirectNoIrsRunScope::validate(DirectNoIrsRunAudit {
                 schema: inputs.runfile.schema.clone(),
                 source_path: inputs.run_file_path.clone(),
@@ -605,6 +605,10 @@ impl DirectProductionSeedAuthority {
                 cadence: match execution_lane {
                     ExecutionLane::Hourly => DirectWaterBalanceCadence::Hourly,
                     ExecutionLane::Daily => DirectWaterBalanceCadence::Daily,
+                },
+                interception_biomass_mode: match inputs.runfile.interception_biomass_mode {
+                    InterceptionBiomassMode::CompatibilityVdmt => DirectNoIrsInterceptionBiomassMode::CompatibilityVdmt,
+                    InterceptionBiomassMode::BaselineIdatTlive => DirectNoIrsInterceptionBiomassMode::BaselineIdatTlive,
                 },
             }, &inputs.management).map_err(|source| direct_publication_runtime_error(&source))?
         } else { None };

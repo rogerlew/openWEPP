@@ -37,6 +37,7 @@ use openwepp_hillslope_orchestrator::{
     DirectPublicationDayInput, DirectPublicationDayRow, DirectPublicationRunMetadata,
     DirectRunConstructorInputs, DirectRunFrame,
     DirectRunIdentity, DirectRuntimeAuditSnapshot, DirectRuntimeError,
+    DirectSourceCaptureError, capture_strict_v1_pmet, compute_strict_v1_wb15,
     DirectStreamingPublicationExecution,
     DirectSnowCouplingInputs, DirectSnowHourlyForcing, DirectSnowLaneState,
     DirectResiduePartitionInputs, DirectStorageInputInputs, DirectSubsurfaceComputeInputs,

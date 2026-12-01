@@ -165,7 +165,10 @@ mod laned_active;
 mod no_irs_cap;
 mod normalization;
 pub use no_irs_cap::{
-    DirectNoIrsCapProof, DirectNoIrsDiscoveryMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
+    DirectNoIrsCapProof, DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode,
+    DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectSourceCaptureError, DirectStrictV1DayBinding,
+    DirectStrictV1PmetComputation, DirectStrictV1Wb15Computation, capture_strict_v1_pmet,
+    compute_strict_v1_wb15,
 };
 mod projection;
 mod runoff;
@@ -228,6 +231,7 @@ pub use erosion_seed::{
     DirectWave1OperandSeed, Wave1InflowOperands, assemble_wave1_continuity_inputs,
     assemble_wave1_continuity_inputs_quantum,
 };
+pub(crate) use evapotranspiration::validate_direct_pmet_capture_inputs;
 pub use evapotranspiration::{
     DirectBaselineFin, DirectEvapotranspirationComputeDownstreamOperands,
     DirectEvapotranspirationComputeInputs, DirectEvapotranspirationComputeShadowProjection,
@@ -330,6 +334,7 @@ pub(crate) fn dc01_test_wb14_with_profile(
 ) -> Result<runoff::DirectWb14OutcomeWithProfile, DirectRuntimeError> {
     runoff::compute_wb14_infiltration_depression_with_profile(inputs)
 }
+pub(crate) use runoff::direct_canopy_interception_plant_capacity_m;
 pub use runoff::{
     DirectCanopyInterceptionInputs, DirectCanopyInterceptionState,
     DirectInfiltrationDepressionDownstreamOperands, DirectInfiltrationDepressionInputs,
