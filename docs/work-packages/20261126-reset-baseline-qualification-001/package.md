@@ -20,7 +20,8 @@ CPU upper/build. Proof+cap wall2.1241–2.1473us/Daily transaction and
 peak childRSS19.7461MiB; exact binaries/argv retained below. These establish
 bounded diagnostic feasibility only: authentic, cold, scaling and whole-run
 acceptance remain unmeasured. Modified TLIVE source cannot reuse those costs;
-new-mode cost is NOT MEASURED until the frozen release protocol below executes.
+initial new-mode builder cost is54.6728us CPU upper/build with161.918MiB
+capture-inclusive RSS; production trajectory/RSS acceptance remains unmeasured.
 
 Resolved: p102 bundled sediment-output alias, obsolete output-request rejection,
 independent terminal-egress evidence; bounded sealed no-IRS cap proof with
@@ -6213,3 +6214,38 @@ allocations; upper-bound diagnostic only, not complete new-mode trajectory or
 authentic/cold/scaling evidence. No campaign invocation. QA script review
 required explicit source/build custody and dirty/untracked-source guards; those
 fixes are present, build custody inspection remains after actual build.
+
+
+Ran fixed release cost at bc695fbaacdf29c3b62b9165e5e2d8fe18072bd4 after QA
+verified clean source, compiler JSONL and release binary hashes. Warm-control
+CPU upper7.7106us/completed OFE-day; five wall batches8.175951/7.5902405/
+7.322177/7.470304/7.476038us/day; RSS19.421875MiB. Baseline-IDAT fresh-builder
+CPU upper54.6728us/input-build; five wall batches49.250845/49.2947825/
+53.106741/48.9481385/49.181631us/build; RSS161.91796875MiB. Both fixed protocols
+valid,10,000 measured units plus1warmup, affinity0; startup/warmup included in
+CPU without subtraction. Artifacts `tlive-cost-*-frozen/result.json` and runlogs.
+
+Builder RSS exceeds the1-OFE144MiB budget as measured, but includes retained
+10,000 test-only JSON receipt captures absent from production. Do not declare
+production RSS acceptance or mask this result. Before further proof work,
+prioritize bounded measurement isolation: proposed cfg(test) opt-in capture,
+then a separately frozen5x2000 builder probe without retained diagnostic JSON.
+Retain the original valid capture-inclusive result and all bytes; no adaptive
+repetitions or revised tolerance. Warm-control may be reused if production code
+is unchanged. QA protocol review pending; genuine production full-trajectory,
+authentic/cold/scaling performance remains NOT MEASURED.
+
+
+Capture-isolation correction accepted by same QA reviewer: diff is cfg(test)
+thread-local default-off capture with scoped RAII enablement plus benchmark
+zero-count assertions; production arithmetic and orchestrator are unchanged.
+Direct capture regenerated as `p313-tlive-receipt-capture-gated.json` with the
+same SHA256 b4c26a1387a895ddc944855fa03eb9da9f94f17df2159ed79c39d204ab7192ef;
+independent reconstruction remains reusable. Direct test, TLIVE4/4, format and
+strict runner Clippy PASS (`tlive-capture-gate-fix-2.log`,
+`tlive-capture-gate-suite.log`); first instrumentation compile failure retained.
+Separate nocapture build/measurement scripts freeze builder-only1+5x2000 before
+execution, original capture-inclusive results preserved; warm-control reuse is
+accepted because no orchestrator/production arithmetic changed. Public runfile
+contract now documents the already-implemented optional selector and links its
+narrow canonical regime; no new behavior or lifecycle authority added.

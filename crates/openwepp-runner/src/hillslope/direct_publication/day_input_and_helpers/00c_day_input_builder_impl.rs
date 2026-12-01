@@ -16,6 +16,27 @@ const SNOW_STAGE3_EVALUATION_OPERATOR_ENV: &str =
 #[cfg(test)]
 std::thread_local! {
     static BASELINE_IDAT_TLIVE_TEST_RECEIPTS: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
+    static BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+struct BaselineIdatTliveTestReceiptCaptureGuard;
+
+#[cfg(test)]
+impl BaselineIdatTliveTestReceiptCaptureGuard {
+    fn enable() -> Self {
+        BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED.with(|enabled| {
+            assert!(!enabled.replace(true), "TLIVE test receipt capture already enabled");
+        });
+        Self
+    }
+}
+
+#[cfg(test)]
+impl Drop for BaselineIdatTliveTestReceiptCaptureGuard {
+    fn drop(&mut self) {
+        BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED.with(|enabled| enabled.set(false));
+    }
 }
 
 #[cfg(test)]
@@ -26,6 +47,11 @@ fn reset_baseline_idat_tlive_test_receipts() {
 #[cfg(test)]
 fn take_baseline_idat_tlive_test_receipts() -> Vec<serde_json::Value> {
     BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| std::mem::take(&mut *receipts.borrow_mut()))
+}
+
+#[cfg(test)]
+fn baseline_idat_tlive_test_receipt_count() -> usize {
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow().len())
 }
 #[derive(Clone, Debug)]
 struct CanopyResearchTraceConfig {
@@ -3049,6 +3075,9 @@ fn capture_baseline_idat_tlive_test_receipt(
     f64_receipt: BaselineIdatTliveReceiptArithmetic<f64>,
     f32_receipt: BaselineIdatTliveReceiptArithmetic<f32>,
 ) {
+    if !BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
     let f32_value = |value: f32| serde_json::json!({"value": value, "bits": value.to_bits()});
     BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow_mut().push(serde_json::json!({
             "schema": "openwepp-baseline-idat-tlive-test-receipt-v1",

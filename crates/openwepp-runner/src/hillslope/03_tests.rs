@@ -3197,6 +3197,7 @@ mod tests {
 
     #[test]
     fn baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer() {
+        let _capture = BaselineIdatTliveTestReceiptCaptureGuard::enable();
         reset_baseline_idat_tlive_test_receipts();
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
@@ -3547,6 +3548,8 @@ mod tests {
             runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
             day_count: 2, seed_authority: &seed,
         }).unwrap();
+        reset_baseline_idat_tlive_test_receipts();
+        assert_eq!(baseline_idat_tlive_test_receipt_count(), 0, "cost protocol starts with capture disabled");
         let run = || {
             let builder = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
             std::hint::black_box(builder.build(&frame, 0, 0).unwrap());
@@ -3557,6 +3560,7 @@ mod tests {
             for _ in 0..2000 { run(); }
             println!("batch={batch} input_builds=2000 wall_ns={}", start.elapsed().as_nanos());
         }
+        assert_eq!(baseline_idat_tlive_test_receipt_count(), 0, "cost protocol must not allocate test receipt JSON");
     }
 
     #[test]

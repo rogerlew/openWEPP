@@ -1,0 +1,11 @@
+
+running 1 test
+test hillslope::tests::baseline_idat_tlive_fixed_release_builder_cost ... batch=0 input_builds=2000 wall_ns=98501690
+batch=1 input_builds=2000 wall_ns=98589565
+batch=2 input_builds=2000 wall_ns=106213482
+batch=3 input_builds=2000 wall_ns=97896277
+batch=4 input_builds=2000 wall_ns=98363262
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 201 filtered out; finished in 0.55s
+

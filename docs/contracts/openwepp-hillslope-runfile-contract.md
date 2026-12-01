@@ -64,6 +64,18 @@ Top-level required keys:
 - `run_name` (human-readable run label)
 - `unit_system` (exactly `metric`)
 
+Top-level optional keys:
+
+- `interception_biomass_mode` (`string`, default `compatibility_vdmt`).
+  The only accepted values are `compatibility_vdmt` and `baseline_idat_tlive`;
+  unknown values are rejected. Absence and explicit compatibility preserve the
+  existing interception producer. The baseline selection admits only the
+  Daily, single-OFE, established-perennial zero-increment regime in
+  [SC-PLANT-001 INV-PLANT-041](../specifications/science-contracts/contracts/SC-PLANT-001.md).
+  It consumes valid-zero TLIVE and canopy inputs from the prior committed
+  pre-growth state; unsupported regimes and native or Lane-D-active conflicts
+  fail explicitly. This option does not select a general legacy crop model.
+
 `[inputs]` required keys:
 
 - `soil` (`.sol` path)
