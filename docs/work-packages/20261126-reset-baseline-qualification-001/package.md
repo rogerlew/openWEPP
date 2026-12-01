@@ -5934,3 +5934,18 @@ Qualification remainsFAIL/HOLD, full2483PASS/1FAIL/36skip reusedat81105a559;
 authentic0/12 andinfrastructurecampaignretryunspent. RemainingsixWATBALrows,
 draftEVAPadmission,9dependencyadvisories/inheritedlint andunmeasuredauthentic/
 cold/scaling/whole-run targets remain. Localcommitsonly; nopush.
+
+Final custody: local93469d29c records the accepteddiagnostic, terminalchecks and
+unacceptedproposal; no push. Terminaltrackedstate is clean before thisrecord.
+A whole staged `git diff --check` reported literal whitespace in retained raw
+legacy scans and patch context (including required blank context markers).
+Those evidence bytes are intentionally preserved for hash/replay fidelity;
+activecontract/narrative diffs pass the scoped whitespacecheck. This is not a
+claim that the rawartifact-wide check passed. Baselinegitstatus is clean and
+runtime/test/fixture/Cargo/profile diff fromea7430d70 is empty. Allrequired
+source/trace/reviewer reconstruction artifacts are committed; largecacheassets
+and the compilerGCroot retain the named R0custody/releasecondition.
+The nextbehaviorchoice is pending with the owner: adopt a separatebaseline-IDAT
+TLIVElane with validzero/prior-commit timing while retainingcompatibility,
+or preservecurrentbehavior and thep313HOLD. No dependentimplementation proceeds
+without that choice; remainingindependentfixes/evidence here are complete.
