@@ -162,7 +162,11 @@ mod evapotranspiration;
 mod groundwater;
 mod growth;
 mod laned_active;
+mod no_irs_cap;
 mod normalization;
+pub use no_irs_cap::{
+    DirectNoIrsCapProof, DirectNoIrsDiscoveryMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
+};
 mod projection;
 mod runoff;
 mod storage;

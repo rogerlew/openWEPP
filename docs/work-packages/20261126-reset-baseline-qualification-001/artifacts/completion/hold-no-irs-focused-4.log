@@ -1,0 +1,55 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:466:51
+    |
+466 |             day.wb14_hourly_infiltration_m = Some([0.0; 24]);
+    |                                              ---- ^^^^^^^^^ expected `Box<[f64; 24]>`, found `[{float}; 24]`
+    |                                              |
+    |                                              arguments to this enum variant are incorrect
+    |
+    = note: expected struct `Box<[f64; 24]>`
+                found array `[{float}; 24]`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: the type constructed contains `[{float}; 24]` due to the type of the argument passed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:466:46
+    |
+466 |             day.wb14_hourly_infiltration_m = Some([0.0; 24]);
+    |                                              ^^^^^---------^
+    |                                                   |
+    |                                                   this argument influences the type of `Some`
+note: tuple variant defined here
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/option.rs:608:4
+help: store this in the heap by calling `Box::new`
+    |
+466 |             day.wb14_hourly_infiltration_m = Some(Box::new([0.0; 24]));
+    |                                                   +++++++++         +
+
+error[E0308]: mismatched types
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:467:59
+    |
+467 |             day.wb14_hourly_depression_retention_m = Some([0.0; 24]);
+    |                                                      ---- ^^^^^^^^^ expected `Box<[f64; 24]>`, found `[{float}; 24]`
+    |                                                      |
+    |                                                      arguments to this enum variant are incorrect
+    |
+    = note: expected struct `Box<[f64; 24]>`
+                found array `[{float}; 24]`
+    = note: for more on the distinction between the stack and the heap, read https://doc.rust-lang.org/book/ch15-01-box.html, https://doc.rust-lang.org/rust-by-example/std/box.html, and https://doc.rust-lang.org/std/boxed/index.html
+help: the type constructed contains `[{float}; 24]` due to the type of the argument passed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:467:54
+    |
+467 |             day.wb14_hourly_depression_retention_m = Some([0.0; 24]);
+    |                                                      ^^^^^---------^
+    |                                                           |
+    |                                                           this argument influences the type of `Some`
+note: tuple variant defined here
+   --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/option.rs:608:4
+help: store this in the heap by calling `Box::new`
+    |
+467 |             day.wb14_hourly_depression_retention_m = Some(Box::new([0.0; 24]));
+    |                                                           +++++++++         +
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator` exited with code 101

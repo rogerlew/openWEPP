@@ -142,6 +142,7 @@ pub(crate) fn parse_runfile_execution_config(
     }
 
     Ok(RunfileExecutionConfig {
+        schema: runfile.schema,
         run_name: runfile.run_name,
         soil_path,
         management_path,
@@ -318,4 +319,56 @@ pub(crate) fn optional_sidecar_binding_path(
         .iter()
         .find(|binding| binding.sidecar_id.as_str() == sidecar_id)
         .map(|binding| binding.resolved_path.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn document(extra: &str) -> String {
+        format!(
+            r#"schema = "openwepp-hillslope-runfile-v1"
+run_name = "fixture"
+unit_system = "metric"
+{extra}
+[inputs]
+soil = "soil.sol"
+management = "management.man"
+slope = "slope.slp"
+climate = "climate.cli"
+[outputs]
+pass = "pass.out"
+loss = "loss.out"
+"#
+        )
+    }
+
+    #[test]
+    fn runfile_v1_rejects_unknown_top_level_control_surface() {
+        let result =
+            toml::from_str::<HillslopeRunfileDocument>(&document("irrigation = \"hidden\""));
+        assert!(
+            result
+                .expect_err("unknown top key")
+                .to_string()
+                .contains("unknown field `irrigation`")
+        );
+    }
+
+    #[test]
+    fn runfile_v1_rejects_unknown_input_control_surface() {
+        let payload = document("").replace("[inputs]", "[inputs]\nirrigation = \"hidden\"");
+        let result = toml::from_str::<HillslopeRunfileDocument>(&payload);
+        assert!(
+            result
+                .expect_err("unknown input key")
+                .to_string()
+                .contains("unknown field `irrigation`")
+        );
+    }
+
+    #[test]
+    fn runfile_v1_accepts_documented_control_surface() {
+        assert!(toml::from_str::<HillslopeRunfileDocument>(&document("")).is_ok());
+    }
 }

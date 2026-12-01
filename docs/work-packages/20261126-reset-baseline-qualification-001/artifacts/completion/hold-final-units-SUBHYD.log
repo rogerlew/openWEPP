@@ -1,0 +1,2 @@
+argv=['.venv/bin/python', 'tools/release/check_sc_unit_compliance.py', '--path', 'docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md']
+PASS: SC unit compliance lint found no findings

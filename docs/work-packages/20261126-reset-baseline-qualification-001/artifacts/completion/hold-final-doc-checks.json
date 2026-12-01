@@ -1,0 +1,121 @@
+[
+  {
+    "name": "hold-final-units-EVAP",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-bei-EVAP",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-units-PERC",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-PERC-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-bei-PERC",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-PERC-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-units-SUBHYD",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-bei-SUBHYD",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-units-RUNOFFPART",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-bei-RUNOFFPART",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-units-WATBAL",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "name": "hold-final-bei-WATBAL",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+    ],
+    "exit_code": 1
+  },
+  {
+    "name": "hold-final-a0",
+    "argv": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "1221200f181157bd8930b7fa97199b0d4683f68e",
+      "--worktree"
+    ],
+    "exit_code": 1
+  },
+  {
+    "name": "hold-final-antievasion",
+    "argv": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "exit_code": 0
+  }
+]

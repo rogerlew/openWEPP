@@ -253,6 +253,7 @@ impl DirectDayFrame {
             };
         self.evapotranspiration_surface_shadow_projection =
             Some(evapotranspiration_surface_shadow_projection.clone());
+        self.record_no_irs_pmet_cleanup();
         DIRECT_AUDIT.record_shadow_projection();
 
         Ok(DirectEvapotranspirationSurfaceSpanReport {
@@ -429,7 +430,7 @@ impl DirectDayFrame {
 
         let (soil_evaporation_m, layer_soil_evaporation_withdrawal_m) =
             withdraw_soil_evaporation(&mut layers, soil_evaporation_extraction_demand_m)?;
-        apply_upper_limit_with_selector(&mut layers, inputs.baseline_fin)?;
+        self.apply_cap_with_custody(&mut layers)?;
         validate_et_layers("evapotranspiration.layers_after_soil_evap", &layers)?;
         let soil_water_after_soil_evap_m = aggregate_soil_water(&layers)?;
         let evapotranspiration_seed_m = residue_evaporation_m + soil_evaporation_m;
@@ -1655,7 +1656,7 @@ pub(super) fn apply_upper_limit_with_selector(
     Ok(())
 }
 
-fn apply_post_et_upper_limit_redistribution(
+pub(super) fn apply_post_et_upper_limit_redistribution(
     layers: &mut [DirectSubsurfaceLayerState],
     outside_water_active: bool,
 ) -> Result<(), DirectRuntimeError> {

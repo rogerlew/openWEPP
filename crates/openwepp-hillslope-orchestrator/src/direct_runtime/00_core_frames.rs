@@ -545,6 +545,7 @@ impl DirectDayConstructorInputs {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectRunFrame {
+    no_irs_scope: Option<Box<no_irs_cap::BoundNoIrsScope>>,
     pub identity: DirectRunIdentity,
     pub lanes: Vec<DirectLaneFrame>,
     pub phase_plan: DirectPhasePlan,
@@ -581,6 +582,7 @@ impl DirectRunFrame {
             groundwater: DirectGroundwaterRunState::disabled(),
             laned_active: None,
             laned_active_summary: None,
+            no_irs_scope: None,
         })
     }
 
@@ -609,6 +611,7 @@ impl DirectRunFrame {
             groundwater: DirectGroundwaterRunState::disabled(),
             laned_active: None,
             laned_active_summary: None,
+            no_irs_scope: None,
         })
     }
 
@@ -710,6 +713,7 @@ impl DirectRunFrame {
                 lane_count: self.lanes.len(),
             })?;
         let mut day_frame = DirectDayFrame::seed(self.identity, lane_index, day_index)?;
+        day_frame.no_irs_context = no_irs_cap::day_context(self, lane, day_index);
         day_frame.upstream_area_ratio = lane.upstream_area_ratio;
         day_frame.water = lane.water.clone();
         day_frame.transfer = lane.transfer.clone();
@@ -966,6 +970,7 @@ impl DirectRunFrame {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectLaneFrame {
+    last_successful_pmet_day: Option<usize>,
     pub lane_id: u32,
     pub upstream_lane_id: u32,
     pub downstream_lane_id: u32,
@@ -1045,6 +1050,7 @@ impl DirectLaneFrame {
             frost_runtime_carry: None,
             erosion_runtime_carry: DirectErosionRuntimeCarry::inert(),
             day_inputs: Vec::new(),
+            last_successful_pmet_day: None,
         })
     }
 
@@ -1096,6 +1102,7 @@ impl DirectLaneFrame {
             erosion_runtime_carry: DirectErosionRuntimeCarry::inert(),
             erosion_inflow_intake: None,
             day_inputs: inputs.day_inputs,
+            last_successful_pmet_day: None,
         }
     }
 
@@ -1184,6 +1191,7 @@ impl DirectLaneFrame {
         self.erosion_runtime_carry = day_frame.erosion_runtime_carry;
         // E.3: the day consumed (or dropped) this lane's inflow intake.
         self.erosion_inflow_intake = None;
+        self.last_successful_pmet_day = day_frame.no_irs_pmet_cleanup_complete().then_some(day_frame.day_index);
         Ok(())
     }
 }
@@ -1204,6 +1212,7 @@ pub struct DirectFrostDailyConsumers {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectDayFrame {
+    no_irs_context: Option<Box<no_irs_cap::NoIrsDayContext>>,
     pub identity: DirectRunIdentity,
     pub lane_index: usize,
     pub day_index: usize,
@@ -1381,6 +1390,7 @@ impl DirectDayFrame {
         DIRECT_AUDIT.record_day_frame_construction();
 
         Ok(Self {
+            no_irs_context: None,
             identity,
             lane_index,
             day_index,

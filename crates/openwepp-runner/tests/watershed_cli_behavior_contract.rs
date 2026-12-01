@@ -200,6 +200,55 @@ fn wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values() {
 }
 
 #[test]
+fn watershed_cli_rejects_legacy_totalwatsed3_output_binding() {
+    let _execution_guard = watershed_execution_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+
+    let run_dir = build_watershed_fixture_dir("ws_cli_legacy_totalwatsed3_output");
+    write_hbp_fixture(
+        run_dir.join("H1.hbp"),
+        1,
+        0.25,
+        1.0,
+        5.0,
+        4.0,
+        1_800.0,
+        1_200.0,
+    );
+    write_watershed_runfile(&run_dir, &[1]);
+    prepare_output_guard_fixture(&run_dir);
+    let runfile_path = run_dir.join("case.run");
+    let runfile = fs::read_to_string(&runfile_path).expect("runfile should be readable");
+    let legacy_runfile = runfile.replace(
+        "soil_pw0 = \"interchange/soil_pw0.parquet\"\n",
+        "soil_pw0 = \"interchange/soil_pw0.parquet\"\ntotalwatsed3 = \"interchange/totalwatsed3.parquet\"\n",
+    );
+    fs::write(&runfile_path, legacy_runfile).expect("legacy runfile should be writable");
+
+    fs::create_dir_all(run_dir.join("interchange")).expect("old output directory");
+    fs::write(
+        run_dir.join("interchange/totalwatsed3.parquet"),
+        b"old output",
+    )
+    .expect("old output file");
+    for legacy_discovery in [false, true] {
+        let output = run_watershed_cli(
+            &run_dir,
+            &run_dir.join("out"),
+            Some("compat"),
+            legacy_discovery,
+        );
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains("CLIWAT-E-049"),
+            "expected dedicated output-binding error before discovery: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[test]
 fn wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes() {
     let _execution_guard = watershed_execution_lock()
         .lock()
@@ -353,6 +402,10 @@ fn wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_ide
             String::from_utf8_lossy(&output.stderr)
         );
         assert_all_watershed_outputs_exist(output_dir);
+        assert!(
+            !output_dir.join("interchange/totalwatsed3.parquet").exists(),
+            "watershed CLI must not publish the dedicated totalwatsed3 aggregation output"
+        );
     }
 
     assert_watershed_outputs_row_equivalent(&jobs1_output_dir, &jobs4_output_dir);
@@ -392,37 +445,9 @@ fn wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_ide
         "HBP hourly sediment export",
     );
 
-    let totalwatsed3_row =
-        read_first_parquet_row(&jobs1_output_dir.join("interchange/totalwatsed3.parquet"));
     let ebe_row = read_first_parquet_row(&jobs1_output_dir.join("interchange/ebe_pw0.parquet"));
-    assert_relative_close(
-        row_f64_value(&totalwatsed3_row, "tdet"),
-        payload.total_detachment_kg,
-        1.0e-9,
-        1.0e-6,
-        "totalwatsed3 tdet",
-    );
-    assert_relative_close(
-        row_f64_value(&totalwatsed3_row, "tdep"),
-        payload.total_deposition_kg,
-        1.0e-9,
-        1.0e-6,
-        "totalwatsed3 tdep",
-    );
-
     let sediment_yield_kg = row_f64_value(&ebe_row, "sediment_yield");
     assert!(sediment_yield_kg > 0.0);
-    assert_relative_close(
-        row_f64_value(&totalwatsed3_row, "sed_del"),
-        sediment_yield_kg,
-        1.0e-9,
-        1.0e-12,
-        "totalwatsed3 sed_del",
-    );
-    assert!(
-        (sediment_yield_kg - exported_sediment_kg).abs() > 1.0e-6,
-        "sed_del should be routed sediment yield, not a detachment-minus-deposition alias"
-    );
 }
 
 #[test]
@@ -640,18 +665,6 @@ fn wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff() {
         1.0e-12,
         "no-event EBE runoff_volume",
     );
-
-    let totalwatsed3_row =
-        read_first_parquet_row(&output_dir.join("interchange/totalwatsed3.parquet"));
-    for column in ["runvol", "tdet", "tdep", "sed_del"] {
-        assert_relative_close(
-            row_f64_value(&totalwatsed3_row, column),
-            0.0,
-            0.0,
-            1.0e-12,
-            column,
-        );
-    }
 }
 
 #[test]
@@ -700,18 +713,6 @@ fn wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_all_watershed_outputs_exist(&output_dir);
-
-    let totalwatsed3_row =
-        read_first_parquet_row(&output_dir.join("interchange/totalwatsed3.parquet"));
-    for column in ["runvol", "tdet", "tdep", "sed_del"] {
-        assert_relative_close(
-            row_f64_value(&totalwatsed3_row, column),
-            0.0,
-            0.0,
-            1.0e-12,
-            column,
-        );
-    }
 }
 
 #[test]
@@ -1668,7 +1669,6 @@ fn watershed_output_relative_paths() -> &'static [&'static str] {
         "chanwb.parquet",
         "chnwb.parquet",
         "soil_pw0.parquet",
-        "totalwatsed3.parquet",
         "loss_pw0.hill.parquet",
         "loss_pw0.chn.parquet",
         "loss_pw0.out.parquet",
@@ -1914,22 +1914,6 @@ fn watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs() {
         "valid contributor metadata should not trigger MOFE05 intake guard codes, observed: {stderr}"
     );
     assert_all_watershed_outputs_exist(&output_dir);
-
-    let totalwatsed3_row =
-        read_first_parquet_row(&output_dir.join("interchange/totalwatsed3.parquet"));
-    let area = row_f64_value(&totalwatsed3_row, "Area");
-    let runoff = row_f64_value(&totalwatsed3_row, "Runoff");
-    let q = row_f64_value(&totalwatsed3_row, "Q");
-    let runvol = row_f64_value(&totalwatsed3_row, "runvol");
-    assert_relative_close(area, 3_600.0, 0.0, 1.0e-12, "manifest publication area");
-    assert_relative_close(q, runvol, 0.0, 1.0e-12, "manifest-area totalwatsed3 Q");
-    assert_relative_close(
-        runoff,
-        runvol / 3_600.0 * 1_000.0,
-        1.0e-12,
-        1.0e-18,
-        "manifest-area totalwatsed3 Runoff",
-    );
 }
 
 #[test]
@@ -2153,7 +2137,6 @@ chan_out = "interchange/chan.out.parquet"
 chanwb = "interchange/chanwb.parquet"
 chnwb = "interchange/chnwb.parquet"
 soil_pw0 = "interchange/soil_pw0.parquet"
-totalwatsed3 = "interchange/totalwatsed3.parquet"
 loss_hill = "interchange/loss_pw0.hill.parquet"
 loss_chn = "interchange/loss_pw0.chn.parquet"
 loss_out = "interchange/loss_pw0.out.parquet"
@@ -2222,7 +2205,6 @@ chan_out = "interchange/chan.out.parquet"
 chanwb = "interchange/chanwb.parquet"
 chnwb = "interchange/chnwb.parquet"
 soil_pw0 = "interchange/soil_pw0.parquet"
-totalwatsed3 = "interchange/totalwatsed3.parquet"
 loss_hill = "interchange/loss_pw0.hill.parquet"
 loss_chn = "interchange/loss_pw0.chn.parquet"
 loss_out = "interchange/loss_pw0.out.parquet"

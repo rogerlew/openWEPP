@@ -8,7 +8,6 @@ pub struct WatershedOutputConfig {
     pub chanwb: PathBuf,
     pub chnwb: PathBuf,
     pub soil_pw0: PathBuf,
-    pub totalwatsed3: PathBuf,
     pub loss_hill: PathBuf,
     pub loss_chn: PathBuf,
     pub loss_out: PathBuf,
@@ -74,14 +73,13 @@ pub fn validate_output_contract(config: &WatershedOutputConfig) -> Result<(), Ou
 }
 
 #[must_use]
-pub fn required_output_paths(config: &WatershedOutputConfig) -> [(&'static str, &Path); 14] {
+pub fn required_output_paths(config: &WatershedOutputConfig) -> [(&'static str, &Path); 13] {
     [
         ("ebe_pw0", &config.ebe_pw0),
         ("chan_out", &config.chan_out),
         ("chanwb", &config.chanwb),
         ("chnwb", &config.chnwb),
         ("soil_pw0", &config.soil_pw0),
-        ("totalwatsed3", &config.totalwatsed3),
         ("loss_hill", &config.loss_hill),
         ("loss_chn", &config.loss_chn),
         ("loss_out", &config.loss_out),
@@ -140,7 +138,6 @@ mod tests {
             chanwb: PathBuf::from("output/interchange/chanwb.parquet"),
             chnwb: PathBuf::from("output/interchange/chnwb.parquet"),
             soil_pw0: PathBuf::from("output/interchange/soil_pw0.parquet"),
-            totalwatsed3: PathBuf::from("output/interchange/totalwatsed3.parquet"),
             loss_hill: PathBuf::from("output/interchange/loss_pw0.hill.parquet"),
             loss_chn: PathBuf::from("output/interchange/loss_pw0.chn.parquet"),
             loss_out: PathBuf::from("output/interchange/loss_pw0.out.parquet"),
@@ -180,14 +177,14 @@ mod tests {
     #[test]
     fn output_contract_rejects_extension_mismatch() {
         let mut config = valid_output_config();
-        config.totalwatsed3 = PathBuf::from("output/interchange/totalwatsed3.json");
+        config.chanwb = PathBuf::from("output/interchange/chanwb.json");
 
         let error = validate_output_contract(&config).expect_err("invalid extension should fail");
         assert_eq!(error.code(), "OWSOUT-E-002");
         assert!(matches!(
             error,
             OutputContractError::InvalidExtension {
-                output_name: "totalwatsed3",
+                output_name: "chanwb",
                 expected: ".parquet",
                 ..
             }

@@ -75,7 +75,6 @@ fn cli03_watershed_contract_surface_declares_pw0_inputs_and_hillslope_block() {
         "chanwb",
         "chnwb",
         "soil_pw0",
-        "totalwatsed3",
         "loss_hill",
         "loss_chn",
         "loss_out",

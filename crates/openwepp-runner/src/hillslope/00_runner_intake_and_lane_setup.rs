@@ -526,6 +526,7 @@ struct ExecutionLaneContext {
 }
 
 #[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 struct HillslopeRunfileDocument {
     schema: String,
     run_name: String,
@@ -537,6 +538,7 @@ struct HillslopeRunfileDocument {
 }
 
 #[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
 struct HillslopeRunfileInputs {
     soil: String,
     management: String,
@@ -595,6 +597,7 @@ struct RunfileSidecarOverrides {
 
 #[derive(Debug)]
 struct RunfileExecutionConfig {
+    schema: String,
     run_name: String,
     soil_path: PathBuf,
     management_path: PathBuf,
@@ -639,6 +642,7 @@ struct HillslopeSidecarInputPaths {
 }
 
 struct HillslopeSidecarResolution {
+    irrigation_paths: [(PathBuf, bool); 2],
     snow: SnowParseOutput,
     frost: FrostParseOutput,
     gwcoeff: GwcoeffFile,
@@ -972,6 +976,7 @@ fn resolve_legacy_hillslope_sidecars(
     sidecar_warnings.extend(gwcoeff_warnings(&gwcoeff));
 
     Ok(HillslopeSidecarResolution {
+        irrigation_paths: audit_no_irs_paths(&request.run_dir)?,
         snow,
         frost,
         gwcoeff,
@@ -1214,6 +1219,7 @@ fn resolve_runfile_hillslope_sidecars(
     sidecar_warnings.extend(gwcoeff_warnings(&gwcoeff));
 
     Ok(HillslopeSidecarResolution {
+        irrigation_paths: audit_no_irs_paths(&request.run_dir)?,
         snow,
         frost,
         gwcoeff,
@@ -1409,4 +1415,21 @@ fn build_per_ofe_runoff_publication_geometries(
             Wb13RunoffPublicationGeometry::new(slice.length_m, cumulative_runoff_length_m)
         })
         .collect()
+}
+
+
+fn audit_no_irs_paths(run_dir: &Path) -> Result<[(PathBuf, bool); 2], HillslopeCliError> {
+    let mut paths = [
+        (run_dir.join("irrigation_depletion.txt"), false),
+        (run_dir.join("irrigation_fixeddate.ifd"), false),
+    ];
+    for (path, present) in &mut paths {
+        // A directory or dangling symlink is also a present request, not absence.
+        *present = match fs::symlink_metadata(&*path) {
+            Ok(_) => true,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+            Err(source) => return Err(HillslopeCliError::Io { path: path.clone(), source }),
+        };
+    }
+    Ok(paths)
 }

@@ -149,6 +149,7 @@ impl DirectProductionDayInputBuilder<'_> {
 
 #[derive(Clone)]
 struct DirectProductionSeedAuthority {
+    no_irs_scope: Option<openwepp_hillslope_orchestrator::DirectNoIrsRunScope>,
     lanes: Vec<DirectProductionLaneSeedAuthority>,
     winter_hourly_geometry: DirectProductionWinterHourlyGeometry,
     multi_ofe_wave1_chained: bool,
@@ -559,7 +560,25 @@ impl DirectProductionSeedAuthority {
         let multi_ofe_wave1_chained =
             direct_production_typed_multi_ofe_wave1_chained(inputs, lane_count)?;
 
+        let no_irs_scope = if lane_count == 1 {
+            use openwepp_hillslope_orchestrator::{DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectNoIrsDiscoveryMode, DirectWaterBalanceCadence};
+            DirectNoIrsRunScope::validate(DirectNoIrsRunAudit {
+                schema: inputs.runfile.schema.clone(),
+                source_path: inputs.run_file_path.clone(),
+                discovery_mode: if sidecars.discovery_mode == "runfile-sidecar-overrides" {
+                    DirectNoIrsDiscoveryMode::DirectRunfile
+                } else { DirectNoIrsDiscoveryMode::LegacyDiscovery },
+                resolved_binding_ids: sidecars.resolved_sidecars.keys().cloned().collect(),
+                irrigation_paths: sidecars.irrigation_paths.clone(),
+                climate_itemp: inputs.climate.mode.itemp,
+                cadence: match execution_lane {
+                    ExecutionLane::Hourly => DirectWaterBalanceCadence::Hourly,
+                    ExecutionLane::Daily => DirectWaterBalanceCadence::Daily,
+                },
+            }, &inputs.management).map_err(|source| direct_publication_runtime_error(&source))?
+        } else { None };
         Ok(Self {
+            no_irs_scope,
             lanes,
             winter_hourly_geometry,
             multi_ofe_wave1_chained,

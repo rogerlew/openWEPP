@@ -158,7 +158,6 @@ Watershed `.run` execution is metric-only.
 - `chanwb` -> `chanwb.parquet`
 - `chnwb` -> `chnwb.parquet`
 - `soil_pw0` -> `soil_pw0.parquet`
-- `totalwatsed3` -> `totalwatsed3.parquet`
 - `loss_hill` -> `loss_pw0.hill.parquet`
 - `loss_chn` -> `loss_pw0.chn.parquet`
 - `loss_out` -> `loss_pw0.out.parquet`
@@ -168,7 +167,12 @@ Watershed `.run` execution is metric-only.
 - `loss_all_years_out` -> `loss_pw0.all_years.out.parquet`
 - `loss_all_years_class_data` -> `loss_pw0.all_years.class_data.parquet`
 
-`pass_pw0.*` outputs are out of contract for this watershed CLI surface.
+`totalwatsed3` is not a watershed-routing output. Its canonical producer is
+the separate `openwepp-cli-totalwatsed3` output-aggregation CLI, which consumes
+completed hillslope PASS/WAT parquet inputs. A watershed runfile that requests
+`outputs.totalwatsed3` fails with a typed compatibility error rather than
+silently publishing a channel-routing alias. `pass_pw0.*` outputs are likewise
+out of contract for this watershed CLI surface.
 
 If any required outputs are missing after run completion, execution must fail.
 
@@ -230,7 +234,6 @@ chan_out = "output/interchange/chan.out.parquet"
 chanwb = "output/interchange/chanwb.parquet"
 chnwb = "output/interchange/chnwb.parquet"
 soil_pw0 = "output/interchange/soil_pw0.parquet"
-totalwatsed3 = "output/interchange/totalwatsed3.parquet"
 loss_hill = "output/interchange/loss_pw0.hill.parquet"
 loss_chn = "output/interchange/loss_pw0.chn.parquet"
 loss_out = "output/interchange/loss_pw0.out.parquet"
@@ -250,3 +253,6 @@ openwepp-cli-watershed \
   --output-dir /path/to/output \
   --legacy-sidecar-discovery
 ```
+
+The unsupported `outputs.totalwatsed3` binding is rejected during document
+validation, before legacy sidecar discovery, even if the requested file exists.

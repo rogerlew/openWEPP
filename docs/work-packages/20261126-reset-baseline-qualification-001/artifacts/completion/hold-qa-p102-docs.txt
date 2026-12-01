@@ -1,0 +1,24 @@
+Secondary QA/evidence review — p102 output-ownership correction and contract documentation delta
+
+Scope / identity
+- Reviewer: /root/qa, independent QA/evidence reviewer; source read-only.
+- Reviewed committed base: 1221200f181157bd8930b7fa97199b0d4683f68e plus the owner-held dirty p102/output and contract-documentation delta present at review time.
+- Excluded deliberately: moving fin implementation and its contracts/tests; no full-suite rerun.
+
+Static findings
+- ACCEPTED — `openwepp-cli-watershed` now treats `outputs.totalwatsed3` as optional only for parse compatibility and rejects its presence with typed `CLIWAT-E-048`. It removes the field from the routed `WatershedOutputConfig`, required-output set, file-name enumeration, and routed writer. Fixture runfiles remove the obsolete binding. No physical forcing, channel sediment process, or tolerance changes are present.
+- ACCEPTED — separation is required by ADR-0020 and repeated by ADR-0032: totalwatsed3 is a dedicated hillslope-only PASS/WAT/related-interchange aggregation CLI, while the watershed CLI owns channel routing/publication. `openwepp-cli-totalwatsed3`, `write_totalwatsed3_parquet`, and their dedicated aggregation path remain present; the change removes only the invalid bundled routed alias.
+- ACCEPTED — the p102 test removes assertions about an output that is no longer produced, retains generated-HBP hourly closure and positive EBE sediment yield, and asserts the absent bundled file. A new CLI test proves an explicit legacy key fails with `CLIWAT-E-048`. The orchestrator terminal-egress vector intentionally uses 360 kg hillslope ingress and 270 kg terminal egress and asserts non-aliasing. This is a source-ownership correction, not an assertion/tolerance bypass and not an injected channel loss.
+- ACCEPTED — SC-PERC v32 distinguishes registered daily publication `Pe` (mm), internal accumulated `Pe_WB18`/typed `recharge_m` (m), and Chapter-6 `Pe_ch6` (m/day), explicitly declining a rate bridge or current string-keyed-producer claim. Existing `Dp`/tillay2 aliases are exposed. SC-SUBHYD v36 adds existing WB13 `SubRIn`/`latqcc`/`Tile` mm aliases and distinguishes internal meter target from final published lateral export. SC-RUNOFFPART v50 replaces invalid deleted-historical/none BEI enum values with schema-defined historical/historical-or-superseded, explicitly retaining no live obligation. No lifecycle promotion or runtime claim is introduced.
+
+Ran evidence inspected
+- `hold-p102-watershed-cli-contract-1.log`: 30/30 watershed CLI contract tests pass.
+- `hold-p102-sediment-active-2.log`: p102 behavior test passes (1/1).
+- `hold-p102-legacy-totalwatsed3-rejection-1.log`: typed legacy-key rejection passes (1/1).
+- `hold-p102-terminal-egress-anti-alias-1.log`: terminal-egress anti-alias vector passes (1/1).
+- `hold-p102-format-and-output-crate-2.log`: output crate 8/8 passes. `hold-p102-format-and-output-crate-1.log` truthfully preserves an intermediate compile failure after field removal; it was repaired and must not be relabeled PASS.
+- `hold-p102-check-and-diff-1.log`: affected crates check successfully. No persisted pre-code red test log exists; the reported initial red observation is not claimed as retained Ran evidence. The older exact-source full log remains durable evidence of the prior p102 failure.
+- `hold-contract-alias-check-1.log` records pre-PERC-follow-up state (PERC two unit findings, SUBHYD unit PASS, RUNOFFPART strict BEI PASS). `hold-perc-units-2.log` records PERC unit PASS after the v32 clarification. These are documentation/schema checks, not contract lifecycle promotion.
+
+Disposition
+No blocking QA finding for the bounded p102 ownership correction or documentation delta. The correction is acceptable pending the package's later current-source full validation; it does not resolve A0, campaign, or fin requirements. Do not infer an authentic channel-sediment physics validation from the synthetic anti-alias vector, and do not claim a retained pre-code red test log that does not exist.

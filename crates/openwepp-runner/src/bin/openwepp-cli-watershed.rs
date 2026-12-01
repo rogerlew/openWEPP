@@ -1054,7 +1054,8 @@ struct WatershedRunfileOutputs {
     chanwb: String,
     chnwb: String,
     soil_pw0: String,
-    totalwatsed3: String,
+    #[serde(default)]
+    totalwatsed3: Option<String>,
     loss_hill: String,
     loss_chn: String,
     loss_out: String,
@@ -1481,11 +1482,6 @@ fn finish_watershed_runfile_outputs(
             &runfile.outputs.soil_pw0,
             "outputs.soil_pw0",
         )?,
-        totalwatsed3: resolve_required_output_path(
-            output_dir,
-            &runfile.outputs.totalwatsed3,
-            "outputs.totalwatsed3",
-        )?,
         loss_hill: resolve_required_output_path(
             output_dir,
             &runfile.outputs.loss_hill,
@@ -1588,6 +1584,11 @@ fn resolve_configured_watershed_sidecars(
 }
 
 fn validate_watershed_runfile_document(runfile: &WatershedRunfileDocument) -> Result<(), String> {
+    if runfile.outputs.totalwatsed3.is_some() {
+        return Err(
+            "CLIWAT-E-049 outputs.totalwatsed3 is unsupported by openwepp-cli-watershed; use openwepp-cli-totalwatsed3 with completed hillslope PASS/WAT parquet inputs".to_string(),
+        );
+    }
     if runfile.schema != WATERSHED_RUNFILE_SCHEMA_ID {
         return Err(format!(
             "CLIWAT-E-024 unsupported schema '{}' (expected '{}')",
@@ -1837,7 +1838,6 @@ fn watershed_output_file_names(outputs: &WatershedRunfileOutputs) -> Vec<String>
         outputs.chanwb.as_str(),
         outputs.chnwb.as_str(),
         outputs.soil_pw0.as_str(),
-        outputs.totalwatsed3.as_str(),
         outputs.loss_hill.as_str(),
         outputs.loss_chn.as_str(),
         outputs.loss_out.as_str(),

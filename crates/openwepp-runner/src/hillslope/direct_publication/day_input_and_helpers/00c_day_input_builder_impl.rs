@@ -157,8 +157,28 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         })
     }
 
-    #[allow(clippy::too_many_lines)]
     fn build(
+        &self, frame: &DirectRunFrame, day_index: usize, lane_index: usize,
+    ) -> Result<DirectPublicationDayInput, HillslopeCliError> {
+        // Build-local carries are transactional, including late custody errors.
+        let residue = self.residue_cover_state.borrow().get(lane_index).copied();
+        let canopy = self.forest_canopy_state.borrow().get(lane_index).cloned();
+        let research = self.canopy_research_pending.borrow().get(lane_index).copied();
+        let snow = self.snow_stage3_persistent_state.as_ref().and_then(|state| state.borrow().get(lane_index).cloned());
+        let result = self.build_candidate(frame, day_index, lane_index);
+        if result.is_err() {
+            if let Some(before) = residue { self.residue_cover_state.borrow_mut()[lane_index] = before; }
+            if let Some(before) = canopy { self.forest_canopy_state.borrow_mut()[lane_index] = before; }
+            if let Some(before) = research { self.canopy_research_pending.borrow_mut()[lane_index] = before; }
+            if let (Some(state), Some(before)) = (&self.snow_stage3_persistent_state, snow) {
+                state.borrow_mut()[lane_index] = before;
+            }
+        }
+        result
+    }
+
+    #[allow(clippy::too_many_lines)]
+    fn build_candidate(
         &self,
         frame: &DirectRunFrame,
         day_index: usize,
@@ -478,6 +498,8 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         apply_direct_production_frost_context(&mut day_input, frost_context);
         day_input.frost_runtime_carry =
             direct_publication_frost_runtime_carry_from_lane_state(&lane.winter_column.frost);
+        day_input.bind_no_irs_cap_source(frame, day_index, lane_index)
+            .map_err(|source| direct_publication_runtime_error(&source))?;
         maybe_write_r7h_direct_production_snow_trace(
             &snow_diagnostic_capture,
             &snow_trace_row,

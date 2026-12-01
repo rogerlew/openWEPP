@@ -37,6 +37,12 @@ Versioning rules:
 Legacy line-oriented WEPP stdin `.run` recipes are out of contract for this
 surface.
 
+Unknown top-level and `[inputs]` keys are rejected. This closes the documented
+control surface; it does not claim closure of nested output, snow or frost keys.
+This schema rule does not declare all v1 runs non-irrigated: legacy discovery
+recognizes irrigation sidecars. A no-irrigation selector proof requires its own
+audit of direct mode, request bindings and recognized irrigation paths.
+
 ## Execution Modes
 
 `openwepp-cli-hill` supports two sidecar modes:

@@ -156,7 +156,6 @@ chan_out = "interchange/chan.out.parquet"
 chanwb = "interchange/chanwb.parquet"
 chnwb = "interchange/chnwb.parquet"
 soil_pw0 = "interchange/soil_pw0.parquet"
-totalwatsed3 = "interchange/totalwatsed3.parquet"
 loss_hill = "interchange/loss_pw0.hill.parquet"
 loss_chn = "interchange/loss_pw0.chn.parquet"
 loss_out = "interchange/loss_pw0.out.parquet"
@@ -193,7 +192,6 @@ fn assert_all_watershed_outputs_exist(output_dir: &Path) {
         "chanwb.parquet",
         "chnwb.parquet",
         "soil_pw0.parquet",
-        "totalwatsed3.parquet",
         "loss_pw0.hill.parquet",
         "loss_pw0.chn.parquet",
         "loss_pw0.out.parquet",

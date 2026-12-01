@@ -680,10 +680,7 @@ impl DirectDayFrame {
                 layers.clone_from(&self.evapotranspiration_surface.layer_state_after_soil_evap);
                 reports = Some((percolation_report, et_report));
             } else {
-                super::evapotranspiration::apply_upper_limit_with_selector(
-                    &mut layers,
-                    self.evapotranspiration_compute_inputs.baseline_fin,
-                )?;
+                self.apply_cap_with_custody(&mut layers)?;
             }
             run_drainage_substep(
                 &mut layers,

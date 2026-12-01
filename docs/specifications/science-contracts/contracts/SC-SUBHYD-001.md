@@ -4,7 +4,7 @@ title: Subsurface Hydrology and Drainage Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 35
+contract_version: 36
 producer_scope:
   - Daily subsurface lateral-flow flux surfaces from drainable-layer states
   - Surface depressional-storage and artificial-drainage flux surfaces
@@ -75,6 +75,9 @@ Out of scope:
 | Symbol | Units | Meaning | Producer | Consumer |
 |---|---|---|---|---|
 | `S` | `m` | Drainable depth/storage state used in daily continuity control volume. | subsurface continuity routine | daily continuity update |
+| `SubRIn` | `mm` | Daily subsurface runon added to the current OFE, on the WB13 reporting boundary. | subsurface transfer publication | hillslope WAT output |
+| `latqcc` | `mm` | WB13 daily realized lateral outflow; internal layer withdrawals remain in metres. | WB19 flux publication conversion | hillslope WAT output |
+| `Tile` | `mm` | WB13 daily tile/ditch drainage export; internal drainage remains in metres. | WB19 flux publication conversion | hillslope WAT output |
 | `Ho` | `m` | Drainable-layer thickness normal to slope. | subsurface lateral-flow routine | storage and lateral-flow flux equations |
 | `θd` | `m^3 m^-3` | Drainable soil-water fraction from Eq. [6.2.3]. | subsurface state routine | storage and thickness update |
 | `θ`, `θFC`, `θa` | `m^3 m^-3` | Total water content, field-capacity water content, and entrapped-air fraction. | soil/subsurface state routine | `θd` and porosity-domain calculations |
@@ -340,6 +343,9 @@ alias continuity for production kernels.
 
 | Canonical symbol | Boundary/API name | Scope | Units check | Evidence |
 |---|---|---|---|---|
+| `SubRIn` | `hillslope_wat.SubRIn`, `hillslope_wat.SubRIn:mm` | WB13 subsurface runon reporting on current OFE area | `mm`; convert internal depth in `m` by 1000 once | `[DIRECT][Static]` |
+| `latqcc` | `hillslope_wat.latqcc`, `hillslope_wat.latqcc:mm` | WB13 realized lateral outflow reporting | `mm`; convert internal depth in `m` by 1000 once | `[DIRECT][Static]` |
+| `Tile` | `hillslope_wat.Tile`, `hillslope_wat.Tile:mm` | WB13 tile/ditch drainage reporting | `mm`; convert internal depth in `m` by 1000 once | `[DIRECT][Static]` |
 | `θ_i` | `wb18_perc_theta_####` | WB19 per-layer moisture state surfaces | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `FCi` | `wb18_perc_fc_####` | WB19 per-layer FC storage-above-residual surfaces used by `drfc_i` threshold lineage | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `θFC_i` | `thetfc_####` | WB19 per-layer field-capacity theta lineage used in `avfca` water-yield coupling | dimensionless preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -358,7 +364,7 @@ alias continuity for production kernels.
 | `frzw_i` | `wb18_perc_frzw_####` | WB19 frozen-water storage surface used to lower lateral capacity/withdrawal threshold through `fzdrfc_i` | `m` preserved; absent means explicit zero frozen storage for non-frost lanes | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `fzdrfc_i` | `max(drfc_i-frzw_i,0)` | Baseline frozen-adjusted WB19 lateral capacity and top-down withdrawal floor | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `subq` before `tdvv` cap | `wb19_q_lateral_potential` | WB19 lateral potential before `latqcc = min(subq/slplen, tdvv)` capacity cap | `m` daily/substep aggregate preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `latqcc` target after `tdvv` cap | `wb19_q_lateral_target` | WB19 capped lateral target before top-down realized withdrawal | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `latqcc` target after `tdvv` cap | `wb19_q_lateral_target` | WB19 capped lateral target before top-down realized withdrawal; distinct from final WB13 realized export | internal `m` preserved; WB13 realized `latqcc` is converted to `mm` separately | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `tdvv` | `wb19_lateral_capacity_tdv`, `wb19_tdvv` | WB19 active-layer frozen-adjusted capacity cap assembled before top-down withdrawal | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | per-layer lateral withdrawal | `wb19_lateral_withdrawal_####` | Realized top-down water removal from layer `i` during WB19 lateral execution | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `watyld` | `wb19_watyld` | WB19 water-yield coupling state for `solwpv < 2006` `fcdep` updates | dimensionless preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -927,6 +933,7 @@ eligible.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `36` | `Codex` | Expose existing WB13 SubRIn/latqcc/Tile symbols and mm aliases; distinguish internal metre-valued lateral target from published realized depth. No runtime or lifecycle change. |
 | `2026-11-30` | `35` | `Codex` | HPHYS0321: clarified shared-vector hourly tail and prohibited cloned second 24-step subsurface pass. |
 | `2026-06-03` | `31` | `Codex` | HPHYS0266 amendment: added `INV-SUBHYD-030` requiring WB19 active-zone split and realized lateral identity evidence before reopening WB19 ownership. |
 | `2026-06-03` | `32` | `Codex` | HPHYS0267 amendment: added `INV-SUBHYD-031` requiring WB19 `drfc`/`fzdrfc` threshold-lineage evidence for lateral ownership claims. |

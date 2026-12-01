@@ -3140,4 +3140,97 @@ mod tests {
         );
         assert_eq!(unchanged[0].theta_m.to_bits(), layers[0].theta_m.to_bits());
     }
+
+    #[test]
+    fn no_irs_p313_actual_intake_has_direct_daily_pmet_scope() {
+        let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let request = HillslopeRunRequest {
+            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
+            output_dir: std::env::temp_dir().join("no-irs-p313-intake-only"),
+            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
+        };
+        let inputs = load_hillslope_run_inputs(&request).unwrap();
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).unwrap();
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).unwrap();
+        let setup = build_static_hillslope_runtime_setup(&request, &inputs, &sidecars,
+            HillslopeRuntimeSelection::DirectProductionExecutor).unwrap();
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).unwrap();
+        let lane = setup.execution_state.lane_context.lane;
+        let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, lane).unwrap();
+        assert_eq!(lane, ExecutionLane::Daily);
+        assert_eq!(sidecars.pmetpara.iflget, 2);
+        assert!(seed.no_irs_scope.is_some(), "lane={lane:?}, discovery={}, climate={}, paths={:?}, mode={:?}",
+            sidecars.discovery_mode, inputs.climate.mode.itemp, sidecars.irrigation_paths, sidecars.pmetpara.iflget);
+        let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+            output_hillslope_id: targets.output_hillslope_id,
+            lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+            day_count: 2, seed_authority: &seed,
+        }).unwrap();
+        let builder = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
+        let control = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
+        let mut wrong_run = frame.clone(); wrong_run.identity.run_id += 1;
+        let error = builder.build(&wrong_run, 0, 0).expect_err("late run custody rejection");
+        assert!(error.to_string().contains("no_irs.run_day_lane"), "{error}");
+        assert_eq!(builder.build(&frame, 0, 0).unwrap(), control.build(&frame, 0, 0).unwrap(),
+            "failed late proof binding must not advance residue/canopy/snow input state");
+
+    }
+
+    /// Fixed diagnostic protocol; denominator is input builds, not completed OFE-days.
+    #[test]
+    #[ignore = "explicit frozen release builder cost measurement only"]
+    #[allow(clippy::assertions_on_constants)]
+    fn no_irs_fixed_release_builder_cost() {
+        assert!(!cfg!(debug_assertions), "release build required");
+        let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let request = HillslopeRunRequest {
+            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
+            output_dir: std::env::temp_dir().join("no-irs-p313-intake-only"),
+            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
+        };
+        let inputs = load_hillslope_run_inputs(&request).unwrap();
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).unwrap();
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).unwrap();
+        let setup = build_static_hillslope_runtime_setup(&request, &inputs, &sidecars,
+            HillslopeRuntimeSelection::DirectProductionExecutor).unwrap();
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).unwrap();
+        let lane = setup.execution_state.lane_context.lane;
+        let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, lane).unwrap();
+        assert_eq!(lane, ExecutionLane::Daily);
+        assert_eq!(sidecars.pmetpara.iflget, 2);
+        assert!(seed.no_irs_scope.is_some(), "lane={lane:?}, discovery={}, climate={}, paths={:?}, mode={:?}",
+            sidecars.discovery_mode, inputs.climate.mode.itemp, sidecars.irrigation_paths, sidecars.pmetpara.iflget);
+        let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+            output_hillslope_id: targets.output_hillslope_id,
+            lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+            day_count: 2, seed_authority: &seed,
+        }).unwrap();
+        let run = || {
+            let builder = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
+            std::hint::black_box(builder.build(&frame, 0, 0).unwrap());
+        };
+        run();
+        for batch in 0..5 {
+            let start = std::time::Instant::now();
+            for _ in 0..2000 { run(); }
+            println!("batch={batch} input_builds=2000 wall_ns={}", start.elapsed().as_nanos());
+        }
+    }
+
+    #[test]
+    fn no_irs_intake_audits_both_canonical_irrigation_paths() {
+        let root = std::env::temp_dir().join(format!("openwepp-no-irs-path-audit-{}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        assert!(audit_no_irs_paths(&root).unwrap().iter().all(|(_, present)| !present));
+        for (index, name) in ["irrigation_depletion.txt", "irrigation_fixeddate.ifd"].iter().enumerate() {
+            fs::write(root.join(name), "present").unwrap();
+            assert!(audit_no_irs_paths(&root).unwrap()[index].1);
+            fs::remove_file(root.join(name)).unwrap();
+        }
+        fs::remove_dir(&root).unwrap();
+    }
 }

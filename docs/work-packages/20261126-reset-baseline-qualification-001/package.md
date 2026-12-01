@@ -1,45 +1,39 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 owner-adopted hourly custody/cadence correction: full validation FAILED;
-**A0 / BASELINE PRODUCER / QUALIFICATION HOLD**. Current work is in
-`/workdir/openWEPP-ecohydrology-reset`, branch `ecohydrology-reset`, base
-`b9094465d7b0cbb319d7d532c29679b845fb3686`; no pushes or authentic campaign runs.
+Status: 2026-11-30 owner-directed HOLD resolution; bounded corrections prepared
+for final frozen-source validation. **A0 / BASELINE CANOPY-CARRY / QUALIFICATION
+HOLD**. Worktree `/workdir/openWEPP-ecohydrology-reset`, branch `ecohydrology-reset`;
+base `1221200f181157bd8930b7fa97199b0d4683f68e` plus scoped changes below. No push.
 
-Performance acceptance remains **500us CPU / 550us wall per completed OFE-day**,
-182.625 CPU / 210 wall seconds per ten-OFE-century, with the unchanged cold,
-scaling and memory targets below. Release cost at `8b079d2bf` is **7.629us CPU upper bound/OFE-day**,
-wall batches **8.484/7.416/7.559/7.069/7.036us/day**, peak child RSS19.535MiB.
-These measure only the retained warm synthetic binary, not current runner/cold
-or whole-run qualification. The prospectively fixed protocol is one warmup plus five batches of
-2,000 complete direct day pipelines. It includes hydrology, erosion and ledger,
-with process CPU divided by10,000 measured calls, without overhead subtraction.
-The diagnostic fixture is warm/no distinguishing ice; it cannot establish cold,
-whole-run, scaling or authentic sampled feasibility.
+Performance targets remain **500us CPU / 550us wall per completed OFE-day**,
+182.625 CPU /210 wall seconds per ten-OFE-century; native ET250us, cold
+750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. Prior warm synthetic
+cost at8b079d2bf: CPU7.629us upper/day, wall8.484/7.416/7.559/7.069/7.036us/day,
+RSS19.535MiB. These are not current source/builder/proof/cold/whole-run costs.
+Final fixed warm, builder and activated-proof diagnostic measurements pending;
+authentic sampled-case and representative feasibility remain unestablished.
 
-Current supported implementation: source-timed current-law hourly I_GA+D_ret
-custody, explicit cadence, one shared hourly layer trajectory, final-hour ET,
-every-hour cap/drainage/lateral/saturation, signed-fin unavailability guard,
-cumulative interleaved report accounting and transactional hydrology diagnostics.
-The genuine baseline `fin` producer remains absent. `qinf` corrects daily runoff
-volume without an exact hourly recession-loss allocation; neither proportional
-allocation nor revised publication authority is adopted here. Full producer
-restoration needs that scientific decision and is not claimed by these edits.
+Resolved within scope: p102 bundled totalwatsed3 alias removed (dedicated
+aggregation CLI preserved), CLIWAT-E-049 rejects obsolete requests before sidecar
+discovery, independent terminal-egress operands replace unsupported inequality.
+Unit/alias checks now pass for EVAP/PERC/SUBHYD/RUNOFFPART/WATBAL; PERC BEI added,
+RUNOFFPART historical labels corrected, WATBAL23deferred reduced to18 through
+explicit reviewed bindings. Lifecycle states and physical fixtures unchanged.
 
-Ran: final full workspace at `8b079d2bf` **2464PASS/2FAIL/34skip**
-(758.672s); earlier `748e72936` **2461PASS/5FAIL/34skip** retained. Existing
-p61 regression and both mechanical failures are resolved. Final libraries
-**706/706PASS**, formatting and ClippyPASS; independent correctness and QA
-verify the bounded custody repair. Qualification
-remains FAIL/HOLD: supported p313 requires unavailable baseline fin; p102's
-required nonzero sediment difference has no demonstrated channel-egress binding.
-No tolerance, physical campaign fixture or required assertion has been relaxed.
+New sealed no-IRS cap proof preserves numeric DirectBaselineFin, actual prior
+PMET commit custody, strict f64/f32 bounds, run/day/lane/cadence/source identity,
+and transactional builder carry. Daily and hourly tests pass; p313 advances
+from day72 to day74. Positive day74 rain can expose unrepresented baseline
+canopy carry pintlv through IDAT; the fresh-source-only bound is invalid.
+No assumed zero carry or tiny-rain normalization is implemented. Baseline carry
+migration is outside this bounded qualification correction.
 
-Authentic campaign **0/12**, infrastructure retry unused. Inherited PERC/SUBHYD
-unit/BEI, RUNOFFPART BEI schema, WATBAL23 deferred BEI and draft-EVAP A0 failures
-remain visible. No lifecycle status, numerical tolerance, physical fixture,
-calibration, dependency or required-case binding was changed. Historical exact
-full-workspace2,447PASS at625b31103 and binaryf53f0a1d are prior evidence only,
-not validation or timing of the current hourly correction.
+Ran: final focused34/34PASS; touched strict Clippy and formatting PASS. Last
+full workspace at8b079d2bf:2464PASS/2FAIL/34skip; current exact-source full
+regression pending. Correctness and QA accept bounded source for final checks,
+not p313 resolution or qualification. A0 rejects draft EVAP; strict WATBAL BEI
+retains18deferred rows. Anti-evasion PASS. Authentic campaign **0/12**, retry
+unused. Nine dependency advisories and broader inherited lint stay out of scope.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -5146,3 +5140,246 @@ those three raw-log locations. Source, contracts and package prose pass
 diff--check. Original log bytes and hashes are intentionally preserved.
 Final reviewer append and evidence manifest are documentation-only; tested
 production source remains8b079d2bf.
+
+
+### Owner-directed HOLD resolution continuation
+
+Owner now requests continuing resolution of the identified holds/failures.
+Base `1221200f1`; preserve the prior negative result and source8b079d2bf.
+This extends work to resolving the named fin producer, p102 output/assertion and
+contract-admission defects with primary authority and independent review. It
+does not select invented temporal physics, waive failed predicates, authorize
+remote publication or consume/reset the authentic campaign allowance.
+
+Initial checkpoints: (1) scientific read-only analysis of whether the daily
+baseline fin selector can be restored independently of the unresolved hourly
+qinf allocation; (2) independent source/contract analysis of p102 channel-egress
+custody and its assertion; (3) resolve demonstrable unit/alias/BEI documentation
+defects and inventory actual promotion gaps. Delegates fin_resolution (science
+adviser) and sediment_resolution (implementer initially read-only); parent owns
+record and contract-admission investigation. One source writer at a time; at
+most two children. Direction authors cannot accept their own design.
+
+Before any behavior/authority change, record the exact supported repair,
+contract-derived red evidence and applicable checks. No cosmetic lifecycle
+promotion or blanket mapping of deferred BEI rows to obtain PASS. Schema/unit
+checks precede source work; meaningful focused regression and required full
+correctness follow actual behavior changes. Reuse prior evidence only for
+unchanged surfaces with explicit limits. Dual independent correctness/QA review
+remains required. Named unsupported scientific choices return as concrete
+alternatives after all supported work, not repeated vague HOLD statements.
+Runtime targets and measured narrow cost above remain unchanged; representative
+cold/scaling/runner feasibility remains unestablished. Campaign0/12, retryunused.
+
+
+HOLD-resolution checkpoint findings:
+- Parent documentation corrections expose existing WB13 Dp/tillay2 and
+  SubRIn/latqcc/Tile aliases and replace the already-retired EROD14 BEI row's
+  invalid enum labels with schema-defined historical/nonbinding labels. No
+  validator or runtime changed. `hold-contract-alias-check-1.log`: SUBHYDunits
+  PASS, RUNOFFPARTstrictBEIPASS; PERC retains2 Pe dimensional findings and
+  missingBEI. These edits await independent review; no lifecycle promotion.
+- Science adviser fin_resolution establishes the daily fin selector is distinct
+  from qinf hourly allocation: IRS computes the scalar before HDRIVE/APPMTH.
+  Correct the prior overly broad HOLD attribution; full baseline hourly flux
+  publication remains held, but that alone does not prohibit a scalar selector.
+- One prospectively selected unchanged p313 regression capture (no new source)
+  retained `hold-p313-localization-1.log` FAIL at day72 and absolute-path
+  `hold-p313-day72-{snow,wb15}.jsonl`. Actual post-winter rain/interception0;
+  routed liquid1.030444645596e-5m, composed of holding release and released rain.
+  Raw snow melt0 is not the adopted liquid handoff operand. Campaign0/12.
+- Baseline contin.for724/754 resets runoff/meltflag;858–860 triggers IRS for
+  melt only above1e-4m;960–964 skips IRS absent rain/irrigation triggers, while
+  watbal still runs1066–1067. Current GRNA/qinf numerical producer is absent,
+  but this exact no-IRS regime needs no numerical infiltration solver.
+- Proposed narrow proof, pending independent correctness review: single-OFE
+  continuous hillslope, no channel/contour/irrigation/upstreamsources, hourly
+  PMET, exactlyzero postwinterrain beforeinterception, routedM<=1e-4. Missing
+  pintlv prevents claiming exactfin=M; baseline carry cancellation in
+  watbal_hourly335–345 plus prior ET resets bounds fin−M in[0,1e-8]. Thus
+  M>1e-6 provesactive and M0inactive; tinypositive M<=1e-6 staysunknown.
+  Typed day/lane/source-bound predicate proof would only select the existing
+  cap, never substitute a scalar fin, alter current ingress/output, or default
+  missingstate. PT excluded because evap538 mutatesfin. No new solver/costlaw.
+  Reviewer correctness independently checks theorem/applicability beforecode.
+- p102 investigator sediment_resolution traced actual EBE to terminal channel
+  egress, but watershed writer also emits totalwatsed3 from that same routed
+  frame. ADR0020 and laterADR0032 explicitly require separate hillslope-only
+  aggregation. Parent's provisional preference to keep bundled output was
+  withdrawn on this evidence; it was not ownerdirection or an adopted exception.
+  Implementer now owns bounded ADR-compliant removal of the wrong bundled
+  alias, explicit legacy-config disposition and tests against actual egress/
+  hillslope provenance. No physical forcing or channel-loss change. The prior
+  numeric nonidentity assertion is unsupported even when both outputs arecorrect.
+
+
+P102 implementation checkpoint (sediment_resolution): ADR0020/0032 ownership
+correction removes totalwatsed3 from routed watershed config/writer; legacy
+request fails explicitly CLIWAT-E-048 and directs use of the existing dedicated
+CLI. The dedicated aggregate schema/writer remains intact. Only output-request
+fields changed in fixtures; physical forcing, routing equations and tolerances
+are unchanged. The p102 test now retains independent HBP closure, positive EBE,
+and absence of the wrong bundled output; terminal-egress reduction is separately
+verified with270kg outlet mass versus360kg hillslope input. This replaces the
+unsupported cross-product/nonidentity predicate with actual provenance checks.
+
+Ran: `hold-p102-watershed-cli-contract-1.log`30PASS;
+`hold-p102-sediment-active-2.log`1PASS9.457s;
+`hold-p102-terminal-egress-anti-alias-1.log`1PASS;
+`hold-p102-legacy-totalwatsed3-rejection-1.log`PASS;
+`hold-p102-format-and-output-crate-2.log`PASS;
+`hold-p102-check-and-diff-1.log`PASS. The implementer reported running the new
+legacy-rejection test red before production but did not preserve its raw log;
+this is reported execution, not independently inspected red-artifact evidence.
+The prior complete p102 failure and actual wrong-writer source attribution remain
+preserved. Initial post-edit output-crate compile exposed a stale removed-config
+field in a writer test; test now calls the retained standalone writer directly.
+No acceptance claim substitutes a compile/check for executed behavior.
+
+Parent resolved remaining PERC unit mismatch by explicitly distinguishing
+registered publication `Pe` depth(mm), internal legacyWB18 accumulated
+`Pe_WB18`/typed `recharge_m` depth(m), and conceptual Chapter6 `Pe_ch6` rate(m/day).
+No runtime string-keyed Pe producer or depth-to-rate/control-volume bridge is
+claimed. Correctness independently endorsed this namespace distinction;
+`hold-perc-units-2.log`PASS. MissingPERCBEI and WATBALdeferredbindings remainopen.
+QA independently reviews p102 and documentation delta while fin_implementation
+owns sole source-writing scope for the reviewed no-IRS cap proof. No heavyjob
+concurrency. Correctness's preimplementation GO requires actualpriorPMETcleanup,
+all eligibilityfacts, same-day custody and conservativef64/f32 thresholdchecks;
+firstday staysunknown unless independentlyproven. No exactfinvalueiscreated.
+
+
+Internal reassessment / writer reassignment: fin_implementation's first draft
+encoded an eligible Boolean in the exact-fin wrapper and discarded run/day/lane/
+source custody. Parent review rejected it before activation evidence. Worker
+removed its production changes, restoring the prior fail-closed implementation;
+reported cargo-checkPASS is compilation only. Its short contract draft remains
+unaccepted until the full sealed-proof implementation and reviews are complete.
+No p313-after or cost result exists for that rejected attempt. No budget or
+campaign allowance resets. Continue because the exact baseline theorem and
+independent review support a specific safe implementation, not repeated guessing.
+P102 implementer sediment_resolution now owns the sole writer role to complete
+separate sealed proof/context validation, commit-only PMET provenance and tests.
+
+QA accepted p102 and parent unit/alias documentation delta in
+`hold-qa-p102-docs.txt`, preserving the missing new-test red-log limitation.
+Full exact-source regression remains pending after final source stabilization.
+
+Science adviser fin_resolution completed clause-by-clause BEI assessment:
+PERC8of11addenda mapexistingINV/OBL; WB13 publication and H0208 exactseed
+requirements needtwoexplicitnewOBLs, withH0233 fluxprecedence sharingpublication
+OBL. WATBALEROD12 twoactualtablelanes mapexistingIDs; H0224–27 requireoneexplicit
+localbinding carryingtheirfourclause sets, SUBHYD016–019 andfourrequiredL4suites.
+Other18deferredWATBALrows remain unresolved:CLIM06(3),WB14(3),WB15(3),IRRIG10(2),
+H0207,H0203,H0208,H0209,MOFE04,ARCH22,EROD13. Their distinct activation,
+initialization, supersession and exactguard obligations mustnotbe erased with
+blanket IDs. Correctness independently reviews this bounded exposure plan
+beforeparentintegration aftercurrentwriterrelease. No canonical suite/cohort
+posture changes or new physics are proposed; structuralBEIPASS is not lifecycle
+approval or implementationconformance.
+
+
+Continued hold resolution: PERC v33 strict BEI PASS11; WATBAL v178 strict
+PASS-DEFERRED exit1 with18unresolved rows. Correctness accepted PERC P008–011
+and EROD12 mapping; P032 fixes explicitly preserve nonnegative withdrawals,
+all paired-vector controls and solwpv<2006/coca lineage. Added missing revision
+history; complete obligation remains before BEI for checker resolution and is
+cross-listed in the producer inventory. No lifecycle promotion.
+
+Correctness identified p102 integration defects: new code048 collided with
+existing gwcoeff errors; rejection occurred after legacy discovery; two test
+builders retained the obsolete output. Repair uses unused049, early document
+rejection and existing-file/legacy precedence coverage. Historical048 logs
+remain unchanged. Focused red/green and final regression are required.
+
+Internal reassessment: the resumed fin implementer again returned without sealed
+proof integration. Its intake tests had a shared temporary-directory race and
+could pass on an unrelated PMET parse error. Parent replaces them with exact
+schema error tests, records a new genuine red run, and assumes sole source
+writing for supported integration. This is an internal reassignment, not a new
+owner stop or reset of campaign bounds. Current no-IRS production proof is still
+absent; no p313 success or selector cost claim exists.
+
+
+Parent integration intent: implement separate opaque no-IRS run scope and day
+proof, validated from concrete intake audit and parsed management. Public audit
+facts follow existing physical-input trust conventions; no public eligiblebool
+or unchecked proof constructor. Correctness explicitly approves this bounded
+cross-crate interface, avoiding parser relocation/dependencies. Store cleanup
+only on successful lane commit, snapshot snow/day/run/lane source, validate at
+both cap consumers. Unknown retains existing exact-cascade behavior. Prospective
+checks: predicate boundary/source/rollback vectors, actual p313 regression,
+intake exclusions, strict lint and exact-source full correctness. Existing cost
+protocol remains unchanged; no authentic campaign while A0 remains held.
+
+
+Ran: intake/p102 red-2 retains genuine schema and code049 failures; red-1 also
+contains an invalid `strict` policy attempt and is not the claimed p102 red
+witness. Green-1:12/12PASS. QA and correctness independently verify code049,
+early rejection, legacy existing-output precedence, two stale builders and
+P032 fixes. QA accepts PERC P008–011; no lifecycle promotion.
+
+Parent no-IRS implementation: separate sealed scope/proof, unchanged numeric
+DirectBaselineFin, actual ET-success cleanup mark transferred only at commit,
+shared cap consumer, private checked run generation, all three source predicates
+must agree independently near strict thresholds. Correctness caught/rechecked
+replay, threshold-substitution and builder-error rollback fixes. Rollback clones
+only addressed lane entries (not all lanes); bind precedes snow trace/commit.
+Ran focused proof/hourly/layout suite26PASS, runner checkPASS. These precede the
+last replay/threshold/rollback improvements; final checks remain required.
+
+Important correction to earlier regime assumption: p313-after-1 still FAILS
+atday72. New actual-intake test (intake-2; intake-1 compilation typo retained)
+proves **Daily**, direct mode, PMETiflget2, climateitemp1, neither irrigation path.
+The hourly proof correctly stays unavailable. No fixture/selector changed.
+Science adviser fin_resolution has independently traced the DAILY no-IRS
+analogue: watbal334–346/368/494–511/951 and evappm465–467 preserve the same
+bounded fin interval. Correctness reviews this distinct cadence before widening;
+retain each cadence's original process ordering. Campaign remains0/12.
+
+
+Current hold-resolution checkpoint (2026-11-30): Daily no-IRS proof accepted by
+science adviser fin_resolution and independent correctness; exact-zero-rain
+active interval is unchanged. Tiny-M inactive bound includes the possible 1e-8m
+carry and checks f64 and baseline f32 separately. Authority preceded red test
+`hold-no-irs-inactive-red-1.log` and implementation. Real daily/hourly consumer
+and cadence test now PASS (`hold-no-irs-call-sites-1.log`); earlier failed fixture
+attempts remain retained. Builder rollback, post-publication-failure cleanup
+rollback and cross-run generation tests pass in focused runs; final batch pending.
+
+P313 regression advanced day72 -> day73 -> day74; each first failure is retained
+in `hold-p313-after-1.log`, `hold-p313-after-daily-1.log` and
+`hold-p313-after-bounded-1.log`. Day74 (index73) has positive preinterception rain
+5.8193e-13m and routed liquid4.1034893e-10m. Exact-zero-rain proof correctly stays
+unavailable. Static adviser and correctness reject a fresh-source-only bound:
+IDAT includes old pintlv=C in P+M+C and can release it when current canopy
+capacity falls. Counterexample C=2e-6m, plaint=2e-8m, resint=Q=0 yields
+fin=1.98041093086e-6m (active), despite tiny fresh sources. Provenance:
+baseline irs267–294, idat290–312, watbal334–368, evappm465–467. Current WB15
+rain-limited interception is not baseline canopy storage; day74 traced potential
+capacity8.952254255712748e-5m also cannot prove plaint<1e-8. Missing producer
+needs initialization, carry through interception/PMET/SWU and day/run custody.
+That physics migration is outside this bounded qualification correction. Keep
+p313 dependent execution HOLD; do not normalize tiny rain or invent carry.
+
+Final validation plan: source freeze, full workspace (including applicable A1/A3),
+strict touched Clippy/format, contract unit/strict BEI/A0 and anti-evasion/AUTH11.
+Clippy-3 PASS; earlier import/copied/static-placement lint failures retained.
+Cost protocol frozen prospectively: existing warm full-day diagnostic unchanged,
+one warmup plus five batches of2000; separate ignored actual-p313 input-builder
+probe with same batch counts, fresh builder initialization plus day0 build per
+call, including lane-only rollback snapshots. Intake/setup outside timed batches
+but included in process CPU upper bound. Builder denominator is input builds,
+NOT completed OFE-days; day0 does not mint prior-PMET proof. This cannot establish
+activated proof cost, cold, whole-run, scaling or authentic qualification. No
+adaptive repeats or changed budgets. Preserve exact release binaries and argv
+before invocation. Authentic campaign remains0/12 with retry unused.
+
+Correctness requires the separate activated-proof cost probe before disposition:
+already eligible run/prior-PMET marker, bind+apply+one Daily cap, and bind+apply+
+24 Hourly cap validations on reset fixed layers. Each scenario: one warmup then
+five2000-transaction batches, retained together in one release invocation.
+Denominators are proof-cap transactions / 24-cap batches, never OFE-days.
+Setup and assertions stay included in process cost; no overhead subtraction.
+This complements, rather than substitutes for, the builder and warm pipeline
+checks. Protocol fixed before measurements.

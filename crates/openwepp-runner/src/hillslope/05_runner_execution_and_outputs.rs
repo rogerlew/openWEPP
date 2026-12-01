@@ -366,8 +366,13 @@ fn build_direct_production_run_frame(
             Ok(lane_inputs)
         })
         .collect::<Result<Vec<_>, HillslopeCliError>>()?;
-    DirectRunFrame::from_constructor_inputs(DirectRunConstructorInputs::new(identity, lanes))
-        .map_err(|source| direct_production_runtime_error(&source))
+    let mut frame = DirectRunFrame::from_constructor_inputs(DirectRunConstructorInputs::new(identity, lanes))
+        .map_err(|source| direct_production_runtime_error(&source))?;
+    if let Some(scope) = &seed_authority.no_irs_scope {
+        frame.configure_no_irs_scope(scope.clone())
+            .map_err(|source| direct_production_runtime_error(&source))?;
+    }
+    Ok(frame)
 }
 
 fn direct_groundwater_authority_from_gwcoeff(

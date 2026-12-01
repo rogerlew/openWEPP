@@ -78,6 +78,7 @@ pub use direct_runtime::{
     DirectLedgerDownstreamOperands, DirectLedgerShadowProjection, DirectLedgerSpanReport,
     DirectLiquidInputDownstreamOperands, DirectLiquidInputInputs,
     DirectLiquidInputShadowProjection, DirectLiquidInputSpanReport, DirectLiquidInputState,
+    DirectNoIrsCapProof, DirectNoIrsDiscoveryMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
     DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
     DirectNormalizationShadowProjection, DirectNormalizationSpanReport, DirectNormalizationState,
     DirectPeakRunoffDownstreamOperands, DirectPeakRunoffShadowProjection,

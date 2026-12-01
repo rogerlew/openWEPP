@@ -1,0 +1,26 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+error: usage of wildcard import
+ --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:2:5
+  |
+2 | use super::*;
+  |     ^^^^^^^^ help: try: `super::{DirectWaterBalanceCadence, DirectRuntimeError, DirectRunIdentity, DirectSnowCouplingInputs, DirectRunFrame, AtomicU64, Ordering, DirectLaneFrame, DirectPublicationDayInput, DirectEvapotranspirationComputeInputs, DirectTransferBuffers, validate_nonnegative_direct_m, sum_nonnegative_direct_m, WB11_ZERO_THRESHOLD, DirectDayFrame, DirectSubsurfaceLayerState, validate_finite}`
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#wildcard_imports
+  = note: `-D clippy::wildcard-imports` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(clippy::wildcard_imports)]`
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:122:9
+    |
+122 |         static NEXT_SCOPE_GENERATION: AtomicU64 = AtomicU64::new(1);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+    = note: `-D clippy::items-after-statements` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

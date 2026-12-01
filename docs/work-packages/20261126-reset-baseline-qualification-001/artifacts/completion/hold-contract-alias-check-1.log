@@ -1,0 +1,12 @@
+Source1221200f1 + parent alias/schema documentation edits; no runtime changes.
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-PERC-001.md
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:89: SCUNIT-E-004: symbol 'Pe' declares units '`m d^-1`', but registry requires 'mm'
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:302: SCUNIT-E-008: alias row for 'Pe' does not mention registry unit 'mm' in Units check
+FAIL: 2 SC unit compliance finding(s)
+exit: 1
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md
+PASS: SC unit compliance lint found no findings
+exit: 0
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md
+PASS docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md: 19 binding exposure row(s) fully consolidated
+exit: 0

@@ -1,0 +1,255 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0422]: cannot find struct, variant or union type `DirectPublicationCalendarDay` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:453:66
+    |
+453 |         let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
+    |                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:33:1
+    |
+ 33 | pub struct DirectPublicationDayInput {
+    | ------------------------------------ similarly named struct `DirectPublicationDayInput` defined here
+    |
+help: a struct with a similar name exists
+    |
+453 -         let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
+453 +         let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationDayInput {
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectPublicationCalendarDay;
+    |
+
+error[E0433]: cannot find type `DirectSnowMassTransitionLedgers` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:462:13
+    |
+462 |             DirectSnowMassTransitionLedgers::try_from_parts(
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectSnowMassTransitionLedgers`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectSnowMassTransitionLedgers;
+    |
+
+error[E0422]: cannot find struct, variant or union type `DirectSnowSolidToLiquidLedger` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:463:17
+    |
+463 |                 DirectSnowSolidToLiquidLedger {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectSnowSolidToLiquidLedger;
+    |
+
+error[E0433]: cannot find type `DirectSnowLiquidDispositionLedger` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:470:17
+    |
+470 |                 DirectSnowLiquidDispositionLedger::default(),
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectSnowLiquidDispositionLedger`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectSnowLiquidDispositionLedger;
+    |
+
+error[E0433]: cannot find type `DirectSnowStage3Outcome` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:471:17
+    |
+471 |                 DirectSnowStage3Outcome::default(),
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectSnowStage3Outcome`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectSnowStage3Outcome;
+    |
+
+error[E0422]: cannot find struct, variant or union type `DirectLiquidInputInputs` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:477:42
+    |
+477 |         input.liquid_input_inputs = Some(DirectLiquidInputInputs {
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectLiquidInputInputs;
+    |
+
+error[E0422]: cannot find struct, variant or union type `DirectEvapotranspirationPmetInputs` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:482:24
+    |
+482 |         et.pmet = Some(DirectEvapotranspirationPmetInputs {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:640:1
+    |
+640 | pub struct DirectEvapotranspirationComputeInputs {
+    | ------------------------------------------------ similarly named struct `DirectEvapotranspirationComputeInputs` defined here
+    |
+help: a struct with a similar name exists
+    |
+482 -         et.pmet = Some(DirectEvapotranspirationPmetInputs {
+482 +         et.pmet = Some(DirectEvapotranspirationComputeInputs {
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectEvapotranspirationPmetInputs;
+    |
+
+error[E0433]: cannot find type `DirectPercolationInputs` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:488:24
+    |
+488 |         let mut perc = DirectPercolationInputs::neutral();
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectPercolationInputs`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectPercolationInputs;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:575:9
+    |
+575 |         DirectFrameExecutor::apply_publication_day_input(&mut day, &input).unwrap();
+    |         ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:594:17
+    |
+594 |         assert!(DirectFrameExecutor::apply_publication_day_input(&mut unbound, &input).is_err());
+    |                 ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:656:17
+    |
+656 |         assert!(DirectFrameExecutor::apply_publication_day_input(&mut day, &input).is_err());
+    |                 ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:666:9
+    |
+666 |         DirectFrameExecutor::apply_publication_day_input(&mut day, &input).unwrap();
+    |         ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:683:9
+    |
+683 |         DirectFrameExecutor::apply_publication_day_input(&mut day, &input).unwrap();
+    |         ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:731:13
+    |
+731 |             DirectFrameExecutor::apply_publication_day_input(&mut day, &input).unwrap();
+    |             ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0422]: cannot find struct, variant or union type `DirectWb14InfiltrationProducerInputs` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:758:22
+    |
+758 |                 Some(DirectWb14InfiltrationProducerInputs {
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectWb14InfiltrationProducerInputs;
+    |
+
+error[E0422]: cannot find struct, variant or union type `DirectWb14HyetographInterval` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:759:38
+    |
+759 |                     hyetograph: vec![DirectWb14HyetographInterval {
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectWb14HyetographInterval;
+    |
+
+error[E0433]: cannot find type `DirectFrameExecutor` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:819:22
+    |
+819 |         let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+    |                      ^^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectFrameExecutor`
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectFrameExecutor;
+    |
+
+error[E0433]: cannot find type `DirectExecutorMode` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:819:47
+    |
+819 |         let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+    |                                               ^^^^^^^^^^^^^^^^^^ use of undeclared type `DirectExecutorMode`
+    |
+help: consider importing this enum through its public re-export
+    |
+382 +     use crate::DirectExecutorMode;
+    |
+
+error[E0422]: cannot find struct, variant or union type `DirectPublicationRunMetadata` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:822:17
+    |
+822 |                 DirectPublicationRunMetadata {
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this struct through its public re-export
+    |
+382 +     use crate::DirectPublicationRunMetadata;
+    |
+
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+Some errors have detailed explanations: E0422, E0433.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 19 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: used `cloned` where `copied` could be used instead
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:164:73
+    |
+164 |         let residue = self.residue_cover_state.borrow().get(lane_index).cloned();
+    |                                                                         ^^^^^^ help: try: `copied`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_instead_of_copied
+    = note: `-D clippy::cloned-instead-of-copied` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cloned_instead_of_copied)]`
+
+error: used `cloned` where `copied` could be used instead
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:166:78
+    |
+166 |         let research = self.canopy_research_pending.borrow().get(lane_index).cloned();
+    |                                                                              ^^^^^^ help: try: `copied`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cloned_instead_of_copied
+
+error: could not compile `openwepp-runner` (lib) due to 2 previous errors
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors
