@@ -1,0 +1,5 @@
+argv: cargo fmt --all -- --check
+fmt_exit=0
+argv: tools/dev/heavy cargo clippy -p openwepp-runner -p openwepp-hillslope-orchestrator --tests -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+clippy_exit=0

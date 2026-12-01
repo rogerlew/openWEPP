@@ -1,7 +1,8 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — adopted baseline-IDAT zero-TLIVE lane and narrow Daily
-inactive proof implemented and independently accepted within scope.**
+Status: **2026-12-01 — further hold resolution authorized and underway.**
+The adopted baseline-IDAT zero-TLIVE lane and narrow Daily
+inactive proof are implemented and independently accepted within scope.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`.
 Exact final tested source: `79b4d80ea15633529ab4da9e8e3b8900b5199044`; full
@@ -6599,3 +6600,98 @@ limits. Full regression and overall qualification remain FAIL/HOLD. Authentic
 campaign0/12 and infrastructure retry unused; no release or whole-run speed
 claim. The remaining scientific boundary and inherited admission/release holds
 are explicit; further activation requires separately supported scope/evidence.
+
+
+## Further hold-resolution continuation — 2026-12-01
+
+Owner requested continued resolution of identified holds after the preceding
+disposition. Recovered cleanHEADa627ad813b15f9240dc1114b4223fe0ea726351c,
+production79b4d80ea unchanged; existingbranch/worktree/commit-only permissions
+and exclusions persist. First bounded deliverables: (1) authoritative day84
+residue/IRS operand-custody investigation, (2) completed83-day-prefix runtime
+feasibility before further solver/physics implementation. No active-fin inference
+or numerical IRS migration is authorized by a diagnostic alone. Existing
+500CPU/550wall us/completedOFEday and all cold/RSS/scaling targets remain binding;
+40.9697us/inputbuild and7.6492us/warmcontrol do not establish this cost.
+
+fin_resolution owns read-only pinned-source/current-producer investigation.
+strict_receipt_tests is sole sourcewriter for a test-only completed83-day
+measurement harness using the actual opt-in executor, consumer, closure and
+terminal reconciliation; parent owns this record and integration. Unmodified
+physical inputs, explicit test-only83-day execution bound, no swallowingday84
+failure. Prospective protocol: one correctnesswarmup and five independent release
+process repetitions, fixedCPU, wait4CPU/wall/RSS withoutsubtraction, actual83
+completed-day/output coverage. QA review and exactsource/binary/input freeze
+precede result-bearing measurement. This diagnostic is separate from unchanged
+authenticp61/p102campaign0/12; original retry remains unused.
+
+Selected checks: focused realprefix correctness/closure and terminal coverage,
+independent reconstruction/evidence reuse against accepted83-day outputs,
+touchedtestformat/strictClippy and consequence-based review; preserve first
+semantic failure. Production/science changes, if justified, require canonical
+contract-first work, independent acceptance and immediate applicable correctness
+checks. Existing A0draft/sixWATBALbindings/advisory/lint holds are not waived.
+New sourcecustody findings determine the smallest supported correction or
+explicit scientific boundary; no generalcrop/root/management or hourlyqinf scope.
+
+### Day-84 custody investigation and binding disposition
+
+Static: fin_resolution independently inspected pinned baseline
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70` and current producers. This is
+technical direction, not acceptance of a new selector or executed model evidence.
+
+| Operand | Existing evidence and missing custody |
+| --- | --- |
+| Ground residue `rmogt(1:3)` | `decomp.for:605,660` and runner `00c_day_input_builder_impl.rs:738–759` expose weighted ridge/rill cohorts. Captured PMET mass 0.07135328878774673 kg/m² includes standing mass; it cannot substitute for their ground-only sum. |
+| `rescov` | Baseline `covcal.for:163–176` adds `strcov`; current `decomposition.rs:395–450` models weighted ground cover but explicitly omits that term. Exact equivalence needs proof that it is absent in this case. |
+| IDAT snow depth | `snowd.for:310–311` writes `snodpy`; subsequent `winter.for:437–450` changes `snodpt` only. Current final depth is not automatically an alias for the IDAT phase. |
+| Residue interception | `idat.for:267–312` uses ground mass, cover, snow suppression and available-water clipping. Captured PMET interception zero is not that producer. |
+| Melt peak | Applying `disag.for:155–178` to captured current bins gives five positive hours, 18,000 s duration, maximum 0.0016609778251199603 m/hour and peak ordinal 2/5. This calculation does not establish baseline `hrmlt` custody. |
+| IRS conductivity | `soil.for:822` calls INFPAR before WINTER; `infpar.for:597,646` supplies final `ks`, consumed by `irs.for:335–351`. Current first-layer conductivity/ksatadj/frost minimum is not a proved equivalent. |
+| Excess branch | Baseline matric `sm=dtheta*sf` (`infpar.for:611`) and roughness depression (`irs.for:301–306`) are not supplied by the current fallback matric term and zero depression. |
+
+The smallest useful next scientific question is whether the actual day can
+establish `xmxint <= aveks` under the pinned IRS phase and input custody. With
+no upstream flow this reaches the explicit zero-runoff branch at IRS439–446.
+Otherwise GRNA inputs and possibly qinf remain necessary. No current-law runoff
+substitution is permitted. Even zero runoff needs a separately reviewed active
+fin lower-bound/cancellation proof; the accepted upper bound cannot be reversed.
+This identifies a concrete producer boundary, not a missing generic input request.
+
+Static parent binding inspection: the six WATBAL BEI holds remain justified.
+WB14's retained addendum binds effective-conductivity regimes, same-pass carry
+precedence, lane-specific closure deltas, typed guards and vectors. INV102/103/104
+expose hourly source/peak custody, not all those obligations. WB15 includes the
+8000 kg/ha equation cap, canopy bounds, explicit ordering, normalization and
+closure/publication requirements beyond INV003 and the narrow INV106 receipt.
+Consequently a mere mapping to those existing rows would omit obligations.
+A complete explicit binding promotion and two independent authority reviews are
+needed; no labels or canonical contracts were changed in this diagnostic increment.
+
+The new ignored cost harness is a bounded test-only experiment: no production,
+contract, fixture, dependency, existing assertion or admission change. One
+independent reviewer (prefix_qa) owns source/protocol and result verification.
+Per testing-and-gate-strategy, focused real-consumer execution, touched lint and
+format are selected; the unchanged 79b4d80ea full-regression result is retained
+rather than presenting a new full-workspace pass. This is not campaign closure.
+
+### Prefix experiment freeze and review
+
+Static: independent `prefix_qa` gave GO after verifying the final test and
+protocol. Review initially found omitted groundwater setup and terminal hydout
+coupling closure; the same reviewer verified both corrections. Protocol review
+also required timeout/reaping, post-run source/input checks, durable outputs,
+first-mismatch stop and nonzero invalid-result exits; all were corrected before
+any measurement. The final protocol is one correctness warmup plus five separate
+release processes on one CPU, 83 completed OFE-days each, 300-second timeout,
+wait4 user+system/wall/RSS including setup without subtraction, no retries.
+Full physical inputs are unchanged; only the test frame bounds execution to83.
+WAT/PASS/provenance bytes must match warmup across all repetitions. Retain all
+six outputs durably and independently verify chronology and raw closure.
+
+Ran: writer's final format and touched runner/orchestrator strict Clippy pass
+(`zero-k-prefix-cost-final-fmt-clippy.log`). Reviewer independently passed diff
+whitespace, both Python AST parses and formatting. The ignored release test has
+NOT RUN at this premeasurement freeze. No production or canonical authority
+changed. Parent reviewed the terminal diff and approves this bounded experiment;
+this GO does not admit the unchanged authentic campaign or qualify the model.
