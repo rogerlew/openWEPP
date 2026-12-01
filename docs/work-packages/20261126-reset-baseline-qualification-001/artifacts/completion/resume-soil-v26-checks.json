@@ -1,0 +1,37 @@
+{
+  "base": "aceba7a0388e28fa09fd02e929238091e82f6571",
+  "contract_sha256": "3723cb3cdfddd263668c49c667b64bd81ccdc08bbcc9b1349208f8490c9ba2dd",
+  "results": [
+    {
+      "name": "resume-soil-v26-terminal-units",
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "resume-soil-v26-terminal-bei",
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "resume-v26-antievasion",
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

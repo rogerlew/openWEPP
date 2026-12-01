@@ -4,7 +4,7 @@ title: Soil State and Erodibility Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 25
+contract_version: 26
 producer_scope:
   - Soil-state evolution surfaces (roughness, ridge state, bulk density, porosity)
   - Infiltration-facing conductivity parameter surfaces (effective and saturated conductivity)
@@ -192,6 +192,20 @@ required until implementation surfaces diverge.
 - OBL-SOIL-P-003: Propagate invariant failures as typed errors; do not silently clamp materially invalid states. `[INFERENCE][Static]`
 - OBL-SOIL-P-004: Publish coupling-ready payloads for runoff/percolation/erosion domains with explicit unit/sign semantics. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-SOIL-P-005: Preserve ET/soil-water alias-lineage surfaces (`st(i)`/`Θi` to `watcon` to WB13 aggregates) so downstream publication closure checks remain layer-authoritative. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-006: For the standard frost regime selected by `SC-SNOWFREEZE-001#INV-SNOWFREEZE-009`, preserve immutable parsed/default controls `wintRed`, `fineTop`, `fineBot`, `ksnowf`, `kresf`, `ksoilf`, `kfactor1`, `kfactor2`, `kfactor3`, and `frost_file_present`, plus runtime `dfrost`, `dthaw`, `nft`, `ws_frz`, `infcap_frz` and soil `ssc`/`Ke`/`Ksi`/`Ksai`. Require `dfrost`/`dthaw` within profile depth, non-negative `nft`/`ws_frz`, and `0 <= infcap_frz <= ssc` in `m s^-1`; `Ke` remains the distinct effective-conductivity surface. Standard-mode file absence alone is not an inactive selector, snow alone is not a frost trigger, and nonstandard modes retain their own activation authority. Missing, non-finite, or out-of-domain active-coupling surfaces hard-fail; retained active/missing/non-finite/domain vectors apply. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-007: Preserve SIMIMPL21 `st(i) -> soilw(i) -> watcon -> Total-Soil/SoilWaterTotal` lineage through runtime-owned layer state; aggregate publication cannot use a projection-side surrogate. Missing lineage hard-fails, and vectors cover layer-to-aggregate reconstruction plus malformed or synthetic aggregate rejection. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-008: Publish all HPARITY02 profile-capacity seed clauses from corrected/normalized producer lineage: `wb13_profile_depth_mm`, `wb13_profile_porosity_cap_mm`, `wb13_profile_fc_store_mm`, and `wb13_profile_wp_store_mm`; no publication-time placeholder or raw-theta substitute is allowed. The measured FC/WP rule applies only to AUTH12 families `7777`, `7778`, `9002`, `9003`, and `9005` that carry explicit measured payloads, with their required runtime `cpm` pairing; it does not broaden the rule to `solwpv >= 7778` or alter other families' existing authority. Runtime profile publication remains layer-authoritative; corrected `thetfc`/`thetdr` use the normalized mapping, missing normalized lineage hard-fails, and normalized-tail handling is completed by `OBL-SOIL-P-015`/`OBL-SOIL-P-016` under `INV-SOIL-014/015`. Missing, non-finite, or domain-invalid seeds hard-fail. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-009: Execute HPHYS0203 robustness evidence across profile (`ProfileDepth`, `ProfilePorosityCap`, `ProfileFCStore`, `ProfileWPStore`), liquid soil-water (`Total-Soil`, `SoilWaterTotal`), and subsurface-loss (`latqcc`, `Dp`) families. Require `SoilWaterTotal=Total-Soil`, the separate frost audit `Total-Soil+frozwt`, profile ordering, finite/non-negative domains, and retained deterministic bounded perturbation with typed failure for invalid input; semantic parity remains diagnostic only. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-010: Publish HPHYS0208 normalized-grid `wb19_por_####`, `cpm_####`, `wb19_thetfc_####`, `wb19_thetdr_####`, `wb19_dg_####`, and `sat` from one corrected-layer overlap mapping. Mixed raw/corrected inputs, missing/non-finite/domain-invalid thresholds, or surrogate FC/WP repair hard-fail. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-011: Keep HPHYS0254 hydrology aliases on the baseline-normalized grid, including common `wb11_nsl` cardinality and `Σ(wb19_dg_####)*1000 = wb13_profile_depth_mm`; generic parser/corrected constitutive symbols remain separate AUTH03/AUTH05 authority. Tail truncation, scalar tail compensation outside `st(i)`/`soilw(i)`, or overwrite of generic constitutive symbols hard-fails. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-012: Keep HPHYS0255 OFE-qualified parser/corrected provenance distinct from the one active unqualified WB11/WB18/WB19 storage state. Multiple profiles do not authorize static/area-weighted aggregate storage synthesis; promotion needs separately defined per-OFE dynamic state vectors. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-013: Preserve FQ1 valid deepest parser-layer coverage by deterministic extension of the deepest normalized corrected interval to the parser bottom, while retaining the normalized hydrology seed grid. Missing normalized lineage, non-finite/nonpositive thickness, nonmonotone depths, or relaxed coverage guards hard-fail. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-014: Retain HPHYS0209 `ProfileWPStore` as normalized corrected-layer `wb13_profile_wp_store_mm` lineage. An isolated stable residual is diagnostic expected-process-correct evidence only—not independent process correctness or lifecycle acceptance—when ProfileDepth/ProfilePorosityCap do not regress and guard posture remains fail-closed; it never authorizes raw-theta/parser-depth substitution. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-015: Publish the HPHYS0216 emitted-layer FC component `Σ(thetfc_i*dg_i)*1000`; `wb13_profile_fc_store_mm` remains solely diagnostic/reconciliation. Corrected-layer lineage and fail-closed guards remain mandatory. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-016: Publish HPHYS0216D `ProfileFCStore = Σ(thetfc_i*dg_i)*1000 + wb13_profile_fc_tail_mm`, where the tail is finite and non-negative; retain `wb13_profile_fc_store_mm` as diagnostic/reconciliation only, and retain `ProfileWPStore` as the direct normalized WP aggregate. Missing/invalid tail, tail truncation, or raw-theta fallback hard-fails. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-017: Enforce AUTH03 required `cas_l4_soil_fc_minus33_001` and `cas_l4_soil_wp_minus1500_001` suites, constitutive ordering, finite aggregates, fixture registry custody, and typed rejection of missing/non-finite/domain-invalid `thetfc`, `thetdr`, `por`, or `dg`; both suites remain required/hard-fail. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-018: Retain AUTH11 anti-evasion controls—fixture/provenance locks, required anchors/cardinality, per-case `within`/`exceeds` threshold classification, rock-bucket classification, and promotion-protocol evidence. AUTH12 supersedes AUTH11 only for the former periodic/investigation lane posture; it does not retire these controls. Their omission hard-fails required-suite custody. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SOIL-P-019: Apply AUTH12 direct-theta cohort required/hard-fail posture to `cas_l4_soil_fc_direct_theta_minus33_cohort_001`, preserve AUTH11 anti-evasion controls, and limit measured FC/WP-plus-`cpm` authority to `7777`, `7778`, `9002`, `9003`, `9005` when they carry explicit measured payloads. Required anchors `valid_9002_reference` and the rocky H1 anchor must each report the declared status field `within` against the declared relative threshold field `0.35`; constitutive ordering and finite aggregates remain mandatory. `[DIRECT][Static] + [INFERENCE][Static]`
 
 ## Consumer Obligations
 
@@ -234,29 +248,33 @@ bit-for-bit parity). `[DIRECT][Static]`
 | Surface | Symbols |
 |---|---|
 | Parsed frost controls | `frost.options.wintRed`, `frost.options.fineTop`, `frost.options.fineBot`, `frost.options.ksnowf`, `frost.options.kresf`, `frost.options.ksoilf`, `frost.options.kfactor1`, `frost.options.kfactor2`, `frost.options.kfactor3`, `frost.options.frost_file_present` |
-| Soil conductivity surfaces | `Ke`, `Ksi`, `Ksai` |
+| Soil conductivity surfaces | `ssc`, `Ke`, `Ksi`, `Ksai` |
 | Frozen-state outputs | `frost.runtime_dfrost`, `frost.runtime_dthaw`, `frost.runtime_nft`, `frost.runtime_ws_frz`, `frost.runtime_infcap_frz` |
 
 ### CLIM06 Deterministic Coupling Rules
 
 1. Parsed frost controls are immutable runtime inputs; soil/runtime kernels must
    not rewrite `frost.options.*` values in place.
-2. Active CLIM06 frozen-soil coupling (`frost_file_present = 1` and
-   `wintRed = 1`) constrains effective infiltration conductivity by bounded
-   frozen-state surfaces.
+2. Standard CLIM06 activation and parsed/default control provenance follow
+   `SC-SNOWFREEZE-001#INV-SNOWFREEZE-009`; `frost_file_present` absence alone
+   is not inactivity and snow presence alone is not a frost trigger. Active
+   standard coupling constrains effective infiltration conductivity by bounded
+   frozen-state surfaces. Nonstandard frost modes retain their own activation
+   authority and must not be silently reclassified as standard CLIM06.
 3. CLIM06 frozen-state outputs are bounded and non-negative:
-   - `0 <= Dfrost <= 0.20 m`
-   - `0 <= Dthaw <= 0.20 m`
+   - `0 <= Dfrost <= profile_depth`
+   - `0 <= Dthaw <= profile_depth`
    - `Nft >= 0`
    - `Ws_frz >= 0`
-   - `0 <= InfCap_frz <= Ke`
+   - `0 <= InfCap_frz <= ssc` (`m s^-1`)
 4. Missing/non-finite/out-of-domain active-coupling frost symbols are typed
    hard-fail states; no silent defaults/clamping are allowed at this boundary.
 
 ### CLIM06 Contract-Test Vectors
 
-1. Active CLIM06 vector publishes bounded frozen-state outputs and
-   non-amplifying `InfCap_frz` coupling.
+1. Standard parsed/default-active and inactive vectors publish the appropriate
+   bounded frozen-state outputs and non-amplifying `InfCap_frz` coupling;
+   nonstandard activation remains a separate regime.
 2. Missing active-coupling frost symbol hard-fails with typed missing-input
    posture.
 3. Non-finite active-coupling frost symbol hard-fails with typed non-finite
@@ -286,10 +304,11 @@ bit-for-bit parity). `[DIRECT][Static]`
 2. These symbols must be derived from baseline-authoritative preprocessing
    lineage (input-layer depth normalization plus `scon.for` porosity/theta
    correction families), not synthesized publication-time placeholder formulas.
-3. For `solwpv >= 7778` soils with measured field-capacity/wilting fields,
-   authoritative WB13 profile-capacity seeds consume measured
-   `fc`/`wp` lineage (`thetf2`/`thetd2`) with baseline correction/guard
-   posture.
+3. For AUTH12 measured-theta families `7777`, `7778`, `9002`, `9003`, and
+   `9005` with explicit measured field-capacity/wilting payloads,
+   authoritative profile-capacity seeds consume measured `fc`/`wp` lineage
+   (`thetf2`/`thetd2`) with the required baseline `cpm` correction and guard
+   posture. No broad `solwpv >= 7778` selector is authorized.
 4. Missing/non-finite/domain-invalid seed derivations remain fail-closed and do
    not authorize silent substitution from unrelated publication surfaces.
 5. HPHYS0202 narrows publication authority so WB13 profile-storage publication
@@ -419,9 +438,10 @@ authority; no overwrite, tail truncation or scalar tail compensation is allowed.
 
 ## HPHYS0216 ProfileFC Layer-Authority Realignment Addendum
 
-1. `ProfileFCStore` publication authority is baseline-authoritative
-   layer aggregation from emitted runtime symbols
-   `Σ(thetfc_i * dg_i) * 1000`, not `wb13_profile_fc_store_mm`.
+1. The emitted-layer component of `ProfileFCStore` is the
+   baseline-authoritative aggregation `Σ(thetfc_i * dg_i) * 1000`, not
+   `wb13_profile_fc_store_mm`; the public total additionally consumes the
+   normalized-tail contribution under HPHYS0216D.
 2. `wb13_profile_fc_store_mm` remains a diagnostic carry/projection symbol and
    may diverge from published `ProfileFCStore` when normalized-tail depth is
    present.
@@ -436,9 +456,10 @@ authority; no overwrite, tail truncation or scalar tail compensation is allowed.
 2. `wb13_profile_fc_tail_mm` must be finite and non-negative. Missing,
    non-finite, or negative tail contribution symbols are typed fail-closed
    runtime-boundary violations.
-3. `wb13_profile_fc_store_mm` remains a diagnostic/reconciliation profile
-   surface and must reconcile to:
-   `Σ(thetfc_i * dg_i) * 1000 + wb13_profile_fc_tail_mm`.
+3. Public `ProfileFCStore` must equal
+   `Σ(thetfc_i * dg_i) * 1000 + wb13_profile_fc_tail_mm`; the distinct
+   `wb13_profile_fc_store_mm` remains a diagnostic/reconciliation profile
+   surface for that same total.
 4. This addendum preserves corrected-layer normalization/mapping authority and
    does not authorize raw-theta fallback publication.
 
@@ -465,12 +486,13 @@ FC/WP process-law adjudication independent of legacy parity signatures.
 ## AUTH11 FC Direct-Theta Promotion Guard Addendum
 
 AUTH11 introduces explicit anti-evasion guard posture for direct-theta FC
-cohort governance and re-anchors this suite to periodic investigation until
-promotion protocol closure over rocky-soil discrepancy anchors.
+cohort governance. Its former periodic/investigation lane posture is
+superseded by AUTH12 only; fixture, threshold, cardinality, and promotion
+controls remain binding.
 
 1. External suite:
    - `cas_l4_soil_fc_direct_theta_minus33_cohort_001`
-2. Lane/failure posture:
+2. Historical lane/failure posture before AUTH12:
    - `gate_lane=periodic`
    - `failure_class=investigation`
 3. Required anchor fixtures/cases must remain present in cohort obligations,
@@ -516,6 +538,25 @@ promotes direct-theta cohort governance back to blocking Level-4 posture.
    fixture obligations, threshold/cardinality controls, and promotion protocol
    evidence must remain mandatory.
 
+## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `CLIM06-FROST-STATE-CONDUCTIVITY-COUPLING-ADDENDUM` | `SC-SOIL-001.md#clim06-frost-state-conductivity-coupling-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-006` | `flagged-binding-addition` | Standard activation, nonstandard separation, guards, and vectors are explicit; no lifecycle/runtime promotion. |
+| `SIMIMPL21-WB11-SOIL-WATER-ALIAS-LINEAGE-ADDENDUM` | `SC-SOIL-001.md#simimpl21-wb11-soil-water-alias-lineage-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-007` | `flagged-binding-addition` | Existing `INV-SOIL-013` lineage is retained with explicit producer/vector obligation. |
+| `HPARITY02-WB13-PROFILE-CAPACITY-SEED-PROJECTION-ADDENDUM` | `SC-SOIL-001.md#hparity02-wb13-profile-capacity-seed-projection-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-008, OBL-SOIL-P-015, OBL-SOIL-P-016, INV-SOIL-014, INV-SOIL-015` | `flagged-binding-addition` | All ten retained clauses bind seed lineage, layer authority, tail, guards, and measured-family/`cpm` scope; the broad selector only is superseded. |
+| `HPHYS0203-SOIL-WATER-ROBUSTNESS-VALIDATION-ADDENDUM` | `SC-SOIL-001.md#hphys0203-soil-water-robustness-validation-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-009` | `flagged-binding-addition` | Reuses accepted WATBAL P037 liquid/frost/profile/loss scope. |
+| `HPHYS0208-WB11-SEED-THRESHOLD-LINEAGE-PROJECTION-ADDENDUM` | `SC-SOIL-001.md#hphys0208-wb11-seed-threshold-lineage-projection-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-010` | `flagged-binding-addition` | Corrected-grid thresholds remain distinct from generic constitutive aliases. |
+| `HPHYS0254-WB11-NORMALIZED-SEED-GRID-ADDENDUM` | `SC-SOIL-001.md#hphys0254-wb11-normalized-seed-grid-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-011` | `flagged-binding-addition` | Existing `INV-SOIL-015` governs grid/cardinality and no-tail-substitution guard. |
+| `HPHYS0255-MOFE-STORAGE-SCOPE-ADDENDUM` | `SC-SOIL-001.md#hphys0255-mofe-storage-scope-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-012` | `flagged-binding-addition` | Existing `INV-SOIL-016` preserves single-state and anti-synthesis scope. |
+| `FQ1-CORRECTED-PARSER-LAYER-COVERAGE-ADDENDUM` | `SC-SOIL-001.md#fq1-corrected-parser-layer-coverage-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-013` | `flagged-binding-addition` | Existing `INV-SOIL-017` retains parser coverage without hydrology-grid expansion. |
+| `HPHYS0209-PROFILEWP-NEAR-CLOSED-ADJUDICATION-ADDENDUM` | `SC-SOIL-001.md#hphys0209-profilewp-near-closed-adjudication-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-014` | `flagged-binding-addition` | Reuses accepted WATBAL P036 diagnostic-only scope. |
+| `HPHYS0216-PROFILEFC-LAYER-AUTHORITY-REALIGNMENT-ADDENDUM` | `SC-SOIL-001.md#hphys0216-profilefc-layer-authority-realignment-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-015` | `flagged-binding-addition` | FC emitted-layer authority is distinct from the tail obligation. |
+| `HPHYS0216D-PROFILEFC-NORMALIZED-TAIL-CONTRIBUTION-ADDENDUM` | `SC-SOIL-001.md#hphys0216d-profilefc-normalized-tail-contribution-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-016` | `flagged-binding-addition` | Reuses accepted WATBAL P038 layer-plus-tail FC and direct WP scope. |
+| `AUTH03-LEVEL-4-FCWP-CONSTITUTIVE-AUTHORITY-ADDENDUM` | `SC-SOIL-001.md#auth03-level-4-fcwp-constitutive-authority-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-017` | `flagged-binding-addition` | Existing `INV-SOIL-014` ordering/finite guard remains binding. |
+| `AUTH11-FC-DIRECT-THETA-PROMOTION-GUARD-ADDENDUM` | `SC-SOIL-001.md#auth11-fc-direct-theta-promotion-guard-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-018` | `flagged-binding-addition` | AUTH12 supersedes only periodic/investigation posture; anti-evasion controls remain active. |
+| `AUTH12-FC-ROCKY-SOIL-CLOSURE-AND-PROMOTION-ADDENDUM` | `SC-SOIL-001.md#auth12-fc-rocky-soil-closure-and-promotion-addendum` | `active` | `unpromoted-binding` | `OBL-SOIL-P-019` | `flagged-binding-addition` | Exact measured-family, `cpm`, anchor, fixture, and required-suite posture. |
+
 ## Gap Register
 
 | Gap ID | Statement | Impact | Promotability | Evidence |
@@ -529,6 +570,7 @@ promotes direct-theta cohort governance back to blocking Level-4 posture.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `26` | `Codex` | Added Binding Exposure Index and exact existing-authority obligations for retained SOIL addenda; clarified standard frost scope, measured-family/`cpm` authority, and AUTH12-only supersession of AUTH11 periodic posture. No equation, lifecycle, runtime, fixture, registry, or dependency change. |
 | `2026-11-30` | `25` | `Codex` | Added the existing canonical unit-registry declarations and aliases for profile-depth, layer, constitutive, conductivity, count, and saturation symbols; no equation, lifecycle, runtime, or Binding Exposure Index change. |
 | `2026-11-30` | `24` | `Codex` | Correct HPHYS0203 liquid alias under WATBAL095/FDHP01 and resolve H0208 normalized seed aliases under HPHYS0254; preserve parser constitutive aliases and separate frozen-store audits. |
 | `2026-06-07` | `23` | `Codex` | FQ1 amendment: added `INV-SOIL-017` requiring valid parser-layer corrected diagnostics to cover parser profile depth by extending the deepest normalized corrected interval, while preserving normalized hydrology seed-grid authority and fail-closed invalid-layer guards. |

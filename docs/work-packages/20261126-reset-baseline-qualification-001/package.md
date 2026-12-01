@@ -33,8 +33,9 @@ normalized seed versus emitted FC grids, irrigation metres/public-mm and
 standard-frost activation are explicit. Remaining six rows are WB14/WB15 whole
 regime/surface/rule reconciliation; no blanket promotion. Narrow SC-SOIL
 v25 metadata correction now passes the unit checker (29 findings resolved);
-both independent reviews accepted it and9focused tests pass. Its missing BEI
-remains an unmet gate.
+both independent reviews accepted it. v26 now exposes all14BEIaddenda and
+passes46focused tests plus strictBEI/units/anti-evasion; both independent
+reviews accepted after the two correctness fixes.
 A0 still rejects draft EVAP; nine advisories/broader inherited lint remain.
 
 Ran: terminal full workspace at81105a559 **2483PASS /1FAIL /36skip** out of
@@ -5651,3 +5652,100 @@ Diagnostic independent review additionally requires equal exit status and
 complete standard product/stdout/stderr byte identity (observer file excluded),
 no irrigation sidecars, named-variable observer arguments, read-only observation
 and raw-bit preservation checks. These criteria precede any diagnostic run.
+
+### SOIL binding exposure follow-through
+
+Unit correction committed locally as aceba7a03. A0 on that exact source still
+FAILS on draft SC-EVAP; `resume-a0-aceba7a03.log` preserves the result.
+Read-only cross-contract comparison found current authority already settles
+SOIL's apparent ambiguities: WATBAL-P-037 robustness/liquid-frozen audits,
+P-038 FC emitted-layer-plus-tail publication versus diagnostic aggregate,
+P-040 standard ksflag/frost trigger and profile-depth bounds, P-036 restricted
+diagnostic classification; AUTH12 explicit measured families/cpm and retention
+of AUTH11 anti-evasion controls. No new science choice is necessary for these
+counterpart corrections. Declare v26 intent before edits: expose all14SOIL
+addenda and binding subclauses through exact existing INVs or explicit producer
+OBLs, narrowly reconcile stale counterpart wording, preserve nonstandard modes,
+guards/vectors and lifecycle. No runtime/fixture/registry/tolerance changes.
+Validation: red/green strictBEI, units, anti-evasion, affected contract tests,
+and two independent reviews; retain prior full/cost only with identical
+runtime/input proof. sediment_resolution is sole source writer after diagnostic
+source freeze; diagnostic build/run continues on its frozen isolated source.
+Any diagnostic source repair requires serialized reassignment.
+
+WB14/WB15 six-row static diagnosis remains HOLD: retained observed-target
+compatibility is explicitly authorized (selector0/absent), and source absence
+cannot retire it. Native canopy Bf authority is settled, but direct crop helper
+prefers positive tlive then falls back to vdmt; pinned IDAT executable uses
+tlive in both land-use branches despite its historical comment. No owner choice
+to retain/retire compatibility or adopt that fallback is inferred. The pending
+baseline diagnostic establishes case history, not authority for that fallback.
+
+Diagnostic infrastructure attempt1 failed before compiling annchn_hill.o:
+`gfortran` unavailable (exit127); no model lane ran. The historical /usr/bin
+compiler is absent. Approved bounded recovery is to realize diagnostic gfortran
+from the exact existing tools/dev/nix-toolchain/flake.lock nixpkgs revision
+02e08985a27c65ffd33d434eeb2e660a2e4dc84d, without updating any lock, project
+dependency, configuration or toolchain revision. Record the actual compiler/
+flags and store path; identical standard products remain required and compiler
+identity with the historical release is not presumed. Original failed attempt
+and discovery are retained; no scientific run allowance is renewed.
+
+SC-SOIL v26 draft strictBEI14rows and units passed;14focused tests across5binaries
+also passed (`resume-soil-v26-focused.log`, nextest985e8c8b,5.154s). Independent
+correctness nevertheless found two HIGH authority defects: P015/P016 omitted
+normalized FC tail from authoritative publication, and P006/CLIM06 compared
+infcap (m/s) to Ke (mm/h) instead of canonical ssc (m/s). Both are accepted;
+author is correcting body+obligations+BEI dependencies under exact WATBALP038/P040.
+Mechanical PASS is not acceptance while these findings remain open.
+
+Diagnostic compiler recovery/build succeeded, but initial execution lacked
+release libgfortran; scoped runtime-library repair then yielded identical
+pre-chronology SIGSEGVs in all3lanes. Explicit stack-unlimited infrastructure
+retry also failed before any day/trace/product. Read-only GDB localizes to
+libgfortran format-error handling with corrupted frames at water-output setup.
+These are failed startup attempts, not completed scientific runs or carry
+results; original logs/dirs remain. Next read-only step checks whether exact
+output-only stdin repair can bypass the startup I/O failure without modifying
+physical inputs or frozen model source. No such revised run is yet authorized.
+
+Adopted startup output-only repair prospectively: frozen build warnings at
+outfil.for649/687 and the GDB format-error path identify malformed optional
+water-output FORMAT1500 before any chronology. Permit one release/off/on triplet
+with water-output request No (and its filename removed), conditional on static
+confirmation that lunw/useout affects output only. Preserve original protocol
+and all failedattempts, physical inputs, daily mode and frozen binaries. Require
+three successful exits and equality of the complete amended requested-product
+set plus stdout/stderr before trace use. Explicit evidence limit: no baseline
+WAT output equality/closure can be claimed. This changes only optional output
+request, not carry/capacity scientific predicates or physical inputs; no usable
+scientific result preceded repair. No pinned-source FORMAT edit is authorized.
+The authentic qualification campaign remains0/12 and its retry unspent.
+
+Correctness same-reviewer verification accepts both v26 fixes at contractSHA
+3723cb3cdfddd263668c49c667b64bd81ccdc08bbcc9b1349208f8490c9ba2dd:
+same-unit infcap<=ssc; publicFC emittedlayer+tail with diagnostic/directWP
+distinct; alltenHPARITY clauses/crossdependencies preserved. Independently ran
+units/strictBEI/diffcheckPASS. Parent terminalunits/BEI/antievasionPASS recorded
+in `resume-soil-v26-checks.json`; finalfocused46/46PASS across7binaries,
+nextest66aebee3,4.939s, no skips. QA review remains pending.
+
+Output-only amended diagnostic triplet completed successfully: all3exit0 and
+byte-identical complete amended products/stdout/stderr. No WAT claim. However,
+tracecoverage failed (zero rows): observer used simulation-index year1 whereas
+baseline uses calendar1989. Explicit internal reassessment authorizes one bounded
+observer implementation repair to the unchanged first74day predicate: exact
+fixtureyear1989 and separate initialization capture, no physical/modelstate
+change. Retain originalpatch/binary/result and freeze repairedsource; one repaired
+build and OFF/ON runs compare against the unchanged successful release evidence
+with exactstdin/input/environment proof. No additionalrelease run is needed.
+Require initialization, full keyedday1–74coverage, rawbit preservation and exact
+standardproduct equality before interpretation. This repairs diagnosticcode,
+not a scientific predicate, tolerance, productionguard or campaignallowance.
+
+QA `/root/qa` independently accepts terminal SC-SOIL v26: exacthash matched,
+all14addenda have distinct complete BEI exposures, frost same-unit and publicFC
+layer+tail fixes hold, AUTH11controls/AUTH12supersession and measuredfamilies
+remain scoped; no blocking finding or lifecycle/runtime promotion. Terminal
+7binary focusedrun is complete46/46PASS (not pending). SOIL unitmetadata and
+BEI holds are cleared within scope; A0/p313/campaign/qualification remainHOLD.
