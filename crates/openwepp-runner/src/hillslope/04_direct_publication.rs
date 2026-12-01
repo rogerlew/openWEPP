@@ -614,6 +614,95 @@ struct MofeMiDayOperands {
     active_clamp_m3: f64,
 }
 
+// Test-only, default-off capture for investigating a failed M-I identity
+// check.  It records the exact producer-owned operands immediately before the
+// guard, rather than recreating a closure from a published error string.
+#[cfg(test)]
+std::thread_local! {
+    static MOFE_MI_TEST_OPERAND_CAPTURES: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
+    static MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+struct MofeMiTestOperandCaptureGuard;
+
+#[cfg(test)]
+impl MofeMiTestOperandCaptureGuard {
+    fn enable() -> Self {
+        MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED.with(|enabled| {
+            assert!(!enabled.replace(true), "M-I test operand capture already enabled");
+        });
+        Self
+    }
+}
+
+#[cfg(test)]
+impl Drop for MofeMiTestOperandCaptureGuard {
+    fn drop(&mut self) {
+        MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED.with(|enabled| enabled.set(false));
+    }
+}
+
+#[cfg(test)]
+fn reset_mofe_mi_test_operand_captures() {
+    MOFE_MI_TEST_OPERAND_CAPTURES.with(|captures| captures.borrow_mut().clear());
+}
+
+#[cfg(test)]
+fn take_mofe_mi_test_operand_captures() -> Vec<serde_json::Value> {
+    MOFE_MI_TEST_OPERAND_CAPTURES.with(|captures| std::mem::take(&mut *captures.borrow_mut()))
+}
+
+#[cfg(test)]
+fn capture_mofe_mi_test_operands(operands: &MofeMiDayOperands) {
+    if !MOFE_MI_TEST_OPERAND_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
+    if !(1..=2).contains(&operands.sim_day_index) {
+        return;
+    }
+    let mut values = serde_json::Map::new();
+    for (name, value) in [
+        ("area_m2", operands.area_m2),
+        ("local_liquid_input_mm", operands.local_liquid_input_mm),
+        ("frost_net_liquid_delta_mm", operands.frost_net_liquid_delta_mm),
+        ("frozen_water_before_mm", operands.frozen_water_before_mm),
+        ("frozen_water_after_mm", operands.frozen_water_after_mm),
+        ("interception_mm", operands.interception_mm),
+        ("ep_mm", operands.ep_mm), ("es_mm", operands.es_mm), ("er_mm", operands.er_mm),
+        ("dp_mm", operands.dp_mm), ("tile_mm", operands.tile_mm),
+        ("frost_upper_overflow_mm", operands.frost_upper_overflow_mm),
+        ("frost_bottom_drainage_mm", operands.frost_bottom_drainage_mm),
+        ("evapotranspiration_storage_return_mm", operands.evapotranspiration_storage_return_mm),
+        ("outlet_surface_export_mm", operands.outlet_surface_export_mm),
+        ("outlet_lateral_export_mm", operands.outlet_lateral_export_mm),
+        ("storage_before_mm", operands.storage_before_mm),
+        ("storage_after_mm", operands.storage_after_mm),
+        ("upstream_surface_mm", operands.upstream_surface_mm),
+        ("upstream_lateral_mm", operands.upstream_lateral_mm),
+        ("downstream_surface_mm", operands.downstream_surface_mm),
+        ("downstream_lateral_mm", operands.downstream_lateral_mm),
+        ("active_soil_release_m3", operands.active_soil_release_m3),
+        ("active_solver_injected_m3", operands.active_solver_injected_m3),
+        ("active_solver_inflow_m3", operands.active_solver_inflow_m3),
+        ("active_solver_outflow_m3", operands.active_solver_outflow_m3),
+        ("active_mesh_storage_delta_m3", operands.active_mesh_storage_delta_m3),
+        ("active_clamp_m3", operands.active_clamp_m3),
+    ] {
+        values.insert(name.to_string(), serde_json::json!(value));
+        values.insert(format!("{name}_bits"), serde_json::json!(value.to_bits()));
+    }
+    values.insert("upstream_surface_hourly_mm".to_string(), serde_json::json!(operands.upstream_surface_hourly_mm));
+    values.insert("upstream_lateral_hourly_mm".to_string(), serde_json::json!(operands.upstream_lateral_hourly_mm));
+    values.insert("downstream_surface_hourly_mm".to_string(), serde_json::json!(operands.downstream_surface_hourly_mm));
+    values.insert("downstream_lateral_hourly_mm".to_string(), serde_json::json!(operands.downstream_lateral_hourly_mm));
+    values.insert("ofe_id".to_string(), serde_json::json!(operands.ofe_id));
+    values.insert("sim_day_index".to_string(), serde_json::json!(operands.sim_day_index));
+    values.insert("downstream_area_m2".to_string(), serde_json::json!(operands.downstream_area_m2));
+    values.insert("active_router_owned".to_string(), serde_json::json!(operands.active_router_owned));
+    MOFE_MI_TEST_OPERAND_CAPTURES.with(|captures| captures.borrow_mut().push(serde_json::Value::Object(values)));
+}
+
 impl MofeMiDayOperands {
     fn from_publication_row(
         row: &DirectPublicationDayRow,
@@ -768,6 +857,8 @@ impl MofeMiIdentityAccumulator {
         operands: impl std::borrow::Borrow<MofeMiDayOperands>,
     ) -> Result<(), HillslopeCliError> {
         let operands = operands.borrow();
+        #[cfg(test)]
+        capture_mofe_mi_test_operands(operands);
         Self::validate_operands(operands)?;
         let ofe_index = usize::try_from(operands.ofe_id).map_err(|_| mofe_identity_failure("OFE identifier overflow"))?;
         if ofe_index == 0 || ofe_index > self.lane_count {

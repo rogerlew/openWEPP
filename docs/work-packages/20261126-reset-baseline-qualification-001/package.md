@@ -6332,3 +6332,103 @@ Release next in-scope zero-capacity predicate authoring/RED/implementation to
 zero_cap_proof as sole writer after this preservation commit. Use corrected
 zero-K theorem above, no rawsign/newhistory machinery, preserve strict unknown
 cases and original compatibility regression. Parent owns package and final gates.
+
+
+Zero-capacity continuation at b2af2783a522c8fcb2495a66bb4833f1b6d702b6:
+SC-EVAP38/PERC35/WATBAL182 contract drafts received correctness GO after
+restoring the old M-only rules and correcting the IDAT266–313 citation. This
+is contract review only; new predicate implementation, RED evidence and second
+review are still pending. zero_cap_proof remains sole source writer; parent
+owns integration and this record. Reassessment: prior continuation returned
+only an implementation seam, so the next bounded deliverable is an actual
+opt-in p313 day74 RED test/log followed by the reviewed receipt/predicate.
+Correctness is assessing the cross-crate provenance bridge independently.
+
+Implementation intent remains runner-private actual PMET/WB15 producer custody,
+Daily inactive-only dual P/M bound, unchanged original compatibility/hourly
+behavior. No raw-Ep sign restriction, new carry-history state or PMET migration.
+Selected checks: focused cutoff/source/custody/rollback vectors and real opt-in
+prefix; independent operand reconstruction; strict touched Clippy/format;
+applicable contract/A0/A1/A3 checks and immediate full correctness at the critical
+increment; fresh relevant cost evidence for changed production. Authentic
+campaign remains blocked and unused0/12. Recorded500us CPU/550us wall per
+completed OFE-day targets remain binding;40.329us/input-build is only the
+previous TLIVE builder result, not a completed new-proof trajectory rate.
+
+
+Implementation reassessment: zero_cap_proof returned no RED/test delivery and
+a prototype accepting public raw TLIVE/canopy plus bare PMET presence. Parent
+and correctness rejected it against EVAP026 custody. Its exact three-file
+patch is retained as artifacts/completion/zero-k-rejected-prototype.patch;
+only those owned edits were restored to b2af2783a. No test/acceptance claim.
+Reassigned sole source ownership to zero_k_implementation with actual RED first.
+Correctness static assessment permits an audited scoped compute bridge:
+WB15 invokes canonical compute and mints opaque input/output capacity custody;
+PMET capture wraps private actual producer and exact ET assembly in a fallible
+callback, with bitwise consumer revalidation and source-callsite guards. Rust
+one-way crate layering cannot authenticate an external caller cryptographically;
+this is audited production provenance, not adversarial caller authentication.
+Moving the PMET producer for stronger API sealing remains excluded.
+
+
+Ran draft checks: EVAP/PERC/WATBAL unit compliance PASS; strict BEI PERC PASS,
+EVAP3/WATBAL2 failures identify external contract IDs placed in a local binding
+column. Preserve those dependencies in source/notes and local invariant IDs in
+the column; writer assigned correction, no linter/lifecycle relaxation. Logs
+`zero-k-draft-{EVAP,PERC,WATBAL}-{units,bei}.log` retain argv/source SHA/exit.
+A0 against b2af2783a plus worktree FAILS first on EVAP in_review/draft
+(`zero-k-draft-a0.log`); this is a different comparison base from the preceding
+bc-versus-c32 RUNOFFPART-first rejection. Campaign admission remains HOLD.
+
+
+First actual opt-in trajectory RED exposes an earlier failure: normal production
+sink rejects day2/OFE1 water identity at residual -1.0440892594942852e-10 mm
+against1e-11 mm, gross rain1.0443382270075574e-10 mm, interception0. Default
+compatibility control still reaches known day74 missing-fin failure. This is
+not evidence that zero-K predicate would fix the trajectory; source/test-only
+RED precedes any new predicate production edit. `zero-k-p313-day74-red-control.log`
+retains the actual paired failure, earlier compiler failures retained separately.
+Exact18 input/output files copied from the two owned temporary runs into
+`zero-k-first-semantic-failure-inputs-outputs.tar.gz` with per-file hashes in
+the adjacent JSON. No fixture/tolerance changes or authentic campaign usage.
+
+Paused predicate implementation to localize this first semantic failure. Writer
+is authorized for cfg(test), default-off scoped actual pre-identity operand
+capture for paired day1/2 and necessary WB14 operands. Correctness independently
+classifies source lineage and scope. Do not infer missing operands from residual
+or bypass sink. QA static contract review accepted the three amendments;
+`tlive-qa/zero-k-capture-requirements.json` records required future operands,
+not executed implementation evidence.
+
+
+Correctness localized day2 to existing runoff/storage ownership, not missing
+precipitation: actual paired capture `zero-k-p313-mofe-identity-red-2.json`
+shows equal P; compatibility I=P, opt-in I=0 with both higher storage and
+reported outlet exportP. In runoff.rs:reconcile_hourly_partition_runoff_profile,
+positive frost retention below the WB14 arithmetic tolerance bypasses custody
+and returns the original hourly runoff after R4X stored the same water.
+TOL-WATBAL009 already requires complete retention to clear the hourly series
+and partial positive retention without timing to fail;006 preserves positive
+custody. Authorized in-envelope correction is exact-positive retention branch,
+unchanged comparison tolerance, no Green–Ampt/physics change. Writer assigned
+RED tiny full/partial/zero-retention vectors, existing material vectors, fix
+and actual opt-in next-failure run. New zero-K predicate remains pending.
+
+
+Retention fix review correction: first green cut moved clearing before ledger
+agreement and was rejected independently by correctness and QA. Final cut
+restores original order and changes only the post-comparison custody predicate
+from retained>tolerance to retained>0. Material mismatch(.002,.001,0) preserves
+closure failure before mutation. Final focused5/5 PASS in
+`zero-k-tiny-retention-green-2.log`; final actual capture/log
+`zero-k-p313-mofe-identity-postfix-2.json` /
+`zero-k-p313-day74-postfix-2.log` now pass day2 and stop both modes at known
+day74 missing-fin. The opt-in test remains RED, not a successful full trajectory.
+Fmt/strict touched runner+orchestrator Clippy PASS in
+`zero-k-retention-touched-clippy-final.log`. Correctness same-reviewer acceptance
+received for this retention prerequisite only; final QA reconstruction pending.
+EVAP local BEI references corrected, external dependencies preserved; strict
+EVAP PASS, WATBAL retains six previously documented deferred entries.
+Freeze source for immediate full correctness at this critical increment.
+No zero-K production code yet; no completed-trajectory cost or qualification
+claim. Subsequent proof implementation waits for collection of this regression.

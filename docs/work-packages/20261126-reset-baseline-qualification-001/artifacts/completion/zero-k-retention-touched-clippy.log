@@ -1,0 +1,37 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_dc01.rs:298:
+     tiny_full[3] = tiny_m;
+     assert_eq!(
+         crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+-            &mut tiny_full, 0.0, tiny_m,
++            &mut tiny_full,
++            0.0,
++            tiny_m,
+         )
+         .expect("positive fully retained liquid has no residual hourly runoff"),
+         0.0
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_dc01.rs:309:
+     tiny_partial[3] = tiny_m * 2.0;
+     assert_eq!(
+         crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+-            &mut tiny_partial, tiny_m, tiny_m,
++            &mut tiny_partial,
++            tiny_m,
++            tiny_m,
+         )
+         .expect_err("positive partial retention requires timed producer custody"),
+         DirectRuntimeError::MissingDirectUpstream {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_dc01.rs:322:
+     tiny_unretained[3] = tiny_m;
+     assert_eq!(
+         crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+-            &mut tiny_unretained, tiny_m, 0.0,
++            &mut tiny_unretained,
++            tiny_m,
++            0.0,
+         )
+         .expect("zero retention preserves source-backed tiny runoff"),
+         tiny_m

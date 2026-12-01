@@ -1,0 +1,2 @@
+{"argv": [".venv/bin/python", "tools/release/check_sc_unit_compliance.py", "--path", "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"], "source_sha256": "feace3f9d8f39e56770ad50c0c48f65ba77b9353d9e7254c0a4a3d72070d6c20", "exit": 0}
+PASS: SC unit compliance lint found no findings

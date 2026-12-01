@@ -1,0 +1,5 @@
+{"argv": [".venv/bin/python", "tools/check_sc_binding_exposure.py", "--strict", "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"], "source_sha256": "feace3f9d8f39e56770ad50c0c48f65ba77b9353d9e7254c0a4a3d72070d6c20", "exit": 1}
+FAIL docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 3 issue(s)
+- BASELINE-IDAT-DAILY-ZERO-K-NO-IRS: referenced binding ID SC-PLANT-001#INV-PLANT-041 not present in contract
+- BASELINE-IDAT-DAILY-ZERO-K-NO-IRS: referenced binding ID SC-PERC-001#INV-PERC-018 not present in contract
+- BASELINE-IDAT-DAILY-ZERO-K-NO-IRS: referenced binding ID SC-WATBAL-001#INV-WATBAL-106 not present in contract

@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 37
+contract_version: 38
 producer_scope:
   - Potential and actual evapotranspiration partition surfaces
   - Evaporation/transpiration stress and availability-limited ET surfaces
@@ -264,6 +264,58 @@ WB17 mutates ET boundary surfaces deterministically:
 | INV-EVAP-028 | Current WB17/PMET/`swu` ET authority remains active until atomic real-consumer cutover. A future vegetation transaction emits layer-resolved potential demand in Stage A, hydrology alone accepts and mutates layer withdrawals in Stage B, and vegetation finalizes interval-integrated actual transpiration in Stage C exactly equal to accepted withdrawals; a compatibility `Ep` is read-only and cannot be a second ET model. | governance-hold | INV-EVAP-016, SC-VEGETATION-001#INV-VEGETATION-010, SC-VEGETATION-001#INV-VEGETATION-011, SC-VEGETATION-001#INV-VEGETATION-013 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-EVAP-029 | Soil-evaporation extraction must retain every nonnegative post-withdrawal layer remainder; positive `st(i)` / `theta_m` below `1e-10 m` must not be discarded or relabeled as ET. Only the depth-limited modeled withdrawal changes storage. Exact depletion remains zero and invalid domains retain typed failure. This explicitly supersedes the pinned baseline's positive-small-storage cleanup for soil evaporation only; M-E4 tolerance is unchanged. | hard-fail | REF-EVAP-CH5-BAL, REF-EVAP-LEGACY-SOILX, INV-EVAP-015, SC-WATBAL-001#TOL-WATBAL-007 | `[INFERENCE][Static]` |
 
+### Baseline-IDAT Daily zero-plant-capacity no-IRS branch
+
+This is an additional inactive-only branch of `INV-EVAP-026`, not a replacement
+for its existing M-only inactive, active, uncertain, upper-bound, or hourly
+laws. It is selectable only by strict-v1 `baseline_idat_tlive`, direct-Daily,
+single-OFE execution already admitted by `SC-PLANT-001#INV-PLANT-041`.
+
+1. The actual pre-growth WB15 consumer receipt supplies plant capacity only
+   (`/workdir/wepp-forest_260430_baseline/src/idat.for:266-313`,
+   `dac3c950d8b16cc73774bf5ce2e7e11f80baac70`).
+   In each representation it evaluates the complete pinned IDAT sequence:
+   `livems=min(tlive*10000,8000)` then
+   `K=cancov*(0.000627*livems-3.73349e-8*livems*livems)/1000`.
+   Finite `tlive` and `cancov` must establish `K64=K32=0` at the actual WB15
+   compute boundary. The receipt is sealed to run/day/lane and is neither a
+   total-interception nor residue assertion.
+2. Residue `R` remains independently finite and non-negative and may be
+   positive. With plant `K=0`, `Iplant=0`; residue is a baseline-only
+   subtraction and is not part of current liquid handoff `L`.
+3. The branch independently validates finite non-negative fresh
+   pre-interception post-winter rain `P` and routed melt `M`; `M` retains its
+   producer ledger/hourly closure. Its source-authorized handoff is exactly
+   `L=(P-Iplant)+M=P+M`, not a closure-tolerance proxy. The threshold predicate
+   is reconstructed from P/M independently of that equality check.
+4. IDAT bounds interception as `0<=R_int<=P+M+C` and daily `fin` follows
+   `/workdir/wepp-forest_260430_baseline/src/watbal.for:334-368,494-511,926-951`
+   at `dac3c950d8b16cc73774bf5ce2e7e11f80baac70`. For `C>1e-8`, the
+   `resint=round(R+C)` and `round(-C+resint)` term is non-negative by monotonic
+   default-REAL*4 arithmetic; for `C<=1e-8`, that term is `>=-C`.
+   Non-negative first-OFE runoff and residue only lower `fin`. Hence
+   `fin<=P+M+1e-8`. This is no lower bound and never infers active `fin`.
+5. Inactive is proven only when both sequential expressions are finite and no
+   larger than `1e-6`: `U64=(P+1e-8_f64)+M` and
+   `U32=((P as f32)+1e-8_f32)+(M as f32)`. It creates neither `fin` nor any
+   numerical water. First day, active, hourly, uncertain, or excluded regimes
+   retain their existing behavior.
+6. It uses sealed production-PMET provenance, not bare `pmet.is_some()`: the
+   authoritative runner-owned PMET producer result bound to its exact ET
+   payload, demand/components/canopy/residue/snapshot and run/day/lane
+   generation, or the canonical orchestrator-compute route. The consumer
+   rechecks payload equality, PMET-vs-PT mode, snapshot day and existing
+   cleanup/commit custody. PT/manual and arbitrary supplied PMET are excluded;
+   payload equality alone is not custody and does not prove producer origin;
+   the private producer-minted receipt plus identity is custody and equality
+   is revalidation.
+
+Required vectors include both f64/f32 cutoff sides and cast overflow; both carry
+branches; zero and positive R/runoff; P/M/L source-threshold disagreement;
+missing/negative P/M/L/K and wrong stage/custody; sealed runner PMET, PT/manual,
+and arbitrary-PMET negatives; replay, failed-day rollback, successful commit;
+and an opt-in p313 prefix independently reconstructing water and biomass operands.
+
 ## Invariant Guard Map
 
 | Invariant ID | Guard class | Enforcement path | Failure behavior | Gate impact | Evidence |
@@ -293,7 +345,7 @@ WB17 mutates ET boundary surfaces deterministically:
 | `INV-EVAP-023` | governance | First-large longer-season `Ep` divergence classifier spanning candidate/baseline WAT rows and multi-day trace `pmet.ep_m`/`Etp`/`Ep`/`Ui`/`Ws`/plant/storage context | Explicit `HOLD` when seasonal `Ep` ownership is assigned without first-divergence evidence, or when WB17 identities close but ownership is still assigned to WB17 publication/PMET seam | HPHYS0265 first-divergence localization gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-024` | governance | Post-lateral/pre-SWU stress-threshold classifier spanning `Etp`, `Ep`, `ΣUi`, `Ws`, effective `pltol`, `ul_i`, `pltol*ul_i`, post-lateral `theta_i`, and WB19 withdrawal overlap | Explicit `HOLD` when WB17 identities close and no baseline-authoritative stress-threshold defect is proven | HPHYS0267 stress-threshold lineage gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-025` | runtime + governance | PMET condensation-return/negative-`ep` boundary at WB17 top-layer storage and demand publication | Typed hard error / explicit `HOLD` when material-negative `pmet.es_m`/`pmet.ep_m` is published, condensation return is omitted from `wb18_perc_theta_0001`, or negative transpiration demand is forwarded | HPHYS0281 PMET condensation-return gate | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `INV-EVAP-026` | runtime + governance | Post-ET lower-layer upper-limit redistribution before WB19 and aggregate writeback | Typed hard error / explicit `HOLD` when lower-layer excess remains below WB19, is discarded, or uses stale/non-authoritative outside-water/frozen-water lineage | HPHYS0286 layer-retention/WB17-WB18 coupling gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `INV-EVAP-026` | runtime + governance | Post-ET lower-layer upper-limit redistribution before WB19 and aggregate writeback; strict-v1 baseline-IDAT Daily inactive source receipt | Typed hard error / explicit `HOLD` when lower-layer excess remains below WB19, is discarded, uses stale/non-authoritative outside-water/frozen-water lineage, or baseline-IDAT K/P/M/handoff/sealed-production-PMET custody is absent or conflicted | HPHYS0286 layer-retention/WB17-WB18 coupling gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-027` | governance | Cumulative row-to-row storage-budget classifier for ET ownership across `Ep`, `Es`, `Er`, storage, `D`, `latqcc`, snow, and `RM` masks | Explicit `HOLD` when WB17 ownership is asserted from same-day comparator deltas without cumulative budget evidence separating percolation, lateral, and excluded snow producer residuals | HPHYS0295 cumulative storage-budget gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-028` | governance + future integration | Vegetation Stage A/B/C ownership and compatibility-cutover validator | Explicit `HOLD` on vegetation soil mutation, potential-as-actual aliasing, duplicate ET debit, writable adapter feedback, or cutover without a real consumer and old-owner retirement | VEGETATION-BOUNDARY-AUTHORITY gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-EVAP-029` | runtime + contract regression | Depth-limited soil-withdrawal state/flux reconstruction | Preserve positive remainders; existing typed domain guards and M-E4 hard failure on unaccounted loss remain binding | Captured partial-depth tiny-storage vector, positive-remainder threshold boundaries, exact-depletion test, and real consumer closure | `[INFERENCE][Static]` |
@@ -478,6 +530,7 @@ remains `draft`; index completeness is not whole-contract approval.
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
 | `HPHYS0321-HOURLY-FIN-CAP-CADENCE-ADDENDUM` | `SC-EVAP-001.md#inv-evap-026` | `active` | `unpromoted-binding` | `INV-EVAP-026` | `flagged-binding-addition` | Pending dual review: hourly cap, final-hour ET, and exact unknown-selector guard only; no selector producer or qualification promotion. |
+| `BASELINE-IDAT-DAILY-ZERO-K-NO-IRS` | `SC-EVAP-001.md#baseline-idat-daily-zero-plant-capacity-no-irs-branch` | `active` | `unpromoted-binding` | `INV-EVAP-026` | `flagged-binding-addition` | Narrow inactive-only Daily receipt; its SC-PLANT-001#INV-PLANT-041, SC-PERC-001#INV-PERC-018, and SC-WATBAL-001#INV-WATBAL-106 dependencies preserve existing M-only/hourly authority and do not promote `fin` production. |
 | `WB13-COUPLING` | `SC-EVAP-001.md#wb13-daily-output-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-009, INV-EVAP-011, INV-EVAP-012, INV-EVAP-016, OBL-EVAP-C-001` | `none` | Finite nonnegative unit-consistent components and final flux lineage. |
 | `WB15-INTERCEPTION` | `SC-EVAP-001.md#wb15-canopy-interception-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-009, INV-EVAP-012, OBL-EVAP-C-001, OBL-EVAP-C-004` | `none` | Distinct interception ownership and typed invalid-boundary checks; retain all test obligations. |
 | `SIMIMPL21-STAGE-UPTAKE` | `SC-EVAP-001.md#simimpl21-wb11-et-stage-memory-and-root-uptake-authority-addendum` | `active` | `maps-to-existing-INV` | `INV-EVAP-013, OBL-EVAP-P-005, OBL-EVAP-C-005` | `none` | Stage and layer extraction lineage with contract-derived vector requirements. |
@@ -735,6 +788,7 @@ those artifacts support the decision but do not replace this authority.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `38` | `Codex` | Added the unpromoted strict-v1 baseline-IDAT Daily zero-plant-capacity inactive branch to `INV-EVAP-026`, preserving every existing M-only inactive/active/uncertain/hourly law and binding P/M, actual-compute, residue, custody, vectors, and downstream consumers. |
 | `2026-11-30` | `37` | `Codex` | Separate sealed no-IRS cap predicate with run/source/cleanup custody and conservative threshold comparisons; retain unknown and typed-invalid behavior, no numerical fin or lifecycle promotion. |
 | `2026-11-30` | `36` | `Codex` | HPHYS0321 correction: bound exact full-vector unknown-selector guard and clarified final-hour ET versus every-hour cap cadence. |
 | `2026-11-30` | `35` | `Codex` | Documentation/BEI correction only: added the retained INV-EVAP-025 condensation-return guard-map row, scoped the LAI `Etp` equation to manual ET consistent with PMET non-repartition, and normalized the RESIDUE-CV consumer-order BEI gate to schema `none` while retaining v32/v33 evidence. Reconciled GAP009/010 implementation wording and recorded the concrete INV026 selector-custody gap; no behavior, physical-law, tolerance or lifecycle change. |

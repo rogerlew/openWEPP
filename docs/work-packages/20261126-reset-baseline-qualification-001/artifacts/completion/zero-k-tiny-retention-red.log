@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.64s
+────────────
+ Nextest run ID 25fa757e-8e93-44fb-b838-fd0210f415fd with nextest profile: default
+    Starting 1 test across 1 binary (552 tests skipped)
+       START [         ] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership
+
+running 1 test
+
+thread 'tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership' (371536) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_dc01.rs:299:5:
+assertion `left == right` failed
+  left: 5e-13
+ right: 0.0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership ... FAILED
+
+failures:
+
+failures:
+    tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 552 filtered out; finished in 0.00s
+
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.006s] 1 test run: 0 passed, 1 failed, 552 skipped
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership
+error: test run failed

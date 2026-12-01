@@ -1,0 +1,42 @@
+{
+  "schema": "openwepp-mofe-day2-runoff-reconciliation-review-v1",
+  "evidence_class": "Ran: arithmetic reconstructed from zero-k-p313-mofe-identity-red-2.json; Static: current runoff.rs control-flow inspection",
+  "source_artifact": "artifacts/completion/zero-k-p313-mofe-identity-red-2.json",
+  "case": "optin precheck, sim_day_index=2, OFE=1",
+  "observed_operands_mm": {
+    "gross_rm": 1.0443382270075574e-10,
+    "interception": 0.0,
+    "frost_net_liquid_delta": -2.6583809924516366,
+    "frozen_before": 28.068031667648352,
+    "frozen_after": 30.726412660099996,
+    "ep": 0.03601962984984188,
+    "es": 0.045531795673345435,
+    "dp": 9.417314587223453,
+    "storage_before": 314.8672917275291,
+    "storage_after": 305.3684257148869,
+    "published_outlet_surface_export": 1.044338227007557e-10
+  },
+  "arithmetic": {
+    "frost_component": "frost_net_liquid_delta + frozen_after - frozen_before = 7.105427357601002e-15 mm",
+    "balance_input_before_terminal_surface_export": "gross_rm + frost_component = 1.0444092812811334e-10 mm",
+    "outputs_without_terminal_surface_export": "ep + es + dp = 9.498866012746641 mm",
+    "storage_delta": "storage_after - storage_before = -9.498866012642225 mm",
+    "residual_before_terminal_surface_export": "2.4868995751603507e-14 mm",
+    "residual_after_terminal_surface_export": "approximately -1.04409e-10 mm, agreeing in sign and magnitude with captured -1.0440892594942852e-10 mm"
+  },
+  "static_source_finding": {
+    "path": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs:1401-1426",
+    "finding": "For before>0, partition_runoff=0, and tiny positive retained liquid <= tolerance, reconciliation computes zero hourly_partition_runoff but skips the retained>tolerance full-clear path and returns before_m. This republishes a fully retained positive hourly source as runoff.",
+    "authority": [
+      "SC-WATBAL-001#TOL-WATBAL-009: full retention may clear the series when reconciled local runoff is zero; partial positive retention without hourly timing fails",
+      "SC-WATBAL-001#TOL-WATBAL-006: positive source-backed runoff may not be discarded"
+    ]
+  },
+  "scope_and_required_red": [
+    "full tiny positive retention with zero reconciled partition must clear the entire series and return zero",
+    "partial tiny positive retention with positive reconciled partition must fail without a timed retention producer",
+    "zero retention must retain the positive source-backed hourly series",
+    "a material positive/full-retention and a greater-than-tolerance case must retain the same branch semantics; no tolerance or solver change"
+  ],
+  "limits": "Compatibility mode fails earlier at the unrelated day-74 baseline-fin-selector guard; this artifact does not compare compatibility and opt-in outputs. It does not establish a new physical law or authorize timing redistribution."
+}

@@ -3277,6 +3277,76 @@ mod tests {
     }
 
     #[test]
+    fn baseline_idat_tlive_p313_actual_optin_prefix_completes_through_day_74() {
+        let _execution_guard = runner_execution_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _capture = MofeMiTestOperandCaptureGuard::enable();
+        reset_mofe_mi_test_operand_captures();
+        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let default_run_dir = copy_fixture_to_temp(&source, "compatibility_p313_day74_control");
+        let default_error = execute_hillslope_run_with_runtime_policy(
+            &HillslopeRunRequest {
+                run_dir: default_run_dir.clone(),
+                run_file: PathBuf::from("p313.run.toml"),
+                output_dir: default_run_dir.join("compatibility-day74-output"),
+                sidecar_policy: SidecarPolicy::Compat,
+                legacy_sidecar_discovery: false,
+                manifest_path: None,
+            },
+            &["openwepp-cli-hill".to_string()],
+            HillslopeRuntimeSelectionPolicy::new(
+                HillslopeRuntimeSelection::DirectProductionExecutor,
+                HillslopeDefaultRuntimeActivation::default(),
+            ),
+        )
+        .expect_err("the preserved default-compatibility p313 failure must remain visible");
+        eprintln!("P313_COMPATIBILITY_CONTROL={default_error}");
+        let compatibility_operands = take_mofe_mi_test_operand_captures();
+        let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_p313_day74");
+        let run_path = run_dir.join("p313.run.toml");
+        let runfile = fs::read_to_string(&run_path)
+            .expect("read temporary p313 runfile")
+            .replace(
+                "[inputs]",
+                "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
+            );
+        fs::write(&run_path, runfile).expect("write temporary baseline-IDAT selector");
+
+        let optin_error = execute_hillslope_run_with_runtime_policy(
+            &HillslopeRunRequest {
+                run_dir: run_dir.clone(),
+                run_file: PathBuf::from("p313.run.toml"),
+                output_dir: run_dir.join("baseline-idat-tlive-day74-output"),
+                sidecar_policy: SidecarPolicy::Compat,
+                legacy_sidecar_discovery: false,
+                manifest_path: None,
+            },
+            &["openwepp-cli-hill".to_string()],
+            HillslopeRuntimeSelectionPolicy::new(
+                HillslopeRuntimeSelection::DirectProductionExecutor,
+                HillslopeDefaultRuntimeActivation::default(),
+            ),
+        )
+        .expect_err("RED: actual opt-in p313 execution must complete the day-74 prefix");
+        let optin_operands = take_mofe_mi_test_operand_captures();
+        let capture = serde_json::json!({
+            "schema": "openwepp-zero-k-p313-mofe-identity-red-v1",
+            "compatibility_error": default_error.to_string(),
+            "optin_error": optin_error.to_string(),
+            "compatibility_precheck_operands": compatibility_operands,
+            "optin_precheck_operands": optin_operands,
+        });
+        if let Some(path) = std::env::var_os("NEXTEST_OPENWEPP_ZERO_K_MI_CAPTURE_PATH") {
+            fs::write(&path, format!("{}\n", serde_json::to_string_pretty(&capture).expect("serialize M-I RED capture")))
+                .expect("write requested M-I RED capture");
+        }
+        eprintln!("ZERO_K_MI_RED_CAPTURE={}", serde_json::to_string(&capture).expect("serialize M-I RED capture"));
+        panic!("RED: actual opt-in p313 execution must complete the day-74 prefix: {optin_error}");
+    }
+
+    #[test]
     fn interception_biomass_mode_absent_and_explicit_compatibility_are_identical_and_unknown_fails() {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml");

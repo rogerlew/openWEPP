@@ -291,6 +291,67 @@ fn hourly_partition_reconciliation_clears_full_frost_retention_without_timing() 
 }
 
 #[test]
+fn hourly_partition_reconciliation_preserves_tiny_retention_ownership() {
+    let tiny_m = 5.0e-13;
+
+    let mut tiny_full = [0.0; 24];
+    tiny_full[3] = tiny_m;
+    assert_eq!(
+        crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+            &mut tiny_full,
+            0.0,
+            tiny_m,
+        )
+        .expect("positive fully retained liquid has no residual hourly runoff"),
+        0.0
+    );
+    assert_eq!(tiny_full, [0.0; 24]);
+
+    let mut tiny_partial = [0.0; 24];
+    tiny_partial[3] = tiny_m * 2.0;
+    assert_eq!(
+        crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+            &mut tiny_partial,
+            tiny_m,
+            tiny_m,
+        )
+        .expect_err("positive partial retention requires timed producer custody"),
+        DirectRuntimeError::MissingDirectUpstream {
+            upstream: "hourly frost-retention timing for partial positive runoff"
+        }
+    );
+    assert_eq!(tiny_partial[3].to_bits(), (tiny_m * 2.0).to_bits());
+
+    let mut tiny_unretained = [0.0; 24];
+    tiny_unretained[3] = tiny_m;
+    assert_eq!(
+        crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+            &mut tiny_unretained,
+            tiny_m,
+            0.0,
+        )
+        .expect("zero retention preserves source-backed tiny runoff"),
+        tiny_m
+    );
+    assert_eq!(tiny_unretained[3].to_bits(), tiny_m.to_bits());
+
+    let mut material_mismatch = [0.0; 24];
+    material_mismatch[3] = 0.002;
+    assert_eq!(
+        crate::direct_runtime::test_reconcile_hourly_partition_runoff_profile(
+            &mut material_mismatch,
+            0.0,
+            0.001,
+        )
+        .expect_err("incomplete retained ownership must fail ledger closure"),
+        DirectRuntimeError::DirectClosureToleranceExceeded {
+            field: "runoff_partition.hourly_partition_runoff_m"
+        }
+    );
+    assert_eq!(material_mismatch[3].to_bits(), 0.002_f64.to_bits());
+}
+
+#[test]
 fn hourly_partition_reconciliation_rejects_partial_daily_frost_timing() {
     let mut hourly = [0.0; 24];
     hourly[2] = 0.006;

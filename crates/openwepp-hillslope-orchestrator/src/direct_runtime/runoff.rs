@@ -1414,7 +1414,11 @@ pub(super) fn reconcile_hourly_partition_runoff_profile(
             field: "runoff_partition.hourly_partition_runoff_m",
         });
     }
-    if frost_retained_local_liquid_m > tolerance_m {
+    // Retention is source ownership, not a numeric comparison: even a
+    // sub-tolerance positive retained depth must remove a fully retained
+    // source from the hourly runoff publication.  Tolerance above has already
+    // adjudicated agreement between the independently accumulated ledgers.
+    if frost_retained_local_liquid_m > 0.0 {
         if partition_runoff_m == 0.0 {
             *hourly_runoff_m = [0.0; DC01_HOUR_BIN_COUNT];
             return Ok(0.0);

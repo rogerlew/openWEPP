@@ -1,0 +1,23 @@
+{
+  "archive_sha256": "d7127d85fe61928ecc17d03309b45ce689fe6872b18e4d5c6c43d5e28b7e4388",
+  "files": {
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/manifest.md": "150188d26a8787a2c0de0004e3a4c28389dfcc91948afa654e3edd7dcca29dad",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/p313.run.toml": "e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+    "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796110833852180711/snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/manifest.md": "150188d26a8787a2c0de0004e3a4c28389dfcc91948afa654e3edd7dcca29dad",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/p313.run.toml": "1c31414d0882b69dcccbbb344f903c22348865080d96a5f525784bc643af37ac",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+    "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796110833924352577/snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba"
+  }
+}
