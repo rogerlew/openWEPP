@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 supported HOLD corrections verified and preserved locally.
+Status: 2026-11-30 renewed HOLD resolution in progress from af0100d13.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
 exact tested source `81105a55901ddf7bee05890613a9e54f691983da`; runtime source
@@ -32,8 +32,9 @@ and stale analytical-peak authority reconciled; WATBAL deferred rows reduced
 normalized seed versus emitted FC grids, irrigation metres/public-mm and
 standard-frost activation are explicit. Remaining six rows are WB14/WB15 whole
 regime/surface/rule reconciliation; no blanket promotion. Narrow SC-SOIL
-companion corrections leave its pre-existing29unit-metadata findings and
-missingBEI unchanged, as directly compared before/after. These are unmet gates.
+v25 metadata correction now passes the unit checker (29 findings resolved);
+both independent reviews accepted it and9focused tests pass. Its missing BEI
+remains an unmet gate.
 A0 still rejects draft EVAP; nine advisories/broader inherited lint remain.
 
 Ran: terminal full workspace at81105a559 **2483PASS /1FAIL /36skip** out of
@@ -5570,3 +5571,83 @@ requires the named producer/history and compatibility-scope decisions, not a
 rerun allowance reset. Final collection after81105a559 changes only this record
 and evidence; tested runtime/contracts/tests stay unchanged. All commits remain
 local; no push or modification of the separate dirty `/workdir/openWEPP` checkout.
+
+
+## Renewed hold resolution — owner continuation, 2026-11-30
+
+Recovered clean local HEAD af0100d13; tested source81105a559 and runtime/cost
+source93ea75375 remain unchanged. Owner again directs continued hold resolution.
+Continue the named baseline-prefix investigation and existing-authority binding/
+metadata corrections within this record. Preserve the no-new-physics, no general
+crop/root/management migration, no changed physical fixtures/tolerances, no
+lifecycle-only promotion and no dependency-upgrade bounds. Campaign remains0/12
+with retry unused; this continuation does not reset allowances. All recorded
+performance targets and evidence limitations remain controlling.
+
+Initial bounded assignments: fin_resolution investigates available pinned-baseline
+p313 prefix diagnostic workflow and actual capacity/signed-PMET/carry lineage,
+read-only before any prospective run is adopted. sediment_resolution is sole
+source writer for SC-SOIL's29unit metadata findings: exact existing registry
+variables and aliases, preserving corrected-parser versus normalized-hydrology
+scope, no equation/registry/runtime changes. Parent integrates and separately
+examines the six remaining WATBAL regime bindings and SOIL BEI. Source writing
+stays serialized; independent correctness and QA reviewers are reused.
+
+Acceptance: exact unit/alias provenance, no hidden physical interpretation or
+status promotion; current strict units/BEI/admission/anti-evasion checks and
+relevant contract tests for documentation changes. Any later kernel change
+requires contract-first tests/red evidence, touched invariants/guards, bounded
+cost verification and full exact-source regression. Unchanged numerical/full
+and cost evidence may be reused only with explicit dependency/diff proof.
+A baseline diagnostic is not a production carry certificate or campaign run.
+
+### Adopted diagnostic protocol and unit-metadata checkpoint
+
+SC-SOIL v25 adds nine existing registry variables and twenty aliases only;
+`resume-soil-units-red.log` records29findings and the green log recordsPASS.
+Independent correctness and QA review remain required before acceptance.
+
+Adopt one bounded p313 passive baseline diagnostic: exact af0100d13 fixture
+bytes (soil9002, existing radiation clamp, six-year management/climate), pinned
+baseline dac3c950d8 and unchanged PMET sidecar, no wepp_ui. Reuse only the existing
+HPHYS0298 stdin template/protocol. One isolated source build and one execution
+per lane: pinned release, observer disabled, observer enabled. Capture
+initialization and first74days with round-trip decimal/REAL4 bits; retain
+complete branch/carry/capacity/raw signed PMET and daily-transition coverage.
+Require release/off/on standard product equality before interpreting trace.
+Infrastructure-only repair must retain the failed attempt and justification;
+no scientific reruns or physical-input changes. This diagnostic does not spend
+or reset the authentic0/12campaign allowance. Parameters/hashes/commands reside
+in `artifacts/completion/resume-p313-prefix/protocol.json` and raw artifacts.
+Baseline checkout remains untouched; isolated recoverable copy plus patch has
+package custody. hourly_impl owns diagnostic implementation; fin_resolution
+provided read-only advice and cannot independently accept its design.
+The result can establish actual baseline prefix history, not a day-number
+lookup or generic current-runtime carry certificate. Runtime is unchanged;
+existing500usCPU/550uswall completed-OFE-day targets remain unmet at campaign
+scope regardless of this diagnostic's outcome.
+
+### SC-SOIL unit checkpoint acceptance
+
+Correctness reviewer `/root/correctness` independently matched all nine variables
+and twenty aliases to `units_mod/boundary_catalog.rs`, verified corrected-parser
+versus normalized hydrology scope, and reran the unit checker PASS. QA reviewer
+`/root/qa` independently accepted the metadata-only diff. Both noted that bare
+red/green logs lacked argv/source attribution; `resume-soil-checks.json` now
+records exact base af0100d13, post-contract SHA256, cwd, argv and exits. QA
+verified this fix and accepted without findings. Parent confirmation: unitsPASS,
+BEI FAIL(missingindex), anti-evasionPASS. Focused nextest run6159a5aa:
+9/9PASS across hphys0208_fc_threshold_coupled_residual_contract,
+hphys0209_profilewp_adjudication_contract, auth07_fc_authority_cohort_contract,
+and auth11_required_suite_obligation_guards_contract; raw `resume-soil-focused.log`.
+Command uses existing pinned tools/dev/develop environment/retainedtarget and
+`cargo nextest run --test` for each named binary. No test filters/skips changed.
+
+QA verified full/cost evidence reuse: changes since81105a559 contain only this
+metadata, records and isolated diagnostic artifacts; no productionRust, physical
+fixtures, Cargo inputs or test profiles changed. Prior2483PASS/1FAIL/36skip full
+result remains FAIL and is not claimed as a fresh run. Cost source93ea unchanged.
+Diagnostic independent review additionally requires equal exit status and
+complete standard product/stdout/stderr byte identity (observer file excluded),
+no irrigation sidecars, named-variable observer arguments, read-only observation
+and raw-bit preservation checks. These criteria precede any diagnostic run.

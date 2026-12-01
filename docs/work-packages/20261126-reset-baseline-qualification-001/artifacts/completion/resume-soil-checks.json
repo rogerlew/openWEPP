@@ -1,0 +1,60 @@
+{
+  "base": "af0100d130459275e1832328fd481d552b60f5b1",
+  "source_identity": "base plus SC-SOIL-001 v25 metadata diff",
+  "contract_sha256": "5902c908204336030295777fe75b57f7a00f0c4c0fdaab16b2dbbe79a56af784",
+  "results": [
+    {
+      "name": "resume-soil-units-confirm",
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "name": "resume-soil-bei-confirm",
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "exit_code": 1
+    },
+    {
+      "name": "resume-antievasion",
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "worker_red": {
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+    ],
+    "source": "af0100d130459275e1832328fd481d552b60f5b1",
+    "log": "resume-soil-units-red.log",
+    "exit_code": 1
+  },
+  "worker_green": {
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+    ],
+    "source": "base plus v25 diff",
+    "log": "resume-soil-units-green.log",
+    "exit_code": 0
+  }
+}

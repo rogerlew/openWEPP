@@ -4,7 +4,7 @@ title: Soil State and Erodibility Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 24
+contract_version: 25
 producer_scope:
   - Soil-state evolution surfaces (roughness, ridge state, bulk density, porosity)
   - Infiltration-facing conductivity parameter surfaces (effective and saturated conductivity)
@@ -80,6 +80,15 @@ Out of scope:
 | `Ψsurf`, `cycles` | `kPa`, `count` | Surface-soil matric potential and freeze-thaw cycle count controlling freeze-thaw adjustment factors. | snow/freeze + soil coupling pathway | erodibility and conductivity adjustments |
 | `rr`, `So`, `Sd` | `m`, `m m^-1`, `m` | Roughness/slope/depression-storage relation consumed by runoff partition Eq. [4.3.4]. | soil + topography boundary | runoff partition depression-storage branch |
 | `Kiadj`, `Kradj`, `τcadj`, `Di`, `Df` | mixed | Soil erodibility outputs entering erosion continuity and detachment equations (Eq. [11.2.1]-[11.2.3], [11.3.10]). | soil boundary publisher | erosion continuity routines |
+| `ProfileDepth` | `mm` | Full-profile depth publication aggregate from the normalized corrected-layer grid. | WB13 profile projection | WAT/profile closure consumers |
+| `dg` | `m` | Per-layer thickness. Generic corrected-parser aliases retain parser/corrected provenance; unqualified WB11/WB18/WB19 consumers use only the normalized hydrology grid. | soil projection | constitutive and hydrology seed consumers |
+| `solthk` | `m` | Parsed per-layer soil thickness. | soil parser projection | corrected-layer diagnostics and constitutive consumers |
+| `thetdr` | `m^3 m^-3` | Per-layer wilting-point volumetric water content. | corrected soil projection | constitutive and profile-storage consumers |
+| `thetfc` | `m^3 m^-3` | Per-layer field-capacity volumetric water content. | corrected soil projection | constitutive and profile-storage consumers |
+| `por` | `m^3 m^-3` | Per-layer total porosity. | corrected soil projection | storage-capacity and constitutive consumers |
+| `ssc` | `m s^-1` | Per-layer saturated hydraulic conductivity. | soil projection | percolation and conductivity consumers |
+| `nsl` | `count` | Soil-layer count. | soil projection | WB11/WB19 and OFE-qualified layer consumers |
+| `sat` | `dimensionless` | Soil saturation-state/control scalar. | soil projection | OFE-qualified soil consumers |
 
 ## Invariants
 
@@ -146,6 +155,15 @@ required until implementation surfaces diverge.
 | `Ψsurf`, `cycles` | identity names | freeze-thaw control surfaces | chapter-declared units preserved | `[DIRECT][Static]` |
 | `rr`, `So`, `Sd` | identity names | runoff-coupling roughness/depression-storage surfaces | chapter-declared units preserved | `[DIRECT][Static]` |
 | `Di`, `Df` | identity names | erosion continuity coupling surfaces | chapter-declared units preserved | `[DIRECT][Static]` |
+| `ProfileDepth` | `ProfileDepth`; `hillslope_wat.ProfileDepth`; `wb13_profile_depth_mm`; `hillslope_wat.ProfileDepth:mm` | normalized WB13/WAT profile-depth publication | `mm` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `dg` | `dg_{idx4}`; `ofe{ofe}_dg_{idx4}` | corrected-parser per-layer thickness; OFE-qualified provenance remains distinct from the normalized hydrology seed grid | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `solthk` | `solthk_{idx4}`; `ofe{ofe}_solthk`; `ofe{ofe}_solthk_{idx4}` | parsed/corrected per-layer thickness provenance | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `thetdr` | `thetdr_{idx4}`; `ofe{ofe}_thetdr_{idx4}` | corrected-parser wilting-point provenance | `m^3 m^-3` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `thetfc` | `thetfc_{idx4}`; `ofe{ofe}_thetfc_{idx4}` | corrected-parser field-capacity provenance | `m^3 m^-3` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `por` | `por_{idx4}`; `ofe{ofe}_por_{idx4}` | corrected-parser porosity provenance | `m^3 m^-3` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `ssc` | `ssc_{idx4}`; `ofe{ofe}_ssc_{idx4}` | corrected-parser saturated-conductivity provenance | `m s^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `nsl` | `wb11_nsl`; `wb19_nsl`; `ofe{ofe}_nsl` | normalized hydrology layer count (`wb11`/`wb19`) and OFE-qualified parser provenance | `count` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `sat` | `ofe{ofe}_sat` | OFE-qualified saturation/control provenance | `dimensionless` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Allowed Degenerate States
 
@@ -511,6 +529,7 @@ promotes direct-theta cohort governance back to blocking Level-4 posture.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-11-30` | `25` | `Codex` | Added the existing canonical unit-registry declarations and aliases for profile-depth, layer, constitutive, conductivity, count, and saturation symbols; no equation, lifecycle, runtime, or Binding Exposure Index change. |
 | `2026-11-30` | `24` | `Codex` | Correct HPHYS0203 liquid alias under WATBAL095/FDHP01 and resolve H0208 normalized seed aliases under HPHYS0254; preserve parser constitutive aliases and separate frozen-store audits. |
 | `2026-06-07` | `23` | `Codex` | FQ1 amendment: added `INV-SOIL-017` requiring valid parser-layer corrected diagnostics to cover parser profile depth by extending the deepest normalized corrected interval, while preserving normalized hydrology seed-grid authority and fail-closed invalid-layer guards. |
 | `2026-06-02` | `22` | `Codex` | HPHYS0255 amendment: added `INV-SOIL-016` separating MOFE OFE-qualified soil provenance from unqualified active WB11 hydrology seed aliases and prohibiting static per-OFE storage synthesis. |
