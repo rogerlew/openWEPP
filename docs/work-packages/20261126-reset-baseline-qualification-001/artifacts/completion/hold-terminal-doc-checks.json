@@ -1,0 +1,145 @@
+{
+  "source": "81105a55901ddf7bee05890613a9e54f691983da",
+  "results": [
+    {
+      "check": "hold-terminal-units-EVAP",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-bei-EVAP",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-units-PERC",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-PERC-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-bei-PERC",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-PERC-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-units-SUBHYD",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-bei-SUBHYD",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-units-RUNOFFPART",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-bei-RUNOFFPART",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-units-WATBAL",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit_code": 0
+    },
+    {
+      "check": "hold-terminal-bei-WATBAL",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "hold-terminal-units-SOIL",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "hold-terminal-bei-SOIL",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "a0",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "1221200f181157bd8930b7fa97199b0d4683f68e",
+        "--head-ref",
+        "81105a55901ddf7bee05890613a9e54f691983da"
+      ],
+      "exit_code": 1
+    },
+    {
+      "check": "antievasion",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

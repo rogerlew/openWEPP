@@ -1,0 +1,33 @@
+{
+  "tested_source": "81105a55901ddf7bee05890613a9e54f691983da",
+  "cost_source": "93ea75375201721488cb9b7c78afdd91fa6c68a2",
+  "post_cost_source_diff": [
+    "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md",
+    "docs/specifications/science-contracts/contracts/SC-SOIL-001.md",
+    "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md",
+    "tests/integration/erod14_contract_authority_closure_contract.rs",
+    "tests/integration/snow_surface_eb04w_accumulation_melt_diagnostics_contract.rs"
+  ],
+  "runtime_build_input_changes": [],
+  "classification": "Three canonical contract reconciliations and two mechanical contract-test bindings; no production Rust/Cargo/physical fixture changes since cost cut. Same correctness and QA reviewers accepted narrow reuse.",
+  "full_run_argv": [
+    "cargo",
+    "nextest",
+    "run",
+    "--workspace",
+    "--profile",
+    "full",
+    "--no-fail-fast"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "environment": {
+    "entry": "tools/dev/develop",
+    "heavy": "tools/dev/heavy",
+    "CARGO_TARGET_DIR": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR": "/workdir/.cache/ow-cold",
+    "LD_LIBRARY_PATH_prefix": "/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib"
+  },
+  "campaign_model_invocations": 0,
+  "campaign_limit": 12,
+  "infrastructure_retry_used": false
+}

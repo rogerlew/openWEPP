@@ -1,0 +1,55 @@
+{
+  "evidence_class": "Ran: trace arithmetic and illustrative counterexamples only; no baseline model execution or claim of actual p313 negative raw ep.",
+  "trace": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-p313-bounded-wb15.jsonl",
+  "trace_sha256": "68f4a59316976fe26ad07db3762db5fd563163f9d1003e4e83b2be6e048e44a4",
+  "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+  "trace_rows": 74,
+  "day_indices": [
+    0,
+    73
+  ],
+  "current_capacity_unique_values": [
+    8.952254255712748e-05
+  ],
+  "day74_rain_m": 5.8193e-13,
+  "day74_routed_liquid_m": 4.1034893e-10,
+  "counterexamples": [
+    {
+      "illustrative_case": "capacity_decrease",
+      "capacity_m": 2e-08,
+      "prior_carry_m": 2e-06,
+      "plant_interception_m": 2e-08,
+      "residue_interception_m": 0,
+      "runoff_m": 0,
+      "fin_f64_m": 1.9804109308600004e-06,
+      "fin_f32_m": 1.9804110706900246e-06,
+      "cap_active_f64": true,
+      "cap_active_f32": true
+    },
+    {
+      "illustrative_case": "constant_capacity_after_negative_raw_ep",
+      "capacity_m": 8.952254255712748e-05,
+      "prior_carry_m": 9.452254255712748e-05,
+      "plant_interception_m": 8.952254255712748e-05,
+      "residue_interception_m": 0,
+      "runoff_m": 0,
+      "fin_f64_m": 5.000410930859999e-06,
+      "fin_f32_m": 5.000405053579016e-06,
+      "cap_active_f64": true,
+      "cap_active_f32": true
+    }
+  ],
+  "abstract_bound": "If 0<=prior C<=current K and residue/runoff nonnegative, IDAT A=min(K,P+M+C)>=C implies fin<=P+M. Constant K alone does not prove C<=K.",
+  "missing_premises": [
+    "baseline-authoritative prefix capacity lineage",
+    "initialized carry custody",
+    "nonincreasing PMET/SWU carry or explicit bound on negative raw ep additions"
+  ],
+  "provenance": [
+    "inidat.for:439 pintlv initialization",
+    "idat.for:290-312 current capacity and prior carry",
+    "evappm.for:458 signed raw plant demand",
+    "watbal.for:928 pintlv=plaint-ep",
+    "SC-EVAP-001 INV-EVAP-025 canonical nonnegative clamp is not proof of baseline signs"
+  ]
+}

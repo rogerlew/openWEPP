@@ -1,10 +1,10 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: 2026-11-30 HOLD resolution; bounded source corrections and supported
-binding repairs are ready for terminal validation. **QUALIFICATION HOLD**.
+Status: 2026-11-30 supported HOLD corrections verified and preserved locally.
+**FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
-production/test source at `93ea75375201721488cb9b7c78afdd91fa6c68a2` plus the
-reviewed documentation and two mechanical test-binding corrections below.
+exact tested source `81105a55901ddf7bee05890613a9e54f691983da`; runtime source
+and fixed cost binaries remain at `93ea75375201721488cb9b7c78afdd91fa6c68a2`.
 No push, separate `/workdir/openWEPP` untouched, authentic campaign **0/12**.
 
 Performance targets remain **500us CPU /550us wall per completed OFE-day**,
@@ -36,14 +36,21 @@ companion corrections leave its pre-existing29unit-metadata findings and
 missingBEI unchanged, as directly compared before/after. These are unmet gates.
 A0 still rejects draft EVAP; nine advisories/broader inherited lint remain.
 
-Ran at93ea: full2482PASS/2FAIL/36skip (760.436s). P102 passes; failures are
-p313day74 and the stale EROD14 RUNOFFPART enum assertion. The latter is now
-corrected to exact historical/no-live-ID/no-gate schema fields. Focused
-proof/hourly/layout34/34 and final erosion/alias/snow/AUTH1122/22PASS;
-touched strictClippy/format and affecteddoctestsPASS (zero doctest examples).
-Same independent correctness and QA reviewers accept the bounded source and
-binding fixes for final full execution. Terminal full regression pending;
-no p313, lifecycle, empirical or broader qualification acceptance is claimed.
+Ran: terminal full workspace at81105a559 **2483PASS /1FAIL /36skip** out of
+2484executed,747.373s,exit100. Sole failure is p313day74's missing baseline-fin
+selector. No new failure names versus pre-hold8b079d2bf; p102 and the intermediate
+EROD14 schema assertion are resolved. Focused proof/hourly/layout34/34 and final
+erosion/alias/snow/AUTH1122/22PASS; touched strictClippy/format and affected
+doctestsPASS (zero examples). Independent correctness and QA verify the fixes
+and final evidence, while retaining the full-regression and qualification HOLD.
+The36skips are prior34 plus2explicit ignored cost probes; profile filters unchanged.
+
+Next bounded work: establish producer-owned baseline canopy-carry or a rigorous
+prefix bound through day74, including initial carry, capacity transitions,
+signed raw PMET demand and SWU/non-SWU cleanup. Current constant canopy capacity
+and nonnegative openWEPP demand do not prove baseline carry bounds. Six WB14/WB15
+bindings separately require explicit retained compatibility-regime decisions.
+Neither can be cleared by a status edit or fabricated physical input.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -5461,3 +5468,105 @@ New exact libtest binaries are retained in
 records build path, retained path, hash, byte count, argv, affinity and protocol.
 Retain until hold resolution/reproduction is complete and retention review
 explicitly releases them. No cache/worktree cleanup or remote publication.
+
+
+## Terminal HOLD-resolution disposition — 2026-11-30
+
+Ran: `cargo nextest run --workspace --profile full --no-fail-fast` at frozen
+`81105a55901ddf7bee05890613a9e54f691983da`, run99e1c44b-cbbf-469e-b186-5a227e0d2c85,
+2484executed/2483PASS/1FAIL/36skip in747.373s, exit100. Retained
+[full log](artifacts/completion/hold-workspace-full-81105a559.log),
+[JUnit](artifacts/completion/hold-workspace-full-81105a559.junit.xml), and
+[exact failure comparison](artifacts/completion/hold-terminal-regression-comparison.json).
+The only failure remains `dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect`,
+with the typed missing upstream baseline-fin selector atday74. No failure names
+were introduced versus8b079d2bf; p102 and the intermediate EROD14 enum mismatch
+are resolved. No physical fixture, tolerance, required-suite posture or profile
+filter was changed. The two new skips are deliberate release-only cost probes,
+executed separately with their fixed protocols; existing profile excludes28tests
+and5binaries. Full means the repository's declared full profile, not zero skips.
+
+Exact-head [contract checks](artifacts/completion/hold-terminal-doc-checks.json):
+EVAP/PERC/SUBHYD/RUNOFFPART/WATBAL units PASS; strictBEI EVAP/PERC/SUBHYD/
+RUNOFFPART PASS, WATBAL FAIL with6deferred; SOIL FAIL29unitmetadata andmissingBEI.
+SOIL diagnostics are byte-equivalent before/after the narrow companion repair
+([comparison](artifacts/completion/hold-SOIL-inherited-check-comparison.json));
+inheritance is not a waiver. A0 FAIL remains EVAPin_review/draft. Anti-evasion
+PASS; AUTH11 is included in the22/22focused final batch and full run. Required
+A1/A3 families remain in the unchanged full-profile coverage; no new empirical
+or lifecycle conformance is claimed. Touched Clippy and format PASS; four
+changed-package doctest targets contain0examples and pass. Nine inherited
+advisories and broader unrelated lint remain outside this task's remedies.
+
+Cost: exact libtest binaries, SHA256s, CPUaffinity, argv and fixed batch counts
+are in [warm freeze](artifacts/completion/hold-cost-warm-frozen.json),
+[builder freeze](artifacts/completion/hold-cost-builder-frozen.json), and
+[proof freeze](artifacts/completion/hold-cost-proof-frozen.json). All three ran
+successfully at93ea75375. No production Rust changed through81105a559; both
+reviewers accept reuse of these bounded measurements, not relabeling the
+binary as an81105a build. All individual batch results remain in the matching
+result JSONs. WarmCPU7.7722us/OFE-day is a whole-libtest-process upper bound,
+including setup/warmup, with no subtraction; builderCPU39.9419us/build is not
+an OFE-day rate. Dailyproof and24-capHourly wall values have their distinct
+transaction denominators. Mixed proofCPU0.073243s/20000transactions is not
+per-scenario CPU. These do not establish authentic, cold, century,10/19-OFE
+scaling or whole-run acceptance. Original targets remain unmet as qualification
+evidence, not replaced by the much smaller warm diagnostic costs.
+
+Independent terminal reviews (same reviewers, no fresh wave):
+- /root/correctness inspected final source/full log/comparison/direct checks and
+  cost scope: “No remaining blocker to retaining the bounded corrections.
+  Overall qualification remains HOLD.” It independently verified each accepted
+  fix and the negative carry-bound finding below.
+- /root/qa inspected final evidence and source scope: “all bounded source,
+  authority-exposure, p102, no-IRS, EROD documentation, and mechanical assertion
+  fixes are accepted.” It explicitly retains overallFAIL/HOLD, p313, A0,
+  WATBAL/SOIL gaps, andcampaign0/12. Its earlier v2GO and call-site-log
+  attribution were corrected before final acceptance; failed drafts/logs remain.
+
+The remaining scientific boundary is concrete. Baseline `inidat.for:439`
+initializes pintlv; `idat.for:290–312` consumes priorcarry C with current
+capacityK; `watbal.for:334–368` evaluates scoped fin. If0<=C<=K, then
+A=min(K,P+M+C)>=C implies fin<=P+M for nonnegative residue/runoff. But all74
+current-model trace rows having K=8.952254255712748e-5m does not prove that
+premise for the pinned baseline. `evappm.for:458` allows signed raw ep;
+`watbal.for:918–940` can set Cnext=plaint−ep>K when ep<0. Capacity decline can
+also invalidate the bound. INV-EVAP-025's nonnegative clamp is an explicit
+openWEPP deviation, not evidence of baseline demand signs/carry. The
+[diagnostic](artifacts/completion/hold-p313-carry-bound-diagnostic.json) retains
+trace hash,74rows and independent f64/f32 illustrative counterexamples. They
+are not claims that a baseline p313 run actually encountered negative ep.
+Current source remains fail-closed; no proof widening was applied.
+
+Smallest supported next scientific scope: baseline-authoritative prefix carry
+custody through day74—C0, actual dailycapacity lineage and transitions, signed
+PMET ep, root/SWU and non-SWU branches, dailycommit/rollback, and either actual
+carry or a rigorously maintained bound. A scalar fin/GRNA migration is not a
+prerequisite merely to investigate that bound. Keep one physical owner; do not
+append an independently evolving shadow canopy store or replay case-specific
+reference answers. Require initialization, nonzero carry, capacity release,
+cutoff equality, negative-demand additions, identity/rollback and independent
+water-accounting vectors, then unchangedp313 regression and bounded runtime cost.
+This needs physical producer/history custody absent from the present runtime;
+current WB15 flux snapshots cannot supply it by documentation alone. General
+crop/root/management migration is not implicitly authorized; only actual
+selected dependencies justify expansion.
+
+The six remaining documentation rows are a distinct decision. Modern production
+hourly source custody is already settled by WATBAL102/103/106. WATBAL105 retains
+observed-target compatibility, so absence from the direct runner cannot delete
+that authority. Specify whether legacy scalar/observed-target behavior remains
+supported execution, diagnostic-only, or explicitly retired. WB15 must separately
+scope vdmt-proxy, native producer-owned foliar biomass (PLANT038), and pinned-IDAT
+tlive; they are not interchangeable. Define interception flux versus carried
+storage and scalar+S versus current hourly source custody. A six-row regime
+matrix with selectors, operands/owners, outputs, guards and required vectors
+must precede complete BEI exposure; no generic mapping or status promotion.
+
+Disposition: supported in-envelope corrections and bounded feasibility evidence
+are complete and recoverable; baseline qualification remainsFAIL/HOLD. Authentic
+p61/p102 campaign remains0/12, infrastructure retry unused. The follow-on
+requires the named producer/history and compatibility-scope decisions, not a
+rerun allowance reset. Final collection after81105a559 changes only this record
+and evidence; tested runtime/contracts/tests stay unchanged. All commits remain
+local; no push or modification of the separate dirty `/workdir/openWEPP` checkout.
