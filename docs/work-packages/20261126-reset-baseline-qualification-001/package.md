@@ -6432,3 +6432,25 @@ EVAP PASS, WATBAL retains six previously documented deferred entries.
 Freeze source for immediate full correctness at this critical increment.
 No zero-K production code yet; no completed-trajectory cost or qualification
 claim. Subsequent proof implementation waits for collection of this regression.
+
+
+Ran full correctness at7157934e22eacdb3f992212bf86e165df96815a3:
+2494executed/2492PASS/2FAIL/36skip,759.638testseconds (794.520s process
+including build). Rawlog/copiedJUnit/resultJSON/summary retained under
+`zero-k-retention-full-7157934e2*`. Exactly the original compatibility p313
+and added opt-in p313 RED fail at day74 missing baseline-fin selector; no
+other failure. Historical ancestry correction now passes full regression.
+Retention prerequisite accepted independently by correctness and QA at final
+cut: day2 outlet0, reconstructed residual2.4868995751603507e-14mm below1e-11.
+QA accepted cfg(test) default-off scoped precheckcapture. Initial rejected
+guardordering and initial failure logs remain preserved, not overwritten.
+
+Contract checks at7157934e2: threeunitPASS, EVAP/PERC strictBEIPASS, WATBAL
+strictPASS-DEFERRED(rc1,sixexistingfollowons); A0FAIL EVAPdraft. Sourcefreeze
+released after evidencecollection; zero_k_implementation solewriter resumes
+accepted newpredicate with actualoptin RED now isolated to day74. Immutable
+PMET producer outputs/provenance must be revalidated, while legitimate stage/
+growth projections are distinguished from substitution. Existing PMET cleanup
+and successful daycommit remain the transaction boundary; no physicalhistory
+added. All targets/campaignholds unchanged, authentic0/12. Current production
+retention fix cost not yet remeasured; combined nextincrement cost required.
