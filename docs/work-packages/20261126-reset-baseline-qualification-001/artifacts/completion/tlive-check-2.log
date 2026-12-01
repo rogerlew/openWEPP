@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0277]: `?` couldn't convert the error to `errors::HillslopeCliError`
+   --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:265:75
+    |
+194 | ) -> Result<RetainedDirectPublication, HillslopeCliError> {
+    |      ---------------------------------------------------- expected `errors::HillslopeCliError` because of this
+...
+264 |         .commit_baseline_idat_tlive_after_stream(execution.row_count)
+    |          ------------------------------------------------------------ this has type `Result<_, errors::HillslopeCliError>`
+265 |         .map_err(|error| direct_publication_day_input_build_error(&error))?;
+    |          -----------------------------------------------------------------^ the trait `From<DirectRuntimeError>` is not implemented for `errors::HillslopeCliError`
+    |          |
+    |          this can't be annotated with `?` because it has type `Result<_, DirectRuntimeError>`
+    |
+note: `errors::HillslopeCliError` needs to implement `From<DirectRuntimeError>`
+   --> crates/openwepp-runner/src/errors.rs:286:1
+    |
+286 | pub enum HillslopeCliError {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: the question mark operation (`?`) implicitly performs a conversion on the error value using the `From` trait
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error

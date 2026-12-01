@@ -5,6 +5,7 @@ struct DirectProductionGrowthCropScheduleAuthority {
     jdharv: u16,
     jdplt: u16,
     jdstop: u16,
+    mgtopt: u8,
     forest_phenology: Option<DirectProductionForestPhenologyAuthority>,
 }
 
@@ -38,7 +39,7 @@ fn direct_production_typed_growth_crop_schedule_authority(
         0,
         366,
     )?;
-    let (jdstop, _mgtopt) = if schedule_imngmt == 2 {
+    let (jdstop, mgtopt) = if schedule_imngmt == 2 {
         (
             direct_growth_projection_required_integral_u16(
                 management_projection,
@@ -72,6 +73,7 @@ fn direct_production_typed_growth_crop_schedule_authority(
         jdharv,
         jdplt,
         jdstop,
+        mgtopt,
         forest_phenology,
     })
 }

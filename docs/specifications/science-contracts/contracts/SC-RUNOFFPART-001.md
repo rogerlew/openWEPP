@@ -4,7 +4,7 @@ title: Surface Runoff Partition Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 51
+contract_version: 52
 producer_scope:
   - Event-scale infiltration accounting and rainfall-excess partition surfaces
   - Depression-storage satisfaction/release and runoff onset transition surfaces
@@ -515,6 +515,7 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 | Surface | Symbols |
 |---|---|
 | Plant runtime interception inputs | `cancov`, `lai`, `vdmt` |
+| Baseline-IDAT optional interception input | strict-v1 `interception_biomass_mode=baseline_idat_tlive`, prior committed `tlive`, pre-growth `cancov`/`lai` |
 | Hyetograph forcing inputs | `ninten` or `nbrkpt`; `timem_####`; `intsty_####` |
 | Runoff reconciliation outputs | `I`, `wb12_infiltration`, `Q`, `wb12_runoff_closure_delta`, `wb12_runoff_reconciled` |
 
@@ -523,9 +524,10 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 1. Compute hyetograph rainfall first (`wb14_hyetograph_rainfall`) from subdaily
    forcing.
 2. Compute canopy interception from plant runtime state using Eq. [5.1.2]
-   lineage (Chapter-5 coupling) with biomass proxy
-   `VE_raw = vdmt * 10000`, capped to `VE = min(VE_raw, 8000)` for
-   interception-equation evaluation only:
+   lineage (Chapter-5 coupling). Compatibility uses `VE_raw = vdmt * 10000`;
+   strict-v1 `baseline_idat_tlive` uses only prior committed `VE_raw = tlive *
+   10000` under `SC-PLANT-001#INV-PLANT-041`. Both cap to `VE = min(VE_raw,
+   8000)` for interception-equation evaluation only:
    - `Ipot = cancov * ((0.000627 * VE - 3.73349e-8 * VE^2) / 1000)`
 3. Apply interception-before-infiltration coupling:
    - `I = min(Ipot, wb14_hyetograph_rainfall)` for `lai > 0` and `cancov > 0`
@@ -540,6 +542,15 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
      finite and non-negative
 6. Missing/non-finite/out-of-domain canopy symbols are invalid runoff states.
    Silent defaults/clamps are prohibited.
+7. The optional baseline-IDAT lane may consume only its typed prior committed
+   `tlive` before same-day growth. Zero is a valid input and yields its ordinary
+   zero capacity; `vdmt`/`hia` derivation, native foliar biomass, or a post-growth
+   preview are not aliases. Unselected compatibility behavior is unchanged.
+8. That lane is direct-Daily, single-OFE `lanuse=1` established-perennial
+   zero-increment (`imngmt=2`, `jdplt=0`, `jdstop=0`, `mgtopt=3`, finite
+   dual-receipt `be=0`) only. Missing/non-finite or negative `tlive`, a phase
+   breach, non-receipted transition, native conflict, or other regime selection
+   hard-fails; it cannot fall through to `vdmt`.
 
 ### WB15 Typed Guard Codes
 
@@ -560,6 +571,9 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 4. Out-of-domain canopy interception symbol (`cancov`, `lai`, negative/non-finite
    `vdmt`) or coupled runoff-closure overflow
    hard-fails with `HKERNEL-WB14-RUNOFF-E-003`.
+5. Strict-v1 baseline-IDAT vector uses a prior committed zero `tlive` despite
+   positive `cancov`/`lai`, yielding zero plant capacity without compatibility
+   fallback; unsupported scope/action and non-finite/negative `tlive` fail.
 
 ## IRRIG10 Irrigation Runtime Coupling Addendum
 
@@ -1026,6 +1040,7 @@ row requiring new binding promotion.
 ## Revision History
 
 | Date UTC | Version | Author | Change |
+| `2026-11-30` | `52` | `Codex` | Contract-first WB15 cross-binding for the opt-in baseline-IDAT `tlive` lane: exact prior-commit phase, selector/scope and fallback prohibition; no interception equation or compatibility/native behavior change. |
 |---|---|---|---|
 | `2026-11-30` | `51` | `Codex` | Reconcile WB16/EROD13 with existing hourly peak authority: internal depth-rate versus public volumetric units, hydraulic-or-inflow activation, historical analytical-only rules/vectors, unchanged typed guards and current hourly vectors. |
 | `2026-11-30` | `50` | `Codex` | Use schema-defined historical/nonbinding BEI labels for the already deleted EROD14 arm; no revived or removed obligation and no validator change. |

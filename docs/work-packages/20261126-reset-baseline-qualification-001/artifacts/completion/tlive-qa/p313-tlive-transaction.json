@@ -1,0 +1,14 @@
+{
+  "after_rollback": {
+    "count": 1,
+    "pending": null
+  },
+  "count_before_rollback": 0,
+  "late_post_consumption_failure": true,
+  "pending_before_rollback": 0,
+  "retry_after_successful_executor_commit": {
+    "count": 1,
+    "pending": null
+  },
+  "schema": "openwepp-baseline-idat-tlive-test-transaction-v1"
+}

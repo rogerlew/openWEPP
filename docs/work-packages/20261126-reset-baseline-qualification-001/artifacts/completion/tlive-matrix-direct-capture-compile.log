@@ -1,0 +1,62 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: unused doc comment
+  --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:13:1
+   |
+13 | / /// Test-only, verbatim arithmetic receipt capture for the private TLIVE lane.
+14 | | /// It is deliberately unavailable to production: QA needs the operands that
+15 | | /// reached both arithmetic paths, not a reconstruction from published water.
+   | |_----------------------------------------------------------------------------^
+   |   |
+   |   rustdoc does not generate documentation for macro invocations
+   |
+   = help: to document an item produced by a macro, the macro must produce the documentation as part of its expansion
+   = note: `#[warn(unused_doc_comments)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `f64_arithmetic`
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:183:13
+    |
+183 |         let f64_arithmetic = baseline_idat_tlive_zero_increment_receipt_f64(growth_state_before, perennial)?;
+    |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_f64_arithmetic`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `f32_arithmetic`
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:184:13
+    |
+184 |         let f32_arithmetic = baseline_idat_tlive_zero_increment_receipt_f32(growth_state_before, perennial)?;
+    |             ^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_f32_arithmetic`
+
+warning: multiple fields are never read
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2926:5
+     |
+2925 | struct BaselineIdatTliveReceiptArithmetic<T> {
+     |        ---------------------------------- fields in this struct
+2926 |     tmax: T, tmin: T, radly: T, lai: T, extnct: T, btemp: T, otemp: T, watstr: T,
+     |     ^^^^     ^^^^     ^^^^^     ^^^     ^^^^^^     ^^^^^     ^^^^^     ^^^^^^
+2927 |     gdd: T, par: T, reg: T, ddm: T,
+     |     ^^^     ^^^     ^^^     ^^^
+     |
+     = note: `BaselineIdatTliveReceiptArithmetic` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 3 warnings (run `cargo fix --lib -p openwepp-runner` to apply 2 suggestions)
+warning: `openwepp-runner` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.63s
+────────────
+ Nextest run ID d0663bf0-00e2-430d-b7ef-2401538960d2 with nextest profile: default
+    Starting 1 test across 14 binaries (284 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_real4_receipt_rejects_cast_overflow_before_zero_multiply
+
+running 1 test
+test hillslope::tests::baseline_idat_tlive_real4_receipt_rejects_cast_overflow_before_zero_multiply ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_real4_receipt_rejects_cast_overflow_before_zero_multiply
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 284 skipped

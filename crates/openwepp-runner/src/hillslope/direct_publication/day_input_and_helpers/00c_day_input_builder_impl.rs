@@ -9,6 +9,24 @@ const SNOW_STAGE3_COMPLETE_CARRIER_SHADOW_ENV: &str =
     "OPENWEPP_SNOW_STAGE3_COMPLETE_CARRIER_SHADOW";
 const SNOW_STAGE3_EVALUATION_OPERATOR_ENV: &str =
     "OPENWEPP_SNOW_STAGE3_EVALUATION_OPERATOR";
+
+// Test-only, verbatim arithmetic receipt capture for the private TLIVE lane.
+// It is deliberately unavailable to production: QA needs the operands that
+// reached both arithmetic paths, not a reconstruction from published water.
+#[cfg(test)]
+std::thread_local! {
+    static BASELINE_IDAT_TLIVE_TEST_RECEIPTS: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[cfg(test)]
+fn reset_baseline_idat_tlive_test_receipts() {
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow_mut().clear());
+}
+
+#[cfg(test)]
+fn take_baseline_idat_tlive_test_receipts() -> Vec<serde_json::Value> {
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| std::mem::take(&mut *receipts.borrow_mut()))
+}
 #[derive(Clone, Debug)]
 struct CanopyResearchTraceConfig {
     path: std::ffi::OsString,
@@ -107,8 +125,146 @@ struct DirectProductionGrowthBuildState {
     native_canopy_daily: Option<openwepp_plant_phenology::ForestCanopyDailyResult>,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct BaselineIdatTliveConsumerReceipt {
+    tlive_kg_m2: f64,
+    canopy_cover_fraction: f64,
+    leaf_area_index: f64,
+}
+
 #[allow(dead_code)]
 impl<'a> DirectProductionDayInputBuilder<'a> {
+    /// Construct the narrow baseline-IDAT receipt before same-day growth is
+    /// previewed for publication.  The two arithmetic paths are deliberately
+    /// evaluated independently: casting a successful f64 result is not the
+    /// default-REAL*4 proof required by INV-PLANT-041.
+    fn baseline_idat_tlive_consumer_receipt(
+        &self,
+        lane_index: usize,
+        growth_state_before: DirectGrowthStateSurface,
+        perennial: &DirectGrowthInputs<DeferredEtDemand>,
+    ) -> Result<BaselineIdatTliveConsumerReceipt, HillslopeCliError> {
+        let receipt = self
+            .baseline_idat_tlive_receipts
+            .borrow()
+            .get(lane_index)
+            .copied()
+            .ok_or_else(|| direct_growth_failure("baseline_idat_tlive receipt lane is missing"))?;
+        if !receipt.committed_tlive_kg_m2.is_finite() || receipt.committed_tlive_kg_m2 < 0.0 {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive prior committed TLIVE must be finite and nonnegative",
+            ));
+        }
+        if perennial.active_context == DirectGrowthActiveContext::Inactive
+            || perennial.active_action != DirectGrowthAction::None
+            || perennial.planting_day != 0
+            || perennial.stop_day != 0
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive rejects scheduled plant/stop/cut/grazing/override transitions",
+            ));
+        }
+        if perennial.beinp != 0.0 || !perennial.beinp.is_finite() {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires finite BEINP==0 before the growth receipt",
+            ));
+        }
+        let canopy_cover_fraction = growth_state_before.canopy_cover_fraction;
+        let leaf_area_index = growth_state_before.leaf_area_index;
+        if !canopy_cover_fraction.is_finite()
+            || !(0.0..=0.999).contains(&canopy_cover_fraction)
+            || !leaf_area_index.is_finite()
+            || leaf_area_index < 0.0
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires finite pre-growth cancov in [0,0.999] and LAI >= 0",
+            ));
+        }
+        let f64_arithmetic = baseline_idat_tlive_zero_increment_receipt_f64(growth_state_before, perennial)?;
+        let f32_arithmetic = baseline_idat_tlive_zero_increment_receipt_f32(growth_state_before, perennial)?;
+        #[cfg(not(test))]
+        let _ = (f64_arithmetic, f32_arithmetic);
+        #[cfg(test)]
+        capture_baseline_idat_tlive_test_receipt(
+            lane_index,
+            receipt,
+            growth_state_before,
+            f64_arithmetic,
+            f32_arithmetic,
+        );
+        Ok(BaselineIdatTliveConsumerReceipt {
+            tlive_kg_m2: receipt.committed_tlive_kg_m2,
+            canopy_cover_fraction,
+            leaf_area_index,
+        })
+    }
+
+    fn stage_baseline_idat_tlive_candidate(
+        &self,
+        day_index: usize,
+        lane_index: usize,
+    ) -> Result<(), HillslopeCliError> {
+        if !self.baseline_idat_tlive {
+            return Ok(());
+        }
+        let receipt = self.baseline_idat_tlive_receipts.borrow().get(lane_index).copied()
+            .ok_or_else(|| direct_growth_failure("baseline_idat_tlive candidate lane is missing"))?;
+        if receipt.committed_day_count == u64::MAX
+            || receipt.pending_day_index.is_some()
+            || usize::try_from(receipt.committed_day_count).ok() != Some(day_index)
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires the next uncommitted day; replay, skip, and concurrent candidates are unsupported",
+            ));
+        }
+        self.baseline_idat_tlive_receipts.borrow_mut()[lane_index].pending_day_index = Some(day_index);
+        Ok(())
+    }
+
+    fn commit_baseline_idat_tlive_after_day(
+        &self,
+        day_index: usize,
+        lane_index: usize,
+    ) {
+        if !self.baseline_idat_tlive {
+            return;
+        }
+        let mut receipts = self.baseline_idat_tlive_receipts.borrow_mut();
+        let Some(receipt) = receipts.get_mut(lane_index) else { return; };
+        if receipt.pending_day_index == Some(day_index) {
+            receipt.pending_day_index = None;
+            receipt.committed_day_count += 1;
+        }
+    }
+
+    fn rollback_baseline_idat_tlive_pending_candidates(&self) {
+        if self.baseline_idat_tlive {
+            for receipt in self.baseline_idat_tlive_receipts.borrow_mut().iter_mut() {
+                receipt.pending_day_index = None;
+            }
+        }
+    }
+
+    fn reconcile_baseline_idat_tlive_receipts(
+        &self,
+        expected_day_count: usize,
+    ) -> Result<(), HillslopeCliError> {
+        if !self.baseline_idat_tlive {
+            return Ok(());
+        }
+        let expected = u64::try_from(expected_day_count)
+            .map_err(|_| direct_growth_failure("baseline_idat_tlive expected day count overflow"))?;
+        if self.baseline_idat_tlive_receipts.borrow().iter().any(|receipt| {
+            receipt.pending_day_index.is_some()
+                || receipt.committed_day_count != expected
+                || receipt.committed_tlive_kg_m2 != 0.0
+        }) {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive receipt reconciliation requires every committed Daily generation and no pending candidate",
+            ));
+        }
+        Ok(())
+    }
     fn new(
         climate_request: &'a HillslopeClimateRuntimeRequest,
         climate_span: &'a ClimateRunSpanSummary,
@@ -154,6 +310,11 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
                 .then(|| std::cell::RefCell::new(vec![None; persistent_lane_count])),
             winter_hourly_geometry: seed_authority.winter_hourly_geometry,
             sturm_climate_class,
+            baseline_idat_tlive: seed_authority.baseline_idat_tlive,
+            baseline_idat_tlive_receipts: std::cell::RefCell::new(vec![
+                BaselineIdatTliveReceipt::COLD_START;
+                seed_authority.lanes.len()
+            ]),
         })
     }
 
@@ -165,6 +326,11 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let canopy = self.forest_canopy_state.borrow().get(lane_index).cloned();
         let research = self.canopy_research_pending.borrow().get(lane_index).copied();
         let snow = self.snow_stage3_persistent_state.as_ref().and_then(|state| state.borrow().get(lane_index).cloned());
+        let baseline_tlive = self
+            .baseline_idat_tlive_receipts
+            .borrow()
+            .get(lane_index)
+            .copied();
         let result = self.build_candidate(frame, day_index, lane_index);
         if result.is_err() {
             if let Some(before) = residue { self.residue_cover_state.borrow_mut()[lane_index] = before; }
@@ -172,6 +338,9 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             if let Some(before) = research { self.canopy_research_pending.borrow_mut()[lane_index] = before; }
             if let (Some(state), Some(before)) = (&self.snow_stage3_persistent_state, snow) {
                 state.borrow_mut()[lane_index] = before;
+            }
+            if let Some(before) = baseline_tlive {
+                self.baseline_idat_tlive_receipts.borrow_mut()[lane_index] = before;
             }
         }
         result
@@ -206,6 +375,17 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             &forcing,
             lane,
         )?;
+        let baseline_idat_tlive_receipt = if self.baseline_idat_tlive {
+            let receipt = self.baseline_idat_tlive_consumer_receipt(
+                lane_index,
+                growth_state_before,
+                &perennial_growth_inputs,
+            )?;
+            self.stage_baseline_idat_tlive_candidate(day_index, lane_index)?;
+            Some(receipt)
+        } else {
+            None
+        };
         let residue_cover_projection = self.residue_cover_projection_for_build(
             authority,
             day,
@@ -290,11 +470,21 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let interception_inputs = DirectCanopyInterceptionInputs {
             hyetograph_rainfall_m: snow_liquid.post_winter_rain_m,
             interception_rainfall_input_m: snow_liquid.post_winter_rain_m,
-            canopy_cover_fraction: growth_state_for_publication.canopy_cover_fraction,
-            leaf_area_index: growth_state_for_publication.leaf_area_index,
-            interception_live_biomass_kg_m2: direct_growth_interception_live_biomass_from_state(
-                growth_state_for_publication,
-            )?,
+            canopy_cover_fraction: baseline_idat_tlive_receipt
+                .map_or(growth_state_for_publication.canopy_cover_fraction, |receipt| {
+                    receipt.canopy_cover_fraction
+                }),
+            leaf_area_index: baseline_idat_tlive_receipt
+                .map_or(growth_state_for_publication.leaf_area_index, |receipt| {
+                    receipt.leaf_area_index
+                }),
+            interception_live_biomass_kg_m2: if let Some(receipt) = baseline_idat_tlive_receipt {
+                receipt.tlive_kg_m2
+            } else {
+                direct_growth_interception_live_biomass_from_state(
+                    growth_state_for_publication,
+                )?
+            },
         };
         let interception_state = compute_direct_canopy_interception(interception_inputs)
             .map_err(|source| direct_publication_runtime_error(&source))?;
@@ -2724,6 +2914,154 @@ fn direct_production_growth_state_for_publication(
             .map_err(|source| direct_publication_runtime_error(&source));
     }
     Ok(growth_state_before)
+}
+
+// These are the pinned baseline growth constants used by the producer receipt;
+// keep this local check independent of the public preview implementation so a
+// finite f64 preview cannot mask a default-REAL*4 overflow/NaN.
+const BASELINE_IDAT_PAR_RAD_SCALE: f64 = 0.02092;
+const BASELINE_IDAT_PAR_LAI_OFFSET: f64 = 0.05;
+const BASELINE_IDAT_DDM_SCALE: f64 = 0.0001;
+
+#[derive(Clone, Copy)]
+#[allow(dead_code)]
+struct BaselineIdatTliveReceiptArithmetic<T> {
+    tmax: T, tmin: T, radly: T, lai: T, extnct: T, btemp: T, otemp: T, watstr: T,
+    gdd: T, par: T, reg: T, ddm: T,
+}
+
+fn baseline_idat_tlive_zero_increment_receipt_f64(
+    before: DirectGrowthStateSurface,
+    inputs: &DirectGrowthInputs<DeferredEtDemand>,
+) -> Result<BaselineIdatTliveReceiptArithmetic<f64>, HillslopeCliError> {
+    let tave = (inputs.temperature_max_c + inputs.temperature_min_c) * 0.5;
+    let thermal_span = inputs.otemp - inputs.btemp;
+    let gdd = (tave - inputs.btemp).max(0.0);
+    let required = [
+        ("radly", inputs.radiation_mj_m2),
+        ("lai", before.leaf_area_index),
+        ("extnct", inputs.extnct),
+        ("gdd", gdd),
+        ("otemp-btemp", thermal_span),
+        ("watstr", inputs.water_stress),
+    ];
+    if required.iter().any(|(_, value)| !value.is_finite()) || thermal_span <= 0.0 {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive f64 receipt requires finite radly/lai/extnct/gdd/thermal-span/watstr",
+        ));
+    }
+    let temp_ratio = (gdd / thermal_span).min(1.0);
+    let temstr = (std::f64::consts::FRAC_PI_2 * temp_ratio).sin().clamp(0.0, 1.0);
+    let reg = inputs.water_stress.min(temstr);
+    let par = BASELINE_IDAT_PAR_RAD_SCALE
+        * inputs.radiation_mj_m2
+        * (1.0
+            - (-inputs.extnct * (before.leaf_area_index + BASELINE_IDAT_PAR_LAI_OFFSET))
+                .exp());
+    let ddm = BASELINE_IDAT_DDM_SCALE * inputs.beinp * par;
+    if !temp_ratio.is_finite()
+        || !temstr.is_finite()
+        || !reg.is_finite()
+        || !par.is_finite()
+        || !ddm.is_finite()
+        || ddm != 0.0
+    {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive f64 receipt requires finite PAR/REG and exact zero increment",
+        ));
+    }
+    Ok(BaselineIdatTliveReceiptArithmetic { tmax: inputs.temperature_max_c, tmin: inputs.temperature_min_c, radly: inputs.radiation_mj_m2, lai: before.leaf_area_index, extnct: inputs.extnct, btemp: inputs.btemp, otemp: inputs.otemp, watstr: inputs.water_stress, gdd, par, reg, ddm })
+}
+
+// Baseline REAL*4 arithmetic intentionally converts each source operand before
+// evaluation; the receipt immediately rejects non-finite converted values.
+#[allow(clippy::cast_possible_truncation)]
+#[allow(clippy::approx_constant)] // pinned legacy default-REAL*4 1.5708 literal
+fn baseline_idat_tlive_zero_increment_receipt_f32(
+    before: DirectGrowthStateSurface,
+    inputs: &DirectGrowthInputs<DeferredEtDemand>,
+) -> Result<BaselineIdatTliveReceiptArithmetic<f32>, HillslopeCliError> {
+    let tmax = inputs.temperature_max_c as f32;
+    let tmin = inputs.temperature_min_c as f32;
+    let btemp = inputs.btemp as f32;
+    let otemp = inputs.otemp as f32;
+    let radly = inputs.radiation_mj_m2 as f32;
+    let lai = before.leaf_area_index as f32;
+    let extnct = inputs.extnct as f32;
+    let watstr = inputs.water_stress as f32;
+    let beinp = inputs.beinp as f32;
+    let temperature_sum = tmax + tmin;
+    let tave = temperature_sum * 0.5;
+    let thermal_span = otemp - btemp;
+    let gdd_raw = tave - btemp;
+    let gdd = gdd_raw.max(0.0);
+    let required = [
+        radly,
+        lai,
+        extnct,
+        temperature_sum,
+        tave,
+        gdd_raw,
+        gdd,
+        thermal_span,
+        watstr,
+        beinp,
+    ];
+    if required.iter().any(|value| !value.is_finite()) || thermal_span <= 0.0 {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive REAL*4 receipt requires finite radly/lai/extnct/gdd/thermal-span/watstr",
+        ));
+    }
+    let stress_argument = 1.5708_f32 * gdd / thermal_span;
+    if !stress_argument.is_finite() {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive REAL*4 receipt has non-finite pinned temperature-stress argument",
+        ));
+    }
+    let temstr_raw = stress_argument.sin();
+    let temstr = if temstr_raw < 0.0 { 0.0 } else { temstr_raw };
+    let reg = watstr.min(temstr);
+    let exparg = -(extnct * (lai + BASELINE_IDAT_PAR_LAI_OFFSET as f32));
+    let exptrm = exparg.exp();
+    let par = (BASELINE_IDAT_PAR_RAD_SCALE as f32) * radly * (1.0 - exptrm);
+    let ddm = (BASELINE_IDAT_DDM_SCALE as f32) * beinp * par;
+    if !temstr_raw.is_finite()
+        || !temstr.is_finite()
+        || !reg.is_finite()
+        || !exparg.is_finite()
+        || !exptrm.is_finite()
+        || !par.is_finite()
+        || !ddm.is_finite()
+        || ddm != 0.0
+    {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive REAL*4 receipt requires finite PAR/REG and exact zero increment",
+        ));
+    }
+    Ok(BaselineIdatTliveReceiptArithmetic { tmax, tmin, radly, lai, extnct, btemp, otemp, watstr, gdd, par, reg, ddm })
+}
+
+#[cfg(test)]
+fn capture_baseline_idat_tlive_test_receipt(
+    lane_index: usize,
+    receipt: BaselineIdatTliveReceipt,
+    before: DirectGrowthStateSurface,
+    f64_receipt: BaselineIdatTliveReceiptArithmetic<f64>,
+    f32_receipt: BaselineIdatTliveReceiptArithmetic<f32>,
+) {
+    let f32_value = |value: f32| serde_json::json!({"value": value, "bits": value.to_bits()});
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow_mut().push(serde_json::json!({
+            "schema": "openwepp-baseline-idat-tlive-test-receipt-v1",
+            "lane_index": lane_index,
+            "prior_committed_tlive_kg_m2": receipt.committed_tlive_kg_m2,
+            "prior_committed_tlive_bits": receipt.committed_tlive_kg_m2.to_bits(),
+            "committed_day_count_before": receipt.committed_day_count,
+            "pending_day_index_before": receipt.pending_day_index,
+            "pre_growth": {"cancov": before.canopy_cover_fraction, "lai": before.leaf_area_index},
+            "final_writer": {"beinp": 0.0, "adjusted_be": 0.0, "yld_zero_proven_by_admission": true},
+            "f64": {"tmax": f64_receipt.tmax, "tmin": f64_receipt.tmin, "radly": f64_receipt.radly, "lai": f64_receipt.lai, "extnct": f64_receipt.extnct, "btemp": f64_receipt.btemp, "otemp": f64_receipt.otemp, "watstr": f64_receipt.watstr, "gdd": f64_receipt.gdd, "par": f64_receipt.par, "reg": f64_receipt.reg, "ddm": f64_receipt.ddm},
+            "f32": {"tmax": f32_value(f32_receipt.tmax), "tmin": f32_value(f32_receipt.tmin), "radly": f32_value(f32_receipt.radly), "lai": f32_value(f32_receipt.lai), "extnct": f32_value(f32_receipt.extnct), "btemp": f32_value(f32_receipt.btemp), "otemp": f32_value(f32_receipt.otemp), "watstr": f32_value(f32_receipt.watstr), "gdd": f32_value(f32_receipt.gdd), "par": f32_value(f32_receipt.par), "reg": f32_value(f32_receipt.reg), "ddm": f32_value(f32_receipt.ddm)}
+        })));
 }
 
 fn advance_native_canopy_with_checked_height(

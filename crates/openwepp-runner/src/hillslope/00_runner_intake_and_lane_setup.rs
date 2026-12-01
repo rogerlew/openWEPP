@@ -532,9 +532,19 @@ struct HillslopeRunfileDocument {
     run_name: String,
     unit_system: String,
     #[serde(default)]
+    interception_biomass_mode: InterceptionBiomassMode,
+    #[serde(default)]
     inputs: HillslopeRunfileInputs,
     #[serde(default)]
     outputs: HillslopeRunfileOutputs,
+}
+
+#[derive(Debug, Deserialize, Clone, Copy, Default, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum InterceptionBiomassMode {
+    #[default]
+    CompatibilityVdmt,
+    BaselineIdatTlive,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -599,6 +609,7 @@ struct RunfileSidecarOverrides {
 struct RunfileExecutionConfig {
     schema: String,
     run_name: String,
+    interception_biomass_mode: InterceptionBiomassMode,
     soil_path: PathBuf,
     management_path: PathBuf,
     slope_path: PathBuf,

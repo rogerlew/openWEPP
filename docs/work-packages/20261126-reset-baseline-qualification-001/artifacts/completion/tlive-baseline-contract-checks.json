@@ -1,0 +1,74 @@
+[
+  {
+    "source": "c32bfbbba",
+    "domain": "PLANT",
+    "check": "units",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "/workdir/.cache/ow-cold/tlive-contract-baseline/SC-PLANT-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "source": "c32bfbbba",
+    "domain": "PLANT",
+    "check": "bei",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "/workdir/.cache/ow-cold/tlive-contract-baseline/SC-PLANT-001.md"
+    ],
+    "exit_code": 1
+  },
+  {
+    "source": "c32bfbbba",
+    "domain": "RUNOFFPART",
+    "check": "units",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "/workdir/.cache/ow-cold/tlive-contract-baseline/SC-RUNOFFPART-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "source": "c32bfbbba",
+    "domain": "RUNOFFPART",
+    "check": "bei",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "/workdir/.cache/ow-cold/tlive-contract-baseline/SC-RUNOFFPART-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "source": "c32bfbbba",
+    "domain": "WATBAL",
+    "check": "units",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "/workdir/.cache/ow-cold/tlive-contract-baseline/SC-WATBAL-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "source": "c32bfbbba",
+    "domain": "WATBAL",
+    "check": "bei",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "/workdir/.cache/ow-cold/tlive-contract-baseline/SC-WATBAL-001.md"
+    ],
+    "exit_code": 1
+  }
+]

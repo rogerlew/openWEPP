@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.22s
+────────────
+ Nextest run ID 1ded3256-e4fe-4c54-80f5-d0216f5aceff with nextest profile: default
+    Starting 1 test across 14 binaries (284 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+running 1 test
+
+thread 'hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer' (4057751) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3240:9:
+assertion `left == right` failed: the actual pre-growth consumer must emit one arithmetic receipt
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer ... FAILED
+
+failures:
+
+failures:
+    hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.01s
+
+        FAIL [   0.020s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.021s] 1 test run: 0 passed, 1 failed, 284 skipped
+        FAIL [   0.020s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+error: test run failed

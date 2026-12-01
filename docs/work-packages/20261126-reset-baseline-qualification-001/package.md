@@ -1,7 +1,7 @@
 # R0 — Reset baseline consumer and cost qualification
 
 Status: 2026-11-30 soil holds resolved; baseline-prefix diagnostic accepted.
-Production carry extension is blocked on canonical TLIVE producer/regime authority.
+Owner adopted the baseline-IDAT TLIVE lane; contract-first implementation is active.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`;
 exact tested source `81105a55901ddf7bee05890613a9e54f691983da`; runtime source
@@ -5949,3 +5949,208 @@ The nextbehaviorchoice is pending with the owner: adopt a separatebaseline-IDAT
 TLIVElane with validzero/prior-commit timing while retainingcompatibility,
 or preservecurrentbehavior and thep313HOLD. No dependentimplementation proceeds
 without that choice; remainingindependentfixes/evidence here are complete.
+
+
+## Owner-adopted baseline-IDAT TLIVE lane
+
+Owner explicitly answered: "yes, proceed with baseline-IDAT tlive lane".
+This adopts the previously presented narrow producer/phase/consumer correction,
+while preserving existing compatibility separately. Recovered clean c32bfbbba
+on existing ecohydrology-reset in /workdir/openWEPP-ecohydrology-reset. No new
+branch/worktree, push, or edits to the separate dirty /workdir/openWEPP checkout.
+The prior unaccepted patch is historical proposal evidence, not live authority.
+
+Intent is implementation: distinct typed baseline TLIVE, valid zero, pinned
+cold-start seed, pre-IDAT prior-commit consumer timing, named necessary later
+growth/senescence/reset transitions with transactional commit/rollback. Explicit
+regime selection precedes execution; no numerical-failure fallback between
+baseline-IDAT, retained vdmt compatibility and native foliar-mass regimes.
+No general crop/root/management migration, surrogate physics, calibration,
+physical-fixture edits, tolerance relaxation, dependency upgrades or shadow
+canopy-water store. Initial scope/selector and any unsupported transitions are
+to be declared canonically before Rust changes. Baseline provenance remains
+dac3c950d8b16cc73774bf5ce2e7e11f80baac70.
+
+After the producer is established, implement only the justified Daily inactive
+history predicate from the prior reviewed mathematics if needed for hold
+resolution: dual-format union upper bound round(round(P+1e-8)+M), canonical
+capacity/raw-PMET receipts and commit custody, no numerical fin fabrication.
+Zero canonical TLIVE must be admitted as a real value, not a missing-input
+fallback. Existing active no-IRS/hourly predicates and typed unknown behavior
+remain. All implementation-relevant canonical authority is amended first,
+then meaningful RED tests, then code and independent review.
+
+carry_bound is sole source writer; parent owns package/integration and reuses
+correctness and QA reviewers. Initial checkpoint is exact regime/transition
+source mapping and contract diff; production edits await that checkpoint and
+pre-implementation evidence. Validation includes real builder/consumer tests,
+valid-zero/phase/compatibility separation, named transition and rollback cases,
+carry-proof recurrence/precision/replay negatives, independent water/biomass
+operand reconstruction, touched A0/A1/A3 gates, strict touched Clippy/format,
+full workspace correctness and fresh frozen bounded cost after production edits.
+The inherited full2483PASS/1FAIL/36skip and old runtime/cost93ea are historical;
+modified production cannot reuse them as new acceptance. Retain every first
+failure; scope-specific ambiguity remains typed HOLD, not guessed continuation.
+
+Performance remains prerequisite:500us CPU/550us wall completed OFE-day;
+182.625CPU/210wall seconds ten-OFE-century; nativeET250us; cold750/1500/2500us;
+RSS128+16/OFE MiB; scaling<=12/<=2.2. New lane cost NOT MEASURED. Warm prior
+7.7722usCPU upper is diagnostic only. Authentic p61/p102 campaign0/12 and retry
+unspent; no campaign until A0 admission, no allowance reset. Current scientific
+implementation status NOT_IMPLEMENTED for this lane; calibration/identifiability
+NOT_APPLICABLE (no fitted parameters introduced). Full qualification remainsHOLD.
+
+Adopted interface/phase detail: strict-v1 optional top-level
+`interception_biomass_mode="baseline_idat_tlive"`; absent or explicit
+`compatibility_vdmt` preserves existing compatibility behavior. Native remains
+its existing separate producer and a conflicting baseline option is typed
+invalid. This is an explicit pre-execution selection, never numerical fallback.
+New-lane tests use temporary runfile copies with the selector; original physical
+fixtures and existing compatibility regression expectations are not silently
+changed to hide their HOLD. The new lane consumes prior committed TLIVE/canopy
+before same-day growth, consistent with IDAT before watbal and PMET at495 before
+growth at884; it must not synthesize a pre-IDAT value from current growth preview.
+Later source-backed updates are committed transactionally. Exact supported
+transition matrix remains the author's next canonical checkpoint.
+
+
+Static transition checkpoint (baseline dac3c950): advisor fin_resolution found
+that cropland annual/perennial senescence preserves TLIVE (GROW689–799),
+perennial planting and cutting preserve TLIVE (PTGRP246–333,564–590), and
+GROW867 decline is rangeland-only. Existing generic growth reset/senescence
+cannot serve as a baseline TLIVE producer. Exact active addition requires
+baseline branch predicates, adjusted BE and radiation units. Writer is revising
+authority before production; correctness reviewer independently checks scope.
+A narrower candidate is the algebraic zero-increment regime: BEINP=0 and
+YLD<=0 imply BE=0 in perennial YLDOPT271–285; cold-start zero is preserved
+by every reachable cropland preserve/reset/add-zero transition. This is under
+review, not accepted or implemented, and must retain finite arithmetic guards,
+management/land-use custody, and explicit opt-in. No baseline trace lookup or
+claim of complete canopy trajectory equivalence is permitted.
+
+Ran baseline contract checks against exact c32bfbbba copies (raw
+`artifacts/completion/tlive-baseline-contract-checks.json` and companion logs):
+PLANT and RUNOFFPART units PASS; RUNOFFPART strict BEI PASS. PLANT strict BEI
+has two inherited failures in the external-litter row (invalid classification
+and external invariant reference absent from core). These are not introduced
+by TLIVE and remain visible; no blanket binding deletion/refresh is authorized.
+
+
+Implementation checkpoint: adopt the narrow exact zero-increment envelope,
+not general positive TLIVE evolution. Static independent correctness review
+supports cold-start zero plus exhaustive cropland preserve/reset/add-zero
+outcomes without reconstructing the exact thermal branch, provided final
+shared BE writer custody and finite f64/default-REAL4 intermediates are proven.
+Initial selection requires Daily/single-OFE established cropland perennial,
+BEINP=0/YLD=0, and the canonical management exclusions; no fixture-ID logic.
+Correctness requested full YLDOPT shared-writer anchors; QA requested explicit
+finite/nonnegative TLIVE consumer guards. Writer owns these corrections and
+real-consumer RED before production. Parser RED executed one test and failed
+on the missing selector, as intended; earlier bare libtest exact-filter attempt
+executed zero tests and is not RED evidence.
+
+Ran draft1 contract checks: all three unit checks PASS; RUNOFFPART strict BEI
+PASS. PLANT retains exactly its two baseline findings; WATBAL retains its six
+baseline deferred bindings. Raw `tlive-draft1-*` and baseline WATBAL logs are
+retained. These checks do not establish runtime conformance or qualification.
+
+
+Static correctness fix verification (correctness reviewer): authority checkpoint
+GO after expanded shared-BE YLDOPT anchors and explicit finite/nonnegative
+TLIVE consumer guards. This accepts authority only, not runtime or qualification.
+Ran meaningful real-consumer initialization RED: one test failed at strict-v1
+unknown top-level selector (nextest rc100). Retained exact argv/output in
+`artifacts/completion/tlive-red/real-consumer-selector-red.log`; malformed earlier
+attempt is separately retained and excluded from acceptance. Test scope is day0
+initialization only, not a falsely claimed committed 74-day prefix. Production
+implementation GO issued within the reviewed zero-invariant envelope. Two
+independent runtime/evidence reviews and required checks remain pending.
+
+
+Internal implementation reassessment: carry_bound delivered selector plumbing
+and day0 initialization GREEN (1/1), but explicitly reported temporary bool-to-
+zero wiring without required receipt, phase, guard or transaction custody.
+This is not accepted implementation. After repeated status-only returns and a
+routine patch-context mismatch, source ownership transferred to tlive_impl;
+carry_bound stopped writes. Parent continues integration, QA owns only
+`artifacts/completion/tlive-qa/`. No source reset or acceptance relaxation.
+The authority checkpoint and valid RED evidence remain reusable. Required
+runtime tests, dual reviews, full correctness and new-mode cost remain pending.
+
+
+Static early runtime review (correctness, independent): HOLD. Three high
+findings accepted for correction: REAL4 receipt used current Rust temperature
+clamping instead of pinned GROW `sin(1.5708*gdd/span)`; receipt advanced only
+after the entire stream rather than each successful day; unconditional finite
+YLD projection altered default compatibility admission. Medium: schedule
+parameter equality did not establish crop identity. Reviewer confirmed actual
+WB15 canopy/LAI now comes from the pre-growth state and native fallback is
+excluded. tlive_impl owns fixes; same reviewer will verify them. Required
+per-day custody may use the existing orchestrator frame commit boundary; this
+is within adopted TLIVE state scope and does not authorize new physics.
+
+Independent QA static preparation retained under `artifacts/completion/tlive-qa`:
+source census, literal fixture operands, and f64/f32 literal checks. Precise
+senescence branch exclusion is GROW751 `lanuse=1 && imngmt=2`; GROW867 is
+outside that pair. Static inputs/census do not substitute for runtime receipts,
+consumer evidence or rollback tests. No implementation acceptance yet.
+
+
+Supported internal continue decision after review corrections: receipt staging
+now occurs per day and the post-frame-commit observer is infallible; crop identity
+has been added. Correctness re-review found remaining high issues: runner still
+validated raw YLD unconditionally; REAL4 PAR used a commented-out legacy exp
+branch; postcommit mismatch silently returned without terminal reconciliation.
+Accepted fixes are conditional YLD extraction, active baseline direct-exp law,
+and explicit final receipt completeness check. Lane-D-active exclusion must
+also be canonical and verified against actual p313 execution. These are concrete
+in-scope corrections, not new scientific methods; continue to tests/review.
+Only the day0 consumer and compatibility intake checks have executed PASS;
+whole-day late-consumer failure/retry and broader negatives remain pending.
+Development-wrapper banner shows its default before inner env overrides; actual
+CARGO_TARGET_DIR must be captured inside the executed shell, not inferred from
+that banner. Parent verified the prescribed `develop env ... bash -c` yields
+the pinned day202 target and owned scratch directory.
+
+
+Ran pinned-target executor transaction test: one PASS in
+`tlive-executor-transaction.log` (also repeated after reconciliation correction
+in `tlive-executor-transaction-2.log`). Intentional late consumer failure clears
+pending receipt; retry commits one day. Ran REAL4 cast-overflow negative: one
+PASS in `tlive-real4-overflow.log`. These focused results do not replace full
+matrix/review. Added final receipt reconciliation before stream finish and
+canonical Lane-D-active exclusion; same-reviewer verification remains pending.
+Writer tlive_impl preserved its runtime draft but returned without remaining
+test/capture matrix, citing effort rather than a scientific blocker. Parent
+continued authorized work and transferred sole source writing to tlive_tests
+for the bounded matrix/helper/test-only capture deliverable. QA retains only
+its artifact directory. No new owner authorization is required for these
+mandatory tests; no campaign or acceptance allowance is reset.
+
+
+Static correctness cut accepted against base
+c32bfbbbaeb60d4f9805caf23fb3a7ddc5d6d1dc plus current scoped diff: no open
+high/medium runtime source blocker. Same reviewer verified optional raw YLD
+compatibility isolation, exact active GROW REAL4 arithmetic, per-day staged
+receipt with infallible post-frame commit, pending rollback and terminal
+reconciliation, and canonical Lane-D exclusion. Reviewer also verified actual
+arithmetic capture (no duplicated third formula), thread-local isolation and
+rollback snapshot before retry. Executed acceptance remains pending the full
+mode/admission/chronology matrix, QA reconstruction, strict lint, full regression
+and cost. The new BEI row remains unpromoted until both reviews close, then
+maps-to-existing-INV is the required binding disposition; no lifecycle promotion.
+
+
+Runtime source freeze for integration validation: named admission matrix passes
+against actual p313 seed authority (BE/YLD/domain/management/cadence/OFE/crop
+identity/native negatives; repeated identical crop accepted). Actual default vs
+explicit compatibility WB15/growth inputs are bit-identical. Lane-D rejection,
+replay/skip/pending/terminal reconciliation, real executor rollback/retry, and
+positive-GDD/PAR/REG plus REAL4 overflow vectors pass. Latest combined evidence:
+`tlive-matrix-final-two.log`; strict runner Clippy PASS after precise documented
+legacy literal/cast allowances and extraction of the added stream guard helper.
+Formatting executed; prior strict-lint failures are retained, not called inherited.
+QA independent actual-capture reconstruction PASS for f64 values and f32 bits,
+with the limited one-day consumer/transaction claim in its JSON. Both reviewers
+are checking the final focused cut. Full workspace, touched orchestrator Clippy,
+A0 and release cost follow on frozen source; authentic remains0/12.

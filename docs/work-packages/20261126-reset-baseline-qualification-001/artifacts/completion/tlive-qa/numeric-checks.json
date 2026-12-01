@@ -1,0 +1,14 @@
+{
+  "kind": "independent static literal check; not a producer receipt",
+  "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+  "fixture": "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man",
+  "literals": {
+    "beinp": {"f64": 0.0, "f32": 0.0, "finite_f64": true, "finite_f32": true},
+    "yld": {"f64": 0.0, "f32": 0.0, "finite_f64": true, "finite_f32": true},
+    "btemp": {"f64": 2.0, "f32": 2.0, "finite_f64": true, "finite_f32": true},
+    "otemp": {"f64": 20.0, "f32": 20.0, "finite_f64": true, "finite_f32": true},
+    "otemp_minus_btemp": {"f64": 18.0, "f32": 18.0, "finite_f64": true, "finite_f32": true},
+    "extnct": {"f64": 0.45, "f32": 0.44999998807907104, "finite_f64": true, "finite_f32": true}
+  },
+  "conclusion": "The static BE/YLD zero premise and selected literal operands are representable and finite in f64/f32. Runtime RADLY, LAI, WATSTR, PAR, REG and the exact shared-writer value require a consumer-side dual-precision receipt; this file does not substitute for it."
+}

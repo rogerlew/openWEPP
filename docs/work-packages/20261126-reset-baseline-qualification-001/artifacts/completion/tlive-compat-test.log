@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID f70d4a51-e1f9-4c84-a0f1-2b08c0970849 with nextest profile: default
+    Starting 1 test across 14 binaries (282 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::no_irs_p313_actual_intake_has_direct_daily_pmet_scope
+
+running 1 test
+test hillslope::tests::no_irs_p313_actual_intake_has_direct_daily_pmet_scope ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.02s
+
+        PASS [   0.022s] (1/1) openwepp-runner hillslope::tests::no_irs_p313_actual_intake_has_direct_daily_pmet_scope
+────────────
+     Summary [   0.023s] 1 test run: 1 passed, 282 skipped

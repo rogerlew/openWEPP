@@ -192,11 +192,7 @@ fn execute_direct_publication_stream(
     day_input_builder: &DirectProductionDayInputBuilder<'_>,
     streaming_targets: &DirectPublicationStreamingTargets,
 ) -> Result<RetainedDirectPublication, HillslopeCliError> {
-    let mut stream_sink = DirectPublicationStreamingSink::create(
-        frame.identity,
-        metadata.clone(),
-        streaming_targets,
-    )?;
+    let mut stream_sink = create_direct_publication_stream_sink(frame, &metadata, streaming_targets)?;
     let wat5_subhourly_requested = streaming_targets.wat_subhourly.is_some();
     // Lane D ACTIVE owner (SC-OFEROUTE-001 rev 46): explicit active opt-in
     // or conditional default activation when every scheduled lane carries
@@ -204,8 +200,7 @@ fn execute_direct_publication_stream(
     // legacy/off; mixed authority fails closed before streaming.
     let (laned_active_enabled, laned_active_profile_enabled) =
         configure_laned_active_execution(frame, day_input_builder)?;
-    // Lane D seam shadow (INV-OFEROUTE-012 activation increment):
-    // opt-in, diagnostics-only; geometry from the Wave-1 operand seeds.
+    reject_baseline_idat_tlive_laned_active(laned_active_enabled, day_input_builder)?;
     let mut laned_shadow = if crate::hillslope::laned_shadow::LanedShadowCollector::env_enabled() {
         Some(crate::hillslope::laned_shadow::LanedShadowCollector::new(
             day_input_builder.laned_shadow_geometry()?,
@@ -213,8 +208,8 @@ fn execute_direct_publication_stream(
     } else {
         None
     };
-    let execution = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
-        .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
+    let execution_result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
             frame,
             metadata,
             |frame, day_index, lane_index| {
@@ -257,8 +252,19 @@ fn execute_direct_publication_stream(
                     }
                 })
             },
-        )
-        .map_err(|source| direct_production_runtime_error(&source))?;
+            |_frame, day_index, lane_index| {
+                day_input_builder
+                    .commit_baseline_idat_tlive_after_day(day_index, lane_index);
+            },
+        );
+    let execution = match execution_result {
+        Ok(execution) => execution,
+        Err(source) => {
+            day_input_builder.rollback_baseline_idat_tlive_pending_candidates();
+            return Err(direct_production_runtime_error(&source));
+        }
+    };
+    day_input_builder.reconcile_baseline_idat_tlive_receipts(frame.identity.day_count)?;
     let stream = stream_sink.finish()?;
     let laned_shadow = laned_shadow
         .map(crate::hillslope::laned_shadow::LanedShadowCollector::finalize)
@@ -293,6 +299,26 @@ fn execute_direct_publication_stream(
         laned_shadow,
         laned_active,
     })
+}
+
+fn reject_baseline_idat_tlive_laned_active(
+    laned_active_enabled: bool,
+    day_input_builder: &DirectProductionDayInputBuilder<'_>,
+) -> Result<(), HillslopeCliError> {
+    if laned_active_enabled && day_input_builder.baseline_idat_tlive {
+        return Err(direct_production_executor_blocked(
+            "baseline_idat_tlive is unsupported with the Lane D active executor because it has no per-day commit receipt hook",
+        ));
+    }
+    Ok(())
+}
+
+fn create_direct_publication_stream_sink(
+    frame: &DirectRunFrame,
+    metadata: &DirectPublicationRunMetadata,
+    streaming_targets: &DirectPublicationStreamingTargets,
+) -> Result<DirectPublicationStreamingSink, HillslopeCliError> {
+    DirectPublicationStreamingSink::create(frame.identity, metadata.clone(), streaming_targets)
 }
 
 struct DirectProductionRunFrameBuildInputs<'a> {

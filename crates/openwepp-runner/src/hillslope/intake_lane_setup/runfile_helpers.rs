@@ -144,6 +144,7 @@ pub(crate) fn parse_runfile_execution_config(
     Ok(RunfileExecutionConfig {
         schema: runfile.schema,
         run_name: runfile.run_name,
+        interception_biomass_mode: runfile.interception_biomass_mode,
         soil_path,
         management_path,
         slope_path,
@@ -370,5 +371,31 @@ loss = "loss.out"
     #[test]
     fn runfile_v1_accepts_documented_control_surface() {
         assert!(toml::from_str::<HillslopeRunfileDocument>(&document("")).is_ok());
+    }
+
+    #[test]
+    fn runfile_v1_accepts_explicit_interception_biomass_modes() {
+        for mode in ["compatibility_vdmt", "baseline_idat_tlive"] {
+            assert!(
+                toml::from_str::<HillslopeRunfileDocument>(&document(&format!(
+                    "interception_biomass_mode = \"{mode}\""
+                )))
+                .is_ok(),
+                "mode {mode} must be admitted by strict-v1 parsing"
+            );
+        }
+    }
+
+    #[test]
+    fn runfile_v1_rejects_unknown_interception_biomass_mode() {
+        let result = toml::from_str::<HillslopeRunfileDocument>(&document(
+            "interception_biomass_mode = \"numeric_fallback\"",
+        ));
+        assert!(
+            result
+                .expect_err("unknown biomass mode")
+                .to_string()
+                .contains("unknown variant `numeric_fallback`")
+        );
     }
 }

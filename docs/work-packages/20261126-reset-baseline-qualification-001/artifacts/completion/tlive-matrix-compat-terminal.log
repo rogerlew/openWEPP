@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.97s
+────────────
+ Nextest run ID 5fc1bb92-abd5-4560-bd1f-01cb62c807a4 with nextest profile: default
+    Starting 0 tests across 14 binaries (287 tests skipped)
+────────────
+     Summary [   0.001s] 0 tests run: 0 passed, 287 skipped
+error: no tests to run
+(hint: use `--no-tests` to customize)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: this function has too many lines (102/100)
+   --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:189:1
+    |
+189 | / fn execute_direct_publication_stream(
+190 | |     frame: &mut DirectRunFrame,
+191 | |     metadata: DirectPublicationRunMetadata,
+192 | |     day_input_builder: &DirectProductionDayInputBuilder<'_>,
+193 | |     streaming_targets: &DirectPublicationStreamingTargets,
+194 | | ) -> Result<RetainedDirectPublication, HillslopeCliError> {
+    | |_________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

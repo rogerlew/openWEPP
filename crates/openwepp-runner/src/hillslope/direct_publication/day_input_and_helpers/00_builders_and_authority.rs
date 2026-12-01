@@ -18,6 +18,25 @@ struct DirectProductionDayInputBuilder<'a> {
     >>>>,
     winter_hourly_geometry: DirectProductionWinterHourlyGeometry,
     sturm_climate_class: Option<openwepp_hillslope_orchestrator::SnowClimateClass>,
+    baseline_idat_tlive: bool,
+    baseline_idat_tlive_receipts: std::cell::RefCell<Vec<BaselineIdatTliveReceipt>>,
+}
+
+/// Private `inidat`-lineage state.  It is intentionally not a canopy-water
+/// store and cannot alias the compatibility `vdmt` or native `Bf` surfaces.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct BaselineIdatTliveReceipt {
+    committed_tlive_kg_m2: f64,
+    committed_day_count: u64,
+    pending_day_index: Option<usize>,
+}
+
+impl BaselineIdatTliveReceipt {
+    const COLD_START: Self = Self {
+        committed_tlive_kg_m2: 0.0,
+        committed_day_count: 0,
+        pending_day_index: None,
+    };
 }
 
 struct DirectProductionSnowPartitionResult {
@@ -150,6 +169,7 @@ impl DirectProductionDayInputBuilder<'_> {
 #[derive(Clone)]
 struct DirectProductionSeedAuthority {
     no_irs_scope: Option<openwepp_hillslope_orchestrator::DirectNoIrsRunScope>,
+    baseline_idat_tlive: bool,
     lanes: Vec<DirectProductionLaneSeedAuthority>,
     winter_hourly_geometry: DirectProductionWinterHourlyGeometry,
     multi_ofe_wave1_chained: bool,
@@ -272,11 +292,13 @@ struct DirectProductionGrowthSlotAuthority {
 
 #[derive(Clone, Debug, PartialEq)]
 struct DirectProductionGrowthCropAuthority {
+    itype: usize,
     schedule_imngmt: u8,
     imngmt: u8,
     jdharv: u16,
     jdplt: u16,
     jdstop: u16,
+    mgtopt: u8,
     btemp: f64,
     otemp: f64,
     gddmax: f64,
@@ -288,6 +310,7 @@ struct DirectProductionGrowthCropAuthority {
     bbb: f64,
     hmax: f64,
     beinp: f64,
+    yld: Option<f64>,
     extnct: f64,
     hi: f64,
     xmxlai: f64,
@@ -555,6 +578,14 @@ impl DirectProductionSeedAuthority {
                 day_input: direct_production_day_input_authority_from_typed_seed(typed_lane_seed),
             })
             .collect::<Vec<_>>();
+        if inputs.runfile.interception_biomass_mode == InterceptionBiomassMode::BaselineIdatTlive {
+            direct_production_validate_baseline_idat_tlive_scope(
+                inputs,
+                execution_lane,
+                lane_count,
+                &lanes,
+            )?;
+        }
         let winter_hourly_geometry =
             DirectProductionWinterHourlyGeometry::from_typed_inputs(inputs, lane_count)?;
         let multi_ofe_wave1_chained =
@@ -579,6 +610,7 @@ impl DirectProductionSeedAuthority {
         } else { None };
         Ok(Self {
             no_irs_scope,
+            baseline_idat_tlive: inputs.runfile.interception_biomass_mode == InterceptionBiomassMode::BaselineIdatTlive,
             lanes,
             winter_hourly_geometry,
             multi_ofe_wave1_chained,
@@ -645,6 +677,66 @@ impl DirectProductionSeedAuthority {
             snow_density_kg_m3: outlet_snow_frost.snow_newsnw_kg_m3,
         })
     }
+}
+
+/// INV-PLANT-041 admits a deliberately narrow historical-IDAT receipt lane.
+/// The selector is not a request to approximate the general crop trajectory:
+/// reject every schedule that could require a transition or a nonzero adjusted
+/// biomass-energy factor before constructing a mutable run frame.
+fn direct_production_validate_baseline_idat_tlive_scope(
+    inputs: &ParsedHillslopeRunInputs,
+    execution_lane: ExecutionLane,
+    lane_count: usize,
+    lanes: &[DirectProductionLaneSeedAuthority],
+) -> Result<(), HillslopeCliError> {
+    if execution_lane != ExecutionLane::Daily || lane_count != 1 || lanes.len() != 1 {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive requires the direct Daily single-OFE lane",
+        ));
+    }
+    if !direct_production_schedule_lanuse_is_cropland(&inputs.management)? {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive requires cropland lanuse=1; native and rangeland producers remain separate",
+        ));
+    }
+    let growth = &lanes[0].day_input.growth;
+    if growth.rotation_years == 0 || growth.rotation_repeats == 0 || growth.slots.is_empty() {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive requires a nonempty established-perennial schedule",
+        ));
+    }
+    let first_crop = growth.slots[0]
+        .crops
+        .first()
+        .ok_or_else(|| direct_growth_failure("baseline_idat_tlive requires one crop per schedule slot"))?;
+    for slot in &growth.slots {
+        if slot.ofe_index != 1 || slot.crops.len() != 1 || slot.crops[0].itype != first_crop.itype {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive rejects a scheduled crop, OFE, or parameter transition",
+            ));
+        }
+        let crop = &slot.crops[0];
+        if crop.schedule_imngmt != 2
+            || crop.imngmt != 2
+            || crop.jdplt != 0
+            || crop.jdstop != 0
+            || crop.mgtopt != 3
+            || crop.forest_phenology.is_some()
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires imngmt=2, jdplt=0, jdstop=0, mgtopt=3 without native phenology",
+            ));
+        }
+        if !crop.beinp.is_finite()
+            || crop.beinp != 0.0
+            || crop.yld.is_none_or(|yld| !yld.is_finite() || yld != 0.0)
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires finite BEINP==0 and YLD==0 final-writer custody",
+            ));
+        }
+    }
+    Ok(())
 }
 
 impl DirectProductionLaneConstructorSeed {
@@ -1901,11 +1993,18 @@ fn direct_production_typed_growth_crop_authority(
         crop_slot_index,
     )?;
     Ok(DirectProductionGrowthCropAuthority {
+        itype: direct_growth_projection_required_integral_usize(
+            management_projection,
+            &direct_growth_slot_crop_symbol(slot_index, crop_slot_index, "itype"),
+            1,
+            usize::MAX,
+        )?,
         schedule_imngmt: schedule.schedule_imngmt,
         imngmt: schedule.imngmt,
         jdharv: schedule.jdharv,
         jdplt: schedule.jdplt,
         jdstop: schedule.jdstop,
+        mgtopt: schedule.mgtopt,
         btemp: direct_growth_projection_required_scalar(
             management_projection,
             &direct_growth_slot_crop_symbol(slot_index, crop_slot_index, "btemp"),
@@ -1950,6 +2049,13 @@ fn direct_production_typed_growth_crop_authority(
             management_projection,
             &direct_growth_slot_crop_symbol(slot_index, crop_slot_index, "beinp"),
         )?,
+        // YLD is unused by the compatibility growth path. Preserve its raw
+        // parsed value here; the strict baseline-IDAT selector owns the
+        // finite-zero admission guard rather than tightening compatibility.
+        yld: direct_production_pl_projection_optional_scalar(
+            management_projection,
+            &direct_growth_slot_crop_symbol(slot_index, crop_slot_index, "yld"),
+        ),
         extnct: direct_growth_projection_required_scalar(
             management_projection,
             &direct_growth_slot_crop_symbol(slot_index, crop_slot_index, "extnct"),

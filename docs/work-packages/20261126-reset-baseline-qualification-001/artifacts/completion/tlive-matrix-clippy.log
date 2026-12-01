@@ -1,0 +1,174 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: unused doc comment
+  --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:13:1
+   |
+13 | / /// Test-only, verbatim arithmetic receipt capture for the private TLIVE lane.
+14 | | /// It is deliberately unavailable to production: QA needs the operands that
+15 | | /// reached both arithmetic paths, not a reconstruction from published water.
+   | |_----------------------------------------------------------------------------^
+   |   |
+   |   rustdoc does not generate documentation for macro invocations
+   |
+   = help: to document an item produced by a macro, the macro must produce the documentation as part of its expansion
+   = note: `-D unused-doc-comments` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(unused_doc_comments)]`
+
+error: multiple fields are never read
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2928:5
+     |
+2927 | struct BaselineIdatTliveReceiptArithmetic<T> {
+     |        ---------------------------------- fields in this struct
+2928 |     tmax: T, tmin: T, radly: T, lai: T, extnct: T, btemp: T, otemp: T, watstr: T,
+     |     ^^^^     ^^^^     ^^^^^     ^^^     ^^^^^^     ^^^^^     ^^^^^     ^^^^^^
+2929 |     gdd: T, par: T, reg: T, ddm: T,
+     |     ^^^     ^^^     ^^^     ^^^
+     |
+     = note: `BaselineIdatTliveReceiptArithmetic` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+     = note: `-D dead-code` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2979:16
+     |
+2979 |     let tmax = inputs.temperature_max_c as f32;
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+     = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2980:16
+     |
+2980 |     let tmin = inputs.temperature_min_c as f32;
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2981:17
+     |
+2981 |     let btemp = inputs.btemp as f32;
+     |                 ^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2982:17
+     |
+2982 |     let otemp = inputs.otemp as f32;
+     |                 ^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2983:17
+     |
+2983 |     let radly = inputs.radiation_mj_m2 as f32;
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2984:15
+     |
+2984 |     let lai = before.leaf_area_index as f32;
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2985:18
+     |
+2985 |     let extnct = inputs.extnct as f32;
+     |                  ^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2986:18
+     |
+2986 |     let watstr = inputs.water_stress as f32;
+     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:2987:17
+     |
+2987 |     let beinp = inputs.beinp as f32;
+     |                 ^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: approximate value of `f32::consts::FRAC_PI_2` found
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:3010:27
+     |
+3010 |     let stress_argument = 1.5708_f32 * gdd / thermal_span;
+     |                           ^^^^^^^^^^
+     |
+     = help: consider using the constant directly
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#approx_constant
+     = note: `-D clippy::approx-constant` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::approx_constant)]`
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:3019:36
+     |
+3019 |     let exparg = -(extnct * (lai + BASELINE_IDAT_PAR_LAI_OFFSET as f32));
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:3021:15
+     |
+3021 |     let par = (BASELINE_IDAT_PAR_RAD_SCALE as f32) * radly * (1.0 - exptrm);
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs:3022:15
+     |
+3022 |     let ddm = (BASELINE_IDAT_DDM_SCALE as f32) * beinp * par;
+     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: this function has too many lines (106/100)
+   --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:189:1
+    |
+189 | / fn execute_direct_publication_stream(
+190 | |     frame: &mut DirectRunFrame,
+191 | |     metadata: DirectPublicationRunMetadata,
+192 | |     day_input_builder: &DirectProductionDayInputBuilder<'_>,
+193 | |     streaming_targets: &DirectPublicationStreamingTargets,
+194 | | ) -> Result<RetainedDirectPublication, HillslopeCliError> {
+    | |_________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib) due to 15 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 15 previous errors

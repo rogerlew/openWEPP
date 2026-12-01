@@ -295,8 +295,8 @@ impl DirectFrameExecutor {
         &self,
         frame: &mut DirectRunFrame,
         metadata: DirectPublicationRunMetadata,
-        mut build_day_input: F,
-        mut consume_row: S,
+        build_day_input: F,
+        consume_row: S,
     ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
     where
         F: FnMut(
@@ -305,6 +305,36 @@ impl DirectFrameExecutor {
             usize,
         ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
         S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
+    {
+        self.run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+            frame,
+            metadata,
+            build_day_input,
+            consume_row,
+            |_frame, _day_index, _lane_index| {},
+        )
+    }
+
+    /// Observe a day only after its normal frame commit succeeds.  This keeps
+    /// narrow runner-owned receipts (which are not water stores) inside the
+    /// same transaction boundary as the carried frame state.
+    #[allow(clippy::too_many_lines)]
+    pub fn run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer<F, S, C>(
+        &self,
+        frame: &mut DirectRunFrame,
+        metadata: DirectPublicationRunMetadata,
+        mut build_day_input: F,
+        mut consume_row: S,
+        mut observe_commit: C,
+    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
+    where
+        F: FnMut(
+            &DirectRunFrame,
+            usize,
+            usize,
+        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
+        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
+        C: FnMut(&DirectRunFrame, usize, usize),
     {
         // D15A (rev 27): the opt-in ACTIVE owner takes the two-phase day
         // loop; the default path below is textually untouched
@@ -390,6 +420,7 @@ impl DirectFrameExecutor {
                 }
                 frame.commit_day_frame(&day_frame)?;
                 counters.record_day_frame_commit();
+                observe_commit(frame, day_index, lane_index);
             }
         }
         if row_count != expected_row_count {

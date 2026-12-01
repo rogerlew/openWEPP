@@ -4,7 +4,7 @@ title: Water Balance Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 180
+contract_version: 181
 producer_scope:
   - Daily root-zone water balance accounting surfaces
   - Daily evapotranspiration distribution and percolation-routing accounting surfaces
@@ -98,7 +98,7 @@ Out of scope:
 | `ET` | `m` | Daily evapotranspiration removal term. | ET distribution routine | water-balance closure |
 | `D` | `m` | Daily percolation loss below root zone. | percolation routing routine | water-balance closure |
 | `Qd` | `m` | Daily subsurface lateral flow or drain-tile loss term. | subsurface/drainage coupling | water-balance closure |
-| `VE` | `kg m^-2` | Above-ground biomass used in interception relation. | plant growth coupling | interception calculation |
+| `VE` | `kg m^-2` | Above-ground biomass used in interception relation; strict-v1 baseline-IDAT selection uses prior committed `tlive`, otherwise the established lane input. | plant growth coupling | interception calculation |
 | `Es`, `Esb`, `Esp` | `m d^-1` | Actual, bare-soil, and potential soil evaporation rates. | ET distribution routine | ET and layer-water updates |
 | `Etp` | `m d^-1` | Potential plant transpiration. | ET partition routine | root uptake distribution and stress factor |
 | `UPi`, `Ui` | `m d^-1` | Potential and actual layer-wise plant water use for soil layer `i`. | ET/root-uptake routine | stress factor and layer updates |
@@ -1469,7 +1469,7 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 
 | Surface | Symbols |
 |---|---|
-| Plant runtime interception inputs | `cancov`, `lai`, `vdmt` |
+| Plant runtime interception inputs | `cancov`, `lai`, `vdmt`; strict-v1 baseline-IDAT additionally selects prior committed `tlive` |
 | Runoff/infiltration forcing inputs | `timem_####`, `intsty_####`, `wb12_rainfall_input` |
 | Interception + closure outputs | `I`, `wb12_infiltration`, `Q`, `wb12_storage_reconciled` |
 
@@ -1477,9 +1477,10 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 
 1. Canopy interception is computed before runoff/infiltration reconciliation
    and before daily storage closure acceptance.
-2. Biomass context for interception uses live above-ground biomass proxy and
-   the pinned-baseline interception equation-input cap:
-   - `VE_raw = vdmt * 10000` (`kg ha^-1`)
+2. Biomass context for interception uses the pinned-baseline equation-input
+   cap. Compatibility uses `VE_raw = vdmt * 10000`; strict-v1
+   `interception_biomass_mode=baseline_idat_tlive` uses only prior committed
+   `VE_raw = tlive * 10000` under `SC-PLANT-001#INV-PLANT-041`:
    - `VE = min(VE_raw, 8000)` for Eq. [5.1.2] evaluation only
 3. Canopy-interception potential follows Chapter-5 Eq. [5.1.2] lineage:
    - `Ipot = cancov * ((0.000627 * VE - 3.73349e-8 * VE^2) / 1000)` (`m`)
@@ -1506,6 +1507,13 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
    carryover `InterceptionStorage`.
 9. Missing/non-finite/out-of-domain canopy interception symbols are hard-fail
    invalid states. No fallback/default/clamp behavior is allowed.
+10. The baseline-IDAT lane is direct-Daily, single-OFE `lanuse=1`
+    established-perennial zero-increment (`imngmt=2`, `jdplt=0`, `jdstop=0`,
+    `mgtopt=3`, finite dual-receipt `be=0`) only and uses the same pre-growth
+    `cancov`/`lai` phase as PMET. Finite non-negative `tlive` is required and
+    exact zero is valid; native
+    conflict, non-receipted transition/regime, or an attempted
+    `vdmt`/`hia`/post-growth fallback is a typed hard failure.
 
 ### WB15 Guard Codes
 
@@ -1529,6 +1537,9 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 5. Within-tolerance negative interception/liquid values caused by finite
    snow/rain partition roundoff are canonicalized to zero at the publication
    boundary; material negatives remain typed domain failures.
+6. Strict-v1 baseline-IDAT vector consumes prior committed zero `tlive` with
+   positive valid cover/LAI and produces zero plant capacity; non-finite or
+   negative `tlive`, unsupported scope/action, or fallback hard-fails.
 
 ## IRRIG10 Irrigation Storage-Coupling Addendum
 
@@ -2809,6 +2820,7 @@ assigning post-HPHYS0259 residual ownership to publication or shadowing.
 ## Revision History
 
 | Date UTC | Version | Author | Change |
+| `2026-11-30` | `181` | `Codex` | Contract-first WB15 cross-binding for opt-in baseline-IDAT `tlive` capacity selection and pre-growth phase; no equation, tolerance, lifecycle, or compatibility/native behavior change. |
 |---|---|---|---|
 | `2026-11-30` | `180` | `Codex` | Expose eleven retained coupling/evidence bindings; reconcile normalized hydrology seed aliases, emitted FC layers plus tail, standard frost activation, local metre irrigation notation versus public mm, liquid-storage aliases and MOFE no-static-storage-synthesis limits and EROD13 hourly peak supersession; no lifecycle or runtime change. |
 | `2026-11-30` | `179` | `Codex` | Specify sealed no-IRS cap proof with intake, committed cleanup, source custody and conservative precision bounds; no numerical fin producer or lifecycle promotion. |

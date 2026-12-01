@@ -1,0 +1,20 @@
+Independent static fixture extraction
+fixture: tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man
+runfile: tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml
+
+- p313.man:2 declares one OFE.
+- p313.man:13 declares cropland landuse (1).
+- p313.man:15 is the crop row parsed by pinned src/infile.for:524-525;
+  its third numeric field BEINP is 0.00000.
+- p313.man:19 is parsed by pinned src/infile.for:545; its third numeric
+  field YLD is 0.00000.
+- p313.man:71-76 declares imngmt=2, jdharv=0, jdplt=0, jdstop=0, mgtopt=3.
+- p313.run.toml:1-15 is a hillslope v1 input with no interception-biomass
+  selector; compatibility behavior is therefore the existing baseline for the
+  unchanged p313 regression, not evidence that the opt-in lane is selected.
+
+The unmodified fixture is sufficient static provenance for the candidate's
+single-OFE/cropland/perennial/BEINP/YLD schedule literals.  It does not itself
+prove runtime CANCOV, LAI, RADLY, WATSTR, PAR, REG, conversion finiteness, an
+event-day IDAT call, or successful full-day commit.  Those need real opt-in
+consumer and rollback evidence.

@@ -1,0 +1,3 @@
+FAIL docs/specifications/science-contracts/contracts/SC-PLANT-001.md: 2 issue(s)
+- BEI-PLANT-LITTER-BOUNDARY-01: invalid binding classification maps-to-new-INV
+- BEI-PLANT-LITTER-BOUNDARY-01: referenced binding ID SC-RESIDUE-001#INV-RESIDUE-022 not present in contract
