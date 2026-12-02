@@ -199,7 +199,9 @@ pub use hydrology::{
 };
 pub use runtime_inputs::{
     DIRECT_WINTER_HOURLY_FORCING_COUNT, DirectWinterHourlyContext, DirectWinterHourlyForcing,
-    ForestLanuseReconciliationError, SnowPhasePartitionModel, reconcile_forest_lanuse_authority,
+    ForestLanuseReconciliationError, SnowPhasePartitionModel, StartupSoilSourceLayer,
+    StartupTillageGridError, StartupTillageGridInput, project_default_startup_tillage_grid,
+    project_default_startup_tillage_soil_wb11_runtime, reconcile_forest_lanuse_authority,
 };
 pub use winter_column::{
     DIRECT_WINTER_HOURS_PER_DAY, DirectFrostFineLayerState, DirectFrostLaneState,

@@ -137,6 +137,10 @@ name = "frozen_hydraulic_producer_contract"
 path = "tests/integration/frozen_hydraulic_producer_contract.rs"
 
 [[test]]
+name = "frozen_startup_grid_contract"
+path = "tests/integration/frozen_startup_grid_contract.rs"
+
+[[test]]
 name = "infile_irrigation_depletion_parser_contract"
 path = "tests/integration/infile_irrigation_depletion_parser_contract.rs"
 

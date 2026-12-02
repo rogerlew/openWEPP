@@ -3160,8 +3160,17 @@ mod tests {
 
     #[test]
     fn no_irs_p313_actual_intake_has_direct_daily_pmet_scope() {
-        let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let run_dir = copy_fixture_to_temp(&source, "p313-startup-grid-seed");
+        let run_path = run_dir.join("p313.run.toml");
+        let runfile = fs::read_to_string(&run_path)
+            .expect("p313 runfile")
+            .replace(
+                "[inputs]",
+                "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
+            );
+        fs::write(&run_path, runfile).expect("write selected startup runfile");
         let request = HillslopeRunRequest {
             run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
             output_dir: std::env::temp_dir().join("no-irs-p313-intake-only"),
@@ -3193,6 +3202,126 @@ mod tests {
         assert_eq!(builder.build(&frame, 0, 0).unwrap(), control.build(&frame, 0, 0).unwrap(),
             "failed late proof binding must not advance residue/canopy/snow input state");
 
+    }
+
+    #[test]
+    fn p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn() {
+        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let run_dir = copy_fixture_to_temp(&source, "p313-startup-grid-seed");
+        let run_path = run_dir.join("p313.run.toml");
+        let runfile = fs::read_to_string(&run_path)
+            .expect("p313 runfile")
+            .replace(
+                "[inputs]",
+                "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
+            );
+        fs::write(&run_path, runfile).expect("write selected startup runfile");
+        let request = HillslopeRunRequest {
+            run_dir: run_dir.clone(),
+            run_file: PathBuf::from("p313.run.toml"),
+            output_dir: std::env::temp_dir().join("p313-startup-grid-seed"),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
+        };
+        let inputs = load_hillslope_run_inputs(&request).expect("p313 inputs");
+        assert!(!inputs.soil.ksflag, "p313 INPUT preamble retains ksflag=0");
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+        let seed = DirectProductionSeedAuthority::from_typed_inputs(
+            &climate,
+            &inputs,
+            &sidecars,
+            1,
+            ExecutionLane::Daily,
+        )
+        .expect("actual p313 startup seed");
+        let lane = &seed.lanes[0];
+        assert_eq!(lane.constructor.subsurface_layers.len(), 7);
+        assert_eq!(lane.constructor.subsurface_layers.len(), lane.day_input.subsurface.layers.len());
+        assert_eq!(
+            lane.constructor
+                .subsurface_layers
+                .iter()
+                .map(|layer| layer.depth_m)
+                .collect::<Vec<_>>(),
+            vec![0.1, 0.1, 0.2, 0.2, 0.2, 0.2, 0.2],
+        );
+        for layer in &lane.constructor.subsurface_layers {
+            assert!(layer.theta_m.is_finite() && layer.field_capacity_m.is_finite());
+            assert!(layer.upper_limit_m.is_finite() && layer.conductivity_m_s.is_finite());
+        }
+        let expected_storage_m = [
+            0.016_181_152_974_415_313,
+            0.016_181_152_974_415_313,
+            0.026_425_719_054_856_44,
+            0.021_142_480_501_212_618,
+            0.021_142_480_501_212_618,
+            0.030_468_463_137_461_623,
+            0.030_957_916_728_235_946,
+        ];
+        for (layer, expected) in lane
+            .constructor
+            .subsurface_layers
+            .iter()
+            .zip(expected_storage_m)
+        {
+            assert!((layer.theta_m - expected).abs() < 1e-15);
+        }
+        assert_eq!(lane.day_input.snow_frost.startup_frost_dispatch_enabled, Some(false));
+        assert!(!lane.day_input.snow_frost.frost_active);
+        let cold = HillslopeDirectClimateDayForcing {
+            prcp_m: 0.0,
+            tmax_c: -1.0,
+            tmin_c: -5.0,
+            rad_ly: 0.0,
+            vwind_m_s: 0.0,
+            wind_deg: 0.0,
+            tdpt_c: -5.0,
+            timem_s: Vec::new(),
+            intsty_m_s: Vec::new(),
+        };
+        assert!(DirectProductionSnowFrostAuthority::active_forcing(0.0, 0.01)
+            .expect("snowpack is an outer WINTER trigger"));
+        assert!(!lane
+            .day_input
+            .snow_frost
+            .active_frost_forcing(&cold, 0.0, 0.0)
+            .expect("selected ksflag=0 blocks inner FROSTN even when cold"));
+        fs::remove_dir_all(run_dir).expect("remove owned fixture copy");
+    }
+
+    #[test]
+    fn p313_compatibility_seed_retains_the_normalized_source_grid() {
+        let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let request = HillslopeRunRequest {
+            run_dir: run_dir.clone(),
+            run_file: PathBuf::from("p313.run.toml"),
+            output_dir: std::env::temp_dir().join("p313-compatibility-grid-seed"),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
+        };
+        let inputs = load_hillslope_run_inputs(&request).expect("p313 compatibility inputs");
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+        let seed = DirectProductionSeedAuthority::from_typed_inputs(
+            &climate,
+            &inputs,
+            &sidecars,
+            1,
+            ExecutionLane::Daily,
+        )
+        .expect("compatibility seed");
+        assert_eq!(seed.lanes[0].constructor.subsurface_layers.len(), 6);
+        assert_eq!(
+            seed.lanes[0].day_input.snow_frost.startup_frost_dispatch_enabled,
+            None
+        );
     }
 
     #[test]

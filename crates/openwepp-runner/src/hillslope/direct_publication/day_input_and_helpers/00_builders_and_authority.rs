@@ -13,9 +13,11 @@ struct DirectProductionDayInputBuilder<'a> {
     forest_canopy_state:
         std::cell::RefCell<Vec<Option<openwepp_plant_phenology::ForestCanopyState>>>,
     canopy_research_pending: std::cell::RefCell<Vec<Option<NativeCanopyBuilderTrace>>>,
-    snow_stage3_persistent_state: Option<std::cell::RefCell<Vec<Option<
-        openwepp_hillslope_orchestrator::DirectSnowStage3PersistentState,
-    >>>>,
+    snow_stage3_persistent_state: Option<
+        std::cell::RefCell<
+            Vec<Option<openwepp_hillslope_orchestrator::DirectSnowStage3PersistentState>>,
+        >,
+    >,
     winter_hourly_geometry: DirectProductionWinterHourlyGeometry,
     sturm_climate_class: Option<openwepp_hillslope_orchestrator::SnowClimateClass>,
     baseline_idat_tlive: bool,
@@ -501,6 +503,7 @@ struct DirectProductionSnowFrostAuthority {
     frost_runtime_depth_m: f64,
     frost_runtime_frozen_water_m: f64,
     frost_active: bool,
+    startup_frost_dispatch_enabled: Option<bool>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -563,6 +566,7 @@ impl DirectProductionSeedAuthority {
             sidecars,
             lane_count,
             execution_lane,
+            inputs.runfile.interception_biomass_mode == InterceptionBiomassMode::BaselineIdatTlive,
         )?;
         if typed_lane_seeds.len() != lane_count {
             return Err(direct_production_executor_blocked(format!(
@@ -592,29 +596,45 @@ impl DirectProductionSeedAuthority {
             direct_production_typed_multi_ofe_wave1_chained(inputs, lane_count)?;
 
         let no_irs_scope = if lane_count == 1 {
-            use openwepp_hillslope_orchestrator::{DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectNoIrsDiscoveryMode, DirectWaterBalanceCadence};
-            DirectNoIrsRunScope::validate(DirectNoIrsRunAudit {
-                schema: inputs.runfile.schema.clone(),
-                source_path: inputs.run_file_path.clone(),
-                discovery_mode: if sidecars.discovery_mode == "runfile-sidecar-overrides" {
-                    DirectNoIrsDiscoveryMode::DirectRunfile
-                } else { DirectNoIrsDiscoveryMode::LegacyDiscovery },
-                resolved_binding_ids: sidecars.resolved_sidecars.keys().cloned().collect(),
-                irrigation_paths: sidecars.irrigation_paths.clone(),
-                climate_itemp: inputs.climate.mode.itemp,
-                cadence: match execution_lane {
-                    ExecutionLane::Hourly => DirectWaterBalanceCadence::Hourly,
-                    ExecutionLane::Daily => DirectWaterBalanceCadence::Daily,
+            use openwepp_hillslope_orchestrator::{
+                DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit,
+                DirectNoIrsRunScope, DirectWaterBalanceCadence,
+            };
+            DirectNoIrsRunScope::validate(
+                DirectNoIrsRunAudit {
+                    schema: inputs.runfile.schema.clone(),
+                    source_path: inputs.run_file_path.clone(),
+                    discovery_mode: if sidecars.discovery_mode == "runfile-sidecar-overrides" {
+                        DirectNoIrsDiscoveryMode::DirectRunfile
+                    } else {
+                        DirectNoIrsDiscoveryMode::LegacyDiscovery
+                    },
+                    resolved_binding_ids: sidecars.resolved_sidecars.keys().cloned().collect(),
+                    irrigation_paths: sidecars.irrigation_paths.clone(),
+                    climate_itemp: inputs.climate.mode.itemp,
+                    cadence: match execution_lane {
+                        ExecutionLane::Hourly => DirectWaterBalanceCadence::Hourly,
+                        ExecutionLane::Daily => DirectWaterBalanceCadence::Daily,
+                    },
+                    interception_biomass_mode: match inputs.runfile.interception_biomass_mode {
+                        InterceptionBiomassMode::CompatibilityVdmt => {
+                            DirectNoIrsInterceptionBiomassMode::CompatibilityVdmt
+                        }
+                        InterceptionBiomassMode::BaselineIdatTlive => {
+                            DirectNoIrsInterceptionBiomassMode::BaselineIdatTlive
+                        }
+                    },
                 },
-                interception_biomass_mode: match inputs.runfile.interception_biomass_mode {
-                    InterceptionBiomassMode::CompatibilityVdmt => DirectNoIrsInterceptionBiomassMode::CompatibilityVdmt,
-                    InterceptionBiomassMode::BaselineIdatTlive => DirectNoIrsInterceptionBiomassMode::BaselineIdatTlive,
-                },
-            }, &inputs.management).map_err(|source| direct_publication_runtime_error(&source))?
-        } else { None };
+                &inputs.management,
+            )
+            .map_err(|source| direct_publication_runtime_error(&source))?
+        } else {
+            None
+        };
         Ok(Self {
             no_irs_scope,
-            baseline_idat_tlive: inputs.runfile.interception_biomass_mode == InterceptionBiomassMode::BaselineIdatTlive,
+            baseline_idat_tlive: inputs.runfile.interception_biomass_mode
+                == InterceptionBiomassMode::BaselineIdatTlive,
             lanes,
             winter_hourly_geometry,
             multi_ofe_wave1_chained,
@@ -709,10 +729,9 @@ fn direct_production_validate_baseline_idat_tlive_scope(
             "baseline_idat_tlive requires a nonempty established-perennial schedule",
         ));
     }
-    let first_crop = growth.slots[0]
-        .crops
-        .first()
-        .ok_or_else(|| direct_growth_failure("baseline_idat_tlive requires one crop per schedule slot"))?;
+    let first_crop = growth.slots[0].crops.first().ok_or_else(|| {
+        direct_growth_failure("baseline_idat_tlive requires one crop per schedule slot")
+    })?;
     for slot in &growth.slots {
         if slot.ofe_index != 1 || slot.crops.len() != 1 || slot.crops[0].itype != first_crop.itype {
             return Err(direct_growth_failure(
@@ -763,6 +782,7 @@ fn direct_production_typed_lane_seed_authorities(
     sidecars: &HillslopeSidecarResolution,
     lane_count: usize,
     execution_lane: ExecutionLane,
+    startup_selected: bool,
 ) -> Result<Vec<DirectProductionTypedLaneSeedAuthority>, HillslopeCliError> {
     if lane_count == 0 {
         return Err(direct_production_executor_blocked(
@@ -782,6 +802,7 @@ fn direct_production_typed_lane_seed_authorities(
             sidecars.pmetpara_mode,
             execution_lane,
             lane_count,
+            startup_selected,
         )?]);
     }
 
@@ -821,6 +842,7 @@ fn direct_production_typed_lane_seed_authorities(
                 sidecars.pmetpara_mode,
                 execution_lane,
                 lane_count,
+                startup_selected,
             )
         })
         .collect()
@@ -873,13 +895,64 @@ fn direct_production_typed_lane_seed_authority(
     pmetpara_mode: PmetparaParseMode,
     execution_lane: ExecutionLane,
     contributor_ofe_count: usize,
+    startup_selected: bool,
 ) -> Result<DirectProductionTypedLaneSeedAuthority, HillslopeCliError> {
-    let soil_projection = project_typed_soil_wb11_runtime(soil).map_err(|error| {
-        HillslopeCliError::RuntimeSurfaceFailure {
+    reconcile_forest_lanuse_or_fail(management, soil)?;
+    let management_projection = build_hillslope_pl_runtime_surfaces_from_management(management)
+        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
             surface: "direct_production_typed_seed",
             detail: error.to_string(),
-        }
-    })?;
+        })?;
+    let startup_tillage_depths_m = if startup_selected
+        && matches!(
+            soil.datver,
+            openwepp_input_contract::parsers::soil::SoilDatver::V9002
+        ) {
+        let parsed = (
+            direct_production_pl_projection_optional_scalar(
+                &management_projection,
+                "management.initial.params.tillay1_m",
+            )
+            .ok_or_else(|| {
+                direct_production_executor_blocked(
+                    "baseline-IDAT startup requires parsed tillay1 initial-management evidence",
+                )
+            })?,
+            direct_production_pl_projection_optional_scalar(
+                &management_projection,
+                "management.initial.params.tillay2_m",
+            )
+            .ok_or_else(|| {
+                direct_production_executor_blocked(
+                    "baseline-IDAT startup requires parsed tillay2 initial-management evidence",
+                )
+            })?,
+        );
+        Some(if parsed == (0.0, 0.0) {
+            (0.1, 0.2)
+        } else {
+            parsed
+        })
+    } else {
+        None
+    };
+    let soil_projection = if let Some(depths_m) = startup_tillage_depths_m {
+        openwepp_hillslope_orchestrator::project_default_startup_tillage_soil_wb11_runtime(
+            soil,
+            Some(depths_m),
+        )
+        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_typed_seed.startup_tillage",
+            detail: format!("{error:?}"),
+        })?
+    } else {
+        project_typed_soil_wb11_runtime(soil).map_err(|error| {
+            HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_typed_seed",
+                detail: error.to_string(),
+            }
+        })?
+    };
     let slope_projection =
         openwepp_hillslope_orchestrator::runtime_inputs::project_typed_slope_runtime_with_options(
             slope,
@@ -890,12 +963,6 @@ fn direct_production_typed_lane_seed_authority(
             detail: error.to_string(),
         })?;
     let layer_seed = direct_production_typed_layer_seed(&soil_projection, execution_lane)?;
-    reconcile_forest_lanuse_or_fail(management, soil)?;
-    let management_projection = build_hillslope_pl_runtime_surfaces_from_management(management)
-        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "direct_production_typed_seed",
-            detail: error.to_string(),
-        })?;
     let ofe_routing =
         direct_production_optional_lane_routing_coefficient_authority(&management_projection)?;
     let mut pmetpara_projection_source = pmetpara.clone();
@@ -940,7 +1007,11 @@ fn direct_production_typed_lane_seed_authority(
             &soil_projection,
             &layer_seed,
             lane_substeps.wb18_perc_lane_substeps,
-            if matches!(execution_lane, ExecutionLane::Hourly) { openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Hourly } else { openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Daily },
+            if matches!(execution_lane, ExecutionLane::Hourly) {
+                openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Hourly
+            } else {
+                openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Daily
+            },
         )?,
         subsurface: direct_production_typed_subsurface_inputs(
             &soil_projection,
@@ -1260,15 +1331,12 @@ fn direct_production_typed_residue_cover_authority(
         1,
         usize::MAX,
     )?;
-    let residue_plants = direct_production_typed_residue_plants(
+    let residue_plants =
+        direct_production_typed_residue_plants(management_projection, residue_plant_count)?;
+    let residue_depth_conversion_m_per_kg_m2 = direct_production_typed_residue_depth_conversion(
         management_projection,
-        residue_plant_count,
+        initial_surface_residue_kg_m2,
     )?;
-    let residue_depth_conversion_m_per_kg_m2 =
-        direct_production_typed_residue_depth_conversion(
-            management_projection,
-            initial_surface_residue_kg_m2,
-        )?;
     // GAP-SED-009 closure: seed the covcal ground pools from the
     // DECLARED IC covers (`init1.for:295-297` inverse) with the residue
     // plant's cover factor. Zero declared cover or zero `cf` seeds zero
@@ -1342,7 +1410,8 @@ fn direct_production_typed_residue_depth_conversion(
         "frost.runtime_residue_depth_m",
     )?
     .or(direct_production_pl_projection_optional_nonnegative_scalar(
-        management_projection, "resdep",
+        management_projection,
+        "resdep",
     )?)
     .unwrap_or(0.0);
     let residue_depth_conversion_m_per_kg_m2 = if initial_surface_residue_kg_m2 > 0.0 {
@@ -1394,7 +1463,9 @@ fn direct_production_typed_residue_plants(
             if oratea < 0.0 || !(0.0..=1.0).contains(&fact) || cf < 0.0 {
                 return Err(HillslopeCliError::RuntimeSurfaceFailure {
                     surface: "direct_production_typed_seed",
-                    detail: format!("{SIMOUT_GUARD_ID} cropland residue plant {identifier} has invalid ORATEA, FACT, or cf"),
+                    detail: format!(
+                        "{SIMOUT_GUARD_ID} cropland residue plant {identifier} has invalid ORATEA, FACT, or cf"
+                    ),
                 });
             }
             DirectProductionResiduePlantAuthority::Cropland { oratea, fact, cf }
@@ -2273,7 +2344,10 @@ fn direct_production_typed_snow_frost_authority(
         frost_wint_red_enabled,
         frost_runtime_depth_m,
         frost_runtime_frozen_water_m,
-        frost_active: frost_runtime_depth_m > 1.0e-12 || frost_runtime_frozen_water_m > 1.0e-12,
+        frost_active: soil
+            .startup_frost_dispatch_enabled
+            .unwrap_or(frost_runtime_depth_m > 1.0e-12 || frost_runtime_frozen_water_m > 1.0e-12),
+        startup_frost_dispatch_enabled: soil.startup_frost_dispatch_enabled,
     })
 }
 

@@ -1,0 +1,61 @@
+98b70005b84b2838bdc7eb9d7eaa389ab6533f00
+ M Cargo.toml
+ M crates/openwepp-hillslope-orchestrator/src/lib.rs
+ M crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs
+ M crates/openwepp-runner/src/hillslope/03_tests.rs
+ M crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
+ M crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00a_snow_frost_authority_impl.rs
+ M docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md
+ M docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md
+ M docs/specifications/science-contracts/contracts/SC-SOIL-001.md
+ M docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+ M docs/work-packages/20261126-reset-baseline-qualification-001/package.md
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-canonical-diffcheck-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-canonical-fixes.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-compile-red-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-contract-preimplementation.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-focused-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-focused-v2.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-clippy-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-clippy-v2.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-clippy-v3.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-contract-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-focused-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-focused-v2.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-focused-v3.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-integration-sourcefreeze-v1.log
+?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-qa/
+?? tests/integration/frozen_startup_grid_contract.rs
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:907:
+         && matches!(
+             soil.datver,
+             openwepp_input_contract::parsers::soil::SoilDatver::V9002
+-        )
+-    {
++        ) {
+         let parsed = (
+             direct_production_pl_projection_optional_scalar(
+                 &management_projection,
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+────────────
+ Nextest run ID 61a76fef-68cf-48c4-ba2a-bbe9d94a4616 with nextest profile: default
+    Starting 5 tests across 1 binary
+────────────
+     Summary [   0.005s] 5 tests run: 5 passed, 0 skipped
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.13s
+────────────
+ Nextest run ID beef906a-98d9-4bf0-8f02-931caa3a296d with nextest profile: default
+    Starting 1 test across 14 binaries (292 tests skipped)
+────────────
+     Summary [   0.021s] 1 test run: 1 passed, 292 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID c34a6052-e2e7-4e22-af7a-29440023fb38 with nextest profile: default
+    Starting 1 test across 14 binaries (292 tests skipped)
+────────────
+     Summary [   0.021s] 1 test run: 1 passed, 292 skipped
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.40s

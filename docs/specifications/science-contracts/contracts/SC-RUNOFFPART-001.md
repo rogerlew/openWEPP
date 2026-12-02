@@ -4,7 +4,7 @@ title: Surface Runoff Partition Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 52
+contract_version: 53
 producer_scope:
   - Event-scale infiltration accounting and rainfall-excess partition surfaces
   - Depression-storage satisfaction/release and runoff onset transition surfaces
@@ -1043,8 +1043,9 @@ row requiring new binding promotion.
 ## Revision History
 
 | Date UTC | Version | Author | Change |
-| `2026-11-30` | `52` | `Codex` | Contract-first WB15 cross-binding for the opt-in baseline-IDAT `tlive` lane: exact prior-commit phase, selector/scope and fallback prohibition; no interception equation or compatibility/native behavior change. |
 |---|---|---|---|
+| `2026-12-01` | `53` | `Codex` | Record scoped baseline FRSOIL authority reconciliation: retire stale scalar nonamplification, frost-file activation and 0.20 m depth-cap clauses in favor of owning SOIL/SNOWFREEZE invariants. |
+| `2026-11-30` | `52` | `Codex` | Contract-first WB15 cross-binding for the opt-in baseline-IDAT `tlive` lane: exact prior-commit phase, selector/scope and fallback prohibition; no interception equation or compatibility/native behavior change. |
 | `2026-11-30` | `51` | `Codex` | Reconcile WB16/EROD13 with existing hourly peak authority: internal depth-rate versus public volumetric units, hydraulic-or-inflow activation, historical analytical-only rules/vectors, unchanged typed guards and current hourly vectors. |
 | `2026-11-30` | `50` | `Codex` | Use schema-defined historical/nonbinding BEI labels for the already deleted EROD14 arm; no revived or removed obligation and no validator change. |
 | `2026-11-30` | `49` | `Codex` | HPHYS0321: bound current-law source-timed `I_GA`/`D_ret` hourly custody and prohibited daily/24 or qinf timing fabrication. |

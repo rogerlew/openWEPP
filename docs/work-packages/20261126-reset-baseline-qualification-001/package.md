@@ -6,8 +6,9 @@ inactive proof are implemented and independently accepted within scope.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`.
 Latest test-only prefix source: `54150518611d078a8b58501cd157973dcd9b4cb1`.
-Production unchanged from full-tested
-`79b4d80ea15633529ab4da9e8e3b8900b5199044`; current contract correction is
+Isolated frozen-hydraulic producer accepted and preserved at `98b70005b`
+(no production caller yet). The previously integrated runtime was full-tested at
+`79b4d80ea15633529ab4da9e8e3b8900b5199044`; earlier contract correction is
 `5f2c68e5011b55d30cfb6925a590a474d54f07b9`. Retained full
 workspace **2,504 executed / 2,502 PASS / 2 FAIL / 36 skipped**, 760.764 test
 seconds, exit100. The two retained failures are compatibility p313 at day74
@@ -48,14 +49,21 @@ reviewers accepted the fixes and the six-row mapped/none transition. New focused
 checks: **55/55 PASS** (29 coupling,9 units,3 AUTH11,14 parser). Strict WATBAL
 BEI83 rows, WATBAL units, anti-evasion and terminal whitespace PASS.
 
-Remaining scientific boundary: day84's final pre-WINTER INFPAR conductivity needs
-the absent baseline **SAXPAR/SAXFUN/FRSOIL frozen-hydraulic producer**, including
-exact freeze-factor selection and arithmetic/harmonic layer conductivity. This was
-the prior excluded unimplemented mechanism; the owner has now authorized its
-bounded migration as recorded below. It is not just a missing receipt. Retained aggregate frost evidence does not establish
-fine-layer/top-layer branch operands; no exact IRS no-excess classification or
-active-fin proof is supported. Day74 compatibility still lacks numerical baseline
-fin custody. Both full-completion assertions and typed failures are preserved.
+Current active work: **actual-input startup projection and frost activation**.
+The isolated SAXPAR/SAXFUN/FRSOIL producer is now independently accepted with
+9/9 numerical/guard tests, 15/15 authority tests, strict Clippy, explicit format
+and zero-example doctests. No runtime/cost acceptance follows from that slice.
+New pinned-source inspection proves p313 has `ksflag=0`, so its baseline FROSTN
+path is inactive; the old current-engine frozen trace is not activation proof.
+Current six 20cm layers also omit baseline startup TILAGE's two 10cm surface
+layers. The bounded selected correction preserves compatibility, builds the
+baseline default startup grid before SCON from existing normalized source
+operands, and carries parsed ksflag from initialization. It excludes management
+events/general tillage migration and cannot split evolved stores or fabricate
+an active receipt. Canonical preparation and independent seed reconstruction
+are underway; final INFPAR/DISAG/IRS and conditional fin proof follow actual
+corrected chronology. Day74/day84 retained failures are not erased or classified
+from this static evidence. Both completion assertions remain binding.
 
 A0 remains FAIL: final increment first rejects draft INFILE-SOIL; package-wide
 check first rejects draft EVAP, and WATBAL remains draft. Broader lifecycle,
@@ -67,10 +75,9 @@ Owner now adopted the next scope ("execute the next scope"): implement the basel
 and exact pre-WINTER layer/fine-state custody, followed by final INFPAR/IRS
 classification and, only if supported, the fin lower-bound/carry selector.
 This does not include GRNA/qinf, general crop/root/management or solver redesign.
-The adopted bounded continuation has been carried through available corrections,
-checks, independent acceptance and this honest terminal HOLD; no qualification
-or full-trajectory speed claim is made. Detailed source, evidence and custody
-are recorded in the terminal section below.
+Execution remains active through the adopted scope, with no qualification or
+full-trajectory speed claim. Detailed source, evidence, failed attempts, review
+fixes and selected next action are recorded in the latest sections below.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -7730,3 +7737,210 @@ Next: canonical hourly location receipt, contract-derived custody tests,
 pre-WINTER integration, final INFPAR/DISAG/IRS decision, conditional fin proof.
 Authentic campaign0/12, retryunused, no new cost claim. This is an internal
 checkpoint, not terminal disposition or an owner permission boundary.
+
+Local isolated-producer preservation commit: `98b70005b` (existing branch).
+Tree clean immediately afterward. Staged whole-diff whitespace check reported
+only raw retained log whitespace (formatter diff blank lines and doctest trailing
+blank); source/doc whitespace checks passed. Raw logs remain byte-preserved,
+not silently normalized to claim whole-artifact whitespace PASS. Nothing pushed.
+
+Next bounded implementation assigned same successful writer `frozen_producer_fix`:
+canonical last-executed hourly location receipt and tests first, then typed
+single-OFE carry/restart/rollback and actual pre-WINTER frozen producer consumer,
+export existing normalized soil texture/plant operands. No final-state LN proxy,
+no generalized cross-OFE equivalence or default compatibility change. Final
+INFPAR/DISAG/IRS/fin remains subsequent active work. Parent direct authority
+checks precede source, immediate full correctness follows runtime integration
+freeze, same independent reviewers retained. Internal reassessment decision:
+continue within adopted scope because isolated producer is independently
+accepted and exact custody route is now established; no owner budget is spent.
+
+Custody canonical preparation correction: initial writer draft used malformed
+SOIL P020A and collided with existing SNOWFREEZE P071. Parent corrected to
+valid next-free P021/P074 before tests/source and advanced SOIL28/SNOWFREEZE136
+history. Also recorded prior scoped RUNOFFPART reconciliation in v53/history
+(previous v52 row preceded its Markdown separator; corrected table order).
+No lifecycle promotion. Scientific geometry/activation review still pending;
+these draft receipts do not authorize an unproved grid equivalence.
+
+New decisive static fixture facts from adviser, parent checked actual source:
+p313 soil preamble ksflag0; parser preserves it; baseline WINTER calls FROSTN
+only at ksflag1. SCON reset to1 occurs only under tiny-SSC estimation branch,
+not selected by p31315mm/h inputs. Thus old current-engine frost trace is not
+baseline activation proof. Current normalized runtime six .2m layers differ
+from baseline default TILAGE seven [.1,.1,.2,.2,.2,.2,.2] layers over1.2m.
+Adviser is tracing smallest permitted actual-input projection/dispatch route
+and final nonfrozen INFPAR implications. No guessed remap, frozen activation,
+final-depth receipt or classification has been implemented. Isolated producer
+remains accepted; actual integration path must follow recovered input authority.
+
+### Actual-input startup route selected within adopted scope
+
+Named adviser final, Static only: current source .2m normalized properties flow
+unchanged into six-layer p313 hydrology/frost state; no TILAGE projection exists.
+Baseline INPUT source grid precedes TILAGE519–667 simulation-grid construction,
+then SCON/SOIL/WATBAL/WINIT (CONTIN438–505). Default tillay(.1,.2) produces
+seven layers [.1,.1,.2,.2,.2,.2,.2]. SCON165–166 uses dg in cecc, so splitting
+already corrected or evolved first-layer values is not equivalent. Canonical
+SOIL INV015/WATBAL041 currently bind normalized cardinality and require explicit
+source-grid versus simulation-grid reconciliation before adopting this path.
+
+p313 ksflag0 is parsed/preserved, SCON tiny-SSC reset not selected by15mm/h,
+initial frostzero. Therefore actual baseline path has no FROSTN dispatch,
+no weather-implied receipt, F=false and ksflag0 ->eke=avks; minimum/restrictive
+prefix/final ksatadj still required. Current active_frost_forcing omitsksflag,
+activating from retained frost or wintRed+cold. Snow must remain independently
+active. Old evolved frozen storage cannot be renamed/deleted atday84.
+
+Parent selects bounded startup correction as implementation within owner's
+adopted exact-input/pre-WINTER ordered-layer/final-INFPAR scope: project existing
+parsedksflag to the selected baseline frost consumer from initialization; migrate
+fixed/default-depth startup TILAGE averaging/copying/indexing using existing
+normalized source operands BEFORE existing soil corrections; seed one coherent
+hydrology/frost column and run chronology from initialization. No management
+events, evolving tillage depths, soil mixing, crop/root process migration,
+fixture changes, conductivity-only shadow or surrogate regrid is authorized.
+Compatibility mode remains under its established boundary. Unsupported nondefault
+startup management cannot silently use defaults. This is no new empirical method;
+newly discovered missing projection work is necessary to make the authorized
+producer/consumer concrete. Full general tillage migration remains excluded.
+
+Prospective acceptance: canonical SOIL/WATBAL source-vs-simulation grid and
+SNOWFREEZE ksflag clauses; meaningful geometry/property/storage/typed RED before
+source; independently reconstructed seven-layer default seed and all relevant
+properties/stores; parsedksflag0 snow-active/frost-inactive test with no fabricated
+receipt; startup chronology/restart/rollback, existing compatibility tests,
+actual ordered pre-WINTER INFPAR operands. Critical state cardinality/lineage
+changes require immediate full correctness after source freeze, applicable
+A0/A1/A3, strictfmt/Clippy/doctests, dual independent reviews and same-reviewer
+fixes, cost/protocol and closure evidence. No new campaign invocation; retain0/12.
+The draft P021/P074 location receipt remains valid for a proved active single-OFE
+path but is not fabricated or required for frost-disabled p313. Implementing a
+new generic active receipt is not a prerequisite to this actual inactive branch.
+
+Independent QA startup arithmetic executed: artifacts
+`frozen-startup-qa/reconstruct_p313_startup.py` and `p313-startup-oracle.json`
+from pinned INPUT/TILAGE/SCON plus selected actual p313 source, no candidate
+formula copying/model run. Seven layers depths [.1,.2,.4,.6,.8,1,1.2]m;
+source flags9002/ksflag0/ksatadj1/ksatfac100/ksatrec.3/sat.75. Firsttwo raw
+TILAGE properties sand.3875/clay.215/OM.0125/CEC13.775/BD1460/SSC
+4.166666666666667e-6 m/s. Corrected initial st firsttwo each
+.016181152974415313m, then .02642571905485644, .021142480501212618 twice,
+.030468463137461623, .030957916728235946m. Exact remaining values/citations
+in JSON/script. FinalSOIL/INFPAR/WATBAL redistribution and chronology remain
+unreconstructed; no runtime acceptance.
+
+Parent rejected first startup canonical/test cut before gates/source: universal
+seven-layer fixture geometry, irregular raw profile mislabeled normalizedsource,
+missing explicit compatibility-scoped supersession of INV015/WATBAL041, absent
+exact projection provenance/formula/domain, and stale version headers. Writer
+must distinguish generic default startup (duplicate first normalized .2m raw
+source property interval into .1/.1, append remaining intervals, then SCON)
+from p313 seven-layer vector; honor source normalization and any applicable
+ksflag SCON override without silently defaulting unsupported regimes. This is
+contract-first correction, not failed runtime evidence. No production edit yet.
+
+Internal cadence reassessment at2026-12-02T04:15UTC (localDec1): continue.
+The prior isolated producer has independent acceptance/local98b70005b custody;
+actual fixture activation/grid issues have an exact bounded projection route and
+independent startup oracle. Remaining canonical corrections and proposed-API
+RED are concrete in-scope next actions. No repeated unsupported physics
+hypothesis or spent owner run/time budget; campaign0/12 remains unchanged.
+No additional model/cost claim has accrued from preparation time.
+
+Actual startup preimplementation cut ready: SOIL29 INV018/P022 and WATBAL186
+INV107, proposed API numerical tests in `frozen_startup_grid_contract.rs`, no
+production changes. Parent direct checks raw
+`frozen-startup-contract-preimplementation.log`: units PASS all4 touched
+contracts; strictBEI SOIL14/WATBAL83/RUNOFF19 PASS; SNOW same inherited3lookup
+FAIL; A0 base98b70005b --worktree FAIL draftRUNOFF. Exact argv/cwd/source and
+outputs in JSONL log. Conditional receipt/history corrections remain part of
+canonical diff, no runtime fake receipt. Writer instructed compile-RED then
+supported source implementation; same independent correctness reviewer checking
+canonical startup predicates while author proceeds. A0 not waived/promoted.
+
+Startup compile-RED executed before production: exact pinned
+`cargo nextest run --test frozen_startup_grid_contract`, exit101/E0432 missing
+intended StartupSoilSourceLayer/StartupTillageGridError/StartupTillageGridInput/
+project_default_startup_tillage_grid exports; raw
+`frozen-startup-compile-red-v1.log`. Author proceeding source implementation.
+Parent identified existing runner direct_production_typed_layer_seed ->
+project_typed_wb11_initial_storage path; new corrected simulation-grid operands
+should flow through this authoritative store producer, not duplicated stores.
+
+Startup standalone prototype focused4/4 PASS (`frozen-startup-focused-v2.log`;
+v1 ordinarycompile errors retained) is NOT integrated/accepted: author initially
+added duplicate `scon_seed` output rather than using actual runner initial-storage
+seam. Required correction is to feed new corrected simulation properties through
+existing TypedSoilWb11RuntimeProjection ->project_typed_wb11_initial_storage.
+No runtime trajectory or critical integrated regression claimed.
+
+Independent correctness canonical review blocks integration with C1–C5:
+C1 HIGH explicit narrow supersession of INV-SOIL-015/INV-WATBAL-041 seed/store
+grid requirement needed; vague crossbinding leaves two authoritative grids.
+C2 HIGH INV-SNOWFREEZE-009 thermal sentence conflicts with innerksflag1 gate;
+distinguish WINTER/snow from FROSTN and reconcile explicitly.
+C3 MED exact INPUT600–604/946–952, TILAGE249–250, SCON394–395 citations missing.
+C4 MED receiptNone valid before first lifetime actualFROSTN, required/persistent
+afterfirst; p313ksflag0 never needs a fabricated receipt.
+C5 MED finitebottoms, operational16ULP definition inclzero/subnormal and
+preservedoriginalcoordinates needed. Tests must cover coords/copiedfc-wp-rfg,
+all-layeractualstores, invalidgeometry/domains/multiOFE, bothSCONthreshold sides
+andksflag1. Writer assigned canonical fixes first, duplicate-store removal and
+realconsumer integration next; same reviewer verification required. Unrelated
+rustfmt churn in owninginputfile must be removed without discarding scoped code.
+
+Startup canonical fix verification: correctness C1/C2/C4/C5 FIXED. C3 exact
+citations were in adjacent binding text but omitted from REF row; parent updated
+REF-SOIL-LEGACY-STARTUP-GRID itself. Restored pending headers to their actual
+history versions SOIL29/WATBAL186/SNOW136 instead of unrecorded30/187/137.
+Same reviewer checking final narrow diff; no runtime acceptance.
+
+Execution reassignment: predecessor repeatedly ended at integration investigation
+rather than implementation. New `startup_integration` implementer now sole source
+writer, predecessor idle. Packet pins actual absolute runner/orchestrator seams,
+canonical/scientific route, independentoracle, complete focusedacceptance and
+preserved compatibility. Deliverable is actual correctedprojection -> existing
+initialstorage -> runnerfrostcontrol, not standalone scon_seed. Parent retains
+record, fullregression and complementary reviewers; no owner permission needed
+for this in-scope correction. Scope/targets/campaignallowance unchanged.
+
+`frozen_correctness` final static startup canonical verdict PASS/no remaining
+C1–C5 or version blocker. Exact REF ranges and SOIL29/WATBAL186/SNOW136 history
+verified; prior fixed predicates reused. Source/runtime integration remains
+unreviewed. Parent informed new writer to continue without approval wait.
+
+Actual startup integration progress (author report, terminal checks pending):
+selected V9002 path compiles and real p313 runner seed test passes seven layers
+and first oracle store. Parsed initialzero tuple now explicitly maps baseline
+default .1/.2; previous typed rejection of that actual encoding was corrected.
+Duplicate scon_seed removed; actual runner existing storage helper is sole seed
+producer. Parsedksflag0 selectedfrost disabled. Parent requires all7storeoracle,
+allproperty/coordinate, executed cold snow-active/frost-inactive and compatibility
+proof before sourcefreeze/fullregression, not only a flag or first-store check.
+Typed V9002 scope limit must remain explicit and align canonical admission;
+no silent compatibility fallback for unsupported selected route.
+
+### Startup integrated candidate freeze for critical regression
+
+`startup_integration` delivered actual selected baseline-IDAT V9002 single-OFE
+startup route: explicit parsed initial(0,0) ->default(.1,.2), corrected simulation
+properties feed sole existing WB11storage helper; duplicate scon_seed removed.
+Parsedksflag0 disables innerfrost, snow outertrigger independent. Unsupported
+nondefault/multiOFE typedfailure; compatibilityp313 retains6source-gridlayers.
+Sourcefreeze v2 logs PASS5/5 startupcontracts, selectedp313consumer1/1,
+compatibilityconsumer1/1, strict orchestrator+runner all-targetClippy, scoped
+production/test rustfmt anddiffcheck. Selectedconsumer checks all7oracle stores
+andgeometry; reviewers must verify actual workflow/guard/teststrength and scope.
+Raw `frozen-startup-integration-sourcefreeze-v2.log`; precedingfailedattempts
+retained. Whole runner03_tests format was not run because unrelated baseline
+formatting would churn; reviewer must verify affected additions appropriately.
+
+Candidate is NOT independently accepted yet. Parent preserving scoped source
+then running immediate `cargo nextest run --workspace --profile full
+--no-fail-fast` under pinned develop/retained target and zlib library environment.
+Source and tests freeze throughout run; only command-output artifacts may grow.
+Same correctness/QA reviewers inspect actual integration concurrently read-only.
+No authentic campaign invocation, no current throughput claim. Source/canonical
+admission still draftHOLD. Any full-regression newfailure must be localized and
+corrected within authority; no failed assertion weakened or deleted.
