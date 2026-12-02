@@ -1,0 +1,91 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=tools/dev/heavy cargo clippy -p openwepp-runner -p openwepp-hillslope-orchestrator --tests -- -D warnings
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: this function has too many lines (101/100)
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:139:5
+    |
+139 | /     fn project_day(
+140 | |         &self,
+141 | |         growth: &DirectProductionGrowthAuthority,
+142 | |         day: &ClimateDayProjection,
+...   |
+151 | |         water_stress: f64,
+152 | |     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
+    | |__________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many lines (163/100)
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3213:5
+     |
+3213 |     fn p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this could be rewritten as `let...else`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3405:9
+     |
+3405 | /         let error = match DirectProductionSeedAuthority::from_typed_inputs(
+3406 | |             &climate,
+3407 | |             &inputs,
+3408 | |             &sidecars,
+...    |
+3413 | |             Err(error) => error,
+3414 | |         };
+     | |__________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_let_else
+     = note: `-D clippy::manual-let-else` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_let_else)]`
+help: consider writing
+     |
+3405 ~         let Err(error) = DirectProductionSeedAuthority::from_typed_inputs(
+3406 +             &climate,
+3407 +             &inputs,
+3408 +             &sidecars,
+3409 +             1,
+3410 +             ExecutionLane::Daily,
+3411 +         ) else { panic!("selected startup must not silently use the compatibility seed") };
+     |
+
+error: this function has too many lines (123/100)
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3825:5
+     |
+3825 |     fn baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: using `clone` on type `DirectGroundwaterRunState` which implements the `Copy` trait
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3860:42
+     |
+3860 |         let groundwater_before_failure = frame_before_failure.groundwater.clone();
+     |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `frame_before_failure.groundwater`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#clone_on_copy
+     = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3925:21
+     |
+3925 |                     uninterrupted_builder.commit_baseline_idat_tlive_after_day(day_index, lane_index)
+     |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `uninterrupted_builder.commit_baseline_idat_tlive_after_day(day_index, lane_index);`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+     = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+
+error: could not compile `openwepp-runner` (lib test) due to 6 previous errors

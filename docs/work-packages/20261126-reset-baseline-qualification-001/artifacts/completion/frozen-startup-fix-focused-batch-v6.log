@@ -1,0 +1,38 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=batch --no-fail-fast: runner selected startup/cold/compat/WCF/retry/sourceguard; orchestrator residue helpers; grid; five snow-contract targets
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.54s
+────────────
+ Nextest run ID e1d2a729-fd80-4d23-903a-5bb95b96ea63 with nextest profile: default
+    Starting 7 tests across 14 binaries (288 tests skipped)
+────────────
+     Summary [   0.032s] 7 tests run: 7 passed, 288 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.47s
+────────────
+ Nextest run ID 070d8530-9e8d-49d1-af63-dd76010a7418 with nextest profile: default
+    Starting 2 tests across 1 binary (561 tests skipped)
+────────────
+     Summary [   0.006s] 2 tests run: 2 passed, 561 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.12s
+────────────
+ Nextest run ID 8d1d008a-a5d2-4ef2-b73c-d7204bc79938 with nextest profile: default
+    Starting 6 tests across 1 binary
+────────────
+     Summary [   0.005s] 6 tests run: 6 passed, 0 skipped
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.72s
+────────────
+ Nextest run ID 659aebcc-ea1f-46eb-8ea6-ffd01e5da7d9 with nextest profile: default
+    Starting 25 tests across 5 binaries
+────────────
+     Summary [   0.036s] 25 tests run: 25 passed, 0 skipped

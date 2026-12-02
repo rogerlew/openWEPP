@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=batch --no-fail-fast: runner selected startup/cold/compat/WCF/retry/sourceguard; orchestrator residue helpers; grid; five snow-contract targets
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find function `project_typed_soil_wb11_runtime` in crate `openwepp_hillslope_orchestrator`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3287:46
+     |
+3287 |             openwepp_hillslope_orchestrator::project_typed_soil_wb11_runtime(&inputs.soil)
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in `openwepp_hillslope_orchestrator`
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

@@ -1,0 +1,117 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=batch: runner selected startup/cold/compat/WCF/retry/sourceguard; orchestrator residue helpers; grid; five snow-contract targets
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.23s
+────────────
+ Nextest run ID dafc0932-692a-4c45-8b96-726509a503d3 with nextest profile: default
+    Starting 7 tests across 14 binaries (288 tests skipped)
+────────────
+     Summary [   0.036s] 7 tests run: 7 passed, 288 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.04s
+────────────
+ Nextest run ID cb641c97-838c-459f-be72-7aa4515d999b with nextest profile: default
+    Starting 2 tests across 1 binary (561 tests skipped)
+────────────
+     Summary [   0.006s] 2 tests run: 2 passed, 561 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.79s
+────────────
+ Nextest run ID 99649907-26a4-4690-9745-5b72987f867e with nextest profile: default
+    Starting 6 tests across 1 binary
+────────────
+     Summary [   0.005s] 6 tests run: 6 passed, 0 skipped
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+────────────
+ Nextest run ID 866014ad-4bb1-49f8-8953-5c98cf1e6efa with nextest profile: default
+    Starting 25 tests across 5 binaries
+        FAIL [   0.004s] ( 1/25) openwepp::snow_stage3_legacy_predecessor_bridge_contract v130_protocol_and_registry_retain_claim_limits
+  stdout ───
+
+    running 1 test
+    test v130_protocol_and_registry_retain_claim_limits ... FAILED
+
+    failures:
+
+    failures:
+        v130_protocol_and_registry_retain_claim_limits
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'v130_protocol_and_registry_retain_claim_limits' (3002470) panicked at tests/integration/snow_stage3_legacy_predecessor_bridge_contract.rs:115:5:
+    docs/specifications/science-contracts/index.md missing v136
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   0.010s] ( 5/25) openwepp::snow_stage3_persistent_accumulation_shadow_contract v134_admits_exactly_one_mechanics_only_persistent_operator
+  stdout ───
+
+    running 1 test
+    test v134_admits_exactly_one_mechanics_only_persistent_operator ... FAILED
+
+    failures:
+
+    failures:
+        v134_admits_exactly_one_mechanics_only_persistent_operator
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'v134_admits_exactly_one_mechanics_only_persistent_operator' (3002467) panicked at tests/integration/snow_stage3_persistent_accumulation_shadow_contract.rs:31:5:
+    assertion failed: read(INDEX).contains("v136 admits a fingerprint-bound terminal-event extension")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.013s] 8/25 tests run: 6 passed, 2 failed, 0 skipped
+        FAIL [   0.004s] ( 1/25) openwepp::snow_stage3_legacy_predecessor_bridge_contract v130_protocol_and_registry_retain_claim_limits
+  stdout ───
+
+    running 1 test
+    test v130_protocol_and_registry_retain_claim_limits ... FAILED
+
+    failures:
+
+    failures:
+        v130_protocol_and_registry_retain_claim_limits
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'v130_protocol_and_registry_retain_claim_limits' (3002470) panicked at tests/integration/snow_stage3_legacy_predecessor_bridge_contract.rs:115:5:
+    docs/specifications/science-contracts/index.md missing v136
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] ( 5/25) openwepp::snow_stage3_persistent_accumulation_shadow_contract v134_admits_exactly_one_mechanics_only_persistent_operator
+  stdout ───
+
+    running 1 test
+    test v134_admits_exactly_one_mechanics_only_persistent_operator ... FAILED
+
+    failures:
+
+    failures:
+        v134_admits_exactly_one_mechanics_only_persistent_operator
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'v134_admits_exactly_one_mechanics_only_persistent_operator' (3002467) panicked at tests/integration/snow_stage3_persistent_accumulation_shadow_contract.rs:31:5:
+    assertion failed: read(INDEX).contains("v136 admits a fingerprint-bound terminal-event extension")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 17/25 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

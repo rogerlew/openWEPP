@@ -179,6 +179,9 @@ pub struct StartupSoilSourceLayer {
     pub cec_meq_100g: f64,
     pub bulk_density_kg_m3: f64,
     pub unfrozen_ssc_m_s: f64,
+    /// INPUT-normalized horizontal conductivity (`ui_ssh`), retained apart
+    /// from vertical SCON/INFPAR conductivity through default TILAGE.
+    pub lateral_ssh_m_s: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -204,6 +207,7 @@ pub struct StartupSimulationLayer {
     pub cec_meq_100g: f64,
     pub bulk_density_kg_m3: f64,
     pub unfrozen_ssc_m_s: f64,
+    pub lateral_ssh_m_s: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -226,7 +230,9 @@ pub struct StartupTillageGridOutput {
 #[derive(Clone, Debug, PartialEq)]
 pub enum StartupTillageGridError {
     UnsupportedSelectedStartupMode,
+    InvalidKsflag { value: i32 },
     InvalidNormalizedSourceGrid { layer_index: usize },
+    InvalidLateralConductivity { layer_index: usize },
     UnsupportedStartupTillage { depths_m: Option<(f64, f64)> },
     UnsupportedSconConductivityEstimation { layer_index: usize },
     UnsupportedMultiOfe,
@@ -234,9 +240,15 @@ pub enum StartupTillageGridError {
 }
 
 /// Project the admitted single-OFE default INPUT -> TILAGE -> SCON startup subset.
+#[allow(clippy::too_many_lines)]
 pub fn project_default_startup_tillage_grid(
     input: StartupTillageGridInput,
 ) -> Result<StartupTillageGridOutput, StartupTillageGridError> {
+    if !matches!(input.parsed_ksflag, 0 | 1) {
+        return Err(StartupTillageGridError::InvalidKsflag {
+            value: input.parsed_ksflag,
+        });
+    }
     if !input.single_ofe {
         return Err(StartupTillageGridError::UnsupportedMultiOfe);
     }
@@ -282,6 +294,9 @@ pub fn project_default_startup_tillage_grid(
             return Err(StartupTillageGridError::InvalidNormalizedSourceGrid {
                 layer_index: index,
             });
+        }
+        if !layer.lateral_ssh_m_s.is_finite() || layer.lateral_ssh_m_s <= 0.0 {
+            return Err(StartupTillageGridError::InvalidLateralConductivity { layer_index: index });
         }
         let ssc_mm_h = layer.unfrozen_ssc_m_s * 3.6e6;
         if (input.solwpv >= 2006 && ssc_mm_h <= 0.000_000_108_01)
@@ -333,7 +348,7 @@ pub fn project_default_startup_tillage_grid(
         },
         pre_scon_simulation_grid: StartupSimulationGrid { layers: simulation },
         effective_ksflag: input.parsed_ksflag,
-        frost_dispatch_enabled: input.parsed_ksflag != 0,
+        frost_dispatch_enabled: input.parsed_ksflag == 1,
         snow_dispatch_remains_independent: true,
     })
 }
@@ -367,6 +382,7 @@ fn startup_simulation_layer(
         cec_meq_100g: source.cec_meq_100g,
         bulk_density_kg_m3: source.bulk_density_kg_m3,
         unfrozen_ssc_m_s: source.unfrozen_ssc_m_s,
+        lateral_ssh_m_s: source.lateral_ssh_m_s,
     }
 }
 
@@ -400,7 +416,7 @@ fn startup_corrected_simulation_layers(
             thetfc: corrected.thetfc,
             thetdr: corrected.thetdr,
             ssc_m_s: layer.unfrozen_ssc_m_s,
-            lateral_ssh_m_s: layer.unfrozen_ssc_m_s,
+            lateral_ssh_m_s: layer.lateral_ssh_m_s,
         });
     }
     Ok(layers)
@@ -595,6 +611,7 @@ pub fn project_default_startup_tillage_soil_wb11_runtime(
                 cec_meq_100g: raw.cec,
                 bulk_density_kg_m3: raw.bulk_density_kg_m3,
                 unfrozen_ssc_m_s: conductivity.ssc_m_s,
+                lateral_ssh_m_s: conductivity.lateral_ssh_m_s,
             }
         })
         .collect();

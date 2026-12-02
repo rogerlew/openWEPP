@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=tools/dev/heavy cargo nextest run -p openwepp-runner p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.87s
+────────────
+ Nextest run ID 10dd1667-cf0c-494a-a8e7-03b12fd4ccd5 with nextest profile: default
+    Starting 1 test across 14 binaries (294 tests skipped)
+        FAIL [   0.018s] (1/1) openwepp-runner hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn' (3015045) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3310:13:
+    selected startup vertical SSC observed=0.00003000000000000002 expected=0.00003
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.019s] 1 test run: 0 passed, 1 failed, 294 skipped
+        FAIL [   0.018s] (1/1) openwepp-runner hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn' (3015045) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3310:13:
+    selected startup vertical SSC observed=0.00003000000000000002 expected=0.00003
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

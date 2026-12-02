@@ -292,7 +292,7 @@ fn r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection() {
     let frost_body = impl_body
         .split("    fn frost_day_context(")
         .nth(1)
-        .and_then(|tail| tail.split("\n    fn active_frost_forcing").next())
+        .and_then(|tail| tail.split("\n    pub(super) fn active_frost_forcing").next())
         .expect("R7G typed frost day context body must be present");
 
     assert!(

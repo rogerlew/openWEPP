@@ -177,10 +177,11 @@ mod subhourly_generation;
 mod subsurface;
 
 pub use decomposition::{
-    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
-    DirectDecompositionActiveContext, DirectDecompositionDownstreamOperands,
-    DirectDecompositionInputs, DirectDecompositionShadowProjection, DirectDecompositionSpanReport,
-    DirectDecompositionState, DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
+    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueWaterFactorGrid,
+    DirectDecompositionAction, DirectDecompositionActiveContext,
+    DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
+    DirectDecompositionShadowProjection, DirectDecompositionSpanReport, DirectDecompositionState,
+    DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
     DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
     DirectResiduePartitionSpanReport, DirectResiduePartitionState,
     cropland_flat_residue_water_factor, cropland_residue_environments,

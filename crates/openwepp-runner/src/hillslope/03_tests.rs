@@ -3198,13 +3198,19 @@ mod tests {
         let control = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
         let mut wrong_run = frame.clone(); wrong_run.identity.run_id += 1;
         let error = builder.build(&wrong_run, 0, 0).expect_err("late run custody rejection");
-        assert!(error.to_string().contains("no_irs.run_day_lane"), "{error}");
+        assert!(
+            error
+                .to_string()
+                .contains("no_irs.strict_v1_binding_identity"),
+            "{error}"
+        );
         assert_eq!(builder.build(&frame, 0, 0).unwrap(), control.build(&frame, 0, 0).unwrap(),
             "failed late proof binding must not advance residue/canopy/snow input state");
 
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn() {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
@@ -3229,6 +3235,13 @@ mod tests {
         assert!(!inputs.soil.ksflag, "p313 INPUT preamble retains ksflag=0");
         let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+        let setup = build_static_hillslope_runtime_setup(
+            &request,
+            &inputs,
+            &sidecars,
+            HillslopeRuntimeSelection::DirectProductionExecutor,
+        )
+        .expect("selected startup setup");
         let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
         let seed = DirectProductionSeedAuthority::from_typed_inputs(
             &climate,
@@ -3270,8 +3283,62 @@ mod tests {
         {
             assert!((layer.theta_m - expected).abs() < 1e-15);
         }
+        let canonical_source =
+            openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime(
+                &inputs.soil,
+            )
+                .expect("canonical p313 normalized source projection");
+        assert_eq!(canonical_source.layers.len(), 6);
+        for (source_index, source_layer) in canonical_source.layers.iter().enumerate() {
+            let selected_indices: &[usize] = if source_index == 0 {
+                &[0, 1]
+            } else {
+                &[source_index + 1]
+            };
+            for selected_index in selected_indices {
+                let selected = &lane.constructor.subsurface_layers[*selected_index];
+                assert_eq!(selected.conductivity_m_s.to_bits(), source_layer.ssc_m_s.to_bits());
+                assert_eq!(
+                    selected.lateral_conductivity_m_s.to_bits(),
+                    source_layer.lateral_ssh_m_s.to_bits(),
+                    "selected layer {} must retain canonical source {} lateral SSH",
+                    selected_index + 1,
+                    source_index + 1
+                );
+            }
+        }
         assert_eq!(lane.day_input.snow_frost.startup_frost_dispatch_enabled, Some(false));
         assert!(!lane.day_input.snow_frost.frost_active);
+        let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+            output_hillslope_id: targets.output_hillslope_id,
+            lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+            runoff_publication_geometries: &setup
+                .execution_state
+                .per_ofe_runoff_publication_geometries,
+            day_count: 1,
+            seed_authority: &seed,
+        })
+        .expect("one-day selected startup frame");
+        let builder = DirectProductionDayInputBuilder::new(
+            &climate,
+            &setup.execution_state.climate_span,
+            &seed,
+        )
+        .expect("selected startup day builder");
+        let actual_cold_day = builder
+            .build(&frame, 0, 0)
+            .expect("actual selected cold day must build snow output");
+        let snow = actual_cold_day
+            .snow_coupling_inputs
+            .as_ref()
+            .expect("actual selected cold day publishes snow coupling output");
+        assert!(snow.active_snow_coupling, "the fixture's cold precipitation executes snow");
+        assert!(snow.runtime_swe_after_m > 0.0, "cold snow execution retains runtime SWE");
+        assert!(
+            actual_cold_day.winter_frost_compute_inputs.is_none()
+                && actual_cold_day.winter_frost_outcome.is_none(),
+            "ksflag=0 skips only FROSTN while retaining the selected cold snow execution"
+        );
         let cold = HillslopeDirectClimateDayForcing {
             prcp_m: 0.0,
             tmax_c: -1.0,
@@ -3290,6 +3357,48 @@ mod tests {
             .snow_frost
             .active_frost_forcing(&cold, 0.0, 0.0)
             .expect("selected ksflag=0 blocks inner FROSTN even when cold"));
+        fs::remove_dir_all(run_dir).expect("remove owned fixture copy");
+    }
+
+    #[test]
+    fn selected_startup_rejects_non_v9002_soil_instead_of_using_compatibility_seed() {
+        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let run_dir = copy_fixture_to_temp(&source, "selected-startup-non-v9002");
+        let run_path = run_dir.join("p313.run.toml");
+        let runfile = fs::read_to_string(&run_path)
+            .expect("p313 runfile")
+            .replace(
+                "[inputs]",
+                "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
+            );
+        fs::write(&run_path, runfile).expect("write selected startup runfile");
+        let request = HillslopeRunRequest {
+            run_dir: run_dir.clone(),
+            run_file: PathBuf::from("p313.run.toml"),
+            output_dir: std::env::temp_dir().join("selected-startup-non-v9002"),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
+        };
+        let mut inputs = load_hillslope_run_inputs(&request).expect("p313 inputs");
+        inputs.soil.datver = openwepp_input_contract::parsers::soil::SoilDatver::V9003;
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+        let Err(error) = DirectProductionSeedAuthority::from_typed_inputs(
+            &climate,
+            &inputs,
+            &sidecars,
+            1,
+            ExecutionLane::Daily,
+        ) else {
+            panic!("selected startup must not silently use the compatibility seed");
+        };
+        assert!(
+            error.to_string().contains("UnsupportedSelectedStartupMode"),
+            "{error}"
+        );
         fs::remove_dir_all(run_dir).expect("remove owned fixture copy");
     }
 
@@ -3408,6 +3517,91 @@ mod tests {
             "a committed day count cannot skip a calendar day");
         assert!(builder.reconcile_baseline_idat_tlive_receipts(2).is_err(),
             "terminal reconciliation rejects a missing final committed day");
+    }
+
+    #[test]
+    fn selected_startup_tillage_oracle_pair_reaches_actual_residue_consumer() {
+        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let run_dir = copy_fixture_to_temp(&source, "selected-startup-residue-wcf");
+        let run_path = run_dir.join("p313.run.toml");
+        let runfile = fs::read_to_string(&run_path)
+            .expect("read p313 runfile")
+            .replace(
+                "[inputs]",
+                "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
+            );
+        fs::write(&run_path, runfile).expect("write selected startup runfile");
+        let request = HillslopeRunRequest {
+            run_dir: run_dir.clone(),
+            run_file: PathBuf::from("p313.run.toml"),
+            output_dir: run_dir.join("selected-startup-residue-wcf-output"),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
+        };
+        let inputs = load_hillslope_run_inputs(&request).expect("selected inputs");
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+        let setup = build_static_hillslope_runtime_setup(
+            &request,
+            &inputs,
+            &sidecars,
+            HillslopeRuntimeSelection::DirectProductionExecutor,
+        )
+        .expect("selected setup");
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+        let seed = DirectProductionSeedAuthority::from_typed_inputs(
+            &climate,
+            &inputs,
+            &sidecars,
+            1,
+            setup.execution_state.lane_context.lane,
+        )
+        .expect("selected seed");
+        let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+            output_hillslope_id: targets.output_hillslope_id,
+            lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+            runoff_publication_geometries: &setup
+                .execution_state
+                .per_ofe_runoff_publication_geometries,
+            day_count: 1,
+            seed_authority: &seed,
+        })
+        .expect("selected frame");
+        // `selected-startup-residue-wcf-v1` is a bounded synthetic current
+        // state on the real selected runner path, not a claim about the
+        // untouched p313 fixture chronology.
+        let first = &mut frame.lanes[0].subsurface_layers[0];
+        first.theta_m = 0.02;
+        first.residual_theta = 0.10;
+        first.frozen_depth_m = 0.04;
+        first.porosity = 0.40;
+        let second = &mut frame.lanes[0].subsurface_layers[1];
+        second.theta_m = 0.04;
+        second.residual_theta = 0.20;
+        second.frozen_depth_m = 0.01;
+        second.porosity = 0.60;
+        frame.lanes[0].water.soil_water_m = frame.lanes[0]
+            .raw_liquid_soil_water_m()
+            .expect("oracle current stores have a valid aggregate liquid carry");
+        let builder = DirectProductionDayInputBuilder::new(
+            &climate,
+            &setup.execution_state.climate_span,
+            &seed,
+        )
+        .expect("selected builder");
+        let day = builder.build(&frame, 0, 0).expect("selected residue consumer input");
+        let observed = day
+            .decomposition_inputs
+            .as_ref()
+            .expect("actual selected cropland residue consumer")
+            .water_stress_fraction;
+        assert!(
+            (observed - 0.714_285_714_285_714_3).abs() < 1.0e-15,
+            "actual selected residue consumer WCF={observed}"
+        );
+        fs::remove_dir_all(run_dir).expect("remove owned fixture copy");
     }
 
     #[test]
@@ -3611,6 +3805,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)]
     fn baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries() {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
@@ -3644,6 +3839,14 @@ mod tests {
             runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
             day_count: 1, seed_authority: &seed,
         }).expect("one-day frame");
+        let frame_before_failure = frame.clone();
+        let startup_layers_before_failure = frame_before_failure.lanes[0].subsurface_layers.clone();
+        let groundwater_before_failure = frame_before_failure.groundwater;
+        assert_eq!(
+            frame_before_failure.lanes[0].subsurface_layers.len(),
+            7,
+            "selected startup transaction begins with the admitted seven-layer grid"
+        );
         let builder = DirectProductionDayInputBuilder::new(
             &climate, &setup.execution_state.climate_span, &seed,
         ).expect("builder");
@@ -3665,19 +3868,52 @@ mod tests {
                 |_frame, day_index, lane_index| builder.commit_baseline_idat_tlive_after_day(day_index, lane_index),
             );
         assert!(failed.is_err(), "late consumer must reject the whole day");
+        assert_eq!(
+            frame.lanes[0].subsurface_layers, startup_layers_before_failure,
+            "late sink failure must retain every selected startup-grid layer and store"
+        );
+        assert_eq!(frame.groundwater, groundwater_before_failure,
+            "late sink failure must not advance carried groundwater state");
+        assert_eq!(frame.lanes[0].subsurface_layers.len(), 7,
+            "late sink failure retains selected seven-grid custody");
         let pending_before_rollback = builder.baseline_idat_tlive_receipts.borrow()[0];
         builder.rollback_baseline_idat_tlive_pending_candidates();
         let after_rollback = builder.baseline_idat_tlive_receipts.borrow()[0];
         assert_eq!(after_rollback, BaselineIdatTliveReceipt::COLD_START);
         let succeeded = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
             .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
-                &mut frame, metadata,
+                &mut frame, metadata.clone(),
                 |frame, day_index, lane_index| builder.build(frame, day_index, lane_index)
                     .map_err(|error| direct_publication_day_input_build_error(&error)),
                 |_row, _day_frame| Ok(()),
                 |_frame, day_index, lane_index| builder.commit_baseline_idat_tlive_after_day(day_index, lane_index),
             );
         assert!(succeeded.is_ok(), "retry after failed consumer must commit the day");
+        let retry_frame = frame.clone();
+        let uninterrupted_builder = DirectProductionDayInputBuilder::new(
+            &climate,
+            &setup.execution_state.climate_span,
+            &seed,
+        )
+        .expect("fresh uninterrupted builder");
+        let mut uninterrupted_frame = frame_before_failure.clone();
+        DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut uninterrupted_frame,
+                metadata.clone(),
+                |frame, day_index, lane_index| uninterrupted_builder
+                    .build(frame, day_index, lane_index)
+                    .map_err(|error| direct_publication_day_input_build_error(&error)),
+                |_row, _day_frame| Ok(()),
+                |_frame, day_index, lane_index| {
+                    uninterrupted_builder.commit_baseline_idat_tlive_after_day(day_index, lane_index);
+                },
+            )
+            .expect("uninterrupted selected frame commits");
+        assert_eq!(
+            retry_frame, uninterrupted_frame,
+            "retry and uninterrupted selected workflows retain identical seven-grid custody"
+        );
         let receipt = builder.baseline_idat_tlive_receipts.borrow()[0];
         assert_eq!(receipt.committed_day_count, 1);
         assert_eq!(receipt.pending_day_index, None);

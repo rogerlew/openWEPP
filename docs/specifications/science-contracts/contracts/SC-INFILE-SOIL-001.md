@@ -4,7 +4,7 @@ title: Soil Input Parser Contract (.sol)
 status: in_review
 maturity: draft
 owner: openWEPP
-contract_version: 0.1.13
+contract_version: 0.1.15
 evidence_mode: Static
 last_updated_utc: 2026-12-01T00:00:00Z
 ---
@@ -154,6 +154,7 @@ per_ofe_restrictive_line = slflag ui_bdrkth kslast ;  (* accepted when rows are 
 | `D-SOL-004` | Runtime export precedence for canonical hydrology theta symbols is datver-compatible and fail-closed: `thetdr := theta_r_rosetta` when present, else `wp_measured`; `thetfc := fc_rosetta` when present, else `fc_measured`; if neither source exists for a required layer, projection fails with typed runtime error. | parser-to-runtime seam projection | `C-SOL-004` |
 | `D-SOL-005` | Runtime export of disturbed-land conductivity-adjustment regime metadata is deterministic and fail-closed: `solwpv := datver_raw`; per-OFE policy aliases (`ofe{i}_ksatadj`, `ofe{i}_ksatfac`, `ofe{i}_ksatrec`, `ofe{i}_lkeff`) are projected when datver policy fields exist; primary OFE aliases (`ksatadj`, `ksatfac`, `ksatrec`, `lkeff`) mirror OFE1. `ksatfac` and `ksatrec` forward unchanged as dimensionless raw values despite legacy runtime field labels ending `_mm_h` and `_per_day`; `lkeff` remains mm/h. Existing parser admission remains non-negative; active `solwpv=9001` runtime use requires finite positive `ksatfac`/`ksatrec`. When policy is absent, `ksatadj := 0` and regime-only fields remain omitted. | parser-to-runtime seam projection | `C-SOL-005` |
 | `D-SOL-006` | Runtime conductivity export across 200 mm normalized layers preserves the baseline split between vertical and hourly-horizontal conductivity: for normalized layers with bottom depth `<= 0.2 m`, the source `ksat` used for each overlapped source segment is the top source-layer `ksat`; below that top interval, vertical percolation `ssc` / `wb18_perc_ssc_####` is the layer thickness divided by `Σ(thickness_source / ksat_source)`, while hourly horizontal `ui_ssh` / `wb19_lateral_ssh_####` is the thickness-weighted arithmetic mean of `ksat_source * anisotropy_source`. The two surfaces may be equal for homogeneous layers but must not be aliased. | parser-to-runtime seam projection | `C-SOL-006` |
+| `D-SOL-007` | The admitted selected baseline-IDAT startup is exactly `datver=9002`, one OFE, default `TILAGE(0.1,0.2 m)`, and binary parsed `ksflag`. It retains immutable INPUT-normalized vertical `ssc` and horizontal `ui_ssh` separately through the two leading 0.1 m TILAGE copies and SCON correction into the runtime seed. Both conductivity surfaces are finite positive values; horizontal `ui_ssh` derives from positive `ksat*anisotropy` and cannot be zero. `ksflag=0` disables only FROSTN dispatch; snow/WINTER remains independently dispatched. Any selected non-9002 mode, nonbinary `ksflag`, unsupported geometry, invalid conductivity source, or aliased lateral surface fails closed; compatibility projection is not a fallback. | selected startup parser-to-runtime seam | `C-SOL-007` |
 
 Closure hooks:
 - `C-SOL-001`: layer-depth closure and count closure (`nsl` rows present).
@@ -162,6 +163,7 @@ Closure hooks:
 - `C-SOL-004`: runtime theta export source closure (`Rosetta` preferred with measured fallback; no silent defaults when both missing).
 - `C-SOL-005`: runtime `ksatadj` regime export closure (`solwpv` + policy aliases) with no silent fabrication of regime-only fields.
 - `C-SOL-006`: runtime conductivity projection closure (top-200 mm source `ksat` rule, `ssc` harmonic/inverse-conductivity normalized below the top interval, `ui_ssh` arithmetic `ksat*anisotropy`, non-aliased split-layer tests).
+- `C-SOL-007`: selected baseline-IDAT startup closure (authoritative mode/geometry/`ksflag` admission, finite positive vertical/lateral conductivity custody through TILAGE/SCON, and snow-versus-FROSTN dispatch separation).
 
 ## 7. Validation and Error Taxonomy
 
@@ -248,6 +250,7 @@ Unsupported forms must fail with typed errors from Section 7.
 | `G-SOL-013` | runtime `ksatadj` regime metadata export closure requires finite `solwpv` and binary `ksatadj` aliases; active-regime fields (`ksatfac`, `ksatrec`, `lkeff`) must only be exported from datver-applicable policy records | parser-to-runtime seam projection | typed runtime seam failure (`HS-RUNTIME-E-*`) |
 | `G-SOL-014` | required producer-contract anti-drift obligations for canonical symbols and datver row envelopes must pass via suite `cas_l4_infile_soil_producer_contract_001` (required/hard-fail) including fixture lock/provenance integrity | release-gate authority lane (`required`) | release gate hard-fail |
 | `G-SOL-015` | runtime conductivity projection must reject missing, non-finite, or non-positive source `ksat`; normalized layers with bottom `<= 0.2 m` must apply the top source-layer `ksat` rule; split-source normalized layers below that interval must compute vertical `ssc` by inverse-conductivity weighting and hourly `ui_ssh` by arithmetic `ksat*anisotropy` weighting | parser-to-runtime seam projection | typed runtime seam failure (`HS-RUNTIME-E-*`) |
+| `G-SOL-016` | selected baseline-IDAT startup requires exactly `datver=9002`, one OFE, default 0.1/0.2 m TILAGE, and `ksflag∈{0,1}`; it retains independent finite positive `ssc` and `ui_ssh` through the split grid and rejects every unsupported selected mode instead of using compatibility projection | selected startup parser-to-runtime seam | typed runtime seam failure (`HS-RUNTIME-E-*`) |
 
 ## 12. Legacy Symbol Continuity and Alias Map
 
@@ -270,6 +273,8 @@ dimensionless, and forwarding performs no unit conversion.
 
 | Date UTC | Version | Change |
 | --- | --- | --- |
+| `2026-12-01` | `0.1.15` | STARTUPGRID02 amendment: makes selected-startup `ssc`/`ui_ssh` finite-positive domain explicit, retaining baseline `ksat>0` and anisotropy `>0` authority and requiring layer-indexed failure before TILAGE/SCON publication. |
+| `2026-12-01` | `0.1.14` | STARTUPGRID01 amendment: admits only the selected `9002` single-OFE default-TILAGE lane, carries independent normalized vertical `ssc` and horizontal `ui_ssh` through the split/SCON seed, makes `ksflag` binary and separates its FROSTN effect from snow/WINTER; unsupported selected modes fail closed without compatibility fallback. |
 | `2026-12-01` | `0.1.13` | Corrected baseline-authoritative `ksatfac`/`ksatrec` dimensions to dimensionless and documented historical raw-field labels as no-conversion compatibility spelling; active-9001 positivity is runtime-only. `lkeff`/`keff` remain mm/h. No parser, runtime, or public input-token behavior changed. |
 | `2026-07-13` | `0.1.12` | INTVAL restrictive-boundary amendment: explicitly locked the parser/runtime domain already accepted by the typed parser and pinned baseline—active `kslast` is finite non-negative, with exact zero preserved as an impermeable lower boundary. |
 | `2026-06-18` | `0.1.11` | BASECOND01 amendment: made 200 mm runtime conductivity projection explicit: top normalized interval applies the baseline top source-layer `ksat` rule, vertical `ssc` / `wb18_perc_ssc_####` below that interval uses inverse-conductivity normalization, while modern hourly `ui_ssh` / `wb19_lateral_ssh_####` remains arithmetic from `ksat*anisotropy`; added closure hook `C-SOL-006` and guard `G-SOL-015`. |

@@ -136,6 +136,7 @@ impl DirectProductionResidueCoverAuthority {
     }
 
     #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_lines)]
     fn project_day(
         &self,
         growth: &DirectProductionGrowthAuthority,
@@ -175,6 +176,7 @@ impl DirectProductionResidueCoverAuthority {
             matches!(residue_plant, DirectProductionResiduePlantAuthority::Native);
         let flat_water_factor = direct_production_residue_water_factor(
             native_without_standing_donor,
+            self.selected_startup_tillage,
             water_stress,
             layers,
         )?;
@@ -355,6 +357,7 @@ fn direct_production_active_residue_crop(
 
 fn direct_production_residue_water_factor(
     native_without_standing_donor: bool,
+    selected_startup_tillage: bool,
     water_stress: f64,
     layers: &[DirectSubsurfaceLayerState],
 ) -> Result<f64, HillslopeCliError> {
@@ -363,7 +366,14 @@ fn direct_production_residue_water_factor(
     if native_without_standing_donor {
         Ok(water_stress)
     } else {
-        openwepp_hillslope_orchestrator::cropland_flat_residue_water_factor(layers)
+        openwepp_hillslope_orchestrator::cropland_flat_residue_water_factor(
+            layers,
+            if selected_startup_tillage {
+                openwepp_hillslope_orchestrator::CroplandResidueWaterFactorGrid::SelectedStartupTillagePair
+            } else {
+                openwepp_hillslope_orchestrator::CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell
+            },
+        )
             .map_err(|source| direct_publication_runtime_error(&source))
     }
 }

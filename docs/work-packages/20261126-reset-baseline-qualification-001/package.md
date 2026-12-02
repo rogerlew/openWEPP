@@ -49,6 +49,8 @@ reviewers accepted the fixes and the six-row mapped/none transition. New focused
 checks: **55/55 PASS** (29 coupling,9 units,3 AUTH11,14 parser). Strict WATBAL
 BEI83 rows, WATBAL units, anti-evasion and terminal whitespace PASS.
 
+Latest candidate `8851b098aabec2d39c8b1a5555edb8614510c866` full regression: **2520 executed /2425 PASS /95 FAIL /37 skipped**, 332.369 test seconds, exit100. This supersedes the earlier full-run counts for the current candidate, not its retained evidence. Startup integration remains unaccepted; current-grid cost is unmeasured.
+
 Current active work: **actual-input startup projection and frost activation**.
 The isolated SAXPAR/SAXFUN/FRSOIL producer is now independently accepted with
 9/9 numerical/guard tests, 15/15 authority tests, strict Clippy, explicit format
@@ -7944,3 +7946,222 @@ Same correctness/QA reviewers inspect actual integration concurrently read-only.
 No authentic campaign invocation, no current throughput claim. Source/canonical
 admission still draftHOLD. Any full-regression newfailure must be localized and
 corrected within authority; no failed assertion weakened or deleted.
+
+### Frozen startup full-regression findings and authorized correction
+
+Ran: source8851b098a full workspace2520/2425PASS/95FAIL/37skipped,
+332.369s, exit100; raw `artifacts/completion/frozen-startup-full-8851b098a.log`.
+Source remained frozen throughout. No authentic campaign run or performance claim.
+Correctness reviewer `frozen_correctness` blocks selected nonV9002 compatibility
+fallback and invalid public ksflag values outside0/1. QA `frozen_qa` blocks
+lost lateralSSH (anisotropy), missing executed cold snow-active/frost-inactive
+workflow and seven-grid restart/rollback evidence. V2 independent startup oracle
+also corrects v1 mixed-cell verticalSSC to harmonic INPUT normalization; original
+oracle retained as superseded for that operand, not overwritten.
+
+Full failures include stale SNOWFREEZE external identity across assurance tests,
+selected residue first_complete_normalized_cell_domain at dayzero, strict binding
+identity, and brittle source/version guards. Parent will use existing typed
+adopt-report-source check/review/apply, never manual hash changes or weakened
+fixture validation; source adoption preserves DRAFT and earns no promotion.
+Sole writer `startup_fix` replaces unavailable predecessor for reviewer fixes and
+actual input/source-grid versus simulation-grid consumer custody. Selected
+workflow tests remain mandatory; no deletion/weakening of full-trajectory tests.
+Read-only failure localization precedes evidence-backed fixes. Focused regression,
+authority gates, strict touched Clippy/format and immediate critical full workspace
+run selected for corrected candidate, followed by same-reviewer fix verification.
+Parent owns package and assurance generated artifacts; writer owns production/
+tests/contracts only. Scope excludes general management, GRNA/qinf, fixture
+changes, tolerance relaxation and new authority tooling. Final INFPAR/IRS and
+conditional fin remain pending after startup correction; cost targets unchanged.
+
+Full-run localization by independent correctness (Static, no Cargo): DFF p313day74
+is the retained genuine fin-selector failure, not a new startup regression;
+HPHYS0298 and owcmp fail before intended assertions because parent placed
+zlib-only LD_LIBRARY_PATH after Nix setup, losing libstdc++. Corrected full command
+must prepend zlib inside the Nix shell while preserving its LD_LIBRARY_PATH,
+as the successful79b command did. No harness/source change for those failures.
+Six SNOW tests still assert135; canonical136 requires literal-only reconciliation.
+Selected no_irs intake now correctly fails mutated identity at earlier strictv1
+binding guard; expectation must follow that typed guard, retaining rollback check.
+Writer owns these test edits and substantive integration corrections.
+
+Ran typed SNOW external-source adoption check then guarded apply:
+`frozen-startup-assurance-adopt-{check,apply}-v1.json`, exit0,
+generation e2c94d5c ->eace3e65, no invalidated review authority. Check's complete
+candidate inspected before apply. This restores declared-source custody only;
+DRAFT unchanged. Residue canonical selected-grid amendment will require its own
+adoption after writer finishes. Future full run verifies both without fixture or
+identity-guard weakening.
+
+Performance checkpoint: corrected startup source has no current measurement.
+After workflow-focused checks and freeze, reproduce the unchanged83-day p313
+prefix protocol on corrected source (1 correctness warmup +5 independent release
+processes, same allowedCPU,300s timeout, rawclosure/determinism checks), using
+new frozen-startup-prefix artifact names and retained exact binary. Stop first
+failure; never report partial-trajectory rates. Prior415-day aggregate is not
+reused for newsource. This bounded feasibility check precedes further solver
+elaboration; authenticcampaign remains0/12, no retry consumed. Read-only adviser
+`final_infpar_custody` is mapping next finalINFPAR/DISAG custody; not acceptance.
+
+Sequencing deviation reported by startup_fix: invalidksflag, selectedversion,
+lateralSSH and selectedresiduepair tests were authored but not executed as new
+RED before their source corrections. Existing8851 full realworkflowRED proves
+the residue/dayzero defect only; it is not guard/lateral numericalRED. No
+retrospective RED run or fabricated history will be claimed. All new targeted
+tests remain mandatory postchange evidence; remaining source changes must follow
+canonical/gate/test sequencing. Independent reviewers will assess final behavior
+and this evidence limit; no tests-only or compiler-only acceptance implied.
+
+Static adviser final_infpar_custody (material design, not acceptance) confirms next
+phase separation: capture committed lane.subsurface_layers before00c builder
+snow_liquid_partition, bind day/lane/generation; later hydrology_layers may contain
+same-dayfrost and cannot substitute. Pinned CONTIN812SOIL ->SOIL822INFPAR ->
+CONTIN849WINTER ->CONTIN964IRS ->IRS285IDAT ->IDAT153DISAG. Actual p313ksflag0
+requires zero-frost lineage, no inventedsscv. Finalks top2harmonic, modernminimum,
+saturatedTOPPREFIX reduction, then existing weightedksatadj helper with reducedks.
+WB14 SUBHYD INV032 remains separate unchangedphase. PostWINTER routedhourlymelt
+(not rawsignedmelt) gives peak/3600 only after singleOFE/no-runon/no-irrigation/
+melt-only and dailybinlineage proofs; firstOFEaveks=finalks, strictpeak>aveks.
+Complement establishes zero runoff, notfin or residueinterception/carry proof.
+Additional pre-WINTER SOIL invariant to prove: SOIL464–584 dailyconsolidation;
+p313bdtill1470 versuscorrectedbdcons1460 appears initialclamped, thenbd<bdcons
+false. This narrow actualinput fact needs independent reconstruction, not a
+blanket no-management assumption. No finalINFPAR implementation yet; corrected
+startup/cost checkpoint first. Required vectors order/prefix/equality, stalephase/
+rollback, actualchronology reconstruction and dualreview remain selected.
+
+Ran correction authority diagnostics in frozen-startup-fix-authority-v1.jsonl:
+RESIDUE unitsPASS; INFILE unitsFAIL2 (missing standard headings), strictBEI
+INFILE/RESIDUE bothmissing index. Matched identical results from exact8851 source
+in frozen-startup-fix-authority-baseline-v1.jsonl; these are inherited schema/
+checker limits, not newnumerical findings or waivers. A0 remainsFAIL because
+INFILEdraft. No lifecycle promotion. Ran focused grid6/6PASS in
+frozen-startup-fix-grid-contract.log (actual defaultdevelop target
+openWEPP-ecohydrology-reset-7d17adb821c3, not retainedday202target; explicit
+execution-path deviation disclosed; subsequentcommands redirected to owner-pinned
+target/scratch). First2residue tests passed in author tooloutput but rawlog was
+not initiallyretained; laterfocused run must retain evidence. Independent QA
+selected-residue unequal-cell oracle WCF.7142857142857143 andcompatibility.5;
+contract contradiction/frozen-water wording findings assigned toauthor, final
+verification stillpending. Full failed-test inventory preserved in
+frozen-startup-full-8851b098a-summary.json (95unique failures;81assurance,
+6snowversion,2environment,5runner,1retainedDFFtrajectory).
+
+Transactional test correction: retained startup-fix-transaction-v2 RED compared
+whole constructorframe against frame after executor pre-day R3C span. Inspection
+03_executor pre-loop run_r3c_lane_transfer_span and00_core_frames shows derived
+ledger/shadow initialization is required before dayexecution; layerstate remained
+identical. This was an overbroad newassertion, not proved rollback productionbug.
+Author correcting test to preserve explicit layer/groundwater/publication/receipt
+assertions and compare successfulretry with uninterrupted equivalentinput result.
+No executor source change justified. Earlier compile-failure rawoutput was lost
+when author reused transaction.log; it now records transient targetownership
+failure only. Parent's concurrent read-only assurance shell caused that transient
+claim conflict; completed before authorresume. No targetowner override, new
+worktree, failed-output recreation or permission escalation used.
+
+Static initial/dailySOIL predicate resolved by adviser: p313 initialmanagement
+bdtill1.47g/cm3, daydis330, rfcum400mm; source dsharv1000 is not disturbanceage.
+For both startupcells bdcons1460/clay.215, rawao=-187.225 ->ao0,
+bddiff=-10, bdiwt=-8.079500913792458, preclampbd1461.9204990862077 ->1460.
+Roundedbinary32 also yieldsfinal1460; no Fortranexecutionclaim. Allsurface
+sequenceindices0 andnop/nseq0 prevent tillage; bd<bdcons remainsfalse and daily
+SOIL464–584 consolidation/porosityblock skipped. SCONpor=.4305732596020047
+retained. Rainupdatesrfcum onlyafterINFPAR, cannot reopenfalsebdbranch. Existing
+erosioncarryseedrfcum0 is NOT this baseline .4mhistory and cannot certifyreceipt.
+Need contract/inputbound selected receipt and independentreview before reuse in
+finalINFPAR; no generalconsolidationmigration inferred. Adviser read-only replay
+artifacts being recovered for parent persistence, not modelqualification.
+
+Ran: transaction-v3 now passes 1/1 on the retained target, with persistent
+state assertions and retry versus uninterrupted frame equality. This does not
+by itself establish serialized restart coverage; QA is assessing that claim.
+
+The adviser remained read-only and its compressed transfer was not persisted as
+verified original evidence. Parent instead retained an explicitly fresh arithmetic
+replay in `artifacts/completion/frozen-startup-soil-inactive/`, named
+`reconstruct_p313_soil_inactive_parent_v1.py` and
+`p313-soil-inactive-parent-v1.json`, with execution metadata. Both binary64 and
+operation-rounded binary32 clamp to 1460 kg/m3. It uses only the unchanged
+independent startup oracle's top-two density/clay values; superseded mixed-cell
+conductivity and coordinate claims are not reused. Initial wrong parent-directory
+lookup failed before arithmetic and was corrected; metadata records that attempt.
+The script does not certify yearly schedule/runtime custody or execute Fortran.
+
+Independent QA fix verification (Static plus retained-log inspection): RESIDUE22
+contradictions and frozen-water wording fixed; cold real-builder output proves
+active snow/SWE with absent FROSTN, WCF consumer payload agrees with independent
+unequal-cell oracle. Existing runtime has no checkpoint/resume surface; no new
+serialization feature is required. Transaction claim remains in-memory retry and
+clone equivalence, with cross-day carry reserved for the fixed prefix workflow.
+Parent required the synthetic WCF vector be separated from the untouched p313
+WB15 consumer test; author created a separately named synthetic-frame test.
+
+Correctness review of post8851 changes found two remaining issues: public
+lateral conductivity lacked a finite/domain guard, and the test's fifth source
+vertical SSC still used v1's arithmetic value. Writer assigned typed guards and
+negative vectors plus the v2 harmonic value and all seven actual runner
+conductivity-pair assertions. Other production/contract fixes conform statically.
+Internal reassessment after focused failures: continue with concrete bounded
+fixes, not another owner handoff. Batch-v1 caught the stale source-extraction
+boundary; batch-v2 caught accidental edits to historical `v135` index prose
+expectations. Only current `contract_version: 135` assertions become136; historical
+index statements remain unchanged. Preserve both failed logs and run the next
+bounded batch without fail-fast. No full/cost acceptance or new campaign run.
+
+Correctness adjudication of the new runner oracle comparison: no production
+normalizer defect is established. QA v2 uses cumulative geometric overlaps and
+`upper-lower`; the last binary64 interval is .20000000000000018 m, but the source
+overlap ends at .19999999999999996 m. Baseline INPUT and the unchanged Rust
+normalizer use a fixed .2 numerator and mutable residual source thickness. The
+three-ULP difference is therefore not a bitwise custody oracle. No fitted 2/3/6
+ULP bound or relaxed physical tolerance is adopted. Reviewer accepts exact
+all-seven `to_bits()` custody from the canonical normalized source to selected
+TILAGE/SCON/runner, alongside the retained independent geometric/physics oracle
+and exact mixed fifth harmonic value. These are separate transport and physics
+claims. Parent preserved exact QA-script replay stdout separately; its older JSON
+is a selected-field summary (same conductivity vectors, rounded coordinates and
+different raw-segment presentation), not byte-identical script output.
+
+Reviewer also resolved zero lateral: selected V9002 runtime SSC and anisotropy
+are strictly positive by G-SOL-015 and parser/runtime domain guards, so ui_ssh=0
+is invalid fabricated/underflow state. Writer must clarify finite-positive source
+custody, execute the zero-vector RED before changing the guard, then reject zero
+without a floor. Strict Clippy and format already pass the preceding candidate;
+repeat affected checks after the final correction. All25 snow checks remain
+pending post-fix, despite smaller passing batches; no aggregate pass inferred.
+
+Ran guarded RESIDUE source adoption after complete candidate inspection:
+`frozen-startup-residue-adopt-{check,apply}-v1.json`, exit0, generation
+`eace3e65 ->9f248e3f`, exactly matching the reviewed candidate. No review authority
+invalidated, no report lifecycle promotion, and no manual identity edits.
+
+### Corrected startup candidate freeze
+
+Source writer has stopped edits. Final focused batch-v6 passes all40 selected
+checks: runner7, residue helpers2, startup grid6, snow contract tests25. Strict
+Clippy-v4 passes. Owned explicit rustfmt passes soil projection and grid tests;
+fragment-wide formatting reports inherited drift, retained in its raw log rather
+than causing unrelated churn. Reviewers inspect touched additions separately.
+The zero lateral vector failed before the strict-positive guard and then passed;
+its dedicated RED log is retained. Final INFILE version is0.1.15. Canonical
+all-seven vertical/lateral bitwise custody is tested without a new tolerance.
+The untouched p313 WB15 test and separate synthetic WCF consumer test both pass.
+
+Terminal direct diagnostics retain RESIDUE unitPASS, inherited INFILE heading and
+INFILE/RESIDUE missing-BEI findings, A0draftFAIL, anti-evasionPASS and diffcheckPASS
+in frozen-startup-fix-terminal-direct-gates-v1.jsonl. Earlier baseline comparison
+explains inherited schema findings but does not waive admission. Parent will
+preserve this exact candidate and run immediate full correctness with the restored
+Nix library path. Both original independent reviewers are verifying final fixes.
+Current-grid cost and cross-day carry remain pending the named prefix experiment;
+authentic campaign remains0/12. No final INFPAR or fin implementation yet.
+
+Same-reviewer correctness final verdict: PASS for bounded startup, no remaining
+blocking findings. Independent QA verified source/tests and40 passing checks;
+its final formatting objection was withdrawn after parent reran exact-current
+rustfmt with SHA-bound source evidence (exit0, empty stderr). The earlier fragment
+log was pre-format, with the desired single-line layout already applied. No
+source change was necessary. Full, cross-day, cost and campaign requirements
+remain separate and pending. These verdicts do not accept final INFPAR/IRS.

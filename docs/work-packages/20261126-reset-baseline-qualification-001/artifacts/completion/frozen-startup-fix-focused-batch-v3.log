@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=batch --no-fail-fast: runner selected startup/cold/compat/WCF/retry/sourceguard; orchestrator residue helpers; grid; five snow-contract targets
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.30s
+────────────
+ Nextest run ID 9e71c877-70c0-409e-bf27-9def5540dd8f with nextest profile: default
+    Starting 7 tests across 14 binaries (288 tests skipped)
+        FAIL [   0.023s] (4/7) openwepp-runner hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn' (3010604) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3310:13:
+    assertion failed: (layer.conductivity_m_s - expected_vertical).abs() < 1e-20
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.033s] 7 tests run: 6 passed, 1 failed, 288 skipped
+        FAIL [   0.023s] (4/7) openwepp-runner hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn' (3010604) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3310:13:
+    assertion failed: (layer.conductivity_m_s - expected_vertical).abs() < 1e-20
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

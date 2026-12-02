@@ -353,6 +353,7 @@ struct DirectProductionResidueCoverAuthority {
     residue_type_selector: f64,
     residue_plants: Vec<DirectProductionResiduePlantAuthority>,
     residue_depth_conversion_m_per_kg_m2: f64,
+    selected_startup_tillage: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -903,11 +904,21 @@ fn direct_production_typed_lane_seed_authority(
             surface: "direct_production_typed_seed",
             detail: error.to_string(),
         })?;
-    let startup_tillage_depths_m = if startup_selected
-        && matches!(
+    if startup_selected
+        && !matches!(
             soil.datver,
             openwepp_input_contract::parsers::soil::SoilDatver::V9002
-        ) {
+        )
+    {
+        return Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_typed_seed.startup_tillage",
+            detail: format!(
+                "{:?}",
+                openwepp_hillslope_orchestrator::StartupTillageGridError::UnsupportedSelectedStartupMode
+            ),
+        });
+    }
+    let startup_tillage_depths_m = if startup_selected {
         let parsed = (
             direct_production_pl_projection_optional_scalar(
                 &management_projection,
@@ -1034,7 +1045,10 @@ fn direct_production_typed_lane_seed_authority(
             &optional_defaults,
             &pmetpara_projection,
         )?,
-        residue_cover: direct_production_typed_residue_cover_authority(&management_projection)?,
+        residue_cover: direct_production_typed_residue_cover_authority(
+            &management_projection,
+            startup_selected,
+        )?,
         growth: direct_production_typed_growth_authority(
             &management_projection,
             climate_request,
@@ -1308,6 +1322,7 @@ fn direct_production_typed_lane_constructor_seed_from_projections(
 
 fn direct_production_typed_residue_cover_authority(
     management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+    selected_startup_tillage: bool,
 ) -> Result<DirectProductionResidueCoverAuthority, HillslopeCliError> {
     let initial_surface_residue_kg_m2 =
         direct_production_pl_projection_optional_nonnegative_scalar(
@@ -1398,6 +1413,7 @@ fn direct_production_typed_residue_cover_authority(
         residue_type_selector,
         residue_plants,
         residue_depth_conversion_m_per_kg_m2,
+        selected_startup_tillage,
     })
 }
 

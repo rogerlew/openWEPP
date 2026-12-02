@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=tools/dev/heavy cargo nextest run -p openwepp-runner p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.09s
+────────────
+ Nextest run ID 21b605ab-bf89-4988-a79f-ea08fa71cc68 with nextest profile: default
+    Starting 1 test across 14 binaries (293 tests skipped)
+────────────
+     Summary [   0.020s] 1 test run: 1 passed, 293 skipped

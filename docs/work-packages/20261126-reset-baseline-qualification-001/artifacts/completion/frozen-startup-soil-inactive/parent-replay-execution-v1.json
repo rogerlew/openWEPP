@@ -1,0 +1,6 @@
+{
+  "exit": 0,
+  "stderr": "",
+  "script_sha256": "2e01ae9ab7758ce3a500e2fe72a03828b49bbe9c6d3b93838fb6b06c9b5a8ea6",
+  "prior_attempt": "FileNotFoundError before arithmetic; script root parents[5] corrected to parents[6]; prior stdout none"
+}

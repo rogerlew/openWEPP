@@ -1,0 +1,23 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "rustfmt",
+    "--edition",
+    "2024",
+    "--config",
+    "skip_children=true",
+    "--check",
+    "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs",
+    "tests/integration/frozen_startup_grid_contract.rs",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs": "635357fb14ce9f028df27373b290455143c7620ecdf104e7dafad96e4e92ff0a",
+    "tests/integration/frozen_startup_grid_contract.rs": "c98f1e7463ba78d2a854bb4674dc584ee5f19e43c9fc6d9aa905727a2f11c125",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs": "204c7cf32f8fb7754313387d4d4a4ad6a5841f094035fe1bd1e1d00d2b637756"
+  },
+  "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\n",
+  "stderr": ""
+}

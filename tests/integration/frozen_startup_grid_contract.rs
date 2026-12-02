@@ -27,11 +27,12 @@ fn source_layer(
         cec_meq_100g: cec,
         bulk_density_kg_m3: bulk_density,
         unfrozen_ssc_m_s: ssc_m_s,
+        lateral_ssh_m_s: ssc_m_s,
     }
 }
 
 fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
-    vec![
+    let mut layers = vec![
         source_layer(
             0.2,
             0.3875,
@@ -45,7 +46,16 @@ fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
             4.166666666666667e-6,
         ),
         source_layer(
-            0.4, 0.35, 0.26, 0.01165, 0.33343, 0.17833, 0.169, 21.11, 1442.0, 1e-5,
+            0.4,
+            0.35,
+            0.26,
+            0.01165,
+            0.33343,
+            0.17833,
+            0.169,
+            21.11,
+            1442.0,
+            9.999999999999997e-6,
         ),
         source_layer(
             0.6000000000000001,
@@ -63,12 +73,41 @@ fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
             0.8, 0.35, 0.26, 0.004, 0.331, 0.1786, 0.16, 20.3, 1550.0, 1e-5,
         ),
         source_layer(
-            1.0, 0.54, 0.1555, 0.001625, 0.218805, 0.114, 0.1505, 12.32, 1616.5, 2.9e-5,
+            1.0,
+            0.54,
+            0.1555,
+            0.001625,
+            0.218805,
+            0.114,
+            0.1505,
+            12.32,
+            1616.5,
+            2.727272727272727e-5,
         ),
         source_layer(
-            1.2, 0.55, 0.15, 0.0015, 0.2129, 0.1106, 0.15, 11.9, 1620.0, 3e-5,
+            1.2,
+            0.55,
+            0.15,
+            0.0015,
+            0.2129,
+            0.1106,
+            0.15,
+            11.9,
+            1620.0,
+            3.000000000000003e-5,
         ),
-    ]
+    ];
+    for (layer, lateral_ssh_m_s) in layers.iter_mut().zip([
+        4.1666666666666665e-5,
+        9.099999999999999e-5,
+        1e-5,
+        1e-5,
+        2.9e-5,
+        2.9999999999999963e-5,
+    ]) {
+        layer.lateral_ssh_m_s = lateral_ssh_m_s;
+    }
+    layers
 }
 
 #[test]
@@ -107,6 +146,7 @@ fn p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_i
         assert!((layer.cec_meq_100g - 13.775).abs() < 1e-15);
         assert!((layer.bulk_density_kg_m3 - 1460.0).abs() < 1e-12);
         assert!((layer.unfrozen_ssc_m_s - 4.166666666666667e-6).abs() < 1e-20);
+        assert!((layer.lateral_ssh_m_s - 4.1666666666666665e-5).abs() < 1e-20);
     }
     assert_eq!(
         output
@@ -121,6 +161,27 @@ fn p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_i
         assert!((layer.theta_field_capacity - 0.306775).abs() < 1e-15);
         assert!((layer.theta_residual - 0.1501).abs() < 1e-15);
         assert!((layer.rock_fraction - 0.11).abs() < 1e-15);
+    }
+    let expected_lateral_ssh_m_s = [
+        4.1666666666666665e-5,
+        4.1666666666666665e-5,
+        9.099999999999999e-5,
+        1e-5,
+        1e-5,
+        2.9e-5,
+        2.9999999999999963e-5,
+    ];
+    for (layer, expected) in output
+        .pre_scon_simulation_grid
+        .layers
+        .iter()
+        .zip(expected_lateral_ssh_m_s)
+    {
+        assert!(
+            (layer.lateral_ssh_m_s - expected).abs() < 1e-20,
+            "source {} lost its independent lateral conductivity",
+            layer.source_layer_index
+        );
     }
 
     assert_eq!(output.effective_ksflag, 0);
@@ -257,6 +318,23 @@ fn startup_projection_rejects_multi_ofe_and_nonfinite_source_and_keeps_scon_sele
         StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 2 }
     ));
 
+    for lateral_ssh_m_s in [f64::NAN, f64::INFINITY, -1.0e-6, 0.0] {
+        let mut invalid_lateral = p313_normalized_source_grid();
+        invalid_lateral[4].lateral_ssh_m_s = lateral_ssh_m_s;
+        let error = project_default_startup_tillage_grid(StartupTillageGridInput {
+            normalized_source_layers: invalid_lateral,
+            parsed_ksflag: 0,
+            solwpv: 9002,
+            startup_tillage_depths_m: Some((0.10, 0.20)),
+            single_ofe: true,
+        })
+        .expect_err("lateral conductivity must be finite and nonnegative");
+        assert!(matches!(
+            error,
+            StartupTillageGridError::InvalidLateralConductivity { layer_index: 5 }
+        ));
+    }
+
     let mut above_modern_selector = p313_normalized_source_grid();
     above_modern_selector[0].unfrozen_ssc_m_s = 0.00000010802 / 3.6e6;
     project_default_startup_tillage_grid(StartupTillageGridInput {
@@ -267,4 +345,34 @@ fn startup_projection_rejects_multi_ofe_and_nonfinite_source_and_keeps_scon_sele
         single_ofe: true,
     })
     .expect("a value above the inclusive 2006 selector stays on parsed conductivity");
+}
+
+#[test]
+fn startup_projection_accepts_only_binary_ksflag_and_never_coerces_invalid_values() {
+    for parsed_ksflag in [-1, 2] {
+        let error = project_default_startup_tillage_grid(StartupTillageGridInput {
+            normalized_source_layers: p313_normalized_source_grid(),
+            parsed_ksflag,
+            solwpv: 9002,
+            startup_tillage_depths_m: Some((0.10, 0.20)),
+            single_ofe: true,
+        })
+        .expect_err("ksflag is an INPUT enum, not a truthy selector");
+        assert!(matches!(
+            error,
+            StartupTillageGridError::InvalidKsflag { value } if value == parsed_ksflag
+        ));
+    }
+
+    for (parsed_ksflag, frost_dispatch_enabled) in [(0, false), (1, true)] {
+        let output = project_default_startup_tillage_grid(StartupTillageGridInput {
+            normalized_source_layers: p313_normalized_source_grid(),
+            parsed_ksflag,
+            solwpv: 9002,
+            startup_tillage_depths_m: Some((0.10, 0.20)),
+            single_ofe: true,
+        })
+        .expect("binary ksflag remains admitted");
+        assert_eq!(output.frost_dispatch_enabled, frost_dispatch_enabled);
+    }
 }

@@ -1,0 +1,34 @@
+{
+  "provenance": {
+    "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "citations": [
+      "infpar.for:237-265 (first two TILAGE cells, thickness-weighted porosity)",
+      "decomp.for:470-484 (sumwat and optwat WCF branches)"
+    ]
+  },
+  "selected_startup_tillage_pair": {
+    "cells": [
+      {"depth_m": 0.1, "porosity": 0.4, "theta_m": 0.02, "residual_theta": 0.1, "frozen_depth_m": 0.04},
+      {"depth_m": 0.1, "porosity": 0.6, "theta_m": 0.04, "residual_theta": 0.2, "frozen_depth_m": 0.01}
+    ],
+    "expected": {"total_depth_m": 0.2, "liquid_water_m": 0.084, "average_porosity": 0.5, "sumwat": 0.42, "optwat": 0.3, "water_factor": 0.7142857142857143}
+  },
+  "compatibility_normalized_cell": {
+    "cells": [
+      {"depth_m": 0.2, "porosity": 0.5, "theta_m": 0.1, "residual_theta": 0.2, "frozen_depth_m": 0.1}
+    ],
+    "expected": {"total_depth_m": 0.2, "liquid_water_m": 0.12000000000000001, "average_porosity": 0.5, "sumwat": 0.6, "optwat": 0.3, "water_factor": 0.5}
+  },
+  "sensitivity": {
+    "selected_cell_1_liquid_water_m": 0.026,
+    "selected_cell_2_liquid_water_m": 0.058,
+    "selected_pair_factor": "0.30 / 0.42 = 0.7142857142857143",
+    "compatibility_factor": "0.30 / 0.60 = 0.5"
+  },
+  "required_mode_guards": [
+    "selected mode: exactly two contiguous current 0.10-m cells",
+    "compatibility mode: exactly one current 0.20-m cell",
+    "each operand has finite nonnegative theta/residual/frozen depth, 0 < porosity <= 1, and frozen depth <= cell depth"
+  ],
+  "not_covered": "Full decomposition custody, temperature/rain factors, and runner chronology."
+}

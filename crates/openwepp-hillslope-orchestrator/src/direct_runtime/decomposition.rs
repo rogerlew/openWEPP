@@ -151,47 +151,84 @@ impl CroplandResidueCustodyState {
     }
 }
 
+/// Authoritative grid custody for the cropland flat-residue WCF operands.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CroplandResidueWaterFactorGrid {
+    /// Compatibility grid: the first direct layer is the complete `.20 m`
+    /// legacy tillage cell.
+    CompatibilityNormalizedCell,
+    /// Explicitly selected baseline-IDAT startup: the first two `.10 m`
+    /// TILAGE layers are the legacy first-two-layer operands.
+    SelectedStartupTillagePair,
+}
+
 /// Pinned `infpar.for:237-265` and `decomp.for:470-484` first-two-layer
 /// liquid water and porosity calculation for cropland flat-residue WCF.
-/// Canonical baseline flat-residue WCF. The normalized direct grid's first
-/// `.20 m` cell is the complete legacy tillage cell; a second direct layer is
-/// never an operand.
 pub fn cropland_flat_residue_water_factor(
     layers: &[DirectSubsurfaceLayerState],
+    grid: CroplandResidueWaterFactorGrid,
 ) -> Result<f64, DirectRuntimeError> {
-    let layer = layers
-        .first()
-        .ok_or(DirectRuntimeError::DirectDomainViolation {
-            field: "cropland_residue.first_complete_normalized_cell",
-        })?;
-    validate_nonnegative_direct_m("cropland_residue.layer.theta_m", layer.theta_m)?;
-    validate_nonnegative_direct_m(
-        "cropland_residue.layer.residual_theta",
-        layer.residual_theta,
-    )?;
-    validate_nonnegative_direct_m("cropland_residue.layer.depth_m", layer.depth_m)?;
-    validate_finite("cropland_residue.layer.porosity", layer.porosity)?;
-    validate_nonnegative_direct_m(
-        "cropland_residue.layer.frozen_depth_m",
-        layer.frozen_depth_m,
-    )?;
-    if layer.depth_m.to_bits() != 0.20_f64.to_bits()
-        || !(0.0 < layer.porosity && layer.porosity <= 1.0)
-        || layer.frozen_depth_m > layer.depth_m
-    {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "cropland_residue.first_complete_normalized_cell_domain",
-        });
+    let selected_layers: &[DirectSubsurfaceLayerState] = match grid {
+        CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell => {
+            layers
+                .get(..1)
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "cropland_residue.first_complete_normalized_cell",
+                })?
+        }
+        CroplandResidueWaterFactorGrid::SelectedStartupTillagePair => {
+            layers
+                .get(..2)
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "cropland_residue.selected_startup_tillage_pair",
+                })?
+        }
+    };
+    let expected_depth_m: f64 = match grid {
+        CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell => 0.20,
+        CroplandResidueWaterFactorGrid::SelectedStartupTillagePair => 0.10,
+    };
+    let mut avpor_numerator = 0.0;
+    let mut sumwat_numerator = 0.0;
+    for layer in selected_layers {
+        validate_nonnegative_direct_m("cropland_residue.layer.theta_m", layer.theta_m)?;
+        validate_nonnegative_direct_m(
+            "cropland_residue.layer.residual_theta",
+            layer.residual_theta,
+        )?;
+        validate_nonnegative_direct_m("cropland_residue.layer.depth_m", layer.depth_m)?;
+        validate_finite("cropland_residue.layer.porosity", layer.porosity)?;
+        validate_nonnegative_direct_m(
+            "cropland_residue.layer.frozen_depth_m",
+            layer.frozen_depth_m,
+        )?;
+        if layer.depth_m.to_bits() != expected_depth_m.to_bits()
+            || !(0.0 < layer.porosity && layer.porosity <= 1.0)
+            || layer.frozen_depth_m > layer.depth_m
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: match grid {
+                    CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell => {
+                        "cropland_residue.first_complete_normalized_cell_domain"
+                    }
+                    CroplandResidueWaterFactorGrid::SelectedStartupTillagePair => {
+                        "cropland_residue.selected_startup_tillage_pair_domain"
+                    }
+                },
+            });
+        }
+        avpor_numerator += layer.porosity * layer.depth_m;
+        sumwat_numerator +=
+            layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m);
     }
-    let avpor = layer.porosity * layer.depth_m / 0.20;
+    let avpor = avpor_numerator / 0.20;
     let optwat = 0.60 * avpor;
     if !optwat.is_finite() || optwat <= 0.0 {
         return Err(DirectRuntimeError::DirectDomainViolation {
             field: "cropland_residue.optwat",
         });
     }
-    let sumwat =
-        (layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m)) / 0.20;
+    let sumwat = sumwat_numerator / 0.20;
     validate_nonnegative_direct_m("cropland_residue.sumwat", sumwat)?;
     Ok(if sumwat <= optwat {
         sumwat / optwat
@@ -1408,9 +1445,60 @@ mod cropland_custody_tests {
             layer.residual_theta = 0.20;
             layer.frozen_depth_m = 0.10;
         }
-        let factor = cropland_flat_residue_water_factor(&layers).expect("valid layers");
+        let factor = cropland_flat_residue_water_factor(
+            &layers,
+            CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell,
+        )
+        .expect("valid layers");
         // W=.10+.20*(.20-.10)=.12; sumwat=.60; optwat=.30.
         assert!((factor - 0.5).abs() < 1e-12);
+    }
+
+    #[test]
+    fn selected_startup_tillage_pair_uses_two_current_half_cells_only() {
+        let mut layers = [
+            DirectSubsurfaceLayerState::neutral(),
+            DirectSubsurfaceLayerState::neutral(),
+            DirectSubsurfaceLayerState::neutral(),
+        ];
+        layers[0].depth_m = 0.10;
+        layers[0].porosity = 0.40;
+        layers[0].theta_m = 0.02;
+        layers[0].residual_theta = 0.10;
+        layers[0].frozen_depth_m = 0.04;
+        layers[1].depth_m = 0.10;
+        layers[1].porosity = 0.60;
+        layers[1].theta_m = 0.04;
+        layers[1].residual_theta = 0.20;
+        layers[1].frozen_depth_m = 0.01;
+        layers[2].depth_m = 0.20;
+        layers[2].porosity = 1.0;
+        layers[2].theta_m = 1.0;
+        let factor = cropland_flat_residue_water_factor(
+            &layers,
+            CroplandResidueWaterFactorGrid::SelectedStartupTillagePair,
+        )
+        .expect("selected default TILAGE pair is an admitted residue operand");
+        // sumwat=(.02+.10(.10-.04)+.04+.20(.10-.01))/.20=.42;
+        // avpor=(.40*.10+.60*.10)/.20=.50; optwat=.30.
+        assert!((factor - (0.30 / 0.42)).abs() < 1e-12);
+
+        layers[1].depth_m = 0.11;
+        assert!(
+            cropland_flat_residue_water_factor(
+                &layers,
+                CroplandResidueWaterFactorGrid::SelectedStartupTillagePair,
+            )
+            .is_err()
+        );
+        layers[1].depth_m = 0.10;
+        assert!(
+            cropland_flat_residue_water_factor(
+                &layers,
+                CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell,
+            )
+            .is_err()
+        );
     }
 
     #[test]
@@ -1549,6 +1637,12 @@ mod cropland_custody_tests {
         layers[1].depth_m = 1.0;
         layers[1].porosity = 0.4;
         layers[1].frozen_depth_m = 2.0;
-        assert!(cropland_flat_residue_water_factor(&layers).is_err());
+        assert!(
+            cropland_flat_residue_water_factor(
+                &layers,
+                CroplandResidueWaterFactorGrid::CompatibilityNormalizedCell,
+            )
+            .is_err()
+        );
     }
 }
