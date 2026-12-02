@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — completed-prefix runtime measured; qualification HOLD.**
+Status: **2026-12-01 — autonomous hold-resolution continuation active; qualification HOLD.**
 The adopted baseline-IDAT zero-TLIVE lane and narrow Daily
 inactive proof are implemented and independently accepted within scope.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
@@ -46,16 +46,15 @@ active fin. A0 still rejects draft EVAP; six WATBAL binding follow-ons, nine
 dependency advisories and broader inherited lint remain separately recorded.
 None was waived or promoted to unlock the campaign.
 
-Next recommended bounded scope: establish baseline melt-peak and final INFPAR
-conductivity custody at the actual day84 IRS phase, then evaluate the exact
-zero-runoff branch before considering any further physics implementation. Pinned IDAT uses all three
-rmogt pools, rescov and IDAT-stage snow cover; the PMET residue snapshot is not
-that receipt. Melt above1e-4 also needs the governing IRS runoff branch. An
-active classification requires a separately supported lower-bound theorem or
-authoritative numerical selector, contract-first review and owner-adopted scope;
-the current authorization remains inactive-only. No broader crop/management or
-hourly qinf migration follows from this result. Detailed history and evidence
-below retain prior failures, rejected prototypes and superseded measurements.
+Current adopted scope: the owner authorized daily-phase melt-peak and final
+INFPAR conductivity custody to decide day84's IRS branch. If pinned authority
+establishes no excess, develop the exact fin lower-bound/carry proof, amend
+canonical contracts first, and implement the supported selector with independent
+review. Also resolve supported compatibility day74, WATBAL binding and EVAP
+admission holds. Full GRNA/qinf, general crop/root/management migration, surrogate
+physics, fixture/tolerance changes and dependency upgrades remain excluded.
+The autonomous continuation below supersedes earlier inactive-only scope and
+internal checkpoint stops; authentic campaign limits remain unchanged.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -6788,3 +6787,172 @@ was read-only artifact verification, not an extra model invocation.
 
 Terminal whitespace check flags only the six verbatim libtest logs' final blank
 lines; raw evidence is preserved unchanged. Source/script formatting checks pass.
+
+
+## Autonomous completion adopted — 2026-12-01
+
+Owner instruction `/tmp/openwepp-r0-autonomous-completion-20261201.md` is
+incorporated here as the current scope. Recovered clean expected source
+`ec2cb1bc04ed6923ae72f82562f2fe250411f06a` on `ecohydrology-reset` in
+`/workdir/openWEPP-ecohydrology-reset`. No branch/worktree creation, push or
+modification of separate `/workdir/openWEPP` is authorized. Scoped local commits
+remain authorized. The objective is supported hold resolution, validation,
+independent acceptance, the unchanged campaign only when admitted, and honest
+terminal disposition. Internal reassessment is not an owner stop budget.
+
+Intent before implementation: establish pinned DISAG melt-bin and final INFPAR
+ks custody through pre-WINTER SOIL and actual IRS; only a proved no-excess,
+first-OFE/no-inflow branch may support a contract-first fin lower-bound/carry
+selector. Preserve accepted inactive proofs, actual PMET/WB15 custody,
+transactional rollback and hourly ownership. Investigate both retained full-
+completion failures without weakening assertions. Complete canonical WATBAL
+surface/formula/guard/vector exposure and assess EVAP lifecycle from conformance
+evidence, never from the desired admission result. Missing physical producers
+outside the bounded authorization remain explicit HOLD with exact next scope.
+
+Assignments: `daily_custody` (pinned implementer role) owns detailed physics
+investigation and is the sole prospective source writer; `admission_map` (pinned
+explorer role) extracts WATBAL/EVAP obligations read-only. Parent owns integration
+and this record. No nested delegation; at most two concurrent children. Two
+independent complementary correctness and QA reviewers will inspect consequential
+changes and verify their own findings; authors/advisers cannot accept their own
+work. Initial write surfaces are affected canonical contracts, their derived
+tests, runner daily input/receipt production and owning kernel/orchestrator
+consumers, plus necessary raw evidence. Exact paths and authority are selected
+from the custody investigation before edits.
+
+Selected validation: contract-first schema/profile, units and strict binding
+checks; focused selector/custody/rollback/compatibility and real-consumer tests;
+applicable A0/A1/A3, independent raw conservation reconstruction, touched format,
+strict Clippy, doctests, placeholder and assurance-impact checks. Any production
+selector/lineage correction is critical and triggers immediate full-workspace
+correctness. External-authority/binding changes retain source anti-evasion and
+AUTH11 required-obligation tests. Terminal diff will determine additional checks;
+failed admission is not waived. Campaign closure requires exact-head full
+workspace requirements under the testing strategy. Nine dependency advisories
+and broader inherited lint remain separate excluded holds.
+
+Reuse accepted evidence only for unchanged source/input/claim roots: prior full
+regression 2502 PASS / 2 FAIL / 36 skipped; prefix source541505186, six83-day
+processes, CPU226.190361us/completed OFE-day, wall244.805–247.673us/day,
+RSS35.84375MiB and raw closure1.2612133559741778e-13mm. These do not establish
+full trajectory, century, cold, native or scaling acceptance. All adopted targets
+at the package front remain unchanged. Retained target is
+`/workdir/.cache/openwepp/targets/day202-correction-d7df00239`, scratch
+`/workdir/.cache/ow-cold`; use tools/dev/develop, heavy controls and .venv Python.
+Existing retained exact binaries/environment pins remain package-owned until
+qualification closure or explicit replacement. Capacity check shows843GiB free.
+
+Authentic campaign ledger remains0/12, original single infrastructure retry
+unused. Admission and both reviewers' frozen-protocol inspection precede runs.
+Unchanged stored p61/p102 fresh owned copies, parser-confirmed4018/7304 OFE-days,
+one correctness warmup plus five separate release processes per admitted case,
+same allowed CPU and300-second timeout, first semantic/closure failure stop.
+Freeze source/binary/input/sidecar/selectors/commands/closure interpretation;
+retain CPU user+system, wall, RSS, actual chronology and outputs. Independently
+reconstruct conservation and deterministic bytes; no truncated-case substitution,
+partial-trajectory rates, guessed startup subtraction or allowance resets.
+
+
+### Admission extraction and current assignments
+
+Static: `admission_map` inspected canonical WB14/WB15 sections and EVAP gap
+register against current daily residue/ET code. The six WATBAL BEI rows retain
+binding formulas and vectors beyond INV003/102/103/104/106. `watbal_binding`
+(pinned implementer role) now owns the sole source-writing assignment: complete
+canonical exposure of those sections, guard/alias/vector mappings and cheap
+contract checks, with no runtime, lifecycle, equation or tolerance changes.
+`daily_custody` remains read-only while resolving exact selected INFPAR/DISAG
+upstream operands and compatibility day74 attribution. Parent retains package
+writes. New WATBAL bindings require the two independent reviews before acceptance.
+
+EVAP status cannot be promoted solely because strict BEI passes. Its current
+GAP003/005–013 distinguish implemented layer extraction, PMET seam and daily cv
+ordering from unproven coupled conformance, selector custody and management/
+harvest/standing-identity completeness. Existing trace/localization and comparator
+requirements must retain their actual authority class; no unexplained comparator
+delta establishes a new physics defect. The present extraction is advisory,
+not independent acceptance or executed conformance evidence. Further targeted
+custody investigation determines the exact bounded implementation opportunity.
+
+Pinned baseline HEAD independently confirmed as
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`. IRS265–285 constructs first-OFE
+`wmlvar=wmelt*slplen/slplen` before IDAT; therefore its ratio can potentially be
+proved from geometry/phase custody rather than assumed missing. INFPAR final ks
+still needs its actual upstream conductivity and storage inputs; current WB14
+first-layer/frost-limited output is not an alias proof. No active-fin classifier
+or baseline-conductivity receipt has been fabricated.
+
+
+### Stable WATBAL amendment and independent review
+
+Static: writer `watbal_binding` added P042/P043 to expose all six retained
+WB14/WB15 binding rows. Source remains documentation-only; runtime, tests,
+fixtures, selectors and lifecycle metadata are unchanged. P042 explicitly retains
+compatibility observed-target authority and current canonical precedence, and
+does not alias WB14 output to baseline INFPAR ks. P043 retains complete canopy
+cap, phase, closure, publication, guards and vector requirements. New rows are
+flagged unpromoted bindings pending independent acceptance; a parser PASS alone
+is not review acceptance. Parent corrected explicit water-depth units, full9001
+formula exposure and supersession references before the stable review cut.
+
+Ran: strict BEI83 rows PASS, WATBAL units PASS and scoped diff whitespace PASS;
+raw final logs are `artifacts/completion/autonomous-watbal-*-final.log`.
+Initial positional-path unit-check invocation failed argparse and was corrected;
+unavailable pytest/zero-test invocation is not passing test evidence. No package
+was installed. Source anti-evasion PASS and AUTH11 required-obligation guards
+3/3 PASS, exit0, using pinned tools/dev/develop, heavy controls and retained
+caller-owned target; logs `autonomous-authority-antievasion.log` and
+`autonomous-auth11.log`. These execute guards, not model qualification.
+
+Independent reviewers `correctness` (pinned correctness role) and `qa` (pinned QA
+role) now inspect the stable substantive cut and primary evidence. Correctness
+also checks the newly localized daily conductivity boundary. Investigation found
+pre-WINTER frozen state and p313's kfactor2 selector; fine-layer ice and raw soil
+texture exist, but input availability alone does not establish implemented
+baseline SAXPAR/SAXFUN/FRSOIL harmonic conductivity. The owner excludes newly
+selected unimplemented physical mechanisms; review must distinguish missing
+custody of an existing producer from a new constitutive migration before edits.
+No day84 peak or active fin has been asserted from conditional source arithmetic.
+
+Validation choice for this authority-exposure increment: run focused contract
+and WB14/WB15 producer tests directly, preserve A0 admission failure, and reuse
+unchanged production full regression and prefix evidence only with exact diff
+reconciliation. No numerical law, activation, fixture, test or authority-lane
+policy changes; this is not campaign closure. If review identifies a semantic
+production-authority change, conservatively expand to immediate full correctness.
+
+
+### Direct check commands and scope
+
+Ran: all commands below used cwd `/workdir/openWEPP-ecohydrology-reset` at
+base `ec2cb1bc04ed6923ae72f82562f2fe250411f06a` plus the review-cut WATBAL
+v183 P042/P043 diff and package narrative. No executable/test/fixture/dependency
+input changed. The terminal commit will preserve this diff. Parent ran:
+
+```bash
+bash tools/release/check_authority_suite_antievasion.sh
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E 'test(wb14) | test(interception) | test(ksatadj) | test(canopy) | test(runoff_carry)'
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy cargo nextest run --test hphys0279_sc_unit_compliance_lint_contract
+PATH="$PWD/.venv/bin:$PATH" bash tools/release/check_science_contract_admission.sh --base-ref ec2cb1bc04ed6923ae72f82562f2fe250411f06a --worktree
+PATH="$PWD/.venv/bin:$PATH" bash tools/release/check_science_contract_admission.sh --base-ref b18ae6495 --worktree
+```
+
+Results respectively: source anti-evasion PASS exit0; AUTH11 PASS3/3 exit0;
+focused WATBAL producer/coupling PASS29/29 exit0 with533 filtered tests;
+SC unit-lint contract PASS9/9 exit0; increment A0 FAIL exit1 on draft WATBAL;
+package A0 FAIL exit1 on draft EVAP. Raw logs respectively:
+`autonomous-authority-antievasion.log`, `autonomous-auth11.log`,
+`autonomous-watbal-focused.log`, `autonomous-sc-unit-contract.log`,
+`autonomous-a0-increment.log`, `autonomous-a0-package.log`, all under
+`artifacts/completion/`. Both A0 failures are retained admission HOLDs;
+independent acceptance of a binding exposure cannot promote a whole lifecycle.
+
+QA reviewer requested exact argv/filter/source and explicit A0 disposition;
+this section records that accepted evidence finding. Same-reviewer verification
+is pending. QA's initial assessment supports proportionate documentation-only
+validation and reuse of unchanged full/prefix evidence within its original
+claim limits; no new whole-run performance or campaign conclusion follows.
+Retained prefix runner SHA256 was rechecked and matches
+`807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5`.
