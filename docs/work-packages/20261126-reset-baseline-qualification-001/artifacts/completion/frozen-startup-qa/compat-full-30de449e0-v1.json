@@ -1,0 +1,98 @@
+{
+  "closure_guard_mm": 1e-11,
+  "current_head": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "evidence_class": "Ran: independent stdlib-only reconstruction of retained raw outputs; reviewer did not run the model",
+  "limits": [
+    "Compatibility and selected results are separately audited; no parity/equality claim is made.",
+    "Aggregate provenance establishes aggregate frozen/liquid custody only and does not prove per-layer frozen state.",
+    "This is retained-output evidence, not a rerun, comparator campaign, or performance measurement."
+  ],
+  "modes": {
+    "compatibility": {
+      "custody_source_commit_matches": true,
+      "direct_runtime_selected": true,
+      "executed_day_count": 2191,
+      "fixture_hashes_match_current_fixture": {
+        "gwcoeff.txt": true,
+        "p313.cli": true,
+        "p313.man": true,
+        "p313.run.toml": true,
+        "p313.slp": true,
+        "p313.sol": true,
+        "pmetpara.txt": true,
+        "snow.txt": true
+      },
+      "inactive_one_ofe_operands": true,
+      "jsonl_row_count": 2191,
+      "manifest_binary_matches_custody": true,
+      "manifest_row_count": 2191,
+      "manifest_source_commit_matches": true,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_liquid_carry_mm": 1.7053025658242404e-13,
+      "max_abs_raw_closure_residual_mm": 1.4210854715202004e-13,
+      "mode": "compatibility",
+      "mode_runfile_selected_selector_matches": true,
+      "ofe_ids": [
+        1
+      ],
+      "output_sha256": {
+        "H313.hbp": "19ab17c062d26844e8d27dcad5123e7e29b2b8e1e200f95ed863dcef3859b11c",
+        "H313.loss.json": "b33c75641bac9ac9ecf6312816b43b50c297fc5a102201c7777d374c06980d5c",
+        "H313.wat.parquet": "01f0d9407f30ce2a0982f0b9be68a23c985d07c33eca7a85f0db53af48a81cdd",
+        "H313.water-balance-provenance.jsonl": "7f22dbdddb0e58a97a4864ddef857aed59ddd6421f365939f82a432f68eea331",
+        "openwepp_hillslope_run_manifest.json": "7e1659927d595fff632b97b6a3dca0dc0b186d056ec442693102577d428f998f",
+        "p313.run.toml": "e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d"
+      },
+      "retained_binary_sha_matches": true,
+      "retained_file_hashes_match_custody": true,
+      "sidecar_source_and_binary_match": true,
+      "sim_day_indices_exact_1_to_2191": true,
+      "sum_raw_closure_residual_mm": -1.000060451117335e-11
+    },
+    "selected": {
+      "custody_source_commit_matches": true,
+      "direct_runtime_selected": true,
+      "executed_day_count": 2191,
+      "fixture_hashes_match_current_fixture": {
+        "gwcoeff.txt": true,
+        "p313.cli": true,
+        "p313.man": true,
+        "p313.run.toml": true,
+        "p313.slp": true,
+        "p313.sol": true,
+        "pmetpara.txt": true,
+        "snow.txt": true
+      },
+      "inactive_one_ofe_operands": true,
+      "jsonl_row_count": 2191,
+      "manifest_binary_matches_custody": true,
+      "manifest_row_count": 2191,
+      "manifest_source_commit_matches": true,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_liquid_carry_mm": 1.7053025658242404e-13,
+      "max_abs_raw_closure_residual_mm": 1.3145040611561853e-13,
+      "mode": "selected",
+      "mode_runfile_selected_selector_matches": true,
+      "ofe_ids": [
+        1
+      ],
+      "output_sha256": {
+        "H313.hbp": "82bd3577b807a810f7eefa6b2671634d2f2cec51448f0b3bf274074ad13b5611",
+        "H313.loss.json": "b33c75641bac9ac9ecf6312816b43b50c297fc5a102201c7777d374c06980d5c",
+        "H313.wat.parquet": "6d2af3380911ab1d51e6da6d7f4fd986fa1b8b6e3dab7b52c1d4696683391805",
+        "H313.water-balance-provenance.jsonl": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+        "openwepp_hillslope_run_manifest.json": "052b7e5b3c9f91c6643cb2c7fc224a9e4e051112523850cdb962717c5bbbfe2f",
+        "p313.run.toml": "1c31414d0882b69dcccbbb344f903c22348865080d96a5f525784bc643af37ac"
+      },
+      "retained_binary_sha_matches": true,
+      "retained_file_hashes_match_custody": true,
+      "sidecar_source_and_binary_match": true,
+      "sim_day_indices_exact_1_to_2191": true,
+      "sum_raw_closure_residual_mm": -5.017281728969536e-12
+    }
+  },
+  "schema": "openwepp-compat-full-30de449e0-secondary-qa-v1",
+  "source_commit": "30de449e0f037a91b90ba9cd70baf77d4c57491d"
+}

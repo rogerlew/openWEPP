@@ -1,40 +1,57 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — implementation active; FULL REGRESSION FAIL / qualification HOLD.**
-Only mutable checkout is `/workdir/openWEPP-ecohydrology-reset`, existing branch.
-Last full-tested source **1dbc72888211541ef835e8a60fa6f44fae8451d8** has independently
-accepted bounded selected startup corrections. Full regression: **2524 executed,
-2522 PASS, 2 FAIL, 37 skipped**, 760.583 test seconds, exit100. Compatibility
-p313 still fails at day74. Selected p313 actually completed all2191 OFE-days,
-but its stale `expect_err` makes the completion harness FAIL; no workflow PASS.
-Independent QA verifies contiguous2191 days, exact interday liquid carry, zero
-frozen custody and maximum raw closure residual1.4195762620961005e-13mm.
+Status: **2026-12-01 — bounded implementation PASS; qualification HOLD.**
+Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
+Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
+**2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
+Both compatibility and selected p313 complete all2191OFE-days. Same independent
+correctness and QA reviewers accept the bounded correction. No push; separate
+dirty `/workdir/openWEPP` remains untouched.
 
 Targets remain **500us CPU /550us wall per completed OFE-day**,182.625 CPU /
 210 wall seconds per ten-OFE-century; nativeET250us,cold750/1500/2500us,
-RSS128+16/OFE MiB, scaling<=12/<=2.2. On exact1dbc source, the named83-day
-release prefix completed one warmup plus five independent processes: **mean
-CPU177.202410us/completed OFE-day**, wall246.749–247.770us/day, RSS35.90625MiB,
-415 measured completed OFE-days, identical output hashes. Independent prefix
-verification PASS by frozen_qa. This is prefix feasibility only, not full trajectory,
-century, native, cold or scaling acceptance. Retained release libtest SHA256:
-`3b6f045ef6f3e326a78b4f6495a8ae1a3cc7a7d29b41736318bfb1dd442f826a`.
+RSS128+16/OFE MiB, scaling<=12/<=2.2. Exact30de selected83-day releaseprefix:
+**CPU176.493976us/completed OFE-day**, wall245.787–247.547us/day,
+RSS35.78125MiB. One correctnesswarmup plus5independentprocesses;415 measured
+completedOFE-days, identical outputs. Final independentprefix audit PASS.
+This meets the boundedprefix CPU/wall/RSS budgets only; fulltrajectory, century,
+native, representativecold and scaling costs remain unqualified. No startup
+subtraction, failedpartialtrajectory rate or fullrun extrapolation is used.
 
-Next bounded correction: turn selected completion harness into a genuine positive
-whole-trajectory assertion, and correct compatibility initialization's effective
-ksflag dispatch only where pinned V9002/single-OFE/default-startup/no-SCON-override
-and zero initial frozen-state predicates establish disabled FROSTN. Preserve its
-six-layer geometry and active snow. Canonical SNOWFREEZE INV009/P074 scope must be
-amended before tests/source. No clearing evolved state, general tillage/management
-migration, GRNA/qinf, surrogate physics, solver redesign or tolerance changes.
-Selected zero-frozen cap equivalence removes the need for an unused finalINFPAR/
-IRS/fin receipt for this consumer; it does not classify IRS or establish fin.
+The correction separates outer snow/WINTER from inner FROSTN for the proved
+V9002/singleOFE/default-no-operation/SCON-estimation-absent/zero-initial-frost
+compatibility case. Compatibility geometry/properties/stores remain bitwise
+unchanged; snow stays active. Actual two-day committed carry and negative
+eligibility cases pass. Selected startup retains its baseline7-cell grid.
+Both genuine fullcompletion assertions now pass. Zero-frozen cap equivalence
+resolves the consumer without an unused finalINFPAR/IRS/fin producer; it does
+not classify IRS, implement numericalfin, or authorize GRNA/qinf.
 
-Six WATBAL binding holds were resolved with independent review. A0 draft EVAP,
-INFILE-SOIL and WATBAL, inherited generic schema/BEI diagnostics, nine dependency
-advisories and broader lint remain distinct admission holds. Authentic campaign
-**0/12**, infrastructure retry unused. No push; separate dirty checkout untouched.
-Earlier evidence and failed attempts remain retained in the chronology below.
+Independent raw2191day audit on both modes accepts source/binary/runfile/input
+custody and contiguous chronology. Max per-row raw water residuals:
+compatibility1.4210854715202004e-13mm; selected1.3145040611561853e-13mm.
+All aggregate frozen storage/carry is exactzero; per-layer proof comes from
+executed focused carry, not aggregate inference. No modeparity/comparator claim.
+Retained debuglibtest SHA256:
+`3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a`.
+Retained releaseprefix SHA256:
+`956581eb91d9e1731a1ca210075a2bcdf57a40d6ad7222f3e071617ef262a5fd`.
+
+Six WATBAL binding holds and three SNOWFREEZE BEI row errors are resolved;
+SNOWunit/strict16rowBEI and authorityanti-evasion pass. INFILEBEI is NOT_APPLICABLE
+(no retainedauthorityaddendum/sidecar); unconditionalcheckerFAIL is retained as
+out-of-domain, notPASS. INFILEunitheader/alias schema failures, A0draft
+EVAP/INFILE/SNOW/WATBAL lifecycle and coupled conformance gaps, nine dependency
+advisories and inherited broader lint remain separate holds. No status promotion
+is inferred from p313 completion. Authenticp61/p102 campaign **0/12**;
+infrastructure retry unused. Qualification and release remain HOLD.
+
+Required source, failed/successful logs, outputs and independent reconstructions
+are preserved in this package's artifacts/completion and retainedbinary cache.
+Package pin `r0-qualification-20261130` retains the recorded Nix environment
+until qualification reproduction obligations end or are explicitly transferred.
+Earlier evidence remains below as chronology; latest dispositions supersede
+older diagnoses without erasing failed attempts.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -8312,3 +8329,117 @@ Same frozen_qa finalfixverification PASS: selected-route negativecase, registry/
 frdp near misses, actual committed snow/frozen carry, bitwisecompat custody and
 BEI preservation verified. No bounded findings remain. Fullworkspace/raw2191
 closure/performanceequivalence/campaign remain separate unmet obligations.
+
+### Compatibility candidate30de449e0 exact-source validation
+
+Source/contracts/tests and all failed/successful attempts preserved locally at
+30de449e0f037a91b90ba9cd70baf77d4c57491d; sourcewriter stopped, dual bounded
+reviewPASS. Parent fullnextest started with retained target/scratch and proper
+Nix+zlib library environment; session80361, logfrozen-compat-full-30de449e0.log
+and argv/source/timingJSON. No source edits during execution.
+
+Prospective finalprefix checkpoint: after full finishes, repeat the unchanged
+83-day selectedp313 protocol on exact30de source, under new
+frozen-compat-final-prefix-* artifact names. One correctnesswarmup +5 independent
+release processes, same firstallowedCPU,300s timeout, stop firstsemantic/closure
+failure, denominator415completedOFE-days, no partialfailurerates/subtractions.
+This is separate boundedfeasibility, not authenticcampaign, fullcost, cold,
+native or scaling acceptance. Earlier1dbc177.2us/day remains source-bound;
+do not assume arithmetic/cost equivalence for currentcandidate. IndependentQA
+will reconstruct both completed2191dayraw outputs and finalprefix evidence.
+
+INFILE BEI applicability resolved (Static, samecorrectnessreviewer): normative
+spec212 requires retainedhistorical/package-localaddenda or sciencecontract
+provenancesidecars, not ordinary evidence/source links. TargetedMOFE07 package
+20260525-mofe07-carved-letter-slope-soil-parser-compatibility-001, its
+artifacts/mofe07-contract-implementation-evidence.md and owned-file-manifest.md
+prove directcoreSC amendments; packageartifacts are evidence, only twoSCfiles
+are listed ascontracts, no separateauthorityaddendum/sidecar. Historical
+MOFE07'addendum' wording denotes coreamendment. Thus INFILEBEI requirement is
+NOT_APPLICABLE; retain unconditionalcheckerFAIL as out-of-domain result, not
+PASS or missingbindingconservation. Earlier provisional 'likelybackfill'
+classification withdrawn. INFILEunitheader/alias schemaFAIL, draftA0 and
+substantive lifecycle/HOLD gaps remain unchanged. No tool or contract edit.
+
+Ran exact30de fullworkspace:2525/2525PASS,0FAIL,37skipped,765.760testseconds,
+exit0. Full command+source+start/end metadata and log retained. Both2191day
+p313 runs copied into frozen-compat-full-30de449e0-outputs/{compatibility,selected},
+including originalrunfile, outputs, manifest, sidecar and digestinventory.
+Retaineddebugbinary3b971039…65bce1a verified againstbothmanifestdigests under
+/workdir/.cache/openwepp/retained/frozen-compat-full-30de449e0f03/.
+IndependentQA auditingrawclosure/chronology/carry/modecustody now. Releasebuild
+for unchanged final83dayprefix started session78019; source remainsfrozen.
+
+Independent finalfullraw audit (frozen_qa, stdlib execution) PASS: bothmode
+custody, source30de, binary3b971039, originalfixture digests, selected/default
+runfile selectors,2191contiguousOFE1days and raw inventory reconstructed.
+Compatibility max1.4210854715202004e-13mm, selectedmax1.3145040611561853e-13mm;
+all aggregatefrozen exact0. Reported liquidcarrymax1.7053025658242404e-13mm
+uses auditedoperands; previous exactbitcarry claim is not automatically reused.
+Artifacts frozen-startup-qa/reconstruct_compat_full_30de449e0_v1.py and
+compat-full-30de449e0-v1.json. No parity, rerun, campaign or perlayer inference.
+
+Ran finalreleaseprefix at30de: sixsuccessful83dayprocesses,415measureddays,
+CPU176.49397590361446us/day,wall245.786720819502–247.5471673421113us/day,
+RSS35.78125MiB. Binary956581eb…262a5fd retained in
+/workdir/.cache/openwepp/retained/frozen-compat-final-prefix-30de449e0f03/.
+Build/fixture/source/output identities unchanged throughout; hashesidentical
+acrosssixruns. Independentfinalaudit pending; authenticallowancesunchanged.
+
+### Terminal bounded disposition
+
+**Bounded implementation PASS; qualification HOLD.** Tested source
+30de449e0f037a91b90ba9cd70baf77d4c57491d is locally committed with exact
+source/contracts/tests/assuranceadoption and prior evidence. Fullworkspace
+2525/2525PASS,0FAIL,37skipped; both full2191day p313 modes complete.
+Independent correctness and QA fixes verified by the same reviewers; no
+bounded findings remain. Touched productionformat, strictClippy and
+sourcewhitespace pass; pre-existing whole03_tests formatting and broader
+releasequality failures are not claimed clean.
+
+Finalprefix same frozen_qa verdictPASS:30de source and956581eb91d9e1731a1ca210075a2bcdf57a40d6ad7222f3e071617ef262a5fd
+releasebinary match; all6outputsets identical,83days/OFE1 each, independent
+rawclosuremax1.1335377081422848e-13mm. Five measuredprocesses/415completeddays
+CPU176.49397590361446us/day,wall245.786720819502–247.5471673421113us/day,
+RSS35.78125MiB. New audit/oracle frozen-startup-qa/compat-final-prefix-cost-v1.json
+and reconstruct_compat_final_prefix_cost_v1.py. No remainingprefix verification.
+
+Carry clarification from independentQA: selected30de JSONL is byte-identical
+to retained1dbc trace. Physical storage_post_layers_mm→nextpre_liquid is exact
+across2190links; post_reconciled publication→nextpre_liquid has max
+1.7053025658242404e-13mm. These are different operands, not different source
+behavior. Earlier exactcarry claim applies only to physicalpost_layers operand.
+No tolerance change, layerstate inference from aggregate, modeparity or baseline
+comparator claim follows from these audits.
+
+Terminaldiff reconciliation1dbc→30de: shared finite SCON-admission predicate,
+runner initialization-only compatibility eligibility metadata, completion/carry/
+negative/bitwise tests, SNOW137/INFILE0.1.16 authority and currentversion guards,
+plus typedSNOWsourceadoption. No Cargo/dependency/fixture changes, general
+management/tillage-event migration, evolved-state clearing, numericalfin,
+GRNA/qinf or solver redesign. Only package narrative/evidence added after30de;
+this separation preserves testedsource identity without claiming later
+evidence-onlyHEAD was separately full-tested.
+
+Remaining qualification obligations are concrete: EVAP GAP003/005–012 and
+applicable GAP013 coupled/lifecycle disposition, WATBAL companion/runtime
+conformance and lifecycle holds, INFILEunitheader/alias schema completion and
+draftadmission, nine dependencyadvisories/inherited broaderlint. P313
+completion does not supply missing management/harvest/standingidentity or
+other-regime evidence. Broader frozen outside-water cases still cannot use an
+unproved finselector. The correctedp313 zero-frozen consumer does not require
+that excluded/unimplemented mechanism, so no speculative producer is added.
+The next qualification decision is evidence-backed lifecycle/conformance and
+remaining schema disposition, then the unchanged authenticcampaign only when
+admitted; no automatic metadata promotion or acceptance narrowing. Campaign
+ledger remains0/12 with single infrastructure-onlyretry unused. Fulltrajectory,
+ten-OFE-century, native,cold and scaling performance remain unqualified.
+
+Localpreservation: all source and required raw outputs/logs/oracles are in this
+checkout/package; exact debug3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a
+and release956581eb91d9e1731a1ca210075a2bcdf57a40d6ad7222f3e071617ef262a5fd
+are retained under the named /workdir/.cache/openwepp/retained directories.
+Package owns retainedtarget/scratch and Nixpin r0-qualification-20261130 through
+qualification reproduction/disposition or explicittransfer; no GC/pinrelease.
+No push or unrelatedcheckout write. No additional boundedimplementation work
+is left pending; unmet broaderqualification is explicitly HOLD, notqualified.
