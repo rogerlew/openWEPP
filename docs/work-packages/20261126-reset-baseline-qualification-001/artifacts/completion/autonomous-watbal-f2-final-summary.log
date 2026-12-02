@@ -1,0 +1,4 @@
+strict_bei_exit=0
+watbal_units_exit=0
+diff_check_exit=0
+infile_soil_units=FAIL pre-existing checker-shape: missing Variables and Units / Symbol Alias Map

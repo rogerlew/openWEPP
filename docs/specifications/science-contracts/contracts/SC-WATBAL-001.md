@@ -4,7 +4,7 @@ title: Water Balance Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 183
+contract_version: 185
 producer_scope:
   - Daily root-zone water balance accounting surfaces
   - Daily evapotranspiration distribution and percolation-routing accounting surfaces
@@ -98,7 +98,8 @@ Out of scope:
 | `ET` | `m` | Daily evapotranspiration removal term. | ET distribution routine | water-balance closure |
 | `D` | `m` | Daily percolation loss below root zone. | percolation routing routine | water-balance closure |
 | `Qd` | `m` | Daily subsurface lateral flow or drain-tile loss term. | subsurface/drainage coupling | water-balance closure |
-| `VE` | `kg m^-2` | Above-ground biomass used in interception relation; strict-v1 baseline-IDAT selection uses prior committed `tlive`, otherwise the established lane input. | plant growth coupling | interception calculation |
+| `vdmt`, `tlive` | `kg m^-2` | Plant biomass inputs; strict-v1 baseline-IDAT selection uses prior committed `tlive`, otherwise compatibility uses `vdmt`. | plant growth coupling | interception equation-input conversion |
+| `VE_raw`, `VE` | `kg ha^-1` | Equation-local interception biomass: `VE_raw = 10000 * vdmt` or, only in strict-v1 baseline-IDAT, `10000 * tlive`; `VE = min(VE_raw, 8000 kg ha^-1)` for Eq. [5.1.2] evaluation only. | WB15 interception boundary | interception calculation |
 | `Es`, `Esb`, `Esp` | `m d^-1` | Actual, bare-soil, and potential soil evaporation rates. | ET distribution routine | ET and layer-water updates |
 | `Etp` | `m d^-1` | Potential plant transpiration. | ET partition routine | root uptake distribution and stress factor |
 | `UPi`, `Ui` | `m d^-1` | Potential and actual layer-wise plant water use for soil layer `i`. | ET/root-uptake routine | stress factor and layer updates |
@@ -642,8 +643,12 @@ Their detailed addenda remain canonical. Evidence mode: `[DIRECT][Static]`.
   non-negative same-pass `wb12_runoff_carryover` (m) in preference to the
   compatibility runon state. It publishes `Q`, the resolved same-pass carry,
   `wb12_runoff_closure_delta`, and `wb12_runoff_reconciled`, all in m.
-  The retained reconciliation is
-  `Q=wb14_hyetograph_rainfall+runoff_carryover-wb12_infiltration-wb12_depression_storage_delta`.
+  Its retained raw, uncoupled equation is
+  `Q_raw=wb14_hyetograph_rainfall+runoff_carryover-wb12_infiltration-wb12_depression_storage_delta`.
+  `Q_raw` is selected as `Q` only when neither WB15 interception nor signed-S
+  coupling is admitted. When WB15 or signed-S coupling is admitted, P043's
+  intercepted-plus-signed-S equation is the sole selected `Q` equation; the
+  raw equation is neither additionally applied nor independently published.
   `wb12_rainfall_input` must equal hyetograph rainfall within the existing
   `wb12_runoff_closure_tolerance`; only `-1e-12 <= Q < 0` is canonicalized to
   zero before writeback. These retained normalization and source-timing rules
@@ -651,7 +656,8 @@ Their detailed addenda remain canonical. Evidence mode: `[DIRECT][Static]`.
   INV-WATBAL-102/103/104/106; P042 neither broadens canonicalization nor
   supersedes hourly/source or strict-lane authority. For
   `wb20_forward_solver_lane_enabled=1`, the
-  closure delta is the retained residual identity; for `0` or absence,
+  closure delta is the selected-equation residual `(selected runoff input - Q)`;
+  for `0` or absence,
   `wb12_runoff_observed` is required and the compatibility delta remains
   `Q-wb12_runoff_observed`. The observed-target semantics are supported
   compatibility authority, not a retired or unsupported producer claim.
@@ -670,16 +676,17 @@ Their detailed addenda remain canonical. Evidence mode: `[DIRECT][Static]`.
   runoff/WB12 consumer before runoff reconciliation and storage acceptance.
   `cancov` is dimensionless in `[0,0.999]`, `lai` is dimensionless and
   non-negative, and `vdmt` is finite/non-negative in kg m^-2. Compatibility
-  retains `VE_raw=vdmt*10000`; strict-v1 baseline-IDAT retains the existing
-  `VE_raw=tlive*10000` receipt only. In both cases the Chapter-5 equation
-  input is `VE=min(VE_raw,8000)` solely for
+  retains `VE_raw=vdmt*10000 kg ha^-1`; strict-v1 baseline-IDAT retains the
+  existing `VE_raw=tlive*10000 kg ha^-1` receipt only. In both cases the
+  Chapter-5 equation input is `VE=min(VE_raw,8000 kg ha^-1)` solely for
   `Ipot=cancov*((0.000627*VE-3.73349e-8*VE^2)/1000)` in m. This is an
   equation-input cap, not a new biomass state or a change to the strict-v1
   phase/custody conditions of INV-WATBAL-106. WB15 publishes `I` in m:
   `I=min(Ipot,wb14_hyetograph_rainfall)` when `lai>0` and `cancov>0`, else
   zero. It then supplies
   `wb14_hyetograph_liquid_after_interception=wb14_hyetograph_rainfall-I` and
-  the retained runoff equation
+  the sole coupled runoff equation (superseding P042's raw equation for this
+  coupled pass)
   `Q=wb14_hyetograph_liquid_after_interception+S+runoff_carryover-wb12_infiltration-wb12_depression_storage_delta`.
   WB12 storage consumes `I` exactly once in
   `wb12_storage_reconciled=wb12_storage_initial+wb12_precip_input+S-I-Q-ET-D-Qd`
@@ -704,8 +711,8 @@ Their detailed addenda remain canonical. Evidence mode: `[DIRECT][Static]`.
 | Obligation | Enforcement and required evidence |
 |---|---|
 | OBL-WATBAL-P-041 | Producer hourly/source closure under INV-WATBAL-102/103/104; consumer `HKERNEL-EROD13-CORE-E-001..003`; positive local/dry/inflow-only applicability and current WB16/SED guard vectors. |
-| OBL-WATBAL-P-042 | WB14 producer/WB12 consumer surface, unit, regime, same-pass-carry, lane-delta, guard, and six-vector binding; retained compatibility observed-target semantics are supported under INV-WATBAL-105. Pending dual independent review. |
-| OBL-WATBAL-P-043 | WB15 plant producer/WB14-WB12-storage-publication consumer cap, phase, equation, units, guard, and six-vector binding. Pending dual independent review. |
+| OBL-WATBAL-P-042 | WB14 producer/WB12 consumer surface, unit, regime, same-pass-carry, lane-delta, guard, and six-vector binding; retained compatibility observed-target semantics are supported under INV-WATBAL-105. Dual independent review accepted in the R0 qualification package; this does not establish runtime or lifecycle conformance. |
+| OBL-WATBAL-P-043 | WB15 plant producer/WB14-WB12-storage-publication consumer cap, phase, equation, units, guard, and six-vector binding. Dual independent review accepted in the R0 qualification package; this does not establish runtime or lifecycle conformance. |
 
 ## Binding Exposure Index
 
@@ -736,12 +743,12 @@ This index is intentionally conservative. It does not relocate addendum narrativ
 | `CLIM06-FROZEN-SOIL-INFILTRATION-COUPLING-ADDENDUM` | `lines 978-979` `CLIM06 Frozen-Soil Infiltration Coupling Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-040` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `CLIM06-REQUIRED-COUPLING-SURFACES` | `lines 980-987` `CLIM06 Required Coupling Surfaces` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-040` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `CLIM06-DETERMINISTIC-COUPLING-RULES` | `lines 988-1021` `CLIM06 Deterministic Coupling Rules` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-040` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
-| `WB14-INFILTRATION-AND-HYETOGRAPH-COUPLING-ADDENDUM` | `SC-WATBAL-001.md#wb14-infiltration-and-hyetograph-coupling-addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-042, INV-WATBAL-105` | `flagged-binding-addition` | Complete WB14 surface/regime/formula/guard/vector exposure; pending dual independent review, with no runtime or lifecycle promotion. |
-| `WB14-REQUIRED-COUPLING-SURFACES` | `SC-WATBAL-001.md#wb14-required-coupling-surfaces` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-042` | `flagged-binding-addition` | Required hyetograph, conductivity, carry, lane, and output surfaces are bound by P042; pending dual independent review. |
-| `WB14-DETERMINISTIC-COUPLING-RULES` | `SC-WATBAL-001.md#wb14-deterministic-coupling-rules` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-042, INV-WATBAL-105, INV-WATBAL-016` | `flagged-binding-addition` | Retained ksatadj regimes, same-pass carry, bounded normalization, and supported compatibility/forward lane semantics are exposed; pending dual independent review. |
-| `WB15-CANOPY-INTERCEPTION-COUPLING-ADDENDUM` | `SC-WATBAL-001.md#wb15-canopy-interception-coupling-addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-043, INV-WATBAL-003, INV-WATBAL-106` | `flagged-binding-addition` | Complete WB15 cap/phase/formula/closure/guard/vector exposure; pending dual independent review, with no runtime or lifecycle promotion. |
-| `WB15-REQUIRED-COUPLING-SURFACES` | `SC-WATBAL-001.md#wb15-required-coupling-surfaces` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-043` | `flagged-binding-addition` | Required plant, forcing, closure, and publication surfaces are bound by P043; pending dual independent review. |
-| `WB15-DETERMINISTIC-COUPLING-RULES` | `SC-WATBAL-001.md#wb15-deterministic-coupling-rules` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-043, INV-WATBAL-003, INV-WATBAL-105, INV-WATBAL-106` | `flagged-binding-addition` | Retained interception ordering/cap/normalization/closure and strict-v1 custody are exposed; pending dual independent review. |
+| `WB14-INFILTRATION-AND-HYETOGRAPH-COUPLING-ADDENDUM` | `SC-WATBAL-001.md#wb14-infiltration-and-hyetograph-coupling-addendum` | `active` | `maps-to-existing-INV` | `OBL-WATBAL-P-042, INV-WATBAL-105` | `none` | Complete WB14 surface/regime/formula/guard/vector exposure; dual independent review accepted, with no runtime or lifecycle promotion. |
+| `WB14-REQUIRED-COUPLING-SURFACES` | `SC-WATBAL-001.md#wb14-required-coupling-surfaces` | `active` | `maps-to-existing-INV` | `OBL-WATBAL-P-042` | `none` | Required hyetograph, conductivity, carry, lane, and output surfaces are bound by P042; dual independent review accepted. |
+| `WB14-DETERMINISTIC-COUPLING-RULES` | `SC-WATBAL-001.md#wb14-deterministic-coupling-rules` | `active` | `maps-to-existing-INV` | `OBL-WATBAL-P-042, INV-WATBAL-105, INV-WATBAL-016` | `none` | Retained ksatadj regimes, same-pass carry, bounded normalization, and supported compatibility/forward lane semantics are exposed; dual independent review accepted. |
+| `WB15-CANOPY-INTERCEPTION-COUPLING-ADDENDUM` | `SC-WATBAL-001.md#wb15-canopy-interception-coupling-addendum` | `active` | `maps-to-existing-INV` | `OBL-WATBAL-P-043, INV-WATBAL-003, INV-WATBAL-106` | `none` | Complete WB15 cap/phase/formula/closure/guard/vector exposure; dual independent review accepted, with no runtime or lifecycle promotion. |
+| `WB15-REQUIRED-COUPLING-SURFACES` | `SC-WATBAL-001.md#wb15-required-coupling-surfaces` | `active` | `maps-to-existing-INV` | `OBL-WATBAL-P-043` | `none` | Required plant, forcing, closure, and publication surfaces are bound by P043; dual independent review accepted. |
+| `WB15-DETERMINISTIC-COUPLING-RULES` | `SC-WATBAL-001.md#wb15-deterministic-coupling-rules` | `active` | `maps-to-existing-INV` | `OBL-WATBAL-P-043, INV-WATBAL-003, INV-WATBAL-105, INV-WATBAL-106` | `none` | Retained interception ordering/cap/normalization/closure and strict-v1 custody are exposed; dual independent review accepted. |
 | `IRRIG10-IRRIGATION-STORAGE-COUPLING-ADDENDUM` | `lines 1164-1165` `IRRIG10 Irrigation Storage-Coupling Addendum` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-035` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `IRRIG10-REQUIRED-COUPLING-SURFACES` | `lines 1166-1201` `IRRIG10 Required Coupling Surfaces` | `active` | `unpromoted-binding` | `OBL-WATBAL-P-035` | `flagged-binding-addition` | Complete retained clauses exposed by this obligation; scoped supersessions are explicit; no lifecycle or implementation promotion. |
 | `WB16-PEAK-RUNOFF-CLOSURE-DIAGNOSTICS-ADDENDUM` | `lines 1202-1203` `WB16 Peak Runoff Closure-Diagnostics Addendum` | `active` | `maps-to-existing-INV` | `INV-WATBAL-102, INV-WATBAL-103, INV-WATBAL-104` | `none` | PEAK-HOURLY promoted the live shared-hourly peak, source-timing custody, unit, guard, and closure authority into canonical invariant rows. |
@@ -940,7 +947,8 @@ water-balance symbols retain existing canonical or explicitly typed mappings.
 | `Eu` | `wb11_et_demand` | WB17 ET demand input consumed by partition runtime | `m d^-1` -> `m d^-1` | `[DIRECT][Static]` |
 | `L` | `lai` | WB17 LAI partition driver | `m^2 m^-2` -> `m^2 m^-2` | `[DIRECT][Static]` |
 | `Er` | `wb17_residue_interception` (input) + `Er` (flux output) | WB17 residue evaporation partition | `m d^-1` input -> `m` daily flux output | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `VE` | `VE` (identity) | interception input surface | `kg m^-2` -> `kg m^-2` | `[DIRECT][Static]` |
+| `vdmt`, `tlive` | plant biomass inputs | interception equation-input producers | `kg m^-2` preserved | `[DIRECT][Static]` |
+| `VE_raw`, `VE` | equation-local WB15 values | Eq. [5.1.2] interception inputs, not separately published runtime state | `kg m^-2` -> `kg ha^-1` exactly once by `*10000`; `VE` then applies only the `8000 kg ha^-1` equation-input cap | `[DIRECT][Static]` |
 | `Es`, `Esb`, `Esp`, `Etp` | identity names | ET partition surfaces | `m d^-1` -> `m d^-1` | `[DIRECT][Static]` |
 | `Ep` | `Ep` (flux output) | WB17 plant-transpiration component surface | `m` daily flux output | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `UPi`, `Ui` | identity names | layer-wise uptake surfaces | `m d^-1` -> `m d^-1` | `[DIRECT][Static]` |
@@ -1335,18 +1343,18 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
    - `runoff_carryover = wb12_runoff_carryover` when the same-pass flux is
      present and finite/non-negative; otherwise `runoff_carryover =
      wb12_runon_input` when the state surface is finite/non-negative.
-   - `Q = wb12_rainfall_input + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta`
+   - uncoupled `Q_raw = wb12_rainfall_input + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta`; it is selected as `Q` only absent WB15 interception and signed-S coupling. A coupled pass selects the sole WB15 equation using post-interception liquid plus signed `S`, never a sum of both equations.
    - apply explicit near-zero canonicalization before writeback/closure-delta
      publication: if `Q` is in `[-1e-12, 0)`, set `Q = 0` and
      `wb12_runoff_reconciled = 0`; `Q < -1e-12` is a domain violation.
    - publish resolved `runoff_carryover` as same-pass flux
      `wb12_runoff_carryover`.
 2. Storage reconciliation emits:
-   - `wb12_storage_reconciled = wb12_storage_initial + wb12_precip_input + S - Q - ET - D - Qd`
+   - uncoupled `wb12_storage_reconciled = wb12_storage_initial + wb12_precip_input + S - Q - ET - D - Qd`; a WB15 coupled pass consumes `I` exactly once as `wb12_storage_initial + wb12_precip_input + S - I - Q - ET - D - Qd`.
 3. Closure-delta semantics are lane-scoped:
    - forward-solver lane (`wb20_forward_solver_lane_enabled = 1`):
-     - `wb12_runoff_closure_delta = (wb12_rainfall_input + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta) - Q`
-     - `wb12_storage_closure_delta = (wb12_storage_initial + wb12_precip_input + S - Q - ET - D - Qd) - wb12_storage_reconciled`
+     - `wb12_runoff_closure_delta = (selected runoff equation input) - Q`; the selected equation is uncoupled `Q_raw` or the sole WB15 coupled equation.
+     - `wb12_storage_closure_delta = (selected storage equation) - wb12_storage_reconciled`, with `I` included exactly once only in the WB15 coupled equation.
      - observed targets are excluded from acceptance-driving inputs.
    - compatibility lane (`wb20_forward_solver_lane_enabled = 0` or symbol absent):
      - `wb12_runoff_closure_delta = Q - wb12_runoff_observed`
@@ -1514,7 +1522,7 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
    - `runoff_carryover = wb12_runoff_carryover` when the same-pass flux is
      present and finite/non-negative; otherwise `runoff_carryover =
      wb12_runon_input` when the state surface is finite/non-negative.
-   - `Q = wb14_hyetograph_rainfall + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta`
+   - uncoupled `Q_raw = wb14_hyetograph_rainfall + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta`; it is selected as `Q` only absent WB15 interception and signed-S coupling. The WB15 coupled equation is otherwise the sole selected `Q` and supplies the selected-equation forward closure residual.
    - apply explicit near-zero canonicalization before writeback/closure-delta
      publication: if `Q` is in `[-1e-12, 0)`, set `Q = 0` and
      `wb12_runoff_reconciled = 0`; `Q < -1e-12` is a domain violation.
@@ -1525,7 +1533,7 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
    `wb12_runoff_closure_tolerance`.
 5. WB20 lane branch semantics apply to runoff closure delta:
    - forward-solver lane (`wb20_forward_solver_lane_enabled = 1`):
-    `wb12_runoff_closure_delta = (wb14_hyetograph_rainfall + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta) - Q`
+     `wb12_runoff_closure_delta = (selected runoff equation input) - Q`, where the selected equation is uncoupled WB14 `Q_raw` or the sole WB15 coupled equation; it must not combine both.
    - compatibility lane (`wb20_forward_solver_lane_enabled = 0` or symbol absent):
      `wb12_runoff_closure_delta = Q - wb12_runoff_observed`
 6. Reconciliation and downstream storage closure (`wb12_storage_reconciled`)
@@ -1570,10 +1578,11 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 1. Canopy interception is computed before runoff/infiltration reconciliation
    and before daily storage closure acceptance.
 2. Biomass context for interception uses the pinned-baseline equation-input
-   cap. Compatibility uses `VE_raw = vdmt * 10000`; strict-v1
+   cap. `vdmt`/`tlive` are kg m^-2. Compatibility uses
+   `VE_raw = vdmt * 10000 kg ha^-1`; strict-v1
    `interception_biomass_mode=baseline_idat_tlive` uses only prior committed
-   `VE_raw = tlive * 10000` under `SC-PLANT-001#INV-PLANT-041`:
-   - `VE = min(VE_raw, 8000)` for Eq. [5.1.2] evaluation only
+   `VE_raw = tlive * 10000 kg ha^-1` under `SC-PLANT-001#INV-PLANT-041`:
+   - `VE = min(VE_raw, 8000 kg ha^-1)` for Eq. [5.1.2] evaluation only
 3. Canopy-interception potential follows Chapter-5 Eq. [5.1.2] lineage:
    - `Ipot = cancov * ((0.000627 * VE - 3.73349e-8 * VE^2) / 1000)` (`m`)
 4. Runtime interception is bounded by available hyetograph rainfall:
@@ -1587,11 +1596,11 @@ Minimum WB17/WB18/WB19 hydrology production-kernel conformance vectors:
 5. Domain requirements are hard-fail:
    - `0 <= cancov <= 0.999`
    - `lai >= 0`
-   - `vdmt >= 0` (`kg m^-2`) and finite so `VE = vdmt * 10000` remains
+   - `vdmt >= 0` (`kg m^-2`) and finite so `VE_raw = vdmt * 10000 kg ha^-1` remains
      finite and non-negative
 6. Runoff/infiltration reconciliation consumes interception explicitly:
    - `wb14_hyetograph_liquid_after_interception = wb14_hyetograph_rainfall - I`
-   - `Q = wb14_hyetograph_liquid_after_interception + S + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta`
+   - this is the sole selected coupled `Q = wb14_hyetograph_liquid_after_interception + S + runoff_carryover - wb12_infiltration - wb12_depression_storage_delta`; the uncoupled WB14 `Q_raw` equation is not also applied or published on this pass, and the forward-lane closure delta uses this selected coupled equation.
 7. Daily storage closure consumes interception as an explicit Chapter-5 term:
    - `wb12_storage_reconciled = wb12_storage_initial + wb12_precip_input + S - I - Q - ET - D - Qd`
 8. WB13/WAT parquet publication exposes the daily interception flux as
@@ -2920,6 +2929,8 @@ assigning post-HPHYS0259 residual ownership to publication or shadowing.
 ## Revision History
 
 | Date UTC | Version | Author | Change |
+| `2026-12-01` | `185` | `Codex` | Accepted P042/P043 binding exposure after complementary independent reviews and same-reviewer fix verification; mapped only the six WB14/WB15 rows and cleared their review gates. Draft lifecycle, runtime conformance and qualification holds remain unchanged. |
+| `2026-12-01` | `184` | `Codex` | Corrected WB14 raw-versus-WB15 coupled `Q` precedence and selected-equation closure delta, and separated biomass inputs (`vdmt`/`tlive`, kg m^-2) from WB15 equation values (`VE_raw`/`VE`, kg ha^-1). No numeric behavior, lifecycle, or review-gate promotion. |
 | `2026-12-01` | `183` | `Codex` | Binding-exposure addition only: exposed all six retained WB14/WB15 rows through P042/P043 and existing INV003/016/105/106, including units, producers/consumers, retained formulas, guards, and vectors. Pending dual independent review; no runtime, physical-law, compatibility, or lifecycle promotion. |
 | `2026-11-30` | `182` | `Codex` | Added WB15/INV-WATBAL-106 custody cross-binding for the strict-v1 baseline-IDAT Daily zero-plant-capacity inactive receipt; residue remains separately non-negative and no hourly timing or total-interception assertion changes. |
 | `2026-11-30` | `181` | `Codex` | Contract-first WB15 cross-binding for opt-in baseline-IDAT `tlive` capacity selection and pre-growth phase; no equation, tolerance, lifecycle, or compatibility/native behavior change. |

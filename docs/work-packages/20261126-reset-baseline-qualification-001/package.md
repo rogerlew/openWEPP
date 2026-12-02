@@ -6956,3 +6956,155 @@ validation and reuse of unchanged full/prefix evidence within its original
 claim limits; no new whole-run performance or campaign conclusion follows.
 Retained prefix runner SHA256 was rechecked and matches
 `807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5`.
+
+
+### Independent QA acceptance at 44bd60e56
+
+Reviewer `/root/qa` (pinned QA role; independent of author/adviser) returned:
+
+> No blocking QA findings. P042/P043 preserve the existing units, precedence,
+> guard families, vectors, and no-promotion boundary.
+>
+> Fixed evidence finding verified: exact commands, filter, base-plus-diff source
+> identity, counts, and both A0 failures are now recorded.
+>
+> The strict-BEI PASS is structural consolidation only. All six rows remain
+> `unpromoted-binding` with `flagged-binding-addition`; independent
+> review/disposition/verification remains mandatory.
+>
+> A0 remains an admission HOLD: increment fails on draft WATBAL; package base
+> fails on draft EVAP. No lifecycle or campaign promotion follows.
+>
+> Retain the separate correctness review and this QA review as required
+> disposition for P042/P043.
+>
+> Reuse of the prior full/prefix and cost evidence is appropriate only for its
+> unchanged-source, prefix-limited claims. The retained prefix binary hash
+> independently matches the recorded `807b…a2d5`; it does not admit campaign
+> or qualification.
+>
+> Ran evidence inspected: strict BEI PASS (83 rows), WATBAL unit lint PASS,
+> focused WB14/WB15 filter PASS 29/29, unit-contract PASS 9/9, AUTH11 PASS 3/3,
+> anti-evasion PASS, and `git diff --check` PASS. Current substantive diff from
+> `ec2cb1bc` is documentation/package only.
+>
+> QA verdict: GO for the bounded documentation-only binding exposure amendment;
+> overall qualification remains HOLD. No additional fmt/clippy/deny/full-regression
+> or cost execution is necessary for this diff.
+
+Accepted QA evidence finding is closed by the same reviewer's verification.
+Correctness/authority acceptance and scientific-boundary verification remain
+pending; this QA verdict alone does not clear them.
+
+
+### Correctness findings and daily scientific boundary
+
+Static: independent `/root/correctness` reviewed ec2cb1bc..44bd60e56 against
+canonical authority and the pinned baseline. Verdict: HOLD pending correction
+and same-reviewer verification. All four findings accepted:
+
+| Finding | Severity | Evidence and disposition |
+|---|---|---|
+| C1 | HIGH | P042 raw-rain runoff equation and P043 liquid-after-interception plus signed-S equation lacked explicit mutual precedence. Make coupled P043 the sole selected equation when coupling applies; closure and canonicalization use that equation, with no new lane. |
+| C2 | HIGH | SC-INFILE-SOIL declared ksatfac mm/h and ksatrec1/day, dimensionally conflicting with baseline infpar615–647 division and exponential. Correct canonical units to dimensionless; keff/lkeff remain mm/h. Explicitly reconcile historical runtime/parser f64 alias names without changing values. |
+| C3 | MEDIUM | WATBAL Variables declared VE kg/m2 while the exposed equation multiplies vdmt/tlive by10000 and caps at8000. Distinguish source biomass kg/m2 from equation VE_raw/VE kg/ha. |
+| C4 | MEDIUM | All six rows remain flagged pending review. After both reviewers accept the corrected exposure, change only these six rows to mapped/none and remove pending wording; preserve lifecycle/A0 holds. |
+
+`watbal_binding` owns the fixes as sole source writer, now including affected
+SC-INFILE-SOIL dimensional/alias authority. Parent selected explicit compatibility
+alias documentation for raw f64 historical field suffixes; no arithmetic or
+public struct rename is intended. A typed conversion defect, if found, requires
+expanded implementation/validation before proceeding. Initial QA acceptance did
+not detect these dimensional/precedence defects and is reopened for the fixes.
+
+Independent correctness scientific finding: day84 remains HOLD. Baseline
+SOIL633–657,819–822 calls FRSOIL before WINTER; FRSOIL77–148 consumes fine
+ice state, SAXPAR coefficients, SAXFUN unsaturated K and exact getFreezeCond
+selection, and produces arithmetic ssc and harmonic sscv. INFPAR270–288,546–647
+then selects top-two harmonic conductivity, restricted layers, minimum and
+ksatadj precedence. Current production has no SAXPAR/SAXFUN/FRSOIL constitutive
+implementation; it uses landuse_class_proxy=None/min-kfactor and scalar
+frost-depth infiltration-capacity interpolation. Having fine state and texture
+inputs is not producer equivalence. The missing constitutive producer is the
+owner-excluded additional unimplemented physical mechanism, beyond the adopted
+final-INFPAR/daily-phase custody correction. No surrogate, first-layer/frost
+minimum alias, or guessed IRS classification is supported.
+
+For p313 the plant data select baseline getFreezeCond slot2 (cropland,
+diam<=0.1, rtmmax>0); this is not current minimum-slot custody even if defaults
+coincide numerically. Day74 compatibility remains absent numerical baseline_fin
+and the typed unknown-selector failure. No accepted inactive proof is weakened.
+The smallest next owner decision is whether to authorize the baseline frozen-
+hydraulic producer (SAXPAR/SAXFUN/FRSOIL and exact slot selection), its pre-WINTER
+layer/fine-state custody, then final INFPAR/IRS diagnostic and separately proved
+fin selector. This does not authorize GRNA/qinf or general crop/management.
+
+Investigator `daily_custody` corrected its earlier claims: (a) available inputs
+do not make absent constitutive math mere projection; (b) aggregate frost depth
+and water do not prove the exact top-layer frozen branch. The current trace lacks
+per-fine slsic/slfsd/slsw, layer associations/thicknesses, ordered ST/frozen flags,
+so exact independent numeric FRSOIL→INFPAR evaluation is also unsupported by the
+retained capture. Conditional DISAG peak arithmetic is not IRS branch evidence.
+
+The investigator reported one fresh, unredirected focused test invocation:
+
+```bash
+OPENWEPP_WP2_FROST_PAIR_TRACE_PATH=/workdir/.cache/ow-cold/daily-custody/p313-frost.jsonl tools/dev/develop -- cargo nextest run -p openwepp-runner --lib hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes --no-capture
+```
+
+Reported exit100/one failed selected test includes two internal trajectories,
+compatibility day74 and opt-in day84 failures. Missing durable stdout/stderr is
+an evidence limitation: do not relabel an older log as this run or count it as
+new acceptance evidence. The fresh aggregate frost JSONL was independently
+inspected and copied into durable `artifacts/completion/autonomous-p313-frost.jsonl`
+(158 rows; SHA256e6aeeba4c38c43ee3a5143bc1a592ded5eaf1c5da538883cecf32cc5d75628cd).
+Its last record day_index83 has prior_dfrost0.20100305895927578m and prior
+frozen water0.0594439010974466m. It confirms aggregate frost only and contains no
+fine-layer proof. Reuse the original full-regression logs for retained failures;
+no campaign invocation or retry was consumed and no further diagnostic run is
+needed to establish the absent constitutive producer.
+
+
+### Review-fix cut and direct evidence
+
+Source:44bd60e56 plus SC-WATBALv184 and SC-INFILE-SOILv0.1.13 review fixes;
+only these two contracts and package/evidence changed. No runtime, test, physical
+fixture, tool, dependency, numeric behavior, public API or lifecycle change.
+C1 adds explicit raw/coupled runoff-equation precedence and selected-equation
+closure; C2 corrects dimensionless ksatfac/ksatrec authority while disclosing
+historical raw-f64 suffixes and preserving parser non-negative admission/active-
+9001 positive guards; C3 distinguishes kg/m2 biomass from kg/ha equation values.
+C4 remains pending both reviews. Authentic campaign remains0/12; retry unused.
+
+Ran from the same execution cwd and pinned caller-owned target:
+
+```bash
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy cargo nextest run -p openwepp-input-contract -E 'test(parsers::soil::)'
+.venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+.venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+git diff --check
+```
+
+Soil parser14/14 PASS,19filtered, exit0 (`autonomous-soil-parser.log`);
+WATBAL strictBEI83 rows PASS exit0 (`autonomous-watbal-fix-bei.log`);
+WATBAL units PASS exit0 (`autonomous-watbal-fix-units.log`); diff whitespace
+PASS exit0. Writer's earlier same-cut logs are `autonomous-watbal-f2-*`.
+These are focused scope results, not a new full-regression/qualification pass.
+
+Ran generic INFILE unit-check comparison against exact baselineec2cb1bc file
+bytes from `git show ec2cb1bc04ed6923ae72f82562f2fe250411f06a:docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md`
+and candidate. Both invocations use `.venv/bin/python
+tools/release/check_sc_unit_compliance.py --path <file>`. Both FAIL exit1 with
+exactly SCUNIT-E-001 missing `Variables and Units` and SCUNIT-E-005 missing
+`Symbol Alias Map`; normalized diagnostics are identical. Exact argv/source and
+outputs are in `autonomous-infile-unit-baseline-comparison.log`. The baseline
+bytes were temporarily materialized in owned scratch and removed afterward;
+the committed source remains recoverable. This generic process-contract heading
+check does not support a PASS claim for the parser-contract schema. The inherited
+structural failure remains explicit; current dimensional correctness needs the
+independent source/authority review, not suppression or schema reshaping.
+
+Same QA reviewer requested these exact command/result/source records and is
+verifying the addition. Neither this inherited tooling result nor the passing
+focused checks waive A0 draft WATBAL/EVAP, either retained trajectory failure,
+or broader lifecycle and excluded advisory/lint holds.

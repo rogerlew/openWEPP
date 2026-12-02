@@ -4,9 +4,9 @@ title: Soil Input Parser Contract (.sol)
 status: in_review
 maturity: draft
 owner: openWEPP
-contract_version: 0.1.12
+contract_version: 0.1.13
 evidence_mode: Static
-last_updated_utc: 2026-07-13T00:00:00Z
+last_updated_utc: 2026-12-01T00:00:00Z
 ---
 
 # SC-INFILE-SOIL-001 Soil Input Parser Contract
@@ -23,6 +23,7 @@ Evidence mode: `Static`
 - `[DIRECT][E-WF-SOL-02]` `/workdir/wepp-forest_260430_baseline/src/input.for:475-482` (legacy parser branch for `solwpv >= 7777` reads 8 OFE-header fields through `shcrit`, omitting `avke`).
 - `[DIRECT][E-WF-SOL-03]` `/workdir/wepp-forest_260430_baseline/src/input.for:752-761,836-844,926-928`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` (legacy source-intent runtime conductivity projection: vertical `ssc1` accumulates inverse conductivity and hourly horizontal `ui_ssh1` accumulates thickness-weighted `ssc2*ui_anisrt`).
 - `[DIRECT][E-WF-SOL-04]` `/workdir/wepp-forest_260430_baseline/src/input.for:668-675` and `/workdir/wepp-forest_260430_baseline/src/perc.for:186-213`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` (restrictive `kslast` is read without a positive-only rule; exact zero is retained and consumed as an impermeable lower boundary).
+- `[DIRECT][E-WF-SOL-05]` `/workdir/wepp-forest_260430_baseline/src/infpar.for:615-647`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` (`ksatfac` divides conductivity and `ksatrec` occurs only in exponential ratios, so both are dimensionless; `lkeff`/`keff` are mm h^-1).
 - `[DIRECT][E-WP-SOL-01]` `/workdir/wepppy/wepp/soils/utils/wepp_soil_util.py` (`_parse_sol` parser surface cited by survey).
 - `[DIRECT][E-OW-SOIL-SEAM-01]` `/home/workdir/openWEPP/crates/openwepp-hillslope-orchestrator/src/runtime_inputs.rs` (soil parser-to-runtime projection seam for canonical `thetdr`/`thetfc` symbols).
 - `[DIRECT][E-AUTH-SOL-01]` `/home/workdir/openWEPP/docs/specifications/external-authority/required-suite-obligations.json` (`cas_l4_infile_soil_producer_contract_001` machine obligations for required symbol/order/arity and fixture-integrity guards).
@@ -113,8 +114,8 @@ per_ofe_restrictive_line = slflag ui_bdrkth kslast ;  (* accepted when rows are 
 | `ksatadj` | `ofe[i].disturbed_hdr.ksatadj` | `soil.ofe[i].disturbed_policy.ksatadj` | flag | int | 0..ntemp | conditional | 9002+ | none | `ksatadj` |
 | `luse` | `ofe[i].disturbed_hdr.luse` | `soil.ofe[i].disturbed_policy.luse` | enum/text | string | 0..ntemp | conditional | 9002+ | none | `luse` |
 | `stext` | `ofe[i].disturbed_hdr.stext` | `soil.ofe[i].disturbed_policy.stext` | enum/text | string | 0..ntemp | conditional | 9002+ | none | `stext` |
-| `ksatfac` | `ofe[i].disturbed_hdr.ksatfac` | `soil.ofe[i].disturbed_policy.ksat_floor_mm_h` | mm/h | real | 0..ntemp | conditional | 9002 | none | `ksat_floor_mm_h` |
-| `ksatrec` | `ofe[i].disturbed_hdr.ksatrec` | `soil.ofe[i].disturbed_policy.ksat_recovery_per_day` | 1/day | real | 0..ntemp | conditional | 9002 | none | `ksat_recovery_per_day` |
+| `ksatfac` | `ofe[i].disturbed_hdr.ksatfac` | `soil.ofe[i].disturbed_policy.ksatfac` | dimensionless ratio/divisor | real | 0..ntemp | conditional | 9002 | no conversion; legacy raw-field label `ksatfac_mm_h` is compatibility-only and does not declare units | `ksatfac` |
+| `ksatrec` | `ofe[i].disturbed_hdr.ksatrec` | `soil.ofe[i].disturbed_policy.ksatrec` | dimensionless recovery-shape coefficient | real | 0..ntemp | conditional | 9002 | parser admission remains existing non-negative policy; active `solwpv=9001` use requires finite positive values; legacy raw-field label `ksatrec_per_day` is compatibility-only and does not declare units | `ksatrec` |
 | `burn_code` | `ofe[i].disturbed_hdr.burn_code` | `soil.ofe[i].disturbed_policy.burn_code` | code | int | 0..ntemp | conditional | 9003+ | none | `burn_code` |
 | `lkeff` | `ofe[i].disturbed_hdr.lkeff` | `soil.ofe[i].disturbed_policy.ksat_lower_mm_h` | mm/h | real | 0..ntemp | conditional | 9003+ | none | `ksat_lower_mm_h` |
 | `texid_enum` | `ofe[i].reveg_hdr.texid_enum` | `soil.ofe[i].reveg_policy.texture_enum` | enum | int | 0..ntemp | conditional | 9005 | none | `texture_enum` |
@@ -151,7 +152,7 @@ per_ofe_restrictive_line = slflag ui_bdrkth kslast ;  (* accepted when rows are 
 | `D-SOL-002` | Normalize optional disturbed/reveg control blocks into one policy enum surface by datver. | per OFE parse finalize | `C-SOL-002` |
 | `D-SOL-003` | Derive restrictive-layer effective presence from `slflag`; when active require positive finite thickness and finite non-negative `kslast`. Exact-zero conductivity preserves active presence and means an impermeable lower boundary. | footer parse finalize | `C-SOL-003` |
 | `D-SOL-004` | Runtime export precedence for canonical hydrology theta symbols is datver-compatible and fail-closed: `thetdr := theta_r_rosetta` when present, else `wp_measured`; `thetfc := fc_rosetta` when present, else `fc_measured`; if neither source exists for a required layer, projection fails with typed runtime error. | parser-to-runtime seam projection | `C-SOL-004` |
-| `D-SOL-005` | Runtime export of disturbed-land conductivity-adjustment regime metadata is deterministic and fail-closed: `solwpv := datver_raw`; per-OFE policy aliases (`ofe{i}_ksatadj`, `ofe{i}_ksatfac`, `ofe{i}_ksatrec`, `ofe{i}_lkeff`) are projected when datver policy fields exist; primary OFE aliases (`ksatadj`, `ksatfac`, `ksatrec`, `lkeff`) mirror OFE1; when policy is absent, `ksatadj := 0` and regime-only fields remain omitted. | parser-to-runtime seam projection | `C-SOL-005` |
+| `D-SOL-005` | Runtime export of disturbed-land conductivity-adjustment regime metadata is deterministic and fail-closed: `solwpv := datver_raw`; per-OFE policy aliases (`ofe{i}_ksatadj`, `ofe{i}_ksatfac`, `ofe{i}_ksatrec`, `ofe{i}_lkeff`) are projected when datver policy fields exist; primary OFE aliases (`ksatadj`, `ksatfac`, `ksatrec`, `lkeff`) mirror OFE1. `ksatfac` and `ksatrec` forward unchanged as dimensionless raw values despite legacy runtime field labels ending `_mm_h` and `_per_day`; `lkeff` remains mm/h. Existing parser admission remains non-negative; active `solwpv=9001` runtime use requires finite positive `ksatfac`/`ksatrec`. When policy is absent, `ksatadj := 0` and regime-only fields remain omitted. | parser-to-runtime seam projection | `C-SOL-005` |
 | `D-SOL-006` | Runtime conductivity export across 200 mm normalized layers preserves the baseline split between vertical and hourly-horizontal conductivity: for normalized layers with bottom depth `<= 0.2 m`, the source `ksat` used for each overlapped source segment is the top source-layer `ksat`; below that top interval, vertical percolation `ssc` / `wb18_perc_ssc_####` is the layer thickness divided by `Σ(thickness_source / ksat_source)`, while hourly horizontal `ui_ssh` / `wb19_lateral_ssh_####` is the thickness-weighted arithmetic mean of `ksat_source * anisotropy_source`. The two surfaces may be equal for homogeneous layers but must not be aliased. | parser-to-runtime seam projection | `C-SOL-006` |
 
 Closure hooks:
@@ -196,7 +197,7 @@ No silent fallback masking for invalid required inputs. `[DIRECT][E-SPEC-SOL-01]
 | `theta_r,fc_rosetta,wp(measured),fc(measured)` | `soil.ofe[*].layers[*]` | hillslope runtime seed projection (`thetdr`,`thetfc`) | `thetdr := theta_r_rosetta` else `wp_measured`; `thetfc := fc_rosetta` else `fc_measured` | fail-closed typed runtime error when required source pair is unavailable or non-finite |
 | `ksat,anisotropy` | `soil.ofe[*].layers[*]` | hillslope runtime conductivity projection (`ssc`,`wb18_perc_ssc_####`,`wb19_lateral_ssh_####`) | for normalized layers with bottom `<= 0.2 m`, use top source-layer `ksat` for overlapped source segments; below that interval, `ssc := thickness / Σ(thickness_source/ksat_source)` over each normalized runtime layer; `wb19_lateral_ssh := Σ(thickness_source*ksat_source*anisotropy_source)/thickness` for modern hourly horizontal conductivity | `ssc` and `wb19_lateral_ssh` are distinct runtime surfaces; `wb19_lateral_ssh` defaults source anisotropy to `1.0` only where the datver omits anisotropy |
 | `ksatadj,luse,stext,ksatfac,ksatrec,burn_code,lkeff,texid_enum,uksat` | `soil.ofe[*].policy_state` | disturbed/revegetation policy boundary | exported as datver-scoped policy blocks | missing datver-inapplicable fields are omitted, not default-filled |
-| `datver_raw,ksatadj,ksatfac,ksatrec,lkeff` | `soil.version.datver` + `soil.ofe[*].policy_state` | hillslope runtime seed projection (`solwpv`,`ksatadj`,`ksatfac`,`ksatrec`,`lkeff`) | `solwpv := datver_raw`; primary aliases mirror OFE1 policy; per-OFE aliases prefixed `ofe{i}_*` | `ksatadj` defaults to `0` only when policy is absent; regime-only fields are not synthetic defaults |
+| `datver_raw,ksatadj,ksatfac,ksatrec,lkeff` | `soil.version.datver` + `soil.ofe[*].policy_state` | hillslope runtime seed projection (`solwpv`,`ksatadj`,`ksatfac`,`ksatrec`,`lkeff`) | `solwpv := datver_raw`; primary aliases mirror OFE1 policy; per-OFE aliases prefixed `ofe{i}_*`; `ksatfac`/`ksatrec` forward unchanged as dimensionless values and `lkeff` as mm/h | Compatibility implementation labels `ksatfac_mm_h` and `ksatrec_per_day` are raw-field names only, not unit conversions or public aliases; `ksatadj` defaults to `0` only when policy is absent; regime-only fields are not synthetic defaults |
 | `slflag,ui_bdrkth,kslast` | `soil.restrictive_layer` | lower-boundary/percolation payload | exported as optional restrictive-layer object | present only when `slflag=1` |
 
 ## 10. Compatibility Policy
@@ -250,9 +251,12 @@ Unsupported forms must fail with typed errors from Section 7.
 
 ## 12. Legacy Symbol Continuity and Alias Map
 
-Canonical soil symbols are preserved (`datver`, `solcom`, `ntemp`, `ksflag`, `slid`, `texid`, `nsl`, `salb`, `sat`, `ki`, `kr`, `shcrit`, `avke`, `solthk`, `ksat`, `anisotropy`, `fc`, `wp`, `ksatadj`, `luse`, `stext`, `burn_code`, `texid_enum`, `uksat`, `lkeff`, `slflag`, `ui_bdrkth`, `kslast`).
+Canonical soil symbols are preserved (`datver`, `solcom`, `ntemp`, `ksflag`, `slid`, `texid`, `nsl`, `salb`, `sat`, `ki`, `kr`, `shcrit`, `avke`, `solthk`, `ksat`, `anisotropy`, `fc`, `wp`, `ksatadj`, `luse`, `stext`, `ksatfac`, `ksatrec`, `burn_code`, `texid_enum`, `uksat`, `lkeff`, `slflag`, `ui_bdrkth`, `kslast`).
 
-openWEPP runtime names are aliases only (Section 3).
+openWEPP runtime names are aliases only (Section 3). The raw-f64 compatibility
+field labels `ksatfac_mm_h` and `ksatrec_per_day` retain historical API spelling;
+their canonical aliases are `ksatfac` and `ksatrec`, their values are
+dimensionless, and forwarding performs no unit conversion.
 
 ## 13. HOLD Gap Register
 
@@ -266,6 +270,7 @@ openWEPP runtime names are aliases only (Section 3).
 
 | Date UTC | Version | Change |
 | --- | --- | --- |
+| `2026-12-01` | `0.1.13` | Corrected baseline-authoritative `ksatfac`/`ksatrec` dimensions to dimensionless and documented historical raw-field labels as no-conversion compatibility spelling; active-9001 positivity is runtime-only. `lkeff`/`keff` remain mm/h. No parser, runtime, or public input-token behavior changed. |
 | `2026-07-13` | `0.1.12` | INTVAL restrictive-boundary amendment: explicitly locked the parser/runtime domain already accepted by the typed parser and pinned baseline—active `kslast` is finite non-negative, with exact zero preserved as an impermeable lower boundary. |
 | `2026-06-18` | `0.1.11` | BASECOND01 amendment: made 200 mm runtime conductivity projection explicit: top normalized interval applies the baseline top source-layer `ksat` rule, vertical `ssc` / `wb18_perc_ssc_####` below that interval uses inverse-conductivity normalization, while modern hourly `ui_ssh` / `wb19_lateral_ssh_####` remains arithmetic from `ksat*anisotropy`; added closure hook `C-SOL-006` and guard `G-SOL-015`. |
 | `2026-06-01` | `0.1.10` | SOILAUTH03 amendment: added required producer-contract anti-drift authority linkage (`G-SOL-014`) to `cas_l4_infile_soil_producer_contract_001` machine obligations in `required-suite-obligations.json` with release-gated hard-fail fixture-integrity posture. |
