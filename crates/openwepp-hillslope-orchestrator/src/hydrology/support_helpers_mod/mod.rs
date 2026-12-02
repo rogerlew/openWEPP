@@ -1,17 +1,18 @@
-mod typed_boundary;
-mod ksatadj;
 mod coupling;
 mod infiltration_reconciliation;
+mod ksatadj;
 mod runoff_reconciliation;
 mod snow_mass_transition;
+mod typed_boundary;
 
+pub use coupling::compute_frozen_layer_conductivities;
 pub use ksatadj::{
     DirectKsatadjEffectiveConductivityInputs, DirectKsatadjEffectiveConductivityOutcome,
     DirectKsatadjLayerInputs,
 };
+pub(crate) use snow_mass_transition::DirectSnowStage3Resolution;
 pub use snow_mass_transition::{
     DirectSnowDiagnosticCapture, DirectSnowLiquidDispositionLedger,
     DirectSnowMassTransitionLedgerError, DirectSnowMassTransitionLedgers,
     DirectSnowSolidToLiquidLedger, DirectSnowStage3Outcome, DirectSnowVerboseDiagnostics,
 };
-pub(crate) use snow_mass_transition::DirectSnowStage3Resolution;

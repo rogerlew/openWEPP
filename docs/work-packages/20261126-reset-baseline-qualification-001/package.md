@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — bounded binding correction accepted; scientific boundary reached; qualification HOLD.**
+Status: **2026-12-01 — owner adopted frozen-hydraulic next scope; implementation active; qualification HOLD.**
 The adopted baseline-IDAT zero-TLIVE lane and narrow Daily
 inactive proof are implemented and independently accepted within scope.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
@@ -50,9 +50,9 @@ BEI83 rows, WATBAL units, anti-evasion and terminal whitespace PASS.
 
 Remaining scientific boundary: day84's final pre-WINTER INFPAR conductivity needs
 the absent baseline **SAXPAR/SAXFUN/FRSOIL frozen-hydraulic producer**, including
-exact freeze-factor selection and arithmetic/harmonic layer conductivity. This is
-a newly selected unimplemented physical mechanism excluded by the owner, not
-just a missing receipt. Retained aggregate frost evidence does not establish
+exact freeze-factor selection and arithmetic/harmonic layer conductivity. This was
+the prior excluded unimplemented mechanism; the owner has now authorized its
+bounded migration as recorded below. It is not just a missing receipt. Retained aggregate frost evidence does not establish
 fine-layer/top-layer branch operands; no exact IRS no-excess classification or
 active-fin proof is supported. Day74 compatibility still lacks numerical baseline
 fin custody. Both full-completion assertions and typed failures are preserved.
@@ -63,7 +63,7 @@ nine dependency advisories and inherited lint remain separate holds. Generic
 INFILE unit lint retains the same two baseline/candidate process-header errors;
 this is not a PASS. Authentic campaign remains **0/12**, retry unused.
 
-Smallest next owner decision: authorize the baseline frozen-hydraulic producer
+Owner now adopted the next scope ("execute the next scope"): implement the baseline frozen-hydraulic producer
 and exact pre-WINTER layer/fine-state custody, followed by final INFPAR/IRS
 classification and, only if supported, the fin lower-bound/carry selector.
 This does not include GRNA/qinf, general crop/root/management or solver redesign.
@@ -7201,3 +7201,532 @@ closure or explicit replacement; targetday202-correction-d7df00239 and owned
 scratch were not cleaned. Required new aggregate trace is copied into the package
 with verified SHA256; no required artifact depends on the /tmp kickoff or scratch
 copy. Parent owns continued retention pending the next adopted scope.
+
+
+## Frozen-hydraulic producer continuation adopted — 2026-12-01
+
+Owner's next instruction, "execute the next scope", adopts the exact recorded
+next scope: baseline SAXPAR/SAXFUN/FRSOIL frozen-hydraulic producer and exact
+pre-WINTER layer/fine-state custody; then final INFPAR/IRS classification; only
+if supported, canonical fin lower-bound/carry reasoning and selector. This
+supersedes the prior exclusion of these named frozen-hydraulic mechanisms.
+GRNA/qinf, general crop/root/management migration, solver redesign, dependency
+upgrades, changed physical fixtures, tolerance relaxation and new validation
+authority machinery remain excluded. Prior inactive proofs, compatibility
+semantics, actual PMET/WB15 custody and transactional rollback remain binding.
+Same existing worktree/branch; scoped local commits allowed, no push or changes
+to separate `/workdir/openWEPP`. Recovered cleanHEAD
+`b6a3f1d14ef96b0ad3ed8f06b06103f31d54bf16`; all prior evidence remains preserved.
+
+Intent before edits: canonical contract amendment for the pinned constitutive
+producer, exact parameter/phase aliases, guards, vectors and scoped supersession
+before tests and code. Implement baseline formulas from
+`/workdir/wepp-forest_260430_baseline` atdac3c950d8b16cc73774bf5ce2e7e11f80baac70,
+not the old scalar frost-envelope output or a first-layer proxy. Capture actual
+pre-WINTER ordered fine/layer inputs and exact freeze-factor selection; evaluate
+arithmeticssc/harmonicsscv, finalINFPAR and DISAG/IRS from their actual phases.
+No active selector may be fabricated from aggregate frost or current-law runoff.
+A supported no-excess result is prerequisite to the conditional fin theorem and
+its contract-first selector correction. An excess result preserves GRNA/qinf
+boundary; complete independent useful work before disposition.
+
+`frozen_producer` (pinned implementer) owns detailed implementation and is the
+sole source writer; parent owns package/integration/checks. Two independent
+correctness and QA reviewers will review the stable scientific cut and verify
+accepted fixes. No nested agents; at most two concurrent children. Initial
+surfaces: owning canonical soil/frost/runoff/EVAP contracts as actually affected,
+runner input projection/phase receipts, owning orchestrator numerical producer,
+and contract-derived tests. Exact paths and relevant authority dependencies will
+be recorded from the implementer's initial source map before edits.
+
+Validation selected: contract-first schema/unit/BEI checks and derived RED
+vectors; pinned analytical/independent reconstruction of constitutive outputs,
+branch thresholds, fine-to-layer aggregation and parameter selection; typed
+missing/nonfinite/domain guards; exact source/phase/rollback tests; real p313
+compatibility and opt-in trajectories with assertions preserved; applicable
+A0/A1/A3 and anti-evasion/required-suite guards. Production lineage/selector
+changes are critical: run immediate full correctness at stable source, touched
+fmt/strictClippy, affected doctests and placeholder/assurance impact checks.
+Final diff determines all further obligations; no failed required gate is waived.
+Prior full regression remains2502PASS/2FAIL/36skip until new executed evidence.
+
+Performance targets unchanged:500CPU/550wallus per completedOFEday,182.625CPU/
+210wallseconds per ten-OFE-century, native250us, cold750/1500/2500us,
+RSS128+16/OFE MiB, scaling<=12/<=2.2. The old83-dayprefix226.190361CPUus/day
+is historical feasibility, not proof of new producer cost. Before more solver
+elaboration, bound producer cost on actual completed chronology with fixed
+source/protocol and no failed partial-trajectory rates. Retain existing targets,
+binaries, package pins; use tools/dev/develop and heavy controls, caller target
+`/workdir/.cache/openwepp/targets/day202-correction-d7df00239`, scratch
+`/workdir/.cache/ow-cold`, and .venv Python. No cleanup outside recorded ownership.
+
+Authentic p61/p102 campaign remains0/12 and its single infrastructure retry
+unused. Its unchanged input spans, one warmup+five processes per admitted case,
+fixedCPU/300s timeout, source/binary/input freeze, independent conservation and
+first semantic-failure stop remain binding. Focused diagnostics are separate;
+retain exact commands/logs and do not consume campaign calls before admission.
+Internal reassessment is not an owner stop budget; continue supported in-scope
+corrections through independent acceptance and honest disposition.
+
+
+Scientific intent for this continuation is **implementation**, not empirical
+calibration or independent field validation. Fixed pinned texture/freeze-factor
+inputs and captured p313 states are DIAGNOSTIC_ONLY; no new fitted parameter or
+observation cohort is introduced. Constitutive observation surfaces are per-fine
+and per-layer conductivity (m/s), final pre-WINTER ks (m/s), melt peak (m/s) and
+selector result at a specific day/OFE. Synthetic branch vectors establish
+implementation behavior only. Initial science_implementation_status=
+NOT_IMPLEMENTED for the newly adopted producer; calibration_evidence_status=
+NOT_APPLICABLE and identifiability_status=NOT_APPLICABLE for this fixed baseline
+migration. Review must ensure no parameter-fitting or empirical claim is added;
+any new calibration-facing surface triggers the readiness obligations separately.
+
+
+### Producer path and authority selection
+
+Static initial implementation map: canonical SC-SOIL conductivity, SC-SNOWFREEZE
+fine-state/phase and scoped scalar-envelope supersession, and affected PERC/
+WATBAL/EVAP selector cross-bindings; owning orchestrator hydrology coupling
+`frost.rs`, `frost_entry.rs` and support types; runner day-input/frost helpers;
+existing runtime soil projection for normalized texture custody. Existing
+DirectFrostRuntimeCarry contains ordered fine/state fields, so no schema change
+is assumed. The writer must prove actual phase/order and layer associations.
+A new typed constitutive producer is authorized; merely finding a missing
+projection field is not a reason to stop implementation. Existing admitted
+crop/root operands may be read for final INFPAR; general new growth/root or
+management-process migration remains excluded.
+
+Authority extraction (`frozen_authority_map`, read-only advisory) points to
+SNOWFREEZE INV012/013, SOIL INV005/006/011 and RUNOFFPART017. Parent verified
+INV-SNOWFREEZE-013 already requires frsoil/getFreezeCond while retained CLIM06
+rule3 gives a scalar min-kfactor envelope; a scoped canonical supersession is
+needed, not a silent fallback. SOIL INV006's blanket frozen<=unfrozen claim must
+be reconciled against the actual baseline SAXFUN/FRSOIL formula rather than
+implemented by an unproven upper clamp. Baseline input610/629 normalizes organic
+matter before SAXPAR; reuse proved normalized layer composition, not rawpercent
+or literature-unit assumptions.
+
+Applicable constitutive protections include existing FC/WP and direct-theta
+required suites. Current direct Nextest targets are
+`auth05_level4_constitutive_authority_hardening_contract`,
+`auth06_fixture_provenance_hash_enforcement_contract`,
+`auth07_fc_authority_cohort_contract`,
+`auth11_required_suite_obligation_guards_contract`, and affected
+`soilauth03_soil_producer_contract_drift_guards_contract`.
+The historical auth03 target is absent and will not be presented as executed.
+Final affected-source analysis determines the precise tests; source anti-evasion
+and unchanged fixture integrity remain required. Full correctness follows any
+critical production integration.
+
+Cost evidence must cover actual new producer execution. The existing83-day
+prefix protocol may be reused with new source/binary/output custody only if its
+completed days exercise that producer; otherwise a separate bounded producer
+probe must report per-evaluation cost, never failed partial-trajectory throughput.
+No cost run or authentic campaign has started. Capacity remains843GiB free.
+
+
+### Preparation correction and restart recovery
+
+Before production, parent rejected the initial function-name string-search test
+as scientific RED evidence: it proves only missing text, not numerical/custody
+behavior. Its one failed test/log remains raw preparation history, not accepted
+scientific evidence. The author must replace that new test with contract-derived
+numerical/guard/custody vectors; fix the malformed OBL006A identifier, metadata
+and full canonical formula/guard exposure before production. The two initial
+logs were mistakenly created under restart20261122 and moved to this active
+package's artifacts/completion; the mistaken empty directory was removed.
+No preexisting artifact was overwritten.
+
+Server restart interrupted the work. Recovery verifiedHEADb6a3f1d14 unchanged,
+dirty Cargo test registration/SC-SOIL draft/new test and package/logs preserved,
+no production edits and no running child agents. `frozen_producer_resume` now
+owns sole source writing; `frozen_bound_resume` resumes the named read-only
+nonamplification authority advice. Prior advice found a regular counterexample
+to the blanket frozen<=inputssc claim; exact baseline threshold aggregation
+also needs protection against invented harmonic<=arithmetic clamps. No model
+campaign or cost invocation has run, allowances remain unchanged. Recovery is
+continuation, not fresh scope or acceptance.
+
+
+Ran baseline applicable constitutive/obligation tests before production changes,
+HEADb6a3f1d14 plus preparation-only contract/test/package diff, cwdexecutiontree:
+
+```bash
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy cargo nextest run --test auth05_level4_constitutive_authority_hardening_contract --test auth06_fixture_provenance_hash_enforcement_contract --test auth07_fc_authority_cohort_contract --test auth11_required_suite_obligation_guards_contract --test soilauth03_soil_producer_contract_drift_guards_contract
+```
+
+PASS15/15 across5binaries,0skipped, exit0; raw output
+`artifacts/completion/frozen-hydraulic-a3-baseline.log`. This is a baseline
+protection check, not evidence for the not-yet-implemented hydraulic producer.
+
+### Frozen hydraulic authority advice resolved
+
+`frozen_bound_resume` (science_advisor, read-only, materially advising and thus
+ineligible for acceptance review) inspected baseline dac3c950 and candidate
+b6a3f1d14 plus draft. Static source inspection plus independent Python arithmetic,
+not a baseline executable, production test, trajectory or performance result:
+blanket frozen<=unfrozen and harmonic<=arithmetic bounds do not describe FRSOIL.
+Parent directs scoped canonical reconciliation within adopted baseline migration;
+no new physical cap or repair of baseline discontinuities is authorized.
+
+Advisor's exact FRSOIL predicate: with U=sscunf, d=dg/nfine, epsilonK=1e-12 m/s,
+below LNfrst publish ssc=sscv=U. Fine ice<=.001 m gives K=U. Otherwise
+v=saxpor-ice/d; v<=.01 gives K=kf*U (negative v can be valid heave).
+For v>.01 obtain V=SAXFUN(v), and use kf*U only when U>epsilonK AND V/U<kf;
+otherwise retain V. Arithmetic A=sum(d*K)/dg; R=sum(d/K for abs(K)>epsilonK);
+H=dg/R only if abs(R)>1e-12 s, otherwise H=A. Retain full dg numerator.
+No unconditional max floor, upper cap, H<=A or H<=max predicate is valid.
+
+Independent numerical checks: sand=.4 clay=.2 OM=.02 (normalized baseline
+fractions) gives saxpor=.3944698374912, B=5.225960581527423 and
+saxks=7.985634858608588 mm/h. U=1 mm/h, d=.05 m, ice=.0011 m, kf=.5
+retains K=3.6902124019058675 mm/h. For equal .05 m fines, K=[1e-12,1e-6]
+m/s gives A=5.000005e-7 and H=2e-6 m/s; K=[0,1e-6] gives A=5e-7,H=2e-6;
+both K=1e-12 give H=A=1e-12. Immediately above epsilon includes the term,
+H approximately 1.999998000002e-12 m/s. These are diagnostic branch vectors,
+not calibration or field validation.
+
+Required canonical surfaces: SOIL INV006/P006/CLIM06 and new valid numbered
+producer obligation; RUNOFFPART matching upper bound; SNOWFREEZE INV013/CLIM06
+scalar-envelope supersession in this regime. Other regimes remain authoritative.
+Require numerical tests around ice=.001, v=.01, U=epsilonK, V/U=kf, deep-layer
+identity, actual getFreezeCond branch precedence, pre-WINTER custody and rollback.
+INPUT OM cap10 then /100 and SAXPAR tsaxwp=1e-16 branch must be explicit.
+Missing/nonfinite operands, bad indices/cardinality/geometry and invalid true
+mathematical domains retain typed rejection. The adviser provides no acceptance;
+two independent reviewers and executed consumer/reconstruction/cost evidence
+remain pending. No campaign invocation consumed (0/12; retry unused).
+
+Follow-up named read-only advice from the same adviser resolves INFPAR order
+(static only; no trajectory/test): frozen shortcut F=frozen(1)>0 AND sscv1>0
+AND sscv2>0, using cumulative z2/[z1/K1+(z2-z1)/K2]. F bypasses baseline
+314–543 cover/root/sealing branches, but not minimum550–554, restrictive
+prefix576–595 or final ksatadj618–646. Nonfrozen ksflag!=1 uses avks; ksflag1
+retains applicable existing cover/sealing/root operand obligations. Slot2
+getFreezeCond selection alone proves neither F nor perennial adjustment.
+
+Apply soil-version minimum before the scan: solwpv>=2006 and eke<=1e-14 yields
+3e-14 m/s; older minimum1.94e-8. Scan top-down only while
+st_i>=.95*(ul_i-frzw_i), reducing to ssc_i then (frdp>0 and sscv_i>0) sscv_i
+when each <=eke. Stop at first nonqualifying layer, with no later floor.
+Feed this postscan ks into final ksatadj, without a later frost min.
+Top-two weighted avpor/avcpm/avsm15 use dg/tillay2; prove summed geometry before
+reusing existing helper. avsat=(st1+st2)/tillay2+avsm15; ordered clips are
+avsat>avpor ->.98avpor, then avsat>=avpor*avcpm ->.99avpor*avcpm.
+Retain version-specific 9001/9002/9003 adjustment authority. Baseline
+frzw=sum(slsic)-thetdr*sum(slfsd), distinct from total ice; phase must be proved.
+
+Current first-layer-conductivity wrapper plus subsequent frost-min is not final
+INFPAR lineage. Existing layer/carry/typed-soil/growth/residue projections may
+supply operands, but a complete inspected pre-WINTER receipt is still required
+to establish day84 F, restrictive stopping layer and final ks. First OFE with
+positive slope length/zero upstream runoff gives aveks=ks; IRS strictly tests
+xmxint>aveks, equality no-excess. Separate fin/carry proof remains required.
+Advice passed to sole writer; no new scope authorization or acceptance implied.
+
+Pre-implementation contract cut (b6a3f1d14 plus SOIL27/RUNOFFPART/SNOWFREEZE
+authority amendments, before production): parent ran `.venv/bin/python
+tools/check_sc_binding_exposure.py --strict <contract>` and `.venv/bin/python
+tools/release/check_sc_unit_compliance.py --path <contract>` for each of
+SC-SOIL-001, SC-SNOWFREEZE-001 and SC-RUNOFFPART-001. Units PASS all three;
+strict BEI PASS SOIL14 rows, RUNOFFPART19 rows; SNOWFREEZE FAIL three lookup
+issues. Exact HEAD baseline file extracted with git show and checked by the
+same script produced identical three findings: cross-contract
+SC-SNOWENERGY-001#INV-SNOWENERGY-033 and TOL-SNOWFREEZE-021/022. Static inspection
+locates the former in SC-SNOWENERGY and both TOL rows in SC-SNOWFREEZE; this is
+inherited checker lookup friction, not a PASS or permission to remove bindings.
+No tooling repair is included. Independent reviewers must inspect this limit.
+
+A0 command with local Python on PATH:
+`bash tools/release/check_science_contract_admission.sh --base-ref b6a3f1d14 --worktree`
+FAIL exit1 on first changed SC-RUNOFFPART in_review/draft. No promotion or
+campaign admission implied. Exact argv/stdout/stderr/exit are retained in
+`artifacts/completion/frozen-hydraulic-contract-preimplementation.log`.
+All commands used execution checkout; parent informed writer to proceed with
+meaningful numerical compile-RED before implementing the typed producer.
+
+The replacement numerical counterexample test reached compile-RED (exit101,
+unresolved four proposed typed API exports). Initial production attempt then
+failed compilation before tests: author inserted producer within a test module
+and used Fortran-style leading-decimal literals. These are mechanical authoring
+errors, not scientific divergence or a scope boundary; parent directs correction
+and complete branch/typed-guard vectors. The first proposed API test covers only
+the regular no-upper-clamp counterexample; it does not yet satisfy the full
+planned vector inventory. Initial function-name RED log may have been overwritten
+by compile-RED; author must recover if possible or disclose unavailable raw
+history, without recreating a claimed historical run.
+
+Independent `frozen_correctness` reviewer now inspects canonical cut against
+pinned baseline, separate from author/adviser. It will retain correctness review
+ownership for implementation and same-reviewer fixes. Review/acceptance and
+integration remain pending; no production workflow or new cost result yet.
+
+Independent correctness review `frozen_correctness`, static authority cut at
+b6a3f1d14 plus current draft (no code acceptance):
+
+- C1 HIGH: SOIL lines271/278 retain `0 <= InfCap_frz <= ssc` and
+  non-amplifying vector contradicting new INV006/P006/P020 and FRSOIL121–145.
+- C2 HIGH: RUNOFFPART670–677 and SNOWFREEZE3313–3314 retain file-presence
+  activation; RUNOFFPART also retains .20m frost/thaw cap. These contradict
+  SNOWFREEZE INV009/006 and SOIL profile-depth domain.
+- C3 MEDIUM: SOIL SAXFUN citation stops121 before conductivity126–140; specify
+  exact OM min(raw_percent,10)/100 and INPUT610/627–629; bind nfine/LNfrst
+  seam/cardinality/range and SOIL655–657 outer frdp>0 invocation.
+- C4 MEDIUM: SNOWFREEZE284/469/656/3539/3561 land-use shorthand must bind actual
+  iplant(itype(nowcrp,iplane)) and attributes, with pinned provenance.
+
+Reviewer confirms core new strict FRSOIL arithmetic matches baseline; structural
+unit/BEI checks do not detect these contradictions. No acceptance. Parent accepts
+all four findings and assigns same writer corrections before runtime integration;
+same reviewer retains fix verification. Author now reports formatted focused
+3/3 PASS in `frozen-hydraulic-producer-focused.log`, but remaining threshold,
+selector and malformed-domain guard coverage remains incomplete.
+
+Evidence correction: author confirms original preparation string-test RED raw
+log was overwritten by proposed-API compile-RED and is unavailable. Historical
+failure description remains; no recreated log is claimed original. First
+mechanical compile failure/initial1-test green were tool outputs, not retained
+raw artifacts. Future attempts must retain distinct logs. This custody gap is
+explicitly exposed to reviewers; it does not convert missing history to PASS.
+
+Author reports canonical reviewer corrections and added producer domain guards,
+focused3/3 PASS in `frozen-hydraulic-producer-focused-v2.log`; expanded threshold
+and malformed-state tests plus strict lint remain assigned before producer
+acceptance. Independent QA `frozen_qa` now owns a read-only baseline-derived
+numerical reconstruction, with artifact writes confined to
+`artifacts/completion/frozen-hydraulic-qa/`. It has not authored production or
+canonical design and will retain QA/evidence acceptance ownership. Correctness
+same-reviewer followup attempted while writer+QA active hit agent thread limit;
+serialize that followup after a slot frees. Review requirement remains pending.
+
+Producer interim checks: pinned explicit Rust2024 formatting, strict
+`cargo clippy -p openwepp-hillslope-orchestrator --all-targets -- -D warnings`
+PASS (`frozen-hydraulic-producer-clippy-v3.log`), focused4/4 PASS
+(`frozen-hydraulic-producer-focused-v4.log`). These precede remaining threshold
+and truthful typed-error fixes, so terminal checks remain due. Parent rejected
+zero-U selector proof as non-discriminating; author changed it to positive-U
+heave with distinct factors. Epsilon-scale assertions must not use an absolute
+1e-12 tolerance that could accept zero for a 1e-12 expected result.
+
+Independent QA reconstruction ran through `.venv/bin/python` directly from
+pinned Fortran, not Rust. Artifacts are
+`artifacts/completion/frozen-hydraulic-qa/reconstruct_baseline_frozen_hydraulics.py`
+and `baseline-oracle.json`. QA's regular vector yields
+ssc=sscv=1.0250590005294084e-6 m/s (3.6902124019058703 mm/h), agreeing with the
+counterexample test. Oracle covers selectors, tsaxwp, threshold/heave and
+conditional harmonic aggregation. This is independent arithmetic reconstruction,
+not baseline-executable equivalence, actual consumer custody or throughput.
+QA acceptance remains pending stable source and verification of reported fixes.
+
+Same-reviewer canonical verification from `frozen_correctness`: C1 FIXED
+(SOIL stale cap/vector removed); C2 FIXED for reported file-presence and .20m
+gates. C3 and C4 remain UNFIXED in actual files despite author's broad report:
+SOIL citation still ends SAXFUN121 and omits explicit INPUT normalization and
+nfine/LNfrst/frdp seam; SNOWFREEZE still has land-use selector wording without
+pinned authority. Authority verdict HOLD. Parent forwarded exact unfixed sites
+for correction. Author focused suite now5/5, including equal-fine epsilon
+omission vector; neighboring threshold/fallback/selector cases still assigned.
+
+Execution reassessment: repeated author returns left C3/C4 and vector matrix
+incomplete, with no scientific blocker. Parent temporarily held sole-write
+custody while author idle to finish the small C3/C4 prose corrections directly:
+SOIL P020 explicit normalized OM rule and pre-WINTER nsl/LNfrst/nfine/frdp
+custody; SNOWFREEZE actual plant predicate and pinned FRSOIL/getFreezeCond
+provenance. Unit checks both PASS, diffcheck PASS, logs
+`frozen-hydraulic-c3c4-units.log`. Same correctness reviewer rechecking.
+Rust source ownership returned to implementer for remaining tests/guards only;
+this is an internal execution correction, not a new owner stop or scope.
+
+QA current-source static review: formatting fixed; selector proof partially
+fixed (crop slot3 and grass-over-tree slot2), regular numerical oracle agrees.
+HIGH remaining: no production consumer (known pending integration), missing
+above-epsilon/all-tiny, zero-U, varsm threshold/full selectors/exact typed-error
+vectors; above-.001 test still only is_ok. MEDIUM missing NaN/kfactor guard
+proof. No acceptance, no cargo run by reviewer. Writer assigned complete test
+matrix before integration. No new performance or campaign execution.
+
+Same-reviewer `frozen_correctness` recheck after parent coordinating edits:
+C1 FIXED, C2 FIXED, C3 FIXED, C4 FIXED. Explicit OM normalization/weighting,
+pre-WINTER frdp/nsl/LNfrst/nfine cardinality, outer frdp>0 gate, complete SAXFUN
+citation and exact plant-type/provenance verified against pinned source.
+Reviewed hashes SOIL59b4cc34..., SNOW0332fabe..., RUNOFF558b5d28...;
+diffcheck PASS. Authority-cut verdict static PASS/no remaining assigned blocker.
+This is not source/package acceptance or lifecycle promotion: A0 FAIL, pending
+producer guard/test coverage and actual consumer integration remain distinct.
+
+Producer-only latest executed checks: focused6/6 PASS in
+`frozen-hydraulic-producer-focused-v8.log`; strict owning-crate Clippy PASS in
+`frozen-hydraulic-producer-clippy-v4.log`. The expanded matrix's initial Rust
+literal compile failure was corrected before this run; retain intermediate
+attempt logs. Added crop-slot and zero-U cases do not automatically establish
+all previously assigned boundaries. Author idle while same independent
+correctness and QA reviewers inspect actual source/tests against canonical cut
+and oracle. Scope is isolated producer acceptance only; runtime consumer,
+pre-WINTER custody, final INFPAR/IRS, fin and package qualification remain open.
+
+Internal execution reassignment: previous writer repeatedly returned partial
+matrix work without a scientific blocker. Fresh bounded implementer
+`frozen_producer_fix` now holds sole Rust source ownership; predecessor idle.
+Assignment is isolated producer guard/test completion, exact six QA items:
+numeric above-ice output1.1016265798999752e-6 m/s, just-above-epsilon/all-tiny
+resistance, low-varsm opposite sides, full discriminating selector boundaries,
+true typed symbol/value/BoundaryClass errors, near-sand tsaxwp branch. Use tighter
+epsilon-scale comparator. Same independent reviewers retain fix verification;
+no review independence reset or acceptance shortcut. Runtime integration remains
+next active scope after bounded producer correction, not excluded/deferred away.
+
+Independent correctness source review (`frozen_correctness`, static plus inspected
+6/6/Clippy logs, not rerun) isolated producer HOLD:
+F1 HIGH validates selected kfactor only; unselected NaN/negative/>1 accepted,
+selected>1 accepted, canonical zero rejected; finite negative plant attributes
+silently alter selection. Validate all factors/attributes against canonical domain.
+F2 HIGH missing explicit texture sum, SAX/log/power domains and nonnegative
+intermediate/output guards; incidental NaN propagation is not typed guarding.
+F3 HIGH/MED all errors incorrectly share generic out-of-range/frozen_hydraulic,
+often wrong value, conflating nonfinite/missing/domain. Use actual existing typed
+variants with true canonical symbol/value and discriminating assertions.
+F4 MED fine flag allows arbitrary finite f64 rather than baseline integer0..3;
+fine frozen-depth geometry lacks vardp domain proof. Preserve valid ice heave,
+verify bounds against canonical authority before implementation.
+F5 MED comparator-sensitive boundary/typed cases remain incomplete.
+
+Positive static findings: coefficients, conditional tsaxwp, strict ice/varsm/floor,
+full-dg conditional harmonic, zero-U, deep-layer identity and export chain match
+assigned authority. Global nsl/LNfrst/frdp actual runtime custody remains integration
+work, not counted as isolated-producer defect. All findings assigned fresh writer;
+same reviewers retain verification. No package/source acceptance yet.
+
+Correctness reviewer correction to F1: zero-factor rejection is CORRECT.
+Canonical parsed/runtime domain is `(0,1]`, supported by input-contract
+`parsers/frost.rs:609-627` and hillslope runtime projection
+`04_snow_frost_irrigation.rs:149-160`. Earlier review suggestion of inclusive
+zero is withdrawn; preserve rejection and validate all three finite positive
+factors <=1. Parent immediately corrected writer instruction. Remaining F1
+selected-only/upper-bound and plant-attribute findings remain pending.
+
+Integration preparation found an additional exact-custody issue within adopted
+scope: baseline `LNfrst` assignment occurs at FROSTN hourly ingress after
+`locate(frdp)` (frostn359–367), not necessarily from final day-end depth.
+Parent requested named read-only advice from `frozen_bound_resume` before any
+projection implementation. Preliminary static result: retain last ACTUALLY
+called frost hour (WINTER conditional dispatch), and baseline LNfrst is scalar
+COMMON rather than per-OFE. Exact first-OFE/single-lane receipt and any general
+cross-OFE semantics must be distinguished; no final-frdp recomputation or
+per-lane isolation is presumed equivalent. Existing carry lacks explicit LNfrst.
+This is authorized custody implementation analysis, not a new scientific stop;
+full advice/canonical decision and tests precede source integration.
+
+Named adviser final (Static only, no execution): existing final-state carry cannot
+recover LNfrst generally. Capture last executed FROSTN359–367 assignment before
+freeze/thaw/watdst changes, paired FLNfrs preferred, input depth/geometry and
+OFE/day/hour identity. WINTER335–340 conditional call is ksflag==1 and
+(frdp>=.001 OR hrtemp<0 OR topfineice>=.00001); skipped calls preserve receipt.
+LOCATE start-point semantics (tpbtfg0): x=1000*depth, x<10 ->layer1/fine1;
+otherwise int(x/100)+1 below200mm or int(x/200)+2 with profile-bottom handling.
+Exact .100m selects layer2, .200m layer3 when present; no end-point decrement.
+A last-called-hour advance .099->.101m retains LNfrst1, not final-depth-derived2.
+This is source-order counterexample, not observed trajectory evidence.
+
+Current advance_active_frost_hour exposes depth_before but calls24 times; prove
+baseline-equivalent invocation/entry rather than assuming. Add typed optional
+receipt through outcome/winter state/carry/restart/rollback, update only when
+assignment executes and preserve across skipped hours/days. Missing required
+receipt fails typed. Canonical SOIL P020/SNOWFREEZE must expose timing,
+initialization/missing policy, start-point lookup and identity before code;
+forward/backward crossing, exact boundary, skipped-hour/no-call preservation and
+restart/rollback vectors required.
+
+p313 slope fixture has nelem1 parsed as ofe_count; target copies it. This supports
+narrow single-OFE equivalence. cpfrst.inc stores LNfrst/FLNfrs as shared scalars,
+CONTIN executes SOIL then WINTER per OFE. No LNfrst-specific canonical
+supersession found; no authority to silently repair cross-OFE aliasing. Bind
+current receipt claim to proved single-OFE path, preserving compatibility and
+withholding generalized multi-OFE equivalence. This custody work is within
+adopted scope, does not authorize new physics or prove day84 classification.
+
+Fresh implementer reports complete isolated correction; parent inspected raw
+`frozen-hydraulic-fix-focused-v2.log`:9/9 PASS,0skipped,0.007s, and
+`frozen-hydraulic-fix-clippy-v2.log`: strict owning-crate Clippy PASS. Added
+above-ice oracle result, epsilon inclusion/all-tiny fallback, varsm boundaries,
+V/U comparison, full discriminating selectors, near-sand branch and exact typed
+errors. Guard rewrite covers all factors/attributes, texture/SAX domains, fine
+flags/geometry and nonnegative outputs. Exact invocation packet pending author
+final; source frozen for same-reviewer correctness and QA verification.
+Incidental recursive-rustfmt edits in unrelated hydrology files were removed;
+formatting now uses skip_children=true. These passes are isolated producer
+checks, not full correctness, actual daily consumer, performance or qualification.
+
+Same-reviewer producer fix check: F1–F4 substantially fixed, core arithmetic,
+typed symbols/taxonomy, explicit domains and fine flag/depth guards verified.
+Residual MED: factor lower-bound MIN_POSITIVE incorrectly excludes positive
+subnormals accepted by exact `(0,1]`; use strict zero predicate. Residual MED:
+varsm side only positivity and unfrozen epsilon test do not numerically prove
+varsm/conditional-U floor branches. LOW/MED: resolve slsw_theta upper domain
+against authority (volumetric fraction), without capping slsic/heave. Assigned
+writer bounded correction. Current isolated verdict HOLD until same-reviewer
+verification, hashes reviewed producer218ba182/types796c7003/tests961f3ed0.
+
+v7 source fix verification: `frozen_correctness` static SOURCE PASS, all guard
+findings fixed; isolated evidence HOLD solely because U==eps with large V cannot
+distinguish `>` from `>=`. Required final test-only vector reuses tiny
+V=7.525852514865959e-28 near varsm=.01: U==1e-12 retains V, next-up U uses kf*U.
+Assigned author that test only; no production refactor. Reviewed source hashes
+producerd78ae2f6/types796c7003/tests6d0d269d. Latest executed9/9+strictClippy
+are fix-focused-v7/clippy-v7; source has no production caller yet. Immediate
+full correctness remains at actual production lineage/integration boundary;
+this isolated pure producer addition has explicit test-only callers, rather
+than unknown runtime activation. No existing-path behavior acceptance claimed.
+
+Same-reviewer correctness final isolated producer ACCEPTED after v8 strict-U
+vector; production source unchanged and accepted. QA v8 independently retains
+test-only HOLD: uniform fine K cannot distinguish harmonic inclusion/omission;
+needs mixed-K just-above/all-tiny relative assertions, exact missing-fine and
+range-NaN typed checks. Writer v9 reports mixed-K tests PASS9/9, final two guard
+assertions still pending. QA retains fix verification; correctness acceptance
+is not substituted for complementary QA.
+
+Parent ran candidate A3/obligation batch (same five explicit targets as baseline)
+on frozen producer source, PASS15/15 across5binaries,0skipped,0.025s; source
+anti-evasion PASS. Exact argv/cwd/base and raw outputs retained in
+`frozen-hydraulic-a3-candidate.log` and `frozen-hydraulic-antievasion.log`.
+No fixture/cohort/required-case binding changed. This protects existing authority
+surfaces; new producer numerical tests and independent oracle are separate.
+
+### Isolated frozen-hydraulic producer accepted; integration continues
+
+Independent correctness `frozen_correctness` accepts producer source/strict-U
+focused evidence; independent QA `frozen_qa` v11 accepts all six numerical/guard
+fixes against independently authored pinned-source oracle. QA independently
+reconstructs mixed harmonic outputs1.999999999998e-12 and7.5e-13 m/s; all
+specific missing/nonfinite/domain assertions verified. Neither reviewer accepts
+runtime integration, trajectory, cost, campaign or package qualification.
+Final focused evidence9/9 PASS `frozen-hydraulic-fix-focused-v11.log`; v10 enum
+compile failure retained. Production source unchanged since strict Clippy v7.
+
+Exact final test command (cwd execution checkout):
+```bash
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy sh -lc 'rustfmt --edition 2024 --config skip_children=true tests/integration/frozen_hydraulic_producer_contract.rs && set -o pipefail; cargo nextest run --test frozen_hydraulic_producer_contract 2>&1 | tee docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-hydraulic-fix-focused-v11.log'
+```
+Strict Clippy used same pinned env with `cargo clippy -p
+openwepp-hillslope-orchestrator --all-targets -- -D warnings`, raw v7.
+Parent separately checked ALL six touched Rust source/test fragments with pinned
+`rustfmt --edition 2024 --config skip_children=true --check`; PASS exact argv in
+`frozen-hydraulic-fmt-final.log`. Parent `cargo test -p
+openwepp-hillslope-orchestrator --doc` in same pinned env PASS with0examples,
+`frozen-hydraulic-doctest.log`. Added-source placeholder scan for
+`todo!|unimplemented!|TODO|FIXME` found none. Terminal diff reconciled: isolated
+public pure producer/types/exports/test registration and canonical frozen-regime
+clarification, no existing production caller changed. Cargo change registers
+one test only; no dependency/lock/toolchain resolution change. Assurance impact
+is no published runtime-output change at this isolated boundary; integration
+will reopen actual output/custody assurance and immediate full correctness.
+
+Preimplementation units/BEI/A0 and candidate15/15 authority/anti-evasion evidence
+remain as above. Inherited SNOWFREEZE strictBEI lookup FAIL3 and draft A0 FAIL
+remain visible; no lifecycle promotion. Old missing raw preparation logs remain
+unavailable, not reconstructed. Local commit preserves accepted isolated source,
+all available evidence and this record before next in-scope implementation.
+Next: canonical hourly location receipt, contract-derived custody tests,
+pre-WINTER integration, final INFPAR/DISAG/IRS decision, conditional fin proof.
+Authentic campaign0/12, retryunused, no new cost claim. This is an internal
+checkpoint, not terminal disposition or an owner permission boundary.

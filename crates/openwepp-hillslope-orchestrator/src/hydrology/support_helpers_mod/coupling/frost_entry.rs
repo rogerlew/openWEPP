@@ -15,6 +15,355 @@ struct ActiveFrostControls {
     ksoilf: f64,
 }
 
+#[allow(
+    clippy::similar_names,
+    clippy::cast_precision_loss,
+    clippy::too_many_lines
+)] // Baseline SAXPAR symbols and fine-count conversion.
+pub fn compute_frozen_layer_conductivities(
+    input: FrozenHydraulicLayerInput,
+) -> Result<FrozenHydraulicLayerOutput, Wb11HydrologyKernelGuardError> {
+    let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+    let missing = |symbol| Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
+        phase_class: phase,
+        symbol: BoundarySymbol::from(symbol),
+    };
+    let nonfinite = |symbol, value| Wb11HydrologyKernelGuardError::NonFiniteStateSymbol {
+        phase_class: phase,
+        symbol: BoundarySymbol::from(symbol),
+        value,
+    };
+    let range =
+        |symbol, value, minimum, maximum| Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
+            phase_class: phase,
+            symbol: BoundarySymbol::from(symbol),
+            value,
+            minimum,
+            maximum,
+        };
+    if input.layer_index == 0 {
+        return Err(range("frsoil.layer_index", 0.0, Some(1.0), None));
+    }
+    if !input.thickness_m.is_finite() {
+        return Err(nonfinite("frsoil.dg_m", input.thickness_m));
+    }
+    if input.thickness_m <= 0.0 {
+        return Err(range(
+            "frsoil.dg_m",
+            input.thickness_m,
+            Some(f64::MIN_POSITIVE),
+            None,
+        ));
+    }
+    if !input.unfrozen_ssc_m_s.is_finite() {
+        return Err(nonfinite("frsoil.sscunf_m_s", input.unfrozen_ssc_m_s));
+    }
+    if input.unfrozen_ssc_m_s < 0.0 {
+        return Err(range(
+            "frsoil.sscunf_m_s",
+            input.unfrozen_ssc_m_s,
+            Some(0.0),
+            None,
+        ));
+    }
+    if input.layer_index > input.frozen_bottom_layer_index {
+        return Ok(FrozenHydraulicLayerOutput {
+            ssc_m_s: input.unfrozen_ssc_m_s,
+            sscv_m_s: input.unfrozen_ssc_m_s,
+        });
+    }
+    if input.fine_layers.is_empty() {
+        return Err(missing("frsoil.fine_layers"));
+    }
+    let validate_selector_operands = |operands: &[(
+        &'static str,
+        f64,
+        f64,
+        Option<f64>,
+        bool,
+    )]|
+     -> Result<_, Wb11HydrologyKernelGuardError> {
+        for (symbol, value, minimum, maximum, exclusive_minimum) in operands {
+            if !value.is_finite() {
+                return Err(nonfinite(*symbol, *value));
+            }
+            if (*exclusive_minimum && *value <= *minimum)
+                || (!*exclusive_minimum && *value < *minimum)
+                || maximum.is_some_and(|maximum| *value > maximum)
+            {
+                return Err(range(*symbol, *value, Some(*minimum), *maximum));
+            }
+        }
+        Ok(())
+    };
+    match input.kfactor_selector {
+        FrozenHydraulicKfactorSelector::Crop {
+            stem_diameter_m,
+            perennial_root_mass_max,
+            kfactor1,
+            kfactor2,
+            kfactor3,
+        } => validate_selector_operands(&[
+            (
+                "frsoil.crop.stem_diameter_m",
+                stem_diameter_m,
+                0.0,
+                None,
+                false,
+            ),
+            (
+                "frsoil.crop.perennial_root_mass_max",
+                perennial_root_mass_max,
+                0.0,
+                None,
+                false,
+            ),
+            ("frsoil.kfactor1", kfactor1, 0.0, Some(1.0), true),
+            ("frsoil.kfactor2", kfactor2, 0.0, Some(1.0), true),
+            ("frsoil.kfactor3", kfactor3, 0.0, Some(1.0), true),
+        ])?,
+        FrozenHydraulicKfactorSelector::Range {
+            grass_height_m,
+            shrub_height_m,
+            tree_height_m,
+            kfactor1,
+            kfactor2,
+            kfactor3,
+        } => validate_selector_operands(&[
+            (
+                "frsoil.range.grass_height_m",
+                grass_height_m,
+                0.0,
+                None,
+                false,
+            ),
+            (
+                "frsoil.range.shrub_height_m",
+                shrub_height_m,
+                0.0,
+                None,
+                false,
+            ),
+            (
+                "frsoil.range.tree_height_m",
+                tree_height_m,
+                0.0,
+                None,
+                false,
+            ),
+            ("frsoil.kfactor1", kfactor1, 0.0, Some(1.0), true),
+            ("frsoil.kfactor2", kfactor2, 0.0, Some(1.0), true),
+            ("frsoil.kfactor3", kfactor3, 0.0, Some(1.0), true),
+        ])?,
+    }
+    let kf = match input.kfactor_selector {
+        FrozenHydraulicKfactorSelector::Crop {
+            stem_diameter_m,
+            perennial_root_mass_max,
+            kfactor1,
+            kfactor2,
+            kfactor3,
+        } => {
+            if stem_diameter_m > 0.10 {
+                kfactor3
+            } else if perennial_root_mass_max > 0.0 {
+                kfactor2
+            } else {
+                kfactor1
+            }
+        }
+        FrozenHydraulicKfactorSelector::Range {
+            grass_height_m,
+            shrub_height_m,
+            tree_height_m,
+            kfactor1,
+            kfactor2,
+            kfactor3,
+        } => {
+            if grass_height_m > 0.0 || shrub_height_m > 0.0 {
+                kfactor2
+            } else if tree_height_m > 0.0 {
+                kfactor3
+            } else {
+                kfactor1
+            }
+        }
+    };
+    let sand = input.sand_fraction;
+    let clay = input.clay_fraction;
+    let om = input.orgmat_fraction;
+    for (symbol, value, maximum) in [
+        ("frsoil.sand_fraction", sand, 1.0),
+        ("frsoil.clay_fraction", clay, 1.0),
+        ("frsoil.orgmat_fraction", om, 0.1),
+    ] {
+        if !value.is_finite() {
+            return Err(nonfinite(symbol, value));
+        }
+        if !(0.0..=maximum).contains(&value) {
+            return Err(range(symbol, value, Some(0.0), Some(maximum)));
+        }
+    }
+    let texture_sum = sand + clay;
+    if texture_sum > 1.0 {
+        return Err(range(
+            "frsoil.sand_plus_clay_fraction",
+            texture_sum,
+            Some(0.0),
+            Some(1.0),
+        ));
+    }
+    let sw1500 = -0.024 * sand + 0.487 * clay + 0.006 * om + 0.005 * sand * om - 0.013 * clay * om
+        + 0.068 * sand * clay
+        + 0.031;
+    let sw33 = -0.251 * sand + 0.195 * clay + 0.011 * om + 0.006 * sand * om - 0.027 * clay * om
+        + 0.452 * sand * clay
+        + 0.299;
+    let sws33 = 0.278 * sand + 0.034 * clay + 0.022 * om
+        - 0.018 * sand * om
+        - 0.027 * clay * om
+        - 0.584 * sand * clay
+        + 0.078;
+    let saxwp = 1.14 * sw1500 - 0.02;
+    let saxfc = sw33 + 1.283 * sw33 * sw33 - 0.374 * sw33 - 0.015;
+    let s33 = 1.636 * sws33 - 0.107;
+    let saxpor = saxfc + s33 - 0.097 * sand + 0.043;
+    let tsaxwp = if saxwp > 0.0 { saxwp } else { 1e-16 };
+    if !saxfc.is_finite() {
+        return Err(nonfinite("saxpar.saxfc", saxfc));
+    }
+    if saxfc <= 0.0 {
+        return Err(range("saxpar.saxfc", saxfc, Some(f64::MIN_POSITIVE), None));
+    }
+    if !saxpor.is_finite() {
+        return Err(nonfinite("saxpar.saxpor", saxpor));
+    }
+    if saxpor <= 0.0 {
+        return Err(range(
+            "saxpar.saxpor",
+            saxpor,
+            Some(f64::MIN_POSITIVE),
+            None,
+        ));
+    }
+    let log_denominator = saxfc.ln() - tsaxwp.ln();
+    if !log_denominator.is_finite() {
+        return Err(nonfinite("saxpar.log_denominator", log_denominator));
+    }
+    if log_denominator == 0.0 {
+        return Err(range("saxpar.log_denominator", log_denominator, None, None));
+    }
+    let saxb = (1500f64.ln() - 33f64.ln()) / log_denominator;
+    if !saxb.is_finite() {
+        return Err(nonfinite("saxpar.saxb", saxb));
+    }
+    if saxb == 0.0 {
+        return Err(range("saxpar.saxb", saxb, None, None));
+    }
+    let conductivity_base = saxpor - saxfc;
+    if !conductivity_base.is_finite() {
+        return Err(nonfinite("saxpar.saxpor_minus_saxfc", conductivity_base));
+    }
+    if conductivity_base < 0.0 {
+        return Err(range(
+            "saxpar.saxpor_minus_saxfc",
+            conductivity_base,
+            Some(0.0),
+            None,
+        ));
+    }
+    let saxks = 1930.0 * conductivity_base.powf(3.0 - 1.0 / saxb) / 3.6e6;
+    if !saxks.is_finite() {
+        return Err(nonfinite("saxpar.saxks_m_s", saxks));
+    }
+    if saxks < 0.0 {
+        return Err(range("saxpar.saxks_m_s", saxks, Some(0.0), None));
+    }
+    let vardp = input.thickness_m / (input.fine_layers.len() as f64);
+    let mut arithmetic = 0.0;
+    let mut denominator = 0.0;
+    for (expected_fine_index, fine) in (1usize..).zip(input.fine_layers) {
+        if fine.fine_index != expected_fine_index {
+            return Err(range(
+                "frsoil.fine_index",
+                fine.fine_index as f64,
+                Some(expected_fine_index as f64),
+                Some(expected_fine_index as f64),
+            ));
+        }
+        for (symbol, value, maximum) in [
+            ("frsoil.fgfrst", fine.fgfrst, Some(3.0)),
+            ("frsoil.slfsd_m", fine.slfsd_m, Some(vardp)),
+            ("frsoil.slsic_m", fine.slsic_m, None),
+            ("frsoil.slsw_theta", fine.slsw_theta, Some(1.0)),
+            ("frsoil.sltime_s", fine.sltime_s, None),
+        ] {
+            if !value.is_finite() {
+                return Err(nonfinite(symbol, value));
+            }
+            if value < 0.0 || maximum.is_some_and(|maximum| value > maximum) {
+                return Err(range(symbol, value, Some(0.0), maximum));
+            }
+        }
+        if fine.fgfrst.fract() != 0.0 {
+            return Err(range("frsoil.fgfrst", fine.fgfrst, Some(0.0), Some(3.0)));
+        }
+        let slks = if fine.slsic_m > 0.001 {
+            let v = saxpor - fine.slsic_m / vardp;
+            if v <= 0.01 {
+                kf * input.unfrozen_ssc_m_s
+            } else {
+                let k = saxks * (v / saxpor).powf(3.0 + 2.0 * saxb);
+                if !k.is_finite() {
+                    return Err(nonfinite("saxfun.varkus_m_s", k));
+                }
+                if k < 0.0 {
+                    return Err(range("saxfun.varkus_m_s", k, Some(0.0), None));
+                }
+                if input.unfrozen_ssc_m_s > 1e-12 && k / input.unfrozen_ssc_m_s < kf {
+                    kf * input.unfrozen_ssc_m_s
+                } else {
+                    k
+                }
+            }
+        } else {
+            input.unfrozen_ssc_m_s
+        };
+        if !slks.is_finite() {
+            return Err(nonfinite("frsoil.slks_m_s", slks));
+        }
+        if slks < 0.0 {
+            return Err(range("frsoil.slks_m_s", slks, Some(0.0), None));
+        }
+        arithmetic += vardp * slks;
+        if slks.abs() > 1e-12 {
+            denominator += vardp / slks;
+        }
+    }
+    let ssc = arithmetic / input.thickness_m;
+    let sscv = if denominator.abs() > 1e-12 {
+        input.thickness_m / denominator
+    } else {
+        ssc
+    };
+    if !ssc.is_finite() {
+        return Err(nonfinite("frsoil.ssc_m_s", ssc));
+    }
+    if ssc < 0.0 {
+        return Err(range("frsoil.ssc_m_s", ssc, Some(0.0), None));
+    }
+    if !sscv.is_finite() {
+        return Err(nonfinite("frsoil.sscv_m_s", sscv));
+    }
+    if sscv < 0.0 {
+        return Err(range("frsoil.sscv_m_s", sscv, Some(0.0), None));
+    }
+    Ok(FrozenHydraulicLayerOutput {
+        ssc_m_s: ssc,
+        sscv_m_s: sscv,
+    })
+}
+
 #[cfg(test)]
 mod cqr_row5_tests {
     use super::*;
@@ -57,34 +406,34 @@ mod cqr_row5_tests {
         assert_close(
             Wb11HydrologyKernel::resolve_frozen_soil_kfactor_from_typed(
                 phase_class,
-                controls(None)
+                controls(None),
             )
             .unwrap(),
-            0.31
+            0.31,
         );
         assert_close(
             Wb11HydrologyKernel::resolve_frozen_soil_kfactor_from_typed(
                 phase_class,
-                controls(Some(1.0))
+                controls(Some(1.0)),
             )
             .unwrap(),
-            0.31
+            0.31,
         );
         assert_close(
             Wb11HydrologyKernel::resolve_frozen_soil_kfactor_from_typed(
                 phase_class,
-                controls(Some(2.0))
+                controls(Some(2.0)),
             )
             .unwrap(),
-            0.42
+            0.42,
         );
         assert_close(
             Wb11HydrologyKernel::resolve_frozen_soil_kfactor_from_typed(
                 phase_class,
-                controls(Some(3.0))
+                controls(Some(3.0)),
             )
             .unwrap(),
-            0.53
+            0.53,
         );
 
         for proxy in [1.25, 4.0] {
@@ -368,7 +717,9 @@ fn maybe_write_r7g_frost_trace(
     line.push_str(",\"final_ws_frz_m\":");
     line.push_str(&r7g_frost_trace_number(outcome.ws_frz));
     line.push_str(",\"final_soil_water_after_m\":");
-    line.push_str(&r7g_frost_trace_optional_number(outcome.soil_water_after_frwatc));
+    line.push_str(&r7g_frost_trace_optional_number(
+        outcome.soil_water_after_frwatc,
+    ));
     line.push_str(",\"frwatc_soil_water_after_m\":");
     line.push_str(&r7g_frost_trace_number(outcome.frwatc_soil_water_after));
     line.push_str(",\"frwatc_freeze_debit_m\":");
@@ -391,7 +742,10 @@ fn maybe_write_r7g_frost_trace(
     ));
     line.push_str(",\"final_layer_frozen_water_m\":");
     line.push_str(&r7g_frost_trace_array(
-        outcome.layer_topology_state.iter().map(|layer| layer.frzw_m),
+        outcome
+            .layer_topology_state
+            .iter()
+            .map(|layer| layer.frzw_m),
     ));
     line.push_str(",\"shadow_layer_soil_water_m\":");
     line.push_str(&r7g_frost_trace_array(
@@ -745,8 +1099,10 @@ impl Wb11HydrologyKernel {
         inputs: &DirectActiveFrostPartitionInputs,
         phase_class: HillslopeKernelPhaseClass,
         layer_water_state: &[FrostLayerWaterState],
-    ) -> Result<(FrostFineShadowState, ActiveFrostProfileShadowContext), Wb11HydrologyKernelGuardError>
-    {
+    ) -> Result<
+        (FrostFineShadowState, ActiveFrostProfileShadowContext),
+        Wb11HydrologyKernelGuardError,
+    > {
         Self::require_dynamic_state_range_with(
             phase_class,
             || BoundarySymbol::from(PL_GROWTH_SOIL_DEPTH_SYMBOL),
@@ -950,7 +1306,9 @@ impl Wb11HydrologyKernel {
         controls: DirectFrostControlInputs,
     ) -> Result<f64, Wb11HydrologyKernelGuardError> {
         let Some(class_proxy) = controls.landuse_class_proxy else {
-            return Ok(controls.kfactor1.min(controls.kfactor2.min(controls.kfactor3)));
+            return Ok(controls
+                .kfactor1
+                .min(controls.kfactor2.min(controls.kfactor3)));
         };
         let rounded = class_proxy.round();
         let symbol = BoundarySymbol::from(FROST_LANDUSE_CLASS_PROXY_SYMBOL);
@@ -1014,18 +1372,18 @@ impl Wb11HydrologyKernel {
             None,
         )?;
         let conductivity_residue_w_m_k = FROST_RUNTIME_KRES_BASE_W_M_K * controls.kresf;
-        let snow_conductivity_w_m_k =
-            if inputs.thermal.snow_depth_m <= SIMIMPL29_MIN_CONDUCTIVE_SNOW_DEPTH_M
-                || inputs.thermal.snow_density_kg_m3 <= 0.0
-            {
-                0.0
-            } else {
-                Self::tmpadj_snow_conductivity_w_m_k(
-                    phase_class,
-                    inputs.thermal.snow_density_kg_m3,
-                    controls.ksnowf,
-                )?
-            };
+        let snow_conductivity_w_m_k = if inputs.thermal.snow_depth_m
+            <= SIMIMPL29_MIN_CONDUCTIVE_SNOW_DEPTH_M
+            || inputs.thermal.snow_density_kg_m3 <= 0.0
+        {
+            0.0
+        } else {
+            Self::tmpadj_snow_conductivity_w_m_k(
+                phase_class,
+                inputs.thermal.snow_density_kg_m3,
+                controls.ksnowf,
+            )?
+        };
         let sdate = inputs.thermal.day_of_year.round();
         if (inputs.thermal.day_of_year - sdate).abs() > WB11_ZERO_THRESHOLD {
             return Err(Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
@@ -1043,8 +1401,7 @@ impl Wb11HydrologyKernel {
             Some(1.0),
             Some(366.0),
         )?;
-        let seasonal_temperature_curve =
-            inputs.thermal.seasonal_temperature_curve;
+        let seasonal_temperature_curve = inputs.thermal.seasonal_temperature_curve;
         Ok(ActiveFrostThermalContext {
             snow_depth_m: inputs.thermal.snow_depth_m,
             snow_density_kg_m3: inputs.thermal.snow_density_kg_m3,
@@ -1090,7 +1447,8 @@ impl Wb11HydrologyKernel {
             context.thermal.conductivity_residue_w_m_k,
             &mut shadow_fine_state.watbtm_m,
         );
-        let depth_after = Self::derived_frost_depths_from_fine_state(&shadow_fine_state.fine_layers);
+        let depth_after =
+            Self::derived_frost_depths_from_fine_state(&shadow_fine_state.fine_layers);
         let hourly_frdp_m = depth_after.frdp.min(context.profile_depth_m);
         if hourly_frdp_m > WB11_ZERO_THRESHOLD {
             *fgthwd_flag = 0.0;
@@ -1099,8 +1457,7 @@ impl Wb11HydrologyKernel {
             }
         }
         hourly.tilled_frozen_depth_m = hourly_frdp_m.min(FROST_RUNTIME_TILLAGE_DEPTH_M);
-        hourly.untilled_frozen_depth_m =
-            (hourly_frdp_m - hourly.tilled_frozen_depth_m).max(0.0);
+        hourly.untilled_frozen_depth_m = (hourly_frdp_m - hourly.tilled_frozen_depth_m).max(0.0);
     }
 
     fn apply_active_frost_thaw_step(
@@ -1163,7 +1520,8 @@ impl Wb11HydrologyKernel {
             );
         }
 
-        let depth_after = Self::derived_frost_depths_from_fine_state(&shadow_fine_state.fine_layers);
+        let depth_after =
+            Self::derived_frost_depths_from_fine_state(&shadow_fine_state.fine_layers);
         let mut hourly_frdp_m = depth_after.frdp.min(context.profile_depth_m);
         *fgthwd_flag = if hourly_frdp_m <= WB11_ZERO_THRESHOLD {
             1.0
@@ -1174,8 +1532,7 @@ impl Wb11HydrologyKernel {
             hourly_frdp_m = 0.0;
         }
         hourly.tilled_frozen_depth_m = hourly_frdp_m.min(FROST_RUNTIME_TILLAGE_DEPTH_M);
-        hourly.untilled_frozen_depth_m =
-            (hourly_frdp_m - hourly.tilled_frozen_depth_m).max(0.0);
+        hourly.untilled_frozen_depth_m = (hourly_frdp_m - hourly.tilled_frozen_depth_m).max(0.0);
     }
 
     fn canonicalize_active_frost_fine_layers(
@@ -1201,7 +1558,8 @@ impl Wb11HydrologyKernel {
         freeze_started: &mut bool,
     ) -> Result<(), Wb11HydrologyKernelGuardError> {
         Self::reset_fine_layer_hour_timers(&mut shadow_fine_state.fine_layers);
-        let depth_before = Self::derived_frost_depths_from_fine_state(&shadow_fine_state.fine_layers);
+        let depth_before =
+            Self::derived_frost_depths_from_fine_state(&shadow_fine_state.fine_layers);
         let hourly_frdp_m = depth_before.frdp.min(context.profile_depth_m);
         let surface_temp_c = Self::legacy_tmpadj_surface_temperature_from_typed(
             context.phase_class,
@@ -1280,8 +1638,10 @@ impl Wb11HydrologyKernel {
         context: &ActiveFrostHourlyContext<'_>,
         shadow_fine_state: &mut FrostFineShadowState,
         prior_fgthwd_flag: f64,
-    ) -> Result<([FrostHourlyState; SIMIMPL29_HOURS_PER_DAY], bool, f64), Wb11HydrologyKernelGuardError>
-    {
+    ) -> Result<
+        ([FrostHourlyState; SIMIMPL29_HOURS_PER_DAY], bool, f64),
+        Wb11HydrologyKernelGuardError,
+    > {
         let mut freeze_started = false;
         let mut fgthwd_flag = prior_fgthwd_flag;
         let mut hourly_state = std::array::from_fn(|hour_index| FrostHourlyState {
@@ -1373,9 +1733,7 @@ impl Wb11HydrologyKernel {
                 signed_net_flux_w_m2,
                 depth_summary,
             );
-            if Self::frost_branch_matches(branch, 1.0)
-                || Self::frost_branch_matches(branch, 2.0)
-            {
+            if Self::frost_branch_matches(branch, 1.0) || Self::frost_branch_matches(branch, 2.0) {
                 return Ok(true);
             }
         }
@@ -1547,8 +1905,7 @@ impl Wb11HydrologyKernel {
             || frwatc_thaw_release > WB11_ZERO_THRESHOLD
             || shadow_fine_state.watpdg_m > WB11_ZERO_THRESHOLD
             || shadow_fine_state.watbtm_m > WB11_ZERO_THRESHOLD;
-        let mut frwatc_net_liquid_delta =
-            raw_frwatc_soil_water_after - context.prior.soil_water;
+        let mut frwatc_net_liquid_delta = raw_frwatc_soil_water_after - context.prior.soil_water;
         if !material_frwatc_exchange && frwatc_net_liquid_delta.abs() <= WB11_ZERO_THRESHOLD {
             frwatc_net_liquid_delta = 0.0;
         }
@@ -1646,20 +2003,18 @@ impl Wb11HydrologyKernel {
             } else {
                 0.0
             };
-        let frwatc_freeze_exchange =
-            if raw_frwatc_freeze_exchange > context.prior.soil_water
-                && raw_frwatc_freeze_exchange <= context.prior.soil_water + WB11_ZERO_THRESHOLD
-            {
-                context.prior.soil_water
-            } else {
-                raw_frwatc_freeze_exchange
-            };
-        let frwatc_thaw_release =
-            if context.prior.prior_ws_frz > ws_frz + WB11_ZERO_THRESHOLD {
-                context.prior.prior_ws_frz - ws_frz
-            } else {
-                0.0
-            };
+        let frwatc_freeze_exchange = if raw_frwatc_freeze_exchange > context.prior.soil_water
+            && raw_frwatc_freeze_exchange <= context.prior.soil_water + WB11_ZERO_THRESHOLD
+        {
+            context.prior.soil_water
+        } else {
+            raw_frwatc_freeze_exchange
+        };
+        let frwatc_thaw_release = if context.prior.prior_ws_frz > ws_frz + WB11_ZERO_THRESHOLD {
+            context.prior.prior_ws_frz - ws_frz
+        } else {
+            0.0
+        };
         if frwatc_freeze_exchange > context.prior.soil_water + WB11_ZERO_THRESHOLD {
             return Err(Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
                 phase_class: context.phase_class,
@@ -1821,8 +2176,11 @@ impl Wb11HydrologyKernel {
             &mut shadow_fine_state,
             &mut layer_water_state,
         )?;
-        let scalars =
-            Self::compute_active_frost_final_scalars(context, &shadow_fine_state, &layer_water_state)?;
+        let scalars = Self::compute_active_frost_final_scalars(
+            context,
+            &shadow_fine_state,
+            &layer_water_state,
+        )?;
         let fine_layer_diagnostic_state = Self::build_frost_fine_layer_diagnostic_state(
             context.phase_class,
             layer_water_state.len(),
@@ -1845,7 +2203,8 @@ impl Wb11HydrologyKernel {
         phase_class: HillslopeKernelPhaseClass,
         inputs: &DirectActiveFrostPartitionInputs,
     ) -> Result<FrostCouplingOutcome, Wb11HydrologyKernelGuardError> {
-        let controls = Self::require_active_frost_controls_from_typed(inputs.controls, phase_class)?;
+        let controls =
+            Self::require_active_frost_controls_from_typed(inputs.controls, phase_class)?;
         let (total_fine_layer_count, layer_water_state) =
             Self::require_active_frost_layer_water_state_from_typed(
                 &inputs.layers,
@@ -1859,8 +2218,11 @@ impl Wb11HydrologyKernel {
                 &layer_water_state,
             )?;
         let prior_shadow_fine_state = shadow_fine_state.clone();
-        let prior_context =
-            Self::require_typed_active_frost_storage_inputs(inputs, phase_class, profile_shadow_context)?;
+        let prior_context = Self::require_typed_active_frost_storage_inputs(
+            inputs,
+            phase_class,
+            profile_shadow_context,
+        )?;
         let thermal_context =
             Self::require_active_frost_thermal_context_from_typed(inputs, phase_class, controls)?;
         let tmpadj = ActiveFrostTmpadjContext {
@@ -1955,5 +2317,4 @@ impl Wb11HydrologyKernel {
         );
         Ok(outcome)
     }
-
 }

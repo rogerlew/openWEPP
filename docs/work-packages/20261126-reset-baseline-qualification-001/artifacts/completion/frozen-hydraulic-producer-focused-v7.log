@@ -1,0 +1,66 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: float literals must have an integer part
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:265:67
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,.5,.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                   ^^
+    |
+help: must have an integer part
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(0.5,.5,.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                   +
+
+error: float literals must have an integer part
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:265:70
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,.5,.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                      ^^
+    |
+help: must have an integer part
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,0.5,.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                      +
+
+error: float literals must have an integer part
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:265:73
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,.5,.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                         ^^
+    |
+help: must have an integer part
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,.5,0.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                         +
+
+error: float literals must have an integer part
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:265:85
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,.5,.5)), 1e-6, .0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                                     ^^^^^^^^^^^
+    |
+help: must have an integer part
+    |
+265 |     assert!(compute_frozen_layer_conductivities(build(crop(0.,0.,(.5,.5,.5)), 1e-6, 0.0010000001)).unwrap().ssc_m_s.is_finite());
+    |                                                                                     +
+
+error[E0282]: type annotations needed
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:220:23
+    |
+220 |     let crop = |d, r, k| FrozenHydraulicKfactorSelector::Crop {
+    |                       ^
+...
+223 |         kfactor1: k.0,
+    |                   - type must be known at this point
+    |
+help: consider giving this closure parameter an explicit type
+    |
+220 |     let crop = |d, r, k: /* Type */| FrozenHydraulicKfactorSelector::Crop {
+    |                        ++++++++++++
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `openwepp` (test "frozen_hydraulic_producer_contract") due to 5 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --test frozen_hydraulic_producer_contract` exited with code 101

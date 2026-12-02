@@ -4,6 +4,8 @@ use super::super::*;
 mod frost;
 mod frost_entry;
 
+pub use frost_entry::compute_frozen_layer_conductivities;
+
 #[derive(Debug, Clone)]
 struct FrostLayerWaterState {
     layer_index: usize,
@@ -71,5 +73,4 @@ struct ActiveFrostTmpadjContext {
     random_roughness_m: f64,
 }
 
-impl Wb11HydrologyKernel {
-}
+impl Wb11HydrologyKernel {}

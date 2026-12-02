@@ -1,0 +1,130 @@
+{
+  "freeze_factor_selection": {
+    "cropland_annual_or_bare": {
+      "kf": 0.2,
+      "slot_1_based": 1
+    },
+    "cropland_perennial": {
+      "kf": 0.5,
+      "slot_1_based": 2
+    },
+    "cropland_tree_diameter": {
+      "kf": 0.8,
+      "slot_1_based": 3
+    },
+    "rangeland_bare": {
+      "kf": 0.2,
+      "slot_1_based": 1
+    },
+    "rangeland_grass": {
+      "kf": 0.5,
+      "slot_1_based": 2
+    },
+    "rangeland_tree": {
+      "kf": 0.8,
+      "slot_1_based": 3
+    }
+  },
+  "frsoil_heave_low_varsm": {
+    "fine": [
+      {
+        "branch": "heave_or_low_varsm",
+        "ice_m": 0.05,
+        "slks_m_s": 5e-07,
+        "varsm": -0.6055301625088001
+      }
+    ],
+    "harmonic_denominator_s": 100000.00000000001,
+    "ssc_m_s": 5e-07,
+    "sscv_m_s": 5e-07
+  },
+  "frsoil_ice_threshold_identity": {
+    "fine": [
+      {
+        "branch": "ice_threshold_identity",
+        "ice_m": 0.001,
+        "slks_m_s": 1e-06,
+        "varsm": null
+      }
+    ],
+    "harmonic_denominator_s": 50000.00000000001,
+    "ssc_m_s": 1e-06,
+    "sscv_m_s": 1e-06
+  },
+  "frsoil_regular_amplification": {
+    "fine": [
+      {
+        "branch": "saxfun_retained",
+        "ice_m": 0.0011,
+        "slks_m_s": 1.0250590005294084e-06,
+        "varsm": 0.37246983749119994
+      }
+    ],
+    "harmonic_denominator_s": 48777.68008883068,
+    "ssc_m_s": 1.0250590005294084e-06,
+    "sscv_m_s": 1.0250590005294084e-06
+  },
+  "frsoil_zero_tiny_harmonic": {
+    "tiny_and_regular": {
+      "note": "direct FRSOIL aggregation for fine K=[1e-12,1e-6] m/s",
+      "ssc_m_s": 5.000005e-07,
+      "sscv_m_s": 2e-06
+    },
+    "two_tiny": {
+      "ssc_m_s": 1e-12,
+      "sscv_m_s": 1e-12
+    },
+    "zero_and_tiny": {
+      "fine": [
+        {
+          "branch": "ice_threshold_identity",
+          "ice_m": 0.0,
+          "slks_m_s": 0.0,
+          "varsm": null
+        },
+        {
+          "branch": "ice_threshold_identity",
+          "ice_m": 0.0,
+          "slks_m_s": 0.0,
+          "varsm": null
+        }
+      ],
+      "harmonic_denominator_s": 0.0,
+      "ssc_m_s": 0.0,
+      "sscv_m_s": 0.0
+    }
+  },
+  "near_sand_tsaxwp_branch_coefficients": {
+    "saxA": 21.27090736400146,
+    "saxB": 0.11551907767721373,
+    "saxenp": -0.4648026462310413,
+    "saxfc": 0.022333083903838077,
+    "saxks_m_s": 0.07931668489172969,
+    "saxpor": 0.43571977510383814,
+    "saxwp": -0.008586776
+  },
+  "provenance": {
+    "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "sources": {
+      "frsoil": "src/frsoil.for:77-145",
+      "getFreezeCond": "src/getfreezecond.for:39-70",
+      "saxfun": "src/saxfun.for:72-140",
+      "saxpar": "src/saxpar.for:67-135"
+    },
+    "units": "conductivity m/s; depth m; normalized texture fractions"
+  },
+  "regular_coefficients": {
+    "saxA": 0.02494097417630729,
+    "saxB": 5.225960581527426,
+    "saxenp": 6.369199957963587,
+    "saxfc": 0.2527401894912,
+    "saxks_m_s": 2.2182319051690544e-06,
+    "saxpor": 0.39446983749119996,
+    "saxwp": 0.12175672
+  },
+  "saxfun_conditional_denominator": {
+    "branch": "conditional_denominator_zero",
+    "varkus_m_s": 2.218231905133637e-06,
+    "varwtp_m": -0.0
+  }
+}

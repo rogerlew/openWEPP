@@ -1,0 +1,12 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: expected `;`, found keyword `let`
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:30:6
+   |
+30 |     }
+   |      ^ help: add `;` here
+31 |     let nonfinite = |symbol, value| Wb11HydrologyKernelGuardError::NonFiniteStateSymbol {
+   |     --- unexpected token
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

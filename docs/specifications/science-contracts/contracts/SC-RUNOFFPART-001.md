@@ -667,17 +667,20 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 
 ### CLIM06 Deterministic Runoff Rule
 
-1. Active CLIM06 coupling is explicit when
-   `frost.options.frost_file_present = 1` and `frost.options.wintRed = 1`.
+1. Active CLIM06 coupling follows `SC-SNOWFREEZE-001#INV-SNOWFREEZE-009`:
+   runtime thermal/state triggers with `wintRed`; `frost_file_present` is
+   provenance only and cannot suppress standard coupling.
 2. Runoff reconciliation must consume frozen-soil effective infiltration
    capacity from `frost.runtime_infcap_frz` when active CLIM06 coupling is
    enabled.
 3. CLIM06 frozen-state domains are bounded and non-negative:
-   - `0 <= frost.runtime_dfrost <= 0.20`
-   - `0 <= frost.runtime_dthaw <= 0.20`
+   - `0 <= frost.runtime_dfrost <= profile_depth`
+   - `0 <= frost.runtime_dthaw <= profile_depth`
    - `frost.runtime_nft >= 0`
    - `frost.runtime_ws_frz >= 0`
-   - `0 <= frost.runtime_infcap_frz <= ssc`
+   - `frost.runtime_infcap_frz` is finite and non-negative; its frozen-hydraulic
+     upper behavior is governed by `SC-SOIL-001#INV-SOIL-006`/`OBL-SOIL-P-020`,
+     not the superseded scalar `<= ssc` envelope.
 4. Active-coupling missing/non-finite/out-of-domain frost controls or
    frozen-state runtime symbols are hard-fail runoff states; no fallback/default
    branch is allowed.

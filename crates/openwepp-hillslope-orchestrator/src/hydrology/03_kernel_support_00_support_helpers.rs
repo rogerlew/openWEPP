@@ -1,6 +1,5 @@
-
-use crate::winter_column::DirectSnowLayerState;
 use crate::runtime_inputs::SnowPhasePartitionModel;
+use crate::winter_column::DirectSnowLayerState;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct DirectSnowMeltHourDiagnostics {
@@ -142,21 +141,13 @@ mod tests {
 
         let redistribution =
             Wb11HydrologyKernel::redistribute_daily_signed_snowmelt(&mut hourly_state);
-        let routed_hourly_sum_m = hourly_state
-            .iter()
-            .map(|hourly| hourly.melt_m)
-            .sum::<f64>();
+        let routed_hourly_sum_m = hourly_state.iter().map(|hourly| hourly.melt_m).sum::<f64>();
 
-        assert!(
-            (redistribution.routed_melt_total_m - positive_pack_loss_m).abs() <= 1.0e-12
-        );
-        assert!(
-            (redistribution.snowpack_state_loss_m - positive_pack_loss_m).abs() <= 1.0e-12
-        );
+        assert!((redistribution.routed_melt_total_m - positive_pack_loss_m).abs() <= 1.0e-12);
+        assert!((redistribution.snowpack_state_loss_m - positive_pack_loss_m).abs() <= 1.0e-12);
         assert!((routed_hourly_sum_m - positive_pack_loss_m).abs() <= 1.0e-12);
         assert!(hourly_state.iter().all(|hourly| hourly.melt_m >= 0.0));
     }
-
 }
 
 #[derive(Debug, Clone)]
@@ -973,7 +964,6 @@ impl DirectSnowStage3Diagnostics {
             hourly_surface_energy: [DirectSnowSurfaceEnergyHourDiagnostics::zero(); 24],
         }
     }
-
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -1107,6 +1097,54 @@ pub struct DirectFrostLayerInput {
     pub bulk_density_kg_m3: f64,
     pub frozen_depth_m: f64,
     pub frozen_water_m: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FrozenHydraulicFineLayer {
+    pub fine_index: usize,
+    pub fgfrst: f64,
+    pub slfsd_m: f64,
+    pub slsic_m: f64,
+    pub slsw_theta: f64,
+    pub sltime_s: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FrozenHydraulicKfactorSelector {
+    Crop {
+        stem_diameter_m: f64,
+        perennial_root_mass_max: f64,
+        kfactor1: f64,
+        kfactor2: f64,
+        kfactor3: f64,
+    },
+    Range {
+        grass_height_m: f64,
+        shrub_height_m: f64,
+        tree_height_m: f64,
+        kfactor1: f64,
+        kfactor2: f64,
+        kfactor3: f64,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FrozenHydraulicLayerInput {
+    pub layer_index: usize,
+    pub frozen_bottom_layer_index: usize,
+    pub sand_fraction: f64,
+    pub clay_fraction: f64,
+    pub orgmat_fraction: f64,
+    pub thickness_m: f64,
+    pub unfrozen_ssc_m_s: f64,
+    pub kfactor_selector: FrozenHydraulicKfactorSelector,
+    pub fine_layers: Vec<FrozenHydraulicFineLayer>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FrozenHydraulicLayerOutput {
+    pub ssc_m_s: f64,
+    pub sscv_m_s: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1358,22 +1396,28 @@ pub(crate) struct FrostFineLayerDiagnosticState {
 
 const SNOW_RUNTIME_DEPTH_M_SYMBOL: &str = "snow.runtime_depth_m";
 const SNOW_RUNTIME_DENSITY_KG_M3_SYMBOL: &str = "snow.runtime_density_kg_m3";
-const SNOW_RUNTIME_SETTLE_DAY_COUNT_SYMBOL: &str = "snow.runtime_settle_day_count";const SNOW_HOURLY_MELT_ROOT: &str = "snow.hourly.melt_m";const SNOW_HOURLY_RAIN_ROOT: &str = "snow.hourly.rain_m";const SNOW_HOURLY_SNOWFALL_ROOT: &str = "snow.hourly.snowfall_m";
+const SNOW_RUNTIME_SETTLE_DAY_COUNT_SYMBOL: &str = "snow.runtime_settle_day_count";
+const SNOW_HOURLY_MELT_ROOT: &str = "snow.hourly.melt_m";
+const SNOW_HOURLY_RAIN_ROOT: &str = "snow.hourly.rain_m";
+const SNOW_HOURLY_SNOWFALL_ROOT: &str = "snow.hourly.snowfall_m";
 const SNOW_HOURLY_SUBLIMATION_ROOT: &str = "snow.hourly.sublimation_m";
 
 const WINTER_HOURLY_RAD_ROOT: &str = "winter.hourly.rad_mj_m2";
 const WINTER_HOURLY_AIR_TEMP_ROOT: &str = "winter.hourly.air_temp_c";
-const WINTER_HOURLY_CLOUD_ROOT: &str = "winter.hourly.cloud_fraction";const FROST_RUNTIME_FRDP_M_SYMBOL: &str = "frost.runtime_frdp_m";
+const WINTER_HOURLY_CLOUD_ROOT: &str = "winter.hourly.cloud_fraction";
+const FROST_RUNTIME_FRDP_M_SYMBOL: &str = "frost.runtime_frdp_m";
 const FROST_RUNTIME_THDP_M_SYMBOL: &str = "frost.runtime_thdp_m";
 const FROST_RUNTIME_TFRDP_M_SYMBOL: &str = "frost.runtime_tfrdp_m";
 const FROST_RUNTIME_TTHAWD_M_SYMBOL: &str = "frost.runtime_tthawd_m";
-const FROST_RUNTIME_FGTHWD_FLAG_SYMBOL: &str = "frost.runtime_fgthwd_flag";const FROST_RUNTIME_FINE_FGFRST_ROOT: &str = "frost.runtime_fgfrst";
+const FROST_RUNTIME_FGTHWD_FLAG_SYMBOL: &str = "frost.runtime_fgthwd_flag";
+const FROST_RUNTIME_FINE_FGFRST_ROOT: &str = "frost.runtime_fgfrst";
 const FROST_RUNTIME_FINE_SLFSD_M_ROOT: &str = "frost.runtime_slfsd_m";
 const FROST_RUNTIME_FINE_SLSIC_M_ROOT: &str = "frost.runtime_slsic_m";
 const FROST_RUNTIME_FINE_SLSW_THETA_ROOT: &str = "frost.runtime_slsw_theta";
 const FROST_RUNTIME_FINE_SLTIME_S_ROOT: &str = "frost.runtime_sltime_s";
 const FROST_RUNTIME_LAYER_YST_M_ROOT: &str = "frost.runtime_yst_m";
-const FROST_RUNTIME_LAYER_NWFRZZ_M_ROOT: &str = "frost.runtime_nwfrzz_m";const FROST_RUNTIME_SNOW_DEPTH_SYMBOL: &str = "snow.runtime_depth_m";
+const FROST_RUNTIME_LAYER_NWFRZZ_M_ROOT: &str = "frost.runtime_nwfrzz_m";
+const FROST_RUNTIME_SNOW_DEPTH_SYMBOL: &str = "snow.runtime_depth_m";
 const FROST_RUNTIME_RESIDUE_DEPTH_SYMBOL: &str = "frost.runtime_residue_depth_m";
 const FROST_LANDUSE_CLASS_PROXY_SYMBOL: &str = "landuse.class_proxy";
 const FROST_RUNTIME_TILLAGE_DEPTH_M: f64 = 0.20;
@@ -1406,16 +1450,15 @@ const SNOW_SUBLIMATION_MIN_AIR_TEMP_K: f64 = 173.15;
 const SNOW_SUBLIMATION_KPA_TO_PA: f64 = 1_000.0;
 const SNOW_SUBLIMATION_RHO_WATER_KG_M3: f64 = 1_000.0;
 const SNOW_SUBLIMATION_STAGE_B_ACTIVE_LAYER_DEPTH_M: f64 = 0.25;
-const SNOW_SUBLIMATION_STAGE_B_ICE_HEAT_CAPACITY_J_KG_K: f64 = 2_100.0;// UNIT-CONVERSION-ALLOW: mm_m_scale legacy minimum snow-depth threshold in meters, not conversion.
+const SNOW_SUBLIMATION_STAGE_B_ICE_HEAT_CAPACITY_J_KG_K: f64 = 2_100.0; // UNIT-CONVERSION-ALLOW: mm_m_scale legacy minimum snow-depth threshold in meters, not conversion.
 const SIMIMPL29_MIN_CONDUCTIVE_SNOW_DEPTH_M: f64 = 0.001;
 
-
 mod support_helpers_mod;
+pub(crate) use support_helpers_mod::DirectSnowStage3Resolution;
 pub use support_helpers_mod::{
     DirectKsatadjEffectiveConductivityInputs, DirectKsatadjEffectiveConductivityOutcome,
-    DirectKsatadjLayerInputs, DirectSnowDiagnosticCapture,
-    DirectSnowLiquidDispositionLedger, DirectSnowMassTransitionLedgerError,
-    DirectSnowMassTransitionLedgers, DirectSnowSolidToLiquidLedger,
-    DirectSnowStage3Outcome, DirectSnowVerboseDiagnostics,
+    DirectKsatadjLayerInputs, DirectSnowDiagnosticCapture, DirectSnowLiquidDispositionLedger,
+    DirectSnowMassTransitionLedgerError, DirectSnowMassTransitionLedgers,
+    DirectSnowSolidToLiquidLedger, DirectSnowStage3Outcome, DirectSnowVerboseDiagnostics,
+    compute_frozen_layer_conductivities,
 };
-pub(crate) use support_helpers_mod::DirectSnowStage3Resolution;
