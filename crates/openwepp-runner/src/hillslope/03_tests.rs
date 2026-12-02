@@ -32,6 +32,7 @@ mod tests {
     use std::io::Write;
     use std::path::Path;
     use std::sync::{Mutex, OnceLock};
+    use std::{cell::RefCell, rc::Rc};
 
     mod simimpl {
         include!("tests03/simimpl.rs");
@@ -3402,6 +3403,130 @@ mod tests {
         fs::remove_dir_all(run_dir).expect("remove owned fixture copy");
     }
 
+    fn assert_p313_compatibility_two_day_executor_carry(
+        frame: &mut DirectRunFrame,
+        builder: &DirectProductionDayInputBuilder,
+    ) {
+        let snow_before_day_input = Rc::new(RefCell::new(Vec::new()));
+        let committed_frames = Rc::new(RefCell::new(Vec::new()));
+        let snow_before_day_input_capture = Rc::clone(&snow_before_day_input);
+        let committed_frames_capture = Rc::clone(&committed_frames);
+        let execution = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                frame,
+                DirectPublicationRunMetadata {
+                    run_name: "p313-compatibility-frost-disabled-carry".to_string(),
+                    runtime_selection: "direct-production-executor".to_string(),
+                    output_policy: "test".to_string(),
+                },
+                |frame, day_index, lane_index| {
+                    snow_before_day_input_capture.borrow_mut().push((
+                        day_index,
+                        frame.lanes[lane_index].winter_column.snow.clone(),
+                    ));
+                    let day = builder
+                        .build(frame, day_index, lane_index)
+                        .map_err(|error| direct_publication_day_input_build_error(&error))?;
+                    let snow = day.snow_coupling_inputs.as_ref().expect(
+                        "each compatibility day retains the outer WINTER/snow input",
+                    );
+                    if day_index == 0 {
+                        assert!(
+                            snow.active_snow_coupling && snow.runtime_swe_after_m > 0.0,
+                            "the cold precipitation day executes snow and produces positive SWE"
+                        );
+                    }
+                    assert!(
+                        day.winter_frost_compute_inputs.is_none()
+                            && day.winter_frost_outcome.is_none(),
+                        "day {day_index} skips only FROSTN"
+                    );
+                    Ok(day)
+                },
+                |_row, _day_frame| Ok(()),
+                |frame, day_index, lane_index| {
+                    committed_frames_capture.borrow_mut().push((
+                        day_index,
+                        frame.lanes[lane_index].winter_column.clone(),
+                        frame.lanes[lane_index].subsurface_layers.clone(),
+                    ));
+                },
+            )
+            .expect("two compatibility cold days commit through the production executor");
+        assert_eq!(execution.report.day_frame_commit_count, 2);
+        let snow_before_day_input = snow_before_day_input.borrow();
+        let committed_frames = committed_frames.borrow();
+        assert_eq!(snow_before_day_input.len(), 2);
+        assert_eq!(committed_frames.len(), 2);
+        assert_eq!(
+            snow_before_day_input[1].1,
+            committed_frames[0].1.snow,
+            "day 1 must build from day 0's committed snow carry rather than a fresh seed"
+        );
+        assert!(
+            snow_before_day_input[1].1.runtime_swe_m > 0.0,
+            "the carried snow state remains positive when day 1 is built"
+        );
+        for (day_index, winter_column, subsurface_layers) in committed_frames.iter() {
+            assert!(
+                !winter_column.frost.active_frost_coupling
+                    && winter_column.frost.layer_shadows.is_empty()
+                    && winter_column.frost.fine_layers.is_empty(),
+                "committed day {day_index} has no FROSTN state"
+            );
+            assert!(subsurface_layers.iter().all(|layer| {
+                layer.frozen_depth_m.is_finite()
+                    && layer.frozen_water_m.is_finite()
+                    && layer.frozen_depth_m.to_bits() == 0.0_f64.to_bits()
+                    && layer.frozen_water_m.to_bits() == 0.0_f64.to_bits()
+            }), "committed day {day_index} retains exact zero per-layer frozen stores");
+        }
+    }
+
+    fn assert_compatibility_seed_custody(
+        actual_soil_water_m: f64,
+        actual_layers: &[DirectSubsurfaceLayerState],
+        canonical_seed: &DirectProductionTypedLayerSeed,
+    ) {
+        assert_eq!(
+            actual_soil_water_m.to_bits(),
+            canonical_seed.soil_water_m.to_bits(),
+            "compatibility seed retains the canonical normalized total store bit-for-bit"
+        );
+        assert_eq!(
+            actual_layers.len(),
+            canonical_seed.layers.len(),
+            "compatibility seed preserves canonical normalized grid cardinality"
+        );
+        for (layer_index, (actual, expected)) in actual_layers
+            .iter()
+            .zip(canonical_seed.layers.iter())
+            .enumerate()
+        {
+            for (field, actual, expected) in [
+                ("theta_m", actual.theta_m, expected.theta_m),
+                ("field_capacity_m", actual.field_capacity_m, expected.field_capacity_m),
+                ("upper_limit_m", actual.upper_limit_m, expected.upper_limit_m),
+                ("conductivity_m_s", actual.conductivity_m_s, expected.conductivity_m_s),
+                ("depth_m", actual.depth_m, expected.depth_m),
+                ("residual_theta", actual.residual_theta, expected.residual_theta),
+                ("frozen_depth_m", actual.frozen_depth_m, expected.frozen_depth_m),
+                ("frozen_water_m", actual.frozen_water_m, expected.frozen_water_m),
+                ("porosity", actual.porosity, expected.porosity),
+                ("field_capacity_theta", actual.field_capacity_theta, expected.field_capacity_theta),
+                ("coca", actual.coca, expected.coca),
+                ("lateral_conductivity_m_s", actual.lateral_conductivity_m_s, expected.lateral_conductivity_m_s),
+            ] {
+                assert_eq!(
+                    actual.to_bits(),
+                    expected.to_bits(),
+                    "compatibility layer {} must retain canonical normalized {field} bit-for-bit",
+                    layer_index + 1
+                );
+            }
+        }
+    }
+
     #[test]
     fn p313_compatibility_seed_retains_the_normalized_source_grid() {
         let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -3427,10 +3552,160 @@ mod tests {
         )
         .expect("compatibility seed");
         assert_eq!(seed.lanes[0].constructor.subsurface_layers.len(), 6);
+        let canonical_source =
+            openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime(
+                &inputs.soil,
+            )
+            .expect("canonical compatibility normalized source projection");
+        let canonical_compatibility_seed = super::direct_production_typed_layer_seed(
+            &canonical_source,
+            ExecutionLane::Daily,
+        )
+        .expect("canonical compatibility seed projection");
+        assert_compatibility_seed_custody(
+            seed.lanes[0].constructor.soil_water_m,
+            &seed.lanes[0].constructor.subsurface_layers,
+            &canonical_compatibility_seed,
+        );
         assert_eq!(
             seed.lanes[0].day_input.snow_frost.startup_frost_dispatch_enabled,
-            None
+            Some(false),
+            "the proven V9002/default/no-operation/zero-frost compatibility conjunction must suppress only FROSTN"
         );
+        let setup = build_static_hillslope_runtime_setup(
+            &request,
+            &inputs,
+            &sidecars,
+            HillslopeRuntimeSelection::DirectProductionExecutor,
+        )
+        .expect("compatibility setup");
+        let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+            output_hillslope_id: targets.output_hillslope_id,
+            lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+            day_count: 2,
+            seed_authority: &seed,
+        })
+        .expect("compatibility frame");
+        let initial_frost = &frame.lanes[0].winter_column.frost;
+        assert!(
+            [
+                initial_frost.dfrost_m,
+                initial_frost.ws_frz_m,
+                initial_frost.frdp_m,
+                initial_frost.frwatc_frozen_water_before_m,
+                initial_frost.frwatc_frozen_water_after_m,
+            ]
+            .into_iter()
+            .all(|value| value.is_finite() && value.to_bits() == 0.0_f64.to_bits())
+        );
+        assert!(
+            initial_frost.layer_shadows.is_empty() && initial_frost.fine_layers.is_empty(),
+            "the compatibility cold start has no hidden per-layer frozen state"
+        );
+        let builder = DirectProductionDayInputBuilder::new(
+            &climate,
+            &setup.execution_state.climate_span,
+            &seed,
+        )
+        .expect("compatibility day builder");
+        assert_p313_compatibility_two_day_executor_carry(&mut frame, &builder);
+    }
+
+    #[test]
+    fn compatibility_frost_dispatch_exception_rejects_every_near_miss() {
+        let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+        let request = HillslopeRunRequest { run_dir, run_file: PathBuf::from("p313.run.toml"), output_dir: std::env::temp_dir().join("p313-compatibility-frost-near-misses"), sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None };
+        let inputs = load_hillslope_run_inputs(&request).expect("p313 inputs");
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+        let frost = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_frost_runtime(&sidecars.frost).expect("frost projection");
+        let projection = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime(&inputs.soil).expect("soil projection");
+        let eligible = |soil: &openwepp_input_contract::parsers::soil::SoilProfile, management: &openwepp_input_contract::parsers::management::ManagementParseOutput, projection: &openwepp_hillslope_orchestrator::runtime_inputs::TypedSoilWb11RuntimeProjection, frost, lane, cadence| {
+            let seed = super::direct_production_typed_layer_seed(projection, cadence).expect("layer seed");
+            super::direct_production_compatibility_frost_dispatch_is_disabled(&super::DirectProductionCompatibilityFrostDispatchInputs {
+                soil, management, soil_projection: projection, layer_seed: &seed, frost_projection: &frost,
+                execution_lane: cadence, contributor_ofe_count: lane, startup_selected: false,
+            })
+        };
+        assert!(eligible(&inputs.soil, &inputs.management, &projection, frost, 1, ExecutionLane::Daily));
+        let selection_seed = super::direct_production_typed_layer_seed(&projection, ExecutionLane::Daily)
+            .expect("selected-startup comparison seed");
+        assert!(!super::direct_production_compatibility_frost_dispatch_is_disabled(
+            &super::DirectProductionCompatibilityFrostDispatchInputs {
+                soil: &inputs.soil,
+                management: &inputs.management,
+                soil_projection: &projection,
+                layer_seed: &selection_seed,
+                frost_projection: &frost,
+                execution_lane: ExecutionLane::Daily,
+                contributor_ofe_count: 1,
+                startup_selected: true,
+            },
+        ));
+        let mut ksflag = inputs.soil.clone(); ksflag.ksflag = true;
+        assert!(!eligible(&ksflag, &inputs.management, &projection, frost, 1, ExecutionLane::Daily));
+        let mut version = inputs.soil.clone(); version.datver = openwepp_input_contract::parsers::soil::SoilDatver::V9003;
+        assert!(!eligible(&version, &inputs.management, &projection, frost, 1, ExecutionLane::Daily));
+        assert!(!eligible(&inputs.soil, &inputs.management, &projection, frost, 2, ExecutionLane::Daily));
+        assert!(!eligible(&inputs.soil, &inputs.management, &projection, frost, 1, ExecutionLane::Hourly));
+        let cutoff = openwepp_hillslope_orchestrator::STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H / 3.6e6;
+        for value in [cutoff, cutoff * 0.5, f64::NAN] { let mut candidate = projection.clone(); candidate.layers[0].ssc_m_s = value; assert!(!eligible(&inputs.soil, &inputs.management, &candidate, frost, 1, ExecutionLane::Daily)); }
+        let mut operation = inputs.management.clone(); operation.section_counts.nop = 1;
+        assert!(!eligible(&inputs.soil, &operation, &projection, frost, 1, ExecutionLane::Daily));
+        let mut surface = inputs.management.clone(); surface.section_counts.nseq = 1;
+        assert!(!eligible(&inputs.soil, &surface, &projection, frost, 1, ExecutionLane::Daily));
+        let mut operation_registry = inputs.management.clone();
+        operation_registry.registries.operations.push(
+            openwepp_input_contract::parsers::management::OperationScenario {
+                meta: openwepp_input_contract::parsers::management::ScenarioMeta {
+                    name: "compatibility-negative-operation".to_string(),
+                    description: [String::new(), String::new(), String::new()],
+                    landuse: 1,
+                },
+                data: openwepp_input_contract::parsers::management::OperationScenarioData::Cropland(
+                    openwepp_input_contract::parsers::management::OperationCroplandData {
+                        mfo1: 0.0, mfo2: 0.0, numof: 0, pcode: 0, cltpos: None,
+                        effect_line: Vec::new(), extension_lines: Vec::new(),
+                    },
+                ),
+            },
+        );
+        assert!(!eligible(&inputs.soil, &operation_registry, &projection, frost, 1, ExecutionLane::Daily));
+        let mut surface_registry = inputs.management.clone();
+        surface_registry.registries.surfaces.push(
+            openwepp_input_contract::parsers::management::SurfaceScenario {
+                meta: openwepp_input_contract::parsers::management::ScenarioMeta {
+                    name: "compatibility-negative-surface".to_string(),
+                    description: [String::new(), String::new(), String::new()],
+                    landuse: 1,
+                },
+                ntill: 0,
+                operations: Vec::new(),
+            },
+        );
+        assert!(!eligible(&inputs.soil, &surface_registry, &projection, frost, 1, ExecutionLane::Daily));
+        let mut aggregate = frost; aggregate.ws_frz_m = f64::from_bits(1);
+        assert!(!eligible(&inputs.soil, &inputs.management, &projection, aggregate, 1, ExecutionLane::Daily));
+        let mut aggregate_frdp = frost; aggregate_frdp.frdp_m = f64::from_bits(1);
+        assert!(!eligible(&inputs.soil, &inputs.management, &projection, aggregate_frdp, 1, ExecutionLane::Daily));
+        let mut frozen_projection = projection.clone();
+        let mut frozen_seed = super::direct_production_typed_layer_seed(&frozen_projection, ExecutionLane::Daily).expect("layer seed");
+        frozen_seed.layers[0].frozen_water_m = f64::from_bits(1);
+        assert!(!super::direct_production_compatibility_frost_dispatch_is_disabled(&super::DirectProductionCompatibilityFrostDispatchInputs {
+            soil: &inputs.soil, management: &inputs.management, soil_projection: &frozen_projection,
+            layer_seed: &frozen_seed, frost_projection: &frost, execution_lane: ExecutionLane::Daily,
+            contributor_ofe_count: 1, startup_selected: false,
+        }));
+        frozen_projection.layers.clear();
+        let empty_seed = super::direct_production_typed_layer_seed(&projection, ExecutionLane::Daily).expect("nonempty comparison seed");
+        assert!(!super::direct_production_compatibility_frost_dispatch_is_disabled(&super::DirectProductionCompatibilityFrostDispatchInputs {
+            soil: &inputs.soil, management: &inputs.management, soil_projection: &frozen_projection,
+            layer_seed: &empty_seed, frost_projection: &frost, execution_lane: ExecutionLane::Daily,
+            contributor_ofe_count: 1, startup_selected: false,
+        }));
+        assert!(!openwepp_hillslope_orchestrator::startup_scon_conductivity_estimation_is_absent(f64::NAN, 1.0e-6));
     }
 
     #[test]
@@ -3618,7 +3893,7 @@ mod tests {
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
         let default_run_dir = copy_fixture_to_temp(&source, "compatibility_p313_day74_control");
-        let default_error = execute_hillslope_run_with_runtime_policy(
+        let default_result = execute_hillslope_run_with_runtime_policy(
             &HillslopeRunRequest {
                 run_dir: default_run_dir.clone(),
                 run_file: PathBuf::from("p313.run.toml"),
@@ -3633,8 +3908,14 @@ mod tests {
                 HillslopeDefaultRuntimeActivation::default(),
             ),
         )
-        .expect_err("the preserved default-compatibility p313 failure must remain visible");
-        eprintln!("P313_COMPATIBILITY_CONTROL={default_error}");
+        ;
+        let default_report = default_result.unwrap_or_else(|error| {
+            panic!("actual compatibility p313 execution must complete the full trajectory: {error}")
+        });
+        let default_manifest = read_manifest_json(&default_report);
+        assert_json_i64(&default_manifest, "/execution_provenance/executed_day_count", 2191);
+        assert_json_i64(&default_manifest, "/wb13_publication/row_count", 2191);
+        assert_eq!(default_manifest.pointer("/wb13_publication/sim_day_index_monotonic").and_then(serde_json::Value::as_bool), Some(true));
         let compatibility_operands = take_mofe_mi_test_operand_captures();
         MofeMiTestOperandCaptureGuard::capture_through_day(83);
         let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_p313_day74");
@@ -3647,7 +3928,7 @@ mod tests {
             );
         fs::write(&run_path, runfile).expect("write temporary baseline-IDAT selector");
 
-        let optin_error = execute_hillslope_run_with_runtime_policy(
+        let optin_report = execute_hillslope_run_with_runtime_policy(
             &HillslopeRunRequest {
                 run_dir: run_dir.clone(),
                 run_file: PathBuf::from("p313.run.toml"),
@@ -3662,14 +3943,35 @@ mod tests {
                 HillslopeDefaultRuntimeActivation::default(),
             ),
         )
-        .expect_err("RED: actual opt-in p313 execution must complete the full trajectory");
+        .unwrap_or_else(|error| panic!("actual opt-in p313 execution must complete the full trajectory: {error}"));
         let optin_operands = take_mofe_mi_test_operand_captures();
         let optin_zero_k_sources = take_zero_k_source_test_captures();
         let optin_tlive_receipts = take_baseline_idat_tlive_test_receipts();
+        assert!(optin_report.output_pass.is_file());
+        let manifest = read_manifest_json(&optin_report);
+        assert_json_i64(&manifest, "/execution_provenance/executed_day_count", 2191);
+        assert_json_i64(&manifest, "/wb13_publication/row_count", 2191);
+        assert_eq!(
+            manifest.pointer("/wb13_publication/sim_day_index_monotonic").and_then(serde_json::Value::as_bool),
+            Some(true),
+            "completed full chronology must retain monotonic publication keys"
+        );
+        let provenance_path = optin_report
+            .output_pass
+            .parent()
+            .expect("published PASS parent")
+            .join("H313.water-balance-provenance.jsonl");
+        let provenance = fs::read_to_string(&provenance_path)
+            .unwrap_or_else(|error| panic!("actual full-run water-balance provenance at {}: {error}", provenance_path.display()));
+        let rows = provenance.lines().map(|line| serde_json::from_str::<serde_json::Value>(line).expect("provenance row JSON")).collect::<Vec<_>>();
+        assert_eq!(rows.len(), 2191, "full chronology provenance rows");
+        for (offset, row) in rows.iter().enumerate() {
+            assert_eq!(row["sim_day_index"].as_u64(), Some((offset + 1) as u64));
+        }
         let capture = serde_json::json!({
-            "schema": "openwepp-zero-k-p313-mofe-identity-red-v2",
-            "compatibility_error": default_error.to_string(),
-            "optin_error": optin_error.to_string(),
+            "schema": "openwepp-zero-k-p313-mofe-identity-completion-v3",
+            "compatibility_manifest": default_report.manifest_path,
+            "optin_manifest": optin_report.manifest_path,
             "compatibility_precheck_operands": compatibility_operands,
             "optin_precheck_operands": optin_operands,
             "optin_actual_zero_k_sources": optin_zero_k_sources,
@@ -3679,8 +3981,7 @@ mod tests {
             fs::write(&path, format!("{}\n", serde_json::to_string_pretty(&capture).expect("serialize M-I RED capture")))
                 .expect("write requested M-I RED capture");
         }
-        eprintln!("ZERO_K_MI_RED_CAPTURE={}", serde_json::to_string(&capture).expect("serialize M-I RED capture"));
-        panic!("RED: actual opt-in p313 execution must complete the full trajectory: {optin_error}");
+        eprintln!("ZERO_K_MI_COMPLETION_CAPTURE={}", serde_json::to_string(&capture).expect("serialize M-I completion capture"));
     }
 
     #[test]

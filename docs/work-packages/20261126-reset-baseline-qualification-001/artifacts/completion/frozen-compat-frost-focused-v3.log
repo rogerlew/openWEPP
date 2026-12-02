@@ -1,0 +1,53 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID a1fcbaec-57a7-469d-8c2f-fd369bf6cc62 with nextest profile: default
+    Starting 1 test across 1 binary (208 tests skipped)
+        FAIL [   0.020s] (1/1) openwepp-runner hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid' (3231751) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3430:9:
+    assertion `left == right` failed: the proven V9002/default/no-operation/zero-frost compatibility conjunction must suppress only FROSTN
+      left: None
+     right: Some(false)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.021s] 1 test run: 0 passed, 1 failed, 208 skipped
+        FAIL [   0.020s] (1/1) openwepp-runner hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid' (3231751) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3430:9:
+    assertion `left == right` failed: the proven V9002/default/no-operation/zero-frost compatibility conjunction must suppress only FROSTN
+      left: None
+     right: Some(false)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

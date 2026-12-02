@@ -7,7 +7,7 @@
     "base_ref": "15763d7f6d5d4125333d9b7583424c714f5f5ea4",
     "legacy_catalog_sha256": "063bfb0d3b63b1aa5abccdf877e97ffd3fa447b08458aced723963e8461c3a64"
   },
-  "previous_generation_id": "eace3e65dd7946c7285e477769c924c0ca2ab934ec2633c53b594ba5129f816c",
+  "previous_generation_id": "9f248e3fb33a251cc341239ac8cb2e17bdb0ee04ea4083bd1679318fc9d4e042",
   "sources": {
     "assurance/v2/README.md": "44a10480c37ac73435885bad01d26688bcd8da43c749991a21fd68ac00bd5942",
     "assurance/v2/catalog.yaml": "1289473939310b18a3a0ef1c14a6947a02aa5e6bac3a590ac66017f2a7877311",
@@ -71,7 +71,7 @@
     "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "ca68dc55251e2265e454e31991b2ba2a6fc0d6db33d15fda5e95087a48dc954e",
     "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "45c93235bd011675d2f89b98c1ecf9963e1212fb95bdacde15fccec213f4b559",
     "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "95b52d75170c1a3f588c2ab0b801508e147bc27d4a2aed562ed7262c945f2468",
-    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "be7648c167f2d26dc070d170a6f03eab6f2c560b2b19890adde35628aeadefe4",
+    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "043a74fe163fa88e68540b473b5d1ae6071610466e593fb9be6792ac272222c6",
     "docs/work-packages/20260625-snowfrost-fidelity-i0-non-snotel-rubric-baseline-001/artifacts/non_snotel_rubric_baseline.json": "b3806ced25cf01eb4c7558eee8e9d7f3f486633aa708e93dbe63b115e76a8930",
     "docs/work-packages/20260627-snowdensity-10-3-5b-hourly-partition-jennings-validation-001/artifacts/jennings-validation-report.json": "f5d261379f2aaed862a4ad6734e76e3d8123f56df46ca7739fa2fab86c2d6ef8",
     "docs/work-packages/20260628-snowdensity-10-3-19-harder-pomeroy-default-activation-001/artifacts/harder-pomeroy-default-activation.json": "f511c11d73b2a0b03cb7ef8f573ddc9309ffd336f2790cd1218514a74565747a",
@@ -135,7 +135,7 @@
   "review_locks": {
     "assurance/v2/reports/linear-groundwater-reservoir-recurrence/review.lock.json": "ac2dc30278685b4e3dc6e50b49dcf0960ffe1eaaa10bef29a335e4d455d71b31",
     "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "b3b5bf85df9457c76b7de2a8617ed4bfb67a12e642314e3835015f0fe8212326",
-    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "cd7704d99739032f712a1f9ffd6dae24e98830a925800c02984138c64df66b53"
+    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "ffa362d006af8def1299440c0ca2b1917e7b69fb822908aa8cd9e2891cfb6085"
   },
-  "generation_id": "9f248e3fb33a251cc341239ac8cb2e17bdb0ee04ea4083bd1679318fc9d4e042"
+  "generation_id": "ccabf509f9c60f1531d2d869552fec19b591fa19c83392f3a512cfb69711fd68"
 }

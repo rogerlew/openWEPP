@@ -1,0 +1,25 @@
+{
+  "source_commit": "1dbc72888211541ef835e8a60fa6f44fae8451d8",
+  "argv": [
+    "tools/dev/heavy",
+    "cargo",
+    "test",
+    "--release",
+    "--no-run",
+    "--lib",
+    "-p",
+    "openwepp-runner",
+    "-p",
+    "openwepp-hillslope-orchestrator",
+    "--message-format=json"
+  ],
+  "exit_code": 0,
+  "jsonl_sha256": "fe3b6ebc118140de00b8d6f712f6ea18dfaf967e462f345c0d0dd1da0dfedbb6",
+  "binary_sha256": {
+    "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_hillslope_orchestrator-5a2c5d02f38f87af": "b2b120506bcfa416dd24691baa5bcb8b413f024e15639e6bbddb3e69d2e0dae8",
+    "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_runner-815805874adf96cd": "3b6f045ef6f3e326a78b4f6495a8ae1a3cc7a7d29b41736318bfb1dd442f826a"
+  },
+  "cargo_target_dir": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+  "tmpdir": "/workdir/.cache/ow-cold",
+  "cargo_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+}

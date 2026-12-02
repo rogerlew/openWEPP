@@ -1,0 +1,12 @@
+{
+  "input_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+  "rows": 2191,
+  "index_range": [1, 2191],
+  "ofe_ids": [1],
+  "inactive_router_only": true,
+  "frozen_fields_all_zero": true,
+  "max_abs_inactive_single_ofe_raw_residual_mm": 1.4195762620961005e-13,
+  "sum_raw_residual_mm": -3.5059889827012847e-13,
+  "max_abs_pre_to_prior_post_liquid_mm": 0.0,
+  "scope": "one preserved direct-production process only; no selector comparison or repeat-run determinism claim"
+}

@@ -164,6 +164,24 @@ enum FcWpRockMultiplierPolicy {
 const WB13_PROFILE_LAYER_THICKNESS_M: f64 = 0.2;
 const LEGACY_INPUT_DELTA_EPS_M: f64 = 0.001;
 const PROFILE_FC_TAIL_TOLERANCE_MM: f64 = 1.0e-9;
+/// `scon.for` conductivity-estimation cutoff for `solwpv >= 2006`.
+pub const STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H: f64 = 0.000_000_108_01;
+
+/// Whether the normalized conductivity proves the legacy SCON estimation
+/// override is absent for the given soil-version lineage.
+#[must_use]
+pub fn startup_scon_conductivity_estimation_is_absent(solwpv: f64, ssc_m_s: f64) -> bool {
+    if !solwpv.is_finite() {
+        return false;
+    }
+    let ssc_mm_h = ssc_m_s * 3.6e6;
+    ssc_mm_h.is_finite()
+        && if solwpv >= 2006.0 {
+            ssc_mm_h > STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H
+        } else {
+            ssc_mm_h >= 0.0701
+        }
+}
 
 /// Immutable INPUT-normalized source layer retained for default-startup TILAGE.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -298,10 +316,10 @@ pub fn project_default_startup_tillage_grid(
         if !layer.lateral_ssh_m_s.is_finite() || layer.lateral_ssh_m_s <= 0.0 {
             return Err(StartupTillageGridError::InvalidLateralConductivity { layer_index: index });
         }
-        let ssc_mm_h = layer.unfrozen_ssc_m_s * 3.6e6;
-        if (input.solwpv >= 2006 && ssc_mm_h <= 0.000_000_108_01)
-            || (input.solwpv < 2006 && ssc_mm_h < 0.0701)
-        {
+        if !startup_scon_conductivity_estimation_is_absent(
+            f64::from(input.solwpv),
+            layer.unfrozen_ssc_m_s,
+        ) {
             return Err(
                 StartupTillageGridError::UnsupportedSconConductivityEstimation {
                     layer_index: index,

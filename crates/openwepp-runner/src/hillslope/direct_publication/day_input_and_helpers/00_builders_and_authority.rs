@@ -947,7 +947,7 @@ fn direct_production_typed_lane_seed_authority(
     } else {
         None
     };
-    let soil_projection = if let Some(depths_m) = startup_tillage_depths_m {
+    let mut soil_projection = if let Some(depths_m) = startup_tillage_depths_m {
         openwepp_hillslope_orchestrator::project_default_startup_tillage_soil_wb11_runtime(
             soil,
             Some(depths_m),
@@ -995,6 +995,20 @@ fn direct_production_typed_lane_seed_authority(
             detail: error.to_string(),
         }
     })?;
+    if direct_production_compatibility_frost_dispatch_is_disabled(
+        &DirectProductionCompatibilityFrostDispatchInputs {
+            soil,
+            management,
+            soil_projection: &soil_projection,
+            layer_seed: &layer_seed,
+            frost_projection: &frost_projection,
+            execution_lane,
+            contributor_ofe_count,
+            startup_selected,
+        },
+    ) {
+        soil_projection.startup_frost_dispatch_enabled = Some(false);
+    }
     let lane_substeps = project_typed_wb11_lane_substeps(execution_lane, contributor_ofe_count)?;
     let erosion_geometry = direct_production_typed_erosion_geometry_authority(&slope_projection)?;
     let erosion = direct_production_typed_erosion_authority(
@@ -1065,6 +1079,88 @@ fn direct_production_typed_lane_seed_authority(
         )?,
         ofe_routing,
     })
+}
+
+/// The compatibility carve-out is intentionally narrower than a `ksflag`
+/// policy: it is the exact pre-WINTER custody conjunction in
+/// `OBL-SNOWFREEZE-P-074`, and must never erase or reinterpret evolved state.
+struct DirectProductionCompatibilityFrostDispatchInputs<'a> {
+    soil: &'a SoilProfile,
+    management: &'a ManagementParseOutput,
+    soil_projection: &'a TypedSoilWb11RuntimeProjection,
+    layer_seed: &'a DirectProductionTypedLayerSeed,
+    frost_projection:
+        &'a openwepp_hillslope_orchestrator::runtime_inputs::TypedFrostRuntimeProjection,
+    execution_lane: ExecutionLane,
+    contributor_ofe_count: usize,
+    startup_selected: bool,
+}
+
+fn direct_production_compatibility_frost_dispatch_is_disabled(
+    inputs: &DirectProductionCompatibilityFrostDispatchInputs<'_>,
+) -> bool {
+    let one_ofe = inputs.soil.ntemp == 1
+        && inputs.soil.ofes.len() == 1
+        && inputs.contributor_ofe_count == 1
+        && inputs.management.topology_count == 1
+        && inputs.management.schedule.ofe_initial_refs.len() == 1
+        && inputs
+            .management
+            .schedule
+            .slots
+            .iter()
+            .all(|slot| slot.ofe_index == 0);
+    let no_operation_or_surface_sequence = inputs.management.registries.operations.is_empty()
+        && inputs.management.registries.surfaces.is_empty()
+        && inputs.management.section_counts.nop == 0
+        && inputs.management.section_counts.nseq == 0;
+    let zero_initial_frozen_state = [
+        inputs.frost_projection.dfrost_m,
+        inputs.frost_projection.dthaw_m,
+        inputs.frost_projection.nft,
+        inputs.frost_projection.ws_frz_m,
+        inputs.frost_projection.frwatc_frozen_water_before_m,
+        inputs.frost_projection.frwatc_frozen_water_after_m,
+        inputs.frost_projection.frdp_m,
+        inputs.frost_projection.thdp_m,
+        inputs.frost_projection.tfrdp_m,
+        inputs.frost_projection.tthawd_m,
+        inputs.frost_projection.fgthwd_flag,
+        inputs.frost_projection.frwatc_freeze_debit_m,
+        inputs.frost_projection.frwatc_thaw_credit_m,
+        inputs.frost_projection.frwatc_net_liquid_delta_m,
+        inputs.frost_projection.infcap_frz_m_s,
+        inputs.frost_projection.total_fine_layer_count,
+    ]
+    .into_iter()
+    .all(|value| value.is_finite() && value.to_bits() == 0.0_f64.to_bits());
+    let zero_initial_frozen_layers = !inputs.layer_seed.layers.is_empty()
+        && inputs.layer_seed.layers.iter().all(|layer| {
+            layer.frozen_depth_m.is_finite()
+                && layer.frozen_water_m.is_finite()
+                && layer.frozen_depth_m.to_bits() == 0.0_f64.to_bits()
+                && layer.frozen_water_m.to_bits() == 0.0_f64.to_bits()
+        });
+    let scon_override_absent = !inputs.soil_projection.layers.is_empty()
+        && inputs.soil_projection.layers.iter().all(|layer| {
+            openwepp_hillslope_orchestrator::startup_scon_conductivity_estimation_is_absent(
+                inputs.soil_projection.solwpv,
+                layer.ssc_m_s,
+            )
+        });
+
+    !inputs.startup_selected
+        && matches!(inputs.execution_lane, ExecutionLane::Daily)
+        && matches!(
+            inputs.soil.datver,
+            openwepp_input_contract::parsers::soil::SoilDatver::V9002
+        )
+        && one_ofe
+        && !inputs.soil.ksflag
+        && no_operation_or_surface_sequence
+        && zero_initial_frozen_state
+        && zero_initial_frozen_layers
+        && scon_override_absent
 }
 
 fn direct_production_optional_lane_routing_coefficient_authority(

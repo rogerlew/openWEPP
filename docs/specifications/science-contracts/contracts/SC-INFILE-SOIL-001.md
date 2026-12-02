@@ -4,7 +4,7 @@ title: Soil Input Parser Contract (.sol)
 status: in_review
 maturity: draft
 owner: openWEPP
-contract_version: 0.1.15
+contract_version: 0.1.16
 evidence_mode: Static
 last_updated_utc: 2026-12-01T00:00:00Z
 ---
@@ -266,13 +266,14 @@ dimensionless, and forwarding performs no unit conversion.
 | Gap ID | Statement | Evidence | Disposition |
 | --- | --- | --- | --- |
 | `SOL-GAP-001` | Runtime export precedence for duplicated measured vs Rosetta `wp`/`fc` fields is ratified in `D-SOL-004`; non-runtime downstream interaction policy outside parser-to-runtime seam remains partially unspecified. | `[DIRECT][E-SPEC-SOL-01]`, `[DIRECT][E-OW-SOIL-SEAM-01]`, `[INFERENCE][E-SURVEY-SOL-01]` | `HOLD` |
-| `SOL-GAP-002` | `ksflag` frost/freeze suppression behavior is documented as build-specific in current WEPP-Forest usage and is not yet formalized as a portable parser-contract compatibility rule. | `[DIRECT][E-SPEC-SOL-01]`, `[INFERENCE][E-WF-SOL-01]` | `HOLD` |
+| `SOL-GAP-002` | `ksflag` frost/freeze suppression behavior remains unformalized as a portable parser-contract compatibility rule. `SC-SNOWFREEZE-001#OBL-SNOWFREEZE-P-074` admits only its fully evidenced `9002` single-OFE, default-no-operation, zero-initial-frost, SCON-override-absent conjunction; it does not close or generalize this gap. | `[DIRECT][E-SPEC-SOL-01]`, `[INFERENCE][E-WF-SOL-01]` | `HOLD` |
 | `SOL-GAP-003` | Operational policy for `9005` revegetation controls (`uksat`, `lkeff`, `texid_enum`) is partially wepppy-derived and needs finalized openWEPP authority language. | `[DIRECT][E-SPEC-SOL-01]`, `[DIRECT][E-WP-SOL-01]` | `HOLD` |
 
 ## 14. Revision History
 
 | Date UTC | Version | Change |
 | --- | --- | --- |
+| `2026-12-01` | `0.1.16` | COMPATFROST01 amendment records that the `SC-SNOWFREEZE-001#OBL-SNOWFREEZE-P-074` compatibility exception is a pinned runtime conjunction, not portable `ksflag` parser semantics; `SOL-GAP-002` remains HOLD. |
 | `2026-12-01` | `0.1.15` | STARTUPGRID02 amendment: makes selected-startup `ssc`/`ui_ssh` finite-positive domain explicit, retaining baseline `ksat>0` and anisotropy `>0` authority and requiring layer-indexed failure before TILAGE/SCON publication. |
 | `2026-12-01` | `0.1.14` | STARTUPGRID01 amendment: admits only the selected `9002` single-OFE default-TILAGE lane, carries independent normalized vertical `ssc` and horizontal `ui_ssh` through the split/SCON seed, makes `ksflag` binary and separates its FROSTN effect from snow/WINTER; unsupported selected modes fail closed without compatibility fallback. |
 | `2026-12-01` | `0.1.13` | Corrected baseline-authoritative `ksatfac`/`ksatrec` dimensions to dimensionless and documented historical raw-field labels as no-conversion compatibility spelling; active-9001 positivity is runtime-only. `lkeff`/`keff` remain mm/h. No parser, runtime, or public input-token behavior changed. |

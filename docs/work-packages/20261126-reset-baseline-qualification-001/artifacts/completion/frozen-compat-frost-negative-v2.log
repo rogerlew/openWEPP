@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.06s
+────────────
+ Nextest run ID d6e03baa-930e-4eda-9ca5-390870ae66cf with nextest profile: default
+    Starting 1 test across 1 binary (209 tests skipped)
+        FAIL [   0.013s] (1/1) openwepp-runner hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 209 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss' (3249629) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3495:87:
+    layer seed: RuntimeSurfaceFailure { surface: "wb11_seed", detail: "HS-SIMPIPE-E-001 typed WB11 initial storage requires at least one layer" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.015s] 1 test run: 0 passed, 1 failed, 209 skipped
+        FAIL [   0.013s] (1/1) openwepp-runner hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 209 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::compatibility_frost_dispatch_exception_rejects_every_near_miss' (3249629) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3495:87:
+    layer seed: RuntimeSurfaceFailure { surface: "wb11_seed", detail: "HS-SIMPIPE-E-001 typed WB11 initial storage requires at least one layer" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

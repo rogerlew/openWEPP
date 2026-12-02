@@ -1,85 +1,40 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — owner adopted frozen-hydraulic next scope; implementation active; qualification HOLD.**
-The adopted baseline-IDAT zero-TLIVE lane and narrow Daily
-inactive proof are implemented and independently accepted within scope.
-**FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
-Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`.
-Latest test-only prefix source: `54150518611d078a8b58501cd157973dcd9b4cb1`.
-Isolated frozen-hydraulic producer accepted and preserved at `98b70005b`
-(no production caller yet). The previously integrated runtime was full-tested at
-`79b4d80ea15633529ab4da9e8e3b8900b5199044`; earlier contract correction is
-`5f2c68e5011b55d30cfb6925a590a474d54f07b9`. Retained full
-workspace **2,504 executed / 2,502 PASS / 2 FAIL / 36 skipped**, 760.764 test
-seconds, exit100. The two retained failures are compatibility p313 at day74
-and opt-in p313 at day84. The earlier assurance ancestry failure is resolved.
-No push; separate `/workdir/openWEPP` untouched; authentic campaign **0/12**.
+Status: **2026-12-01 — implementation active; FULL REGRESSION FAIL / qualification HOLD.**
+Only mutable checkout is `/workdir/openWEPP-ecohydrology-reset`, existing branch.
+Last full-tested source **1dbc72888211541ef835e8a60fa6f44fae8451d8** has independently
+accepted bounded selected startup corrections. Full regression: **2524 executed,
+2522 PASS, 2 FAIL, 37 skipped**, 760.583 test seconds, exit100. Compatibility
+p313 still fails at day74. Selected p313 actually completed all2191 OFE-days,
+but its stale `expect_err` makes the completion harness FAIL; no workflow PASS.
+Independent QA verifies contiguous2191 days, exact interday liquid carry, zero
+frozen custody and maximum raw closure residual1.4195762620961005e-13mm.
 
-Performance targets remain **500us CPU /550us wall per completed OFE-day**,
-182.625 CPU /210 wall seconds per ten-OFE-century; native ET250us, cold
-750/1500/2500us, RSS128+16/OFE MiB, scaling<=12/<=2.2. The actual opt-in
-83-day prefix now measures **226.1904us CPU/completed OFE-day**, including
-process startup, setup, executor, closure and output costs without subtraction.
-Five independent processes: CPU214.65–241.10us/day, wall244.80–247.67us/day,
-peak RSS35.84375MiB. One preceding correctness warmup also passed; all six
-produce identical WAT/PASS/provenance bytes. Independent source/output/conservation verification accepted this prefix.
-This demonstrates bounded prefix feasibility only: authentic, full-trajectory,
-representative cold, native and scaling targets remain **NOT MEASURED**.
-The prior builder40.9697us/input and warm-control7.6492us/day remain separate
-component/control evidence and are not added to these costs. No century or
-whole-run extrapolation is claimed. Raw results and retained binaries are below.
+Targets remain **500us CPU /550us wall per completed OFE-day**,182.625 CPU /
+210 wall seconds per ten-OFE-century; nativeET250us,cold750/1500/2500us,
+RSS128+16/OFE MiB, scaling<=12/<=2.2. On exact1dbc source, the named83-day
+release prefix completed one warmup plus five independent processes: **mean
+CPU177.202410us/completed OFE-day**, wall246.749–247.770us/day, RSS35.90625MiB,
+415 measured completed OFE-days, identical output hashes. Independent prefix
+verification PASS by frozen_qa. This is prefix feasibility only, not full trajectory,
+century, native, cold or scaling acceptance. Retained release libtest SHA256:
+`3b6f045ef6f3e326a78b4f6495a8ae1a3cc7a7d29b41736318bfb1dd442f826a`.
 
-The preceding production continuation resolved actual pre-growth TLIVE/WB15 provenance, private
-PMET producer custody, strict source/phase/cleanup/commit checks, and the tiny
-positive frost-retention double-export exposed by TLIVE=0. Original compatibility
-behavior and the zero-rain active/inactive rule remain; the new positive-rain
-proof is inactive-only. There is no numerical fin, guessed carry history,
-solver redesign, physical fixture change or tolerance relaxation. Independent
-reconstruction accepts83 committed prefix days (max water residual
-1.1557768631043075e-13mm),84 capacity/biomass source records,24 actual strict
-inactive decisions, and an uncommitted failed day84 attempt. Final core25/25,
-source-callsite guard, format, touched strictClippy and affected doctests pass
-(doctests contain zero examples).
+Next bounded correction: turn selected completion harness into a genuine positive
+whole-trajectory assertion, and correct compatibility initialization's effective
+ksflag dispatch only where pinned V9002/single-OFE/default-startup/no-SCON-override
+and zero initial frozen-state predicates establish disabled FROSTN. Preserve its
+six-layer geometry and active snow. Canonical SNOWFREEZE INV009/P074 scope must be
+amended before tests/source. No clearing evolved state, general tillage/management
+migration, GRNA/qinf, surrogate physics, solver redesign or tolerance changes.
+Selected zero-frozen cap equivalence removes the need for an unused finalINFPAR/
+IRS/fin receipt for this consumer; it does not classify IRS or establish fin.
 
-Current outcome: **six WATBAL binding holds resolved**, including independently
-verified runoff-equation precedence, conductivity-parameter units and interception
-biomass units. WATBALv185 and INFILE-SOILv0.1.13 change documentation only;
-no runtime, test, fixture, tolerance, selector or dependency change. Two independent
-reviewers accepted the fixes and the six-row mapped/none transition. New focused
-checks: **55/55 PASS** (29 coupling,9 units,3 AUTH11,14 parser). Strict WATBAL
-BEI83 rows, WATBAL units, anti-evasion and terminal whitespace PASS.
-
-Latest candidate `8851b098aabec2d39c8b1a5555edb8614510c866` full regression: **2520 executed /2425 PASS /95 FAIL /37 skipped**, 332.369 test seconds, exit100. This supersedes the earlier full-run counts for the current candidate, not its retained evidence. Startup integration remains unaccepted; current-grid cost is unmeasured.
-
-Current active work: **actual-input startup projection and frost activation**.
-The isolated SAXPAR/SAXFUN/FRSOIL producer is now independently accepted with
-9/9 numerical/guard tests, 15/15 authority tests, strict Clippy, explicit format
-and zero-example doctests. No runtime/cost acceptance follows from that slice.
-New pinned-source inspection proves p313 has `ksflag=0`, so its baseline FROSTN
-path is inactive; the old current-engine frozen trace is not activation proof.
-Current six 20cm layers also omit baseline startup TILAGE's two 10cm surface
-layers. The bounded selected correction preserves compatibility, builds the
-baseline default startup grid before SCON from existing normalized source
-operands, and carries parsed ksflag from initialization. It excludes management
-events/general tillage migration and cannot split evolved stores or fabricate
-an active receipt. Canonical preparation and independent seed reconstruction
-are underway; final INFPAR/DISAG/IRS and conditional fin proof follow actual
-corrected chronology. Day74/day84 retained failures are not erased or classified
-from this static evidence. Both completion assertions remain binding.
-
-A0 remains FAIL: final increment first rejects draft INFILE-SOIL; package-wide
-check first rejects draft EVAP, and WATBAL remains draft. Broader lifecycle,
-nine dependency advisories and inherited lint remain separate holds. Generic
-INFILE unit lint retains the same two baseline/candidate process-header errors;
-this is not a PASS. Authentic campaign remains **0/12**, retry unused.
-
-Owner now adopted the next scope ("execute the next scope"): implement the baseline frozen-hydraulic producer
-and exact pre-WINTER layer/fine-state custody, followed by final INFPAR/IRS
-classification and, only if supported, the fin lower-bound/carry selector.
-This does not include GRNA/qinf, general crop/root/management or solver redesign.
-Execution remains active through the adopted scope, with no qualification or
-full-trajectory speed claim. Detailed source, evidence, failed attempts, review
-fixes and selected next action are recorded in the latest sections below.
+Six WATBAL binding holds were resolved with independent review. A0 draft EVAP,
+INFILE-SOIL and WATBAL, inherited generic schema/BEI diagnostics, nine dependency
+advisories and broader lint remain distinct admission holds. Authentic campaign
+**0/12**, infrastructure retry unused. No push; separate dirty checkout untouched.
+Earlier evidence and failed attempts remain retained in the chronology below.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -8165,3 +8120,195 @@ rustfmt with SHA-bound source evidence (exit0, empty stderr). The earlier fragme
 log was pre-format, with the desired single-line layout already applied. No
 source change was necessary. Full, cross-day, cost and campaign requirements
 remain separate and pending. These verdicts do not accept final INFPAR/IRS.
+
+### Full selected chronology and next compatibility correction
+
+Ran at1dbc: full log `artifacts/completion/frozen-startup-full-1dbc72888.log`
+records2522PASS/2FAIL/37skipped. Selected runtime succeeded2191days before stale
+expect_err panicked. Its preserved outputs and exact debug binary custody are in
+`frozen-startup-selected-full-1dbc72888/`; debug SHA256
+09ea4874626d340783b7f0cd0535133e78e48fe569a0f8efa33bb21b44b3f642.
+Independent frozen_qa audit artifacts in `frozen-startup-qa/selected-full-inactive-closure-v1.json`
+confirm source/runfile/2191 manifest days, exact liquid carry, zero frozen fields,
+raw residual1.4195762620961005e-13mm. One process only; no determinism/comparator claim.
+
+Ran fixed prefix on frozen1dbc: release-build and measure artifacts use the
+`frozen-startup-prefix-cost-*` stem; six successful83-day processes,415 measured
+days, CPU177.202410us/day, wall246.749–247.770us/day, RSS35.90625MiB. Independent
+QA assigned output/closure/cost verification. Source freeze now released after
+measurement completed; original source/binary/outputs remain retained.
+
+Adviser final_infpar_custody's direction is now supported by corrected chronology:
+EVAP INV026 zero-frozen selector-independent cap needs no numerical fin receipt.
+Do not claim IRS inactivity from it. No unused producer implementation follows.
+Remaining compatibility correction is within owner's independently reviewed
+canonical-correction exception. Sole writer startup_fix owns contract-first narrow
+ksflag dispatch and positive full-completion harness. Eligibility must prove modern
+SCON estimation override absent (SSC*3.6e6 >0.00000010801mm/h), V9002, singleOFE,
+default/no-operation startup, zero initial frost/stores; preserve compatibility
+geometry and snow and reject unsupported extrapolation. Source/testing guards
+must express actual eligibility, not fixture identity. Selected validation: proper
+preimplementation RED, cold snow/frost-off and cross-day closure, both unchanged
+full-completion obligations, focused impacted contract guards, strict touched
+Clippy/format, immediate full critical regression, and same correctness/QA reviewers.
+Parent owns assurance adoption and sole package narrative. No new campaign run
+is authorized before admission; unchanged12-invocation protocol remains binding.
+
+Static admission reassessment on1dbc: SC-EVAP Gap Register003/005–012 retains
+full coupled, uptake magnitude, PMET sampled parity and event/standing-identity
+non-promotable obligations. GAP013 concerns positive outside-water/frozen cap
+selection; selected p313 frozen-zero chronology bounds only this observed case,
+not all regimes or authentic p61/p102. SC-WATBAL GAP002/006 retains companion
+lifecycle/semantic residual obligations; GAP007 explicitly requires terminal
+verification and admission. SC-INFILE SOL-GAP002 retains portable ksflag policy
+beyond the pinned bounded case and SOL-GAP003 covers9005 controls. Authoring
+Promotion Gate Logic requires complete reviewed disposition, verified fixes,
+guard/provenance coverage and applicable BEI. Therefore successful2191-day
+execution cannot itself authorize contract-wide promotion or authentic campaign.
+The current supported action is completing the bounded compatibility correction
+and exact terminal evidence; broad lifecycle promotion would falsely erase
+explicit remaining obligations. No campaign invocation or retry consumed.
+
+Independent frozen_qa prefix verdict PASS: source1dbc, release build log, retained
+3b6f045e…442f826a binary,9fixture digests and six output sets verified. Each
+83-day JSONL is contiguous with inactive operands; raw closure max
+1.1335377081422848e-13mm. CPU denominator exactly415 completed days, excluding
+warmup. New oracle/audit are `frozen-startup-qa/reconstruct_selected_startup_prefix_cost_v1.py`
+and `selected-startup-prefix-cost-v1.json`. This accepts bounded source1dbc
+prefix feasibility only. Toolchain lifecycle list confirms recorded8729918…
+profile remains pinned; package r0-qualification-20261130 retains reproduction
+ownership/release condition. No cleanup or pin release performed.
+
+Execution correction: resumed writer detected tool-default cwd was the separate
+`/workdir/openWEPP` before any edit or Cargo run. Parent required explicit workdir
+on every call and fresh correct-checkout authority reading; no unrelated file
+was changed. Default cwd is not evidence of authorized checkout identity.
+
+Preimplementation independent correctness review by frozen_correctness on1dbc
+identified acceptance requirements C1–C6: explicit INV009/P074 supersession;
+declared+observed singleOFE and exact version/ksflag/no-operation conjunction;
+shared inclusive SCON threshold tested against every normalized compatibility
+layer; finite exact-zero aggregate/per-layer frozen state; preserve None on
+all negative predicates and six-layer stores bitwise; cold snow and cross-day
+frost-zero proof plus positive whole-count/closure assertions. Assigned all
+to startup_fix before source edits. This is preliminary review, not acceptance.
+
+Writer reports proper compatibility RED in frozen-compat-frost-red-v1.log
+(0/1; None versus required Some(false)) after canonical preparation and before
+production correction; focused-v1 passes1/1 afterward. Negative predicate, cold
+and full-trajectory assertions remain pending. Parent early review requested
+finite version guard for public SCON predicate, no empty-layer vacuity, declared
+management counts and per-layer frozen-state custody alongside aggregate zeros.
+Contract wording must preserve generic compatibility geometry (p313 has6cells)
+and explicitly qualify the old blanket compatibility prohibition.
+
+Compatibility correction reassessment: full-completion-v1 failed selected output
+path lookup and retained default day74. Selected-v2 passes actual2191day
+manifest/provenance checks after using report.output_pass parent. Writer initially
+called default failure unrelated fin; parent rejected that inference because
+apply_upper_limit_with_selector can emit it only with lower-layer frozen water
+and unequal cascades. Targeted predicate trace identified the real error:
+management schedule OFE indices are zero-based, but the new conjunction required1.
+Corrected comparison0; focused-v4 passes actual compatibility snow-active and
+FROSTN-absent frame checks. Earlier unrelated-fin diagnosis withdrawn. Full
+compatibility completion, actual carried-state closure and final independent
+review still pending; no newly selected physical mechanism is established.
+
+Writer preliminary handoff was not accepted as terminal: default day74 evidence
+predated zero-based eligibility correction, so no current failure is inferred.
+Parent continued assignment for actual dff full completion, C5 negative matrix,
+and six current SNOW137 assertion updates plus affected contract checks. Two
+cold builder calls inspect inputs against unchanged frame, not cross-day
+execution; that claim was explicitly withdrawn. Current source review assigned
+to same frozen_correctness reviewer, with actual carry/closure reserved for
+independent raw full-run reconstruction.
+
+Same-reviewer correctness preliminary F1–F6 blocks acceptance: extend initial
+zero proof to all state-bearing aggregates and actual nonempty seeded layers;
+require compatibility result Ok with full chronology; distinguish unchanged-frame
+build checks from execution carry; assert snow active+positive SWE; bitwise
+compatibility geometry/property/store preservation; complete negative matrix.
+All assigned to sole writer. Reviewer accepts v137 narrowed wording/shared
+SCON threshold/zero-based schedule semantics provisionally, not unfinished
+source. QA assigned complementary evidence/consumer verification and required
+raw per-layer proof assessment; aggregate JSONL cannot establish per-layer state.
+
+Ran current defaultDFF workflow after zero-based predicate fix:1/1PASS,8.268s,
+frozen-compat-frost-dff-default-v1.log. This resolves stale day74 evidence for
+that bounded current workflow, not full regression. Writer updates currentSNOW
+assertions137, preserving historicalv135 text. F1–F6 fixes remain assigned and
+source is not frozen. Repeated intermediate steering interrupted writer edit
+dispatch; parent consolidated remaining requirements into one uninterrupted
+assignment rather than treating status returns as task completion.
+
+Ran negative eligibility matrix F6: frozen-compat-frost-negative-v3.log1/1PASS;
+ksflag/version/OFE/lane/SSC cutoff and invalid/operations/aggregate and per-layer
+frost/emptylayer/nonfiniteversion misses rejected. F2 full-both-v1 passes1/1:
+both default and selected reports require2191executed/publication rows and
+monotonic chronology. F3–F5 actualcarry/positiveSWE/bitwisegeometry remain pending.
+Direct frozen-compat-direct-authority-v1.jsonl records SNOWunitPASS, same3SNOW
+BEI failures, INFILE2unitheader/missingBEI failures, A0draftINFILEFAIL and
+anti-evasionPASS. Correctness reviewer is assessing whether SNOW findings are
+real exposure gaps or parsing limits; no validator machinery or lifecycle edit
+authorized merely to obtain PASS. All gates retain actual failed statuses.
+
+Static correctness adjudication: three SNOWBEI errors are genuine row-schema
+violations, not absent science or checker false negatives. Canonical schema
+requires localINV/OBL IDs in binding column; externalSNOWENERGYINV033 and
+TOL021/022 exist and remain binding via localINV099/100/101. Adopt minimal
+doc correction: retain localINV/OBL column and explicitly preserve external/
+tolerance dependencies in Notes, no checker change/deletion/alias invention.
+INFILE structural findings require complete format/binding-conservation work
+(the contract uses D/G/C identifiers rather than coreINV/OBL surface); no empty
+BEI or cosmetic header change is an accepted fix. Record as incomplete schema
+obligation alongside draft lifecycle, not missing physical authority or PASS.
+
+F3/F4 now executed: frozen-compat-frost-carry-v3.log1/1PASS, actual2day
+ProductionDirect execution with commit observer. Day1builder receives exact
+day0committed positiveSWE; cold snow active, both FROSTN inputs/outcomes absent;
+committed subsurface frozen depth/water exactzero, frost fine/shadow vectors
+empty. Compile attemptcarry-v2 failed on missingmut, retained; correctedv3
+passes. Same correctness reviewer verifying F1–F4/F6; F5 and supported3BEI
+row repairs assigned to solewriter, followed by focusedsnow25/strictquality.
+
+Same-reviewer frozen_correctness verifies F1–F4/F6 repaired on1dbc+currentdiff:
+all agreed aggregate/perlayer finite+0 guards, metadata-only dispatch change,
+both2191positive completions, actual2day commit/carry and snowactive evidence,
+negative matrix. No blockers remain in those findings; F5/BEI/finalfull pending.
+Raw individual focused logs show counts but omit exactargv/testname. Final
+combined focused invocation must retain full command and passed test identities
+before terminal claim, without inventing earlier missing command receipts.
+
+Guarded SNOW assurance source adoption completed: checked full candidate, only
+SNOWscience/content/preapprovalroots change, otherreportroots unchanged, no
+invalidatedauthority. frozen-compat-assurance-adopt-check/apply-v1.json exit0,
+generation9f248e3f→ccabf509, candidate/apply equal; no lifecyclepromotion.
+Final review found F5block misplaced in selected7layer test while comparing
+canonicalcompat6layer seed. Priorf5logs did notexercise thatblock; their pass
+counts do not establish F5acceptance. Assigned move to actualcompatibilitytest
+and explicitnamed execution of both selected andcompatibilitytests. QAalso
+requires selected-startuptrue negativecase. Sourceunfrozen for test-only fixes;
+canonicalauthority remains stable. No fullregression launched on contradictorycut.
+
+F5 correction explicitnamed f5-corrected-v3 executes3/3PASS: selected startup,
+compatibility seed/executedcarry, and negativeeligibility. Earlier contradictory
+placement fixed; no retrospective claim for prior unidentifiedf5logs. Final
+Clippy found enlarged compatibilitytest exceeds100lines (clippy-v5), assigned
+structure-only testrefactor beforefreeze. Terminaldirectauthority-v2 now
+SNOWunits+16rowBEI PASS; INFILEschema+A0draft FAIL and anti-evasionPASS.
+
+Final correctedF5 explicitbatch-v4 retains fullargv and3namedPASS: selected
+startup, actualcompatibility custody/executedcarry, negativeeligibility. Test
+helperssplit without lint suppression; strictClippyv7PASS, diffcheckv5PASS.
+Same frozen_correctness final boundedPASS on1dbc+frozen diff: F1–F6 repaired,
+all twelve actualcompatlayer fields/totalstore exactbits, selected7layer test
+restored, contextpredicate unchanged, BEI authoritypreserved. Exactcommitted
+fullregression excluded from this boundedPASS and remains parent-owned. QA
+finalfixverification pending. Sourcewriter stopped; parent will commit current
+source/contracts/tests/adoption/evidence, then execute retained-target full
+nextest workspaceprofile with correct Nix+zlib library environment.
+
+Same frozen_qa finalfixverification PASS: selected-route negativecase, registry/
+frdp near misses, actual committed snow/frozen carry, bitwisecompat custody and
+BEI preservation verified. No bounded findings remain. Fullworkspace/raw2191
+closure/performanceequivalence/campaign remain separate unmet obligations.
