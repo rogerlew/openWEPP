@@ -1,13 +1,14 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — autonomous hold-resolution continuation active; qualification HOLD.**
+Status: **2026-12-01 — bounded binding correction accepted; scientific boundary reached; qualification HOLD.**
 The adopted baseline-IDAT zero-TLIVE lane and narrow Daily
 inactive proof are implemented and independently accepted within scope.
 **FULL REGRESSION FAIL / QUALIFICATION HOLD**; no admission or release claim.
 Worktree `/workdir/openWEPP-ecohydrology-reset`, existing `ecohydrology-reset`.
 Latest test-only prefix source: `54150518611d078a8b58501cd157973dcd9b4cb1`.
-Production/contracts unchanged from full-tested
-`79b4d80ea15633529ab4da9e8e3b8900b5199044`; full
+Production unchanged from full-tested
+`79b4d80ea15633529ab4da9e8e3b8900b5199044`; current contract correction is
+`5f2c68e5011b55d30cfb6925a590a474d54f07b9`. Retained full
 workspace **2,504 executed / 2,502 PASS / 2 FAIL / 36 skipped**, 760.764 test
 seconds, exit100. The two retained failures are compatibility p313 at day74
 and opt-in p313 at day84. The earlier assurance ancestry failure is resolved.
@@ -27,7 +28,7 @@ The prior builder40.9697us/input and warm-control7.6492us/day remain separate
 component/control evidence and are not added to these costs. No century or
 whole-run extrapolation is claimed. Raw results and retained binaries are below.
 
-This continuation resolved actual pre-growth TLIVE/WB15 provenance, private
+The preceding production continuation resolved actual pre-growth TLIVE/WB15 provenance, private
 PMET producer custody, strict source/phase/cleanup/commit checks, and the tiny
 positive frost-retention double-export exposed by TLIVE=0. Original compatibility
 behavior and the zero-rain active/inactive rule remain; the new positive-rain
@@ -39,22 +40,37 @@ inactive decisions, and an uncommitted failed day84 attempt. Final core25/25,
 source-callsite guard, format, touched strictClippy and affected doctests pass
 (doctests contain zero examples).
 
-Remaining holds: opt-in day84 has P=0, M=L=0.006127975461352157m and K=TLIVE=0,
-valid PMET custody, but lies outside both existing proof envelopes; it correctly
-fails for the missing baseline-fin selector. Zero plant capacity cannot establish
-active fin. A0 still rejects draft EVAP; six WATBAL binding follow-ons, nine
-dependency advisories and broader inherited lint remain separately recorded.
-None was waived or promoted to unlock the campaign.
+Current outcome: **six WATBAL binding holds resolved**, including independently
+verified runoff-equation precedence, conductivity-parameter units and interception
+biomass units. WATBALv185 and INFILE-SOILv0.1.13 change documentation only;
+no runtime, test, fixture, tolerance, selector or dependency change. Two independent
+reviewers accepted the fixes and the six-row mapped/none transition. New focused
+checks: **55/55 PASS** (29 coupling,9 units,3 AUTH11,14 parser). Strict WATBAL
+BEI83 rows, WATBAL units, anti-evasion and terminal whitespace PASS.
 
-Current adopted scope: the owner authorized daily-phase melt-peak and final
-INFPAR conductivity custody to decide day84's IRS branch. If pinned authority
-establishes no excess, develop the exact fin lower-bound/carry proof, amend
-canonical contracts first, and implement the supported selector with independent
-review. Also resolve supported compatibility day74, WATBAL binding and EVAP
-admission holds. Full GRNA/qinf, general crop/root/management migration, surrogate
-physics, fixture/tolerance changes and dependency upgrades remain excluded.
-The autonomous continuation below supersedes earlier inactive-only scope and
-internal checkpoint stops; authentic campaign limits remain unchanged.
+Remaining scientific boundary: day84's final pre-WINTER INFPAR conductivity needs
+the absent baseline **SAXPAR/SAXFUN/FRSOIL frozen-hydraulic producer**, including
+exact freeze-factor selection and arithmetic/harmonic layer conductivity. This is
+a newly selected unimplemented physical mechanism excluded by the owner, not
+just a missing receipt. Retained aggregate frost evidence does not establish
+fine-layer/top-layer branch operands; no exact IRS no-excess classification or
+active-fin proof is supported. Day74 compatibility still lacks numerical baseline
+fin custody. Both full-completion assertions and typed failures are preserved.
+
+A0 remains FAIL: final increment first rejects draft INFILE-SOIL; package-wide
+check first rejects draft EVAP, and WATBAL remains draft. Broader lifecycle,
+nine dependency advisories and inherited lint remain separate holds. Generic
+INFILE unit lint retains the same two baseline/candidate process-header errors;
+this is not a PASS. Authentic campaign remains **0/12**, retry unused.
+
+Smallest next owner decision: authorize the baseline frozen-hydraulic producer
+and exact pre-WINTER layer/fine-state custody, followed by final INFPAR/IRS
+classification and, only if supported, the fin lower-bound/carry selector.
+This does not include GRNA/qinf, general crop/root/management or solver redesign.
+The adopted bounded continuation has been carried through available corrections,
+checks, independent acceptance and this honest terminal HOLD; no qualification
+or full-trajectory speed claim is made. Detailed source, evidence and custody
+are recorded in the terminal section below.
 
 Prepared from reset `b1ed272993f95baf46c3399870a148532433ebd3`. Original
 production baseline was `06f7d8041f7d957a803a52db87fb5957461f84df`; the owner-authorized
@@ -7108,3 +7124,80 @@ Same QA reviewer requested these exact command/result/source records and is
 verifying the addition. Neither this inherited tooling result nor the passing
 focused checks waive A0 draft WATBAL/EVAP, either retained trajectory failure,
 or broader lifecycle and excluded advisory/lint holds.
+
+
+### Terminal independent acceptance and disposition — 2026-12-01
+
+**Static / Ran evidence distinguished:** same-reviewer correctness verification
+closed C1/C2/C3 on the two-contract fix, then independently checked C4 at
+`5f2c68e5011b55d30cfb6925a590a474d54f07b9`. It verified exactly six mapped/none
+rows, unchanged IDs, scoped accepted wording, and no broader flag/lifecycle
+promotion. Reviewer independently ran strictBEI83 PASS and contract whitespace
+PASS. Verdict: GO for the bounded documentation-only P042/P043 exposure;
+overall qualification HOLD. Its earlier dimensional/precedence findings are
+fixed, not waived. It separately confirmed the excluded constitutive producer
+boundary; no active-fin or IRS classification was accepted.
+
+Same QA reviewer verified C1/C2/C3 and exact evidence records, then returned
+C4 PASS/GO: exactly six WB14/WB15 rows changed; P042/P043 and v185 explicitly
+retain runtime/lifecycle limits. Its initially reported missing fresh log paths
+were a stale read: reinspection confirmed both parent-created files exist and
+match the record. QA accepted the unchanged-source evidence reuse, aggregate-
+frost and unredirected-run limitations, inherited INFILE checker mismatch and
+campaign0/12. Neither reviewer authored the contracts or scientific design.
+No extra verifier wave or outstanding accepted finding remains for this binding
+amendment. Reviewer identities are `/root/correctness` and `/root/qa` with the
+repository-pinned correctness and QA roles; writer was `/root/watbal_binding`.
+
+Ran exact-source terminal validators at5f2c68e50; complete argv/cwd/head/exit/
+stdout/stderr are in `artifacts/completion/autonomous-terminal-checks.log`:
+WATBAL BEI83 PASS, WATBAL units PASS, source anti-evasion PASS and terminal
+whitespace PASS. A0 increment now first fails on draft SC-INFILE-SOIL because
+that newly corrected contract sorts before WATBAL; A0 package check still first
+fails on draft EVAP. These are FAIL/HOLD, not missing executions or waiver.
+Earlier WATBAL-only A0 failure remains historical evidence of its unchanged draft
+status. Generic parser-contract unit checker remains FAIL with identical baseline/
+candidate E001/E005 heading diagnostics, independently reviewed as a schema/tool
+mismatch; it supplies no unit-conformance PASS claim for INFILE.
+
+Execution totals for this continuation's retained successful focused checks:
+29 coupling +9 unit-governance +3 AUTH11 +14 soil-parser =55 PASS. The separate
+investigator-reported one failed selected diagnostic test has only its retained
+158-row aggregate trace and no durable stdout; it is not included in accepted
+workflow evidence. The last full correctness remains exactly79b4d80ea:
+2504executed/2502PASS/2FAIL/36skipped. It was not rerun: terminal diff fromec2
+has no executable, test, fixture, dependency or tool change, and both reviewers
+accepted proportionate documentation validation. This is not campaign closure
+or an exact-head full-workspace qualification claim. No release binary was built.
+
+Performance remains the accepted541505186 prefix: one83-day warmup plus five
+independent83-day processes,415 measured completed OFE-days, CPU mean
+226.190361us/day, wall244.805–247.673us/day, RSS35.84375MiB; independent raw
+closure max1.2612133559741778e-13mm. All adopted targets at the front remain
+unchanged. Full trajectory, century, cold/native and scaling are NOT MEASURED;
+no prefix extrapolation. Retained exact prefix runner SHA256 independently
+rechecked as807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5
+under `/workdir/.cache/openwepp/retained/zero-k-prefix-54150518611d/`.
+
+Disposition: binding/units/reference correction PASS within its scope;
+mandatory full regression FAIL (retained two trajectory failures); scientific
+admission and overall R0 qualification HOLD; authentic campaign NOT RUN0/12,
+original single infrastructure retry unused. EVAP broader conformance and
+management/harvest/standing-identity obligations remain unproven, not status-
+promoted. Dependency upgrades, broader lint, general physics migration and
+GRNA/qinf remain excluded. The exact smallest next scientific decision is the
+frozen-hydraulic producer scope named at the package front; current-law runoff,
+first-layer/frost-minimum conductivity, fallback matric/depression and PMET
+residue snapshots cannot replace baseline operands.
+
+Local preservation:44bd60e56 is the initial binding/review cut;5f2c68e50 is the
+final two-contract source and accepted-binding freeze. A following documentation/
+evidence-only commit records this disposition. Source/evidence are retained in
+this existing worktree/branch; no push, branch/worktree creation or alteration of
+separate `/workdir/openWEPP`. Terminal source diff is exactly WATBAL and
+INFILE-SOIL contracts plus this package and autonomous raw evidence. Existing
+prefix binaries and package-owned Nix pins remain retained until qualification
+closure or explicit replacement; targetday202-correction-d7df00239 and owned
+scratch were not cleaned. Required new aggregate trace is copied into the package
+with verified SHA256; no required artifact depends on the /tmp kickoff or scratch
+copy. Parent owns continued retention pending the next adopted scope.
