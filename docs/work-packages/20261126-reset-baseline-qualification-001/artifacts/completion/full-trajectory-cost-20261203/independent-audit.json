@@ -1,0 +1,66 @@
+{
+  "schema": "openwepp-independent-qa-cost-audit-v1",
+  "auditor": "lifecycle_qa",
+  "audit_mode": "read-only evidence reconstruction; no model/test/build execution",
+  "workdir": "/workdir/openWEPP-ecohydrology-reset",
+  "source_commit_observed": "62dff1145aa6e59aa273617e2e3e608131f4899f",
+  "evidence_read": {
+    "build_manifest": "trajectory-release-build-source.json",
+    "frozen_protocol": "trajectory-cost-frozen.json",
+    "result": "trajectory-cost-result.json",
+    "accepted_selected_comparison": "accepted-trajectory-comparison.json",
+    "validator": "validate_outputs.py",
+    "retained_binary": "/workdir/.cache/openwepp/retained/selected-p313-trajectory-62dff1145aa6/e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331-libtest"
+  },
+  "observed_custody": {
+    "source_commit": "62dff1145aa6e59aa273617e2e3e608131f4899f",
+    "release_binary_sha256": "e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331",
+    "selected_jsonl_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+    "source_and_fixture_unchanged_after_runs": true,
+    "toolchain_id": "8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49"
+  },
+  "audit_command": {
+    "argv": [
+      "tools/dev/develop",
+      ".venv/bin/python",
+      "-c",
+      "import hashlib,json,statistics; from pathlib import Path; import sys; sys.path.insert(0,'docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/full-trajectory-cost-20261203'); from validate_outputs import validate; root=Path('docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/full-trajectory-cost-20261203'); result=json.loads((root/'trajectory-cost-result.json').read_text()); runs=result['runs']; print(json.dumps({'validator_warmup':validate(root/'trajectory-cost-outputs/warmup'),'validators_all_pass':[validate(root/'trajectory-cost-outputs'/r['label'])['pass'] for r in runs],'cpu_mean_recomputed':sum(r['user_seconds']+r['system_seconds'] for r in runs)*1e6/(5*2191),'wall_us_per_day':[r['wall_us_per_completed_ofe_day'] for r in runs],'rss_mib':[r['peak_child_rss_mib'] for r in runs],'hashes_identical':len({tuple(sorted(r['output_sha256'].items())) for r in [result['warmup'],*runs]})==1},sort_keys=True)); prior=Path('docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/output/H313.water-balance-provenance.jsonl'); current=root/'trajectory-cost-outputs/warmup/trajectory.water-balance.jsonl'; print('selected_jsonl_equal',hashlib.sha256(prior.read_bytes()).hexdigest()==hashlib.sha256(current.read_bytes()).hexdigest(),hashlib.sha256(current.read_bytes()).hexdigest())"
+    ],
+    "execution_class": "Ran read-only audit inside pinned Nix environment",
+    "model_or_test_rerun": false
+  },
+  "recomputed": {
+    "measured_processes": 5,
+    "completed_ofe_days_per_process": 2191,
+    "measured_completed_ofe_days": 10955,
+    "cpu_us_per_completed_ofe_day_mean": 38.75727978092195,
+    "wall_us_per_completed_ofe_day_max": 41.798413452738664,
+    "peak_child_rss_mib_max": 101.9453125,
+    "all_six_output_triplets_identical": true,
+    "all_output_validators_pass": true,
+    "selected_jsonl_byte_identical_to_accepted_30de": true
+  },
+  "validator_observed": {
+    "jsonl_rows": 2191,
+    "chronology_exact": true,
+    "ofe_ids": [1],
+    "wat_rows": 2191,
+    "pass_rows": 2191,
+    "max_abs_raw_closure_mm": 1.4210854715202004e-13,
+    "closure_tolerance_mm": 1e-11,
+    "max_abs_physical_liquid_carry_mm": 0.0,
+    "max_abs_physical_frozen_carry_mm": 0.0
+  },
+  "budget_disposition_recomputed": {
+    "cpu_target_us_per_day": 500,
+    "wall_target_us_per_day": 550,
+    "rss_target_mib": 144,
+    "all_measured_processes_meet_each_target": true
+  },
+  "conclusion": "QA PASS-WITH-NOTES / GO for bounded selected single-OFE p313 full-trajectory cost evidence only.",
+  "limits": [
+    "One selected single-OFE p313 fixture only; no native, cold, scaling, campaign, lifecycle, or release qualification.",
+    "wait4 peak RSS is launch-inclusive and conservatively may include fork-before-exec inherited memory; it is not isolated engine RSS.",
+    "Accepted 30de byte comparison is available for selected raw water-balance JSONL only; the accepted output set does not provide a matching PASS artifact."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "tools/dev/heavy",
+    "cargo",
+    "run",
+    "-q",
+    "-p",
+    "openwepp-assurance",
+    "--",
+    "validate",
+    "--all"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "source_commit": "62dff1145aa6e59aa273617e2e3e608131f4899f"
+}

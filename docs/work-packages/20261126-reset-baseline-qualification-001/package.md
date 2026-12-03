@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-03 — continued hold-resolution verification ACTIVE; qualification HOLD.**
+Status: **2026-12-03 — authorized evidence continuation COMPLETE; two production repairs await scope decision; qualification HOLD.**
 Current added canonical regressions expose two existing production defects:
 zero-root positive-demand Ws and direct PMET transformed-wind denominator.
 Focused R4N module: **11 PASS /2 FAIL**; historical full-suite PASS below predates
@@ -19,8 +19,13 @@ RSS128+16/OFE MiB, scaling<=12/<=2.2. Exact30de selected83-day releaseprefix:
 **CPU176.493976us/completed OFE-day**, wall245.787–247.547us/day,
 RSS35.78125MiB. One correctnesswarmup plus5independentprocesses;415 measured
 completedOFE-days, identical outputs. Final independentprefix audit PASS.
-This meets the boundedprefix CPU/wall/RSS budgets only; fulltrajectory, century,
-native, representativecold and scaling costs remain unqualified. No startup
+The later exact62dff1145 selected **2191-day full trajectory** now measures
+**CPU38.757280us/day mean**, wall41.437341–41.798413us/day, and launch-inclusive
+peakRSS101.945313MiB. Five measured processes /10955completedOFE-days, plus one
+correctnesswarmup; all outputs identical. Every process meets500CPU/550wallus/day
+and144MiB targets. Both independent terminal reviews accept this bounded evidence. This is only the
+selected one-OFE inactive-router fixture; century, native, representativecold
+and scaling costs remain unqualified. No startup
 subtraction, failedpartialtrajectory rate or fullrun extrapolation is used.
 
 The correction separates outer snow/WINTER from inner FROSTN for the proved
@@ -9834,3 +9839,88 @@ reviewers accept the narrow new proof and protocol, with production defects held
 Proceed to scoped local source/protocol commit and the previously frozen
 2191-day release build, one correctness warmup plus five measured independent
 processes. No production change, campaign invocation, or scope expansion.
+
+### Completed selected full-trajectory release measurement, 2026-12-03
+
+Ran source62dff1145aa6e59aa273617e2e3e608131f4899f with the fixed protocol,
+retained target day202-correction-d7df00239 and TMPDIR/workdir/.cache/ow-cold.
+Build exit0; release libtest SHAe39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331,
+retained at `/workdir/.cache/openwepp/retained/selected-p313-trajectory-62dff1145aa6/e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331-libtest`.
+Package owner retains binary, exactsource, outputs and existing Nix pin until
+qualification is superseded and evidence-custody release is explicitly recorded.
+Compiler/build/environment receipts, frozen protocol, rawprocesslogs and all
+six output sets are in `artifacts/completion/full-trajectory-cost-20261203/`.
+
+One correctnesswarmup plus5independentprocesses completed2191days each:
+10955measured completedOFE-days (13146includingwarmup). CPUmean38.75727978092195us/day,
+individualCPU38.64399817434961–38.810588772250114us/day; wall41.4373408382421–
+41.798413452738664us/day. All5 meet frozen500CPU/550wall targets; no startup
+subtraction or partial-run denominator. Wall includes10ms exit-poll quantization.
+Peak childRSS101.9453125MiB meets144MiB; wait4 may include fork-before-exec
+Python/pyarrow memory, so this is a conservative launch-inclusive process peak,
+not isolatedengine memory. No comparison claiming memory regression to the
+older35.78125MiB prefix receipt is supported by different parent memory posture.
+
+All6 independent raw audits PASS:2191JSONL/WAT/PASSrows, contiguousdays/OFE1,
+inactive-v2 assumptions, maxrawclosure1.4210854715202004e-13mm under1e-11mm,
+physical liquid/frozen carryexactzero. Alloutputhashes matchwarmup. Entire
+water-balanceJSONL matches accepted30de selected bytesSHA
+cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd.
+This adds complete selected-trajectory cost evidence, not generalized physics,
+modeparity, full-workspace health, authenticcampaign, native/cold/scaling,
+ten-OFE-century or release qualification. No timing reruns were selected for
+better results. Two canonical production regressions remain enabled and failing.
+
+Measured full-trajectory process totals (seconds, startup/setup included):
+- run-0: CPU0.084669; wall0.091182378.
+- run-1: CPU0.084919; wall0.090794344.
+- run-2: CPU0.085029; wall0.091160911.
+- run-3: CPU0.085034; wall0.090789214.
+- run-4: CPU0.084935; wall0.091580324.
+
+### Terminal disposition of the authorized evidence continuation
+
+Independent correctness `/root/lifecycle_correctness` reviewed the frozen
+source/build/protocol/result and recomputed reported rates; GO for bounded
+selected-trajectory cost and retained-output comparison. Independent QA
+`/root/lifecycle_qa` reran output validation read-only inside pinned Nix, checked
+binary custody and recalculated the10955-day denominator/rates; PASS-WITH-NOTES.
+Its executed command and results are retained in
+`full-trajectory-cost-20261203/independent-audit.json`. Neither review accepts
+production repairs, general conformance or broader qualification.
+
+Terminal assurance `validate --all` PASS using specified retained target/scratch;
+none of the three touched testfiles is an assurance-bound source path, so no
+source adoption was needed. Canonical contracts, authority suites, physical
+fixtures, tolerances, production equations and dependencies are unchanged by
+this continuation. No A0 promotion or new admission claim follows; the prior
+actual draft/in-review A0 failure remains. Full-workspace regression was not
+rerun for this test/evidence-only change; the historical2525PASS/37skip receipt
+does not include the now-enabled two failing canonical regressions.
+
+Completed in scope: six new ET branch/state tests with corrected independent
+oracles, a new real-pipeline R4B explicit-return consumer test, preserved negative
+regressions/raw custody and a concrete unapplied repair patch, fully frozen and
+independently accepted selected2191-day release cost measurement. Scientific
+proofs remain bounded as stated; qualifying the entire model is not complete.
+
+Genuine next boundary: owner response to the existing scope request for exactly
+two production expressions in direct_runtime/evapotranspiration.rs (positive-
+demand zero-root stress and PMET transformed-wind denominator). The original
+/tmp instruction expressly excluded production physics repairs. Prepared
+`et-branch-proof-20261203/proposed-canonical-repairs.patch` is NOTAPPLIED. If
+authorized, apply it, prove both canonical regressions green, execute immediate
+full correctness and applicable authority checks, and reassess affected selected
+trajectory/cost evidence at the new exact source. Do not silently spend that
+future scope now. No additional owner decision is required for completed
+evidence work.
+
+Remaining broader holds retain named dispositions in the reconciliation table:
+companion lifecycle/authority, broader crop/root/management/standing transitions,
+frozen/outside-water fin and constitutive evidence, native/cold/scaling and
+ten-OFE-century performance, authentic p61/p102 campaign, nine dependency
+advisories and inherited release lint. Campaign ledger stays0/12, retryunused.
+No pushes, branch changes, dependency changes or edits to the separate dirty
+/workdir/openWEPP checkout. Source/protocol preserved at62dff1145; the terminal
+evidence commit adds only this package record and raw evidence, so the measured
+source remains exactly identifiable rather than being relabeled as a new build.

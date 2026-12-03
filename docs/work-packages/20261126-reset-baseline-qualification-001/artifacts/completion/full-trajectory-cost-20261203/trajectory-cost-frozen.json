@@ -1,0 +1,58 @@
+{
+  "openwepp_environment": {
+    "OPENWEPP_NIX_PROFILE": "/home/roger/.local/state/openwepp/nix/profiles/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49",
+    "OPENWEPP_TARGET_OWNER_FILE": "/workdir/.cache/openwepp/locks/openWEPP-ecohydrology-reset-7d17adb821c3.lock",
+    "OPENWEPP_REPO_ROOT": "/workdir/openWEPP-ecohydrology-reset",
+    "OPENWEPP_NIX_TOOLCHAIN_ID": "8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49",
+    "OPENWEPP_NIX_STAGED_INPUT": "/workdir/.cache/openwepp/nix-toolchains/sources/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49",
+    "OPENWEPP_CACHE_ROOT": "/workdir/.cache/openwepp",
+    "OPENWEPP_TASK_ID": "openWEPP-ecohydrology-reset-7d17adb821c3"
+  },
+  "environment_allowlist": [
+    "OPENWEPP_CACHE_ROOT",
+    "OPENWEPP_NIX_PROFILE",
+    "OPENWEPP_NIX_STAGED_INPUT",
+    "OPENWEPP_NIX_TOOLCHAIN_ID",
+    "OPENWEPP_REPO_ROOT",
+    "OPENWEPP_TARGET_OWNER_FILE",
+    "OPENWEPP_TASK_ID"
+  ],
+  "validator_environment": {
+    "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.2.0]",
+    "pyarrow": "22.0.0",
+    "nix_toolchain": "8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49"
+  },
+  "source_commit": "62dff1145aa6e59aa273617e2e3e608131f4899f",
+  "fixture_sha256": {
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/manifest.md": "150188d26a8787a2c0de0004e3a4c28389dfcc91948afa654e3edd7dcca29dad",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml": "e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba"
+  },
+  "built_binary": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_runner-815805874adf96cd",
+  "retained_binary": "/workdir/.cache/openwepp/retained/selected-p313-trajectory-62dff1145aa6/e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331-libtest",
+  "binary_sha256": "e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331",
+  "binary_bytes": 17140672,
+  "argv": [
+    "/workdir/.cache/openwepp/retained/selected-p313-trajectory-62dff1145aa6/e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331-libtest",
+    "--ignored",
+    "--exact",
+    "hillslope::tests::baseline_idat_tlive_fixed_release_p313_trajectory_cost",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "correctness_warmups": 1,
+  "independent_repetitions": 5,
+  "completed_ofe_days_per_process": 2191,
+  "cpu_affinity": [
+    0
+  ],
+  "cpu_definition": "wait4 child user+system per measured process; process startup and test setup included; no subtraction",
+  "limits": "complete selected one-OFE p313 2191-day streaming trajectory only; not authentic campaign, native, cold, scaling, ten-OFE century or release qualification"
+}
