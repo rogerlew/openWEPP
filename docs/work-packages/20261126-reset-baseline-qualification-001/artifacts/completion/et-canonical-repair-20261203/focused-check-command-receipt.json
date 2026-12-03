@@ -1,0 +1,56 @@
+{
+  "schema": "openwepp-command-source-receipt-v1",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source_sha256": {
+    "before": {
+      "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "f87b35b1b1bb0a3ecc3ee3384119e5f515903702284912c1c1fa54d800719985"
+    },
+    "after": {
+      "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5",
+      "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs": "597d9fb33d9a6a1643738c2eaecd8ecdc7481d053ab26d4831218110358c06c5",
+      "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs": "9c1499939a463a774c97f178cf9baf79cfd99be023d91ea9885d812a16cca93c"
+    },
+    "custody_note": "Before/after source hashes were sampled directly around the two-expression production patch."
+  },
+  "environment": {
+    "requested_outer_exports": {
+      "CARGO_TARGET_DIR": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR": "/workdir/.cache/ow-cold"
+    },
+    "actual_tools_dev_banner": {
+      "target": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3",
+      "scratch": "/tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3"
+    },
+    "custody_note": "The outer-export form used below was overridden by tools/dev/develop. The effective form for a retained override would be `tools/dev/develop env CARGO_TARGET_DIR=... TMPDIR=... tools/dev/heavy cargo ...`; it was not used for these focused checks."
+  },
+  "commands": [
+    {
+      "argv": ["tools/dev/develop", "bash", "-o", "pipefail", "-c", "tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator direct_runtime_r4n:: 2>&1 | tee docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/r4n-after-repair.log"],
+      "exit": 0,
+      "result": "13 passed, 557 skipped; Nextest run ID 3ecff6d4-7d88-4223-b98e-e32aac8e2f3e",
+      "raw_log": "r4n-after-repair.log"
+    },
+    {
+      "argv": ["tools/dev/develop", "bash", "-o", "pipefail", "-c", "tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator direct_runtime_r3c_r4b:: 2>&1 | tee docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/r4b-after-repair.log"],
+      "exit": 0,
+      "result": "8 passed, 562 skipped; Nextest run ID fd600ef2-cbf0-4c6b-92a6-d5a1db5aae28",
+      "raw_log": "r4b-after-repair.log"
+    },
+    {
+      "argv": ["tools/dev/develop", "bash", "-o", "pipefail", "-c", "tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator --tests -- -D warnings 2>&1 | tee docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/orchestrator-clippy-after-repair.log"],
+      "exit": 0,
+      "result": "PASS",
+      "raw_log": "orchestrator-clippy-after-repair.log"
+    },
+    {
+      "argv": ["tools/dev/develop", "cargo", "fmt", "--check", "--", "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs", "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs", "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs"],
+      "exit": 0,
+      "result": "PASS"
+    },
+    {
+      "argv": ["git", "diff", "--check"],
+      "exit": 0,
+      "result": "PASS"
+    }
+  ]
+}

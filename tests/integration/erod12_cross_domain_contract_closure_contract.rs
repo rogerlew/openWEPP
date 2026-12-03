@@ -89,7 +89,11 @@ fn erod12_non_wave0_posture_remains_explicit() {
         "{repo_root}/docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
     ))
     .expect("SC-WATBAL-001 must be readable");
-    assert_gap_status(&watbal, "GAP-WATBAL-002", "non-promotable");
+    assert_gap_status(
+        &watbal,
+        "GAP-WATBAL-002",
+        "non-promotable for general qualification",
+    );
 
     let system = fs::read_to_string(format!(
         "{repo_root}/docs/specifications/science-contracts/contracts/SC-SYSTEM-001.md"

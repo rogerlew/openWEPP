@@ -1,0 +1,215 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.22s
+────────────
+ Nextest run ID 815efc31-821c-4ce2-ae4a-e729ae3e2d28 with nextest profile: full
+    Starting 2535 tests across 216 binaries (38 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.013s] ( 233/2535) openwepp::erod11_alias_boundary_ownership_contract erod11_contract_addenda_and_gap_posture_are_present
+  stdout ───
+
+    running 1 test
+    test erod11_contract_addenda_and_gap_posture_are_present ... FAILED
+
+    failures:
+
+    failures:
+        erod11_contract_addenda_and_gap_posture_are_present
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'erod11_contract_addenda_and_gap_posture_are_present' (2322712) panicked at tests/integration/erod11_alias_boundary_ownership_contract.rs:21:5:
+    assertion `left == right` failed: unexpected status for GAP-WATBAL-002; row: | GAP-WATBAL-002 | Companion contracts are authored and SIMIMPL22/SIMIMPL23 migration vectors completed; current direct paths retain their typed handoffs. | Missing proof is current cross-contract multi-regime conformance and lifecycle promotion, not pending SIMIMPL migration. | non-promotable for general qualification | `[DIRECT][Static] + [Ran]` |
+      left: "non-promotable for general qualification"
+     right: "non-promotable"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 236/2535) openwepp::erod12_cross_domain_contract_closure_contract erod12_non_wave0_posture_remains_explicit
+  stdout ───
+
+    running 1 test
+    test erod12_non_wave0_posture_remains_explicit ... FAILED
+
+    failures:
+
+    failures:
+        erod12_non_wave0_posture_remains_explicit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'erod12_non_wave0_posture_remains_explicit' (2322725) panicked at tests/integration/erod12_cross_domain_contract_closure_contract.rs:15:5:
+    assertion `left == right` failed: unexpected status for GAP-WATBAL-002; row: | GAP-WATBAL-002 | Companion contracts are authored and SIMIMPL22/SIMIMPL23 migration vectors completed; current direct paths retain their typed handoffs. | Missing proof is current cross-contract multi-regime conformance and lifecycle promotion, not pending SIMIMPL migration. | non-promotable for general qualification | `[DIRECT][Static] + [Ran]` |
+      left: "non-promotable for general qualification"
+     right: "non-promotable"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.014s] (1014/2535) openwepp::snow_stage3_turbulent_operator_reconciliation_contract v131_binds_raw_opportunity_separately_from_bounded_transfer
+  stdout ───
+
+    running 1 test
+    test v131_binds_raw_opportunity_separately_from_bounded_transfer ... FAILED
+
+    failures:
+
+    failures:
+        v131_binds_raw_opportunity_separately_from_bounded_transfer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'v131_binds_raw_opportunity_separately_from_bounded_transfer' (2324666) panicked at tests/integration/snow_stage3_turbulent_operator_reconciliation_contract.rs:586:9:
+    docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md missing contract_version: 12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1017/2535) openwepp::snow_stage3_wind_source_custody_contract v11_v134_separate_source_adjusted_and_virtual_wind
+  stdout ───
+
+    running 1 test
+    test v11_v134_separate_source_adjusted_and_virtual_wind ... FAILED
+
+    failures:
+
+    failures:
+        v11_v134_separate_source_adjusted_and_virtual_wind
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'v11_v134_separate_source_adjusted_and_virtual_wind' (2324678) panicked at tests/integration/snow_stage3_wind_source_custody_contract.rs:30:9:
+    docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md missing contract_version: 12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1022/2535) openwepp::snow_surface_eb03_contract eb03_contract_binds_provider_selectors_and_exact_one_exchange
+  stdout ───
+
+    running 1 test
+    test eb03_contract_binds_provider_selectors_and_exact_one_exchange ... FAILED
+
+    failures:
+
+    failures:
+        eb03_contract_binds_provider_selectors_and_exact_one_exchange
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'eb03_contract_binds_provider_selectors_and_exact_one_exchange' (2324687) panicked at tests/integration/snow_surface_eb03_contract.rs:58:9:
+    docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md missing contract_version: 12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 768.254s] 2535 tests run: 2530 passed (3 slow), 5 failed, 38 skipped
+        FAIL [   0.013s] ( 233/2535) openwepp::erod11_alias_boundary_ownership_contract erod11_contract_addenda_and_gap_posture_are_present
+  stdout ───
+
+    running 1 test
+    test erod11_contract_addenda_and_gap_posture_are_present ... FAILED
+
+    failures:
+
+    failures:
+        erod11_contract_addenda_and_gap_posture_are_present
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'erod11_contract_addenda_and_gap_posture_are_present' (2322712) panicked at tests/integration/erod11_alias_boundary_ownership_contract.rs:21:5:
+    assertion `left == right` failed: unexpected status for GAP-WATBAL-002; row: | GAP-WATBAL-002 | Companion contracts are authored and SIMIMPL22/SIMIMPL23 migration vectors completed; current direct paths retain their typed handoffs. | Missing proof is current cross-contract multi-regime conformance and lifecycle promotion, not pending SIMIMPL migration. | non-promotable for general qualification | `[DIRECT][Static] + [Ran]` |
+      left: "non-promotable for general qualification"
+     right: "non-promotable"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] ( 236/2535) openwepp::erod12_cross_domain_contract_closure_contract erod12_non_wave0_posture_remains_explicit
+  stdout ───
+
+    running 1 test
+    test erod12_non_wave0_posture_remains_explicit ... FAILED
+
+    failures:
+
+    failures:
+        erod12_non_wave0_posture_remains_explicit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'erod12_non_wave0_posture_remains_explicit' (2322725) panicked at tests/integration/erod12_cross_domain_contract_closure_contract.rs:15:5:
+    assertion `left == right` failed: unexpected status for GAP-WATBAL-002; row: | GAP-WATBAL-002 | Companion contracts are authored and SIMIMPL22/SIMIMPL23 migration vectors completed; current direct paths retain their typed handoffs. | Missing proof is current cross-contract multi-regime conformance and lifecycle promotion, not pending SIMIMPL migration. | non-promotable for general qualification | `[DIRECT][Static] + [Ran]` |
+      left: "non-promotable for general qualification"
+     right: "non-promotable"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.014s] (1014/2535) openwepp::snow_stage3_turbulent_operator_reconciliation_contract v131_binds_raw_opportunity_separately_from_bounded_transfer
+  stdout ───
+
+    running 1 test
+    test v131_binds_raw_opportunity_separately_from_bounded_transfer ... FAILED
+
+    failures:
+
+    failures:
+        v131_binds_raw_opportunity_separately_from_bounded_transfer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'v131_binds_raw_opportunity_separately_from_bounded_transfer' (2324666) panicked at tests/integration/snow_stage3_turbulent_operator_reconciliation_contract.rs:586:9:
+    docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md missing contract_version: 12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1017/2535) openwepp::snow_stage3_wind_source_custody_contract v11_v134_separate_source_adjusted_and_virtual_wind
+  stdout ───
+
+    running 1 test
+    test v11_v134_separate_source_adjusted_and_virtual_wind ... FAILED
+
+    failures:
+
+    failures:
+        v11_v134_separate_source_adjusted_and_virtual_wind
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'v11_v134_separate_source_adjusted_and_virtual_wind' (2324678) panicked at tests/integration/snow_stage3_wind_source_custody_contract.rs:30:9:
+    docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md missing contract_version: 12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] (1022/2535) openwepp::snow_surface_eb03_contract eb03_contract_binds_provider_selectors_and_exact_one_exchange
+  stdout ───
+
+    running 1 test
+    test eb03_contract_binds_provider_selectors_and_exact_one_exchange ... FAILED
+
+    failures:
+
+    failures:
+        eb03_contract_binds_provider_selectors_and_exact_one_exchange
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'eb03_contract_binds_provider_selectors_and_exact_one_exchange' (2324687) panicked at tests/integration/snow_surface_eb03_contract.rs:58:9:
+    docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md missing contract_version: 12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

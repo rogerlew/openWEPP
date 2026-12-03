@@ -1,11 +1,11 @@
 # R0 — Reset baseline consumer and cost qualification
 
 Status: **2026-12-03 — owner-authorized two-expression ET repair and re-verification ACTIVE; overall qualification HOLD.**
-Current added canonical regressions expose two existing production defects:
-zero-root positive-demand Ws and direct PMET transformed-wind denominator.
-Focused R4N module: **11 PASS /2 FAIL**; historical full-suite PASS below predates
-these regressions and is not current suite acceptance. The prepared two-expression
-production patch remains unapplied pending explicit scope authorization.
+Owner-authorized two-expression repair is applied at **6a69041d6**. The formerly
+failing zero-root stress and PMET denominator regressions now pass: focused
+R4N **13/13 PASS**, R4B **8/8 PASS**. Fresh full-workspace correctness and
+exact-source trajectory/cost reverification are in progress; historical results
+below remain scoped to their original source until those checks finish.
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
 Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
@@ -9982,3 +9982,56 @@ Fresh cost scripts are byte-identical copies of the accepted protocol in
 et-canonical-repair-20261203/trajectory-cost (separate output custody). Freeze
 source now and immediately execute full-workspace correctness; do not wait for
 performance work to expose cross-domain regressions.
+
+Correctness reviewer `/root/lifecycle_correctness` static repair review at
+SHA480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5: no
+production-code blocker. Zero-root extraction guard remains, preventing division
+by zero; Ws0 propagates through lane commit to growth/decomposition within
+their inclusive[0,1] domains. PMET uses the existing transformed fwv on both
+sides of ETORC, matching pinned evappm234/259–265 with guards unchanged.
+Reviewer found no dedicated activeEVAP Level4/A3 suite in the required-suite
+obligation registry; no separateEVAPA3 executable is applicable. Fullworkspace
+coverage retains applicable cross-domain authority suites. A0 missingbinding
+and provisionalSC-EVAP remain actual blocking admission limitations.
+
+The reviewer accepts the exact correction statically, pending fullcorrectness
+and fresh selectedtrajectory conservation/cost. Prioroutput comparison is a
+drift diagnostic, not a mandated equality oracle for changed science; any
+nonzero delta must be explained from the two repaired branches.
+
+Implementer focused command receipt discloses another environment placement
+error: exporting target/scratch before tools/dev/develop let the wrapper replace
+them with its defaults. These focused PASS results retain their actual cache
+identity. Parent fullworkspace uses post-wrapper `env` with the specified paths,
+and captures exact source/hash and command. No validation result is relabeled.
+Full run starts2535tests across216binaries;38tests/5binaries skipped, including
+28tests/5binaries from the existing full profile. Final count/disposition pending.
+
+First fullworkspace completed at repair6a69041d6: FAIL(exit100),2535run with
+2530PASS/5FAIL and38skipped, source/productionhashunchanged. Five failures
+are stale exacttext expectations from earlier canonical reconciliation: two
+EROD tests expect WATBAL GAP002 “non-promotable” instead of current exact
+“non-promotable for general qualification”; three SNOW tests expect contract
+version12 instead of13. Independent correctness review accepts only these
+five literal updates, retaining every other invariant/guard/HOLD assertion.
+
+Authorize within existing test/evidence correction scope: edit the two EROD
+test expectedstatus literals and three SNOW test versionliterals, no weakening
+or pattern/inequality substitution. Writer checks all five target suites,
+formatting and focused lint; parent reruns complete fullprofile on the final
+source, preserving this first failedrun. Production remains exactly the two
+authorized expressions. Testtargets: erod11_alias_boundary_ownership_contract,
+erod12_cross_domain_contract_closure_contract, snow_stage3_turbulent_operator_reconciliation_contract,
+snow_stage3_wind_source_custody_contract, snow_surface_eb03_contract.
+
+Five literal repairs verified:32/32tests across the five changed targetsPASS,
+scopedClippy for those five targetsPASS, rustfmtcheckPASS. Parent
+stale-literal-checks.json binds sampled before/afterhashes and exact post-wrapper
+envcommands/rawlogs. Writer had already run the same32tests in separate
+stale-literal-fix-20261203 evidence; the handoff arrived after parent began its
+check, so this is duplicateexecution, not64unique tests. Writer broadroot
+Clippy exposed25 inherited unrelated test lints; preserved as inheritedFAIL,
+not repaired or waived. Scoped changedtargetClippy is the passing increment
+check; broader release lint remains held. No production change beyond the two
+ET expressions; correctness reviewer verifies literalupdates do not weaken
+science/guard/HOLD assertions. Freeze this source and rerun fullworkspace.
