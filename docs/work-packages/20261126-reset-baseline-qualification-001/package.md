@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-03 — two-expression ET repair and re-verification COMPLETE; A0/overall qualification HOLD; merge strategy pending.**
+Status: **2026-12-03 — repair COMPLETE; owner-approved local main adoption implemented, operational validation ACTIVE; A0/overall qualification HOLD.**
 Owner-authorized two-expression repair is applied; final tested source is
 **e2569c675250c9018f9a111936fc91e0bbe637f7**. Both former canonical failures
 now pass: R4N13/13 andR4B8/8. Fresh full-workspace **2535/2535PASS,0FAIL,38skipped**
@@ -10138,3 +10138,58 @@ Final scoped evidencecommit will preserve all currently untracked terminal
 receipts/outputsets and this record. It changes no production/test/protocol
 source relative to e2569c675, so fullrun and costretain that exact testedsource
 identity; do not relabel the evidence-only commit as a newly executed build.
+
+### Owner-approved local main adoption, 2026-12-03
+
+Owner accepted the recommended exact-reset-tree strategy. Local mergecommit
+009d42641628acba58daa9482c9fdf69e15509ab has parentsoldmain
+dfd0926b53a5479cbd4a4def42b41d53f3b14b5a andreset
+58514af21685b6c7ebdbf250c3010b93e8ea780e; its tree is exactly
+e89d32af0480855439d8100a44454558446b3280 (reviewedreset). No conflict-by-conflict
+physics combination, forcepush or history deletion. Currentcheckout remains
+/workdir/openWEPP-ecohydrology-reset but now checksoutmain. Resetbranch remains
+58514af21. Oldmain and its dirtycheckout remain at/workdir/openWEPP under
+archive/main-before-reset-20261203, with old upstream removed to avoid accidental
+publication from the archive. Newmain tracks existingorigin/main; no remote
+fetch/push/default-setting change occurred.
+
+Before/after dirtytrackedstatus, readablefilehashes/patch, emptyindex and
+untrackedinventory match. Protected evidencefile could not beread; unchanged
+inode/mode/size/mtime verified, permissions untouched. Unreadabledirectories
+remain untouched; no claim of contenthashcoverage inside them. Cachecustody
+and exactchecks are in main-adoption-20261203/adoption-custody.json; original
+checkout also remains hostservice dependency, so retain it and its inputs.
+
+Next scoped operational change: followlocalmain adoption in threeworkflowbranch
+references andquality_observatory.final_current_main. Preserve exactSHA syntax,
+workflow/source equality, ancestry assertions, receiptfields and permissions;
+only expectedbranchname changes. No workflowdispatch or remoteactivity. Test
+positivecorrectbranch/SHA, wrongbranch/wrongSHA/malformedref rejection and
+existing observationaltoolselftests; independentreview determines applicable
+fullregression obligation before disposition. No physics/protocol/fixture changes.
+
+Independent correctness review classifies the four operationalbranchreference
+updates as critical trust-root/validation-runner change under testingstrategy.
+ExactRust equivalence preserves numericalevidence but does not replace a new
+fullworkspace run on the branch-reference commit. Adopt that conservative
+validation: direct localbare-origin main-match/mismatch/missingref cases plus
+malformed/wrongbranch mocks, existingobservatoryselftests/contracts, release
+authority/assurance dossier/required-suiteguards, anti-evasionsourcecheck,
+assurancevalidateall, andfullnextestprofile. No remoteoperations or newmodel/
+comparator/cost runs. Currentbranch-bindingmock and twoobservatorycontractsPASS.
+
+Branch-reference increment verification: localbare-origin positive matchingmain,
+wrongSHA andmissingmainref casesPASS; mockedwrongbranch/malformedresponse
+refusalsPASS; threeworkflowbindings and preservedSHA/ancestryguards inspected.
+Observatorytargets14/14PASS, additional releaseauthority/dossier/requiredbinding
+targets21/21PASS; observatory/controller selftests execute in their targets.
+Anti-evasion andassurancevalidate-allPASS, Pythoncompilation andwhitespacePASS.
+No hostedworkflow or remote/main equality claim: actualorigin/main remainsold
+until separately authorizedpublication.
+
+QA independently accepts mergeparent/tree identity anddirtywork preservation,
+and views scopedchecks sufficient for reference relocation. Correctness reviewer
+classifies the changed trustedbranch/validationactivation as critical; parent
+resolves this classification difference conservatively by requiring freshfull
+workspace on the branch-reference commit. This does not invalidate identical
+Rust/model evidence; no newcost/modelrun is needed. Freeze operationalsource now.

@@ -47,7 +47,7 @@ jobs:
           [[ "${SOURCE_SHA}" =~ ^[0-9a-f]{40}$ ]]
           [[ "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]
           test "${WORKFLOW_SHA}" = "${SOURCE_SHA}"
-          [[ "${WORKFLOW_REF}" == "${GITHUB_REPOSITORY}/.github/workflows/quality-observatory.yml@refs/heads/ecohydrology-reset" ]]
+          [[ "${WORKFLOW_REF}" == "${GITHUB_REPOSITORY}/.github/workflows/quality-observatory.yml@refs/heads/main" ]]
           test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
       - name: Run supervised observational collection
         id: observe

@@ -1,0 +1,1 @@
+PASS: isolated local bare-origin main match, mismatch and missing-ref refusal; Python syntax. No repository remote changed.

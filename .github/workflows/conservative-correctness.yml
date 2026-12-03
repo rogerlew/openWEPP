@@ -32,14 +32,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Admit trusted reset-branch comparison
+      - name: Admit trusted main-branch comparison
         id: comparison
         env:
           INPUT_BASE: ${{ inputs.base_ref }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin ecohydrology-reset
-          git merge-base --is-ancestor "${GITHUB_SHA}" refs/remotes/origin/ecohydrology-reset
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "${GITHUB_SHA}" refs/remotes/origin/main
           base_ref="${INPUT_BASE:-${GITHUB_SHA}^}"
           base_commit="$(git rev-parse --verify --end-of-options "${base_ref}^{commit}")"
           git merge-base --is-ancestor "${base_commit}" "${GITHUB_SHA}"

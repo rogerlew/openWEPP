@@ -1,0 +1,88 @@
+{
+  "before": {
+    "dirty_files": {
+      "crates/openwepp-land-surface-energy/src/covered_natural_limit_diagnostic_parity_tests.rs": {
+        "mode": 33204,
+        "size": 19275,
+        "mtime_ns": 1791237079157216716,
+        "inode": 87728064,
+        "sha256": "ccf9f75248e3c2e26f57fcf7a1fb74a6ccb42f716f8c0cf58ac9aacacca7d91c"
+      },
+      "docs/work-packages/20260920-cold-canopy-m1-001/artifacts/refusal-branch-completeness-accounting.json": {
+        "mode": 33152,
+        "size": 406743,
+        "mtime_ns": 1794416354372788182,
+        "inode": 87887627,
+        "content_read": "permission denied; left untouched"
+      },
+      "docs/work-packages/20261005-cold-canopy-capture-readiness-001/package.md": {
+        "mode": 33204,
+        "size": 3892764,
+        "mtime_ns": 1795220263140269695,
+        "inode": 87887516,
+        "sha256": "0bc4233bfb086c840ad7fe95401f155254d0e221be9b2a9bd947f1c9edeefb1f"
+      },
+      "docs/work-packages/README.md": {
+        "mode": 33204,
+        "size": 412224,
+        "mtime_ns": 1791307926405679029,
+        "inode": 87727839,
+        "sha256": "723c80d97b6fc30bee33849c26b573ea118bb78e0d623d573963104a143c0a8c"
+      },
+      "docs/work-packages/active.md": {
+        "mode": 33204,
+        "size": 7972,
+        "mtime_ns": 1795334936786588554,
+        "inode": 87768004,
+        "sha256": "35cd27898188ab7554bccf7e880c362b2a15328ac4f689084208d0bd72bc51e6"
+      },
+      "tests/integration/advisory_linter_authority_contract.rs": {
+        "mode": 33204,
+        "size": 13336,
+        "mtime_ns": 1791237079157216716,
+        "inode": 87858459,
+        "sha256": "c0e28067a8668773da25027a7b1c2f98b6d8a16acebed3c136054eb19c50a082"
+      }
+    },
+    "tracked-readable.patch": {
+      "sha256": "0a721b52104d5d336aee1cf5423ab1537bace0690685fb94d8538c6fd1ea83ca",
+      "bytes": 2067910
+    },
+    "index.patch": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "untracked.zlist": {
+      "sha256": "b71447173ede7f9df70623860ef9fddf2406d039f1420977e15531c99058eaa0",
+      "bytes": 1084958
+    },
+    "tracked-status.zlist": {
+      "sha256": "d98748f4669d0832754f961af6a71d86c14b1c5ce76de1b5556ec6c23a5ebd25",
+      "bytes": 395
+    },
+    "old_main": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+    "reset": "58514af21685b6c7ebdbf250c3010b93e8ea780e",
+    "reset_tree": "e89d32af0480855439d8100a44454558446b3280",
+    "archive_branch": "archive/main-before-reset-20261203",
+    "plan": "Owner approved exact reviewed reset tree adoption preserving both parents and dirty old worktree; local only. Follow with main CI-reference updates."
+  },
+  "after_checks": {
+    "tracked-readable.patch": true,
+    "index.patch": true,
+    "untracked.zlist": true,
+    "tracked-status.zlist": true,
+    "crates/openwepp-land-surface-energy/src/covered_natural_limit_diagnostic_parity_tests.rs": true,
+    "docs/work-packages/20260920-cold-canopy-m1-001/artifacts/refusal-branch-completeness-accounting.json": true,
+    "docs/work-packages/20261005-cold-canopy-capture-readiness-001/package.md": true,
+    "docs/work-packages/README.md": true,
+    "docs/work-packages/active.md": true,
+    "tests/integration/advisory_linter_authority_contract.rs": true
+  },
+  "merge_commit": "009d42641628acba58daa9482c9fdf69e15509ab",
+  "old_checkout_branch": "archive/main-before-reset-20261203",
+  "old_checkout_head": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+  "old_worktree_files_untouched": true,
+  "protected_file_limit": "One permission-protected dirty file checked by unchanged inode/mode/size/mtime only; no content read or permission change. Untracked inventory excludes unreadable-directory contents; directories were not touched.",
+  "local_cache_snapshot": "/workdir/.cache/openwepp/main-adoption-20261203",
+  "remote_operations": "none"
+}

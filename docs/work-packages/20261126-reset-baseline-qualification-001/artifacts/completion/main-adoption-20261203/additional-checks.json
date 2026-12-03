@@ -1,0 +1,61 @@
+[
+  {
+    "argv": [
+      ".venv/bin/python",
+      "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/main-adoption-20261203/local-origin-check.py"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "local-origin.log"
+  },
+  {
+    "argv": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "anti-evasion.log"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--test",
+      "auth04_release_gate_authority_stack_contract",
+      "--test",
+      "assurance_dossier_build_contract",
+      "--test",
+      "auth11_required_suite_obligation_guards_contract"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "authority-targets.log"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "run",
+      "-q",
+      "-p",
+      "openwepp-assurance",
+      "--",
+      "validate",
+      "--all"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "assurance.log"
+  }
+]

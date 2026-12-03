@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+────────────
+ Nextest run ID 3b14e9fc-82c5-4092-a016-b0fffa36328a with nextest profile: default
+    Starting 14 tests across 2 binaries
+────────────
+     Summary [   0.138s] 14 tests run: 14 passed, 0 skipped

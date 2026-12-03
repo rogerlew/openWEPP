@@ -1,0 +1,30 @@
+[
+  {
+    "argv": [
+      ".venv/bin/python",
+      "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/main-adoption-20261203/branch-binding-check.py"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "branch-binding.log"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--test",
+      "quality_observatory_workflow_contract",
+      "--test",
+      "quality_observatory_merged_coverage_contract"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "observatory-targets.log"
+  }
+]
