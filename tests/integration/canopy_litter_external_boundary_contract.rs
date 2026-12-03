@@ -120,7 +120,7 @@ fn contracts_bind_external_source_and_parallel_residue_closure() {
     let residue = fs::read_to_string(root.join(CONTRACT_RESIDUE)).expect("read residue contract");
 
     for required in [
-        "INV-PLANT-039",
+        "| INV-PLANT-039 |",
         "Q_litter(d) = L_leaf(d) + N_ext(d) + W_ext(d)",
         "AUTHORITY_MISSING / NOT_CALIBRATION_READY / NOT_ASSESSED",
     ] {

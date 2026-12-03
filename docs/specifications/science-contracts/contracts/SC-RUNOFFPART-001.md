@@ -4,7 +4,7 @@ title: Surface Runoff Partition Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 53
+contract_version: 55
 producer_scope:
   - Event-scale infiltration accounting and rainfall-excess partition surfaces
   - Depression-storage satisfaction/release and runoff onset transition surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Erosion/hydraulics consumers requiring runoff duration, volume, and peak discharge
   - Comparator/replay surfaces using Tier-A single-OFE runoff acceptance signals
 evidence_level: static
-last_reviewed: 2026-06-14
+last_reviewed: 2026-12-02
 supersedes: []
 superseded_by: []
 ---
@@ -1010,7 +1010,7 @@ row requiring new binding promotion.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
-| `HPHYS0321-HOURLY-CUSTODY` | `SC-WATBAL-001.md#hourly-shared-state-coupling-hphys0321` | `active` | `unpromoted-binding` | `INV-RUNOFFPART-034` | `flagged-binding-addition` | New explicit hourly custody/cadence binding; pending dual review; no lifecycle or producer promotion. |
+| `HPHYS0321-HOURLY-CUSTODY` | `SC-WATBAL-001.md#hourly-shared-state-coupling-hphys0321` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-034` | `none` | This RUNOFFPART exposure is limited to ingress custody. The full shared mutable hourly chronology, lane cadence, transitions, and atomic-day obligation remain WATBAL-owned under `SC-WATBAL-001#INV-WATBAL-106`, outside this local index; no lifecycle or producer promotion. |
 | `EROD12-CROSS-DOMAIN-OWNERSHIP-AND-GUARD-CLOSURE-ADDENDUM` | `SC-RUNOFFPART-001.md#erod12-cross-domain-ownership-and-guard-closure-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-007, INV-RUNOFFPART-008, INV-RUNOFFPART-009, INV-RUNOFFPART-011` | `none` | SCSTRUCT09 map-in-core: runoff/peak-duration and multi-OFE producer ownership maps to existing case, aggregation, coupling, and forward-lane invariants; cross-contract consumer detail remains active core context. |
 | `WB12-RUNOFF-RECONCILIATION-ADDENDUM` | `SC-RUNOFFPART-001.md#wb12-runoff-reconciliation-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-009, INV-RUNOFFPART-011, INV-RUNOFFPART-012` | `none` | SCSTRUCT09 map-in-core: WB12 closure equation maps to event partition and daily coupling invariants; forward-lane closure-delta semantics map to `INV-RUNOFFPART-011`; carryover precedence maps to `INV-RUNOFFPART-012`. |
 | `WB13-DAILY-OUTPUT-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#wb13-daily-output-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-009, INV-RUNOFFPART-019, INV-RUNOFFPART-020, INV-RUNOFFPART-021` | `none` | SCSTRUCT09 map-in-core: WB13 runoff/runon publication maps to downstream coupling, routed-melt publication, post-winter-rain publication, and same-day snow publication lifecycle invariants. |
@@ -1019,9 +1019,9 @@ row requiring new binding promotion.
 | `IRRIG10-IRRIGATION-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#irrig10-irrigation-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-009, INV-RUNOFFPART-016` | `none` | SCSTRUCT09 map-in-core: irrigation forcing participates in event closure and daily `Q` coupling, while same-pass infiltration/runoff availability maps to `INV-RUNOFFPART-016`; schedule guard detail stays core-resident. |
 | `CLIM05-SNOW-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#clim05-snow-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-015, INV-RUNOFFPART-017` | `none` | SCSTRUCT09 map-in-core: signed snow liquid forcing maps to event closure and routed-melt infiltration forcing, while projected snow-state guard posture maps to `INV-RUNOFFPART-017`. |
 | `CLIM06-FROZEN-SOIL-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#clim06-frozen-soil-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-004, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: frozen infiltration-capacity consumption and domains are exposed by event closure, infiltration-domain, and downstream coupling invariants; frost control guard detail remains core. |
-| `WB16-PEAK-RUNOFF-KERNEL-ADDENDUM` | `SC-RUNOFFPART-001.md#wb16-peak-runoff-kernel-addendum` | `active` | `unpromoted-binding` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `flagged-binding-addition` | Current hourly production authority: SC-WATBAL-001 INV-WATBAL-102/103/104 and SC-SED-001 INV-SED-014. Analytical branches/floors remain diagnostic history only; no lifecycle or implementation promotion. |
+| `WB16-PEAK-RUNOFF-KERNEL-ADDENDUM` | `SC-RUNOFFPART-001.md#wb16-peak-runoff-kernel-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `none` | Existing current-hourly production authority and OBL-P-013 remain core; analytical branches/floors remain diagnostic history only, with no lifecycle or implementation promotion. |
 | `ARCH22-TYPED-PRODUCTION-SURFACE-ADDENDUM` | `SC-RUNOFFPART-001.md#arch22-typed-production-surface-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-009, INV-RUNOFFPART-011` | `none` | SCSTRUCT09 map-in-core: typed production surfaces preserve required runoff boundary payloads and WB12/WB16 guard behavior already exposed by coupling and forward-lane invariants; migration detail remains core. |
-| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod13-wave-1-active-producer-coupling-addendum` | `active` | `unpromoted-binding` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `flagged-binding-addition` | Current hourly production authority: SC-WATBAL-001 INV-WATBAL-102/103/104 and SC-SED-001 INV-SED-014. Analytical branches/floors remain diagnostic history only; no lifecycle or implementation promotion. |
+| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod13-wave-1-active-producer-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `none` | Existing current-hourly production authority and OBL-P-013 remain core; analytical branches/floors remain diagnostic history only, with no lifecycle or implementation promotion. |
 | `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod14-wave-2-active-producer-coupling-addendum` | `historical` | `historical-or-superseded` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. The mapped runoff invariants (INV-RUNOFFPART-007/008/009) remain live in their own right. |
 | `HPHYS0240-HOURLY-RUNOFF-CARRYOVER-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0240-hourly-runoff-carryover-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-012` | `none` | SCSTRUCT09 map-in-core: same-pass carryover precedence, republished carryover, anti-shadow behavior, and malformed flux rejection are directly exposed by `INV-RUNOFFPART-012`. |
 | `HPHYS0241-MOFE-HOURLY-CARRY-ARRAY-RUNOFF-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0241-mofe-hourly-carry-array-runoff-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-013` | `none` | SCSTRUCT09 map-in-core: hourly upstream carry-array authority, aggregate anti-shadow, area-scaling provenance, and malformed-array rejection are directly exposed by `INV-RUNOFFPART-013`. |
@@ -1044,6 +1044,8 @@ row requiring new binding promotion.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `55` | `Codex` | Corrected HPHYS0321 Binding Exposure Index scope: retained only INV-RUNOFFPART-034 ingress custody and explicitly excluded the separately WATBAL-owned full shared-hourly authority from this local index. No lifecycle, runtime, or producer promotion. |
+| `2026-12-02` | `54` | `Codex` | Reconciled HPHYS0321, WB16, and EROD13 Binding Exposure Index rows to their existing core invariant/obligation authority. Current hourly production authority and analytical-history limits are unchanged; no lifecycle or implementation promotion. |
 | `2026-12-01` | `53` | `Codex` | Record scoped baseline FRSOIL authority reconciliation: retire stale scalar nonamplification, frost-file activation and 0.20 m depth-cap clauses in favor of owning SOIL/SNOWFREEZE invariants. |
 | `2026-11-30` | `52` | `Codex` | Contract-first WB15 cross-binding for the opt-in baseline-IDAT `tlive` lane: exact prior-commit phase, selector/scope and fallback prohibition; no interception equation or compatibility/native behavior change. |
 | `2026-11-30` | `51` | `Codex` | Reconcile WB16/EROD13 with existing hourly peak authority: internal depth-rate versus public volumetric units, hydraulic-or-inflow activation, historical analytical-only rules/vectors, unchanged typed guards and current hourly vectors. |

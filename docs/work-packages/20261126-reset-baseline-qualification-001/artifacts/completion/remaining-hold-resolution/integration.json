@@ -1,0 +1,35 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "tools/dev/heavy",
+    "cargo",
+    "nextest",
+    "run",
+    "--no-fail-fast",
+    "--test",
+    "peak_hourly_authority_contract",
+    "--test",
+    "subhourly_generation_contract",
+    "--test",
+    "subhourly_generation_properties",
+    "--test",
+    "subhourly_water_output_roundtrip",
+    "--test",
+    "hbp_subhourly_exclusion_contract",
+    "--test",
+    "erod13_contract_authority_closure_contract",
+    "--test",
+    "auth11_required_suite_obligation_guards_contract"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md": "93e9e24f7a38d50bba3123e6e026cf706989bb228a9c44f3e20cd2f71048b3e5",
+    "docs/specifications/science-contracts/contracts/SC-OUTPUT-WAT5-001.md": "f1b2470878f099c5e6246be50565ecb5cfacd3afe23a1e7009bda8589fd7ecaf"
+  },
+  "exit": 0,
+  "seconds": 1.411797285079956,
+  "source_unchanged_after": true
+}

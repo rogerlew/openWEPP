@@ -1,0 +1,54 @@
+[
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "cargo",
+      "run",
+      "-q",
+      "-p",
+      "openwepp-assurance",
+      "--",
+      "amend",
+      "adopt-report-source",
+      "--report",
+      "snow-and-frozen-soil-process-evaluation",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md",
+      "--if-generation",
+      "4dda66e50f1b4faf537927f3b60318310ba139371b6183346ee48c847ec25e7f",
+      "--check"
+    ],
+    "exit": 0,
+    "seconds": 18.097755432128906,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/snowenergy-adopt-check.log"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "cargo",
+      "run",
+      "-q",
+      "-p",
+      "openwepp-assurance",
+      "--",
+      "amend",
+      "adopt-report-source",
+      "--report",
+      "snow-and-frozen-soil-process-evaluation",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md",
+      "--if-generation",
+      "4dda66e50f1b4faf537927f3b60318310ba139371b6183346ee48c847ec25e7f",
+      "--apply"
+    ],
+    "exit": 0,
+    "seconds": 20.1106219291687,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/snowenergy-adopt-apply.log"
+  }
+]

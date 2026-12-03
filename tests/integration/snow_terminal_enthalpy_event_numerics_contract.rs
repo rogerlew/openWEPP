@@ -15,7 +15,7 @@ fn contracts_admit_only_event_local_terminal_snow_numerics() {
     let energy = read(ENERGY);
     let freeze = read(FREEZE);
     for required in [
-        "contract_version: 12",
+        "contract_version: 13",
         "INV-SNOWENERGY-034",
         "OBL-SNOWENERGY-P-008",
         "OBL-SNOWENERGY-C-015",

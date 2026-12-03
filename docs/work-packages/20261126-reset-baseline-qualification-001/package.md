@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-02 — soil-dependency reconciliation COMPLETE; qualification HOLD.**
+Status: **2026-12-02 — authorized lifecycle/evidence reconciliation COMPLETE; qualification HOLD.**
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
 Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
@@ -9287,3 +9287,270 @@ by this qualification package. Authentic campaign ledger0/12, retry unused.
 Next necessary qualification work remains the named scientific producer/consumer
 and coupled-regime proof plus lifecycle admission; review-flag closure alone
 cannot supply that evidence or authorize excluded production migrations.
+
+
+## 2026-12-02 sustained remaining-hold execution
+
+Owner identified premature checkpoint returns and directed continued execution
+across the remaining authorized backlog. Reviews and scoped commits are internal
+checkpoints, not stopping boundaries. Base is clean
+`4d370e3c7fb48b58302b3196bd17ff1a85e2e51d`, same reset checkout/branch. Continue
+until all applicable supported repairs/checks are finished or the remaining
+items require excluded scientific implementation, external evidence, campaign
+execution or an actual owner decision. Original exclusions remain binding.
+
+Remaining-work ledger before edits:
+
+| Surface | Work / disposition to establish | State |
+|---|---|---|
+| RUNOFFPART | Three current hourly/WB16/EROD13 mappings conserved; local ingress scope distinguished from full WATBAL coupling. | Repaired and independently accepted; terminal receipts below. |
+| OUTPUT-WAT5 | Existing INV001–009 plus producer/consumer obligations conserved; stale v1 gap corrected; diagnostic-only/source guards/rollback/NO_ADOPTION retained. | Repaired and verified. |
+| PLANT/VEGETATION | PLANT current crop/root prerequisite retained; two mappings and missing INV039 core restored, stale migration gap corrected. VEGETATION future cutover excluded by explicit authority. | Reconciled; global crop/root proof still held. |
+| SNOWENERGY/BIOGEOCHEM | SNOW terminal exposure repaired while evaluation/cutover holds remain. BIOGEOCHEM has no current runtime owner and is successor scope. | Reconciled; no production promotion. |
+| EVAP implemented mechanisms | Current focused tests and captured4382row p313 ET audit execute;30674 identities PASS with explicit material-branch/phase limits. | Bounded evidence complete; broader conformance held. |
+| Earlier accepted surfaces | Reuse settled mappings/tests; reopen only on a concrete cross-contract inconsistency. | Accepted, no routine reruns. |
+| Remaining production/authority/campaign boundaries | Exact missing producer/consumer/authority/proof and smallest follow-on recorded in terminal table. | Reconciled; genuine boundaries retained. |
+
+First batch intent: canonical RUNOFFPART/WAT5 exposure/reference/guard/status
+repairs only, no runtime or fixture/tolerance changes. Review four named mappings
+clause-by-clause before final acceptance; active WAT5 metadata is not authority
+to infer five-minute erosion or missing source timing. Select affected direct
+unit/BEI/reference/A0 checks and existing invariant/consumer/noninterference
+tests after determining exact implementation/fixture dependencies; retain
+anti-evasion where bindings trigger it. Before any result-bearing workflow record
+fixed protocol/inputs/denominator/stop rule here. Two independent existing
+reviewers verify consequential changes and their fixes; group related review
+and validation work where safe. Parent owns record/integration. No campaign,
+dependency upgrades or production physics; existing cost targets and prefix
+measurements at front remain unchanged and larger-scope cost unqualified.
+
+Fixed verification protocol (before execution): question is whether the existing
+hourly ingress, five-minute diagnostic generation/publication and ET seams retain
+the obligations now cited by the reconciled exposure rows. Inputs are unchanged
+repository fixtures/test vectors at base4d370e3c7; no physical fixture or tolerance
+edits. Run existing orchestrator lib tests selected by `subhourly_generation`,
+`hphys0321` excluding ignored fixed-release-cost, `direct_runtime_r4n`, and the two
+named CQR PMET tests; run runner `output_transaction::tests` (eight filesystem
+transaction tests, no simulator fixture). These are existing bounded checks,
+not authentic p61/p102 qualification. Exclude the two runner WAT5 simulator tests
+whose temporary p61 climate is rewritten: unnecessary to this mapping-only diff;
+generation guards and actual filesystem rollback/publication are tested directly.
+Run seven integration targets: peak_hourly_authority_contract (4),
+subhourly_generation_contract (2), subhourly_generation_properties (2),
+subhourly_water_output_roundtrip (3), hbp_subhourly_exclusion_contract (3),
+erod13_contract_authority_closure_contract (2), and
+ auth11_required_suite_obligation_guards_contract (3): expected19 total.
+The two source-check targets labelled generation/properties are static assertions,
+not simulator/property evidence. Real generation lib and Parquet writer tests are
+separately reported. Enumerate actual lib denominator with nextest; retain skipped
+and filtered counts. Stop on unexpected failure and diagnose before broadening;
+no repeated performance or full-workspace claim. Runtime/tests/fixtures unchanged
+permits reuse across later documentation-only fixes; final contract checks and
+source assertions retain their exact hashes. Current source review found RP54-F01:
+INV-RUNOFFPART-034 alone does not expose the full referenced HPHYS0321 coupling
+section; writer must preserve the omitted obligations before acceptance.
+
+ET evidence protocol: retained current p313 outputs lack layer UPi/Ui; older p61
+traces are source-mismatched and cannot settle current conformance. Capture the
+existing `baseline_idat_tlive_p313_actual_optin_trajectory_completes` workflow
+once using the custody-verified retained debug binary SHA3b971039…65bce1a,
+source30de449e0 (production source still unchanged; later test-only additions do
+not alter it). Enable existing OPENWEPP_R7H_ET_TRACE_PATH, no day/lane filter,
+and existing completion capture. Same unmodified p313 physical fixture, existing
+compatibility then selected selector workflow; expected two sequences of2191
+completed OFE-days (4382 ET rows), lane0, day0..2190. Timeout300s, stop on failure,
+missing/extra sequence or nonfinite operands. No campaign/cost claim. Independently
+reconstruct emitted sum Ui=Ep, aggregate Ui, sum UPi, Ws from applicable demand,
+and root storage decrement=Ep with existing numerical precision bound1e-12m;
+verify chronology and report positive-demand/extraction counts so zero-only
+coverage is visible. Surface ET/PMET return and phase-order claims require the
+actual emitted pre/post operands; classify unavailable intermediate layer states
+as NOT_RECONSTRUCTABLE rather than inventing them. Compare publication output
+hashes to accepted full-run outputs where possible to establish observational
+noninterference. This is current one-fixture evidence, not authentic comparator
+parity, multi-regime proof or full lifecycle admission. Preserve exact binary,
+fixture, trace and command identities. Independent review audits reconstruction.
+
+Applicability refinement: PLANT is a current EVAP prerequisite through INV026,
+`rtd`, normalized `pltol`, UPi/Ui/Ep/Ws and GAP-PLANT-004; native addendum exposure
+closure cannot discharge those global obligations. Authorize only the two
+PLANT native exposure mappings and one evaluation-only SNOWENERGY mapping;
+preserve native litter authority gaps and Stage3 implementation/cutover holds.
+Both are assurance-bound sources: edit/adopt sequentially with generation guards,
+then validate all. No producer/consumer physics change. VEGETATION v5 explicitly
+retains existing PLANT/EVAP/SNOWFREEZE until later atomic cutover, and BIOGEOCHEM
+has no runtime owner (GAP001); their future implementation/catalog bindings are
+not current R0 prerequisites. Their flags and missing implementations are not
+waived or promoted by this package. Current SNOWFREEZE INV093/100/101 preserves
+evaluation/production separation; SNOWENERGY mapping closure is exposure only.
+
+Ran first selections:43/43 orchestrator PASS (520filtered/skipped),8/8 runner
+output-transaction PASS (202filtered/skipped),19/19 integration PASS. These retain
+unchanged-runtime identity and exact contract hashes in remaining-hold-resolution.
+ET capture completed exit0 in10.801s,4382rows; first independent four-identity
+reconstruction passes17528 checks and both water-balance provenance outputs are
+byte-identical to accepted full-run outputs. This first result is provisional:
+parent audit requires explicit chronology/lane/source custody assertions,
+material-case counts, aggregate uptake and potential checks before acceptance.
+No all-phase or all-regime conformance claim follows.
+
+Final additional validation intent: PLANT native/external-boundary exposure and
+SNOWENERGY evaluation-only terminal mapping retain their existing invariants;
+run canopy_litter_external_boundary_contract (16) and
+snow_terminal_enthalpy_event_numerics_contract (3), plus the two existing runner
+native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed and
+native_forest_runtime_authority_rejects_gaps_and_stays_active_across_years tests.
+These are bounded current builder/schema/authority checks, not a native performance
+or general forest qualification claim. The terminal contract test hard-codes
+SNOWENERGY metadata12; update only that literal to13 with the mapping revision,
+retaining SNOWFREEZE138 and every substantive assertion. Run touched rustfmt and
+strict scoped integration clippy. No new runtime, fixture, tolerance or gate logic.
+
+Terminal scope classification for the pending diff: canonical exposure/hold prose,
+typed assurance source adoption and one exact metadata-version test update. No
+production-impact classification changed; no test is deleted/disabled/filtered to
+hide a failure. Existing full2525 evidence remains source30de-bound and is reused
+only for unchanged production/fixtures; current named tests/checks cover changed
+contracts. Neither campaign closure nor release qualification is attempted.
+
+Independent review corrections in progress: RP54-F01 fixed by limiting the local
+RUNOFFPART row to ingress custody and explicitly retaining full WATBAL106
+ownership. PL29-F01 found an absent core INV-PLANT-039 statement despite its guard
+map/addendum references; restore the canonical invariant from that existing
+addendum, with exact material/support/digest/source-separation/identity-only and
+predictive-HOLD constraints. PL29-F02 requires P013 in CP-GSI02 exposure for its
+VPD derivation/unit/invalid-input clauses. These are in-scope schema/binding
+repairs, not new process laws. Repeat typed PLANT source adoption and affected
+checks on final bytes; reviewer verifies both fixes. ET-F01/F02/F03 require exact
+Ws cap/threshold and denominator identity, explicit uncovered zero-demand/root
+and positive-return branches, aggregate uptake checks and vector cardinality.
+No model change follows from deficiencies in a reconstruction script.
+
+Updated terminal boundary ledger (pending final reviews/checks below; supersedes
+stale next-action wording in earlier checkpoint tables):
+
+| Obligation | Settled within this reconciliation | Remaining boundary / smallest follow-on |
+|---|---|---|
+| INFILE-SOIL aliases/theta, SOIL14 exposure rows, SUBHYD identity aliases | Prior scoped commits a6f0a11/4d370e3 retain current checks/reviews. MeasuredFC/WP normalization, parsed-only Rosetta/v9005 operands and aggregate-capacity limitations are explicit. | Older97.5/2006.2 missing measured theta needs adopted intake policy; full Chapter6 DS/PR/Vi/Qi/FL process identity cannot be inferred from WB14 aggregate capacity. No alternate physics authorized. |
+| EVAP003/005/006/008/009/010 and PLANT004 | WB17/SWU/pltol/PMET mechanisms implemented; current focused tests and new p313 aggregate ET/uptake trace distinguish mechanism presence from validation. | Multi-regime matched baseline-authoritative layer/stage/root/component proof, including material return and frozen cases; general crop/root management migration excluded. No current heuristic ET fix justified. |
+| EVAP007/011, WATBAL006/007 | Existing diagnostic ownership rules retained; old comparator discrepancies are not current defects. Current p313 identities and accepted raw closure provide bounded evidence only. | If a current residual is pursued, capture matched baseline/direct geometry/phase/forcing and all operands before assigning upstream/storage/ET ownership. No unexplained pending migration remains. |
+| EVAP012, RESIDUE002/003 | Daily cv mass consumer custody implemented/accepted; native/external litter exposure remains authority-bound. | Event/harvest/standing-donor producer completeness and broader erosion/hydrology real-consumer evidence; baseline event inventory plus exact-once donor tests precede any migration. Default p313 nonactivation does not erase this global obligation. |
+| EVAP013, RUNOFFPART003 | p313 zero-frozen complete-cap equivalence resolves its consumer; absent selector remains guarded None/typed failure. | Actual signed baseline-stage fin producer and normalized-geometry/custody proof for unequal frozen/outside-water cascades; GRNA/qinf and guessed fin remain excluded. |
+| WATBAL002, PERC/SUBHYD/PLANT coupled admission | Typed interfaces, historical migration and bounded current execution are established. Whole-contract lifecycle is not inferred from passing closures. | Companion process-specific conformance and independent acceptance on applicable regimes; PERC vector/diagnostic breadth and empirical peak/component evidence retain stated risk limits. |
+| RUNOFFPART/WAT5 exposure | Current-hourly peak/volume/unit/activation authority, local ingress custody, WAT5 streaming/validation/atomic-output obligations conserved. | WAT5 positive additional supply without300s timing is a typed source-incomplete domain boundary; saturation is labelled hourly hold; five-minute erosion remains NO_ADOPTION. |
+| SNOWFREEZE/SNOWENERGY | Existing CoE production and evaluation-only terminal mechanics stay distinct; historical resolved gaps reused. | Stage3 receiving-surface liquid/energy ownership and atomic cutover require a new adopted implementation scope. Wind deployed/server/day/fill/version and two-sided exposure provenance remain external authority gaps; drift needs authority before activation. p313 is not frost/seasonal skill validation. |
+| VEGETATION/BIOGEOCHEM | Explicit no-replacement/no-current-runtime-owner authority makes successor implementation outside R0 reconciliation. | Future native model realization, exact contracts and empirical claim evidence remain held; catalog flags are not cleared by fixture nonactivation. |
+| A0, campaign, cost, release | No lifecycle metadata-only promotion. Exact prior full/prefix evidence retains its original limits. | A0 remains draft/in_review failure; authentic p61/p102 stays0/12 and retry unused. Full/native/cold/scaling cost qualification and nine advisory/inherited-lint release holds need their separately adopted work. |
+
+The next substantive decision is an owner-adopted regime-specific hydrology
+conformance/producer scope: matched layer/stage/PMET/SWU evidence and authoritative
+fin/event producers where actually applicable. No solver redesign, calibration,
+management migration, campaign or dependency change is silently substituted.
+
+ET final candidate v3: retained v1/v2 unchanged; v3 adds the two omitted aggregate
+actual-uptake equalities and finite root-depth guard, and reads locally retained
+observed manifests/provenance instead of depending on scratch output survival.
+Ran v3 exit0:30674/30674 arithmetic checks,0FAIL, plus receipt/source/trace-hash,
+4382row, two2191day chronology/lane and cardinality/finite guards. Positive demand
+and uptake4382; positive PMET storage-return0 and zero-demand/root branch0:
+those branches are NOT_COVERED. Exact Ws threshold/capped-ratio law uses effective
+root depth=min(input,sum depths); PMET plant demand matches emitted input demand.
+Max errors: sumUi/Ep and sumUPi1.0083080204115191e-17m, root aggregate
+1.2370746788059606e-16m, surface aggregate1.8431436932253575e-16m,
+Ws4.342082249308987e-13dimensionless. Both named water-balance provenance files
+remain byte-identical. No pre-surface individual layers, intermediate cap/WB19
+phase snapshots or timestamps are emitted; this does not establish those claims,
+positive-return physics, general crop conformance or authentic baseline parity.
+Current focused phase-order/PMET tests are separate synthetic evidence. Final
+independent correctness/QA review pending; no evidence-status promotion yet.
+
+Terminal diff refinement: existing canopy_litter contract test now requires the
+core invariant table row, rather than merely the INV039 token that a guard map
+could satisfy. This strengthens the previously ineffective binding assertion;
+no count/filter/behavior/tolerance change. Re-run its16tests and touched format/
+strict clippy with the final restored canonical row. Same-reviewer fix verification
+is required; initialPLANT16 results remain retained as pre-fix evidence only.
+
+### Final remaining-reconciliation validation and acceptance
+
+Ran final source custody: `artifacts/completion/remaining-hold-resolution/terminal-source-custody.json`
+and `final-checks.json` bind exact four contracts and two tests; source unchanged
+through execution. Production crates and physical fixtures are byte-equivalent
+to30de449e0; tools/build manifests/config/external suites unchanged from4d370e3.
+**91 unique focused tests PASS**:43orchestrator,8publication transaction,
+19integration,16external litter boundary,2native builder/authority,3snow terminal.
+The repeated final16PLANT suite is not counted twice. Filtered/skipped lib tests
+are retained in logs (520/202/208 respectively), not reported as executed.
+Touched tests rustfmt/strictClippy PASS. Four units and strict BEI PASS
+(RUNOFFPART19,WAT51,PLANT4,SNOWENERGY11), anti-evasion and whitespace PASS.
+
+Sequential typed source adoptions/checks are retained in original and final
+receipts; no identity-lock hand edits. Final assurance validate-all PASS,
+generation `bc7a0a70bd39e88ceb79d32ec7b1fcd4abc0e581c503600dc80ea4f2be397fa8`.
+A0 **FAIL exit1**, first reported changed contract SC-RUNOFFPART-001
+`in_review/draft`. This is actual admission failure, not waived, and the
+short-circuit does not count unreported contracts as separately executed failures.
+No lifecycle statuses were promoted. Whole-workspace and cost were not rerun;
+previous source30de2525/37skip and bounded83day cost retain their original limits.
+
+Independent correctness final disposition, summarized (`lifecycle_correctness`,
+Static custody + review of Ran receipts; no reviewer rerun):
+
+> Final bounded correctness verdict: GO.
+>
+> Exact contract and test hashes match terminal custody records. No production
+> source or fixture drift; runtime remains equivalent to source30de449e0.
+> 91 unique focused tests passed; the repeated final16-test PLANT suite is not
+> double-counted. Unit, strict BEI, anti-evasion, adoption, formatting, Clippy,
+> assurance, and whitespace checks passed. ET v3 retained30674/30674 passing
+> checks over4382rows. Acceptance is limited to this exposure reconciliation
+> and bounded interface evidence; no lifecycle/campaign/general-regime or
+> predictive litter/SNOWENERGY production promotion.
+
+Same reviewer verified RP54-F01, PL29-F01/F02 and ET-F01/F02/F03 fixes; no author
+self-acceptance. Parent's ETv3 coordinating corrections were independently read
+by correctness and QA. V1/v2 incomplete audit artifacts remain historical and
+are superseded for acceptance by v3 and its command/hash receipt.
+
+QA final initial disposition PASS-WITH-NOTES/GO, with one low custody finding:
+`snow-execution.json` recorded the contract hash but not the changed test hash at
+execution. Rather than turn the terminal test hash into an inferred receipt,
+repeat only both changed integration targets (16+3), touched rustfmt and scoped
+Clippy with explicit before/after contract AND test hashes. Original runs remain;
+unique focused denominator stays91. Builder2 remains justified unchanged-runtime
+reuse and is not asserted as a contract-prose test. This targeted receipt repair
+is not another physics experiment or broad regression wave.
+
+Final QA same-reviewer fix verification (`lifecycle_qa`):
+
+> Static/Ran: custody closure verified. terminal-test-custody-execution.json binds
+> identical before/after current hashes for both changed contracts and both
+> changed tests. Focused rerun passed19/19; combined rustfmt and strict clippy
+> passed. The prior low custody finding is closed. Builder-test reuse remains
+> correctly limited to unchanged runtime behavior. QA GO/PASS-WITH-NOTES: A0,
+> campaign, release, lifecycle and science-scope holds remain as stated.
+
+Local preservation: initial staged whitespace check found only the raw capture
+stdout's trailing blank line. Retained that output byte-for-byte as capture.log.gz;
+`capture-log-custody.json` records original/compressed SHA256 and successful
+round-trip identity. No raw failure/output bytes were edited. Repeated staged
+whitespace check PASS. No scientific result was rerun for compression.
+
+**Authorized reconciliation COMPLETE; overall qualification HOLD.** All seven
+remaining targeted exposure rows are reconciled, the missing PLANT core binding
+is restored, stale migration prose is corrected, current bounded evidence is
+executed/reconstructed, and both independent reviewers accepted their own fixes
+on the final source/evidence. Prior accepted INFILE/SOIL/SUBHYD and other domain
+repairs remain locally preserved; earlier historical pending-work wording is
+superseded by the terminal table above. Every applicable remaining gap has a
+supported producer/consumer/authority/evidence disposition. No further independent
+repair within this adopted reconciliation remains pending.
+
+No whole-contract lifecycle promotion is justified: exact A0 failure and the
+named broader scientific/authority/campaign/performance/release holds remain.
+Next work requires an adopted regime-specific conformance/producer scope or the
+identified external authority evidence, rather than another metadata-only gate
+clearance. Authentic campaign ledger remains0/12, infrastructure retry unused.
+No push or changes to the separate dirty checkout; existing branch, retained
+binaries, evidence and package Nix ownership remain preserved. Scoped local
+commit contains final source, tests, typed adoption transactions and all receipts.

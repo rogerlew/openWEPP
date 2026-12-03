@@ -1,0 +1,60 @@
+[
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--test",
+      "snow_terminal_enthalpy_event_numerics_contract"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "seconds": 1.558638095855713,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/snow-terminal.log",
+    "snow_sha256": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "rustfmt",
+      "--check",
+      "--edition",
+      "2024",
+      "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "seconds": 1.1141166687011719,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/snow-test-format.log",
+    "snow_sha256": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "clippy",
+      "--test",
+      "snow_terminal_enthalpy_event_numerics_contract",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "seconds": 1.2869317531585693,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/snow-test-clippy.log",
+    "snow_sha256": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67"
+  }
+]

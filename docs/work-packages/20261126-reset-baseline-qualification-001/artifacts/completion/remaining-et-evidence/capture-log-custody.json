@@ -1,0 +1,10 @@
+{
+  "original_name": "capture.log",
+  "retained_name": "capture.log.gz",
+  "encoding": "gzip",
+  "original_sha256": "78b74b1fe6b8d021a407af7df414ac3625b8c609d7574b0db4789166b006a48a",
+  "compressed_sha256": "e11e9fd221fe5e26955446443cfb7c59a6de66b8bc5153422937878d8578ea31",
+  "roundtrip_byte_identity": true,
+  "original_bytes": 4695178,
+  "note": "Initial staged whitespace check reported capture.log:11 new blank line at EOF. Raw stdout/stderr preserved byte-for-byte inside gzip, not edited."
+}

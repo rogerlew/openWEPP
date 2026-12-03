@@ -4,7 +4,7 @@ title: Five-Minute Hillslope Water Diagnostic Output Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + hydrology/output reviewer
-contract_version: 2
+contract_version: 3
 producer_scope:
   - Optional hillslope_wat_subhourly Parquet dataset
   - Diagnostic projection of WB14 generation and WB19 saturation return
@@ -12,7 +12,7 @@ consumer_scope:
   - End-user subhourly water diagnostics
   - Noninterference and closure verification
 evidence_level: static
-last_reviewed: 2026-08-11
+last_reviewed: 2026-12-02
 supersedes: []
 superseded_by: []
 ---
@@ -235,13 +235,13 @@ with fixed resolution and no fitted parameters.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
-| `BEI-WAT5-001` | `20260810-five-minute-generation-power-equivalent-cutover-001` implementation increment | `active` | `maps-to-existing-INV` | `INV-WAT5-001, INV-WAT5-002, INV-WAT5-003, INV-WAT5-004, INV-WAT5-005, INV-WAT5-006, INV-WAT5-007, INV-WAT5-008, INV-WAT5-009` | `flagged-binding-addition` | Version-2 authority is consolidated in this contract; package artifacts are execution evidence rather than separate binding authority. |
+| `BEI-WAT5-001` | `20260810-five-minute-generation-power-equivalent-cutover-001` implementation increment | `active` | `maps-to-existing-INV` | `INV-WAT5-001, INV-WAT5-002, INV-WAT5-003, INV-WAT5-004, INV-WAT5-005, INV-WAT5-006, INV-WAT5-007, INV-WAT5-008, INV-WAT5-009, OBL-WAT5-P-001, OBL-WAT5-P-002, OBL-WAT5-P-003, OBL-WAT5-P-004, OBL-WAT5-C-001, OBL-WAT5-C-002` | `none` | Version-2 authority is consolidated in this contract; existing producer/consumer obligations and package evidence remain distinct from binding authority. |
 
 ## Gap Register and Promotability
 
 | Gap ID | Statement | Disposition | Promotability |
 |---|---|---|---|
-| `GAP-WAT5-001` | Runon, routed melt, and partial frost-retention lack 300-second producer timing. | Version 1 fails requested output for affected positive days. | promotable for source-complete local-rain domain only |
+| `GAP-WAT5-001` | Runon, routed melt, and partial frost-retention lack 300-second producer timing. | Version 2 fails requested output for affected positive days with typed source-incomplete failure. | promotable for source-complete local-rain domain only |
 | `GAP-WAT5-002` | Hourly saturation return lacks finer timing. | Publish only as labeled hourly zero-order hold. | promotable diagnostic; no instantaneous claim |
 | `GAP-WAT5-003` | Erosion fixed exponent was not admitted. | Power-equivalent fields remain null and method records `NO_ADOPTION`. | water output promotable; erosion cutover prohibited |
 
@@ -249,5 +249,6 @@ with fixed resolution and no fitted parameters.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `3` | `Codex` | Reconciled the WAT5 Binding Exposure Index to existing invariant and producer/consumer obligations, and corrected stale Version-1 wording in the source-timing hold. No output behavior, source-completeness guard, units, or adoption posture changed. |
 | `2026-08-10` | `1` | `Codex` | Initial contract for the optional version-1 five-minute diagnostic water dataset, sparse semantics, closure, units, source-completeness failures, noninterference, and erosion `NO_ADOPTION`. |
 | `2026-08-11` | `2` | `Codex` | Reopened output-integrity correction: expose per-bin depression-storage retention, rename post-depression generation, validate public rows, bind run-file-only opt-in, and require rollback-safe run-output-set publication with manifest last. |
