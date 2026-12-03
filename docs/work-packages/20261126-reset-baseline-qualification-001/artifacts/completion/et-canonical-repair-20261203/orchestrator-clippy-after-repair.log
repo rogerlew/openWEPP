@@ -1,0 +1,10 @@
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.09s

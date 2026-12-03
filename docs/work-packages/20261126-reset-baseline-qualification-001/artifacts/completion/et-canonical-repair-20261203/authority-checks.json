@@ -1,0 +1,36 @@
+[
+  {
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "evap-units.log"
+  },
+  {
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "log": "evap-bei.log"
+  },
+  {
+    "argv": [
+      "bash",
+      "tools/release/check_science_contract_admission.sh",
+      "--base-ref",
+      "6d47518adfbd782a6c0402f14601aaab2ca77b72",
+      "--worktree"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 1,
+    "log": "a0-admission.log"
+  }
+]

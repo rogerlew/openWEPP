@@ -535,9 +535,7 @@ impl DirectDayFrame {
         let evapotranspiration_m = surface.evapotranspiration_seed_m + uptake_actual_m;
         validate_nonnegative_direct_m("root_uptake.evapotranspiration_m", evapotranspiration_m)?;
         validate_surface_shadow_storage_return(surface)?;
-        let water_stress = if surface.transpiration_demand_m <= WB11_ZERO_THRESHOLD
-            || effective_root_depth_m <= WB11_ZERO_THRESHOLD
-        {
+        let water_stress = if surface.transpiration_demand_m <= WB11_ZERO_THRESHOLD {
             1.0
         } else {
             (uptake_actual_m / surface.transpiration_demand_m).min(1.0)
@@ -731,7 +729,7 @@ impl DirectEvapotranspirationPmetComputeInputs {
         validate_positive("pmet.pressure_base", pressure_base)?;
         let pb = 101.3 * pressure_base.powf(5.26);
         let gma = 0.000_665 * pb;
-        let denominator = dlt + gma * self.wind_m_s.mul_add(0.34, 1.0);
+        let denominator = dlt + gma * fwv_m_s.mul_add(0.34, 1.0);
         validate_positive("pmet.etorc_denominator", denominator)?;
         let etorc_mm = (0.408 * dlt * rn_mj_m2
             + gma * (900.0 / (tave + 273.0)) * (ee - ed) * fwv_m_s)

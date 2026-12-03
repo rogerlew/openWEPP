@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-03 — authorized evidence continuation COMPLETE; two production repairs await scope decision; qualification HOLD.**
+Status: **2026-12-03 — owner-authorized two-expression ET repair and re-verification ACTIVE; overall qualification HOLD.**
 Current added canonical regressions expose two existing production defects:
 zero-root positive-demand Ws and direct PMET transformed-wind denominator.
 Focused R4N module: **11 PASS /2 FAIL**; historical full-suite PASS below predates
@@ -9924,3 +9924,61 @@ No pushes, branch changes, dependency changes or edits to the separate dirty
 /workdir/openWEPP checkout. Source/protocol preserved at62dff1145; the terminal
 evidence commit adds only this package record and raw evidence, so the measured
 source remains exactly identifiable rather than being relabeled as a new build.
+
+### Owner-authorized two-expression repair, 2026-12-03
+
+Owner explicitly directed “proceed with two-expression repair and re-verification.”
+This expands the prior production exclusion only for the prepared Ws guard and
+PMET denominator corrections. Merge-to-main remains separately pending the
+43-conflict integration/reset strategy choice; preserve both worktrees and
+unrelated main changes. No broader physics, migration, campaign, dependency or
+fixture change is authorized. Implementation intent: restore existing canonical
+SC-EVAP008/013/017 stress semantics and baseline PMET demand authority, with
+no contract amendment or parameter calibration. Scientific implementation is
+currently defective for these two branches; calibration/identifiability are
+NOT_APPLICABLE to this expression repair.
+
+Authority: SC-EVAP001 mutated-state stress rule gives Ws1 only forEtp<=1e-12,
+otherwise Ep/Etp. Keep zero-root extraction guard; positive-demand zero-root
+then has Ep0 and Ws0. PMET REF-EVAP-LEGACY-PMET-DEMAND binds pinned
+evappm.for:259–265: transformed fwv appears in both numerator and denominator.
+Existing typed finiteness/domain checks and zero-demand behavior stay intact.
+Previously executed canonical regressions at62dff1145 source are red; retain
+raw negative custody rather than reclassifying them as expected productionPASS.
+
+Operand lineage before edits:
+
+| Surface | Units and basis | Authoritative producer → consumer | Independent check |
+|---|---|---|---|
+| Etp, Ep → Ws | m/OFE-day → dimensionless; no area conversion | PMET/manual demand, post-WB19 layer uptake sum → growth stress | positiveEtp .006/root0 yields Ep0/Ws0; zeroEtp yields Ws1 |
+| transformed fwv | m/s at reference height | baseline log wind conversion → ETORC numerator and denominator | fixed baseline equation produces .006032837161405105m return, distinct from raw-wind denominator |
+| PMET return | m/OFE-day | negative rawsoil evaporation magnitude → top layer → WB19/root → R4B | existing distinct explicit-return controls, physical layers and actual consumer delta |
+| physical store/exports | mm per singleOFE-day | rawlayer/provenance output → independent closure/carry audit | fresh fullselected2191day outputs with unchanged1e-11mm criterion |
+
+Validation intent: focused R4N13+R4B8 tests, unchanged guard/invariant suites,
+scopedClippy/rustfmt; immediate full-workspace `nextest --profile full
+--no-fail-fast` for critical production impact, including applicable A1/A3 tests;
+EVAP units/BEI and A0 admission with unchanged lifecycleHOLD accurately retained;
+assurance validation and typed adoption only if bound source changed. Fresh
+selected2191-day release build and the same1warmup+5process protocol on a clean
+repair commit, independent rawclosure/carry and comparison to priorselected
+evidence. Stop that protocol on first failure; do not relax thresholds or
+retry a semantic failure. Performance targets remain500CPU/550wallus/day,144MiB
+for this singleOFE; no century/native/cold/scaling promotion. Reuse both prior
+independent reviewers through source/fix/evidence acceptance. One sourcewriter;
+parent owns record and heavyweightfullrun. Scopedlocalcommits authorized, no push.
+
+Repair implemented exactly as authorized; no test source changed. Production
+SHA480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5.
+R4N13/13PASS now includes both former canonical failures; R4B8/8PASS. Scoped
+Clippy, touchedfile rustfmt and whitespacePASS. EVAP units and strictBEIPASS.
+A0 direct check against6d47518ad FAIL: exact evapotranspiration.rs has no current
+SC binding in the historical binding inventory. SC-EVAP remainsin_review/draft.
+This is a real admission limitation, not scientific repairPASS or permission to
+edit frozen planner machinery. Manually select applicable authority tests under
+the current testing strategy; preserve lifecycleHOLD.
+
+Fresh cost scripts are byte-identical copies of the accepted protocol in
+et-canonical-repair-20261203/trajectory-cost (separate output custody). Freeze
+source now and immediately execute full-workspace correctness; do not wait for
+performance work to expose cross-domain regressions.
