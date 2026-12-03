@@ -1,0 +1,31 @@
+{
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md": "f04e78a4de2690e9e377c56f7696e71687371e05d7739146f82c9e7737617858"
+  },
+  "commands": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "reuse": "Only concrete typed lateral field added to INFILE alias cell; no production/test/suite/SNOW/RESIDUE/assurance input changed from terminal-checks.json."
+}

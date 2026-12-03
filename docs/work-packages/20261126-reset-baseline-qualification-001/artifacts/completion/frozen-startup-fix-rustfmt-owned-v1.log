@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+argv=rustfmt --edition 2024 --config skip_children=true --check 02_soil_slope + frozen_startup_grid_contract

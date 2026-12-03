@@ -1,0 +1,27 @@
+{
+  "executable": "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+  "prefix": "/workdir/openWEPP-ecohydrology-reset/.venv",
+  "base_prefix": "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14",
+  "packages": [
+    [
+      "numpy",
+      "2.5.2"
+    ],
+    [
+      "pandas",
+      "3.0.5"
+    ],
+    [
+      "pyarrow",
+      "22.0.0"
+    ],
+    [
+      "python-dateutil",
+      "2.9.0.post0"
+    ],
+    [
+      "six",
+      "1.17.0"
+    ]
+  ]
+}

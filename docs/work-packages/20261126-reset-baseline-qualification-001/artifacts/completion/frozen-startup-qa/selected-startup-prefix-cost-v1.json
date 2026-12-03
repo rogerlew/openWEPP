@@ -1,0 +1,196 @@
+{
+  "all_six_byte_identical": true,
+  "all_six_chronology_complete": true,
+  "closure_guard_mm": 1e-11,
+  "cost_denominator": {
+    "completed_ofe_days": 415,
+    "completed_ofe_days_per_process": 83,
+    "measured_processes": 5
+  },
+  "cpu_us_per_completed_ofe_day_reconstructed": 177.20240963855423,
+  "cpu_us_per_completed_ofe_day_reported": 177.20240963855423,
+  "current_head": "1dbc72888211541ef835e8a60fa6f44fae8451d8",
+  "evidence_class": "Ran: independent read-only reconstruction of retained outputs/custody; no build or model execution by reviewer",
+  "fixture_hashes_match_freeze_now": {
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/gwcoeff.txt": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/manifest.md": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.cli": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.slp": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.sol": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/pmetpara.txt": true,
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/snow.txt": true
+  },
+  "limits": [
+    "The warmup is retained for byte-output comparison but excluded from the 415-day cost denominator.",
+    "This proves deterministic retained artifacts for six independent single-process executions only; it is not cross-host or compiler determinism.",
+    "It covers selected one-OFE P313 days 1-83 only, not day 84, full trajectory, cold, scaling, authentic campaign, or release qualification."
+  ],
+  "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+  "outputs": {
+    "run-0": {
+      "hashes_match_warmup": true,
+      "inactive_single_ofe_operands": true,
+      "jsonl_rows": 83,
+      "max_abs_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      },
+      "sim_day_indices_exact_1_to_83": true
+    },
+    "run-1": {
+      "hashes_match_warmup": true,
+      "inactive_single_ofe_operands": true,
+      "jsonl_rows": 83,
+      "max_abs_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      },
+      "sim_day_indices_exact_1_to_83": true
+    },
+    "run-2": {
+      "hashes_match_warmup": true,
+      "inactive_single_ofe_operands": true,
+      "jsonl_rows": 83,
+      "max_abs_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      },
+      "sim_day_indices_exact_1_to_83": true
+    },
+    "run-3": {
+      "hashes_match_warmup": true,
+      "inactive_single_ofe_operands": true,
+      "jsonl_rows": 83,
+      "max_abs_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      },
+      "sim_day_indices_exact_1_to_83": true
+    },
+    "run-4": {
+      "hashes_match_warmup": true,
+      "inactive_single_ofe_operands": true,
+      "jsonl_rows": 83,
+      "max_abs_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      },
+      "sim_day_indices_exact_1_to_83": true
+    },
+    "warmup": {
+      "hashes_match_warmup": true,
+      "inactive_single_ofe_operands": true,
+      "jsonl_rows": 83,
+      "max_abs_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      },
+      "sim_day_indices_exact_1_to_83": true
+    }
+  },
+  "peak_child_rss_mib_all_runs": [
+    35.90625
+  ],
+  "process_logs": {
+    "run-0": {
+      "one_completed_days_marker": true,
+      "one_output_marker": true,
+      "reports_test_ok": true
+    },
+    "run-1": {
+      "one_completed_days_marker": true,
+      "one_output_marker": true,
+      "reports_test_ok": true
+    },
+    "run-2": {
+      "one_completed_days_marker": true,
+      "one_output_marker": true,
+      "reports_test_ok": true
+    },
+    "run-3": {
+      "one_completed_days_marker": true,
+      "one_output_marker": true,
+      "reports_test_ok": true
+    },
+    "run-4": {
+      "one_completed_days_marker": true,
+      "one_output_marker": true,
+      "reports_test_ok": true
+    },
+    "warmup": {
+      "one_completed_days_marker": true,
+      "one_output_marker": true,
+      "reports_test_ok": true
+    }
+  },
+  "release_build_custody": {
+    "build_jsonl_sha_matches": true,
+    "exit_code_zero": true,
+    "retained_binary_bytes": 17067648,
+    "retained_binary_sha_matches": true,
+    "source_matches_freeze": true
+  },
+  "schema": "openwepp-selected-startup-prefix-cost-secondary-qa-v1",
+  "source_commit": "1dbc72888211541ef835e8a60fa6f44fae8451d8",
+  "source_scope_clean_now": true,
+  "wall_us_per_completed_ofe_day_min_max": [
+    246.74897901265018,
+    247.76958512613572
+  ]
+}

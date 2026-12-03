@@ -1,0 +1,26 @@
+{
+  "status": "PARTIAL-OBSERVATION-SUCCESSFUL",
+  "equality_prerequisite": "PASS: release/off/on completed and complete amended requested products plus stdout/stderr are byte-identical",
+  "coverage": {
+    "initialization": "20 allocated-plane slots are initialized with P313_INIT_PINTLV raw REAL4 00000000; this is initialization coverage, not evidence of 20 active OFEs",
+    "completed_days": "P313_WB_CARRY_PRE and P313_WB_CARRY_POST each occur once for every Julian day 1..74 of calendar year 1989, plane 1",
+    "raw_pmet_and_swu": "P313_EVP_RAW_EP, P313_EVP_ETORC, P313_SWU_EP and P313_SWU_CARRY each occur 74 times",
+    "irs": "P313_IRS_IDAT_DONE appears only on days 65, 66 and 67",
+    "mutation_assertions": 0
+  },
+  "observations": {
+    "carry": "P313_WB_CARRY_PRE, P313_SWU_CARRY and P313_WB_CARRY_POST are raw REAL4 zero (00000000) on every observed completed day",
+    "raw_ep": {"count": 74, "min_m": 0.00002908913666033186, "max_m": 0.00022233917843550444, "negative_count": 0},
+    "etorc": {"count": 74, "min": 0.41010701656341553, "max": 3.1104955673217773},
+    "fin_preclip": "zero on all days except 65=0.0033000002149492502, 66=0.011700000613927841, 67=0.010400000028312206 m"
+  },
+  "supported_claim": "For the executed baseline p313 calendar-1989 days 1..74, the observed carry locations are exactly zero and observed raw PMET ep is positive; no observer mutation was detected. This is a case-prefix observation only.",
+  "unsupported": [
+    "IDAT actual capacity/plaint/residue-capacity/tlive/cancov: zero records because idat.for has no cupdate calendar state and its year gate excluded the calls",
+    "complete interception-source custody: rain, melt, residue and runoff operands were not emitted at the relevant IDAT/carry sites",
+    "root/LAI/coefficient lineage beyond the observed SWU result: no direct roots/LAI/etks/kcbcon records",
+    "WAT product equality or water closure: water output was disabled under the explicitly adopted repair",
+    "transfer to current runtime, later days, other fixtures or a production carry certificate"
+  ],
+  "day74_caution": "The trace proves baseline fin at day 74 is zero and the named carry locations are zero, but it does not emit day-74 rain/melt/capacity operands. It therefore cannot establish equivalence to the current tiny-positive-rain scenario or replace source/capacity custody."
+}

@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-restart-d1406a8cb26b
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-restart-d1406a8cb26b
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-restart/docs/work-packages/20261122-ecohydrology-restart-001/driver/src/main.rs:31:
+             ExitCode::FAILURE
+         }
+         Ok(true) => {
+-            eprintln!("FIRST_FAILURE required_terminal_receiver_posture_not_observed day_staged=true");
++            eprintln!(
++                "FIRST_FAILURE required_terminal_receiver_posture_not_observed day_staged=true"
++            );
+             ExitCode::FAILURE
+         }
+         Ok(false) => {

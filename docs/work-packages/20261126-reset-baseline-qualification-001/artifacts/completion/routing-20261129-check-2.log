@@ -1,0 +1,41 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:810:61
+    |
+810 |         let mut pre_day_water_balances = Vec::with_capacity(lane_count);
+    |                                                             ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:811:57
+    |
+811 |         let mut outgoing_transfers = Vec::with_capacity(lane_count);
+    |                                                         ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:812:55
+    |
+812 |         let mut routing_evidence = Vec::with_capacity(lane_count);
+    |                                                       ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:832:21
+    |
+832 |                     lane_count,
+    |                     ^^^^^^^^^^ not found in this scope
+
+warning: unused variable: `lane_count`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:333:13
+    |
+333 |         let lane_count = frame.identity.lane_count;
+    |             ^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_lane_count`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `openwepp-hillslope-orchestrator` (lib) generated 1 warning
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 4 previous errors; 1 warning emitted
+development-cache: allocated 474505216 after build, 474505216 after budget closeout bytes

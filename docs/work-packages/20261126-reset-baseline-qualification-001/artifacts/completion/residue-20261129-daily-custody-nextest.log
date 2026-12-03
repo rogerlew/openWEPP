@@ -1,0 +1,40 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0063]: missing fields `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field in initializer of `DirectResiduePartitionInputs`
+    --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:1639:36
+     |
+1639 |     day.residue_partition_inputs = crate::DirectResiduePartitionInputs {
+     |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field
+
+error[E0063]: missing fields `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field in initializer of `DirectResiduePartitionInputs`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:257:36
+    |
+257 |     day.residue_partition_inputs = DirectResiduePartitionInputs {
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field
+
+error[E0063]: missing fields `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field in initializer of `DirectResiduePartitionInputs`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:341:54
+    |
+341 |     negative_standing_day.residue_partition_inputs = DirectResiduePartitionInputs {
+    |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field
+
+error[E0063]: missing fields `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field in initializer of `DirectResiduePartitionInputs`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:358:50
+    |
+358 |     invalid_cover_day.residue_partition_inputs = DirectResiduePartitionInputs {
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field
+
+error[E0063]: missing fields `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field in initializer of `DirectResiduePartitionInputs`
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:398:55
+    |
+398 |         invalid_weight_day.residue_partition_inputs = DirectResiduePartitionInputs {
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `cropland_active_cohort_count`, `cropland_cover_factors`, `cropland_ridge_kg_m2` and 1 other field
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --package openwepp-hillslope-orchestrator` exited with code 101

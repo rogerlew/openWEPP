@@ -1,0 +1,196 @@
+cwd: /workdir/openWEPP-ecohydrology-reset
+source: 0046f9c49bf6c5ea4abf3a1b94353dc3746e0b5d
+argv: tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold bash -c export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib; exec tools/dev/heavy cargo clippy --locked -p openwepp-runner --lib --tests -- -D warnings
+start: 2026-11-30T18:16:49Z
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:52:9
+   |
+52 | /         assert_eq!(
+53 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}imngmt")),
+54 | |             2.0
+55 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+   = note: `-D clippy::float-cmp` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:56:9
+   |
+56 | /         assert_eq!(
+57 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}jdplt")),
+58 | |             0.0
+59 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:60:9
+   |
+60 | /         assert_eq!(
+61 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}jdstop")),
+62 | |             0.0
+63 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:64:9
+   |
+64 | /         assert_eq!(
+65 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}gddmax")),
+66 | |             0.0
+67 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:68:9
+   |
+68 | /         assert_eq!(
+69 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}beinp")),
+70 | |             0.0
+71 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:72:9
+   |
+72 | /         assert_eq!(
+73 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}dlai")),
+74 | |             0.5
+75 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:76:9
+   |
+76 | /         assert_eq!(
+77 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}dropfc")),
+78 | |             1.0
+79 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:80:9
+   |
+80 | /         assert_eq!(
+81 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}decfct")),
+82 | |             1.0
+83 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:84:9
+   |
+84 | /         assert_eq!(
+85 | |             r0_projected_scalar(&projected.pl_growth_surface, &format!("{slot}spriod")),
+86 | |             90.0
+87 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:89:9
+   |
+89 | /         assert_eq!(
+90 | |             r0_projected_scalar(
+91 | |                 &projected.pl_decomp_surface,
+92 | |                 &format!("{decomp_slot}mgtopt")
+93 | |             ),
+94 | |             3.0
+95 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+  --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:96:9
+   |
+96 | /         assert_eq!(
+97 | |             r0_projected_scalar(&projected.pl_decomp_surface, &format!("{decomp_slot}ncut")),
+98 | |             0.0
+99 | |         );
+   | |_________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:100:9
+    |
+100 | /         assert_eq!(
+101 | |             r0_projected_scalar(
+102 | |                 &projected.pl_decomp_surface,
+103 | |                 &format!("{decomp_slot}ncycle")
+104 | |             ),
+105 | |             0.0
+106 | |         );
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:107:9
+    |
+107 | /         assert_eq!(
+108 | |             r0_projected_scalar(
+109 | |                 &projected.pl_decomp_surface,
+110 | |                 &format!("{decomp_slot}oratea")
+111 | |             ),
+112 | |             0.0
+113 | |         );
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:114:9
+    |
+114 | /         assert_eq!(
+115 | |             r0_projected_scalar(
+116 | |                 &projected.pl_decomp_surface,
+117 | |                 &format!("{decomp_slot}orater")
+118 | |             ),
+119 | |             0.0
+120 | |         );
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:144:5
+    |
+144 |     assert_eq!(selected.kcb, 0.95);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-runner/src/hillslope/tests03/r0_input_admission.rs:145:5
+    |
+145 |     assert_eq!(selected.rawp, 0.8);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-runner` (lib test) due to 16 previous errors
+exit: 101
+end: 2026-11-30T18:16:52Z

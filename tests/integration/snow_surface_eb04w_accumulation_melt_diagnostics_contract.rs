@@ -112,12 +112,15 @@ fn eb04w2b_contracts_bind_activation_and_independent_closure() {
             "missing snow contract marker {marker}"
         );
     }
-    for marker in [
-        "contract_version: 49",
-        "INV-RUNOFFPART-033",
-        "INV-RUNOFFPART-034",
-        "OBL-RUNOFFPART-C-005",
-    ] {
+    let version = runoff
+        .lines()
+        .find_map(|line| line.strip_prefix("contract_version: "))
+        .and_then(|value| value.parse::<u32>().ok());
+    assert!(
+        version.is_some_and(|version| version >= 51),
+        "RUNOFFPART contract version must remain at least 51"
+    );
+    for marker in ["INV-RUNOFFPART-033"] {
         assert!(
             runoff.contains(marker),
             "missing runoff contract marker {marker}"

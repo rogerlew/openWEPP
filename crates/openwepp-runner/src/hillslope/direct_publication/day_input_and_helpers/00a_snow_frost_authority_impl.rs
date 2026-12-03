@@ -36,7 +36,7 @@ impl DirectProductionSnowFrostAuthority {
         state
     }
 
-    fn current_frost_lane_state(
+    pub(super) fn current_frost_lane_state(
         &self,
         lane: &openwepp_hillslope_orchestrator::DirectLaneFrame,
     ) -> DirectFrostLaneState {
@@ -48,7 +48,7 @@ impl DirectProductionSnowFrostAuthority {
         }
     }
 
-    fn active_forcing(
+    pub(super) fn active_forcing(
         hyetograph_rainfall_m: f64,
         runtime_swe_m: f64,
     ) -> Result<bool, HillslopeCliError> {
@@ -86,6 +86,11 @@ impl DirectProductionSnowFrostAuthority {
         residue_depth_m_override: Option<f64>,
         canopy_height_m_override: Option<f64>,
     ) -> Result<Option<DirectProductionFrostDayContext>, HillslopeCliError> {
+        // On the admitted startup route, WINTER/snow remains independently
+        // active but FROSTN is dispatched only by parsed/SCON `ksflag`.
+        if self.startup_frost_dispatch_enabled == Some(false) {
+            return Ok(None);
+        }
         let frost_lane_state = self.current_frost_lane_state(lane);
         let frost_runtime_depth_m = frost_lane_state.dfrost_m;
         let frost_runtime_frozen_water_m = frost_lane_state.ws_frz_m;
@@ -134,7 +139,7 @@ impl DirectProductionSnowFrostAuthority {
                 "builder",
                 lane_index,
                 day_index,
-                lane.water.soil_water_m,
+                direct_production_lane_soil_water(lane, lane_index)?,
                 lane.subsurface_layers
                     .iter()
                     .map(|layer| layer.theta_m)
@@ -313,7 +318,7 @@ impl DirectProductionSnowFrostAuthority {
                 controls: compute_inputs.controls,
                 thermal: compute_inputs.thermal,
                 profile_depth_m,
-                soil_water_m: context.lane.water.soil_water_m,
+                soil_water_m: direct_production_lane_soil_water(context.lane, context.lane_index)?,
                 theta_residual: compute_inputs.theta_residual,
                 theta_field_capacity: compute_inputs.theta_field_capacity,
                 soil_conductivity_m_s,
@@ -330,12 +335,15 @@ impl DirectProductionSnowFrostAuthority {
         })
     }
 
-    fn active_frost_forcing(
+    pub(super) fn active_frost_forcing(
         &self,
         forcing: &HillslopeDirectClimateDayForcing,
         frost_runtime_depth_m: f64,
         frost_runtime_frozen_water_m: f64,
     ) -> Result<bool, HillslopeCliError> {
+        if self.startup_frost_dispatch_enabled == Some(false) {
+            return Ok(false);
+        }
         for (symbol, value) in [
             ("frost.runtime_dfrost", frost_runtime_depth_m),
             ("frost.runtime_ws_frz", frost_runtime_frozen_water_m),
@@ -393,10 +401,8 @@ impl DirectProductionSnowFrostAuthority {
         interval_index: u64,
         persistent_state: Option<&openwepp_hillslope_orchestrator::DirectSnowStage3PersistentState>,
     ) -> Result<DirectProductionSnowPartitionResult, HillslopeCliError> {
-        // Historical day-oriented diagnostics have exactly one evaluator.
-        // Production never reaches this method: the V11 attachment owns and
-        // advances its sealed 48-support day before publication.
-        let persistent_requested = true;
+        let persistent_requested = self.snow_stage3_evaluation_operator
+            == Some(openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator::PersistentAccumulationShadowV1);
         if self.snow_terminal_enthalpy_event_requested && !persistent_requested {
             return Err(direct_production_executor_blocked(
                 "terminal snow enthalpy event requires persistent_accumulation_shadow_v1",
@@ -407,11 +413,11 @@ impl DirectProductionSnowFrostAuthority {
         {
             return Ok(DirectProductionSnowPartitionResult {
                 standard: inactive_direct_snow_evaluation_result(
-                self.snow_density_model,
-                hyetograph_rainfall_m,
-                snow_lane_state,
-                capture,
-                    Some(openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator::PersistentAccumulationShadowV1),
+                    self.snow_density_model,
+                    hyetograph_rainfall_m,
+                    snow_lane_state,
+                    capture,
+                    self.snow_stage3_evaluation_operator,
                 ),
                 persistent: None,
             });
@@ -503,7 +509,7 @@ impl DirectProductionSnowFrostAuthority {
         let standard = Wb11HydrologyKernel::compute_direct_snow_liquid_partition_with_capture_and_reconciliation(
             &partition_inputs,
             capture,
-            None,
+            (!persistent_requested).then_some(self.snow_stage3_evaluation_operator).flatten(),
         )
         .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
             surface: "direct_publication_frame",

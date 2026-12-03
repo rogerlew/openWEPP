@@ -1,0 +1,20 @@
+Reviewer: /root/correctness; terminal response, 2026-11-26.
+Static plus independent retained-artifact analysis; no Rust build/model run by reviewer.
+
+High — 03_executor.rs:678: laned-active publication still fails closed at the unavailable typed provenance builder. This is visible and safe from false evidence, but remains a production capability regression.
+Medium — frost-active producer capture remains unproven. The retained six-row case has zero frost/frozen terms; the accumulator fixture does not verify cold/freeze/thaw-complete producer lineage.
+
+Accepted fixes:
+- Final frozen storage now uses final root-uptake full soilf and enforces the TOL-WATBAL-007 two-sided scalar comparison.
+- Transfer identity is checked per hourly bin.
+- Parser and producer agree on upstream-basis arrays, receiver-area scaling, and independent frozen-layer storage.
+- Gross RM, raw outlet exports, and pre-day snapshots have correct lineage.
+
+Independent evidence:
+- Retained 3-OFE x 2-day reconstruction: PASS.
+- SHA-256 8410e342… matches the manifest.
+- Separate Decimal volume reconstruction over all six raw rows found maxima: per-element 4.0175e-14 mm; hillslope 2.1841666667e-14 mm; adjacent hourly transfer 0; internal cancellation 0; frozen lineage/carries 0.
+- Four nonzero transfer-array entries exercise unequal-area transfer.
+- Recorded CLI01/CLI03 log reports 29/29 PASS; not rerun by this reviewer.
+
+Conditional no-blocker for the default non-active provenance path. Full production/package closure remains HOLD for laned-active support and frost-active producer evidence.

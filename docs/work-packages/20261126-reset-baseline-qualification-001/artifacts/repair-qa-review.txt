@@ -1,0 +1,13 @@
+/root/qa — independent review of in-progress repair diff against ce22bcd22.
+Original response:
+
+Static QA finding — blocking:
+
+- High — 05_runner_execution_and_outputs.rs:1569: The transaction publishes the water-balance JSONL, but manifest output checksums omit it. It is not an HillslopeOutputTargets/optional output, so its bytes are neither checksum-bound nor explicitly represented in manifest custody. Add it to the manifest checksum/provenance surface and test that binding.
+
+Non-blocking follow-up:
+
+- Add transaction coverage for auxiliary-sidecar rollback/removal and checksum inclusion; current tests exercise only standard target sets.
+- The API report likewise does not expose the new sidecar path; consider a typed report/manifest field.
+
+No QA approval until the checksum-custody finding is corrected and rechecked.

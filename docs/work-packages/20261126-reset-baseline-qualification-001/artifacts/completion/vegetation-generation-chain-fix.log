@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+────────────
+ Nextest run ID e087abbd-25ae-4206-8ef1-ecad4c293766 with nextest profile: default
+    Starting 1 test across 1 binary (11 tests skipped)
+       START [         ] (1/1) openwepp::vegetation_boundary_authority_contract assurance_receipts_form_the_recorded_generation_chain
+
+running 1 test
+
+thread 'assurance_receipts_form_the_recorded_generation_chain' (271854) panicked at tests/integration/vegetation_boundary_authority_contract.rs:105:28:
+missing string JSON key old_generation_id
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test assurance_receipts_form_the_recorded_generation_chain ... FAILED
+
+failures:
+
+failures:
+    assurance_receipts_form_the_recorded_generation_chain
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+        FAIL [   0.005s] (1/1) openwepp::vegetation_boundary_authority_contract assurance_receipts_form_the_recorded_generation_chain
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.005s] 1 test run: 0 passed, 1 failed, 11 skipped
+        FAIL [   0.005s] (1/1) openwepp::vegetation_boundary_authority_contract assurance_receipts_form_the_recorded_generation_chain
+error: test run failed
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.30s

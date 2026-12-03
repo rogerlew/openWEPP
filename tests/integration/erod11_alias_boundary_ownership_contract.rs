@@ -197,7 +197,11 @@ fn erod11_contract_addenda_and_gap_posture_are_present() {
     ))
     .expect("SC-WATBAL-001 must be readable");
     assert_gap_status(&watbal, "GAP-WATBAL-001", "closed");
-    assert_gap_status(&watbal, "GAP-WATBAL-002", "non-promotable");
+    assert_gap_status(
+        &watbal,
+        "GAP-WATBAL-002",
+        "non-promotable for general qualification",
+    );
     assert_gap_status(&watbal, "GAP-WATBAL-003", "closed");
     assert_gap_status(&watbal, "GAP-WATBAL-004", "closed");
 

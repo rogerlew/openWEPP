@@ -1,0 +1,46 @@
+{
+  "source_commit": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "mode": "compatibility",
+  "original_run_dir": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669",
+  "retained_binary": "/workdir/.cache/openwepp/retained/frozen-compat-full-30de449e0f03/3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a-libtest",
+  "binary_sha256": "3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a",
+  "binary_bytes": 190527512,
+  "files": [
+    {
+      "original": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669/output/H313.hbp",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/compatibility/output/H313.hbp",
+      "sha256": "19ab17c062d26844e8d27dcad5123e7e29b2b8e1e200f95ed863dcef3859b11c",
+      "bytes": 2142
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669/output/H313.loss.json",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/compatibility/output/H313.loss.json",
+      "sha256": "b33c75641bac9ac9ecf6312816b43b50c297fc5a102201c7777d374c06980d5c",
+      "bytes": 361
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669/output/H313.wat.parquet",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/compatibility/output/H313.wat.parquet",
+      "sha256": "01f0d9407f30ce2a0982f0b9be68a23c985d07c33eca7a85f0db53af48a81cdd",
+      "bytes": 168548
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669/output/H313.water-balance-provenance.jsonl",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/compatibility/output/H313.water-balance-provenance.jsonl",
+      "sha256": "7f22dbdddb0e58a97a4864ddef857aed59ddd6421f365939f82a432f68eea331",
+      "bytes": 3473757
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669/compatibility-day74-output/openwepp_hillslope_run_manifest.json",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/compatibility/compatibility-day74-output/openwepp_hillslope_run_manifest.json",
+      "sha256": "7e1659927d595fff632b97b6a3dca0dc0b186d056ec442693102577d428f998f",
+      "bytes": 8698
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/compatibility_p313_day74_control_1796194219196459669/p313.run.toml",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/compatibility/p313.run.toml",
+      "sha256": "e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d",
+      "bytes": 322
+    }
+  ]
+}

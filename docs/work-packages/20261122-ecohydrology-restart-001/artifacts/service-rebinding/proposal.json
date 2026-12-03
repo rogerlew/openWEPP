@@ -1,0 +1,21 @@
+{
+  "scope": "Only two executable path bindings; retain pool, timer and pruning policy. Do not invoke prune during verification.",
+  "rows": [
+    {
+      "path": "/home/roger/.config/openwepp/routine-prune.env",
+      "before_sha256": "a59378c9a050784ebef1154516d5a32892e3163d8eca7a96d7356ad29ffbff31",
+      "after_sha256": "2629d98596c1ab2b6d9ed7ed48747a6edd44e08f67cc5f529cb5100953428814",
+      "tool": "/workdir/openWEPP-ecohydrology-reset/tools/dev/development-cache.py",
+      "tool_sha256": "8b29cbca62ea7cb628ae753374ae5dae2cf17adcb3139c2ea0f8b96cbe00cddf",
+      "mode": 436
+    },
+    {
+      "path": "/home/roger/.config/openwepp/nix-lifecycle.env",
+      "before_sha256": "5c660cfb73a6310f062d5e97ccbc6b6a3b52a998939e4772d6def668384f2610",
+      "after_sha256": "0d02545df3a672260fb9ad7f54f214e0289fe69be8a90e1d2d1ef56ed7614072",
+      "tool": "/workdir/openWEPP-ecohydrology-reset/tools/dev/nix-lifecycle",
+      "tool_sha256": "255e9026da444ebb2084470d30083da729cc04d35ad2efa4c88d8b01a4868664",
+      "mode": 436
+    }
+  ]
+}

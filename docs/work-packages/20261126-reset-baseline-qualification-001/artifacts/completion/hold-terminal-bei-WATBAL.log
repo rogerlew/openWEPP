@@ -1,0 +1,4 @@
+source=81105a55901ddf7bee05890613a9e54f691983da
+argv=['.venv/bin/python', 'tools/check_sc_binding_exposure.py', '--strict', 'docs/specifications/science-contracts/contracts/SC-WATBAL-001.md']
+PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 82 binding exposure row(s), 6 science-review-follow-on row(s) not yet consolidated
+strict mode: deferred rows are not-consolidated; failing completion gate

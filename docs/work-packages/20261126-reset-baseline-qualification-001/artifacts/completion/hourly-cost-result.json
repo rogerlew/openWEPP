@@ -1,0 +1,41 @@
+{
+  "exit_code": 0,
+  "batches": [
+    {
+      "batch": 0,
+      "completed_ofe_days": 2000,
+      "wall_ns": 18641043,
+      "wall_us_per_completed_ofe_day": 9.3205215
+    },
+    {
+      "batch": 1,
+      "completed_ofe_days": 2000,
+      "wall_ns": 17811182,
+      "wall_us_per_completed_ofe_day": 8.905591000000001
+    },
+    {
+      "batch": 2,
+      "completed_ofe_days": 2000,
+      "wall_ns": 14339480,
+      "wall_us_per_completed_ofe_day": 7.16974
+    },
+    {
+      "batch": 3,
+      "completed_ofe_days": 2000,
+      "wall_ns": 14396549,
+      "wall_us_per_completed_ofe_day": 7.1982745
+    },
+    {
+      "batch": 4,
+      "completed_ofe_days": 2000,
+      "wall_ns": 13976520,
+      "wall_us_per_completed_ofe_day": 6.98826
+    }
+  ],
+  "process_wall_seconds": 0.08737098332494497,
+  "process_user_seconds": 0.081167,
+  "process_system_seconds": 0.0,
+  "process_cpu_us_per_measured_completed_ofe_day_upper_bound": 8.1167,
+  "peak_child_rss_mib": 19.2734375,
+  "protocol_valid": true
+}

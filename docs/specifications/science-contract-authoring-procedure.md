@@ -1,7 +1,7 @@
 # Science Contract Authoring Procedure
 
 Status: Active
-Last updated: 2026-09-07
+Last updated: 2026-07-27
 Scope: openWEPP process-based science contracts (`SC-<DOMAIN>-<NNN>`)
 
 ## Purpose
@@ -71,13 +71,6 @@ This procedure is normative for contract promotion readiness and complements:
 
 ## Canonical Locations
 
-The [directory-based format](science-contract-directory-format.md) specifies a
-prospective entry-plus-normative-chapters representation. Its adoption gates
-require separately authorized migration, module-aware checks and independent
-preservation/usability verification. Until then, existing single-file rules apply.
-After adoption, references here to core authority include the explicitly declared
-normative set; sidecar lifecycle rules do not demote normative chapters.
-
 Canonical `SC-*` authority files must live in:
 
 - `docs/specifications/science-contracts/contracts/SC-<DOMAIN>-<NNN>.md`
@@ -92,11 +85,18 @@ are evidence and workflow records, not authority replacements.
 
 ## Required Contract Cycle Layout
 
-Use the work-package's single package.md for authority references, acceptance,
-current state, attributable reviews, finding dispositions and fix verification.
-Identify the canonical contract and actual reviewed source revision/diff. Retain
-necessary raw/schema-defined scientific evidence separately. No contract_ref,
-disposition, handoff or fresh verification reports are required.
+All review, disposition, and verification artifacts for a contract cycle must
+live under one work package. Suggested layout:
+
+- `docs/work-packages/<wp>/artifacts/science-contracts/<contract_id>/contract_ref.md`
+- `docs/work-packages/<wp>/artifacts/science-contracts/<contract_id>/review_agent_a.md`
+- `docs/work-packages/<wp>/artifacts/science-contracts/<contract_id>/review_agent_b.md`
+- `docs/work-packages/<wp>/artifacts/science-contracts/<contract_id>/disposition.md`
+- `docs/work-packages/<wp>/artifacts/science-contracts/<contract_id>/verification_agent_a.md`
+- `docs/work-packages/<wp>/artifacts/science-contracts/<contract_id>/verification_agent_b.md`
+
+`contract_ref.md` and `disposition.md` must reference the canonical contract path
+and commit SHA under review.
 
 ## Authoring Workflow
 
@@ -120,12 +120,6 @@ disposition, handoff or fresh verification reports are required.
    current-scope `BLOCKED` row prevents completion.
 
 ## Binding Exposure Workflow
-
-Directory-v1 migrations additionally follow the directory format's adoption gates:
-clause-level preservation, effective-rule consolidation, unique definition locations,
-and explicit task/role dependencies. Keep unresolved binding residue authoritative;
-no selective-reading exemption or completed consolidation is inferred from a legacy
-checker PASS. No scientific amendment or production activation follows from layout.
 
 Contracts with historical or package-local addenda must expose binding residue in
 the core contract before narrative can be moved to a provenance sidecar.
@@ -210,9 +204,7 @@ constitutive suites:
 
 ## Required Dual-Agent Review Gate
 
-Two independent reviews are mandatory for substantive scientific authority
-revisions. Pure spelling/link repairs with unchanged authority follow the common
-guide's editorial route; unclear semantic impact receives two reviews.
+Two independent agent reviews are mandatory for every contract revision.
 
 1. Agent A and Agent B receive independent prompts.
 2. Agent B is not primed with Agent A findings before submitting its first
@@ -223,7 +215,7 @@ guide's editorial route; unclear semantic impact receives two reviews.
 
 ## Disposition Workflow
 
-After required reviews land, disposition each finding in package.md.
+After both reviews land, produce `disposition.md` with one row per finding.
 Each row must include:
 
 - `finding_id`
@@ -236,12 +228,11 @@ Each row must include:
 
 `amended` is retained as a compatibility value for older contract-review artifacts and means accepted with an amended fix path. Accepted and amended findings must be fixed and verified. Rejected findings require rationale
 tied to contract authority. Deferred or follow-up findings must be linked from
-the same package record. No silent closure is allowed.
+disposition and worker-handoff artifacts. No silent closure is allowed.
 
 ## Mandatory Verification Gate
 
-Accepted fixes require verification by the original independent reviewers; no
-automatic fresh-agent verification stage or separate reports are required.
+After fixes are applied, agent verification is a separate hard gate.
 
 1. Agent A verifies closure of accepted findings.
 2. Agent B verifies no new regressions and validates rejected-finding rationale.
@@ -253,11 +244,11 @@ automatic fresh-agent verification stage or separate reports are required.
 
 A contract revision is promotable only if all conditions are true:
 
-1. The common guide's required independent reviews completed (two for substantive authority).
+1. Two independent reviews completed.
 2. Disposition completed with no missing finding rows.
 3. Accepted findings are fixed and verified.
 4. Rejected findings carry authority-backed rationale.
-5. Required reviewers confirm their assigned fixes and affected regression checks.
+5. Both verification agents return `PASS` or `PASS-WITH-NOTES`.
 6. Remaining open items are listed in the gap register with non-promotable
    labeling when applicable.
 7. No invariant is left without declared guard mapping and enforcement path.
@@ -282,13 +273,8 @@ If any condition fails, disposition is `HOLD`.
 
 Reviewer prompt:
 
-For directory-v1, supply the exact entry/set revision, selected modules/dependencies
-and preservation map; inspect routing against the actual diff and expand when needed.
-Apply the same requirement to the verifier prompt; do not automatically load history
-or omit applicable physical/operand authority merely because of the role label.
-
 `Review SC-... for scientific authority alignment, invariant soundness, evidence-label correctness, Binding Exposure Index conservation, and promotion readiness. Return severity-ranked findings with file/line references and final recommendation: GO / GO-WITH-AMENDMENTS / HOLD.`
 
 Verifier prompt:
 
-`Given package.md and the corrected SC-... diff, verify your assigned accepted fixes and rejected-finding rationale. Check affected regressions and return closure status per finding with a bounded verdict.`
+`Given disposition.md and the updated SC-... contract, verify each accepted or rejected finding disposition and check for regressions. Return closure status per finding and verdict: PASS / PASS-WITH-NOTES / FAIL.`

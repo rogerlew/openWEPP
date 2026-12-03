@@ -1,0 +1,22 @@
+{"argv": ["bash", "tools/release/check_science_contract_admission.sh", "--base-ref", "b2af2783a", "--head-ref", "7157934e2"], "source": "7157934e2", "exit": 1}
+ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}
+
+{"argv": [".venv/bin/python", "tools/release/check_sc_unit_compliance.py", "--path", "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"], "source": "7157934e2", "exit": 0}
+PASS: SC unit compliance lint found no findings
+
+{"argv": [".venv/bin/python", "tools/check_sc_binding_exposure.py", "--strict", "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"], "source": "7157934e2", "exit": 0}
+PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 12 binding exposure row(s) fully consolidated
+
+{"argv": [".venv/bin/python", "tools/release/check_sc_unit_compliance.py", "--path", "docs/specifications/science-contracts/contracts/SC-PERC-001.md"], "source": "7157934e2", "exit": 0}
+PASS: SC unit compliance lint found no findings
+
+{"argv": [".venv/bin/python", "tools/check_sc_binding_exposure.py", "--strict", "docs/specifications/science-contracts/contracts/SC-PERC-001.md"], "source": "7157934e2", "exit": 0}
+PASS docs/specifications/science-contracts/contracts/SC-PERC-001.md: 11 binding exposure row(s) fully consolidated
+
+{"argv": [".venv/bin/python", "tools/release/check_sc_unit_compliance.py", "--path", "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"], "source": "7157934e2", "exit": 0}
+PASS: SC unit compliance lint found no findings
+
+{"argv": [".venv/bin/python", "tools/check_sc_binding_exposure.py", "--strict", "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"], "source": "7157934e2", "exit": 1}
+PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 83 binding exposure row(s), 6 science-review-follow-on row(s) not yet consolidated
+strict mode: deferred rows are not-consolidated; failing completion gate
+

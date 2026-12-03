@@ -1,0 +1,36 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "OPENWEPP_R7H_ET_TRACE_PATH=/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-et-evidence/p313-et.jsonl",
+    "NEXTEST_OPENWEPP_ZERO_K_MI_CAPTURE_PATH=/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-et-evidence/completion.json",
+    "bash",
+    "-c",
+    "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec \"$@\"",
+    "bash",
+    "/workdir/.cache/openwepp/retained/frozen-compat-full-30de449e0f03/3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a-libtest",
+    "--exact",
+    "hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "binary_sha256": "3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a",
+  "production_source": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "production_diff": "",
+  "fixture_sha256": {
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/manifest.md": "150188d26a8787a2c0de0004e3a4c28389dfcc91948afa654e3edd7dcca29dad",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml": "e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d",
+    "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3"
+  },
+  "exit": 0,
+  "seconds": 10.800549030303955,
+  "trace_sha256": "763a3fce4958cbee5dd82713c3142b19cfd1c07379d6dc7c66d75167cef18288"
+}

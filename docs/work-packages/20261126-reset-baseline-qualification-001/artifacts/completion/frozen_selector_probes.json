@@ -1,0 +1,192 @@
+{
+  "baseline_formula_anchor": "watbal_hourly.for:344-425, 471-478, 553-587",
+  "cases": [
+    {
+      "current_hortonian_m": "0.004",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.00025",
+      "fin_raw_m": "0.006",
+      "fin_resolved_m": "0.006",
+      "lateral_m": "0",
+      "local_m": "0.010",
+      "name": "local",
+      "total_xfin_m": "0.006",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0"
+    },
+    {
+      "current_hortonian_m": "0.001",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.000125",
+      "fin_raw_m": "0.003",
+      "fin_resolved_m": "0.003",
+      "lateral_m": "0",
+      "local_m": "0",
+      "name": "hortonian_runon",
+      "total_xfin_m": "0.003",
+      "upstream_hortonian_m": "0.004",
+      "upstream_saturation_m": "0"
+    },
+    {
+      "current_hortonian_m": "0",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.0001666666666666666666666666667",
+      "fin_raw_m": "0",
+      "fin_resolved_m": "0",
+      "lateral_m": "0.004",
+      "local_m": "0",
+      "name": "lateral_only",
+      "total_xfin_m": "0.004",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0"
+    },
+    {
+      "current_hortonian_m": "0",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.0001666666666666666666666666667",
+      "fin_raw_m": "0",
+      "fin_resolved_m": "0",
+      "lateral_m": "0",
+      "local_m": "0",
+      "name": "saturation_only",
+      "total_xfin_m": "0.004",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0.004"
+    },
+    {
+      "current_hortonian_m": "0",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.0001666666666666666666666666667",
+      "fin_raw_m": "0.004",
+      "fin_resolved_m": "0.004",
+      "lateral_m": "0",
+      "local_m": "0.004",
+      "name": "residual_only_no_partition_claim",
+      "total_xfin_m": "0.004",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0"
+    },
+    {
+      "current_hortonian_m": "0.003",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.0001666666666666666666666666667",
+      "fin_raw_m": "0.003",
+      "fin_resolved_m": "0.003",
+      "lateral_m": "0.001",
+      "local_m": "0.002",
+      "name": "collision_a_hortonian",
+      "total_xfin_m": "0.004",
+      "upstream_hortonian_m": "0.004",
+      "upstream_saturation_m": "0"
+    },
+    {
+      "current_hortonian_m": "0.003",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.0001666666666666666666666666667",
+      "fin_raw_m": "0.000",
+      "fin_resolved_m": "0.000",
+      "lateral_m": "0.001",
+      "local_m": "0.002",
+      "name": "collision_b_saturation",
+      "total_xfin_m": "0.004",
+      "upstream_hortonian_m": "0.001",
+      "upstream_saturation_m": "0.003"
+    },
+    {
+      "current_hortonian_m": "0.002",
+      "downstream": true,
+      "equal_hour_xfin_m": "0.0001666666666666666666666666667",
+      "fin_raw_m": "-0.001",
+      "fin_resolved_m": "0.001",
+      "lateral_m": "0",
+      "local_m": "0.001",
+      "name": "signed_fallback",
+      "total_xfin_m": "0.004",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0.003"
+    },
+    {
+      "current_hortonian_m": "0.002",
+      "downstream": false,
+      "equal_hour_xfin_m": "-0.00004166666666666666666666666667",
+      "fin_raw_m": "-0.001",
+      "fin_resolved_m": "-0.001",
+      "lateral_m": "0",
+      "local_m": "0.001",
+      "name": "first_ofe_keeps_signed_fin_algebra_only",
+      "total_xfin_m": "-0.001",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0"
+    },
+    {
+      "current_hortonian_m": "0.002",
+      "downstream": true,
+      "equal_hour_xfin_m": "-0.00008333333333333333333333333333",
+      "fin_raw_m": "-0.002",
+      "fin_resolved_m": "-0.002",
+      "lateral_m": "0",
+      "local_m": "0",
+      "name": "downstream_negative_without_saturation_algebra_only",
+      "total_xfin_m": "-0.002",
+      "upstream_hortonian_m": "0",
+      "upstream_saturation_m": "0"
+    }
+  ],
+  "current_formula_anchors": [
+    "direct_runtime/runoff.rs:501-624, 1858-2015",
+    "direct_runtime/03_executor.rs:1502-1524",
+    "direct_runtime/evapotranspiration.rs:384-445, 1620-1646",
+    "direct_seed_projections/00_wb11_projection.rs:9-33"
+  ],
+  "evidence_class": "Static analytical diagnostic operands; not actual solver or case output. Signed witnesses are algebra only, not closure-consistent trajectories.",
+  "post_et_cap_order_witness": {
+    "cap_then_et_actual_m": "0.001",
+    "cap_then_et_lower_after_m": "0.006",
+    "cap_then_et_top_after_m": "0.0025",
+    "demand_m": "0.001",
+    "et_then_cap_actual_m": "0.0005",
+    "et_then_cap_lower_after_m": "0.006",
+    "et_then_cap_top_after_m": "0.0030",
+    "lower_ice_m": "0.004",
+    "lower_initial_m": "0.009",
+    "lower_upper_limit_m": "0.010",
+    "top_initial_m": "0.0005"
+  },
+  "run_argv": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py"
+  ],
+  "script_sha256": "b02669dfe11141afc4988cf608a85fd44f8fede7b008503de38fdce4aed47552",
+  "signed_algebra_only_cases": [
+    "first_ofe_keeps_signed_fin_algebra_only",
+    "downstream_negative_without_saturation_algebra_only"
+  ],
+  "source_commit": "334177c0adce452d10fe940e19cfc6f380a0a4d3",
+  "source_sha256": {
+    "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "270c314e46f105ec5147717d98b4cdd1cdf8bb434899d1635d9682ab1e1864ad",
+    "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "4b66f4a2dd56d402429a31a369971308a097c7566dfd11d9812c5d763c321d4f",
+    "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs": "9a19da766173df7a4cd55bb089ab85c2001b1d5d5b462039c52849b552327196",
+    "/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_seed_projections/00_wb11_projection.rs": "e14b1e1cc96677f49bf4f0c19f4dda0c00d7908d5cb6be9cf01f4883be04cabf",
+    "/workdir/openWEPP-ecohydrology-reset/tests/fixtures/erosion_multi_ofe_p102/wepp_ui.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workdir/openWEPP-ecohydrology-reset/tests/fixtures/erosion_single_ofe_p61/wepp_ui.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for": "4cdf432cba1f1414dddd61ba9dcc046bcbc18adcc6800c27b1e810992f00f8fb"
+  },
+  "strict_threshold": [
+    {
+      "fin_daily_div_24_m": "0.000000041666625",
+      "fin_daily_m": "0.000000999999",
+      "strict_fin_gt_1e-6": false
+    },
+    {
+      "fin_daily_div_24_m": "0.00000004166666666666666666666666667",
+      "fin_daily_m": "0.000001",
+      "strict_fin_gt_1e-6": false
+    },
+    {
+      "fin_daily_div_24_m": "0.00000008333333333333333333333333333",
+      "fin_daily_m": "0.000002",
+      "strict_fin_gt_1e-6": true
+    }
+  ],
+  "units": "m"
+}

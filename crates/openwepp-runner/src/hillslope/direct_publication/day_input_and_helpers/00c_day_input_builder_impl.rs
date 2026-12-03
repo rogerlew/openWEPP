@@ -1,86 +1,105 @@
-include!("00c_stage3_canopy_authority.rs");
+const SNOWDENSITY09_DENSITY_MODEL_ENV: &str = "OPENWEPP_SNOWDENSITY09_DENSITY_MODEL";
+const SNOWDENSITY1035_PHASE_MODEL_ENV: &str = "OPENWEPP_SNOWDENSITY1035_PHASE_MODEL";
+const SNOWDENSITY1037_MELT_MODEL_ENV: &str = "OPENWEPP_SNOWDENSITY1037_MELT_MODEL";
+const SNOWDENSITY1038_MELT_MODEL_ENV: &str = "OPENWEPP_SNOWDENSITY1038_MELT_MODEL";
+const PARADIGM2_STAGE3_LIQUID_MODEL_ENV: &str = "OPENWEPP_PARADIGM2_STAGE3_LIQUID_MODEL";
+const SNOW_SURFACE_LONGWAVE_MODEL_ENV: &str = "OPENWEPP_SNOW_SURFACE_LONGWAVE_MODEL";
+const SNOW_SURFACE_SUBLIMATION_MODEL_ENV: &str = "OPENWEPP_SNOW_SURFACE_SUBLIMATION_MODEL";
+const SNOW_STAGE3_COMPLETE_CARRIER_SHADOW_ENV: &str =
+    "OPENWEPP_SNOW_STAGE3_COMPLETE_CARRIER_SHADOW";
+const SNOW_STAGE3_EVALUATION_OPERATOR_ENV: &str =
+    "OPENWEPP_SNOW_STAGE3_EVALUATION_OPERATOR";
 
-#[allow(clippy::result_large_err)]
-fn stage3_v11_provider_hourly_forcing(
-    day: &openwepp_hillslope_orchestrator::runtime_inputs::SnowFreeHalfHourDayReceipt,
-) -> Result<[DirectSnowHourlyForcing; 24], DirectSnowStage3V11AttachmentError> {
-    if day.intervals.len() != 48 {
-        return Err(DirectSnowStage3V11AttachmentError::Support(
-            "repository half-hour cardinality",
-        ));
-    }
-    let mut hourly = [DirectSnowHourlyForcing::zero(); 24];
-    for (hour_index, pair) in day.intervals.chunks_exact(2).enumerate() {
-        let active_precipitation_m = pair
-            .iter()
-            .map(|interval| interval.active_precipitation_m)
-            .sum::<f64>();
-        let rain_m = pair.iter().map(|interval| interval.rain_m).sum::<f64>();
-        let snowfall_m = pair.iter().map(|interval| interval.snowfall_m).sum::<f64>();
-        let hydrometeor_temperature_c = if active_precipitation_m > 0.0 {
-            let weighted = pair.iter().try_fold(0.0, |sum, interval| {
-                interval
-                    .hydrometeor_temperature_c
-                    .map(|temperature| sum + temperature * interval.active_precipitation_m)
-                    .ok_or(DirectSnowStage3V11AttachmentError::Support(
-                        "repository hydrometeor temperature",
-                    ))
-            })?;
-            Some(weighted / active_precipitation_m)
-        } else {
-            None
-        };
-        hourly[hour_index] = DirectSnowHourlyForcing {
-            active_precipitation_m,
-            rain_m,
-            snowfall_m,
-            radiation_mj_m2: pair
-                .iter()
-                .map(|interval| {
-                    interval.global_horizontal_shortwave_w_m2 * 1_800.0 / 1_000_000.0
-                })
-                .sum(),
-            air_temperature_c: f64::midpoint(
-                pair[0].air_temperature_c,
-                pair[1].air_temperature_c,
-            ),
-            cloud_fraction: f64::midpoint(pair[0].cloud_fraction, pair[1].cloud_fraction),
-            phase_model: openwepp_hillslope_orchestrator::runtime_inputs::SnowPhasePartitionModel::HarderPomeroyHourly,
-            rain_fraction: if active_precipitation_m > 0.0 {
-                rain_m / active_precipitation_m
-            } else {
-                0.0
-            },
-            snow_fraction: if active_precipitation_m > 0.0 {
-                snowfall_m / active_precipitation_m
-            } else {
-                0.0
-            },
-            hydrometeor_temperature_c,
-        };
-    }
-    Ok(hourly)
+// Test-only, verbatim arithmetic receipt capture for the private TLIVE lane.
+// It is deliberately unavailable to production: QA needs the operands that
+// reached both arithmetic paths, not a reconstruction from published water.
+#[cfg(test)]
+std::thread_local! {
+    static BASELINE_IDAT_TLIVE_TEST_RECEIPTS: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
+    static BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static ZERO_K_SOURCE_TEST_CAPTURES: std::cell::RefCell<Vec<serde_json::Value>> = const { std::cell::RefCell::new(Vec::new()) };
+    static ZERO_K_SOURCE_TEST_CAPTURE_ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-#[allow(clippy::result_large_err)]
-fn stage3_v11_daily_extraterrestrial_radiation(
-    climate: &HillslopeClimateRuntimeRequest,
-    day_index: usize,
-    geometry: DirectProductionWinterHourlyGeometry,
-) -> Result<f64, DirectSnowStage3V11AttachmentError> {
-    climate
-        .stage3_daily_extraterrestrial_radiation_mj_m2(
-            day_index,
-            geometry.avg_slope,
-            geometry.azimuth,
-        )
-        .map_err(|_| {
-            DirectSnowStage3V11AttachmentError::Support(
-                "repository extraterrestrial-radiation projection",
-            )
-        })
+#[cfg(test)]
+struct BaselineIdatTliveTestReceiptCaptureGuard;
+
+#[cfg(test)]
+impl BaselineIdatTliveTestReceiptCaptureGuard {
+    fn enable() -> Self {
+        BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED.with(|enabled| {
+            assert!(!enabled.replace(true), "TLIVE test receipt capture already enabled");
+        });
+        Self
+    }
 }
 
+#[cfg(test)]
+impl Drop for BaselineIdatTliveTestReceiptCaptureGuard {
+    fn drop(&mut self) {
+        BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED.with(|enabled| enabled.set(false));
+    }
+}
+
+#[cfg(test)]
+fn reset_baseline_idat_tlive_test_receipts() {
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow_mut().clear());
+}
+
+#[cfg(test)]
+fn take_baseline_idat_tlive_test_receipts() -> Vec<serde_json::Value> {
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| std::mem::take(&mut *receipts.borrow_mut()))
+}
+
+#[cfg(test)]
+fn baseline_idat_tlive_test_receipt_count() -> usize {
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow().len())
+}
+
+#[cfg(test)]
+struct ZeroKSourceTestCaptureGuard;
+#[cfg(test)]
+impl ZeroKSourceTestCaptureGuard { fn enable() -> Self { ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(|enabled| { assert!(!enabled.replace(true)); }); Self } }
+#[cfg(test)]
+impl Drop for ZeroKSourceTestCaptureGuard { fn drop(&mut self) { ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(|enabled| enabled.set(false)); } }
+#[cfg(test)]
+fn reset_zero_k_source_test_captures() { ZERO_K_SOURCE_TEST_CAPTURES.with(|values| values.borrow_mut().clear()); }
+#[cfg(test)]
+fn take_zero_k_source_test_captures() -> Vec<serde_json::Value> { ZERO_K_SOURCE_TEST_CAPTURES.with(|values| std::mem::take(&mut *values.borrow_mut())) }
+
+#[cfg(test)]
+fn record_zero_k_source_test_cleanup(day: &DirectDayFrame) {
+    if !ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
+    ZERO_K_SOURCE_TEST_CAPTURES.with(|captures| {
+        let mut captures = captures.borrow_mut();
+        if let Some(capture) = captures.iter_mut().rev().find(|capture| {
+            capture["day_index"].as_u64() == Some(day.day_index as u64)
+                && capture["lane_index"].as_u64() == Some(day.lane_index as u64)
+        }) {
+            capture["pmet_cleanup_completed"] = serde_json::json!(
+                day.strict_v1_diagnostic_pmet_cleanup_complete()
+            );
+        }
+    });
+}
+
+#[cfg(test)]
+fn record_zero_k_source_test_commit(day_index: usize, lane_index: usize) {
+    if !ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
+    ZERO_K_SOURCE_TEST_CAPTURES.with(|captures| {
+        let mut captures = captures.borrow_mut();
+        if let Some(capture) = captures.iter_mut().rev().find(|capture| {
+            capture["day_index"].as_u64() == Some(day_index as u64)
+                && capture["lane_index"].as_u64() == Some(lane_index as u64)
+        }) {
+            capture["committed"] = serde_json::json!(true);
+        }
+    });
+}
 #[derive(Clone, Debug)]
 struct CanopyResearchTraceConfig {
     path: std::ffi::OsString,
@@ -89,8 +108,8 @@ struct CanopyResearchTraceConfig {
 }
 
 #[cfg(test)]
-fn canopy_research_trace_test_config()
--> &'static std::sync::Mutex<Option<CanopyResearchTraceConfig>> {
+fn canopy_research_trace_test_config(
+) -> &'static std::sync::Mutex<Option<CanopyResearchTraceConfig>> {
     static CONFIG: std::sync::OnceLock<std::sync::Mutex<Option<CanopyResearchTraceConfig>>> =
         std::sync::OnceLock::new();
     CONFIG.get_or_init(|| std::sync::Mutex::new(None))
@@ -128,7 +147,8 @@ fn canopy_research_trace_config_from_values(
     }))
 }
 
-fn canopy_research_trace_config() -> Result<Option<CanopyResearchTraceConfig>, HillslopeCliError> {
+fn canopy_research_trace_config(
+) -> Result<Option<CanopyResearchTraceConfig>, HillslopeCliError> {
     #[cfg(test)]
     if let Some(config) = canopy_research_trace_test_config()
         .lock()
@@ -170,17 +190,156 @@ struct DirectProductionEvappmSeed {
 }
 
 struct DirectProductionGrowthBuildState {
-    pre_growth_evapotranspiration_compute_inputs: DirectEvapotranspirationComputeInputs,
-    annual_growth_inputs: DirectGrowthInputs,
-    perennial_growth_inputs: DirectGrowthInputs,
+    annual_growth_inputs: DirectGrowthInputs<DeferredEtDemand>,
+    perennial_growth_inputs: DirectGrowthInputs<DeferredEtDemand>,
     growth_state_before: DirectGrowthStateSurface,
     growth_state_for_publication: DirectGrowthStateSurface,
     native_canopy: Option<openwepp_plant_phenology::ForestCanopyRealization>,
     native_canopy_daily: Option<openwepp_plant_phenology::ForestCanopyDailyResult>,
 }
 
+#[derive(Clone, Copy, Debug)]
+struct BaselineIdatTliveConsumerReceipt {
+    tlive_kg_m2: f64,
+    canopy_cover_fraction: f64,
+    leaf_area_index: f64,
+}
+
 #[allow(dead_code)]
 impl<'a> DirectProductionDayInputBuilder<'a> {
+    /// Construct the narrow baseline-IDAT receipt before same-day growth is
+    /// previewed for publication.  The two arithmetic paths are deliberately
+    /// evaluated independently: casting a successful f64 result is not the
+    /// default-REAL*4 proof required by INV-PLANT-041.
+    fn baseline_idat_tlive_consumer_receipt(
+        &self,
+        lane_index: usize,
+        growth_state_before: DirectGrowthStateSurface,
+        perennial: &DirectGrowthInputs<DeferredEtDemand>,
+    ) -> Result<BaselineIdatTliveConsumerReceipt, HillslopeCliError> {
+        let receipt = self
+            .baseline_idat_tlive_receipts
+            .borrow()
+            .get(lane_index)
+            .copied()
+            .ok_or_else(|| direct_growth_failure("baseline_idat_tlive receipt lane is missing"))?;
+        if !receipt.committed_tlive_kg_m2.is_finite() || receipt.committed_tlive_kg_m2 < 0.0 {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive prior committed TLIVE must be finite and nonnegative",
+            ));
+        }
+        if perennial.active_context == DirectGrowthActiveContext::Inactive
+            || perennial.active_action != DirectGrowthAction::None
+            || perennial.planting_day != 0
+            || perennial.stop_day != 0
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive rejects scheduled plant/stop/cut/grazing/override transitions",
+            ));
+        }
+        if perennial.beinp != 0.0 || !perennial.beinp.is_finite() {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires finite BEINP==0 before the growth receipt",
+            ));
+        }
+        let canopy_cover_fraction = growth_state_before.canopy_cover_fraction;
+        let leaf_area_index = growth_state_before.leaf_area_index;
+        if !canopy_cover_fraction.is_finite()
+            || !(0.0..=0.999).contains(&canopy_cover_fraction)
+            || !leaf_area_index.is_finite()
+            || leaf_area_index < 0.0
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires finite pre-growth cancov in [0,0.999] and LAI >= 0",
+            ));
+        }
+        let f64_arithmetic = baseline_idat_tlive_zero_increment_receipt_f64(growth_state_before, perennial)?;
+        let f32_arithmetic = baseline_idat_tlive_zero_increment_receipt_f32(growth_state_before, perennial)?;
+        #[cfg(not(test))]
+        let _ = (f64_arithmetic, f32_arithmetic);
+        #[cfg(test)]
+        capture_baseline_idat_tlive_test_receipt(
+            lane_index,
+            receipt,
+            growth_state_before,
+            f64_arithmetic,
+            f32_arithmetic,
+        );
+        Ok(BaselineIdatTliveConsumerReceipt {
+            tlive_kg_m2: receipt.committed_tlive_kg_m2,
+            canopy_cover_fraction,
+            leaf_area_index,
+        })
+    }
+
+    fn stage_baseline_idat_tlive_candidate(
+        &self,
+        day_index: usize,
+        lane_index: usize,
+    ) -> Result<(), HillslopeCliError> {
+        if !self.baseline_idat_tlive {
+            return Ok(());
+        }
+        let receipt = self.baseline_idat_tlive_receipts.borrow().get(lane_index).copied()
+            .ok_or_else(|| direct_growth_failure("baseline_idat_tlive candidate lane is missing"))?;
+        if receipt.committed_day_count == u64::MAX
+            || receipt.pending_day_index.is_some()
+            || usize::try_from(receipt.committed_day_count).ok() != Some(day_index)
+        {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive requires the next uncommitted day; replay, skip, and concurrent candidates are unsupported",
+            ));
+        }
+        self.baseline_idat_tlive_receipts.borrow_mut()[lane_index].pending_day_index = Some(day_index);
+        Ok(())
+    }
+
+    fn commit_baseline_idat_tlive_after_day(
+        &self,
+        day_index: usize,
+        lane_index: usize,
+    ) {
+        if !self.baseline_idat_tlive {
+            return;
+        }
+        let mut receipts = self.baseline_idat_tlive_receipts.borrow_mut();
+        let Some(receipt) = receipts.get_mut(lane_index) else { return; };
+        if receipt.pending_day_index == Some(day_index) {
+            receipt.pending_day_index = None;
+            receipt.committed_day_count += 1;
+            #[cfg(test)]
+            record_zero_k_source_test_commit(day_index, lane_index);
+        }
+    }
+
+    fn rollback_baseline_idat_tlive_pending_candidates(&self) {
+        if self.baseline_idat_tlive {
+            for receipt in self.baseline_idat_tlive_receipts.borrow_mut().iter_mut() {
+                receipt.pending_day_index = None;
+            }
+        }
+    }
+
+    fn reconcile_baseline_idat_tlive_receipts(
+        &self,
+        expected_day_count: usize,
+    ) -> Result<(), HillslopeCliError> {
+        if !self.baseline_idat_tlive {
+            return Ok(());
+        }
+        let expected = u64::try_from(expected_day_count)
+            .map_err(|_| direct_growth_failure("baseline_idat_tlive expected day count overflow"))?;
+        if self.baseline_idat_tlive_receipts.borrow().iter().any(|receipt| {
+            receipt.pending_day_index.is_some()
+                || receipt.committed_day_count != expected
+                || receipt.committed_tlive_kg_m2 != 0.0
+        }) {
+            return Err(direct_growth_failure(
+                "baseline_idat_tlive receipt reconciliation requires every committed Daily generation and no pending candidate",
+            ));
+        }
+        Ok(())
+    }
     fn new(
         climate_request: &'a HillslopeClimateRuntimeRequest,
         climate_span: &'a ClimateRunSpanSummary,
@@ -207,9 +366,13 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let residue_cover_state = lane_authority
             .iter()
             .map(|authority| authority.residue_cover.initial_state())
-            .collect::<Vec<_>>();
+            .collect::<Result<Vec<_>, _>>()?;
         let forest_canopy_state = vec![None; lane_authority.len()];
         let canopy_research_pending = vec![None; lane_authority.len()];
+        let persistent_enabled = lane_authority.iter().any(|authority| {
+            authority.snow_frost.snow_stage3_evaluation_operator
+                == Some(openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator::PersistentAccumulationShadowV1)
+        });
         let persistent_lane_count = lane_authority.len();
         Ok(Self {
             climate_request,
@@ -218,303 +381,48 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             residue_cover_state: std::cell::RefCell::new(residue_cover_state),
             forest_canopy_state: std::cell::RefCell::new(forest_canopy_state),
             canopy_research_pending: std::cell::RefCell::new(canopy_research_pending),
-            snow_stage3_historical_evaluation_state: Some(std::cell::RefCell::new(vec![
-                None;
-                persistent_lane_count
-            ])),
+            snow_stage3_persistent_state: persistent_enabled
+                .then(|| std::cell::RefCell::new(vec![None; persistent_lane_count])),
             winter_hourly_geometry: seed_authority.winter_hourly_geometry,
             sturm_climate_class,
+            baseline_idat_tlive: seed_authority.baseline_idat_tlive,
+            baseline_idat_tlive_receipts: std::cell::RefCell::new(vec![
+                BaselineIdatTliveReceipt::COLD_START;
+                seed_authority.lanes.len()
+            ]),
         })
     }
 
-    /// Build only the calendar/exogenous publication identity for a day whose
-    /// physical owners were advanced by the constitutive V11 attachment.
-    /// Calling the historical daily builder here would execute `CoE` snow and
-    /// the ordinary day hydrology a second time.
-    fn build_stage3_v11_publication_input(
-        &self,
-        frame: &DirectRunFrame,
-        day_index: usize,
-        lane_index: usize,
+    fn build(
+        &self, frame: &DirectRunFrame, day_index: usize, lane_index: usize,
     ) -> Result<DirectPublicationDayInput, HillslopeCliError> {
-        let (day, _simulation_year, forcing) = self.climate_day_for_build(day_index)?;
-        let lane = Self::frame_lane_for_build(frame, lane_index)?;
-        let authority = self.lane_authority(lane_index)?;
-        let mut input =
-            DirectPublicationDayInput::calendar_only(direct_publication_calendar_day(&day)?);
-        input.precipitation_m = forcing.prcp_m;
-        input.effective_temperature_c = day.effective_temperature_c;
-        input.initial_soil_water_m = Some(direct_production_lane_soil_water(lane, lane_index)?);
-        // WB13's four profile symbols are parsed-soil, day-invariant
-        // publication authority. Retain them with the exact current lane soil
-        // configuration for the attachment's commit-time cross-join; do not
-        // invoke the historical snow/day-hydrology builder.
-        input.hydrology_projection_inputs = Some(authority.hydrology_projection);
-        input.subsurface_compute_inputs =
-            Some(authority.subsurface_inputs(lane_index, &lane.subsurface_layers)?);
-        Ok(input)
-    }
-
-    #[allow(
-        clippy::result_large_err,
-        clippy::too_many_arguments,
-        clippy::too_many_lines
-    )]
-    fn build_stage3_v11_support_inputs(
-        &self,
-        beginning_canopy_cover_by_lane: &[f64],
-        provider: &PreparedSnowFreeGsiDayV1,
-        snow_free_v11_interval: &DirectV9ShadowIntervalInput,
-        snow_surface_v11_interval: &DirectV11SnowCoveredSegmentInput,
-        support_index: usize,
-        support: openwepp_coupled_time::TimeSupport,
-        lane_ids: &[u32],
-        production_seed: &crate::hillslope::snow_stage3_v11_production_seed::DirectSnowStage3V11ProductionSeedV1,
-    ) -> Result<DirectSnowStage3V11DualRegimeSupportInputsV1, DirectSnowStage3V11AttachmentError>
-    {
-        let static_authority = production_seed.support_static_authority();
-        let destination_days = provider.forcing_receipts().receipts();
-        let first_day =
-            destination_days
-                .first()
-                .ok_or(DirectSnowStage3V11AttachmentError::Support(
-                    "repository destination set",
-                ))?;
-        let provider_interval = first_day.intervals.get(support_index).ok_or(
-            DirectSnowStage3V11AttachmentError::Support("repository interval cardinality"),
-        )?;
-        #[cfg(test)]
-        crate::hillslope::snow_stage3_v11_qualification_audit::record_support(
-            provider_interval.day_index,
-            support_index,
-            support,
-        );
-        let (day, simulation_year, daily) = self
-            .climate_day_for_build(provider_interval.day_index)
-            .map_err(|_| DirectSnowStage3V11AttachmentError::Support("runner climate day"))?;
-        let hourly = stage3_v11_provider_hourly_forcing(first_day)?;
-        let lane_ofes = static_authority
-            .interval_template()
-            .wb14_parameters
-            .iter()
-            .map(|value| value.ofe_id.as_str())
-            .collect::<Vec<_>>();
-        if lane_ids.len() != lane_ofes.len() || lane_ids.len() != self.lane_authority.len() {
-            return Err(DirectSnowStage3V11AttachmentError::Support(
-                "runner lane/OFE support topology",
-            ));
-        }
-
-        let mut snow_inputs_by_lane = BTreeMap::new();
-        let mut support_forcing_by_lane = BTreeMap::new();
-        let mut support_identity_by_lane = BTreeMap::new();
-        let mut destination_capabilities = BTreeMap::new();
-        for (lane_index, (&lane_id, lane_ofe)) in lane_ids.iter().zip(lane_ofes.iter()).enumerate()
-        {
-            let lane_interval = destination_days
-                .iter()
-                .filter_map(|destination| destination.intervals.get(support_index))
-                .find(|interval| interval.ofe_id == *lane_ofe)
-                .ok_or(DirectSnowStage3V11AttachmentError::Support(
-                    "runner lane/provider OFE join",
-                ))?;
-            let canopy_cover = self.stage3_v11_canopy_cover_for_provider(
-                day,
-                simulation_year,
-                lane_index,
-                provider.gsi_receipt().result.growing_season_index,
-                beginning_canopy_cover_by_lane
-                    .get(lane_index)
-                    .ok_or(DirectSnowStage3V11AttachmentError::Support(
-                        "runner canopy live lane",
-                    ))?
-                    .to_owned(),
-            )?;
-            let snow_authority = &self
-                .lane_authority
-                .get(lane_index)
-                .ok_or(DirectSnowStage3V11AttachmentError::Support(
-                    "runner lane snow authority",
-                ))?
-                .snow_frost;
-            let surface_energy_options =
-                openwepp_hillslope_orchestrator::DirectSnowSurfaceEnergyOptions {
-                    longwave_model: openwepp_hillslope_orchestrator::SnowSurfaceLongwaveModel::DilleyUnsworthSubcanopyV1,
-                    sublimation_model: openwepp_hillslope_orchestrator::SnowSurfaceSublimationModel::NeutralBulkStage3V1,
-                    daily_solar_radiation_mj_m2: first_day.daily_horizontal_energy_mj_m2,
-                    daily_extraterrestrial_radiation_mj_m2: stage3_v11_daily_extraterrestrial_radiation(
-                        self.climate_request,
-                        provider_interval.day_index,
-                        self.winter_hourly_geometry,
-                    )?,
-                    daylight: first_day.daily_horizontal_energy_mj_m2 > 0.0,
-                    atmospheric_pressure_pa: lane_interval.pressure_kpa * 1_000.0,
-                    turbulent_geometry: openwepp_hillslope_orchestrator::DirectSnowTurbulentGeometry::CLIGEN_V1,
-                    complete_carrier_shadow: true,
-                };
-            snow_inputs_by_lane.insert(
-                lane_id,
-                DirectActiveSnowPartitionInputs {
-                    hyetograph_rainfall_m: lane_interval.rain_m,
-                    rst_c: snow_authority.snow_rst_c,
-                    newsnw_kg_m3: snow_authority.snow_newsnw_kg_m3,
-                    ssd_kg_m3: snow_authority.snow_ssd_kg_m3,
-                    runtime_swe_m: 0.0,
-                    runtime_depth_m: 0.0,
-                    runtime_density_kg_m3: 0.0,
-                    runtime_settle_day_count: 0.0,
-                    liquid_water_retained_m: 0.0,
-                    tmax_c: daily.tmax_c,
-                    tmin_c: daily.tmin_c,
-                    canopy_cover_fraction: canopy_cover,
-                    wind_m_s: lane_interval.wind_m_s,
-                    dewpoint_c: lane_interval.dew_point_c,
-                    snow_melt_model: openwepp_hillslope_orchestrator::SnowMeltModel::AdaptiveCompositionalStage3V1,
-                    snow_density_model: openwepp_hillslope_orchestrator::SnowDensityModel::PhysicsBulkDensityCompactionV1,
-                    stage3_liquid_routing_model: openwepp_hillslope_orchestrator::SnowStage3LiquidRoutingModel::LayeredThermalLiquidV1,
-                    surface_energy_options,
-                    sturm_climate_class: None,
-                    sturm_day_of_year: None,
-                    coe_boundary_depth_m: 0.0,
-                    coe_boundary_density_kg_m3: 0.0,
-                    coe_boundary_settle_day_count: 0.0,
-                    snow_albedo_model: None,
-                    snow_albedo_state: None,
-                    snow_layers: Vec::new(),
-                    underlying_surface_albedo: static_authority.underlying_surface_albedo(),
-                    hourly,
-                },
-            );
-            support_forcing_by_lane.insert(
-                lane_id,
-                DirectSnowStage3SupportInput {
-                    forcing: DirectSnowHourlyForcing {
-                        active_precipitation_m: lane_interval.active_precipitation_m,
-                        rain_m: lane_interval.rain_m,
-                        snowfall_m: lane_interval.snowfall_m,
-                        radiation_mj_m2: lane_interval.global_horizontal_shortwave_w_m2
-                            * 1_800.0
-                            / 1_000_000.0,
-                        air_temperature_c: lane_interval.air_temperature_c,
-                        cloud_fraction: lane_interval.cloud_fraction,
-                        phase_model: openwepp_hillslope_orchestrator::runtime_inputs::SnowPhasePartitionModel::HarderPomeroyHourly,
-                        rain_fraction: lane_interval.rain_fraction,
-                        snow_fraction: lane_interval.snow_fraction,
-                        hydrometeor_temperature_c: lane_interval.hydrometeor_temperature_c,
-                    },
-                    duration_seconds: 1_800.0,
-                },
-            );
-
-            let identities = destination_days
-                .iter()
-                .filter_map(|destination| destination.intervals.get(support_index))
-                .filter(|interval| interval.ofe_id == *lane_ofe)
-                .map(|interval| {
-                    let key = (
-                        openwepp_land_surface_energy::OfeId::try_new(interval.ofe_id.clone())
-                            .map_err(|_| {
-                                DirectSnowStage3V11AttachmentError::Identity(
-                                    "runner provider OFE identity",
-                                )
-                            })?,
-                        openwepp_kernel_contract::TileId::try_new(interval.tile_id.clone())
-                            .map_err(|_| {
-                                DirectSnowStage3V11AttachmentError::Identity(
-                                    "runner provider tile identity",
-                                )
-                            })?,
-                    );
-                    let identity = if production_seed
-                        .destination_is_canopy_covered(&interval.tile_id)
-                    {
-                        let carrier = SealedCoveredCarrierForcing::try_from_repository_interval(
-                            interval,
-                            static_authority.rho_air_kg_m3(),
-                            static_authority.cp_air_j_kg_k(),
-                            canopy_cover,
-                        )?;
-                        let identity =
-                            PreparedStage3V11SupportIdentityV1::from_provider_covered_interval(
-                                interval, &carrier,
-                            )?;
-                        destination_capabilities.insert(
-                            key,
-                            DirectSnowStage3V11DestinationCapabilityV1::CanopyCovered(carrier),
-                        );
-                        identity
-                    } else {
-                        let identity =
-                            PreparedStage3V11SupportIdentityV1::from_provider_open_interval(
-                                support, interval,
-                            )?;
-                        destination_capabilities.insert(
-                            key,
-                            DirectSnowStage3V11DestinationCapabilityV1::OpenProviderProjection,
-                        );
-                        identity
-                    };
-                    Ok(identity)
-                })
-                .collect::<Result<Vec<_>, DirectSnowStage3V11AttachmentError>>()?;
-            if identities.is_empty() {
-                return Err(DirectSnowStage3V11AttachmentError::Support(
-                    "runner lane destination set",
-                ));
+        // Build-local carries are transactional, including late custody errors.
+        let residue = self.residue_cover_state.borrow().get(lane_index).copied();
+        let canopy = self.forest_canopy_state.borrow().get(lane_index).cloned();
+        let research = self.canopy_research_pending.borrow().get(lane_index).copied();
+        let snow = self.snow_stage3_persistent_state.as_ref().and_then(|state| state.borrow().get(lane_index).cloned());
+        let baseline_tlive = self
+            .baseline_idat_tlive_receipts
+            .borrow()
+            .get(lane_index)
+            .copied();
+        let result = self.build_candidate(frame, day_index, lane_index);
+        if result.is_err() {
+            if let Some(before) = residue { self.residue_cover_state.borrow_mut()[lane_index] = before; }
+            if let Some(before) = canopy { self.forest_canopy_state.borrow_mut()[lane_index] = before; }
+            if let Some(before) = research { self.canopy_research_pending.borrow_mut()[lane_index] = before; }
+            if let (Some(state), Some(before)) = (&self.snow_stage3_persistent_state, snow) {
+                state.borrow_mut()[lane_index] = before;
             }
-            support_identity_by_lane.insert(lane_id, identities);
+            if let Some(before) = baseline_tlive {
+                self.baseline_idat_tlive_receipts.borrow_mut()[lane_index] = before;
+            }
         }
-        Ok(DirectSnowStage3V11DualRegimeSupportInputsV1 {
-            snow_inputs_by_lane,
-            support_forcing_by_lane,
-            snow_free_v11_interval: snow_free_v11_interval.clone(),
-            snow_surface_v11_interval: snow_surface_v11_interval.clone(),
-            support_identity_by_lane,
-            destination_capabilities,
-            hard_boundaries: Vec::new(),
-        })
-    }
-
-    #[allow(clippy::result_large_err)]
-    fn stage3_v11_canopy_cover_for_provider(
-        &self,
-        day: ClimateDayProjection,
-        simulation_year: i32,
-        lane_index: usize,
-        growing_season_index: f64,
-        beginning_canopy_cover_fraction: f64,
-    ) -> Result<f64, DirectSnowStage3V11AttachmentError> {
-        let authority = self.lane_authority.get(lane_index).ok_or(
-            DirectSnowStage3V11AttachmentError::Support("runner canopy lane"),
-        )?;
-        let runtime_year = usize::try_from(simulation_year).map_err(|_| {
-            DirectSnowStage3V11AttachmentError::Support("runner canopy simulation year")
-        })?;
-        let selection = authority
-            .growth
-            .active_crop(runtime_year, usize::from(day.julian_day), lane_index + 1)
-            .map_err(|_| DirectSnowStage3V11AttachmentError::Support("runner canopy schedule"))?;
-        let native_forest = selection
-            .as_ref()
-            .and_then(|selection| selection.crop.forest_phenology)
-            .zip(selection.as_ref())
-            .map(
-                |(phenology, selection)| Stage3V11NativeForestCanopyOperands {
-                    evergreen_fraction: phenology.evergreen_fraction,
-                    summer_foliar_biomass_kg_m2: phenology.summer_foliar_biomass_kg_m2,
-                    structural_canopy_cover_fraction: phenology.structural_canopy_cover_fraction,
-                    canopy_cover_coefficient_m2_kg: selection.crop.bb,
-                },
-            );
-        stage3_v11_canopy_cover_from_authority(
-            native_forest,
-            growing_season_index,
-            beginning_canopy_cover_fraction,
-        )
+        result
     }
 
     #[allow(clippy::too_many_lines)]
-    fn build(
+    fn build_candidate(
         &self,
         frame: &DirectRunFrame,
         day_index: usize,
@@ -528,7 +436,6 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let rainfall_input_m = direct_publication_hyetograph_rainfall_m(&hyetograph)?;
         let snow_lane_state = authority.snow_frost.current_snow_lane_state(lane);
         let DirectProductionGrowthBuildState {
-            pre_growth_evapotranspiration_compute_inputs,
             annual_growth_inputs,
             perennial_growth_inputs,
             growth_state_before,
@@ -543,12 +450,35 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             &forcing,
             lane,
         )?;
+        let baseline_idat_tlive_receipt = if self.baseline_idat_tlive {
+            let receipt = self.baseline_idat_tlive_consumer_receipt(
+                lane_index,
+                growth_state_before,
+                &perennial_growth_inputs,
+            )?;
+            self.stage_baseline_idat_tlive_candidate(day_index, lane_index)?;
+            Some(receipt)
+        } else {
+            None
+        };
+        let strict_v1_binding = if baseline_idat_tlive_receipt.is_some() {
+            frame
+                .strict_v1_day_binding(day_index, lane_index)
+                .map_err(|source| direct_publication_runtime_error(&source))?
+                .ok_or_else(|| {
+                    direct_growth_failure("baseline_idat_tlive requires the configured Daily scope")
+                })
+                .map(Some)?
+        } else {
+            None
+        };
         let residue_cover_projection = self.residue_cover_projection_for_build(
             authority,
             day,
             simulation_year,
             lane_index,
             &forcing,
+            &lane.subsurface_layers,
             growth_state_before,
             growth_state_for_publication,
             native_canopy.map(|canopy| canopy.leaf_off_litter_kg_m2),
@@ -563,10 +493,9 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         let sturm_day_of_year = self.sturm_climate_class.map(|_| f64::from(day.julian_day));
         let snow_diagnostic_capture =
             DirectSnowDiagnosticCaptureRequest::resolve(day_index, lane_index);
-        let persistent_state = self
-            .snow_stage3_historical_evaluation_state
-            .as_ref()
-            .and_then(|states| states.borrow().get(lane_index).cloned().flatten());
+        let persistent_state = self.snow_stage3_persistent_state.as_ref().and_then(|states| {
+            states.borrow().get(lane_index).cloned().flatten()
+        });
         let snow_result = authority.snow_frost.snow_liquid_partition(
             self.climate_request,
             day_index,
@@ -579,11 +508,9 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             self.winter_hourly_geometry,
             snow_diagnostic_capture.capture,
             lane_index,
-            u64::try_from(day_index).map_err(|_| {
-                direct_production_executor_blocked(
-                    "day index cannot be represented by persistent snow shadow",
-                )
-            })?,
+            u64::try_from(day_index).map_err(|_| direct_production_executor_blocked(
+                "day index cannot be represented by persistent snow shadow",
+            ))?,
             persistent_state.as_ref(),
         )?;
         let persistent_day = snow_result.persistent;
@@ -619,21 +546,53 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             &snow_lane_state,
             self.winter_hourly_geometry,
             rainfall_input_m > 1.0e-12
-                || snow_liquid.solid_to_liquid_ledger().liquid_handoff_m > 1.0e-12,
+                || snow_liquid
+                    .solid_to_liquid_ledger()
+                    .liquid_handoff_m
+                    > 1.0e-12,
             Some(residue_cover_projection.state_after.residue_depth_m),
             Some(growth_state_for_publication.canopy_height_m),
         )?;
         let interception_inputs = DirectCanopyInterceptionInputs {
             hyetograph_rainfall_m: snow_liquid.post_winter_rain_m,
             interception_rainfall_input_m: snow_liquid.post_winter_rain_m,
-            canopy_cover_fraction: growth_state_for_publication.canopy_cover_fraction,
-            leaf_area_index: growth_state_for_publication.leaf_area_index,
-            interception_live_biomass_kg_m2: direct_growth_interception_live_biomass_from_state(
-                growth_state_for_publication,
-            )?,
+            canopy_cover_fraction: baseline_idat_tlive_receipt
+                .map_or(growth_state_for_publication.canopy_cover_fraction, |receipt| {
+                    receipt.canopy_cover_fraction
+                }),
+            leaf_area_index: baseline_idat_tlive_receipt
+                .map_or(growth_state_for_publication.leaf_area_index, |receipt| {
+                    receipt.leaf_area_index
+                }),
+            interception_live_biomass_kg_m2: if let Some(receipt) = baseline_idat_tlive_receipt {
+                receipt.tlive_kg_m2
+            } else {
+                direct_growth_interception_live_biomass_from_state(
+                    growth_state_for_publication,
+                )?
+            },
         };
-        let interception_state = compute_direct_canopy_interception(interception_inputs)
-            .map_err(|source| direct_publication_runtime_error(&source))?;
+        let strict_v1_wb15 = if let Some(binding) = strict_v1_binding.as_ref() {
+            Some(
+                compute_strict_v1_wb15(binding, || {
+                    Ok::<_, HillslopeCliError>(interception_inputs)
+                })
+                .map_err(|source| match source {
+                    DirectSourceCaptureError::Producer(source) => source,
+                    DirectSourceCaptureError::Runtime(source) => {
+                        direct_publication_runtime_error(&source)
+                    }
+                })?,
+            )
+        } else {
+            None
+        };
+        let interception_state = if let Some(computation) = strict_v1_wb15.as_ref() {
+            computation.state()
+        } else {
+            compute_direct_canopy_interception(interception_inputs)
+                .map_err(|source| direct_publication_runtime_error(&source))?
+        };
         if let Some(daily) = native_canopy_daily {
             let trace = NativeCanopyBuilderTrace {
                 day_index,
@@ -646,7 +605,8 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
                 needle_litter_input_kg_m2: (residue_cover_projection.needle_litter_status
                     == "complete")
                     .then_some(residue_cover_projection.needle_litter_input_kg_m2),
-                fine_woody_litter_input_kg_m2: (residue_cover_projection.fine_woody_litter_status
+                fine_woody_litter_input_kg_m2: (residue_cover_projection
+                    .fine_woody_litter_status
                     == "complete")
                     .then_some(residue_cover_projection.fine_woody_litter_input_kg_m2),
                 needle_litter_status: residue_cover_projection.needle_litter_status,
@@ -717,10 +677,18 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
 
         let mut day_input =
             DirectPublicationDayInput::calendar_only(direct_publication_calendar_day(&day)?);
+        day_input.water_balance_pre_frozen_m = Some(
+            authority.snow_frost.current_frost_lane_state(lane).frwatc_frozen_water_after_m,
+        );
         day_input.precipitation_m = precipitation_m;
         day_input.effective_temperature_c = day.effective_temperature_c;
         day_input.interception_m = interception_state.interception_m;
         day_input.canopy_cover_fraction = Some(growth_state_for_publication.canopy_cover_fraction);
+        // The persistent lane layers are immutable during this builder pass;
+        // capture them rather than the frost/native derived hydrology layers,
+        // which may be rebalanced against the reconciled scalar. M-I
+        // publication must consume this raw pre-day layer inventory.
+        day_input.pre_builder_raw_layers = Some(lane.subsurface_layers.clone());
         day_input.initial_soil_water_m = Some(direct_production_lane_soil_water(lane, lane_index)?);
         day_input.storage_input_inputs = Some(DirectStorageInputInputs {
             precip_input_handoff_m: Some(precipitation_m),
@@ -765,24 +733,126 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             Some(authority.percolation_inputs(lane_index, lane, hydrology_layers)?);
         day_input.subsurface_compute_inputs =
             Some(authority.subsurface_inputs(lane_index, hydrology_layers)?);
-        let evapotranspiration_compute_inputs = if native_canopy.is_some() {
+        // The producer has already completed the pre-ET decomposition pass.
+        // Capture one immutable day snapshot for both manual and PMET paths.
+        let residue = residue_cover_projection.residue_partition_inputs;
+        let ground_mass_kg_m2 = if residue_cover_projection.native_without_standing_donor {
+            residue.rescov_interrill_weight
+                * residue_cover_projection.state_after.interrill_ground_residue_kg_m2
+                + (1.0 - residue.rescov_interrill_weight)
+                    * residue_cover_projection.state_after.rill_ground_residue_kg_m2
+        } else {
+            residue_cover_projection
+                .state_after
+                .cropland_ridge_kg_m2
+                .iter()
+                .zip(residue_cover_projection.state_after.cropland_rill_kg_m2)
+                .take(usize::from(residue.cropland_active_cohort_count))
+                .map(|(ridge, rill)| {
+                    residue.rescov_interrill_weight * ridge
+                        + (1.0 - residue.rescov_interrill_weight) * rill
+                })
+                .sum()
+        };
+        let residue_mass_kg_m2 = residue.standing_residue_kg_m2 + ground_mass_kg_m2;
+        if !ground_mass_kg_m2.is_finite() || !residue_mass_kg_m2.is_finite() {
+            return Err(direct_growth_failure(
+                "cropland active residue snapshot mass must be finite",
+            ));
+        }
+        let et_growth_surface = if native_canopy.is_some() {
+            growth_state_for_publication
+        } else {
+            growth_state_before
+        };
+        let strict_v1_pmet = if let Some(binding) = strict_v1_binding.as_ref() {
+            Some(
+                capture_strict_v1_pmet(binding, || {
+                    authority.evapotranspiration.inputs_with_growth_surface(
+                        &day,
+                        &forcing,
+                        lane.evapotranspiration_stage_state.as_deref().copied(),
+                        &lane.subsurface_layers,
+                        self.climate_request,
+                        et_growth_surface,
+                        residue_mass_kg_m2,
+                        day_index,
+                        day_index,
+                    )
+                })
+                .map_err(|source| match source {
+                    DirectSourceCaptureError::Producer(source) => source,
+                    DirectSourceCaptureError::Runtime(source) => {
+                        direct_publication_runtime_error(&source)
+                    }
+                })?,
+            )
+        } else {
+            None
+        };
+        let evapotranspiration_compute_inputs = if let Some(computation) = strict_v1_pmet.as_ref() {
+            computation.inputs().clone()
+        } else {
             authority.evapotranspiration.inputs_with_growth_surface(
                 &day,
                 &forcing,
                 lane.evapotranspiration_stage_state.as_deref().copied(),
                 &lane.subsurface_layers,
                 self.climate_request,
-                growth_state_for_publication,
+                et_growth_surface,
+                residue_mass_kg_m2,
+                day_index,
+                day_index,
             )?
-        } else {
-            pre_growth_evapotranspiration_compute_inputs
         };
+        let actual_et_demand_m = evapotranspiration_compute_inputs.et_demand_m;
         day_input.evapotranspiration_compute_inputs = Some(evapotranspiration_compute_inputs);
+        #[cfg(test)]
+        let mut source_capture = None;
+        if let (Some(binding), Some(wb15), Some(pmet)) =
+            (strict_v1_binding, strict_v1_wb15, strict_v1_pmet)
+        {
+            #[cfg(test)]
+            if ZERO_K_SOURCE_TEST_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+                source_capture = Some(serde_json::json!({
+                    "day_index": binding.day_index(), "lane_index": binding.lane_index(), "generation": binding.generation(),
+                    "strict_v1_dispatch_selected": true,
+                    "k64": wb15.plant_capacity_k64(), "k64_bits": wb15.plant_capacity_k64().to_bits(),
+                    "k32": wb15.plant_capacity_k32(), "k32_bits": wb15.plant_capacity_k32().to_bits(),
+                    "source_canopy": {"cancov": wb15.inputs().canopy_cover_fraction, "lai": wb15.inputs().leaf_area_index, "tlive_kg_m2": wb15.inputs().interception_live_biomass_kg_m2},
+                    "iplant_m": wb15.state().interception_m,
+                    "p": snow_liquid.post_winter_rain_m,
+                    "m": snow_liquid.solid_to_liquid_ledger().liquid_handoff_m,
+                    "hourly_m": snow_liquid.hourly_routed_melt_m,
+                    "l": day_input.liquid_input_inputs.as_ref().map(|value| value.liquid_input_handoff_m),
+                    "prior_pmet_day": lane.last_successful_pmet_day(),
+                    "pmet_snapshot_day": pmet.inputs().residue_mass_snapshot_day,
+                    "pmet_compute_is_none": pmet.inputs().pmet_compute.is_none(),
+                    "pmet_mode": if pmet.inputs().pmet.is_some() { "actual_pmet" } else { "absent" },
+                    "pmet_payload": pmet.inputs().pmet.map(|value| serde_json::json!({"soil_evaporation_m": value.soil_evaporation_m, "plant_transpiration_m": value.plant_transpiration_m, "soil_evaporation_storage_return_m": value.soil_evaporation_storage_return_m})),
+                    "et_demand_m": pmet.inputs().et_demand_m,
+                    "residue_mass_kg_m2": pmet.inputs().residue_mass_kg_m2,
+                    "residue_interception_m": pmet.inputs().residue_interception_m,
+                    "pmet_canopy": {"lai": pmet.inputs().leaf_area_index, "cancov": pmet.inputs().canopy_cover_fraction, "height_m": pmet.inputs().canopy_height_m},
+                }));
+            }
+            day_input
+                .bind_strict_v1_zero_k_sources(binding, wb15, pmet)
+                .map_err(|source| direct_publication_runtime_error(&source))?;
+        }
         day_input.decomposition_inputs = Some(residue_cover_projection.decomposition_inputs);
         day_input.residue_partition_inputs =
             Some(residue_cover_projection.residue_partition_inputs);
-        day_input.annual_growth_inputs = Some(annual_growth_inputs);
-        day_input.perennial_growth_inputs = Some(perennial_growth_inputs);
+        day_input.annual_growth_inputs = Some(
+            annual_growth_inputs
+                .bind_et_demand(actual_et_demand_m)
+                .map_err(|source| direct_publication_runtime_error(&source))?,
+        );
+        day_input.perennial_growth_inputs = Some(
+            perennial_growth_inputs
+                .bind_et_demand(actual_et_demand_m)
+                .map_err(|source| direct_publication_runtime_error(&source))?,
+        );
         let mut hydrology_projection_inputs =
             authority.hydrology_projection_inputs(hydrology_layers);
         hydrology_projection_inputs.snow_water_m = snow_liquid.runtime_swe_after_m;
@@ -792,11 +862,29 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         apply_direct_production_frost_context(&mut day_input, frost_context);
         day_input.frost_runtime_carry =
             direct_publication_frost_runtime_carry_from_lane_state(&lane.winter_column.frost);
-        maybe_write_r7h_direct_production_snow_trace(&snow_diagnostic_capture, &snow_trace_row)?;
-        if let (Some(states), Some(next_state)) = (
-            &self.snow_stage3_historical_evaluation_state,
-            persistent_next_state,
-        ) {
+        day_input.bind_no_irs_cap_source(frame, day_index, lane_index)
+            .map_err(|source| direct_publication_runtime_error(&source))?;
+        #[cfg(test)]
+        if let Some(mut source_capture) = source_capture {
+            source_capture["selected_no_irs_cap_decision"] = serde_json::json!(
+                day_input.no_irs_cap_proof.as_deref().map(
+                    openwepp_hillslope_orchestrator::DirectNoIrsCapProof::diagnostic_decision,
+                )
+            );
+            source_capture["selected_strict_zero_k_decision"] = serde_json::json!(
+                day_input.no_irs_cap_proof.as_deref().and_then(
+                    openwepp_hillslope_orchestrator::DirectNoIrsCapProof::strict_v1_diagnostic_decision,
+                )
+            );
+            ZERO_K_SOURCE_TEST_CAPTURES.with(|captures| captures.borrow_mut().push(source_capture));
+        }
+        maybe_write_r7h_direct_production_snow_trace(
+            &snow_diagnostic_capture,
+            &snow_trace_row,
+        )?;
+        if let (Some(states), Some(next_state)) =
+            (&self.snow_stage3_persistent_state, persistent_next_state)
+        {
             states.borrow_mut()[lane_index] = Some(next_state);
         }
         Ok(day_input)
@@ -813,23 +901,16 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         lane: &DirectLaneFrame,
     ) -> Result<DirectProductionGrowthBuildState, HillslopeCliError> {
         let growth_state_before = *lane.plant_growth_state;
-        let pre_growth_evapotranspiration_compute_inputs =
-            authority.evapotranspiration.inputs_with_growth_surface(
-                day,
-                forcing,
-                lane.evapotranspiration_stage_state.as_deref().copied(),
-                &lane.subsurface_layers,
-                self.climate_request,
-                growth_state_before,
-            )?;
-        let (mut annual_growth_inputs, mut perennial_growth_inputs) = authority.growth.inputs(
+        let (mut annual_growth_inputs, mut perennial_growth_inputs) = authority.growth.growth_inputs(
             day,
             simulation_year,
             lane_index + 1,
             forcing,
             growth_state_before,
             lane.plant_water_stress,
-            &pre_growth_evapotranspiration_compute_inputs,
+            DeferredEtDemand,
+            authority.evapotranspiration.residue_interception_m,
+            authority.evapotranspiration.plant_tolerance,
         )?;
         let baseline_growth_state_for_publication = direct_production_growth_state_for_publication(
             &annual_growth_inputs,
@@ -860,7 +941,6 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             }
         }
         Ok(DirectProductionGrowthBuildState {
-            pre_growth_evapotranspiration_compute_inputs,
             annual_growth_inputs,
             perennial_growth_inputs,
             growth_state_before,
@@ -925,6 +1005,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         simulation_year: i32,
         lane_index: usize,
         forcing: &HillslopeDirectClimateDayForcing,
+        layers: &[DirectSubsurfaceLayerState],
         growth_state_before: DirectGrowthStateSurface,
         growth_state_for_publication: DirectGrowthStateSurface,
         native_leaf_off_litter_kg_m2: Option<f64>,
@@ -932,7 +1013,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
         let mut states = self.residue_cover_state.borrow_mut();
         if lane_index >= states.len() {
-            states.resize(lane_index + 1, authority.residue_cover.initial_state());
+            states.resize(lane_index + 1, authority.residue_cover.initial_state()?);
         }
         let projection = authority.residue_cover.project_day(
             &authority.growth,
@@ -940,6 +1021,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
             simulation_year,
             lane_index + 1,
             forcing,
+            layers,
             states[lane_index],
             growth_state_before,
             growth_state_for_publication,
@@ -1029,26 +1111,19 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         Ok((growth_state, Some(daily)))
     }
 
-    pub(crate) fn canopy_research_trace_for(
-        &self,
-        day_index: usize,
-        lane_index: usize,
-    ) -> Option<NativeCanopyBuilderTrace> {
-        self.canopy_research_pending
-            .borrow()
-            .get(lane_index)
-            .and_then(|trace| *trace)
-            .filter(|trace| trace.day_index == day_index)
-    }
-
-    pub(crate) fn write_canopy_research_trace(
+    fn maybe_write_canopy_research_trace(
         &self,
         day_frame: &openwepp_hillslope_orchestrator::DirectDayFrame,
-        builder: Option<&NativeCanopyBuilderTrace>,
     ) -> Result<(), HillslopeCliError> {
         let Some(config) = canopy_research_trace_config()? else {
             return Ok(());
         };
+        let builder = self
+            .canopy_research_pending
+            .borrow()
+            .get(day_frame.lane_index)
+            .and_then(|trace| *trace)
+            .filter(|trace| trace.day_index == day_frame.day_index);
         let Some(builder) = builder else {
             return Ok(());
         };
@@ -1057,8 +1132,9 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         } else {
             day_frame.annual_growth.state_after
         };
-        let surface_before_decay_kg_m2 = day_frame.decomposition.surface_residue_seed_kg_m2
-            + day_frame.decomposition.surface_litter_input_kg_m2;
+        let surface_before_decay_kg_m2 =
+            day_frame.decomposition.surface_residue_seed_kg_m2
+                + day_frame.decomposition.surface_litter_input_kg_m2;
         let decomposition_loss_kg_m2 =
             surface_before_decay_kg_m2 * (1.0 - day_frame.decomposition.surface_decay_factor);
         let gsi = builder.daily.gsi;
@@ -1107,15 +1183,13 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
                 "erosion_rill_cover_fraction": day_frame.erosion_daily_consumers.map(|consumers| consumers.rill_cover_fraction),
                 "frost_residue_depth_m": day_frame.frost_daily_consumers.map(|consumers| consumers.residue_depth_m)
             },
-            "residue": canopy_research_residue_value(day_frame, builder, decomposition_loss_kg_m2)
+            "residue": canopy_research_residue_value(day_frame, &builder, decomposition_loss_kg_m2)
         });
         validate_canopy_research_trace_value(&value)?;
         let mut line = serde_json::to_string(&value).map_err(|error| {
             HillslopeCliError::RuntimeSurfaceFailure {
                 surface: "canopy_research_trace",
-                detail: format!(
-                    "{SIMOUT_GUARD_ID} failed serializing canopy research trace: {error}"
-                ),
+                detail: format!("{SIMOUT_GUARD_ID} failed serializing canopy research trace: {error}"),
             }
         })?;
         line.push('\n');
@@ -1141,7 +1215,6 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
         })
     }
 
-    #[cfg(test)]
     pub(crate) fn laned_shadow_lane_day_operands(
         &self,
         day_frame: &openwepp_hillslope_orchestrator::DirectDayFrame,
@@ -1178,7 +1251,9 @@ fn canopy_research_residue_value(
     builder: &NativeCanopyBuilderTrace,
     decomposition_loss_kg_m2: f64,
 ) -> serde_json::Value {
-    let weight = day_frame.residue_partition_inputs.rescov_interrill_weight;
+    let weight = day_frame
+        .residue_partition_inputs
+        .rescov_interrill_weight;
     serde_json::json!({
         "leaf_litter_input_kg_m2": builder.leaf_litter_input_kg_m2,
         "needle_litter_input_kg_m2": builder.needle_litter_input_kg_m2,
@@ -1442,7 +1517,9 @@ fn validate_canopy_research_trace_value(
                     "{SIMOUT_GUARD_ID} canopy research trace required value {path} is null or nonfinite"
                 ),
             }),
-            serde_json::Value::Number(number) if number.as_f64().is_some_and(f64::is_finite) => {
+            serde_json::Value::Number(number)
+                if number.as_f64().is_some_and(f64::is_finite) =>
+            {
                 Ok(())
             }
             serde_json::Value::Number(_) => Err(HillslopeCliError::RuntimeSurfaceFailure {
@@ -1468,17 +1545,17 @@ fn write_canopy_research_trace_line(
     path: &std::ffi::OsStr,
     line: &[u8],
 ) -> Result<(), HillslopeCliError> {
-    let mut file = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "canopy_research_trace",
-            detail: format!(
-                "{SIMOUT_GUARD_ID} failed opening canopy research trace {}: {error}",
-                std::path::PathBuf::from(path).display()
-            ),
-        })?;
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+            .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "canopy_research_trace",
+                detail: format!(
+                    "{SIMOUT_GUARD_ID} failed opening canopy research trace {}: {error}",
+                    std::path::PathBuf::from(path).display()
+                ),
+            })?;
     std::io::Write::write_all(&mut file, line).map_err(|error| {
         HillslopeCliError::RuntimeSurfaceFailure {
             surface: "canopy_research_trace",
@@ -1499,14 +1576,12 @@ fn maybe_write_r7h_direct_production_snow_trace(
     else {
         return Ok(());
     };
-    let path =
-        request
-            .selected_path
-            .as_ref()
-            .ok_or_else(|| HillslopeCliError::RuntimeSurfaceFailure {
-                surface: "direct_production_snow_trace",
-                detail: format!("{SIMOUT_GUARD_ID} selected snow trace path was lost"),
-            })?;
+    let path = request.selected_path.as_ref().ok_or_else(|| {
+        HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_trace",
+            detail: format!("{SIMOUT_GUARD_ID} selected snow trace path was lost"),
+        }
+    })?;
     if let Some(persistent) = context.stage3_persistent {
         if persistent.state.schema_version == 2 {
             validate_snow_terminal_event_trace_consumer(persistent).map_err(|detail| {
@@ -1573,8 +1648,11 @@ fn r7h_direct_production_snow_trace_line(
     let thermal = direct_snow_trace_thermal_diagnostics(&verbose_diagnostics.stage3);
     let layers_before = direct_snow_trace_layers(&snow_lane_state.layers);
     let layers_after = direct_snow_trace_layers(&snow_liquid.snow_layers_after);
-    let schema =
-        direct_snow_trace_schema(stage3_evaluation, stage3_reconciliation, stage3_persistent);
+    let schema = direct_snow_trace_schema(
+        stage3_evaluation,
+        stage3_reconciliation,
+        stage3_persistent,
+    );
     let line = format!(
         "{{\"schema\":\"{schema}\",\
 \"day_index\":{day_index},\
@@ -1775,7 +1853,9 @@ fn direct_snow_trace_stage3_hourly_fields(
     diagnostics: &openwepp_hillslope_orchestrator::DirectSnowStage3Diagnostics,
 ) -> DirectSnowStage3HourlyTraceFields {
     DirectSnowStage3HourlyTraceFields {
-        shortwave: direct_snow_trace_hourly_values(diagnostics, |hour| hour.net_shortwave_w_m2),
+        shortwave: direct_snow_trace_hourly_values(diagnostics, |hour| {
+            hour.net_shortwave_w_m2
+        }),
         longwave: direct_snow_trace_hourly_values(diagnostics, |hour| hour.net_longwave_w_m2),
         vapor_mass: direct_snow_trace_hourly_values(diagnostics, |hour| {
             hour.vapor_mass_exchange_kg_m2
@@ -1800,7 +1880,9 @@ fn direct_snow_trace_stage3_hourly_fields(
         lower_mass: direct_snow_trace_hourly_values(diagnostics, |hour| {
             hour.lower_layer_mass_kg_m2
         }),
-        lower_depth: direct_snow_trace_hourly_values(diagnostics, |hour| hour.lower_layer_depth_m),
+        lower_depth: direct_snow_trace_hourly_values(diagnostics, |hour| {
+            hour.lower_layer_depth_m
+        }),
         lower_temperature: direct_snow_trace_hourly_values(diagnostics, |hour| {
             hour.lower_layer_temperature_c
         }),
@@ -1813,7 +1895,9 @@ fn direct_snow_trace_stage3_hourly_fields(
         shadow_cold_energy_change: direct_snow_trace_hourly_values(diagnostics, |hour| {
             hour.shadow_cold_energy_change_j_m2
         }),
-        shadow_melt: direct_snow_trace_hourly_values(diagnostics, |hour| hour.shadow_melt_kg_m2),
+        shadow_melt: direct_snow_trace_hourly_values(diagnostics, |hour| {
+            hour.shadow_melt_kg_m2
+        }),
         shadow_terminal_energy: direct_snow_trace_hourly_values(diagnostics, |hour| {
             hour.shadow_unallocated_after_exhaustion_j_m2
         }),
@@ -1921,11 +2005,17 @@ fn direct_snow_trace_stage3_fields(
         direct_production_trace_number(diagnostics.shadow_excess_energy_j_m2),
         direct_production_trace_number(diagnostics.shadow_sublimation_kg_m2),
         direct_production_trace_number(diagnostics.shadow_melt_kg_m2),
-        direct_production_trace_number(diagnostics.shadow_unallocated_after_exhaustion_j_m2),
-        direct_production_trace_number(diagnostics.shadow_maximum_energy_closure_residual_j_m2),
+        direct_production_trace_number(
+            diagnostics.shadow_unallocated_after_exhaustion_j_m2
+        ),
+        direct_production_trace_number(
+            diagnostics.shadow_maximum_energy_closure_residual_j_m2
+        ),
         direct_production_trace_number(diagnostics.latent_refreeze_energy_j_m2),
         direct_production_trace_number(diagnostics.cold_content_export_j_m2),
-        direct_production_trace_number(diagnostics.mass_latent_identity_residual_j_m2),
+        direct_production_trace_number(
+            diagnostics.mass_latent_identity_residual_j_m2
+        ),
         direct_production_trace_number(diagnostics.unused_positive_energy_j_m2),
         direct_production_trace_number(diagnostics.thermal_domain_suspended_seconds),
         direct_production_trace_number(diagnostics.minimum_unresolved_thermal_mass_kg_m2),
@@ -1937,7 +2027,9 @@ fn direct_snow_trace_stage3_fields(
 
 fn direct_snow_trace_hourly_values(
     diagnostics: &openwepp_hillslope_orchestrator::DirectSnowStage3Diagnostics,
-    value: impl Fn(&openwepp_hillslope_orchestrator::DirectSnowSurfaceEnergyHourDiagnostics) -> f64,
+    value: impl Fn(
+        &openwepp_hillslope_orchestrator::DirectSnowSurfaceEnergyHourDiagnostics,
+    ) -> f64,
 ) -> String {
     let values = diagnostics
         .hourly_surface_energy
@@ -1991,12 +2083,18 @@ mod stage3_trace_field_tests {
         assert_eq!(value["stage3_hourly_active_mass_kg_m2"][0], 41.0);
         assert_eq!(value["stage3_hourly_active_depth_m"][0], 0.22);
         assert_eq!(value["stage3_hourly_active_temperature_c"][0], -1.5);
-        assert_eq!(value["stage3_hourly_active_cold_content_j_m2"][0], 12_500.0);
+        assert_eq!(
+            value["stage3_hourly_active_cold_content_j_m2"][0],
+            12_500.0
+        );
         assert_eq!(value["stage3_hourly_lower_present_fraction"][0], 0.75);
         assert_eq!(value["stage3_hourly_lower_mass_kg_m2"][0], 64.0);
         assert_eq!(value["stage3_hourly_lower_depth_m"][0], 0.31);
         assert_eq!(value["stage3_hourly_lower_temperature_c"][0], -2.25);
-        assert_eq!(value["stage3_hourly_lower_cold_content_j_m2"][0], 23_500.0);
+        assert_eq!(
+            value["stage3_hourly_lower_cold_content_j_m2"][0],
+            23_500.0
+        );
     }
 
     #[test]
@@ -2054,7 +2152,6 @@ mod stage3_trace_field_tests {
             complete_arm_sensible_j_m2: 4.0,
             complete_arm_latent_j_m2: 5.0,
             complete_arm_advected_j_m2: 6.0,
-            complete_arm_snow_soil_heat_j_m2: 0.0,
             complete_arm_internal_active_lower_conduction_j_m2: 0.0,
             complete_arm_applicable: true,
             complete_arm_internal_conduction_applicable: false,
@@ -2077,8 +2174,7 @@ mod stage3_trace_field_tests {
         };
 
         let fields = direct_snow_trace_stage3_evaluation_fields(&evaluation);
-        let row =
-            format!("{{\"schema\":\"openwepp-r7h-direct-production-snow-trace-v5\",{fields}}}\n");
+        let row = format!("{{\"schema\":\"openwepp-r7h-direct-production-snow-trace-v5\",{fields}}}\n");
         let path = std::env::temp_dir().join(format!(
             "openwepp-stage3-v5-consumer-{}.jsonl",
             std::process::id()
@@ -2210,7 +2306,9 @@ fn direct_snow_trace_thermal_fields(thermal: &DirectSnowTraceThermalDiagnostics)
         direct_production_trace_number(thermal.minimum_substep_seconds),
         direct_production_trace_number(thermal.maximum_active_energy_residual_j_m2),
         direct_production_trace_number(thermal.maximum_lower_energy_residual_j_m2),
-        direct_production_trace_number(thermal.maximum_conduction_cancellation_residual_j_m2),
+        direct_production_trace_number(
+            thermal.maximum_conduction_cancellation_residual_j_m2
+        ),
     )
 }
 
@@ -2219,12 +2317,10 @@ fn direct_snow_trace_thermal_diagnostics(
 ) -> DirectSnowTraceThermalDiagnostics {
     let mut diagnostics = DirectSnowTraceThermalDiagnostics::default();
     for hour in stage3_diagnostics.hourly_surface_energy {
-        diagnostics.maximum_active_depth_m = diagnostics
-            .maximum_active_depth_m
-            .max(hour.active_layer_depth_m);
-        diagnostics.maximum_lower_depth_m = diagnostics
-            .maximum_lower_depth_m
-            .max(hour.lower_layer_depth_m);
+        diagnostics.maximum_active_depth_m =
+            diagnostics.maximum_active_depth_m.max(hour.active_layer_depth_m);
+        diagnostics.maximum_lower_depth_m =
+            diagnostics.maximum_lower_depth_m.max(hour.lower_layer_depth_m);
         diagnostics.maximum_active_mass_kg_m2 = diagnostics
             .maximum_active_mass_kg_m2
             .max(hour.active_layer_mass_kg_m2);
@@ -2234,22 +2330,31 @@ fn direct_snow_trace_thermal_diagnostics(
         diagnostics.maximum_abs_g0_w_m2 = diagnostics
             .maximum_abs_g0_w_m2
             .max(hour.peak_substep_applied_g0_w_m2.abs());
-        if hour.peak_substep_requested_g0_w_m2.abs() > diagnostics.peak_g0_requested_w_m2.abs() {
+        if hour.peak_substep_requested_g0_w_m2.abs()
+            > diagnostics.peak_g0_requested_w_m2.abs()
+        {
             diagnostics.peak_g0_w_m2 = hour.peak_substep_applied_g0_w_m2;
-            diagnostics.peak_g0_requested_w_m2 = hour.peak_substep_requested_g0_w_m2;
-            diagnostics.peak_g0_rejected_w_m2 = hour.peak_substep_rejected_g0_w_m2;
+            diagnostics.peak_g0_requested_w_m2 =
+                hour.peak_substep_requested_g0_w_m2;
+            diagnostics.peak_g0_rejected_w_m2 =
+                hour.peak_substep_rejected_g0_w_m2;
             diagnostics.peak_g0_pressure_pa = hour.peak_substep_pressure_pa;
-            diagnostics.peak_g0_active_temperature_c = hour.peak_substep_active_temperature_c;
-            diagnostics.peak_g0_lower_temperature_c = hour.peak_substep_lower_temperature_c;
-            diagnostics.peak_g0_active_depth_m = hour.peak_substep_active_depth_m;
-            diagnostics.peak_g0_lower_depth_m = hour.peak_substep_lower_depth_m;
+            diagnostics.peak_g0_active_temperature_c =
+                hour.peak_substep_active_temperature_c;
+            diagnostics.peak_g0_lower_temperature_c =
+                hour.peak_substep_lower_temperature_c;
+            diagnostics.peak_g0_active_depth_m =
+                hour.peak_substep_active_depth_m;
+            diagnostics.peak_g0_lower_depth_m =
+                hour.peak_substep_lower_depth_m;
             diagnostics.peak_g0_active_conductivity_w_m_k =
                 hour.peak_substep_active_conductivity_w_m_k;
             diagnostics.peak_g0_lower_conductivity_w_m_k =
                 hour.peak_substep_lower_conductivity_w_m_k;
             diagnostics.peak_g0_active_resistance_m2_k_w =
                 hour.peak_substep_active_resistance_m2_k_w;
-            diagnostics.peak_g0_lower_resistance_m2_k_w = hour.peak_substep_lower_resistance_m2_k_w;
+            diagnostics.peak_g0_lower_resistance_m2_k_w =
+                hour.peak_substep_lower_resistance_m2_k_w;
         }
         if hour.minimum_substep_seconds > 0.0
             && (diagnostics.minimum_substep_seconds == 0.0
@@ -2459,6 +2564,86 @@ fn direct_production_trace_env_usize(name: &str) -> Option<usize> {
     std::env::var(name).ok()?.trim().parse::<usize>().ok()
 }
 
+fn parse_snowdensity1015_default_snow_density_model(
+    value: Option<&str>,
+) -> Result<openwepp_hillslope_orchestrator::SnowDensityModel, HillslopeCliError> {
+    match value.map_or("", str::trim) {
+        "" | "physics_bulk_density_compaction_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowDensityModel::PhysicsBulkDensityCompactionV1)
+        }
+        "legacy_wepp" => Ok(openwepp_hillslope_orchestrator::SnowDensityModel::LegacyWepp),
+        "physics_bulk_shallow_guard_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowDensityModel::PhysicsBulkShallowGuardV1)
+        }
+        "physics_bulk_climate_class_density_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowDensityModel::PhysicsBulkClimateClassDensityV1)
+        }
+        "physics_bulk_multilayer_density_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowDensityModel::PhysicsBulkMultilayerDensityV1)
+        }
+        observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_density_model",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} {SNOWDENSITY09_DENSITY_MODEL_ENV} must be legacy_wepp, physics_bulk_density_compaction_v1, physics_bulk_shallow_guard_v1, physics_bulk_climate_class_density_v1, or physics_bulk_multilayer_density_v1, observed {observed}"
+            ),
+        }),
+    }
+}
+
+fn parse_snowdensity1037_diagnostic_snow_melt_model(
+    value: Option<&str>,
+) -> Result<openwepp_hillslope_orchestrator::SnowMeltModel, HillslopeCliError> {
+    match value.map_or("", str::trim) {
+        "" | "legacy_coe" => Ok(openwepp_hillslope_orchestrator::SnowMeltModel::LegacyCoe),
+        "coe_winter_thaw_state_loss_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowMeltModel::CoeWinterThawStateLossV1)
+        }
+        observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_melt_model",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} {SNOWDENSITY1037_MELT_MODEL_ENV} must be legacy_coe or coe_winter_thaw_state_loss_v1, observed {observed}"
+            ),
+        }),
+    }
+}
+
+fn parse_snowdensity1015_default_snow_melt_model(
+    value: Option<&str>,
+) -> Result<openwepp_hillslope_orchestrator::SnowMeltModel, HillslopeCliError> {
+    match value.map_or("", str::trim) {
+        "" | "coe_liquid_holding_capacity_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowMeltModel::CoeLiquidHoldingCapacityV1)
+        }
+        "coe_open_sublimation_stage_a_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowMeltModel::CoeOpenSublimationStageAV1)
+        }
+        "coe_open_sublimation_stage_b_v1" => {
+            Ok(openwepp_hillslope_orchestrator::SnowMeltModel::CoeOpenSublimationStageBV1)
+        }
+        "legacy_coe" => Ok(openwepp_hillslope_orchestrator::SnowMeltModel::LegacyCoe),
+        observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_melt_model",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} {SNOWDENSITY1038_MELT_MODEL_ENV} must be legacy_coe, coe_liquid_holding_capacity_v1, coe_open_sublimation_stage_a_v1, or coe_open_sublimation_stage_b_v1, observed {observed}"
+            ),
+        }),
+    }
+}
+
+fn snowdensity1015_default_snow_density_model()
+-> Result<openwepp_hillslope_orchestrator::SnowDensityModel, HillslopeCliError> {
+    match std::env::var(SNOWDENSITY09_DENSITY_MODEL_ENV) {
+        Ok(value) => parse_snowdensity1015_default_snow_density_model(Some(&value)),
+        Err(std::env::VarError::NotPresent) => {
+            parse_snowdensity1015_default_snow_density_model(None)
+        }
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_density_model",
+            detail: format!("{SIMOUT_GUARD_ID} {SNOWDENSITY09_DENSITY_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
 fn direct_production_sturm_climate_class_for_density_candidate(
     climate_request: &HillslopeClimateRuntimeRequest,
     climate_span: &ClimateRunSpanSummary,
@@ -2479,6 +2664,228 @@ fn direct_production_sturm_climate_class_for_density_candidate(
                 "{SIMOUT_GUARD_ID} failed assigning Sturm 1995 climate class from run forcing normals: {source}"
             ),
         })
+}
+
+fn paradigm2_stage3_liquid_routing_model()
+-> Result<openwepp_hillslope_orchestrator::SnowStage3LiquidRoutingModel, HillslopeCliError> {
+    match std::env::var(PARADIGM2_STAGE3_LIQUID_MODEL_ENV) {
+        Ok(value) => match value.trim() {
+            "" | "disabled" => {
+                Ok(openwepp_hillslope_orchestrator::SnowStage3LiquidRoutingModel::Disabled)
+            }
+            "layered_thermal_liquid_v1" => Ok(
+                openwepp_hillslope_orchestrator::SnowStage3LiquidRoutingModel::LayeredThermalLiquidV1,
+            ),
+            observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_stage3_liquid_routing_model",
+                detail: format!(
+                    "{SIMOUT_GUARD_ID} {PARADIGM2_STAGE3_LIQUID_MODEL_ENV} must be disabled, layered_thermal_liquid_v1, or empty default, observed {observed}"
+                ),
+            }),
+        },
+        Err(std::env::VarError::NotPresent) => {
+            Ok(openwepp_hillslope_orchestrator::SnowStage3LiquidRoutingModel::Disabled)
+        }
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_stage3_liquid_routing_model",
+            detail: format!("{SIMOUT_GUARD_ID} {PARADIGM2_STAGE3_LIQUID_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
+fn snow_surface_longwave_model()
+-> Result<openwepp_hillslope_orchestrator::SnowSurfaceLongwaveModel, HillslopeCliError> {
+    match std::env::var(SNOW_SURFACE_LONGWAVE_MODEL_ENV) {
+        Ok(value) => match value.trim() {
+            "" | "disabled" => Ok(openwepp_hillslope_orchestrator::SnowSurfaceLongwaveModel::Disabled),
+            "dilley_unsworth_subcanopy_v1" => Ok(
+                openwepp_hillslope_orchestrator::SnowSurfaceLongwaveModel::DilleyUnsworthSubcanopyV1,
+            ),
+            observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_snow_surface_longwave_model",
+                detail: format!(
+                    "{SIMOUT_GUARD_ID} {SNOW_SURFACE_LONGWAVE_MODEL_ENV} must be disabled, dilley_unsworth_subcanopy_v1, or empty default, observed {observed}"
+                ),
+            }),
+        },
+        Err(std::env::VarError::NotPresent) => Ok(
+            openwepp_hillslope_orchestrator::SnowSurfaceLongwaveModel::Disabled,
+        ),
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_surface_longwave_model",
+            detail: format!("{SIMOUT_GUARD_ID} {SNOW_SURFACE_LONGWAVE_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
+fn snow_surface_sublimation_model()
+-> Result<openwepp_hillslope_orchestrator::SnowSurfaceSublimationModel, HillslopeCliError> {
+    match std::env::var(SNOW_SURFACE_SUBLIMATION_MODEL_ENV) {
+        Ok(value) => match value.trim() {
+            "" | "disabled" => Ok(
+                openwepp_hillslope_orchestrator::SnowSurfaceSublimationModel::Disabled,
+            ),
+            "neutral_bulk_stage3_v1" => Ok(
+                openwepp_hillslope_orchestrator::SnowSurfaceSublimationModel::NeutralBulkStage3V1,
+            ),
+            observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_snow_surface_sublimation_model",
+                detail: format!(
+                    "{SIMOUT_GUARD_ID} {SNOW_SURFACE_SUBLIMATION_MODEL_ENV} must be disabled, neutral_bulk_stage3_v1, or empty default, observed {observed}"
+                ),
+            }),
+        },
+        Err(std::env::VarError::NotPresent) => Ok(
+            openwepp_hillslope_orchestrator::SnowSurfaceSublimationModel::Disabled,
+        ),
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_surface_sublimation_model",
+            detail: format!("{SIMOUT_GUARD_ID} {SNOW_SURFACE_SUBLIMATION_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
+fn snow_stage3_evaluation_operator() -> Result<
+    Option<openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator>,
+    HillslopeCliError,
+> {
+    let explicit = std::env::var(SNOW_STAGE3_EVALUATION_OPERATOR_ENV).map_err(|error| match error {
+        std::env::VarError::NotPresent => None,
+        std::env::VarError::NotUnicode(_) => Some(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_stage3_evaluation_operator",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} {SNOW_STAGE3_EVALUATION_OPERATOR_ENV} must be UTF-8"
+            ),
+        }),
+    });
+    let legacy = std::env::var(SNOW_STAGE3_COMPLETE_CARRIER_SHADOW_ENV).map_err(|error| match error {
+        std::env::VarError::NotPresent => None,
+        std::env::VarError::NotUnicode(_) => Some(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_stage3_complete_carrier_shadow",
+            detail: format!(
+                "{SIMOUT_GUARD_ID} {SNOW_STAGE3_COMPLETE_CARRIER_SHADOW_ENV} must be UTF-8"
+            ),
+        }),
+    });
+    match (explicit, legacy) {
+        (Err(Some(error)), _) | (_, Err(Some(error))) => Err(error),
+        (explicit, legacy) => snow_stage3_evaluation_operator_from_values(
+            explicit.ok().as_deref(),
+            legacy.ok().as_deref(),
+        ),
+    }
+}
+
+fn snow_stage3_evaluation_operator_from_values(
+    explicit_value: Option<&str>,
+    legacy_value: Option<&str>,
+) -> Result<
+    Option<openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator>,
+    HillslopeCliError,
+> {
+    use openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator;
+
+    let explicit = match explicit_value {
+        None => None,
+        Some(value) => Some(match value.trim() {
+            "" | "disabled" => None,
+            "same_state_paired_carrier_v1" => {
+                Some(SnowStage3EvaluationOperator::SameStatePairedCarrierV1)
+            }
+            "sequential_resolved_shadow_v1" => {
+                Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1)
+            }
+            "persistent_accumulation_shadow_v1" => {
+                Some(SnowStage3EvaluationOperator::PersistentAccumulationShadowV1)
+            }
+            observed => {
+                return Err(HillslopeCliError::RuntimeSurfaceFailure {
+                    surface: "direct_production_snow_stage3_evaluation_operator",
+                    detail: format!(
+                        "{SIMOUT_GUARD_ID} {SNOW_STAGE3_EVALUATION_OPERATOR_ENV} must be disabled, same_state_paired_carrier_v1, sequential_resolved_shadow_v1, persistent_accumulation_shadow_v1, or empty default, observed {observed}"
+                    ),
+                });
+            }
+        }),
+    };
+    let legacy = match legacy_value {
+        None => None,
+        Some(value) => Some(match value.trim() {
+            "" | "0" | "false" | "disabled" => None,
+            "1" | "true" | "enabled" => {
+                Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1)
+            }
+            observed => {
+                return Err(HillslopeCliError::RuntimeSurfaceFailure {
+                    surface: "direct_production_snow_stage3_complete_carrier_shadow",
+                    detail: format!(
+                        "{SIMOUT_GUARD_ID} {SNOW_STAGE3_COMPLETE_CARRIER_SHADOW_ENV} must be enabled, disabled, true, false, 1, 0, or empty default, observed {observed}"
+                    ),
+                });
+            }
+        }),
+    };
+    match (explicit, legacy) {
+        (Some(explicit_value), Some(legacy_value)) if explicit_value != legacy_value => {
+            Err(HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_snow_stage3_evaluation_operator",
+                detail: format!(
+                    "{SIMOUT_GUARD_ID} conflicting {SNOW_STAGE3_EVALUATION_OPERATOR_ENV} and {SNOW_STAGE3_COMPLETE_CARRIER_SHADOW_ENV} requests"
+                ),
+            })
+        }
+        (Some(value), _) | (_, Some(value)) => Ok(value),
+        (None, None) => Ok(None),
+    }
+}
+
+#[cfg(test)]
+mod stage3_evaluation_operator_tests {
+    use super::*;
+    use openwepp_hillslope_orchestrator::SnowStage3EvaluationOperator;
+
+    #[test]
+    fn default_and_legacy_compatibility_are_typed() {
+        assert_eq!(
+            snow_stage3_evaluation_operator_from_values(None, None)
+                .expect("absent default"),
+            None
+        );
+        assert_eq!(
+            snow_stage3_evaluation_operator_from_values(None, Some("enabled"))
+                .expect("legacy compatibility spelling"),
+            Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1)
+        );
+        assert_eq!(
+            snow_stage3_evaluation_operator_from_values(
+                Some("same_state_paired_carrier_v1"),
+                None,
+            )
+            .expect("typed paired request"),
+            Some(SnowStage3EvaluationOperator::SameStatePairedCarrierV1)
+        );
+        assert_eq!(
+            snow_stage3_evaluation_operator_from_values(
+                Some("persistent_accumulation_shadow_v1"),
+                None,
+            )
+            .expect("typed persistent request"),
+            Some(SnowStage3EvaluationOperator::PersistentAccumulationShadowV1)
+        );
+    }
+
+    #[test]
+    fn conflicting_or_unknown_requests_fail_closed() {
+        let conflict = snow_stage3_evaluation_operator_from_values(
+            Some("same_state_paired_carrier_v1"),
+            Some("enabled"),
+        )
+        .expect_err("legacy sequential request conflicts with paired request");
+        assert!(conflict.to_string().contains("conflicting"));
+        let unsupported = snow_stage3_evaluation_operator_from_values(Some("generic"), None)
+            .expect_err("generic operator is not admitted");
+        assert!(unsupported.to_string().contains("generic"));
+    }
 }
 
 fn direct_production_sturm1995_climate_normals(
@@ -2586,6 +2993,58 @@ impl DirectProductionSturm1995MonthlyAccumulator {
     }
 }
 
+fn snowdensity1035_diagnostic_snow_phase_model()
+-> Result<openwepp_hillslope_orchestrator::SnowPhasePartitionModel, HillslopeCliError> {
+    match std::env::var(SNOWDENSITY1035_PHASE_MODEL_ENV) {
+        Ok(value) => match value.trim() {
+            "" | "harder_pomeroy_hourly" => {
+                Ok(openwepp_hillslope_orchestrator::SnowPhasePartitionModel::HarderPomeroyHourly)
+            }
+            "legacy_rst" => Ok(openwepp_hillslope_orchestrator::SnowPhasePartitionModel::LegacyRst),
+            observed => Err(HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_snow_phase_model",
+                detail: format!(
+                    "{SIMOUT_GUARD_ID} {SNOWDENSITY1035_PHASE_MODEL_ENV} must be legacy_rst, harder_pomeroy_hourly, or empty default, observed {observed}"
+                ),
+            }),
+        },
+        Err(std::env::VarError::NotPresent) => {
+            Ok(openwepp_hillslope_orchestrator::SnowPhasePartitionModel::HarderPomeroyHourly)
+        }
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_phase_model",
+            detail: format!("{SIMOUT_GUARD_ID} {SNOWDENSITY1035_PHASE_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
+#[allow(dead_code)]
+fn snowdensity1037_diagnostic_snow_melt_model()
+-> Result<openwepp_hillslope_orchestrator::SnowMeltModel, HillslopeCliError> {
+    match std::env::var(SNOWDENSITY1037_MELT_MODEL_ENV) {
+        Ok(value) => parse_snowdensity1037_diagnostic_snow_melt_model(Some(&value)),
+        Err(std::env::VarError::NotPresent) => {
+            parse_snowdensity1037_diagnostic_snow_melt_model(None)
+        }
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_melt_model",
+            detail: format!("{SIMOUT_GUARD_ID} {SNOWDENSITY1037_MELT_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
+fn snowdensity1015_default_snow_melt_model()
+-> Result<openwepp_hillslope_orchestrator::SnowMeltModel, HillslopeCliError> {
+    match std::env::var(SNOWDENSITY1038_MELT_MODEL_ENV) {
+        Ok(value) => parse_snowdensity1015_default_snow_melt_model(Some(&value)),
+        Err(std::env::VarError::NotPresent) => parse_snowdensity1015_default_snow_melt_model(None),
+        Err(std::env::VarError::NotUnicode(_)) => Err(HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_snow_melt_model",
+            detail: format!("{SIMOUT_GUARD_ID} {SNOWDENSITY1038_MELT_MODEL_ENV} must be UTF-8"),
+        }),
+    }
+}
+
 // E.3 stage 2e (Wave-2 deleted): erosion activation is the Wave-1 seed
 // alone. SC-SED-001 1b-C: the seed must attach EVERY day so the
 // persistent consolidation carry (`rfcum`/`daydis`) advances daily per
@@ -2628,23 +3087,172 @@ fn direct_production_trace_number(value: f64) -> String {
 }
 
 fn direct_production_growth_state_for_publication(
-    annual_growth_inputs: &DirectGrowthInputs,
-    perennial_growth_inputs: &DirectGrowthInputs,
+    annual_growth_inputs: &DirectGrowthInputs<DeferredEtDemand>,
+    perennial_growth_inputs: &DirectGrowthInputs<DeferredEtDemand>,
     growth_state_before: DirectGrowthStateSurface,
 ) -> Result<DirectGrowthStateSurface, HillslopeCliError> {
     if perennial_growth_inputs.active_context.is_active() {
         return (*perennial_growth_inputs)
-            .compute_perennial()
-            .map(|growth| growth.state_after)
+            .preview_perennial()
             .map_err(|source| direct_publication_runtime_error(&source));
     }
     if annual_growth_inputs.active_context.is_active() {
         return (*annual_growth_inputs)
-            .compute_annual_or_fallow()
-            .map(|growth| growth.state_after)
+            .preview_annual_or_fallow()
             .map_err(|source| direct_publication_runtime_error(&source));
     }
     Ok(growth_state_before)
+}
+
+// These are the pinned baseline growth constants used by the producer receipt;
+// keep this local check independent of the public preview implementation so a
+// finite f64 preview cannot mask a default-REAL*4 overflow/NaN.
+const BASELINE_IDAT_PAR_RAD_SCALE: f64 = 0.02092;
+const BASELINE_IDAT_PAR_LAI_OFFSET: f64 = 0.05;
+const BASELINE_IDAT_DDM_SCALE: f64 = 0.0001;
+
+#[derive(Clone, Copy)]
+#[allow(dead_code)]
+struct BaselineIdatTliveReceiptArithmetic<T> {
+    tmax: T, tmin: T, radly: T, lai: T, extnct: T, btemp: T, otemp: T, watstr: T,
+    gdd: T, par: T, reg: T, ddm: T,
+}
+
+fn baseline_idat_tlive_zero_increment_receipt_f64(
+    before: DirectGrowthStateSurface,
+    inputs: &DirectGrowthInputs<DeferredEtDemand>,
+) -> Result<BaselineIdatTliveReceiptArithmetic<f64>, HillslopeCliError> {
+    let tave = (inputs.temperature_max_c + inputs.temperature_min_c) * 0.5;
+    let thermal_span = inputs.otemp - inputs.btemp;
+    let gdd = (tave - inputs.btemp).max(0.0);
+    let required = [
+        ("radly", inputs.radiation_mj_m2),
+        ("lai", before.leaf_area_index),
+        ("extnct", inputs.extnct),
+        ("gdd", gdd),
+        ("otemp-btemp", thermal_span),
+        ("watstr", inputs.water_stress),
+    ];
+    if required.iter().any(|(_, value)| !value.is_finite()) || thermal_span <= 0.0 {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive f64 receipt requires finite radly/lai/extnct/gdd/thermal-span/watstr",
+        ));
+    }
+    let temp_ratio = (gdd / thermal_span).min(1.0);
+    let temstr = (std::f64::consts::FRAC_PI_2 * temp_ratio).sin().clamp(0.0, 1.0);
+    let reg = inputs.water_stress.min(temstr);
+    let par = BASELINE_IDAT_PAR_RAD_SCALE
+        * inputs.radiation_mj_m2
+        * (1.0
+            - (-inputs.extnct * (before.leaf_area_index + BASELINE_IDAT_PAR_LAI_OFFSET))
+                .exp());
+    let ddm = BASELINE_IDAT_DDM_SCALE * inputs.beinp * par;
+    if !temp_ratio.is_finite()
+        || !temstr.is_finite()
+        || !reg.is_finite()
+        || !par.is_finite()
+        || !ddm.is_finite()
+        || ddm != 0.0
+    {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive f64 receipt requires finite PAR/REG and exact zero increment",
+        ));
+    }
+    Ok(BaselineIdatTliveReceiptArithmetic { tmax: inputs.temperature_max_c, tmin: inputs.temperature_min_c, radly: inputs.radiation_mj_m2, lai: before.leaf_area_index, extnct: inputs.extnct, btemp: inputs.btemp, otemp: inputs.otemp, watstr: inputs.water_stress, gdd, par, reg, ddm })
+}
+
+// Baseline REAL*4 arithmetic intentionally converts each source operand before
+// evaluation; the receipt immediately rejects non-finite converted values.
+#[allow(clippy::cast_possible_truncation)]
+#[allow(clippy::approx_constant)] // pinned legacy default-REAL*4 1.5708 literal
+fn baseline_idat_tlive_zero_increment_receipt_f32(
+    before: DirectGrowthStateSurface,
+    inputs: &DirectGrowthInputs<DeferredEtDemand>,
+) -> Result<BaselineIdatTliveReceiptArithmetic<f32>, HillslopeCliError> {
+    let tmax = inputs.temperature_max_c as f32;
+    let tmin = inputs.temperature_min_c as f32;
+    let btemp = inputs.btemp as f32;
+    let otemp = inputs.otemp as f32;
+    let radly = inputs.radiation_mj_m2 as f32;
+    let lai = before.leaf_area_index as f32;
+    let extnct = inputs.extnct as f32;
+    let watstr = inputs.water_stress as f32;
+    let beinp = inputs.beinp as f32;
+    let temperature_sum = tmax + tmin;
+    let tave = temperature_sum * 0.5;
+    let thermal_span = otemp - btemp;
+    let gdd_raw = tave - btemp;
+    let gdd = gdd_raw.max(0.0);
+    let required = [
+        radly,
+        lai,
+        extnct,
+        temperature_sum,
+        tave,
+        gdd_raw,
+        gdd,
+        thermal_span,
+        watstr,
+        beinp,
+    ];
+    if required.iter().any(|value| !value.is_finite()) || thermal_span <= 0.0 {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive REAL*4 receipt requires finite radly/lai/extnct/gdd/thermal-span/watstr",
+        ));
+    }
+    let stress_argument = 1.5708_f32 * gdd / thermal_span;
+    if !stress_argument.is_finite() {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive REAL*4 receipt has non-finite pinned temperature-stress argument",
+        ));
+    }
+    let temstr_raw = stress_argument.sin();
+    let temstr = if temstr_raw < 0.0 { 0.0 } else { temstr_raw };
+    let reg = watstr.min(temstr);
+    let exparg = -(extnct * (lai + BASELINE_IDAT_PAR_LAI_OFFSET as f32));
+    let exptrm = exparg.exp();
+    let par = (BASELINE_IDAT_PAR_RAD_SCALE as f32) * radly * (1.0 - exptrm);
+    let ddm = (BASELINE_IDAT_DDM_SCALE as f32) * beinp * par;
+    if !temstr_raw.is_finite()
+        || !temstr.is_finite()
+        || !reg.is_finite()
+        || !exparg.is_finite()
+        || !exptrm.is_finite()
+        || !par.is_finite()
+        || !ddm.is_finite()
+        || ddm != 0.0
+    {
+        return Err(direct_growth_failure(
+            "baseline_idat_tlive REAL*4 receipt requires finite PAR/REG and exact zero increment",
+        ));
+    }
+    Ok(BaselineIdatTliveReceiptArithmetic { tmax, tmin, radly, lai, extnct, btemp, otemp, watstr, gdd, par, reg, ddm })
+}
+
+#[cfg(test)]
+fn capture_baseline_idat_tlive_test_receipt(
+    lane_index: usize,
+    receipt: BaselineIdatTliveReceipt,
+    before: DirectGrowthStateSurface,
+    f64_receipt: BaselineIdatTliveReceiptArithmetic<f64>,
+    f32_receipt: BaselineIdatTliveReceiptArithmetic<f32>,
+) {
+    if !BASELINE_IDAT_TLIVE_TEST_RECEIPT_CAPTURE_ENABLED.with(std::cell::Cell::get) {
+        return;
+    }
+    let f32_value = |value: f32| serde_json::json!({"value": value, "bits": value.to_bits()});
+    BASELINE_IDAT_TLIVE_TEST_RECEIPTS.with(|receipts| receipts.borrow_mut().push(serde_json::json!({
+            "schema": "openwepp-baseline-idat-tlive-test-receipt-v1",
+            "lane_index": lane_index,
+            "prior_committed_tlive_kg_m2": receipt.committed_tlive_kg_m2,
+            "prior_committed_tlive_bits": receipt.committed_tlive_kg_m2.to_bits(),
+            "committed_day_count_before": receipt.committed_day_count,
+            "pending_day_index_before": receipt.pending_day_index,
+            "pre_growth": {"cancov": before.canopy_cover_fraction, "lai": before.leaf_area_index},
+            "final_writer": {"beinp": 0.0, "adjusted_be": 0.0, "yld_zero_proven_by_admission": true},
+            "f64": {"tmax": f64_receipt.tmax, "tmin": f64_receipt.tmin, "radly": f64_receipt.radly, "lai": f64_receipt.lai, "extnct": f64_receipt.extnct, "btemp": f64_receipt.btemp, "otemp": f64_receipt.otemp, "watstr": f64_receipt.watstr, "gdd": f64_receipt.gdd, "par": f64_receipt.par, "reg": f64_receipt.reg, "ddm": f64_receipt.ddm},
+            "f32": {"tmax": f32_value(f32_receipt.tmax), "tmin": f32_value(f32_receipt.tmin), "radly": f32_value(f32_receipt.radly), "lai": f32_value(f32_receipt.lai), "extnct": f32_value(f32_receipt.extnct), "btemp": f32_value(f32_receipt.btemp), "otemp": f32_value(f32_receipt.otemp), "watstr": f32_value(f32_receipt.watstr), "gdd": f32_value(f32_receipt.gdd), "par": f32_value(f32_receipt.par), "reg": f32_value(f32_receipt.reg), "ddm": f32_value(f32_receipt.ddm)}
+        })));
 }
 
 fn advance_native_canopy_with_checked_height(
@@ -2653,7 +3261,13 @@ fn advance_native_canopy_with_checked_height(
     forcing: openwepp_plant_phenology::GsiDailyForcing,
     canopy_height_coefficient_m2_kg: f64,
     maximum_canopy_height_m: f64,
-) -> Result<(openwepp_plant_phenology::ForestCanopyDailyResult, f64), HillslopeCliError> {
+) -> Result<
+    (
+        openwepp_plant_phenology::ForestCanopyDailyResult,
+        f64,
+    ),
+    HillslopeCliError,
+> {
     let mut candidate_state = committed_state
         .clone()
         .unwrap_or_else(openwepp_plant_phenology::ForestCanopyState::new_uninitialized);
@@ -2671,7 +3285,6 @@ fn advance_native_canopy_with_checked_height(
     Ok((daily, canopy_height_m))
 }
 
-#[cfg(test)]
 fn build_laned_shadow_lane_day_operands(
     lane_index: usize,
     day_index: usize,

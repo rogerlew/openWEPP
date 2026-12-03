@@ -1,0 +1,3 @@
+host_default_stack_kib=8192
+retry3_stack=unlimited
+release_runtime_lib=/nix/store/x1dhxxbwyg11259s6iinby13f7cxm5kc-gfortran-15.2.0-lib/lib

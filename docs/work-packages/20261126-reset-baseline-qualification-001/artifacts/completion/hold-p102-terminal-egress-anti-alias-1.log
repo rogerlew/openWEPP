@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.16s
+────────────
+ Nextest run ID 1d2494ff-34d1-407d-9945-cd86720ba388 with nextest profile: default
+    Starting 1 test across 2 binaries (128 tests skipped)
+────────────
+     Summary [   0.005s] 1 test run: 1 passed, 128 skipped

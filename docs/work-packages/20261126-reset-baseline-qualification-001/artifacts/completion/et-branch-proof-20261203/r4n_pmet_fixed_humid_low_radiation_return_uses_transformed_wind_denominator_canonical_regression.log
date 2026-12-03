@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 0d903047-3ebb-4169-824e-8177e7b05350 with nextest profile: default
+    Starting 1 test across 1 binary (568 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression' (1803066) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:1182:5:
+    expected 0.005657838965272052 to equal 0.006032837161405105
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 568 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression' (1803066) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:1182:5:
+    expected 0.005657838965272052 to equal 0.006032837161405105
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

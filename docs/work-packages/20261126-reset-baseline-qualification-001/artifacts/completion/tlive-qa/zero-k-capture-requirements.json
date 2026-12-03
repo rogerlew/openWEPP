@@ -1,0 +1,56 @@
+{
+  "schema": "openwepp-tlive-zero-k-static-capture-requirements-v1",
+  "evidence_class": "Static",
+  "purpose": "Independent capture requirements for a future actual-consumer reconstruction; this file contains no production observation or trajectory claim.",
+  "authority": {
+    "baseline": "/workdir/wepp-forest_260430_baseline@dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "idat": "src/idat.for:267-313",
+    "watbal": "src/watbal.for:334-368,494-511,926-951",
+    "contracts": [
+      "SC-EVAP-001#INV-EVAP-026 baseline-IDAT Daily zero-plant-capacity branch",
+      "SC-PERC-001#INV-PERC-018",
+      "SC-WATBAL-001#INV-WATBAL-106"
+    ]
+  },
+  "independent_reconstruction": {
+    "plant_capacity_f64": "livems=min(tlive*10000,8000); K=cancov*(0.000627*livems-3.73349e-8*livems*livems)/1000",
+    "plant_capacity_f32": "same source-operation ordering after default-REAL*4 conversion",
+    "zero_k_acceptance": "record tlive, livems, cancov, and K with f64/f32 values plus bits; both K values must be exact zero at the actual pre-growth WB15 boundary",
+    "liquid_handoff": "L=(P-Iplant)+M; for K=0, independently prove Iplant=0 then L=P+M in both representations",
+    "inactive_upper_checks": [
+      "U64=(P+1e-8_f64)+M <= 1e-6_f64",
+      "U32=((P as f32)+1e-8_f32)+(M as f32) <= 1e-6_f32"
+    ],
+    "prohibited_inference": "Do not derive or publish fin from this proof; it is an upper-bound inactive predicate only. K=0 also does not imply residue or total interception is zero."
+  },
+  "required_actual_capture": {
+    "identity_and_transaction": [
+      "run identity, day index, lane index, input generation, PMET receipt generation",
+      "receipt/candidate state before build, after pre-growth compute, after failed-day rollback, and after successful commit",
+      "PMET producer route, mode, payload identity/equality result, prior cleanup generation, and successful-cleanup minting result"
+    ],
+    "plant_and_residue": [
+      "pre-growth tlive, livems before/after cap, cancov, lai, K/plant capacity in f64 and f32 including bits",
+      "deadms/residue inputs, residue capacity R, pre/post clipping resint, and total interception separately from plant interception",
+      "Iplant before and after applicable clipping, proving Iplant=0 without treating R or total interception as zero"
+    ],
+    "liquid_and_threshold": [
+      "fresh pre-interception post-winter P and routed melt M, their exact producer lineages, values/bits, finiteness/non-negativity checks",
+      "L operands and result in f64/f32, with an exact equality/bit check against P+M only after Iplant is independently zero",
+      "sequential P+epsilon intermediate and U64/U32 values/bits; record predicate result rather than recomputing from a rounded L"
+    ],
+    "carry_and_fin_bound": [
+      "actual C/pintlv, R/resint, runoff, runon/first-OFE inputs, and fin values at the legacy cutpoints",
+      "the actual default-REAL*4 resint=round(R+C) and round(-C+resint) intermediates for both C<=1e-8 and C>1e-8 vector branches",
+      "no assertion that the reconstructed upper bound equals fin or proves active fin"
+    ]
+  },
+  "required_vectors": [
+    "K=0 with positive residue/total-interception possibility",
+    "dual f64/f32 inactive cutoff, active-side cutoff, threshold-uncertain rejection, and f32 cast-overflow rejection",
+    "P/M/L disagreement or stale/missing/negative/non-finite rejection",
+    "both carry branches, zero and positive residue/runoff",
+    "wrong run/day/lane/generation, PMET route/mode/payload/cleanup negatives, replay, failed-day rollback, and successful commit"
+  ],
+  "limits": "This is a capture design only. It does not establish authentic campaign parity, a fin producer, global carry behavior, or baseline-current trajectory equivalence."
+}

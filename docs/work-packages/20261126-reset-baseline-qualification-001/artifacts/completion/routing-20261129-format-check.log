@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:268:
+             },
+         )
+         .expect("trace-off zero-source active stream");
+-    assert!(frame
+-        .laned_active_summary
+-        .as_ref()
+-        .and_then(|summary| summary.trace_records.as_ref())
+-        .is_none());
++    assert!(
++        frame
++            .laned_active_summary
++            .as_ref()
++            .and_then(|summary| summary.trace_records.as_ref())
++            .is_none()
++    );
+ }
+ 

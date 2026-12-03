@@ -1,114 +1,3 @@
-#[cfg(test)]
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct Stage3RejectedDayRollbackAudit {
-    pub error: String,
-    pub frame_unchanged: bool,
-    pub parent_checkpoint_bytes_unchanged: bool,
-    pub coupled_clock_bytes_unchanged: bool,
-}
-
-#[cfg(test)]
-enum Stage3RejectedDayRollbackAuditState {
-    Armed,
-    Recorded(Stage3RejectedDayRollbackAudit),
-}
-
-#[cfg(test)]
-struct Stage3RejectedDayRollbackBeginning {
-    frame: DirectRunFrame,
-    parent_checkpoint_bytes: Vec<u8>,
-    coupled_clock_bytes: Vec<u8>,
-}
-
-#[cfg(test)]
-thread_local! {
-    static STAGE3_REJECTED_DAY_ROLLBACK_AUDIT: std::cell::RefCell<Option<Stage3RejectedDayRollbackAuditState>> = const { std::cell::RefCell::new(None) };
-}
-
-#[cfg(test)]
-pub(crate) fn arm_stage3_rejected_day_rollback_audit() {
-    STAGE3_REJECTED_DAY_ROLLBACK_AUDIT.with(|audit| {
-        assert!(
-            audit
-                .replace(Some(Stage3RejectedDayRollbackAuditState::Armed))
-                .is_none(),
-            "Stage-3 rejected-day rollback audit already armed"
-        );
-    });
-}
-
-#[cfg(test)]
-pub(crate) fn take_stage3_rejected_day_rollback_audit() -> Stage3RejectedDayRollbackAudit {
-    STAGE3_REJECTED_DAY_ROLLBACK_AUDIT.with(|audit| match audit.replace(None) {
-        Some(Stage3RejectedDayRollbackAuditState::Recorded(record)) => record,
-        Some(Stage3RejectedDayRollbackAuditState::Armed) => {
-            panic!("Stage-3 rejected-day rollback audit was not observed")
-        }
-        None => panic!("Stage-3 rejected-day rollback audit was not armed"),
-    })
-}
-
-#[cfg(test)]
-fn stage3_rejected_day_rollback_beginning(
-    frame: &DirectRunFrame,
-) -> Option<Stage3RejectedDayRollbackBeginning> {
-    let armed = STAGE3_REJECTED_DAY_ROLLBACK_AUDIT.with(|audit| {
-        matches!(
-            *audit.borrow(),
-            Some(Stage3RejectedDayRollbackAuditState::Armed)
-        )
-    });
-    if !armed {
-        return None;
-    }
-    let attachment = frame.snow_stage3_v11_attachment.as_ref()?;
-    Some(Stage3RejectedDayRollbackBeginning {
-        frame: frame.clone(),
-        parent_checkpoint_bytes: serde_json::to_vec(
-            &attachment.committed.v11_parent_state.checkpoint(),
-        )
-        .expect("serialize runner-audit V11 parent checkpoint"),
-        coupled_clock_bytes: serde_json::to_vec(&attachment.committed.coupled_clock)
-            .expect("serialize runner-audit coupled clock"),
-    })
-}
-
-#[cfg(test)]
-fn record_stage3_rejected_day_rollback(
-    frame: &DirectRunFrame,
-    beginning: Option<Stage3RejectedDayRollbackBeginning>,
-    error: &DirectRuntimeError,
-) {
-    let Some(beginning) = beginning else {
-        return;
-    };
-    let attachment = frame
-        .snow_stage3_v11_attachment
-        .as_ref()
-        .expect("runner-audit attachment remains installed after rejection");
-    let record = Stage3RejectedDayRollbackAudit {
-        error: error.to_string(),
-        frame_unchanged: frame == &beginning.frame,
-        parent_checkpoint_bytes_unchanged: serde_json::to_vec(
-            &attachment.committed.v11_parent_state.checkpoint(),
-        )
-        .expect("serialize rejected runner-audit V11 parent checkpoint")
-            == beginning.parent_checkpoint_bytes,
-        coupled_clock_bytes_unchanged: serde_json::to_vec(&attachment.committed.coupled_clock)
-            .expect("serialize rejected runner-audit coupled clock")
-            == beginning.coupled_clock_bytes,
-    };
-    STAGE3_REJECTED_DAY_ROLLBACK_AUDIT.with(|audit| {
-        let mut audit = audit.borrow_mut();
-        assert!(
-            matches!(*audit, Some(Stage3RejectedDayRollbackAuditState::Armed)),
-            "Stage-3 rejected-day rollback audit recorded more than once"
-        );
-        *audit = Some(Stage3RejectedDayRollbackAuditState::Recorded(record));
-    });
-}
-
-#[allow(clippy::too_many_arguments)]
 fn execute_hillslope_direct_production_days(
     run_name: &str,
     output_hillslope_id: u32,
@@ -117,9 +6,7 @@ fn execute_hillslope_direct_production_days(
     state: HillslopeClimateExecutionState,
     climate: &ClimateFile,
     streaming_targets: &DirectPublicationStreamingTargets,
-    stage3_evidence_private_path: &Path,
 ) -> Result<HillslopeClimateExecution, HillslopeCliError> {
-    reject_retired_stage3_snow_selector_envs()?;
     let climate_request = build_hillslope_climate_runtime_request(climate).map_err(|error| {
         HillslopeCliError::RuntimeSurfaceFailure {
             surface: "climate",
@@ -152,32 +39,6 @@ fn execute_hillslope_direct_production_days(
         .map_err(|source| direct_production_runtime_error(&source))?;
     let day_input_builder =
         DirectProductionDayInputBuilder::new(&climate_request, &climate_span, &seed_authority)?;
-    let pre_bootstrap_laned_active_enabled = resolve_laned_active_enabled(&day_input_builder)?;
-    #[cfg(not(test))]
-    let snow_stage3_v11_owner_seed =
-        crate::hillslope::snow_stage3_v11_production_seed::DirectSnowStage3V11ProductionSeedV1::load_required(
-            sidecars.snow_stage3_v11_owner_seed_path.as_deref(),
-        )?;
-    #[cfg(test)]
-    let snow_stage3_v11_owner_seed =
-        crate::hillslope::snow_stage3_v11_production_seed::load_required_or_explicit_test(
-            sidecars.snow_stage3_v11_owner_seed_path.as_deref(),
-            &frame,
-        )?;
-    snow_stage3_v11_owner_seed.bootstrap_with_laned_active_surface_owner(
-        &mut frame,
-        pre_bootstrap_laned_active_enabled,
-    )?;
-    let (laned_active_enabled, _laned_active_profile_enabled) =
-        configure_laned_active_execution(&mut frame, &day_input_builder)?;
-    if laned_active_enabled != pre_bootstrap_laned_active_enabled {
-        return Err(HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "laned_active_prebootstrap_identity",
-            detail: format!(
-                "{SIMOUT_GUARD_ID} active Lane-D ownership changed across Stage-3 bootstrap"
-            ),
-        });
-    }
     let metadata = DirectPublicationRunMetadata {
         run_name: run_name.to_string(),
         runtime_selection: HillslopeRuntimeSelection::DirectProductionExecutor
@@ -188,17 +49,11 @@ fn execute_hillslope_direct_production_days(
         )
         .to_string(),
     };
-    let mut retained_direct_publication = execute_direct_publication_stream(
+    let retained_direct_publication = execute_direct_publication_stream(
         &mut frame,
-        &metadata,
+        metadata,
         &day_input_builder,
-        &snow_stage3_v11_owner_seed,
         streaming_targets,
-        stage3_evidence_private_path,
-    )?;
-    retained_direct_publication.laned_active = validate_laned_active_summary(
-        laned_active_enabled,
-        frame.laned_active_summary.as_deref().cloned(),
     )?;
     let coupling_vectors = build_direct_production_coupling_vector_provenance(
         &seed_authority,
@@ -207,7 +62,6 @@ fn execute_hillslope_direct_production_days(
     )?;
     let executed_day_count = climate_span.days.len();
     let multi_ofe_wave1_chained = seed_authority.multi_ofe_wave1_chained;
-    #[cfg(test)]
     let laned_shadow = retained_direct_publication.laned_shadow;
     let laned_active = retained_direct_publication.laned_active.clone();
 
@@ -216,7 +70,6 @@ fn execute_hillslope_direct_production_days(
         climate_span,
         coupling_vectors,
         multi_ofe_wave1_chained,
-        #[cfg(test)]
         laned_shadow,
         laned_active,
         scheduler_outcome_class: "completed",
@@ -240,46 +93,10 @@ fn resolve_laned_active_decision(
         });
     }
     if explicit_laned_active_enabled {
-        return match default_eligibility {
-            DirectLanedActiveDefaultEligibility::Complete => Ok(true),
-            DirectLanedActiveDefaultEligibility::Absent => {
-                Err(HillslopeCliError::RuntimeSurfaceFailure {
-                    surface: "laned_active_active_eligibility",
-                    detail: format!(
-                        "{SIMOUT_GUARD_ID} OPENWEPP_LANED_ACTIVE=1 requires coefficient-complete native Lane D authority"
-                    ),
-                })
-            }
-            DirectLanedActiveDefaultEligibility::Mixed { present, absent } => {
-                Err(HillslopeCliError::RuntimeSurfaceFailure {
-                    surface: "laned_active_active_eligibility",
-                    detail: format!(
-                        "{SIMOUT_GUARD_ID} OPENWEPP_LANED_ACTIVE=1 cannot bypass mixed native Lane D authority; found {present} lane(s) with coefficients and {absent} lane(s) without coefficients"
-                    ),
-                })
-            }
-        };
+        return Ok(true);
     }
     if explicit_laned_active_disabled {
-        return match default_eligibility {
-            DirectLanedActiveDefaultEligibility::Complete => Ok(false),
-            DirectLanedActiveDefaultEligibility::Absent => {
-                Err(HillslopeCliError::RuntimeSurfaceFailure {
-                    surface: "laned_active_disable_eligibility",
-                    detail: format!(
-                        "{SIMOUT_GUARD_ID} OPENWEPP_LANED_ACTIVE_DISABLE=1 is a rollback posture only for coefficient-complete native Lane D authority"
-                    ),
-                })
-            }
-            DirectLanedActiveDefaultEligibility::Mixed { present, absent } => {
-                Err(HillslopeCliError::RuntimeSurfaceFailure {
-                    surface: "laned_active_disable_eligibility",
-                    detail: format!(
-                        "{SIMOUT_GUARD_ID} OPENWEPP_LANED_ACTIVE_DISABLE=1 cannot bypass mixed native Lane D authority; found {present} lane(s) with coefficients and {absent} lane(s) without coefficients"
-                    ),
-                })
-            }
-        };
+        return Ok(false);
     }
     match default_eligibility {
         DirectLanedActiveDefaultEligibility::Complete => Ok(true),
@@ -355,8 +172,11 @@ fn configure_laned_active_execution(
     day_input_builder: &DirectProductionDayInputBuilder<'_>,
 ) -> Result<(bool, bool), HillslopeCliError> {
     let laned_active_enabled = resolve_laned_active_enabled(day_input_builder)?;
-    let (laned_active_enabled, laned_active_profile_enabled) =
-        resolve_laned_active_configuration(laned_active_enabled, false, false)?;
+    let (laned_active_enabled, laned_active_profile_enabled) = resolve_laned_active_configuration(
+        laned_active_enabled,
+        crate::hillslope::laned_shadow::LanedShadowCollector::env_enabled(),
+        std::env::var("OPENWEPP_LANED_SHADOW_PROFILE").is_ok_and(|value| value == "1"),
+    )?;
     let config = if laned_active_enabled {
         Some(day_input_builder.laned_active_config()?)
     } else {
@@ -366,88 +186,35 @@ fn configure_laned_active_execution(
     Ok((laned_active_enabled, laned_active_profile_enabled))
 }
 
-#[allow(clippy::result_large_err, clippy::too_many_lines)]
 fn execute_direct_publication_stream(
     frame: &mut DirectRunFrame,
-    metadata: &DirectPublicationRunMetadata,
+    metadata: DirectPublicationRunMetadata,
     day_input_builder: &DirectProductionDayInputBuilder<'_>,
-    snow_stage3_v11_owner_seed: &crate::hillslope::snow_stage3_v11_production_seed::DirectSnowStage3V11ProductionSeedV1,
     streaming_targets: &DirectPublicationStreamingTargets,
-    stage3_evidence_private_path: &Path,
 ) -> Result<RetainedDirectPublication, HillslopeCliError> {
+    let mut stream_sink = create_direct_publication_stream_sink(frame, &metadata, streaming_targets)?;
     let wat5_subhourly_requested = streaming_targets.wat_subhourly.is_some();
-    reject_retired_laned_runtime_envs()?;
-    let lane_ids = frame
-        .lanes
-        .iter()
-        .map(|lane| lane.lane_id)
-        .collect::<Vec<_>>();
-    let initial_archive_prefix = frame
-        .snow_stage3_v11_archived_receipt_prefix()
-        .map_err(|source| direct_production_runtime_error(&source))?;
-    let mut archive_manifest =
-        openwepp_hillslope_orchestrator::Stage3CommittedDayArchiveManifestV1::empty(
-            initial_archive_prefix.run_identity,
-            initial_archive_prefix.topology_identity,
-        )
-        .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_manifest",
-            detail: source.to_string(),
-        })?;
-    let mut stream_sink = DirectPublicationStreamingSink::create(
-        frame.identity,
-        metadata.clone(),
-        streaming_targets,
-    )?;
-    let mut archive_writer =
-        crate::hillslope::transaction_spool::CanonicalRecordSpoolWriter::create(
-            stage3_evidence_private_path,
-        )
-        .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_spool",
-            detail: format!("create transaction-private evidence spool: {source}"),
-        })?;
-    let execution = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
-        .run_atomic_publication_stream_with_stage3_day_preparation_and_committed_day_archive(
+    // Lane D ACTIVE owner (SC-OFEROUTE-001 rev 46): explicit active opt-in
+    // or conditional default activation when every scheduled lane carries
+    // native routing-coefficient authority. A no-coefficient run remains
+    // legacy/off; mixed authority fails closed before streaming.
+    let (laned_active_enabled, laned_active_profile_enabled) =
+        configure_laned_active_execution(frame, day_input_builder)?;
+    reject_baseline_idat_tlive_laned_active(laned_active_enabled, day_input_builder)?;
+    let mut laned_shadow = if crate::hillslope::laned_shadow::LanedShadowCollector::env_enabled() {
+        Some(crate::hillslope::laned_shadow::LanedShadowCollector::new(
+            day_input_builder.laned_shadow_geometry()?,
+        ))
+    } else {
+        None
+    };
+    let execution_result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
             frame,
-            metadata.clone(),
-            |frame, day_index| {
-                let _qualification_stage3_scope = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::enter_release_qualification_stage3_scope_v1();
-                #[cfg(test)]
-                let rollback_beginning = stage3_rejected_day_rollback_beginning(frame);
-                let beginning_canopy_cover_by_lane = frame
-                    .lanes
-                    .iter()
-                    .map(|lane| lane.plant_growth_state.canopy_cover_fraction)
-                    .collect::<Vec<_>>();
-                let result = frame.prepare_snow_stage3_v11_production_day_from_repository(
-                    day_input_builder.climate_request,
-                    day_index,
-                    snow_stage3_v11_owner_seed
-                        .support_static_authority()
-                        .interval_template(),
-                    |provider, snow_free, snow_surface, support_index, support| {
-                        day_input_builder.build_stage3_v11_support_inputs(
-                            &beginning_canopy_cover_by_lane,
-                            provider,
-                            snow_free,
-                            snow_surface,
-                            support_index,
-                            support,
-                            &lane_ids,
-                            snow_stage3_v11_owner_seed,
-                        )
-                    },
-                );
-                #[cfg(test)]
-                if let Err(error) = &result {
-                    record_stage3_rejected_day_rollback(frame, rollback_beginning, error);
-                }
-                result
-            },
+            metadata,
             |frame, day_index, lane_index| {
                 day_input_builder
-                    .build_stage3_v11_publication_input(frame, day_index, lane_index)
+                    .build(frame, day_index, lane_index)
                     .map(|mut input| {
                         input.wat5_subhourly_requested = wat5_subhourly_requested;
                         input
@@ -456,158 +223,104 @@ fn execute_direct_publication_stream(
             },
             |row, day_frame| {
                 day_input_builder
-                    .write_canopy_research_trace(day_frame, None)
+                    .maybe_write_canopy_research_trace(day_frame)
                     .map_err(|error| DirectRuntimeError::PublicationSinkFailure {
                         detail: error.to_string(),
                     })?;
                 #[cfg(test)]
                 record_native_canopy_consumer_trace(day_frame);
+                #[cfg(test)]
+                record_zero_k_source_test_cleanup(day_frame);
+                if let Some(collector) = laned_shadow.as_mut() {
+                    let operand_span = collector.profile_span_start();
+                    let operands = Box::new(
+                        day_input_builder
+                            .laned_shadow_lane_day_operands(day_frame)
+                            .map_err(|error| direct_publication_day_input_build_error(&error))?,
+                    );
+                    collector.record_operand_build(operand_span);
+                    collector
+                        .observe_row(row, operands)
+                        .map_err(|detail| DirectRuntimeError::PublicationSinkFailure { detail })?;
+                }
                 stream_sink.observe_row(row).map_err(|error| {
                     DirectRuntimeError::PublicationSinkFailure {
                         detail: error.to_string(),
                     }
                 })?;
-                stream_sink
-                    .observe_subhourly_generation(row, day_frame)
-                    .map_err(|error| DirectRuntimeError::PublicationSinkFailure {
-                        detail: error.to_string(),
-                    })
-            },
-            |frame, day_index| {
-                frame.stage_snow_stage3_v11_committed_day_archive(day_index)?;
-                let archive_entry = frame
-                    .snow_stage3_v11_pending_committed_day_evidence()?
-                    .entry()
-                    .clone();
-                let expected_content_sha256 = archive_entry.content_sha256;
-                let record_sha256 = archive_entry.record_sha256;
-                let appended_content_sha256 = archive_writer
-                    .append_durable_stream(
-                        archive_entry.canonical_uncompressed_len,
-                        expected_content_sha256,
-                        |writer| {
-                            frame
-                                .write_snow_stage3_v11_pending_committed_day_evidence(writer)
-                                .map_err(|source| std::io::Error::other(source.to_string()))
-                        },
-                    )
-                    .map_err(|source| DirectRuntimeError::PublicationSinkFailure {
-                        detail: format!("durably append Stage-3 committed-day evidence: {source}"),
-                    })?;
-                if appended_content_sha256 != expected_content_sha256 {
-                    return Err(DirectRuntimeError::PublicationSinkFailure {
-                        detail: "Stage-3 committed-day archive content digest mismatch".into(),
-                    });
-                }
-                archive_manifest.append(archive_entry).map_err(|source| {
+                stream_sink.observe_subhourly_generation(row, day_frame).map_err(|error| {
                     DirectRuntimeError::PublicationSinkFailure {
-                        detail: format!("append Stage-3 committed-day archive manifest: {source}"),
+                        detail: error.to_string(),
                     }
-                })?;
-                frame.acknowledge_snow_stage3_v11_committed_day_archive(record_sha256)
+                })
             },
-        )
-        .map_err(|source| direct_production_runtime_error(&source))?;
-    let stage3_archived_prefix = frame
-        .snow_stage3_v11_archived_receipt_prefix()
-        .map_err(|source| direct_production_runtime_error(&source))?
-        .clone();
-    stage3_archived_prefix.validate().map_err(|source| {
-        HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_prefix",
-            detail: source.to_string(),
+            |_frame, day_index, lane_index| {
+                day_input_builder
+                    .commit_baseline_idat_tlive_after_day(day_index, lane_index);
+            },
+        );
+    let execution = match execution_result {
+        Ok(execution) => execution,
+        Err(source) => {
+            day_input_builder.rollback_baseline_idat_tlive_pending_candidates();
+            return Err(direct_production_runtime_error(&source));
         }
-    })?;
-    if stage3_archived_prefix.archived_day_count != frame.identity.day_count {
-        return Err(HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_prefix",
-            detail: format!(
-                "archived day count {} does not match scheduled day count {}",
-                stage3_archived_prefix.archived_day_count, frame.identity.day_count
-            ),
-        });
-    }
-    #[cfg(test)]
-    if crate::hillslope::snow_stage3_v11_qualification_audit::is_enabled() {
-        let snapshot = frame
-            .snow_stage3_v11_production_qualification_snapshot()
-            .map_err(|source| direct_production_runtime_error(&source))?;
-        crate::hillslope::snow_stage3_v11_qualification_audit::record_committed_snapshot(snapshot);
-    }
+    };
+    day_input_builder.reconcile_baseline_idat_tlive_receipts(frame.identity.day_count)?;
     let stream = stream_sink.finish()?;
-    let stage3_archive =
-        archive_writer
-            .finish()
-            .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
-                surface: "stage3_v11_archive_spool",
-                detail: format!("finish transaction-private evidence spool: {source}"),
-            })?;
-    if usize::try_from(stage3_archive.record_count).ok()
-        != Some(stage3_archived_prefix.archived_day_count)
-    {
-        return Err(HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_spool",
-            detail: "archive spool count does not match the sealed archived-day prefix".into(),
-        });
-    }
-    archive_manifest
-        .validate()
-        .map_err(|source| HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_manifest",
-            detail: source.to_string(),
+    let laned_shadow = laned_shadow
+        .map(crate::hillslope::laned_shadow::LanedShadowCollector::finalize)
+        .transpose()
+        .map_err(|detail| {
+            direct_production_runtime_error(&DirectRuntimeError::PublicationSinkFailure { detail })
         })?;
-    if archive_manifest.committed_day_count != stage3_archived_prefix.archived_day_count
-        || archive_manifest.ordered_day_chain_sha256
-            != stage3_archived_prefix.ordered_day_chain_sha256
-        || archive_manifest.archive_content_root_sha256
-            != stage3_archived_prefix.archive_content_root_sha256
-    {
-        return Err(HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_manifest",
-            detail: "archive manifest does not match the installed archived-day prefix".into(),
-        });
+    // D15A: the executor accumulated the active evidence on the frame; a
+    // missing summary under the active selector is a wiring defect and
+    // fails closed rather than publishing an activation-free manifest.
+    let laned_active = frame.laned_active_summary.take().map(|summary| *summary);
+    if laned_active_profile_enabled {
+        // Lane D diagnostics: one stderr line, same posture as the shadow's
+        // profile report (never touches outputs or the manifest).
+        let routing = openwepp_hillslope_orchestrator::ofe_routing::profile::snapshot_and_reset();
+        eprintln!(
+            "laned_active_profile {{\"solver_runs\":{},\"solver_steps\":{},\"solver_steps_homogeneous\":{},\"solver_steps_source_free\":{},\"alpha_evaluations\":{},\"solver_cfl_ns\":{},\"solver_step_ns\":{},\"solver_sample_ns\":{}}}",
+            routing.solver_runs,
+            routing.solver_steps,
+            routing.solver_steps_homogeneous,
+            routing.solver_steps_source_free,
+            routing.alpha_evaluations,
+            routing.solver_cfl_ns,
+            routing.solver_step_ns,
+            routing.solver_sample_ns,
+        );
     }
+    let laned_active = validate_laned_active_summary(laned_active_enabled, laned_active)?;
     Ok(RetainedDirectPublication {
         execution,
         stream,
-        stage3_archive,
-        stage3_archived_prefix,
-        stage3_archive_manifest: archive_manifest,
-        #[cfg(test)]
-        laned_shadow: None,
-        laned_active: None,
+        laned_shadow,
+        laned_active,
     })
 }
 
-fn reject_retired_laned_runtime_envs() -> Result<(), HillslopeCliError> {
-    if crate::hillslope::laned_active::env_enabled()
-        && crate::hillslope::laned_active::disable_enabled()
-    {
-        return Err(HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "laned_active_selector",
-            detail: "OPENWEPP_LANED_ACTIVE=1 and OPENWEPP_LANED_ACTIVE_DISABLE=1 are mutually exclusive: active rollback cannot coexist with explicit active ownership".to_string(),
-        });
-    }
-    for name in [
-        "OPENWEPP_LANED_ACTIVE_IMPLICIT",
-        "OPENWEPP_LANED_SHADOW",
-        "OPENWEPP_LANED_SHADOW_PROFILE",
-        "OPENWEPP_LANED_ACTIVE_TRACE",
-        "OPENWEPP_LANED_ACTIVE_TRACE_DETAIL",
-        "OPENWEPP_LANED_ACTIVE_STEP_TRACE",
-        "OPENWEPP_LANED_ACTIVE_MAX_DT_S",
-        "OPENWEPP_LANED_ACTIVE_MESH_TARGET_DX_M",
-    ] {
-        if std::env::var_os(name).is_some() {
-            return Err(HillslopeCliError::RuntimeSurfaceFailure {
-                surface: "stage3_v11_owner",
-                detail: format!(
-                    "the constitutive Stage-3/V11 owner is the sole production hydrology/routing path; retired Lane-D selector {name} is not admitted"
-                ),
-            });
-        }
+fn reject_baseline_idat_tlive_laned_active(
+    laned_active_enabled: bool,
+    day_input_builder: &DirectProductionDayInputBuilder<'_>,
+) -> Result<(), HillslopeCliError> {
+    if laned_active_enabled && day_input_builder.baseline_idat_tlive {
+        return Err(direct_production_executor_blocked(
+            "baseline_idat_tlive is unsupported with the Lane D active executor because it has no per-day commit receipt hook",
+        ));
     }
     Ok(())
+}
+
+fn create_direct_publication_stream_sink(
+    frame: &DirectRunFrame,
+    metadata: &DirectPublicationRunMetadata,
+    streaming_targets: &DirectPublicationStreamingTargets,
+) -> Result<DirectPublicationStreamingSink, HillslopeCliError> {
+    DirectPublicationStreamingSink::create(frame.identity, metadata.clone(), streaming_targets)
 }
 
 struct DirectProductionRunFrameBuildInputs<'a> {
@@ -681,27 +394,12 @@ fn build_direct_production_run_frame(
             Ok(lane_inputs)
         })
         .collect::<Result<Vec<_>, HillslopeCliError>>()?;
-    let mut frame =
-        DirectRunFrame::from_constructor_inputs(DirectRunConstructorInputs::new(identity, lanes))
+    let mut frame = DirectRunFrame::from_constructor_inputs(DirectRunConstructorInputs::new(identity, lanes))
+        .map_err(|source| direct_production_runtime_error(&source))?;
+    if let Some(scope) = &seed_authority.no_irs_scope {
+        frame.configure_no_irs_scope(scope.clone())
             .map_err(|source| direct_production_runtime_error(&source))?;
-    frame.lane_transfer_ledger = frame
-        .lanes
-        .iter()
-        .map(
-            |lane| openwepp_hillslope_orchestrator::DirectLaneTransferLedger {
-                lane_id: lane.lane_id,
-                upstream_lane_id: lane.upstream_lane_id,
-                downstream_lane_id: lane.downstream_lane_id,
-                upstream_area_ratio: lane.upstream_area_ratio,
-                area_m2: lane.area_m2,
-                outgoing_surface_m: 0.0,
-                outgoing_lateral_m: 0.0,
-                received_surface_m: 0.0,
-                received_lateral_m: 0.0,
-                net_transfer_m: 0.0,
-            },
-        )
-        .collect();
+    }
     Ok(frame)
 }
 
@@ -911,29 +609,18 @@ fn build_hillslope_execution_provenance(
         erod14_qin_sediment_coupled: multi_ofe_wave1_chained,
         wb16_ealpha_compatibility_seed_used,
         wb16_ealpha_seed_policy: wb16_ealpha_seed_policy(wb16_ealpha_compatibility_seed_used),
-        laned_shadow: {
-            #[cfg(test)]
-            {
-                execution.laned_shadow.map(|summary| LanedShadowProvenance {
-                    days_seen: summary.days_seen,
-                    days_routed: summary.days_routed,
-                    days_uniform_shape: summary.days_uniform_shape,
-                    days_uniform_shape_with_routed_melt: summary
-                        .days_uniform_shape_with_routed_melt,
-                    days_uniform_shape_without_routed_melt: summary
-                        .days_uniform_shape_without_routed_melt,
-                    max_router_conservation_rel: summary.max_router_conservation_rel,
-                    aggregate_router_conservation_rel: summary.aggregate_router_conservation_rel,
-                    max_supply_reconstruction_rel: summary.max_supply_reconstruction_rel,
-                    total_source_m3: summary.total_source_m3,
-                    total_routed_outlet_m3: summary.total_routed_outlet_m3,
-                })
-            }
-            #[cfg(not(test))]
-            {
-                None
-            }
-        },
+        laned_shadow: execution.laned_shadow.map(|summary| LanedShadowProvenance {
+            days_seen: summary.days_seen,
+            days_routed: summary.days_routed,
+            days_uniform_shape: summary.days_uniform_shape,
+            days_uniform_shape_with_routed_melt: summary.days_uniform_shape_with_routed_melt,
+            days_uniform_shape_without_routed_melt: summary.days_uniform_shape_without_routed_melt,
+            max_router_conservation_rel: summary.max_router_conservation_rel,
+            aggregate_router_conservation_rel: summary.aggregate_router_conservation_rel,
+            max_supply_reconstruction_rel: summary.max_supply_reconstruction_rel,
+            total_source_m3: summary.total_source_m3,
+            total_routed_outlet_m3: summary.total_routed_outlet_m3,
+        }),
         laned_active: execution
             .laned_active
             .as_ref()
@@ -1125,7 +812,10 @@ fn require_direct_publication_output_family_authority_row(
         row.climate.precipitation_mm,
     )?;
     require_finite_nonnegative_direct_publication_scalar("runoff.runvol_m3", row.runoff.runvol_m3)?;
-    require_direct_publication_option("runoff.peak_runoff_m3_s", row.runoff.peak_runoff_m3_s)?;
+    require_direct_publication_option(
+        "runoff.peak_runoff_m3_s",
+        row.runoff.peak_runoff_m3_s,
+    )?;
     require_direct_publication_option(
         "erosion.peak_runoff_rate_m_s",
         row.erosion.peak_runoff_rate_m_s,
@@ -1830,6 +1520,13 @@ fn hillslope_run_manifest_path(request: &HillslopeRunRequest) -> PathBuf {
     })
 }
 
+fn hillslope_water_balance_provenance_path(pass_path: &Path) -> Result<PathBuf, HillslopeCliError> {
+    let stem = pass_path.file_stem().and_then(|value| value.to_str()).ok_or_else(|| HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "water_balance_provenance", detail: format!("PASS output has no UTF-8 stem: {}", pass_path.display()),
+    })?;
+    Ok(pass_path.with_file_name(format!("{stem}.water-balance-provenance.jsonl")))
+}
+
 fn write_hillslope_run_manifest(
     publication: HillslopeManifestPublication<'_>,
     destination_path: &Path,
@@ -1845,8 +1542,7 @@ fn write_hillslope_run_manifest(
     let input_checksums =
         build_hillslope_input_checksums(publication.inputs, publication.sidecars.input_paths)?;
     let output_checksums = build_hillslope_output_checksums(
-        publication.targets,
-        Path::new(&publication.stage3_evidence_archive.output_path),
+        publication.targets, publication.water_balance_provenance_path,
     )?;
     let manifest = build_hillslope_run_manifest(
         publication,
@@ -1899,7 +1595,6 @@ fn optional_sidecar_input_paths(input_paths: &HillslopeSidecarInputPaths) -> Vec
         input_paths.wepp_ui.as_deref(),
         input_paths.pmetpara.as_deref(),
         input_paths.gwcoeff.as_deref(),
-        input_paths.snow_stage3_v11_owner_seed.as_deref(),
     ]
     .into_iter()
     .flatten()
@@ -1908,7 +1603,7 @@ fn optional_sidecar_input_paths(input_paths: &HillslopeSidecarInputPaths) -> Vec
 
 fn build_hillslope_output_checksums(
     targets: &HillslopeOutputTargets,
-    stage3_evidence_path: &Path,
+    water_balance_provenance_path: &Path,
 ) -> Result<BTreeMap<String, String>, HillslopeCliError> {
     let mut output_checksum_entries = Vec::new();
     for path in std::iter::once(&targets.output_pass)
@@ -1924,10 +1619,9 @@ fn build_hillslope_output_checksums(
         ));
     }
     output_checksum_entries.push(OutputChecksumEntry::new(
-        stage3_evidence_path.display().to_string(),
-        sha256_file_hex(stage3_evidence_path).map_err(|source| HillslopeCliError::Io {
-            path: stage3_evidence_path.to_path_buf(),
-            source,
+        water_balance_provenance_path.display().to_string(),
+        sha256_file_hex(water_balance_provenance_path).map_err(|source| HillslopeCliError::Io {
+            path: water_balance_provenance_path.to_path_buf(), source,
         })?,
     ));
     if let Some(trace_path) = &targets.laned_active_trace {
@@ -1980,7 +1674,6 @@ fn build_hillslope_run_manifest(
         resolved_sidecars: publication.sidecars.resolved_sidecars,
         input_checksums,
         output_checksums,
-        stage3_evidence_archive: publication.stage3_evidence_archive,
         wat5_output: HillslopeWat5OutputProvenance {
             enabled: publication.targets.wat_subhourly.is_some(),
             selector: "run_file.outputs.wat_subhourly_presence",
@@ -2123,7 +1816,6 @@ fn execute_selected_hillslope_days(
     state: HillslopeClimateExecutionState,
     climate: &ClimateFile,
     streaming_targets: &DirectPublicationStreamingTargets,
-    stage3_evidence_private_path: &Path,
 ) -> Result<HillslopeClimateExecution, HillslopeCliError> {
     debug_assert_eq!(
         runtime_selection,
@@ -2137,7 +1829,6 @@ fn execute_selected_hillslope_days(
         state,
         climate,
         streaming_targets,
-        stage3_evidence_private_path,
     )
 }
 
@@ -2162,7 +1853,8 @@ pub fn execute_hillslope_run_with_runtime_policy(
     argv: &[String],
     runtime_policy: HillslopeRuntimeSelectionPolicy,
 ) -> Result<HillslopeRunReport, HillslopeCliError> {
-    reject_retired_laned_runtime_envs()?;
+    crate::hillslope::laned_active::reject_abandoned_implicit_selector_env()?;
+    crate::hillslope::laned_active::validate_trace_selector_env()?;
 
     if !request.run_dir.is_dir() {
         return Err(HillslopeCliError::RunDirectoryMissing {
@@ -2187,11 +1879,15 @@ pub fn execute_hillslope_run_with_runtime_policy(
             &final_targets,
             manifest_path.clone(),
         )?;
+    let provenance_final_path = hillslope_water_balance_provenance_path(&final_targets.output_pass)?;
+    crate::hillslope::intake_lane_setup::ensure_output_parent_directory(&provenance_final_path)?;
+    let provenance_staged_path = output_transaction.stage_additional_output(provenance_final_path.clone())?;
     let targets = output_transaction.staged_targets().clone();
     let streaming_targets = DirectPublicationStreamingTargets {
         wat: targets.wat.clone(),
         wat_subhourly: targets.wat_subhourly.clone(),
         pass_parquet: targets.pass_parquet.clone(),
+        water_balance_provenance_jsonl: Some(provenance_staged_path),
     };
     let runtime_resolution = runtime_policy.resolve();
     let runtime_selection = runtime_resolution.selected();
@@ -2213,38 +1909,7 @@ pub fn execute_hillslope_run_with_runtime_policy(
         execution_state,
         &inputs.climate,
         &streaming_targets,
-        output_transaction.stage3_evidence_private_path(),
     )?;
-    let retained_publication = execution.retained_direct_publication.as_ref().ok_or(
-        HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "stage3_v11_archive_spool",
-            detail: "direct production completed without retained publication archive seal".into(),
-        },
-    )?;
-    let stage3_evidence_archive = HillslopeStage3EvidenceArchiveProvenance {
-        schema: "openwepp-stage3-v11-evidence-spool-v2-zlib",
-        output_path: output_transaction
-            .stage3_evidence_final_path()
-            .display()
-            .to_string(),
-        record_count: retained_publication.stage3_archive.record_count,
-        ordered_root_sha256: retained_publication.stage3_archive.ordered_root_sha256,
-        canonical_uncompressed_bytes: retained_publication
-            .stage3_archive
-            .canonical_uncompressed_bytes,
-        stored_record_bytes: retained_publication.stage3_archive.stored_record_bytes,
-        archived_day_count: retained_publication
-            .stage3_archived_prefix
-            .archived_day_count,
-        ordered_day_chain_sha256: retained_publication
-            .stage3_archived_prefix
-            .ordered_day_chain_sha256,
-        archive_content_root_sha256: retained_publication
-            .stage3_archived_prefix
-            .archive_content_root_sha256,
-        archived_prefix_receipt_sha256: retained_publication.stage3_archived_prefix.receipt_sha256,
-        archive_manifest: retained_publication.stage3_archive_manifest.clone(),
-    };
     execution.direct_publication = build_direct_publication_artifacts(
         runtime_selection,
         &inputs,
@@ -2290,7 +1955,7 @@ pub fn execute_hillslope_run_with_runtime_policy(
             argv,
             inputs: &inputs,
             targets: &final_targets,
-            stage3_evidence_archive,
+            water_balance_provenance_path: &provenance_final_path,
             sidecars: HillslopeSidecarManifestInputs {
                 discovery_mode,
                 resolved_sidecars,
@@ -2306,7 +1971,7 @@ pub fn execute_hillslope_run_with_runtime_policy(
             direct_runtime_counters,
             coupling_vectors: execution.coupling_vectors,
         },
-        output_transaction.manifest_private_path(),
+        output_transaction.manifest_staged_path(),
     ) {
         return Err(output_transaction.fail_and_rollback(error));
     }

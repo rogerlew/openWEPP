@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:199:
+ };
+ pub use runtime_inputs::{
+     DIRECT_WINTER_HOURLY_FORCING_COUNT, DirectWinterHourlyContext, DirectWinterHourlyForcing,
+-    ForestLanuseReconciliationError, SnowPhasePartitionModel, StartupSoilSourceLayer,
+-    STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H, StartupTillageGridError,
++    ForestLanuseReconciliationError, STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H,
++    SnowPhasePartitionModel, StartupSoilSourceLayer, StartupTillageGridError,
+     StartupTillageGridInput, project_default_startup_tillage_grid,
+-    project_default_startup_tillage_soil_wb11_runtime,
+-    reconcile_forest_lanuse_authority, startup_scon_conductivity_estimation_is_absent,
++    project_default_startup_tillage_soil_wb11_runtime, reconcile_forest_lanuse_authority,
++    startup_scon_conductivity_estimation_is_absent,
+ };
+ pub use winter_column::{
+     DIRECT_WINTER_HOURS_PER_DAY, DirectFrostFineLayerState, DirectFrostLaneState,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:1095:
+         && contributor_ofe_count == 1
+         && management.topology_count == 1
+         && management.schedule.ofe_initial_refs.len() == 1
+-        && management.schedule.slots.iter().all(|slot| slot.ofe_index == 0);
++        && management
++            .schedule
++            .slots
++            .iter()
++            .all(|slot| slot.ofe_index == 0);
+     let no_operation_or_surface_sequence = management.registries.operations.is_empty()
+         && management.registries.surfaces.is_empty()
+         && management.section_counts.nop == 0

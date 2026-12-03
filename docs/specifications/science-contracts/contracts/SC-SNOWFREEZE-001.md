@@ -4,7 +4,7 @@ title: Snow and Freeze Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 140
+contract_version: 138
 producer_scope:
   - Winter precipitation phase partition surfaces (rain vs snow)
   - Snowpack depth/density/water-equivalent state surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Infiltration/runoff partition consumers affected by frozen-soil state
   - Soil/erosion coupling consumers requiring freeze-thaw context
 evidence_level: static
-last_reviewed: 2026-08-27
+last_reviewed: 2026-08-07
 supersedes: []
 superseded_by: []
 ---
@@ -277,11 +277,11 @@ Out of scope:
 | INV-SNOWFREEZE-006 | Frost heat-flow formulation consistency: frost/thaw bookkeeping uses explicit layered heat-flow relations (`Qsrf`, `Quf`) and harmonic-mean layered thermal conductivity per Eq. [3.8.1]-[3.8.4]. Frost top heat flow must consume the legacy `hr_tmp`/`tmpadj` adjusted hourly surface temperature (`surtmp(hour)`), not raw hourly air temperature, with positive snow-covered surface temperatures capped to `0 degC`. Executable frost-depth progression must derive from hourly signed heat flow, latent-heat increments, and the active fine-layer frozen-depth/frozen-water state (`wb18_perc_frozen_depth_####`, `wb18_perc_frzw_####`). Freeze energy advances the front only by freezing layer water into the same store that `frwatc` later publishes; thaw energy retreats the active front by melting that same layer ice back into liquid storage. The surface heat path must be resisted by the current frozen-layer thickness (`Σ dz/k` through snow, residue, tilled frozen soil, and untilled frozen soil), with residue depth following the legacy `resdep` lineage, frozen tilled/untilled conductivity using the fixed legacy `kftill = 1.75` and `kfutil = 2.1 W m^-1 degC^-1` constants, and below-freezing shallow-front soil distance floored to the midpoint of the first fine layer (`dpfsfl = dg(1)/nfine(1)/2`, legacy fallback `0.005 m` only when fine-layer geometry is unavailable). The lower heat path remains a separate `Quf` term computed from the seasonal `tmpbl` curve and the `frostn.for:430-458` per-fine-layer unfrozen harmonic conductivity path over one metre below the frost front (`slsw`, `bdcons`, `ksoilf`; `kufz = 0.2` only when no positive conductivity terms exist), and freeze-active `frzng` execution must recompute surface resistance and `Qsrf` after each in-hour fine-layer front advance before consuming additional freezing time. Depth must be bounded by the physical soil profile and by the layer/fine-layer capacity exposed by that state; it must not use the retired `0.20 m * clamp(mean-temperature / 6 degC)` freeze-index proxy, a `0.20 m` model cap, post-hoc scalar depth projection into layer stores, a scalar `frdp * theta` frozen-water surrogate, raw hourly air temperature as the frost surface-temperature driver, zero-residue publication when management residue is present, per-soil frozen-path conductivity in place of fixed `kftill`/`kfutil`, or a constant lower-front conductivity when positive unfrozen layer terms are available. | hard-fail | REF-SNOWFREEZE-CH3-FROST, REF-SNOWFREEZE-LEGACY-TMPADJ, REF-SNOWFREEZE-LEGACY-FROSTN-QDRY, REF-SNOWFREEZE-LEGACY-WINTER-RESDEP, REF-SNOWFREEZE-LEGACY-FROZEN-PATH-KF | `[DIRECT][Static]` |
 | INV-SNOWFREEZE-007 | Winter coupling payload completeness: hourly winter outputs required for downstream consumers are emitted with valid units/domains, including `hrmelt`, `Dfrost`, `Dthaw`, `Nft`, `Ws_frz`, and `InfCap_frz`, and daily snow-water term `S` is consistently reflected in water balance semantics. | hard-fail | REF-SNOWFREEZE-CH3-INTRO, REF-SNOWFREEZE-CH3-MELT, REF-SNOWFREEZE-CH3-FROST, REF-SNOWFREEZE-CH4-COUPLING, REF-SNOWFREEZE-CH5-COUPLING | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-008 | Snow drifting governance invariant: process claims requiring active drift transport equations are non-promotable until authority confirms an active drift implementation path for the target lineage. | governance-fail | REF-SNOWFREEZE-CH3-DRIFT-INACTIVE | `[DIRECT][Static] + [INFERENCE][Static]` |
-| INV-SNOWFREEZE-009 | Winter-routine activation branch is explicit: winter hourly processing is invoked when at least one trigger condition is true (existing snowpack, existing soil frost layer, or average daily temperature below `0 degC`), with no silent bypass. Activation depends on runtime state/forcing triggers, not snow-sidecar or frost-sidecar presence alone; parsed default snow/frost controls are valid controls when the missing-file branch has explicitly set defaults. For standard `ksflag` frost, `frost.options.frost_file_present` is provenance only and must not suppress the frozen-soil routine when `frost.options.wintRed=1` and thermal/runtime frost triggers are active. | hard-fail | REF-SNOWFREEZE-CH3-INTRO, INV-SNOWFREEZE-012, INV-SNOWFREEZE-013 | `[DIRECT][Static] + [INFERENCE][Static]` |
+| INV-SNOWFREEZE-009 | Winter-routine activation branch is explicit: winter hourly processing is invoked when at least one trigger condition is true (existing snowpack, existing soil frost layer, or average daily temperature below `0 degC`), with no silent bypass. Activation depends on runtime state/forcing triggers, not snow-sidecar or frost-sidecar presence alone; parsed default snow/frost controls are valid controls when the missing-file branch has explicitly set defaults. `frost.options.frost_file_present` is provenance only, not a frost activation switch. Outer WINTER/snow processing and inner FROSTN dispatch are distinct. `OBL-SNOWFREEZE-P-074` controls the admitted selected baseline-IDAT route and one pinned compatibility exception; neither changes snow activation. The compatibility exception is not a portable parser rule: it requires all of `datver=9002`; declared and observed one-OFE topology and one execution lane; no parsed operation, surface-effect sequence, or startup operation; finite exact-zero aggregate and per-layer initial frozen state; parsed `ksflag=0`; and every normalized compatibility `ssc * 3.6e6 > 0.00000010801 mm h^-1` so that SCON conductivity estimation is absent. Only that conjunction suppresses FROSTN; it does not clear or alter evolved frost/liquid stores, and every other compatibility route retains ordinary thermal/runtime dispatch. | hard-fail | REF-SNOWFREEZE-CH3-INTRO, INV-SNOWFREEZE-012, INV-SNOWFREEZE-013 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-010 | CLIM05 parsed snow-control coupling invariant: when parsed `snow.options.*` controls are projected to runtime, coupling must enforce finite/valid control domains (`newsnw > 0`, `ssd > 0`, `newsnw <= ssd`), publish signed `S = melt - accumulation`, and maintain non-negative `snow.runtime_swe` without silent fallback/defaulting. | hard-fail | REF-SNOWFREEZE-CH3-INTRO, REF-SNOWFREEZE-CH3-MELT, REF-SNOWFREEZE-CH5-COUPLING, REF-SNOWFREEZE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-011 | SIMIMPL18 day-key partition/publication closure: for active snow coupling and precipitation days where `Tmax <= rst`, liquid runoff-coupling input from direct rainfall/melt is zero for that day key (`RM = 0`), snow storage update remains explicit (`snow.runtime_swe(new) = snow.runtime_swe(old) + accumulation - melt`), and downstream published `Snow-Water`/hydout-equivalent snow storage values derive from runtime SWE state rather than static sidecar control `snow.options.ssd`. | hard-fail | REF-SNOWFREEZE-CH3-INTRO, REF-SNOWFREEZE-CH3-HRPRECIP, REF-SNOWFREEZE-CH5-COUPLING, REF-SNOWFREEZE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-012 | Frost routine-chain dispatch and handoff closure: active winter-hourly frost triggers dispatch `winter -> frostN`, `frostN` performs water-state handoff with `frwatc(1)` once at active-day hour-1 ingress (`frostn.for:335-337`, guarded by `hour.eq.1`) and `frwatc(0)` at day-end/thaw-complete exit, and freeze-active branches execute `frzng -> frznw` lineage without silent bypass. Implementations must not interpret `frwatc(1)` as an every-hour entry handoff because that would reapply the daily `st - yst` water-balance delta. When a computed frost outcome carries a material `frwatc` exchange, including a thaw-complete outcome with zero final frost, the original coarse layer basis must remain unchanged until the authoritative outcome projection and `soil_water_after_frwatc` scalar are applied together exactly once at frost ingress. A pre-ingress synthetic zero-frost clear/rebalance against the pre-exchange soil-water scalar is prohibited because it restores residual water over newly unfrozen thickness before the corresponding thaw handoff and can debit below the residual store. A stale coarse projection may be cleared separately only when no material `frwatc` exchange exists. | hard-fail | REF-SNOWFREEZE-CH3-INTRO, REF-SNOWFREEZE-CH3-FROST, REF-SNOWFREEZE-LEGACY-FRWATC-EGRESS, SC-WATBAL-001#INV-WATBAL-095 | `[DIRECT][Static] + [INFERENCE][Static]` |
-| INV-SNOWFREEZE-013 | Frozen-soil conductivity authority closure: when frost is present, saturated-conductivity coupling follows `frsoil` fine-layer aggregation with `getFreezeCond` land-use-dependent `kfactor` selection and remains explicitly bounded/typed at the runtime seam (`frost.runtime_infcap_frz`). | hard-fail | REF-SNOWFREEZE-CH3-FROST, REF-SNOWFREEZE-CH4-COUPLING, REF-SNOWFREEZE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+| INV-SNOWFREEZE-013 | Frozen-soil conductivity authority closure: when frost is present, saturated-conductivity coupling follows `frsoil` fine-layer aggregation with `getFreezeCond` resolved plant-type/attribute `kfactor` selection (`iplant(itype(nowcrp,iplane))`, not `lanuse`; exact branches in `SC-SOIL-001#OBL-SOIL-P-020`) and remains explicitly bounded/typed at the runtime seam (`frost.runtime_infcap_frz`). | hard-fail | REF-SNOWFREEZE-CH3-FROST, REF-SNOWFREEZE-CH4-COUPLING, REF-SNOWFREEZE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-014 | HPHYS0268 spring snowpack lineage closure: material H1/H7/H39 seasonal `Ep` divergence claims must expose baseline-authoritative `winter -> snowd -> melt` lineage for runtime SWE/depth/density/settle carry state, hourly rain/snow/melt sums, signed `S`, WB13 `RM`, and WB13 `Snow-Water` before returning residual ownership to WB17 `Ep`. Active snowpack execution is governed by runtime snow/frost/thermal triggers and parsed/default snow controls; `snow.options.snow_file_present` may only select parsed-vs-default control provenance and must not gate whether snow processing runs. Non-agricultural HPHYS parity keeps frost disabled while snow remains active. | governance-hold | INV-SNOWFREEZE-009, INV-SNOWFREEZE-010, INV-SNOWFREEZE-011, REF-SNOWFREEZE-CH3-INTRO, REF-SNOWFREEZE-CH3-MELT, REF-SNOWFREEZE-CH5-COUPLING | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-015 | HPHYS0269/HPHYS0303 baseline winter melt/snowpack invariant: openWEPP snowpack migration must preserve fixed `wepp_260430` daily negative-melt redistribution authority while preserving baseline `snowd.for`/`melt.for` signed hourly melt and rain-on-snow holding-capacity lineage. `melt.for` may emit negative hourly `hrmelt_raw`; only positive raw melt is bounded to available snow during the hourly melt branch. Corrected `winter.for` daily post-processing compares net daily melt (`pstvML + ngtvML`) and, when positive, scales positive hourly melt by `1 + ngtvML/pstvML` before daily routed melt is summed; the archived original `pstvML <= ngtvML` and `1 - ngtvML/pstvML` branch is rejected as bug-compatible archaeology, not active comparator behavior or target physics. **This net-melt-scaling describes the legacy `winter.for` porting reference (an ungated melt model); for the openWEPP production routing when positive and negative hourly melt COEXIST, `INV-SNOWFREEZE-019` (SNOWSCI-S1 single-source depth/density store) SUPERSEDES the net-scaling — routed melt equals the authoritative storage loss (`old SWE + snowfall + retained rain − new SWE`), i.e. the positive water-equivalent loss already applied to the store, and negative raw melt must not create a second SWE debit. Under the `INV-SNOWFREEZE-002` density gate, sub-350 kg m⁻³ hours retain positive melt IN-pack (never exported) so a below-gate refreeze is of in-pack liquid and must NOT be netted against above-gate exported melt; positive-parts routing is therefore the correct openWEPP behavior and is equivalent to the net-algebra on the density-gate-consistent reachable domain (no openWEPP production OFE-day has been observed to reach a mixed exported-melt-plus-refreeze branch). If that branch becomes reachable, the divergence must be re-adjudicated under `INV-SNOWFREEZE-019`, not silently shipped.** `snowd.for` rain-on-snow storage consumes hourly rain into snowpack density while `ρsnew < 350 kg m^-3`; retained rain increases runtime SWE and contributes negative daily `S` just like snowfall accumulation. Residual rain-on-snow that remains in `hrrain` after holding-capacity accounting must be handed to daily `winter.for` post-processing and added into `hrmlt`/`wmelt` before downstream liquid forcing. | hard-fail | INV-SNOWFREEZE-019, INV-SNOWFREEZE-002, REF-SNOWFREEZE-WEPPFOREST-WINTER-NEGMLT-FIX, REF-SNOWFREEZE-LEGACY-WINTER-NEGMLT, REF-SNOWFREEZE-LEGACY-SNOWD-RAINSTORE, REF-SNOWFREEZE-LEGACY-WINTER-RAINRELEASE, REF-SNOWFREEZE-CH3-MELT, REF-SNOWFREEZE-CH3-SNOWDENS, REF-SNOWFREEZE-CH5-COUPLING | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-SNOWFREEZE-016 | HPHYS0270 daily snowpack carry-state invariant: H1/H7/H39 spring snowpack residual claims must expose same-day pre-update and post-update runtime SWE, snow depth, snow density, and settle-day-count state, plus their daily deltas, before assigning residual ownership to WB17 `Ep`, aggregate storage, WB13 publication, or a new snowpack production defect. Final-hour state alone is insufficient for closure because `winter -> snowd -> melt` mutates carry state across the whole day and WB13 `RM`/`Snow-Water` publication consumes the day-begin SWE lineage. | governance-hold | INV-SNOWFREEZE-014, INV-SNOWFREEZE-015, REF-SNOWFREEZE-CH3-SNOWDENS, REF-SNOWFREEZE-CH5-COUPLING, REF-SNOWFREEZE-WEPPFOREST-WINTER-NEGMLT-FIX | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -466,7 +466,7 @@ term-level correction requires paired baseline/openWEPP surfaces for `amelt`,
 | `INV-SNOWFREEZE-010` | runtime | CLIM05 snow-control adapter + hydrology snow-coupling branch | Typed hard error on missing/non-finite/domain-invalid `snow.options.*` controls or invalid `S`/`snow.runtime_swe` closure | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-SNOWFREEZE-011` | runtime | CLIM05 partition branch + WB13/hydout publication mapper | Typed hard error on cold-day liquid-partition mismatch (`RM > 0` when `Tmax <= rst`) or publication of `Snow-Water` from static `snow.options.ssd` instead of runtime SWE state | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-SNOWFREEZE-012` | runtime | Winter/frost dispatch gate and routine-chain sequencing validator (`winter`, `frostN`, `frwatc`, `frzng`, `frznw`), including material thaw-complete projection ownership | Typed hard error on active-branch dispatch mismatch, missing handoff call sequencing, silent bypass, or pre-ingress synthetic clearing/rebalancing of a material `frwatc` outcome | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `INV-SNOWFREEZE-013` | runtime | Frozen-soil conductivity coupling validator (`frsoil` + `getFreezeCond`) | Typed hard error on missing land-use coefficient selection, invalid frozen-zone conductivity aggregation, or non-finite seam export | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `INV-SNOWFREEZE-013` | runtime | Frozen-soil conductivity coupling validator (`frsoil` + `getFreezeCond`) | Typed hard error on missing resolved plant-type/attribute coefficient selection, invalid frozen-zone conductivity aggregation, or non-finite seam export | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-SNOWFREEZE-014` | governance | H1/H7/H39 material spring snowpack classifier spanning runtime snow carry state, hourly rain/snow/melt totals, signed `S`, WB13 `RM`, and WB13 `Snow-Water` | Explicit `HOLD` when spring `Ep` residual ownership is asserted without snowpack lineage evidence; no WB17 `Ep` compensation or sidecar-presence gate substitution | HPHYS0268 spring snowpack gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-SNOWFREEZE-015` | runtime + governance | Winter melt/snowpack kernel and HPHYS0269 classifier spanning signed `hrmelt_raw`, redistributed hourly melt, rain retained in snowpack, runtime SWE/depth/density, signed `S`, residual liquid rain, WB13 `RM`, and WB13 `Snow-Water` | Typed hard error on missing/non-finite/domain-invalid retained-rain or snowpack state; explicit `HOLD` when full snowpack migration evidence is incomplete; no empirical melt or `Ep` compensation edits | HPHYS0269 winter melt/snowpack baselining gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-SNOWFREEZE-016` | governance | Daily carry-state classifier spanning pre-day/post-day SWE, depth, density, settle count, deltas, signed `S`, WB13 `RM`, and WB13 `Snow-Water` | Explicit `HOLD` when residual ownership is asserted without daily carry-state evidence or when final-hour state is substituted for day-begin publication state | HPHYS0270 daily snowpack state gate | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -645,6 +645,7 @@ namespaces for staged SIMIMPL28/SIMIMPL29/SIMIMPL32 implementation.
 
 ## Producer Obligations
 
+- OBL-SNOWFREEZE-P-074: For the admitted selected baseline-IDAT single-OFE pre-WINTER frozen-hydraulic custody path, outer `WINTER` snow/thermal processing is distinct from the inner `FROSTN` dispatch predicate `ksflag==1 && (frdp>=.001 m || hourly_air_temperature<0 degC || top_fine_slsic>=.00001 m)`. The sole compatibility exception sets that inner dispatch false only when the parsed, pre-day authority proves the complete conjunction `datver=9002`; declared and observed one-OFE topology and one execution lane; empty operation and surface-effect registries with no startup operation; finite exact-zero aggregate and per-layer initial frozen state; `ksflag=0`; and every normalized compatibility `ssc * 3.6e6 > 0.00000010801 mm h^-1`. The strict inequality proves that the legacy SCON conductivity-estimation override is absent. This exception preserves the existing normalized compatibility geometry (six cells for p313) and active WINTER/snow processing, does not clear evolved state, and is invalid for other versions, managements, OFE counts or lanes, initial frost state, SCON-estimation cases, or later evolved state. On each executed inner dispatch, capture the entry receipt after baseline FROSTN timer preparation and before freeze/thaw/water redistribution: producer OFE/day/hour identity, `frdp`, ordered profile/fine geometry, and paired `LNfrst`/`FLNfrs` from `locate(frdp,tpbtfg=0)`. `None` is valid before any such dispatch; after the first it persists across skipped hours/days, carry, restart, and rollback and absence is typed failure. `.100 m` maps to layer 2 and `.200 m` to layer 3 when those layers exist. No cross-OFE generalization, portable `ksflag` interpretation, or compatibility-default change beyond this bounded exception is authorized. `[DIRECT][Static]`
 - OBL-SNOWFREEZE-P-001: Emit hourly winter state/update surfaces (`Ds*`, `ρs*`, `hrmelt`, `Dfrost`, `Dthaw`, `Nft`, `Ws_frz`, `InfCap_frz`) and daily `S` with declared units. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-SNOWFREEZE-P-002: Enforce all `INV-SNOWFREEZE-*` runtime guards before publishing boundary payloads. `[INFERENCE][Static]`
 - OBL-SNOWFREEZE-P-003: Route meltwater to downstream runoff/infiltration only when density-gate conditions are satisfied. `[DIRECT][Static]`
@@ -653,7 +654,7 @@ namespaces for staged SIMIMPL28/SIMIMPL29/SIMIMPL32 implementation.
 - OBL-SNOWFREEZE-P-006: When parsed snow controls are projected, publish `S` and `snow.runtime_swe` as explicit coupled boundary/state outputs and hard-fail on active-coupling symbol/domain violations. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-SNOWFREEZE-P-007: Publish day-key `Snow-Water` storage outputs from runtime SWE state mapping (not static sidecar controls) and preserve cold-day partition closure (`Tmax <= rst` implies no direct liquid `RM` contribution). `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-SNOWFREEZE-P-008: Preserve baseline-authoritative frost routine-chain dispatch semantics in active branches (`winter -> frostN -> {frzng/mlt*}` with required `frwatc` ingress/egress handoff) and hard-fail on sequencing violations. `[DIRECT][Static] + [INFERENCE][Static]`
-- OBL-SNOWFREEZE-P-009: Apply frozen-soil conductivity authority via `frsoil` + `getFreezeCond` lineage when frost is present and publish bounded, finite `frost.runtime_infcap_frz` seam outputs. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-SNOWFREEZE-P-009: Apply frozen-soil conductivity authority via `frsoil` + `getFreezeCond` lineage when frost is present and publish finite/non-negative `frost.runtime_infcap_frz` seam outputs under `SC-SOIL-001#OBL-SOIL-P-020`, without an invented upper cap. Provenance is `/workdir/wepp-forest_260430_baseline/src/frsoil.for:77-145` and `src/getfreezecond.for:39-70` at commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70`; coefficient selection binds the resolved plant-type flag and attributes, not land-use shorthand. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-SNOWFREEZE-P-010: Preserve signed hourly `melt.for` output through the corrected daily `winter.for` negative-melt redistribution branch before publishing daily melt/SWE closure; do not clamp negative hourly melt at the equation boundary and do not reproduce the pinned baseline sign/branch bug. `[DIRECT][Static]`
 - OBL-SNOWFREEZE-P-011: Apply `snowd.for` rain-on-snow holding-capacity accounting before runoff/infiltration liquid forcing: retained rain increases snowpack density/SWE, residual rain remains liquid, and daily `S` includes retained rain as snowpack storage gain. `[DIRECT][Static]`
 - OBL-SNOWFREEZE-P-012: Validate projected runtime snow-state domains before inactive snow fallback or runoff/infiltration reconciliation; do not canonicalize material negative snow state to zero as a continuation path. `[DIRECT][Static] + [INFERENCE][Static]`
@@ -1501,7 +1502,6 @@ namespaces for staged SIMIMPL28/SIMIMPL29/SIMIMPL32 implementation.
 | Evolving Stage 3 carrier plausibility (`INV-SNOWFREEZE-098`) | frozen four-site schema-v6 consumer, tuple-level independent energy/mass/state reconstruction, wind/geometry/canopy authority audit, and persistence gate | Evidence hard-fail on malformed custody, producer disagreement, alias, nonclosure, support laundering, or result-selected rules; governance `HOLD` on valid physical divergence, `NOT_EVALUABLE` envelope/geometry/exposure, missing authority, or production/persistence claim | raw-versus-bounded vapor, operator-order melt, endpoint, term/state/stability/support, four-site magnitude, nonreachability, and claim-limit gates; no correction or cutover evidence | `[DIRECT][Static] + [INFERENCE][Static]` |
 | Stage 3 wind source custody and exposure (`INV-SNOWFREEZE-099`) | frozen identities, raw CLI/runtime/Stage-3 chain, PMET-local adjustment, source/virtual-height separation, and per-site two-sided exposure matrix | Hard evidence failure on alias/identity error; `AUTHORITY_MISSING` and persistence hold when immutable generator custody or forcing-to-target exposure linkage is absent | contract-derived alias checks, source-custody ledger, independent neutral bound, and exposure/claim audit; no production correction or canopy authority | `[DIRECT][Static] + [INFERENCE][Static]` |
 | Persistent Stage 3 evaluation continuity (`INV-SNOWFREEZE-100`) | typed request, per-lane private carry, atomic day transaction, snapshot/restore envelope, enabled-only schema-v7 writer, and independent consumer | Evaluation hard-fail on invalid order/identity/state/version/fingerprint, nonclosure, partial commit, aliasing, or production reachability; governance claim limit on unresolved physical magnitude and recipients | synthetic multi-day accumulation/liquid/dormancy/reappearance/restart, anti-alias, noninterference, and exact reconstruction gates; no physical efficacy or cutover evidence | `[DIRECT][Static] + [INFERENCE][Static]` |
-| Terminal receiver chronology (`INV-SNOWFREEZE-102`) | separate default-off wall-support/transaction identities, versioned in-progress adaptive/bisection restart, actual receiver selection, exact liquid receipt, and all-owner transaction | Typed failure under total precedence; first cause retained, rollback diagnostic secondary, exact beginning bytes restored; CoE/default unchanged | numeric liquid/support, endpoint/midnight, restart state-machine, precedence, receiver/routing, contradiction and noninterference vectors | `[INFERENCE][Static]` |
 
 ## Tolerance and Numeric Notes
 
@@ -1514,7 +1514,6 @@ parity). Contract-specific interpretation tolerances:
 | TOL-SNOWFREEZE-002 | Snow depth/density non-negative comparator tolerance | lower bound `>= -1e-12` | Runtime hard-fail still required for values materially below zero. |
 | TOL-SNOWFREEZE-003 | Density threshold gate proximity tolerance around `350 kg m^-3` | `1e-9 kg m^-3` | Prevents floating-point noise from flipping density-gate branch semantics. |
 | TOL-SNOWFREEZE-004 | Zero-depth/zero-density closure tolerance | If `Dsnew <= 1e-12 m`, require `ρsnew <= 1e-9 kg m^-3` | Prevents false closure from product-only checks that can mask invalid nonzero density. |
-| TOL-SNOWFREEZE-023 | Terminal receiver identity/support/restart | exact for stage, IDs, half-open endpoints, receipt consumed marker, and serialized bytes; numeric event closure inherits TOL-SNOWFREEZE-022 | No tolerance repairs overlap, replay, wrong stage, or owner mismatch. |
 | TOL-SNOWFREEZE-005 | Frost heat-flow equation residual tolerance for iterative closure diagnostics | `<= 1e-8` in routine-native flux units | Diagnostic/comparator aid; not a silent runtime correction mechanism. |
 | TOL-SNOWFREEZE-006 | Stage-1 snow storage closure tolerance | `1e-9 m` water equivalent per daily snow coupling step | Runtime conservation gate for `old SWE + snowfall water equivalent + retained rain - new SWE - routed snowpack melt`; violations are typed errors, not hidden clamps. |
 | TOL-SNOWFREEZE-007 | Frost-depth magnitude acceptance band (frost-tube authority; `INV-SNOWFREEZE-047`) | accepted: greater of `0.10 m` or `25 %` of observed seasonal-maximum depth | Observation-evaluation band, not a comparator FP tolerance or calibration target. Bounded below by frost-tube read/registration uncertainty and ratified with the 2026-06-29 frost-observation arc. |
@@ -3312,18 +3311,18 @@ thermal depth.
 
 ### CLIM06 Deterministic Rules
 
-1. Active CLIM06 coupling is explicit when
-   `frost.options.frost_file_present = 1` and `frost.options.wintRed = 1`.
+1. Active CLIM06 coupling follows `INV-SNOWFREEZE-009`: runtime thermal/state
+   triggers with `wintRed`; `frost_file_present` is parsed/default provenance
+   only and cannot suppress standard coupling.
 2. Freeze/thaw branch selection is climate-driven and explicit:
    - `Tmin <= 0 degC`: freeze-active branch updates `Dfrost` and
      infiltration-capacity reduction state;
    - `Tmin > 0 degC`: thaw/inactive branch reduces frozen-depth influence.
-3. CLIM06 infiltration-capacity coupling uses a bounded frozen-soil reduction
-   envelope:
-   - `kfactor_floor = min(kfactor1, kfactor2, kfactor3)`
-   - `freeze_fraction = clamp(Dfrost / 0.20, 0, 1)`, where `0.20 m` is the
-     tilled-layer conductivity depth scale, not a frost-depth model cap
-   - `InfCap_frz = Ke * (1 - freeze_fraction + freeze_fraction * kfactor_floor)`
+3. The former scalar CLIM06 reduction envelope (`min(kfactor*)`, a `Dfrost/0.20`
+   blend, and `InfCap_frz = Ke*...`) is superseded for the standard frozen-soil
+   regime by baseline `FRSOIL`/`getFreezeCond` fine-layer aggregation under
+   `SC-SOIL-001#INV-SOIL-006` and `OBL-SOIL-P-020`. It does not authorize a
+   first-layer proxy or an `InfCap_frz <= ssc` clamp.
 4. Active-coupling missing/non-finite/out-of-domain controls or derived frost
    runtime surfaces are hard-fail states; no silent fallback/default branch is
    allowed.
@@ -3539,7 +3538,7 @@ contract text.
 | `frzng` (`frzng.for`) | Freeze-active branch extension path called by `frostN`; invokes `frznw` when infiltrated/frozen-zone liquid-water freezing is required. | Energy-limited frost-front extension and latent-heat bookkeeping. | `frost.hourly.qsrf_w_m2`, `frost.hourly.quf_w_m2`, `frost.runtime_dfrost`, `frost.runtime_ws_frz`, `frost.runtime_nft` |
 | `frznw` (`frznw.for`) | Layer-local freezing helper called by `frzng`. | Fine-layer freezing time/energy closure and frozen/liquid partition updates. | `frost.runtime_ws_frz`, `frost.runtime_dfrost` (through parent update lineage) |
 | `frwatc` (`frwatc.for`) | Bidirectional handoff routine: `wbtofs=1` maps water-balance state to frost fine-layer state; `wbtofs=0` maps frost-updated fine-layer state back to coarse soil/water-balance state. | Water-state exchange seam between frost routines and water-balance/soil consumers. | `frost.runtime_ws_frz`, soil-water lineage surfaces consumed by `SC-SOIL-001` / `SC-WATBAL-001` |
-| `frsoil` (`frsoil.for`) + `getFreezeCond` (`getfreezecond.for`) | Soil conductivity adjustment path for frost-active conditions; `getFreezeCond` selects frozen-soil coefficient from land-use/plant class; `frsoil` aggregates fine-layer conductivity to layer exports. | Frozen-soil conductivity and infiltration-capacity coupling authority under frost-active state. | `frost.runtime_infcap_frz`, `frost.options.kfactor{1,2,3}`, `frost.options.wintRed` |
+| `frsoil` (`frsoil.for`) + `getFreezeCond` (`getfreezecond.for`) | Soil conductivity adjustment path for frost-active conditions; `getFreezeCond` selects frozen-soil coefficient from `iplant(itype(nowcrp,iplane))` and the plant attributes, not `lanuse`; `frsoil` aggregates fine-layer conductivity to layer exports. | Frozen-soil conductivity and infiltration-capacity coupling authority under frost-active state. | `frost.runtime_infcap_frz`, `frost.options.kfactor{1,2,3}`, `frost.options.wintRed` |
 | `winthd` (`winthd.for`) | Winter report/output helper routine. | Output/reporting surface for winter diagnostics; does not replace runtime boundary authority. | governance/reporting only |
 
 ### SIMIMPL32 Contract-Derived Test Requirements (Frost Scope)
@@ -3561,7 +3560,7 @@ SIMIMPL32 must implement contract-derived tests that demonstrate:
    against layer water while advancing `slfsd`/`slsic`-equivalent stores, not
    advance a scalar `frdp` independently and reconcile layer mass afterward.
 4. Conductivity lineage closure:
-   `frsoil` + `getFreezeCond` land-use coefficient selection remains explicit
+   `frsoil` + `getFreezeCond` resolved plant-type/attribute coefficient selection remains explicit
    and drives frost-active infiltration-capacity coupling exports.
 5. Cross-contract seam closure:
    frost runtime payloads consumed by `SC-SOIL-001`, `SC-RUNOFFPART-001`,
@@ -3983,12 +3982,12 @@ no-regression/conservation gates pass; zero residual closure is not required.
 | `SNOWFREEZE-21N-MELT-OWNER` | SNOW-COE-STAGE3-MELT-OWNER-AUTHORITY-RECONCILIATION package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-093, OBL-SNOWFREEZE-P-066` | `dual-review` | Stage 3 is the sole future melt owner, while implementation remains under hard governance `HOLD`. CoE remains byte-identical compatibility runtime behavior until complete energy, residual-snow, same-substep liquid, linked-ledger, and cutover gates pass atomically. |
 | `SNOWFREEZE-STAGE3-EVALUATION-SHADOW` | SNOW-STAGE3-EVALUATION-SHADOW-AUTHORITY package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-094, OBL-SNOWFREEZE-P-067, OBL-SNOWFREEZE-C-009` | `dual-review` | Two tagged default-off evaluation operators are admitted with evaluator-only custody. Runtime implementation remains under hard governance `HOLD`; cross-interval persistence, seasonal/terminal claims, production consumers, and cutover remain held. |
 | `SNOWFREEZE-STAGE3-SHADOW-OBSERVABILITY` | SNOW-STAGE3-SHADOW-SOLVER-EXTRACTION-AND-OBSERVABILITY package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-095, OBL-SNOWFREEZE-P-068, OBL-SNOWFREEZE-C-010` | `dual-review` | The bounded operators may be realized behind a typed default-off request with enabled-only internal schema-v5 evidence. Exact disabled schema v4, evaluator custody, typed primitive errors, module-size closure, and real-consumer anti-alias reconstruction are binding; persistence, physical chronology, seasonal/terminal claims, production consumers, and cutover remain held. |
-| `SNOWFREEZE-STAGE3-OPERATOR-RECONCILIATION` | SNOW-STAGE3-TURBULENT-CARRIER-LINEAGE-AND-OPERATOR-RECONCILIATION package and canonical reconciliation addendum | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-096, OBL-SNOWFREEZE-P-069, OBL-SNOWFREEZE-C-011` | `flagged-binding-addition` | Additive enabled-only schema-v6 tuples and one shared turbulent solver may expose exact carrier/state lineage for independent `S/F/Q` operator reconciliation; `TOL-SNOWFREEZE-018` and `TOL-SNOWFREEZE-019` remain linked through the invariant and obligations. Exact disabled schema v4, historical schema-v5 semantics, public APIs, all production physics/defaults/outputs, CoE ownership, and seasonal/terminal/cutover holds remain binding; independent science review is mandatory before implementation. |
-| `SNOWFREEZE-STAGE3-PREDECESSOR-BRIDGE` | SNOW-STAGE3-LEGACY-PREDECESSOR-BRIDGE-RECONCILIATION package and forcing-matched correction addendum | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-097, OBL-SNOWFREEZE-P-070, OBL-SNOWFREEZE-C-012` | `flagged-binding-addition` | `TOL-SNOWFREEZE-020` binds all-WY-plus-median predecessor reproduction to the exact S/F/Q forcing hash. Schema v4 supplies aggregate custody only; primitive/causal claims require behavior-neutral instrumented twins. This corrects v129 custody without changing production behavior or any physics/ownership/seasonal/terminal/cutover hold. |
-| `SNOWFREEZE-STAGE3-EVOLVING-CARRIER-PLAUSIBILITY` | SNOW-STAGE3-EVOLVING-STATE-CARRIER-PLAUSIBILITY-RECONCILIATION package and canonical addendum | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-098, OBL-SNOWFREEZE-P-071, OBL-SNOWFREEZE-C-013` | `flagged-binding-addition` | Result-blind four-site characterization separates raw vapor/latent opportunity from bounded transfer and binds exposure/geometry/envelope authority gaps. No production correction, persistence, ownership, or cutover authority. |
-| `SNOWFREEZE-STAGE3-WIND-SOURCE-CUSTODY` | SNOW-STAGE3-WIND-SOURCE-CUSTODY-AND-EXPOSURE-AUTHORITY package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-099, SC-SNOWENERGY-001#INV-SNOWENERGY-033` | `flagged-binding-addition` | Separates raw/source/PMET/virtual-height custody; retained records prove local value lineage while nearby source only reconstructs request/transform semantics. Deployed request/server and site-exposure authority remain missing without fitting, canopy licensing, or production correction. |
-| `SNOWFREEZE-STAGE3-PERSISTENT-ACCUMULATION-SHADOW` | SNOW-STAGE3-PERSISTENT-ACCUMULATION-SHADOW package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-100, OBL-SNOWFREEZE-P-072, OBL-SNOWFREEZE-C-014, TOL-SNOWFREEZE-021` | `flagged-binding-addition` | One typed default-off operator may own private per-lane state, schema-v7 continuity evidence, and snapshot/restore mechanics. Physical efficacy, unresolved recipients, production ownership, and cutover remain held. |
-| `SNOWFREEZE-TERMINAL-ENTHALPY-EVENT` | SNOW-TERMINAL-ENTHALPY-EVENT-NUMERICS package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-101, OBL-SNOWFREEZE-P-073, OBL-SNOWFREEZE-C-015, TOL-SNOWFREEZE-022` | `flagged-binding-addition` | A fingerprint-bound default-off request may extend persistent evaluation into event-local terminal snow numerics with schema-v8 evidence. Receiving surfaces, post-event evolution, production, and cutover remain excluded. |
+| `SNOWFREEZE-STAGE3-OPERATOR-RECONCILIATION` | SNOW-STAGE3-TURBULENT-CARRIER-LINEAGE-AND-OPERATOR-RECONCILIATION package and canonical reconciliation addendum | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-096, OBL-SNOWFREEZE-P-069, OBL-SNOWFREEZE-C-011` | `none` | Bounded dual review accepted 2026-12-02; `TOL-SNOWFREEZE-018` and `TOL-SNOWFREEZE-019`, plus all evaluator-only, physics, ownership, and seasonal/terminal/cutover limits, remain binding. No production correction. |
+| `SNOWFREEZE-STAGE3-PREDECESSOR-BRIDGE` | SNOW-STAGE3-LEGACY-PREDECESSOR-BRIDGE-RECONCILIATION package and forcing-matched correction addendum | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-097, OBL-SNOWFREEZE-P-070, OBL-SNOWFREEZE-C-012` | `none` | Bounded dual review accepted 2026-12-02; exact forcing-hash, aggregate-custody, and all physical/ownership/seasonal/terminal/cutover limits remain binding. |
+| `SNOWFREEZE-STAGE3-EVOLVING-CARRIER-PLAUSIBILITY` | SNOW-STAGE3-EVOLVING-STATE-CARRIER-PLAUSIBILITY-RECONCILIATION package and canonical addendum | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-098, OBL-SNOWFREEZE-P-071, OBL-SNOWFREEZE-C-013` | `none` | Bounded dual review accepted 2026-12-02; exposure/geometry/envelope gaps and all production/persistence/ownership/cutover limits remain binding. |
+| `SNOWFREEZE-STAGE3-WIND-SOURCE-CUSTODY` | SNOW-STAGE3-WIND-SOURCE-CUSTODY-AND-EXPOSURE-AUTHORITY package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-099` | `none` | Bounded dual review accepted 2026-12-02; external SNOWENERGY dependency and deployed/server/site-exposure authority gaps remain binding. |
+| `SNOWFREEZE-STAGE3-PERSISTENT-ACCUMULATION-SHADOW` | SNOW-STAGE3-PERSISTENT-ACCUMULATION-SHADOW package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-100, OBL-SNOWFREEZE-P-072, OBL-SNOWFREEZE-C-014` | `none` | Bounded dual review accepted 2026-12-02; tolerance, efficacy, recipient, production, and cutover limits remain binding. |
+| `SNOWFREEZE-TERMINAL-ENTHALPY-EVENT` | SNOW-TERMINAL-ENTHALPY-EVENT-NUMERICS package | `active` | `maps-to-existing-INV` | `INV-SNOWFREEZE-101, OBL-SNOWFREEZE-P-073, OBL-SNOWFREEZE-C-015` | `none` | Bounded dual review accepted 2026-12-02; tolerance, receiving-surface, post-event, production, and cutover limits remain binding. |
 
 ## Known Gaps
 
@@ -4004,158 +4003,13 @@ no-regression/conservation gates pass; zero residual closure is not required.
 | GAP-SNOWFREEZE-008 | Stage 3 evolving-carrier physical passage lacks resolved GRIDMET/CLI wind exposure, canonical `z/L` versus `(z-d)/L` equation selection, a complete applicable canopy aerodynamic operator, and comparable numeric energy/vapor/stability envelopes. | Blocks plausibility passage and physically interpreted persistent efficacy even when mechanics reconstruction succeeds; does not block `INV-SNOWFREEZE-100` continuity mechanics. | non-promotable until authority/evidence packages close every `NOT_EVALUABLE` field | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-SNOWFREEZE-009 | Surviving WEPPpy records recover exact CLI hashes, stored watershed centroids and GRIDMET-enabled flags, complete daily parquet wind, and parquet-to-CLI equality. Nearby source only statically reconstructs the GRIDMET request/product and shared-series transform; deployed request/code identity, raw response, server pixel/version/day-boundary/fill policy, and authoritative forcing-to-target exposure linkage remain absent. | Blocks wind applicability, physical carrier passage, and physically interpreted persistence; does not block `INV-SNOWFREEZE-100` continuity mechanics or authorize canopy attenuation/production correction. | narrowed `AUTHORITY_MISSING`; non-promotable until remaining deployed/server custody and two-sided exposure authority exist | `[DIRECT][Static] + [DIRECT][Ran] + [INFERENCE][Static]` |
 
-## Default-Off Terminal Receiver Chronology Amendment
-
-`INV-SNOWFREEZE-102` preserves `INV-SNOWFREEZE-101` as evaluation-only and
-admits a separate `terminal_receiver_v1` owner transaction. It advances the
-complete persistent Stage 3 state only to the earliest localized exhaustion
-event `t*`, closes snow ice/cold-content/vapor/liquid/time/energy there, and
-supplies one fingerprint-bound 0 C liquid receipt. It selects the actual
-snow-free vegetation/litter/mineral/frost/water surface from immutable beginning
-receiver state, rebuilds all receiver forcing, and executes V10/LSE-V2/direct
-hydrology only for `dt_remaining = dt_interval - t*`.
-
-The candidate contains snow persistence/dormancy, vegetation, surface liquid,
-LSE, soil thermal/frost, WB14 continuation, infiltration, ponding, overflow,
-routed runon/runoff, and restart lineage and commits them atomically. Snow-side
-failure precedes handoff; after a valid receipt, receiver errors retain their
-canonical internal precedence; cross-owner identity/closure/rollback failure
-is last. Every failure restores exact interval-beginning bytes and predecessor
-IDs. No cleanup error may replace the causative error.
-
-Absolute support identity is `(calendar_day, wall_bin, wall_start,
-wall_end, wall_t*)` and is immutable across retries/restart. The sequential
-`receiver_transaction_id` and predecessor ID establish commit order only and
-must not encode, infer, or replace calendar/wall support. The snow support is
-the half-open interval `[wall_start,wall_t*)`; receiver support is
-`[wall_t*,wall_end)`. `wall_t*=wall_end` has zero receiver duration. A
-cross-midnight interval uses the absolute endpoint date/time: the receiver
-continuation closes the old day at midnight and opens the new day exactly once,
-without changing transaction identity or replaying either half.
-
-Global error precedence is total: (1) request/restart schema and identity,
-(2) snow forcing/domain, (3) snow integration/localization/closure, (4) terminal
-receipt debit-credit-consumed join, (5) receiver selection/forcing, (6) LSE,
-(7) surface-liquid/WB14/infiltration, (8) frost/soil thermal, (9) routing,
-(10) cross-owner closure/commit, and (11) rollback validation. The first
-causative error is always returned. Rollback validation still executes; if it
-fails, its typed diagnostic and before/after hashes are attached as secondary
-context and the transaction is poisoned/uncommittable, but it never replaces
-or masks the first error. When rollback validation itself is the first failure
-(after an otherwise successful candidate rejection test), it is primary.
-
-Restart is valid immediately before/after meltout and at an accepted terminal
-substep boundary. It persists controller/bracket state, elapsed support, owner
-digests, and partial WB14 interval continuation, producing byte-identical
-uninterrupted/restored execution. Cross-midnight lineage advances once.
-Dormancy followed by snowfall begins a new episode without stale operands.
-Rain on snow-side support is snow-event liquid; rain on remaining support is
-rebuilt receiver ingress. Neither aliases retained liquid, melt, runon,
-storage, infiltration, or runoff.
-
-CoE remains production owner and is absent from this candidate. Carrier/forest
-exposure, physical efficacy, qualification, assurance approval, production
-activation, and cutover remain holds. Required vectors cover pre/mid/post
-restart, cross-midnight, rain on both sides, dormancy/reappearance, each actual
-surface, frozen/thawing state, all water routes, injected failure phases, and
-post-event snow-operand poisons.
-
-Restart envelope schema `terminal_receiver_restart_v1` is version `1` and
-deny-unknown-fields. It checkpoints deterministic stage boundaries inside an
-in-progress adaptive attempt or bisection: `stage` is exactly
-`pre_trial|one_full_done|first_half_done|two_half_done|bracketed|bisect_left_done|
-bisect_mid_done|localized|receiver_running|complete`; `attempt_id`, trial start
-state/time, `h`, completed trial result(s), LTE operands, rejection count,
-bracket endpoint times/states/function values, bisection iteration and pending
-midpoint identify the next operation without recomputation or skipping. Resume
-validates the stored stage and continues with its unique next operation.
-
-Every snapshot also stores absolute support identity, elapsed seconds, owner/
-forcing fingerprints, sequential predecessor ID, and
-`terminal_receipt_consumed`. Pre-event stores no bracket and false; localized
-stores the immutable receipt and false until the atomic surface-liquid credit;
-receiver-running/complete store true plus continuation. Version 0 has no
-migration because it lacks attempt/bracket/consumed custody. Unknown version or
-field, impossible stage/operand combination, incomplete bracket/trial,
-inconsistent elapsed/support, fingerprint mismatch, or receipt/consumed
-mismatch rejects before mutation. Canonical bytes round-trip exactly.
-
-## Adaptive Stage-3 lifecycle and batch successor
-
-Version 140 supersedes the active mechanics of `INV-SNOWFREEZE-101/102` and
-their bisection-oriented restart schema. Versions 137 through 139 are rejected historical candidates and are not restored. The old receiver evidence remains
-historical evidence; production authority is now one Stage-3 snow/land-surface
-model whose computational resolution is adaptive compositional microstepping.
-
-`INV-SNOWFREEZE-103` — Every positive Stage-3 physical carrier support is an
-exact integer number of 60-second (`60_000_000_000 ns`) quanta and no
-subminimum remainder is
-executed. A candidate support is evaluated once directly and, when it contains
-at least two quanta, as two positive children that exactly tile it. Rejection
-restarts from immutable complete-owner beginning bytes; acceptance installs the
-composed child-2 ending. At one quantum there is no fabricated split, and the
-same phase/owner transaction is accepted only after exact closures and discrete
-predicates pass.
-
-`INV-SNOWFREEZE-104` — Snow disappears when an accepted microstep ends with
-exact zero ice. One zero-duration event removes only terminating lanes, creates
-one topology-bound produced-unconsumed liquid parcel per lane, consumes each
-parcel exactly once through surface-liquid/WB14 ownership, and continues the
-parent remainder under the snow-free owner. Atmospheric vapor cannot recreate
-snow. Authorized solid precipitation creates a canonical Stage-3 state with
-exact parcel custody, mass, density, enthalpy, represented layers, lane
-identity, replay, and restart semantics.
-
-`INV-SNOWFREEZE-105` — Adaptive execution is batch-shaped. Each candidate
-contains every active lane and advances shared vegetation, LSE, hydrology,
-surface-liquid/WB14, soil-thermal, biogeochemistry, provider, and clock owners
-once. The joint maximum scaled error and exact discrete surfaces decide the
-step. Same-tick terminal lanes form one event group; terminating and surviving
-lanes install states from the same accepted joint candidate. Independent lane
-integration followed by owner merging is forbidden.
-
-`INV-SNOWFREEZE-106` — Restart is additive and may occur only at a sealed
-adaptive operation boundary. It stores parent/support/cursor, next proposal,
-accepted controller history, complete owner set and topology, pending event or
-parcel posture, forcing/provider/GSI state, receipt predecessor chain, and
-clock. It stores no rejected trial. Uninterrupted and restarted executions must
-produce byte-identical ending owners and receipts before/after disappearance,
-receiver consumption, reappearance, and cross-midnight continuation.
-
-The production model has no CoE, fixed-step, legacy-terminal, mass-threshold,
-or alternate-model fallback. Controller proposal and growth constants are
-result-blind and may change computational resolution only. Qualification uses
-the production adaptive controller, not a complete-season 60-second oracle.
-Stable ordinary persistent supports must accept steps substantially larger
-than the 60-second floor.
-
-The 2026-08-27 owner amendment is temporal only: it changes the minimum
-positive support and exact tiling grid from 600 ms to 60 seconds. Every
-conservation, phase-equilibrium, mass/water/energy custody, lane/shared-owner
-topology, receipt, exact rollback, and fail-closed obligation remains
-unchanged. Earlier evidence whose floor, support grid, attempt count, event
-tick, trace, or performance depended on 600-ms quanta is superseded and must
-be rerun. This amendment records no replacement execution.
-
-Required vectors cover stable large-step acceptance; deterministic refinement;
-odd-quantum splits; floor acceptance/rejection; initial-proposal/growth
-invariance; active-set mismatch; the deposition-at-meltout fixture; start,
-interior, and end events; exact rollback at every failure point; same/different
-tick multi-lane events; survivor/terminator shared-owner custody; reappearance;
-restart at every operation boundary; and representative adaptive seasons.
-
-Calibration and identifiability are not applicable to temporal resolution or
-phase projection. Numerical tolerances remain dimension-specific contract
-constants and are validated through invariance and closure tests rather than
-fitted to observations.
-
 ## Revision History
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
-| `2026-08-27` | `140` owner amendment | `Codex` | Replaced the provisional 600-ms adaptive floor with an exact 60-second (`60_000_000_000 ns`) temporal floor. All conservation, custody, phase, topology, receipt, rollback, and fail-closed obligations remain unchanged; stable ordinary supports must accept substantially larger steps. Prior floor-dependent evidence is superseded and awaits rerun. |
-| `2026-08-26` | `140` | `Codex` | Replaced evaluation-only terminal root/receiver authority with the then-selected 600-ms-quantized adaptive compositional production model, joint-lane lifecycle, exact disappearance/liquid/reappearance chronology, and additive adaptive-boundary restart. The 600-ms floor portion is superseded by the 2026-08-27 owner amendment; versions 137-139 remain rejected historical candidates. |
-| `2026-08-19` | `136` | `Codex` | Added separate default-off terminal receiver chronology (`INV-SNOWFREEZE-102`) with actual-surface selection, partial-interval continuation/restart, and atomic all-owner rollback/error precedence; preserved evaluation-only INV-101 and all production/cutover holds. |
+| `2026-12-02` | `138` | `Codex` | Bounded dual-review acceptance clears only the six completed BEI review gates; all evaluator-only, authority, physics, production, persistence, terminal, and cutover holds remain. |
+| `2026-12-01` | `137` | `Codex` | COMPATFROST01 amendment limits the compatibility `ksflag=0` FROSTN suppression to the explicit V9002, declared-and-observed single-OFE/lane, default-no-operation, exact-zero initial frozen-state, SCON-override-absent conjunction. WINTER/snow remains active; no portable parser rule, geometry/state mutation, or broader compatibility change is authorized. The Binding Exposure Index records only local `INV`/`OBL` identifiers; its notes retain the external SNOWENERGY dependency and persistent/terminal tolerance authorities. |
+| `2026-12-01` | `136` | `Codex` | Record scoped FRSOIL scalar-envelope supersession and exact plant selector provenance; add P-074 single-OFE entry-time location receipt custody, preserving separate geometry/equivalence requirements. |
 | `2026-08-07` | `135` | `Codex` | SNOW-TERMINAL-ENTHALPY-EVENT-NUMERICS amendment: added `INV-SNOWFREEZE-101`, `OBL-SNOWFREEZE-P-073`, `OBL-SNOWFREEZE-C-015`, and `TOL-SNOWFREEZE-022`; admitted a fingerprint-bound evaluation-only shallow-snow enthalpy/event request and schema-v8 reconstruction while retaining censored receiving-surface, production, and cutover boundaries. |
 | `2026-08-07` | `134` | `Codex` | SNOW-STAGE3-PERSISTENT-ACCUMULATION-SHADOW amendment: added `INV-SNOWFREEZE-100`, `OBL-SNOWFREEZE-P-072`, `OBL-SNOWFREEZE-C-014`, and `TOL-SNOWFREEZE-021`; authorized an isolated default-off per-lane continuity experiment with atomic snowfall/liquid custody, dormancy/reappearance, schema-v7 evidence, and exact snapshot/restore while retaining every physical-efficacy, recipient, production, and cutover hold. |
 | `2026-08-07` | `133` | `Codex` | WEPPpy provider follow-on: directly proved byte-identical source-run CLI lineage, retained centroids/flags, daily parquet wind, and parquet-to-CLI equality; classified nearby-source request/product/shared-series semantics as static reconstruction and retained the deployed/server and two-sided aerodynamic exposure hold. |

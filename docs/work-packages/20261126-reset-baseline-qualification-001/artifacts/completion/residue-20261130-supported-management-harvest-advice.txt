@@ -1,0 +1,62 @@
+UNADOPTED ADVISER EVIDENCE — /root/residue_projection_advice
+
+**Static proposal only:** no edits or tests. This text is suitable for independent authority review before implementation. All legacy references below use pinned commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70`.
+
+Proposed SC-RESIDUE amendment, supplementing INV-001/008/009/012/020/024 and superseding PL17’s conflicting **cropland** event-pool rules:
+
+> **Cropland management custody.** Track standing mass \(P=rmagt\), cohort ridge/interrill mass \(I_i=rigrm_i\), rill mass \(R_i=rilrm_i\), and buried aboveground mass \(B_i=smrm_i\), in `kg m^-2`. Ground mass is \(G_i=wI_i+(1-w)R_i\), with source-owned \(w=(rspace-width)/rspace\). Ridge and rill states are parallel areal representations; their unweighted sum is not physical inventory. Roots and native S/I/R remain separate.
+>
+> **Initialization and buried decay.** Initialize cropland buried mass as `[initial.terminal_line[1],0,0]`, associated with the initial residue identity. `terminal_line[0]` separately seeds dead roots. No cover-derived fraction or depth distribution is authorized. When admitting buried state as a persistent physical pool, each active cohort uses the executed source update \(B_i'=B_i\,env_i\), where `env_i` is the preceding flat-residue exponential factor, followed by the source `1e-5 kg m^-2` floor. Record every floor increment as numerical mass. The aggregate S compatibility recurrence is neither this buried state nor additional physical inventory from the same seed.
+>
+> **Event order and exports.** After daily decay, floors and FACT, retain the source’s mutually exclusive annual sequence: eligible burn; otherwise cut; otherwise legacy removal. Burn requires `day=jdburn` and `jdburn>=jdharv`; it multiplies standing by `1-fbrnag` and every active ground component by `1-fbrnog`. Removed mass is an explicit export. Cut uses INV-009’s single standing debit and cohort-1 ground credit. Legacy removal requires `manver<98.3` and `day=jdmove`, multiplying all ground components by `1-frmove`; it does not remove standing or buried mass. Do not apply an additional aggregate-S or root transfer. The dated surface-operation branch follows these annual actions. Reconstruct weighted ground mass after each event; do not introduce an extra post-event floor.
+>
+> **Ordinary tillage.** For `manver<98.3` or operation code `<=4`, compute standing loss \(D=P-P\exp(-8.535\,mfo_1^2)\), debit standing and credit both cohort-1 ground components. Snapshot weighted ground masses \(G_i^*\) after this credit. For each cohort, compute
+> \[
+> C_I=\operatorname{bound}_{[0,.999]}[(1-\exp(-cf_iI_i))(1-mfo_i)],
+> \qquad I_i'=-\log(1-C_I)/cf_i,
+> \]
+> and the corresponding rill equation using `rmfo_i`. Then \(G_i'=wI_i'+(1-w)R_i'\) and \(B_i'=B_i+G_i^*-G_i'\). Burial credits the matching residue cohort; it never credits roots.
+>
+> **Modern addition without disturbance, code 10.** First rotate existing ground and buried masses together with their existing identities: oldest receives previous; previous receives current. Preserve the source’s existing merged-oldest convention, including adoption of the previous cohort’s identity. Only afterward install the imported residue identity in cohort 1 and set `I1=R1=G1=resad`. Set `B1=1e-5 kg m^-2`, recording that source numerical seed separately from the external physical addition `resad`. Standing is unchanged. Rotate retained cohort metadata consistently. The baseline’s assignment of imported identity before rotation and omission of buried rotation are explicitly non-authoritative defects.
+>
+> **Modern removal without disturbance, code 11.** Multiply all active ground components by `1-frmove`; record their weighted loss as export. Standing, buried masses and cohort identities remain unchanged.
+>
+> **Unsupported operations.** Codes 12/13 remain typed unsupported branches pending an explicit disturbance/addition/removal algorithm adjudication. Parser acceptance, an absent event in a qualification fixture, or ordinary tillage’s availability does not authorize substitution. This amendment does not select algorithms for other unadmitted operation codes.
+
+These provisions follow [Chapter 9]( /workdir/openWEPP-ecohydrology-reset/references/50201000/chap9.pdf) §9.2.1’s temporal cohort ownership, §9.4’s ordering and §9.5’s management transfers. Exact source anchors are:
+
+- Initialization: `infile.for:787,1348–1353`, `inidat.for:580–590`; disabled guesses at `init1.for:319–327`.
+- Buried daily update: `decomp.for:586–620`; the comment mentioning root-rate decay is inconsistent with the executed `env`.
+- Annual actions: `decomp.for:665–725`; ordinary tillage: `:751–805`.
+- Modern 10/11: `decomp.for:825–852,887–894`; defective addition rotation: `resup.for:292–307`; standard mass-and-identity rotation: `:207–230`.
+
+The cut and modern-10 corrections satisfy [ADR-0024](/workdir/openWEPP-ecohydrology-reset/docs/decisions/0024-reference-implementation-intent-authority.md): clear cohort ownership and conservation determine the intended bookkeeping. **Modern 10’s new buried seed is not an unresolved zero-versus-floor choice:** the source explicitly supplies `1e-5`; honest numerical-mass accounting preserves it without inventing physical input.
+
+Proposed SC-PLANT amendment to INV-004/006/007, with corresponding SC-RESIDUE harvest custody:
+
+> **Retained donor history.** Maintain crop-instance-keyed, validity-bearing `vdmx` and senescence-rotation history. `vdmx` is the last nonsenescence biomass update, not a running maximum. Update it when the existing nonsenescence growth branch updates live biomass; preserve it through senescence. Establish validity only from a justified lifecycle initialization or an observed update. Current biomass, canopy, or a zero default cannot reconstruct missing midseason history.
+>
+> **Actual senescence transfer.** Expose the actual gross live-biomass decrement from the existing growth computation as an immutable transfer operand. Capture biomass immediately before and after that computation’s decline operation; daily net before/after biomass loss is not the donor when growth and decline coexist. Credit this decrement exactly once to both cohort-1 ground components and recompute weighted ground mass. Preserve current growth equations, thresholds and clamps.
+>
+> On the first applicable cropland senescence transition, perform the source residue rotation once, install the current crop identity, initialize its ground components to zero and its buried mass to the explicitly booked `1e-5` numerical seed. Subsequent senescence days do not repeat the rotation.
+>
+> **Annual harvest.** Before the existing harvest reset, retain live biomass \(V\), harvest index `hia`, valid `vdmx`, crop identity and senescence history. Compute exported yield \(Y=hia\cdot vdmx\), residue donor \(D=V-Y\), and \(p=cuthgt/hmax\). Require finite `hmax>0`, `0<=p<=1`, and `0<=Y<=V`; do not silently cap yield or infer missing history.
+>
+> Before-senescence harvest rotates residue cohorts once and installs the current crop. After-senescence harvest uses the already established crop cohort without repeating rotation. Debit the pre-reset live donor through yield plus residue: export \(Y\), credit \(pD\) to standing and \((1-p)D\) to each ground component. Capture and validate transfers before applying the existing reset. A typed reset alone does not authorize treating all removed live biomass as litter.
+>
+> Senescence and harvest transfers update persistent residue state in their actual caller phase. Post-ET growth/harvest transfers first affect the next pre-ET `cv` snapshot; pre-ET residue-management transfers affect the current snapshot. Preview evaluation must not commit duplicate transfers. Native same-day S/I/R deposition retains its existing authority.
+>
+> This annual yield rule does not replace perennial cutting, grazing or stop-date algorithms. Root redistribution and root-model migration are outside this amendment.
+
+Harvest anchors: `grow.for:463–469` (`vdmx`), `:690–706` and `:752–764` (first senescence), `:932–945` (flat credit); `resup.for:174–175,202–280,353–365`; `ptgra.for:257–291` (transfer before reset); `infile.for:547–551` (`cuthgt/hmax`). Chapter 9 Eq.9.2.1–9.2.3 supplies the partition closure.
+
+Required guards/tests:
+
+- Missing/stale crop history, mismatched identities, invalid geometry/fractions/`cf`, impossible yield donors and unsupported events fail before state mutation/publication.
+- Independent mass reconstruction covers cut, burn, removal, weighted tillage, modern-10 rotation/import and each numerical floor.
+- Three distinct nonzero cohorts prove old masses retain their identities; modern 10 preserves old buried inventory plus its declared numerical seed.
+- Growth-plus-decline tests prove gross decline is transferred even when net biomass increases; first/subsequent senescence and pre/post-senescence harvest prove exact-once rotation and transfer.
+- Same-day action precedence, datver gating, pre/post-ET visibility and preview/commit behavior are exercised.
+- Native S/I/R remains unchanged; no aboveground closure result is labeled complete root or frost conformance.
+
+The supported pieces need no new physical law. Codes 12/13 retain a genuine algorithmic choice and remain outside the selected implementation.

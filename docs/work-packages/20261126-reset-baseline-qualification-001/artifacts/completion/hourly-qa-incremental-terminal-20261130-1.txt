@@ -1,0 +1,33 @@
+Secondary QA/evidence review — incremental raw-layer frost-prior custody correction
+
+Scope and identity
+- Reviewer: /root/qa (independent QA/evidence review; source read-only).
+- Reviewed frozen source: 8b079d2bf09a10ffa7caf3ee5ebc574e23e8129e (parent commit; parent owns later evidence-only additions).
+- The reviewed increment contains the raw-layer accessor/builder changes, synthetic-fixture scalar synchronization, WATBAL contract v177 clarification, and two earlier mechanical test repairs. No source was edited by this reviewer.
+- This is a bounded incremental review, not whole-package or release qualification.
+
+Static evidence
+- `DirectLaneFrame::raw_liquid_soil_water_m` derives liquid inventory from persistent layers and fails on an empty layer vector. `direct_production_lane_soil_water` retains finite/nonnegative validation, derives this raw value, and rejects a scalar/raw difference greater than the existing named 1e-9 m aggregate-storage tolerance. It returns the raw physical inventory; it does not normalize the scalar or change the tolerance.
+- Both frost/builder uses in `00a_snow_frost_authority_impl.rs` now consume the guarded raw inventory. The affected regression test proves a 1e-5 m discrepancy is rejected and a 1e-12 m reconciled scalar offset does not become physical water; derived layers preserve the raw inventory to 1e-14 m.
+- The residue fixtures that mutate a physical layer now synchronize the separate scalar from the raw aggregate. This is fixture consistency maintenance, not an oracle/physical-layer predicate change.
+- WATBAL v177 says the raw layer aggregate is the physical frost/builder prior and the scalar remains diagnostic behind the existing guard. It claims no new closure/projection tolerance. The wording matches the code reviewed.
+- The prior warm-cost binary/source at 748e72936 remains valid only for that frozen narrow build/protocol. It is not evidence for the dirty incremental worktree, cold/scaling performance, release, or qualification.
+
+Ran evidence inspected
+- `hourly-p61-before-localization.log`: focused p61 failure at day 1016, residual -1.2616685474142741e-11 mm versus unchanged 1e-11 mm tolerance.
+- `hourly-p61-after-localization.log`: the same focused existing p61 test passes (1/1, 7.205 s) after the raw-custody correction. This is focused evidence only.
+- `hourly-raw-prior-libs-final.log`: 706/706 passed, 21 skipped. `hourly-raw-prior-fmt.log` and `hourly-raw-prior-clippy.log` pass. Earlier raw-prior logs truthfully retain failed intermediate iterations and are not relabeled as success.
+- Reviewer execution `hourly-qa-incremental-contract-20261130-1.log`, worktree WATBAL sha256 a05b2b2096028ae2b33d53666ed44477515cb7ae418db88903e3118f3bc3696a: WATBAL unit lint PASS; strict BEI exits 1 with the inherited 82 rows / 23 deferred science-review follow-ons; committed-only admission exits 1 because SC-EVAP-001 is status in_review, maturity draft. A0 remains HOLD. The admission command cannot qualify the dirty WATBAL worktree and is labeled as such.
+- Reviewer execution `hourly-qa-a0-head-8b079d2bf-20261130-1.log`: exact frozen-head admission from b9094465d to 8b079d2bf exits 1 because SC-EVAP-001 remains `status: in_review`, `maturity: draft`. This supersedes the prior admission command's dirty-WATBAL limitation; A0 remains HOLD at the reviewed source.
+- `hourly-workspace-full-8b079d2bf.log`: exact-source full Nextest run 47d50daf-45f0-4009-8795-50d1f66ffc30 exits 100 after 758.672 s: 2464 passed, 2 failed, 34 skipped. The prior p61 residual and the two mechanical binding/error-precedence failures no longer fail. The only failures are the retained p313 missing baseline-fin guard at day 72 and p102's unsupported sediment inequality.
+- Final release build `hourly-release-final-build.log`/`.jsonl` succeeds in 39.35 s for frozen source 8b079d2bf. The emitted release test binary and durable retained binary independently sha256-match `192e9449b2a0e47bcfc7f030105b2c5569555e7a018e14fced818e5d77461644`.
+- Final frozen cost protocol `hourly-cost-final-*` is valid: one warmup, five batches of 2,000 calls to release-only `hphys0321_fixed_release_cost`, 10,000 measured completed synthetic OFE-days, exit 0. The ignored test calls the full `DirectFrameExecutor::run_day_spans` pipeline on a cloned timed synthetic day and black-boxes it. CPU upper bound (wait4 user+system, including startup/harness/warmup with no subtraction) is 7.629 us/measured OFE-day; wall batches are 8.483544, 7.416469, 7.5590875, 7.068834, and 7.0359285 us/OFE-day; peak child RSS is 19.53515625 MiB. The protocol and source-clean crates/tests/Cargo scope are verified.
+
+Findings
+- HIGH — full workspace was executed at frozen source 8b079d2bf and failed only on the retained p313/p102 blockers. Therefore the bounded incremental repair is supported by exact-head full evidence, but whole-package, release, and qualification remain blocked.
+- HIGH — retained p102 is not waived: its required positive difference between EBE sediment yield and HBP detachment-minus-deposition is an unsupported nonzero-channel-loss characterization. The retained output equals 149.08650289810035 kg on both surfaces; separate channel-output authority/investigation is required. No routing-loss insertion or test/fixture relaxation is supported here.
+- HIGH — missing-fin p313 remains a genuine scientific producer blocker; no fabricated producer or bypass is acceptable.
+- HIGH — A0 / strict-BEI / authentic campaign qualification remain HOLD. WATBAL's unit lint pass does not close its deferred strict BEI rows; SC-EVAP remains draft/in_review and admission-failing.
+
+QA disposition
+No maintainability, test-bypass, tolerance-relaxation, or custody-provenance defect was found in the bounded raw-prior correction. Exact-head full evidence and the frozen release warm-cost protocol support it as an incremental repair. The cost result is limited to the one-OFE warm synthetic direct-day path; it does not establish cold-start, runner, scaling, authentic-input, whole-run, release, or qualification performance. This is not package acceptance, release approval, campaign qualification, or a resolution of p102/p313/contract-admission holds.

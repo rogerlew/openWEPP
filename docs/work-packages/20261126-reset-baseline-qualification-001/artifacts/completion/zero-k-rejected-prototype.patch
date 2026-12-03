@@ -1,0 +1,116 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index b19f9babf..9cf6aaf68 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -64,6 +64,7 @@ pub struct DirectPublicationDayInput {
+     pub winter_frost_outcome: Option<Box<crate::hydrology::DirectWinterFrostPartitionOutcome>>,
+     pub frost_layer_carry_projection: Option<Vec<DirectFrostLayerCarryProjection>>,
+     pub frost_runtime_carry: Option<DirectFrostRuntimeCarry>,
++    pub baseline_idat_capacity_receipt: Option<crate::direct_runtime::no_irs_cap::DirectNoIrsBaselineIdatCapacityReceipt>,
+     /// Evidence-only pre-day frozen store selected by the runner frost authority.
+     pub water_balance_pre_frozen_m: Option<f64>,
+ }
+@@ -88,6 +89,7 @@ impl DirectPublicationDayInput {
+             subsurface_compute_inputs: None,
+             decomposition_inputs: None,
+             residue_partition_inputs: None,
++            baseline_idat_capacity_receipt: None,
+             evapotranspiration_compute_inputs: None,
+             annual_growth_inputs: None,
+             perennial_growth_inputs: None,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs
+index 3a0cc564a..1aa86388e 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs
+@@ -104,6 +104,28 @@ pub struct DirectNoIrsCapProof {
+     active: bool,
+ }
+ 
++/// Opaque runner-to-kernel custody bridge for the strict baseline-IDAT lane.
++#[derive(Debug, Clone, PartialEq)]
++pub struct DirectNoIrsBaselineIdatCapacityReceipt {
++    bound: BoundNoIrsScope,
++    day_index: usize,
++    lane_index: usize,
++    tlive_kg_m2: f64,
++    canopy_cover_fraction: f64,
++}
++
++impl DirectRunFrame {
++    pub fn mint_baseline_idat_capacity_receipt(
++        &self, day_index: usize, lane_index: usize, tlive_kg_m2: f64, canopy_cover_fraction: f64,
++    ) -> Result<DirectNoIrsBaselineIdatCapacityReceipt, DirectRuntimeError> {
++        let bound = self.no_irs_scope.as_deref().ok_or_else(|| invalid("no_irs.missing_run_scope"))?;
++        if lane_index != 0 || day_index >= self.identity.day_count || !tlive_kg_m2.is_finite()
++            || tlive_kg_m2 < 0.0 || !canopy_cover_fraction.is_finite()
++            || !(0.0..=0.999).contains(&canopy_cover_fraction) { return Err(invalid("no_irs.baseline_idat_capacity")); }
++        Ok(DirectNoIrsBaselineIdatCapacityReceipt { bound: bound.clone(), day_index, lane_index, tlive_kg_m2, canopy_cover_fraction })
++    }
++}
++
+ fn invalid(field: &'static str) -> DirectRuntimeError {
+     DirectRuntimeError::DirectDomainViolation { field }
+ }
+@@ -195,6 +217,11 @@ impl DirectPublicationDayInput {
+         ) else {
+             return Ok(());
+         };
++        let daily_zero_k = self.baseline_idat_capacity_receipt.as_ref().is_some_and(|receipt| {
++            receipt.bound == *bound && receipt.day_index == day_index && receipt.lane_index == lane_index
++                && receipt.tlive_kg_m2 == 0.0 && (receipt.tlive_kg_m2 as f32) == 0.0_f32
++                && receipt.canopy_cover_fraction.is_finite()
++        });
+         if !actual_pmet(et)
+             || et.residue_mass_snapshot_day != Some(day_index)
+             || perc.water_balance_cadence != bound.scope.audit.cadence
+@@ -202,7 +229,9 @@ impl DirectPublicationDayInput {
+         {
+             return Ok(());
+         }
+-        let cap = source_cap(snow, self.interception_m, liquid.liquid_input_handoff_m)?;
++        let cap = if daily_zero_k && bound.scope.audit.cadence == DirectWaterBalanceCadence::Daily && et.pmet.is_some() {
++            daily_zero_cap(snow, liquid.liquid_input_handoff_m)?
++        } else { source_cap(snow, self.interception_m, liquid.liquid_input_handoff_m)? };
+         if let Some(active) = cap {
+             self.no_irs_cap_proof = Some(Box::new(DirectNoIrsCapProof {
+                 bound: bound.clone(),
+@@ -218,6 +247,21 @@ impl DirectPublicationDayInput {
+     }
+ }
+ 
++fn daily_zero_cap(snow: &DirectSnowCouplingInputs, liquid: f64) -> Result<Option<bool>, DirectRuntimeError> {
++    snow.mass_transition_ledgers.validate().map_err(DirectRuntimeError::SnowMassTransitionLedger)?;
++    let p = snow.post_winter_rain_m;
++    let m = snow.mass_transition_ledgers.solid_to_liquid().liquid_handoff_m;
++    validate_nonnegative_direct_m("no_irs.post_winter_rain_m", p)?;
++    validate_nonnegative_direct_m("no_irs.routed_melt_m", m)?;
++    validate_nonnegative_direct_m("no_irs.liquid_handoff_m", liquid)?;
++    let hourly = sum_nonnegative_direct_m("no_irs.hourly_routed_melt_m", &snow.hourly_routed_melt_m)?;
++    if (hourly - m).abs() > WB11_ZERO_THRESHOLD || (liquid - (p + m)).abs() > WB11_ZERO_THRESHOLD { return Err(invalid("no_irs.daily_zero_k_source_closure")); }
++    let u64 = (p + 1e-8_f64) + m;
++    let u32 = ((p as f32) + 1e-8_f32) + (m as f32);
++    if !u64.is_finite() || !u32.is_finite() { return Err(invalid("no_irs.daily_zero_k_threshold")); }
++    Ok((u64 <= 1e-6 && u32 <= 1e-6_f32).then_some(false))
++}
++
+ pub(super) fn actual_pmet(et: &DirectEvapotranspirationComputeInputs) -> bool {
+     et.pmet_compute.is_some() || et.pmet.is_some()
+ }
+diff --git a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
+index 495c350ff..c3465ace2 100644
+--- a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
++++ b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
+@@ -714,6 +714,13 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+         apply_direct_production_frost_context(&mut day_input, frost_context);
+         day_input.frost_runtime_carry =
+             direct_publication_frost_runtime_carry_from_lane_state(&lane.winter_column.frost);
++        if let Some(receipt) = baseline_idat_tlive_receipt {
++            day_input.baseline_idat_capacity_receipt = Some(
++                frame.mint_baseline_idat_capacity_receipt(
++                    day_index, lane_index, receipt.tlive_kg_m2, receipt.canopy_cover_fraction,
++                ).map_err(|source| direct_publication_runtime_error(&source))?,
++            );
++        }
+         day_input.bind_no_irs_cap_source(frame, day_index, lane_index)
+             .map_err(|source| direct_publication_runtime_error(&source))?;
+         maybe_write_r7h_direct_production_snow_trace(

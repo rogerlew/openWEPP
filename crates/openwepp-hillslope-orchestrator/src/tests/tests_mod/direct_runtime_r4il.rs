@@ -432,22 +432,24 @@ fn r4l_sums_direct_hourly_saturation_carry_when_r4o_has_run() {
     let mut hourly_saturation_carry_m = [0.0_f64; 24];
     hourly_saturation_carry_m[0] = 0.00625;
     hourly_saturation_carry_m[7] = 0.000_456_939;
-    day.subsurface_compute_shadow_projection = Some(DirectSubsurfaceComputeShadowProjection {
-        lane_index: day.lane_index,
-        day_index: day.day_index,
-        soil_water_before_m: 0.0,
-        soil_water_after_m: 0.0,
-        lateral_flow_m: 0.0,
-        tile_drainage_m: 0.0,
-        subsurface_loss_m: 0.0,
-        lateral_target_m: 0.0,
-        drainage_target_m: 0.0,
-        lateral_capacity_m: 0.0,
-        hourly_lateral_carry_m: [0.0_f64; 24],
-        hourly_saturation_carry_m,
-        layer_state_after: Vec::new(),
-        lateral_layer_withdrawal_m: Vec::new(),
-    });
+    day.subsurface_compute_shadow_projection =
+        Some(Box::new(DirectSubsurfaceComputeShadowProjection {
+            interleaved_ledger: None,
+            lane_index: day.lane_index,
+            day_index: day.day_index,
+            soil_water_before_m: 0.0,
+            soil_water_after_m: 0.0,
+            lateral_flow_m: 0.0,
+            tile_drainage_m: 0.0,
+            subsurface_loss_m: 0.0,
+            lateral_target_m: 0.0,
+            drainage_target_m: 0.0,
+            lateral_capacity_m: 0.0,
+            hourly_lateral_carry_m: [0.0_f64; 24],
+            hourly_saturation_carry_m,
+            layer_state_after: Vec::new(),
+            lateral_layer_withdrawal_m: Vec::new(),
+        }));
 
     let report = day
         .run_r4l_saturation_addback_span()
@@ -475,22 +477,24 @@ fn r4l_rejects_conflicting_saturation_handoff_when_hourly_carry_exists() {
     let mut day = r4il_seed_day();
     day.saturation_addback_inputs
         .surface_saturation_runoff_handoff_m = 0.01;
-    day.subsurface_compute_shadow_projection = Some(DirectSubsurfaceComputeShadowProjection {
-        lane_index: day.lane_index,
-        day_index: day.day_index,
-        soil_water_before_m: 0.0,
-        soil_water_after_m: 0.0,
-        lateral_flow_m: 0.0,
-        tile_drainage_m: 0.0,
-        subsurface_loss_m: 0.0,
-        lateral_target_m: 0.0,
-        drainage_target_m: 0.0,
-        lateral_capacity_m: 0.0,
-        hourly_lateral_carry_m: [0.0_f64; 24],
-        hourly_saturation_carry_m: [0.0_f64; 24],
-        layer_state_after: Vec::new(),
-        lateral_layer_withdrawal_m: Vec::new(),
-    });
+    day.subsurface_compute_shadow_projection =
+        Some(Box::new(DirectSubsurfaceComputeShadowProjection {
+            interleaved_ledger: None,
+            lane_index: day.lane_index,
+            day_index: day.day_index,
+            soil_water_before_m: 0.0,
+            soil_water_after_m: 0.0,
+            lateral_flow_m: 0.0,
+            tile_drainage_m: 0.0,
+            subsurface_loss_m: 0.0,
+            lateral_target_m: 0.0,
+            drainage_target_m: 0.0,
+            lateral_capacity_m: 0.0,
+            hourly_lateral_carry_m: [0.0_f64; 24],
+            hourly_saturation_carry_m: [0.0_f64; 24],
+            layer_state_after: Vec::new(),
+            lateral_layer_withdrawal_m: Vec::new(),
+        }));
 
     assert_eq!(
         day.run_r4l_saturation_addback_span()
@@ -789,5 +793,41 @@ fn assert_r4il_runoff_anti_aliases(
     assert_ne!(
         expected_state.q_runoff_m.to_bits(),
         day.water_ledger.diagnostic_residual_m.to_bits()
+    );
+}
+
+#[test]
+fn hphys0321_wb14_retention_has_exactly_one_layer_ingress_owner() {
+    let _guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut day = r4il_seed_day();
+    run_r4il_producers(&mut day);
+    assert_eq!(day.infiltration_depression.cumulative_infiltration_m, 0.25);
+    assert_eq!(
+        day.infiltration_depression.depression_storage_delta_m,
+        0.0625
+    );
+    let before: f64 = day
+        .percolation_inputs
+        .layers
+        .iter()
+        .map(|l| l.theta_m)
+        .sum();
+    day.run_r4m_percolation_span().unwrap();
+    let after: f64 = day
+        .percolation
+        .layer_state_after
+        .iter()
+        .map(|l| l.theta_m)
+        .sum();
+    assert!(
+        (after + day.percolation.deep_seepage_m - before - 0.3125).abs() < 1e-12,
+        "WB14 retained .0625m must enter soil, not vanish or form a second store"
+    );
+    assert_eq!(day.runoff_partition_inputs.cumulative_infiltration_m, 0.25);
+    assert_eq!(
+        day.runoff_partition_inputs.depression_storage_delta_m,
+        0.0625
     );
 }

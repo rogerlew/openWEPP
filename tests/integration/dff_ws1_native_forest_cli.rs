@@ -2,17 +2,12 @@
 //! (`ow-lanuse-1`) hillslope through the production hillslope runner and prove
 //! it parses, reconciles against its disturbed `.sol` policy, resolves an
 //! explicit PMET record (no compatibility fallback), and produces outputs.
-//! The shared production seed installs `OPENWEPP_SNOW_FREE_LSE_V3`; accepted
-//! frozen-litter supports must retain and replay an
-//! `OPENWEPP_FOREST_LITTER_PHASE_RECEIPT_V1` before this fixture can publish.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-use openwepp_runner::{HillslopeRunRequest, SidecarPolicy};
-
-mod common;
+use openwepp_runner::{HillslopeRunRequest, SidecarPolicy, execute_hillslope_run};
 
 fn runner_execution_lock() -> &'static Mutex<()> {
     static RUN_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
@@ -68,7 +63,7 @@ fn native_forest_hillslope_runs_end_to_end_with_pmet_hit_and_reconciliation() {
     // `ow-lanuse-1` `.man` parses, the `.man` forest class reconciles with the
     // `.sol` `DisturbedPolicy` (luse=forest), the PMET record resolves, the
     // forest projection emits the growth-symbol surface, and the kernel runs.
-    let report = common::execute_with_complete_stage3_owner_seed(
+    let report = execute_hillslope_run(
         &HillslopeRunRequest {
             run_dir: run_dir.clone(),
             run_file: PathBuf::from("p2.run.toml"),

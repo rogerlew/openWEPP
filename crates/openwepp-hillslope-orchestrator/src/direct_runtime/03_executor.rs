@@ -12,19 +12,6 @@ struct DirectExecutionCounters {
     phase_hold_counts: [u64; DIRECT_PHASE_COUNT],
 }
 
-#[allow(clippy::enum_variant_names)]
-enum DirectPublicationDayHook<'a> {
-    ProjectedDay {
-        lane_index: usize,
-        input: &'a DirectPublicationDayInput,
-        frame: &'a DirectDayFrame,
-    },
-    CompleteDay {
-        day_index: usize,
-    },
-    CommittedDay,
-}
-
 impl DirectExecutionCounters {
     fn record_span(
         &mut self,
@@ -127,7 +114,7 @@ impl DirectFrameExecutor {
         // D15A: the active owner is a publication-stream integration; a
         // skeleton run with the selector present would silently not route,
         // which is exactly the shadow-only-activation shape rev 27 forbids.
-        if frame.laned_active.is_some() && frame.snow_stage3_v11_attachment.is_none() {
+        if frame.laned_active.is_some() {
             return Err(DirectRuntimeError::DirectKernelGuardFailure {
                 phase: "laned_active_selector",
                 detail: "the skeleton executor does not support the active routing owner; use the publication stream".to_string(),
@@ -169,7 +156,7 @@ impl DirectFrameExecutor {
                     phase_view_count += 1;
                     counters.record_phase_status(phase, Self::phase_lifecycle_status(phase));
                 }
-                if Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)? {
+                if Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)?.is_some() {
                     counters.record_dynamic_transfer_publication();
                 }
                 if Self::publish_erosion_inflow_to_downstream(frame, &day_frame)? {
@@ -319,759 +306,45 @@ impl DirectFrameExecutor {
         ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
         S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
     {
-        self.run_publication_stream_with_stage3_day_preparation_and_day_hook(
+        self.run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
             frame,
             metadata,
-            Self::reject_unprepared_stage3_attachment,
             build_day_input,
             consume_row,
-            |_| Ok(()),
+            |_frame, _day_index, _lane_index| {},
         )
     }
 
-    /// Execute the production publication stream with one mutable Stage-3
-    /// preparation boundary per complete scheduler day.
-    ///
-    /// `prepare_stage3_day` runs before the first lane input for that day. The
-    /// staged Stage-3 candidate is committed only after every lane and the
-    /// complete-day boundary have succeeded. The closure is runner-owned so
-    /// sealed provider/GSI supports can be constructed just in time without
-    /// exposing a snow-model selector.
+    /// Observe a day only after its normal frame commit succeeds.  This keeps
+    /// narrow runner-owned receipts (which are not water stores) inside the
+    /// same transaction boundary as the carried frame state.
     #[allow(clippy::too_many_lines)]
-    pub fn run_publication_stream_with_stage3_day_preparation_and_interleaved_day_inputs_and_day_frames<
-        F,
-        P,
-        S,
-    >(
+    pub fn run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer<F, S, C>(
         &self,
         frame: &mut DirectRunFrame,
         metadata: DirectPublicationRunMetadata,
-        prepare_stage3_day: P,
-        build_day_input: F,
-        consume_row: S,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-    {
-        self.run_publication_stream_with_stage3_day_preparation_and_day_hook(
-            frame,
-            metadata,
-            prepare_stage3_day,
-            build_day_input,
-            consume_row,
-            |_| Ok(()),
-        )
-    }
-
-    /// Stream a constitutive Stage-3 run against a cloned frame and archive
-    /// each complete day only after every retained lane row has been accepted
-    /// by the caller. The original frame is installed only after the complete
-    /// run succeeds; external sinks therefore must remain transaction-private
-    /// until this method returns successfully.
-    pub fn run_atomic_publication_stream_with_stage3_day_preparation_and_committed_day_archive<
-        F,
-        P,
-        S,
-        A,
-    >(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        prepare_stage3_day: P,
-        build_day_input: F,
-        consume_row: S,
-        archive_committed_day: A,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-        A: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-    {
-        let mut candidate = frame.clone();
-        let execution = self
-            .run_publication_stream_with_stage3_day_preparation_and_day_hook_and_archive(
-                &mut candidate,
-                metadata,
-                prepare_stage3_day,
-                build_day_input,
-                consume_row,
-                |_| Ok(()),
-                archive_committed_day,
-            )?;
-        *frame = candidate;
-        Ok(execution)
-    }
-
-    /// Execute the ordinary scheduler into an immutable publication batch.
-    /// The external sink is intentionally absent from this transaction: the
-    /// caller receives rows only after the candidate frame and any persistent
-    /// Stage-3 shadow attachment have committed.
-    pub fn run_publication_batch_with_interleaved_day_inputs_and_day_frames<F>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        build_day_input: F,
-    ) -> Result<DirectPublicationBatchExecution, DirectRuntimeError>
-    where
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-    {
-        let mut candidate = frame.clone();
-        let mut rows = Vec::<(DirectPublicationDayRow, DirectDayFrame)>::new();
-        let execution = self.run_publication_stream_with_interleaved_day_inputs_and_day_frames(
-            &mut candidate,
-            metadata.clone(),
-            build_day_input,
-            |row, day_frame| {
-                rows.push((row.clone(), day_frame.clone()));
-                Ok(())
-            },
-        )?;
-        *frame = candidate;
-        Ok(DirectPublicationBatchExecution {
-            report: execution.report,
-            identity: execution.identity,
-            metadata,
-            rows,
-        })
-    }
-
-    /// Execute an atomic production publication batch with one runner-owned
-    /// Stage-3 preparation boundary per complete scheduler day.
-    ///
-    /// The cloned frame preserves whole-run rollback: neither a prepared
-    /// Stage-3 candidate nor ordinary day owners are installed if any later
-    /// day or lane fails.
-    pub fn run_publication_batch_with_stage3_day_preparation_and_interleaved_day_inputs_and_day_frames<
-        F,
-        P,
-    >(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        prepare_stage3_day: P,
-        build_day_input: F,
-    ) -> Result<DirectPublicationBatchExecution, DirectRuntimeError>
-    where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-    {
-        let mut candidate = frame.clone();
-        let mut rows = Vec::<(DirectPublicationDayRow, DirectDayFrame)>::new();
-        let execution = self
-            .run_publication_stream_with_stage3_day_preparation_and_interleaved_day_inputs_and_day_frames(
-                &mut candidate,
-                metadata.clone(),
-                prepare_stage3_day,
-                build_day_input,
-                |row, day_frame| {
-                    rows.push((row.clone(), day_frame.clone()));
-                    Ok(())
-                },
-            )?;
-        *frame = candidate;
-        Ok(DirectPublicationBatchExecution {
-            report: execution.report,
-            identity: execution.identity,
-            metadata,
-            rows,
-        })
-    }
-
-    /// Run the ordinary direct scheduler with an explicitly supplied Child 2C
-    /// terminal handoff candidate. The candidate is staged against a cloned
-    /// frame/runtime, and rows are released only after the complete owner/day
-    /// commit succeeds. No normal selector invokes this method.
-    #[cfg(test)]
-    pub fn run_publication_stream_with_snow_stage3_terminal_handoff<F, B, S>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        build_day_input: F,
-        mut build_handoff: B,
-        mut consume_row: S,
-        runtime: &mut crate::snow_stage3_terminal_handoff::SnowStage3HandoffRuntime,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        B: FnMut(
-            usize,
-            usize,
-            &DirectPublicationDayInput,
-            &DirectDayFrame,
-        ) -> Result<
-            Option<crate::snow_stage3_terminal_handoff::SnowStage3TerminalHandoffRequest>,
-            DirectRuntimeError,
-        >,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-    {
-        if frame.laned_active.is_some() {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "snow_stage3_terminal_handoff.laned_active_unsupported",
-            });
-        }
-        let mut production_candidate = frame.clone();
-        let mut runtime_candidate = runtime.clone();
-        let mut buffered_rows = Vec::<(DirectPublicationDayRow, DirectDayFrame)>::new();
-        let mut pending_handoff = false;
-        let execution = self.run_publication_stream_with_day_hook(
-            &mut production_candidate,
-            metadata,
-            build_day_input,
-            |row, day_frame| {
-                buffered_rows.push((row.clone(), day_frame.clone()));
-                Ok(())
-            },
-            |event| match event {
-                DirectPublicationDayHook::ProjectedDay {
-                    lane_index,
-                    input,
-                    frame: day_frame,
-                } => {
-                    if pending_handoff {
-                        return Err(DirectRuntimeError::DirectDomainViolation {
-                            field: "snow_stage3_terminal_handoff.multiple_pending",
-                        });
-                    }
-                    if let Some(request) =
-                        build_handoff(lane_index, day_frame.day_index, input, day_frame)?
-                    {
-                        runtime_candidate.stage(request).map_err(|error| {
-                            DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.stage",
-                                detail: error.to_string(),
-                            }
-                        })?;
-                        pending_handoff = true;
-                    }
-                    Ok(())
-                }
-                DirectPublicationDayHook::CommittedDay => {
-                    if pending_handoff {
-                        runtime_candidate.commit_pending().map_err(|error| {
-                            DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.commit",
-                                detail: error.to_string(),
-                            }
-                        })?;
-                        pending_handoff = false;
-                    }
-                    Ok(())
-                }
-                DirectPublicationDayHook::CompleteDay { day_index: _ } => Ok(()),
-            },
-        )?;
-        if pending_handoff {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "snow_stage3_terminal_handoff.uncommitted_candidate",
-            });
-        }
-        for (row, day_frame) in &buffered_rows {
-            consume_row(row, day_frame)?;
-        }
-        *frame = production_candidate;
-        *runtime = runtime_candidate;
-        Ok(execution)
-    }
-
-    /// Runs the opt-in Child 2C path with a typed, two-phase owner executor.
-    ///
-    /// The owner executor is cloned before any candidate work. Its concrete
-    /// V11/LSE/BGC/soil-thermal stage is therefore discarded together with the
-    /// cloned scheduler/runtime on any failure; only after the day frame and
-    /// terminal runtime candidate are committed does the owner candidate
-    /// receive its commit callback.
-    #[allow(clippy::too_many_arguments)]
-    #[cfg(test)]
-    pub fn run_publication_stream_with_snow_stage3_terminal_handoff_and_owner_executor<F, B, O, S>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        build_day_input: F,
-        mut build_handoff: B,
-        mut consume_row: S,
-        runtime: &mut crate::snow_stage3_terminal_handoff::SnowStage3HandoffRuntime,
-        owner_executor: &mut O,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        B: FnMut(
-            usize,
-            usize,
-            &DirectPublicationDayInput,
-            &DirectDayFrame,
-        ) -> Result<
-            Option<crate::snow_stage3_terminal_handoff::SnowStage3TerminalHandoffRequest>,
-            DirectRuntimeError,
-        >,
-        O: crate::snow_stage3_terminal_handoff::SnowStage3OwnerExecutor,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-    {
-        if frame.laned_active.is_some() {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "snow_stage3_terminal_handoff.laned_active_unsupported",
-            });
-        }
-        let mut production_candidate = frame.clone();
-        let mut runtime_candidate = runtime.clone();
-        let mut owner_candidate = owner_executor.clone();
-        let mut buffered_rows = Vec::<(DirectPublicationDayRow, DirectDayFrame)>::new();
-        let mut pending_handoff = false;
-        let execution = self.run_publication_stream_with_day_hook(
-            &mut production_candidate,
-            metadata,
-            build_day_input,
-            |row, day_frame| {
-                buffered_rows.push((row.clone(), day_frame.clone()));
-                Ok(())
-            },
-            |event| match event {
-                DirectPublicationDayHook::ProjectedDay {
-                    lane_index,
-                    input,
-                    frame: day_frame,
-                } => {
-                    if pending_handoff {
-                        return Err(DirectRuntimeError::DirectDomainViolation {
-                            field: "snow_stage3_terminal_handoff.multiple_pending",
-                        });
-                    }
-                    if let Some(mut request) =
-                        build_handoff(lane_index, day_frame.day_index, input, day_frame)?
-                    {
-                        let owner_receipt = owner_candidate
-                            .stage_owner_execution(&request)
-                            .map_err(|error| DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.owner_stage",
-                                detail: format!("{error:?}: {error}"),
-                            })?;
-                        owner_receipt.validate().map_err(|error| {
-                            DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.owner_receipt",
-                                detail: error.to_string(),
-                            }
-                        })?;
-                        request.ending_owners = owner_receipt.ending_owners.clone();
-                        request.owner_execution = owner_receipt;
-                        runtime_candidate.stage(request).map_err(|error| {
-                            DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.stage",
-                                detail: error.to_string(),
-                            }
-                        })?;
-                        pending_handoff = true;
-                    }
-                    Ok(())
-                }
-                DirectPublicationDayHook::CommittedDay => {
-                    if pending_handoff {
-                        runtime_candidate.commit_pending().map_err(|error| {
-                            DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.commit",
-                                detail: error.to_string(),
-                            }
-                        })?;
-                        owner_candidate.commit_owner_execution().map_err(|error| {
-                            DirectRuntimeError::DirectKernelGuardFailure {
-                                phase: "snow_stage3_terminal_handoff.owner_commit",
-                                detail: format!("{error:?}: {error}"),
-                            }
-                        })?;
-                        pending_handoff = false;
-                    }
-                    Ok(())
-                }
-                DirectPublicationDayHook::CompleteDay { day_index: _ } => Ok(()),
-            },
-        )?;
-        if pending_handoff {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "snow_stage3_terminal_handoff.uncommitted_candidate",
-            });
-        }
-        for (row, day_frame) in &buffered_rows {
-            consume_row(row, day_frame)?;
-        }
-        *frame = production_candidate;
-        *runtime = runtime_candidate;
-        *owner_executor = owner_candidate;
-        Ok(execution)
-    }
-
-    /// Runs the normal production stream while advancing an explicitly
-    /// supplied, isolated V9 shadow once per complete OFE day.
-    ///
-    /// This operation is not selected by the runner and does not publish or
-    /// commit shadow state into `frame`.
-    pub fn run_publication_stream_with_v9_real_consumer_shadow<F, V, S>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        build_day_input: F,
-        mut build_shadow_day_input: V,
-        mut consume_row: S,
-        shadow: &mut crate::v9_real_consumer_shadow::DirectV9RealConsumerShadow,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        V: FnMut(
-            usize,
-            &[DirectDayFrame],
-            &[DirectPublicationDayInput],
-        ) -> Result<
-            crate::v9_real_consumer_shadow::DirectV9ShadowDayInput,
-            DirectRuntimeError,
-        >,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-    {
-        if frame.laned_active.is_some() {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "v9_shadow.laned_active_unsupported",
-            });
-        }
-        let mut production_candidate = frame.clone();
-        let mut shadow_candidate = shadow.clone();
-        let mut projected_inputs = Vec::with_capacity(production_candidate.identity.lane_count);
-        let mut projected_frames = Vec::with_capacity(production_candidate.identity.lane_count);
-        let mut buffered_rows = Vec::<(DirectPublicationDayRow, DirectDayFrame)>::new();
-        let execution = self.run_publication_stream_with_day_hook(
-            &mut production_candidate,
-            metadata,
-            build_day_input,
-            |row, frame| {
-                buffered_rows.push((row.clone(), frame.clone()));
-                Ok(())
-            },
-            |event| match event {
-                DirectPublicationDayHook::ProjectedDay {
-                    lane_index,
-                    input,
-                    frame,
-                } => {
-                    if lane_index != projected_inputs.len() {
-                        return Err(DirectRuntimeError::DirectDomainViolation {
-                            field: "v9_shadow.repository_day_input_order",
-                        });
-                    }
-                    projected_inputs.push(input.clone());
-                    projected_frames.push(frame.clone());
-                    Ok(())
-                }
-                DirectPublicationDayHook::CompleteDay { day_index } => {
-                    let shadow_input =
-                        build_shadow_day_input(day_index, &projected_frames, &projected_inputs)?;
-                    let immutable_shadow_frame = shadow_candidate.hydrology_frame().clone();
-                    shadow_candidate
-                        .execute_day(
-                            &immutable_shadow_frame,
-                            &projected_frames,
-                            &projected_inputs,
-                            &shadow_input,
-                        )
-                        .map_err(|error| DirectRuntimeError::V9RealConsumerShadowFailure {
-                            category: error.category(),
-                            detail: error.to_string(),
-                        })?;
-                    projected_inputs.clear();
-                    projected_frames.clear();
-                    Ok(())
-                }
-                DirectPublicationDayHook::CommittedDay => Ok(()),
-            },
-        )?;
-        for (row, day_frame) in &buffered_rows {
-            consume_row(row, day_frame)?;
-        }
-        *frame = production_candidate;
-        *shadow = shadow_candidate;
-        Ok(execution)
-    }
-
-    /// Runs the production stream while advancing an isolated V10 owner set
-    /// from the repository-sealed GSI/forcing capability once per complete day.
-    /// The runner has no selector for this default-off evidence seam.
-    pub fn run_publication_stream_with_v10_prepared_shadow<F, V, S>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        build_day_input: F,
-        mut prepare_shadow_day: V,
-        mut consume_row: S,
-        shadow: &mut crate::v9_real_consumer_shadow::DirectV10RealConsumerShadow,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        V: FnMut(
-            usize,
-            &[DirectDayFrame],
-            &[DirectPublicationDayInput],
-            &crate::v9_real_consumer_shadow::DirectV10RealConsumerShadow,
-        ) -> Result<
-            (
-                crate::runtime_inputs::PreparedSnowFreeGsiDayV1,
-                crate::v9_real_consumer_shadow::DirectV10ShadowDayInput,
-            ),
-            DirectRuntimeError,
-        >,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-    {
-        if frame.laned_active.is_some() {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "v10_shadow.laned_active_unsupported",
-            });
-        }
-        let mut production_candidate = frame.clone();
-        let mut shadow_candidate = shadow.clone();
-        let mut projected_inputs = Vec::with_capacity(production_candidate.identity.lane_count);
-        let mut projected_frames = Vec::with_capacity(production_candidate.identity.lane_count);
-        let mut buffered_rows = Vec::<(DirectPublicationDayRow, DirectDayFrame)>::new();
-        let execution = self.run_publication_stream_with_day_hook(
-            &mut production_candidate,
-            metadata,
-            build_day_input,
-            |row, day_frame| {
-                buffered_rows.push((row.clone(), day_frame.clone()));
-                Ok(())
-            },
-            |event| match event {
-                DirectPublicationDayHook::ProjectedDay {
-                    lane_index,
-                    input,
-                    frame,
-                } => {
-                    if lane_index != projected_inputs.len() {
-                        return Err(DirectRuntimeError::DirectDomainViolation {
-                            field: "v10_shadow.repository_day_input_order",
-                        });
-                    }
-                    projected_inputs.push(input.clone());
-                    projected_frames.push(frame.clone());
-                    Ok(())
-                }
-                DirectPublicationDayHook::CompleteDay { day_index } => {
-                    let (prepared, template) = prepare_shadow_day(
-                        day_index,
-                        &projected_frames,
-                        &projected_inputs,
-                        &shadow_candidate,
-                    )?;
-                    let immutable_shadow_frame = shadow_candidate.hydrology_frame().clone();
-                    shadow_candidate
-                        .execute_prepared_gsi_day(
-                            &immutable_shadow_frame,
-                            &projected_frames,
-                            &projected_inputs,
-                            prepared,
-                            template,
-                        )
-                        .map_err(|error| DirectRuntimeError::V9RealConsumerShadowFailure {
-                            category: error.category(),
-                            detail: error.to_string(),
-                        })?;
-                    projected_inputs.clear();
-                    projected_frames.clear();
-                    Ok(())
-                }
-                DirectPublicationDayHook::CommittedDay => Ok(()),
-            },
-        )?;
-        for (row, day_frame) in &buffered_rows {
-            consume_row(row, day_frame)?;
-        }
-        *frame = production_candidate;
-        *shadow = shadow_candidate;
-        Ok(execution)
-    }
-
-    fn run_publication_stream_with_day_hook<F, S, H>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        build_day_input: F,
-        consume_row: S,
-        run_day_shadow: H,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-        H: FnMut(DirectPublicationDayHook<'_>) -> Result<(), DirectRuntimeError>,
-    {
-        self.run_publication_stream_with_stage3_day_preparation_and_day_hook(
-            frame,
-            metadata,
-            Self::reject_unprepared_stage3_attachment,
-            build_day_input,
-            consume_row,
-            run_day_shadow,
-        )
-    }
-
-    /// Compatibility adapter for callers that do not own Stage-3 provider
-    /// preparation. It preserves the established publication API only when no
-    /// constitutive Stage-3 attachment is installed; an installed attachment
-    /// must use the explicit mutable day-preparation API and cannot be skipped.
-    fn reject_unprepared_stage3_attachment(
-        frame: &mut DirectRunFrame,
-        _day_index: usize,
-    ) -> Result<(), DirectRuntimeError> {
-        if frame.snow_stage3_v11_attachment.is_some() {
-            return Err(DirectRuntimeError::DirectKernelGuardFailure {
-                phase: "snow_stage3_v11.scheduler_prepare",
-                detail: "installed Stage-3 attachment requires the explicit day-preparation publication API".into(),
-            });
-        }
-        Ok(())
-    }
-
-    #[allow(clippy::too_many_lines)]
-    fn run_publication_stream_with_stage3_day_preparation_and_day_hook<F, P, S, H>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        prepare_stage3_day: P,
-        build_day_input: F,
-        consume_row: S,
-        run_day_shadow: H,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-        H: FnMut(DirectPublicationDayHook<'_>) -> Result<(), DirectRuntimeError>,
-    {
-        self.run_publication_stream_with_stage3_day_preparation_and_day_hook_and_archive(
-            frame,
-            metadata,
-            prepare_stage3_day,
-            build_day_input,
-            consume_row,
-            run_day_shadow,
-            |_, _| Ok(()),
-        )
-    }
-
-    fn run_publication_stream_with_stage3_day_preparation_and_day_hook_and_archive<F, P, S, H, A>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        prepare_stage3_day: P,
-        build_day_input: F,
-        consume_row: S,
-        run_day_shadow: H,
-        archive_committed_day: A,
-    ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
-    where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-        F: FnMut(
-            &DirectRunFrame,
-            usize,
-            usize,
-        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
-        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-        H: FnMut(DirectPublicationDayHook<'_>) -> Result<(), DirectRuntimeError>,
-        A: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
-    {
-        self.run_publication_stream_with_stage3_day_preparation_and_commit_hook(
-            frame,
-            metadata,
-            prepare_stage3_day,
-            build_day_input,
-            consume_row,
-            run_day_shadow,
-            |frame, _day_index, publication_inputs| {
-                frame.commit_snow_stage3_shadow(publication_inputs)
-            },
-            archive_committed_day,
-        )
-    }
-
-    #[allow(clippy::too_many_lines)]
-    fn run_publication_stream_with_stage3_day_preparation_and_commit_hook<F, P, S, H, C, A>(
-        &self,
-        frame: &mut DirectRunFrame,
-        metadata: DirectPublicationRunMetadata,
-        mut prepare_stage3_day: P,
         mut build_day_input: F,
         mut consume_row: S,
-        mut run_day_shadow: H,
-        mut commit_stage3_day: C,
-        mut archive_committed_day: A,
+        mut observe_commit: C,
     ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
     where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
         F: FnMut(
             &DirectRunFrame,
             usize,
             usize,
         ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
         S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-        H: FnMut(DirectPublicationDayHook<'_>) -> Result<(), DirectRuntimeError>,
-        C: FnMut(
-            &mut DirectRunFrame,
-            usize,
-            &[DirectPublicationDayInput],
-        ) -> Result<(), DirectRuntimeError>,
-        A: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
+        C: FnMut(&DirectRunFrame, usize, usize),
     {
-        // The ordinary ACTIVE owner takes the two-phase day loop only when
-        // there is no constitutive Stage-3 owner. A prepared Stage-3 day must
-        // reach `commit_stage3_day` first: its accepted publication frame
-        // already executes WB16, Lane D, erosion, and ledger exactly once.
-        // Selecting this ordinary branch for that day would run WB16 against
-        // pre-commit inputs and publish before the accepted owner exists.
-        if Self::ordinary_laned_active_stream_selected(
-            frame.laned_active.is_some(),
-            frame.snow_stage3_v11_attachment.is_some(),
-        ) {
+        // D15A (rev 27): the opt-in ACTIVE owner takes the two-phase day
+        // loop; the default path below is textually untouched
+        // (`INV-OFEROUTE-010`).
+        if frame.laned_active.is_some() {
             return self.run_laned_active_publication_stream(
                 frame,
                 metadata,
-                prepare_stage3_day,
                 build_day_input,
                 consume_row,
-                |frame, day_index| commit_stage3_day(frame, day_index, &[]),
             );
         }
         DIRECT_AUDIT.record_publication_capture_run();
@@ -1099,96 +372,21 @@ impl DirectFrameExecutor {
         );
 
         for day_index in 0..frame.identity.day_count {
-            let stage3_v11_owned_day = frame.snow_stage3_v11_attachment.is_some();
-            let laned_active_owned_day = frame.laned_active.is_some();
-            prepare_stage3_day(frame, day_index)?;
-            if stage3_v11_owned_day {
-                let mut publication_inputs = Vec::with_capacity(frame.identity.lane_count);
-                for lane_index in 0..frame.identity.lane_count {
-                    publication_inputs.push(build_day_input(frame, day_index, lane_index)?);
-                }
-                // The prepared V11 candidate already executed the complete
-                // 48-support owner transaction.  Running the ordinary daily
-                // lane spans here would execute the legacy snow/water path a
-                // second time and let its frame overwrite the adaptive owner.
-                run_day_shadow(DirectPublicationDayHook::CompleteDay { day_index })?;
-                commit_stage3_day(frame, day_index, &publication_inputs)?;
-                let committed_day_frames = frame
-                    .committed_snow_stage3_publication_day(day_index)?
-                    .lane_frames()
-                    .to_vec();
-                if frame.laned_active.is_some() != laned_active_owned_day {
-                    return Err(DirectRuntimeError::DirectDomainViolation {
-                        field: "publication.laned_active_authority_stability",
-                    });
-                }
-                if committed_day_frames.len() != frame.identity.lane_count {
-                    return Err(DirectRuntimeError::FrameLaneCountMismatch {
-                        identity_lane_count: frame.identity.lane_count,
-                        actual_lane_count: committed_day_frames.len(),
-                    });
-                }
-                let public_routing_ledger = committed_day_frames
-                    .iter()
-                    .map(|day_frame| day_frame.laned_active_routing.as_deref())
-                    .collect::<Vec<_>>();
-                Self::validate_optional_laned_active_public_day_ledger(
-                    &public_routing_ledger,
-                    laned_active_owned_day,
-                )?;
-                for (lane_index, mut day_frame) in committed_day_frames.into_iter().enumerate() {
-                    let day_input = publication_inputs.get(lane_index).ok_or(
-                        DirectRuntimeError::LaneIndexOutOfRange {
-                            lane_index,
-                            lane_count: publication_inputs.len(),
-                        },
-                    )?;
-                    // Calendar is exogenous, but the climate values were
-                    // already retained from the exact accepted supports.
-                    // Validate identity and never overwrite accepted owner
-                    // operands with a post-commit runner reconstruction.
-                    frame
-                        .committed_snow_stage3_publication_day(day_index)?
-                        .validate_publication_exogenous_input(lane_index, day_input)?;
-                    let lane = frame.lanes.get(lane_index).ok_or(
-                        DirectRuntimeError::LaneIndexOutOfRange {
-                            lane_index,
-                            lane_count: frame.lanes.len(),
-                        },
-                    )?;
-                    let mut row =
-                        DirectPublicationDayRow::from_day_frame(&day_frame, day_input, lane)?;
-                    if laned_active_owned_day {
-                        Self::bind_laned_active_public_hourly_surfaces(&day_frame, &mut row)?;
-                    }
-                    row_count = row_count.checked_add(1).ok_or(
-                        DirectRuntimeError::DirectDomainViolation {
-                            field: "publication.row_count",
-                        },
-                    )?;
-                    for phase in phase_plan {
-                        let view = day_frame.phase_view(phase);
-                        let _phase = view.phase();
-                        phase_view_count += 1;
-                        counters.record_phase_status(phase, Self::phase_lifecycle_status(phase));
-                    }
-                    counters.record_day_frame_commit();
-                    run_day_shadow(DirectPublicationDayHook::CommittedDay)?;
-                    consume_row(&row, &day_frame)?;
-                }
-                archive_committed_day(frame, day_index)?;
-                continue;
-            }
-            let mut committed_day_rows = Vec::with_capacity(frame.identity.lane_count);
             for lane_index in 0..frame.identity.lane_count {
                 let day_input = build_day_input(frame, day_index, lane_index)?;
                 let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
+                let pre_day_raw_layer_liquid_m = Self::publication_pre_day_raw_liquid(
+                    &frame.lanes[lane_index], &day_input, day_index,
+                    &day_frame.percolation_inputs.layers,
+                )?;
                 Self::apply_publication_day_input(&mut day_frame, &day_input)?;
-                run_day_shadow(DirectPublicationDayHook::ProjectedDay {
-                    lane_index,
-                    input: &day_input,
-                    frame: &day_frame,
-                })?;
+                Self::validate_publication_raw_pre_scalar(&day_frame, pre_day_raw_layer_liquid_m)?;
+                let raw_frost = day_frame.winter_frost_outcome.as_ref();
+                let pre_day_water_balance = DirectPublicationPreDayWaterBalance {
+                    depths_m: DirectPublicationPreDayWaterDepths { liquid: pre_day_raw_layer_liquid_m, frozen: day_input.water_balance_pre_frozen_m.ok_or(
+                        DirectRuntimeError::MissingDirectUpstream { upstream: "runner frost pre-day authority" },
+                    )?, frost_net_liquid_delta: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m), frost_exchange_frozen_before: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m), frost_exchange_frozen_after: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m), watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m), watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m) },
+                };
                 Self::run_day_spans(
                     &mut day_frame,
                     &mut counters,
@@ -1197,47 +395,32 @@ impl DirectFrameExecutor {
                 .map_err(|source| {
                     Self::day_execution_failure(&day_frame, lane_index, day_index, &source)
                 })?;
-                // The persistent Stage-3/V11 shadow consumes the sealed
-                // terminal event only after ordinary live owners have
-                // produced their day operands.  It is staged before row
-                // construction and committed below with the day frame.
-                frame.stage_snow_stage3_shadow(&day_input, &day_frame)?;
                 for phase in phase_plan {
                     let view = day_frame.phase_view(phase);
                     let _phase = view.phase();
                     phase_view_count += 1;
                     counters.record_phase_status(phase, Self::phase_lifecycle_status(phase));
                 }
-                let lane =
-                    frame
-                        .lanes
-                        .get(lane_index)
-                        .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
-                            lane_index,
-                            lane_count: frame.lanes.len(),
-                        })?;
-                let row = DirectPublicationDayRow::from_day_frame(&day_frame, &day_input, lane)?;
-                row_count =
-                    row_count
-                        .checked_add(1)
-                        .ok_or(DirectRuntimeError::DirectDomainViolation {
-                            field: "publication.row_count",
-                        })?;
-                if Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)? {
+                let outgoing = Self::publish_dynamic_transfer_to_downstream(frame, &day_frame)?;
+                if outgoing.is_some() {
                     counters.record_dynamic_transfer_publication();
                 }
+                let lane = frame.lanes.get(lane_index).ok_or(
+                    DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: frame.lanes.len() },
+                )?;
+                let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
+                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing, None,
+                )?;
+                consume_row(&row, &day_frame)?;
+                row_count = row_count.checked_add(1).ok_or(
+                    DirectRuntimeError::DirectDomainViolation { field: "publication.row_count" },
+                )?;
                 if Self::publish_erosion_inflow_to_downstream(frame, &day_frame)? {
                     counters.record_dynamic_transfer_publication();
                 }
                 frame.commit_day_frame(&day_frame)?;
                 counters.record_day_frame_commit();
-                run_day_shadow(DirectPublicationDayHook::CommittedDay)?;
-                committed_day_rows.push((row, day_frame));
-            }
-            run_day_shadow(DirectPublicationDayHook::CompleteDay { day_index })?;
-            commit_stage3_day(frame, day_index, &[])?;
-            for (row, day_frame) in &committed_day_rows {
-                consume_row(row, day_frame)?;
+                observe_commit(frame, day_index, lane_index);
             }
         }
         if row_count != expected_row_count {
@@ -1269,13 +452,6 @@ impl DirectFrameExecutor {
             metadata,
             row_count,
         })
-    }
-
-    const fn ordinary_laned_active_stream_selected(
-        laned_active: bool,
-        stage3_v11_attached: bool,
-    ) -> bool {
-        laned_active && !stage3_v11_attached
     }
 
     /// D15A (rev 27): the ACTIVE publication stream — the two-phase day loop
@@ -1311,6 +487,8 @@ impl DirectFrameExecutor {
         lane_count: usize,
         counters: &mut DirectExecutionCounters,
         build_day_input: &mut F,
+        pre_day_water_balances: &mut Vec<DirectPublicationPreDayWaterBalance>,
+        outgoing_transfers: &mut Vec<Option<DirectPublishedTransfer>>,
     ) -> Result<
         (
             Vec<DirectDayFrame>,
@@ -1328,10 +506,36 @@ impl DirectFrameExecutor {
     {
         let mut day_frames: Vec<DirectDayFrame> = Vec::with_capacity(lane_count);
         let mut day_inputs: Vec<DirectPublicationDayInput> = Vec::with_capacity(lane_count);
+        pre_day_water_balances.clear();
+        outgoing_transfers.clear();
         for lane_index in 0..lane_count {
             let day_input = build_day_input(frame, day_index, lane_index)?;
             let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
+            let pre_day_raw_layer_liquid_m = Self::publication_pre_day_raw_liquid(
+                &frame.lanes[lane_index], &day_input, day_index,
+                &day_frame.percolation_inputs.layers,
+            )?;
             Self::apply_publication_day_input(&mut day_frame, &day_input)?;
+                Self::validate_publication_raw_pre_scalar(&day_frame, pre_day_raw_layer_liquid_m)?;
+            let raw_frost = day_frame.winter_frost_outcome.as_ref();
+            pre_day_water_balances.push(DirectPublicationPreDayWaterBalance {
+                depths_m: DirectPublicationPreDayWaterDepths {
+                    liquid: pre_day_raw_layer_liquid_m,
+                    frozen: day_input.water_balance_pre_frozen_m.ok_or(
+                        DirectRuntimeError::MissingDirectUpstream {
+                            upstream: "runner frost pre-day authority",
+                        },
+                    )?,
+                    frost_net_liquid_delta: raw_frost
+                        .map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
+                    frost_exchange_frozen_before: raw_frost
+                        .map_or(0.0, |value| value.frwatc_frozen_water_before_m),
+                    frost_exchange_frozen_after: raw_frost
+                        .map_or(0.0, |value| value.frwatc_frozen_water_after_m),
+                    watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m),
+                    watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m),
+                },
+            });
             Self::run_day_spans_hydrology(
                 &mut day_frame,
                 counters,
@@ -1340,10 +544,13 @@ impl DirectFrameExecutor {
             .map_err(|source| {
                 Self::day_execution_failure(&day_frame, lane_index, day_index, &source)
             })?;
-            if Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, &day_frame, true)?
-            {
+            let outgoing = Self::publish_dynamic_transfer_to_downstream_with_ownership(
+                frame, &day_frame, true,
+            )?;
+            if outgoing.is_some() {
                 counters.record_dynamic_transfer_publication();
             }
+            outgoing_transfers.push(outgoing);
             day_inputs.push(day_input);
             day_frames.push(day_frame);
         }
@@ -1388,6 +595,7 @@ impl DirectFrameExecutor {
         day_index: usize,
         lane_count: usize,
         area_m2: f64,
+        trace_enabled: bool,
         books: &mut laned_active::DirectLanedActiveDayBooks,
     ) -> Result<(), DirectRuntimeError> {
         laned_active::laned_active_assert_no_dc01_surface_feed(day_frame).map_err(|source| {
@@ -1396,22 +604,24 @@ impl DirectFrameExecutor {
         day_frame.erosion_inputs.hydrograph_shape_authority =
             DirectErosionHydrographShapeAuthority::RoutedHydrograph;
         day_frame.erosion_inputs.routed_hydrograph_runoff_fraction = Some(Box::new([0.0; 24]));
-        // The authenticated routing record is also the public HBP timing
-        // source. It is therefore required on exact-zero days independently
-        // of whether diagnostic trace rows were requested.
-        day_frame.laned_active_routing =
-            Some(Box::new(laned_active::DirectLanedActiveDayRouting {
-                canopy_height_m_consumed: None,
-                source_m3: 0.0,
-                outlet_m3: 0.0,
-                mesh_end_storage_m3: 0.0,
-                clamp_m3: 0.0,
-                tail_fold_m3: 0.0,
-                routed_weights: [0.0; 24],
-                uniform_shape: false,
-                erosion_source_shape_degenerate: false,
-                trace_detail: None,
-            }));
+        if trace_enabled {
+            day_frame.laned_active_routing =
+                Some(Box::new(laned_active::DirectLanedActiveDayRouting {
+                    canopy_height_m_consumed: None,
+                    source_m3: 0.0,
+                    soil_release_m3: 0.0,
+                    solver_injected_m3: 0.0,
+                    solver_inflow_m3: 0.0,
+                    outlet_m3: 0.0,
+                    mesh_end_storage_m3: 0.0,
+                    clamp_m3: 0.0,
+                    tail_fold_m3: 0.0,
+                    routed_weights: [0.0; 24],
+                    uniform_shape: false,
+                    erosion_source_shape_degenerate: false,
+                    trace_detail: None,
+                }));
+        }
         if lane_index + 1 == lane_count {
             books.latqcc_outlet_m3 = day_frame
                 .subsurface_compute_shadow_projection
@@ -1428,11 +638,11 @@ impl DirectFrameExecutor {
         lane_sources: &[laned_active::LanedActiveLaneSource],
         day_index: usize,
         window_s: Option<f64>,
+        routing_evidence: &mut Vec<DirectPublicationActiveRoutingEvidence>,
     ) -> Result<laned_active::DirectLanedActiveDayBooks, DirectRuntimeError> {
-        let _qualification_lane_d_scope =
-            crate::snow_stage3_v11_attachment::enter_release_qualification_lane_d_scope_v1();
         let lane_count = frame.identity.lane_count;
         let mut books = laned_active::DirectLanedActiveDayBooks::default();
+        routing_evidence.clear();
         let mut upstream: Option<crate::ofe_routing::cascade::UpstreamHandoff> = None;
         for lane_index in 0..lane_count {
             let area_m2 = frame
@@ -1465,236 +675,63 @@ impl DirectFrameExecutor {
                 .map_err(|source| {
                     Self::day_execution_failure(day_frame, lane_index, day_index, &source)
                 })?;
-                crate::snow_stage3_v11_attachment::record_release_qualification_lane_d_route_call_v1(
-                    day_index,
-                    lane_index,
-                );
                 upstream = Some(handoff);
+                let routing = day_frame.laned_active_routing.as_deref().ok_or(
+                    DirectRuntimeError::MissingDirectUpstream {
+                        upstream: "active router solver ledger capture",
+                    },
+                )?;
+                routing_evidence.push(DirectPublicationActiveRoutingEvidence {
+                    active: true,
+                    soil_release_m3: routing.soil_release_m3,
+                    solver_injected_m3: routing.solver_injected_m3,
+                    solver_inflow_m3: routing.solver_inflow_m3,
+                    solver_outflow_m3: routing.outlet_m3,
+                    mesh_storage_delta_m3: routing.mesh_end_storage_m3,
+                    clamp_m3: routing.clamp_m3,
+                });
             } else {
                 Self::mark_laned_active_zero_source_lane(
-                    day_frame, lane_index, day_index, lane_count, area_m2, &mut books,
+                    day_frame,
+                    lane_index,
+                    day_index,
+                    lane_count,
+                    area_m2,
+                    config.trace_enabled,
+                    &mut books,
                 )?;
+                routing_evidence.push(DirectPublicationActiveRoutingEvidence {
+                    active: true,
+                    ..DirectPublicationActiveRoutingEvidence::default()
+                });
             }
         }
         Ok(books)
     }
 
-    /// Bind the authenticated Lane-D outlet shape to the public row consumed
-    /// by HBP. The update is transactional: all source and paired-sediment
-    /// guards run against a copy before the row is changed.
-    fn bind_laned_active_public_hourly_surfaces(
-        day_frame: &DirectDayFrame,
-        row: &mut DirectPublicationDayRow,
-    ) -> Result<(), DirectRuntimeError> {
-        let routing = day_frame.laned_active_routing.as_ref().ok_or(
-            DirectRuntimeError::MissingDirectUpstream {
-                upstream: "laned_active authenticated routed hourly surface",
-            },
-        )?;
-        let is_terminal = day_frame.lane_index + 1 == day_frame.identity.lane_count;
-        Self::validate_laned_active_public_routing_record(routing, is_terminal)?;
-        let wave1_active =
-            day_frame.erosion.wave1.is_some() || day_frame.erosion.wave1_continuity.is_some();
-        let mut candidate = row.clone();
-        Self::bind_laned_active_public_hourly_pair(
-            Some(routing.routed_weights),
-            wave1_active,
-            &mut candidate.erosion,
-        )?;
-        Self::bind_laned_active_public_runoff_operands(
-            routing,
-            is_terminal,
-            &mut candidate.runoff,
-        )?;
-        *row = candidate;
-        Ok(())
-    }
-
-    fn bind_laned_active_public_runoff_operands(
-        routing: &laned_active::DirectLanedActiveDayRouting,
-        is_terminal: bool,
-        runoff: &mut DirectPublicationRunoffOperands,
-    ) -> Result<(), DirectRuntimeError> {
-        Self::validate_laned_active_public_routing_record(routing, is_terminal)?;
-        if !is_terminal {
-            return Ok(());
-        }
-        let mut candidate = *runoff;
-        candidate.runvol_m3 = routing.outlet_m3;
-        candidate.peak_runoff_m3_s = Some(
-            routing
-                .routed_weights
-                .iter()
-                .map(|weight| weight * routing.outlet_m3)
-                .fold(0.0_f64, f64::max)
-                / 3_600.0,
-        );
-        *runoff = candidate;
-        Ok(())
-    }
-
-    fn validate_laned_active_public_routing_record(
-        routing: &laned_active::DirectLanedActiveDayRouting,
-        is_terminal: bool,
-    ) -> Result<(), DirectRuntimeError> {
-        for (field, value) in [
-            ("laned_active.publication.source_m3", routing.source_m3),
-            ("laned_active.publication.outlet_m3", routing.outlet_m3),
-            (
-                "laned_active.publication.mesh_end_storage_m3",
-                routing.mesh_end_storage_m3,
-            ),
-            ("laned_active.publication.clamp_m3", routing.clamp_m3),
-        ] {
-            validate_finite(field, value)?;
-            if value < 0.0 {
-                return Err(DirectRuntimeError::DirectDomainViolation { field });
-            }
-        }
-        let weight_sum = routing.routed_weights.iter().sum::<f64>();
-        validate_finite(
-            "laned_active.publication.hourly_runoff_fraction_sum",
-            weight_sum,
-        )?;
-        let sum_is_zero = weight_sum.to_bits() == 0.0_f64.to_bits();
-        let sum_is_one = (weight_sum - 1.0).abs() <= laned_active::LANED_ACTIVE_CASCADE_REL_TOL;
-        if (!sum_is_zero && !sum_is_one) || (is_terminal && routing.outlet_m3 > 0.0 && !sum_is_one)
-        {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "laned_active.publication.hourly_runoff_fraction_sum",
-            });
-        }
-        Ok(())
-    }
-
-    fn validate_laned_active_public_day_ledger(
-        routings: &[&laned_active::DirectLanedActiveDayRouting],
-    ) -> Result<(), DirectRuntimeError> {
-        let terminal = routings
-            .last()
-            .ok_or(DirectRuntimeError::MissingDirectUpstream {
-                upstream: "laned_active authenticated routed public day ledger",
-            })?;
-        let mut source_m3 = 0.0;
-        let mut storage_m3 = 0.0;
-        let mut clamp_m3 = 0.0;
-        for routing in routings {
-            Self::validate_laned_active_public_routing_record(routing, false)?;
-            source_m3 += routing.source_m3;
-            storage_m3 += routing.mesh_end_storage_m3;
-            clamp_m3 += routing.clamp_m3;
-        }
-        for (field, value) in [
-            ("laned_active.publication.day_source_m3", source_m3),
-            ("laned_active.publication.day_storage_m3", storage_m3),
-            ("laned_active.publication.day_clamp_m3", clamp_m3),
-        ] {
-            validate_finite(field, value)?;
-        }
-        let residual_m3 = source_m3 + clamp_m3 - terminal.outlet_m3 - storage_m3;
-        let tolerance_m3 = laned_active::LANED_ACTIVE_CASCADE_REL_TOL * source_m3.max(1.0);
-        if residual_m3.abs() > tolerance_m3 {
-            return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
-                field: "laned_active.publication.source_clamp_outlet_storage",
-            });
-        }
-        Ok(())
-    }
-
-    fn validate_optional_laned_active_public_day_ledger(
-        routings: &[Option<&laned_active::DirectLanedActiveDayRouting>],
-        laned_active_owned_day: bool,
-    ) -> Result<(), DirectRuntimeError> {
-        if !laned_active_owned_day {
-            if routings.iter().any(Option::is_some) {
-                return Err(DirectRuntimeError::DirectDomainViolation {
-                    field: "publication.unexpected_inactive_laned_active_routing",
-                });
-            }
-            return Ok(());
-        }
-        let required = routings
-            .iter()
-            .map(|routing| {
-                routing.ok_or(DirectRuntimeError::MissingDirectUpstream {
-                    upstream: "laned_active authenticated routed public day ledger",
-                })
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        Self::validate_laned_active_public_day_ledger(&required)
-    }
-
-    fn bind_laned_active_public_hourly_pair(
-        routed_weights: Option<[f64; 24]>,
-        wave1_active: bool,
-        publication: &mut DirectPublicationErosionOperands,
-    ) -> Result<(), DirectRuntimeError> {
-        let routed_weights = routed_weights.ok_or(DirectRuntimeError::MissingDirectUpstream {
-            upstream: "laned_active authenticated routed hourly surface",
-        })?;
-        for value in routed_weights {
-            validate_finite("laned_active.publication.hourly_runoff_fraction", value)?;
-            if value < 0.0 {
-                return Err(DirectRuntimeError::DirectDomainViolation {
-                    field: "laned_active.publication.hourly_runoff_fraction",
-                });
-            }
-        }
-
-        let mut candidate = *publication;
-        match candidate.hourly_runoff_fraction {
-            Some(existing) => {
-                if existing
-                    .iter()
-                    .zip(routed_weights)
-                    .any(|(actual, expected)| actual.to_bits() != expected.to_bits())
-                {
-                    return Err(DirectRuntimeError::DirectDomainViolation {
-                        field: "laned_active.publication.hourly_runoff_fraction",
-                    });
-                }
-            }
-            None => candidate.hourly_runoff_fraction = Some(routed_weights),
-        }
-
-        match candidate.hourly_sediment_mass_kg {
-            Some(existing) => {
-                for value in existing {
-                    validate_finite("laned_active.publication.hourly_sediment_mass_kg", value)?;
-                    if value < 0.0 {
-                        return Err(DirectRuntimeError::DirectDomainViolation {
-                            field: "laned_active.publication.hourly_sediment_mass_kg",
-                        });
-                    }
-                }
-            }
-            None if wave1_active => {
-                return Err(DirectRuntimeError::MissingDirectUpstream {
-                    upstream: "laned_active Wave-1 hourly sediment surface",
-                });
-            }
-            None => candidate.hourly_sediment_mass_kg = Some([0.0; 24]),
-        }
-
-        *publication = candidate;
-        Ok(())
-    }
-
     #[allow(clippy::too_many_arguments)]
-    fn publish_laned_active_day(
+    fn publish_laned_active_day<S>(
         frame: &mut DirectRunFrame,
         day_frames: &mut [DirectDayFrame],
         day_inputs: &[DirectPublicationDayInput],
+        pre_day_water_balances: &[DirectPublicationPreDayWaterBalance],
+        outgoing_transfers: &[Option<DirectPublishedTransfer>],
+        routing_evidence: &[DirectPublicationActiveRoutingEvidence],
+        staged_rows: &mut Vec<DirectPublicationDayRow>,
         books: &laned_active::DirectLanedActiveDayBooks,
         summary: &mut laned_active::DirectLanedActiveRunSummary,
         phase_plan: [DirectPhaseKind; DIRECT_PHASE_COUNT],
         phase_view_count: &mut u64,
         counters: &mut DirectExecutionCounters,
         row_count: &mut usize,
-        committed_day_rows: &mut Vec<(DirectPublicationDayRow, DirectDayFrame)>,
-    ) -> Result<(), DirectRuntimeError> {
+        consume_row: &mut S,
+    ) -> Result<(), DirectRuntimeError>
+    where
+        S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
+    {
         let lane_count = frame.identity.lane_count;
         let day_index = day_frames[0].day_index;
+        staged_rows.clear();
         for lane_index in 0..lane_count {
             let day_frame = &mut day_frames[lane_index];
             day_frame
@@ -1726,43 +763,72 @@ impl DirectFrameExecutor {
                         lane_index,
                         lane_count: frame.lanes.len(),
                     })?;
-            let row =
-                DirectPublicationDayRow::from_day_frame(day_frame, &day_inputs[lane_index], lane)?;
-            *row_count =
-                row_count
-                    .checked_add(1)
-                    .ok_or(DirectRuntimeError::DirectDomainViolation {
-                        field: "publication.row_count",
-                    })?;
+            let active_routing = *routing_evidence.get(lane_index).ok_or(
+                DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "active router publication evidence",
+                },
+            )?;
+            let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
+                day_frame,
+                &day_inputs[lane_index],
+                lane,
+                *pre_day_water_balances.get(lane_index).ok_or(
+                    DirectRuntimeError::LaneIndexOutOfRange {
+                        lane_index,
+                        lane_count: pre_day_water_balances.len(),
+                    },
+                )?,
+                outgoing_transfers.get(lane_index).ok_or(
+                    DirectRuntimeError::LaneIndexOutOfRange {
+                        lane_index,
+                        lane_count: outgoing_transfers.len(),
+                    },
+                )?.clone(),
+                Some(active_routing),
+            )?;
+            staged_rows.push(row);
+            // E.3 is a same-day, lane-ordered dependency: publish lane N's
+            // completed erosion outflow before lane N+1 seeds and solves its
+            // erosion intake. The enclosing day rollback restores this
+            // provisional persistent mutation if later preflight fails.
             if Self::publish_erosion_inflow_to_downstream(frame, day_frame)? {
                 counters.record_dynamic_transfer_publication();
             }
+        }
+        validate_active_publication_day_rows(staged_rows)?;
+        // All fallible internal mutations finish before callbacks. The caller
+        // owns any callback side effects; a callback error still rolls back
+        // this day's persistent run state in the enclosing day transaction.
+        for day_frame in day_frames.iter() {
             frame.commit_day_frame(day_frame)?;
             counters.record_day_frame_commit();
-            committed_day_rows.push((row, day_frame.clone()));
+            *row_count = row_count.checked_add(1).ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "publication.row_count",
+                },
+            )?;
+        }
+        for (row, day_frame) in staged_rows.iter().zip(day_frames.iter()) {
+            consume_row(row, day_frame)?;
         }
         Ok(())
     }
 
     #[allow(clippy::too_many_lines)]
-    fn run_laned_active_publication_stream<F, P, S, C>(
+    fn run_laned_active_publication_stream<F, S>(
         &self,
         frame: &mut DirectRunFrame,
         metadata: DirectPublicationRunMetadata,
-        mut prepare_stage3_day: P,
         mut build_day_input: F,
         mut consume_row: S,
-        mut commit_stage3_day: C,
     ) -> Result<DirectStreamingPublicationExecution, DirectRuntimeError>
     where
-        P: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
         F: FnMut(
             &DirectRunFrame,
             usize,
             usize,
         ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
         S: FnMut(&DirectPublicationDayRow, &DirectDayFrame) -> Result<(), DirectRuntimeError>,
-        C: FnMut(&mut DirectRunFrame, usize) -> Result<(), DirectRuntimeError>,
     {
         DIRECT_AUDIT.record_publication_capture_run();
         let config =
@@ -1793,6 +859,13 @@ impl DirectFrameExecutor {
             config.max_dt_s,
             config.trace_enabled,
         );
+        let lane_count = frame.identity.lane_count;
+        // Reused run-scope vectors retain raw publication provenance without
+        // enlarging the fixed `DirectDayFrame` or allocating trace records.
+        let mut pre_day_water_balances = Vec::with_capacity(lane_count);
+        let mut outgoing_transfers = Vec::with_capacity(lane_count);
+        let mut routing_evidence = Vec::with_capacity(lane_count);
+        let mut staged_rows = Vec::with_capacity(lane_count);
 
         let transfer_span_report = frame.run_r3c_lane_transfer_span()?;
         counters.record_span(
@@ -1804,9 +877,14 @@ impl DirectFrameExecutor {
             transfer_span_report.compatibility_edge_invocation_count,
         );
 
-        let lane_count = frame.identity.lane_count;
         for day_index in 0..frame.identity.day_count {
-            prepare_stage3_day(frame, day_index)?;
+            // Hydrology transfer and erosion-inflow helpers mutate lane-owned
+            // downstream operands before publication.  Retain the complete
+            // day-start lane state so any later validation/callback failure
+            // cannot expose a partial day through persistent run state.
+            let lanes_before_day = frame.lanes.clone();
+            let groundwater_before_day = frame.groundwater;
+            let day_result = (|| -> Result<(), DirectRuntimeError> {
             // Phase 1: hydrology for every lane, in lane order, with the
             // SURFACE transfer suppressed (router ownership) and the LATERAL
             // transfer published unchanged.
@@ -1817,6 +895,8 @@ impl DirectFrameExecutor {
                     lane_count,
                     &mut counters,
                     &mut build_day_input,
+                    &mut pre_day_water_balances,
+                    &mut outgoing_transfers,
                 )?;
 
             // The shared day window (rev-27 window row): last active source
@@ -1834,6 +914,7 @@ impl DirectFrameExecutor {
                 &lane_sources,
                 day_index,
                 window_s,
+                &mut routing_evidence,
             )?;
 
             laned_active::laned_active_enforce_day_closure(day_index, &books, &mut summary)?;
@@ -1843,22 +924,28 @@ impl DirectFrameExecutor {
             // guards, run erosion/ledger, build rows, publish dynamic transfer
             // operands, and commit in lane order. The erosion-inflow refresh
             // remains here so lane N+1 sees lane N's same-day erosion output.
-            let mut committed_day_rows = Vec::with_capacity(lane_count);
             Self::publish_laned_active_day(
                 frame,
                 &mut day_frames,
                 &day_inputs,
+                &pre_day_water_balances,
+                &outgoing_transfers,
+                &routing_evidence,
+                &mut staged_rows,
                 &books,
                 &mut summary,
                 phase_plan,
                 &mut phase_view_count,
                 &mut counters,
                 &mut row_count,
-                &mut committed_day_rows,
+                &mut consume_row,
             )?;
-            commit_stage3_day(frame, day_index)?;
-            for (row, day_frame) in &committed_day_rows {
-                consume_row(row, day_frame)?;
+            Ok(())
+            })();
+            if let Err(error) = day_result {
+                frame.lanes = lanes_before_day;
+                frame.groundwater = groundwater_before_day;
+                return Err(error);
             }
         }
         if row_count != expected_row_count {
@@ -1891,6 +978,58 @@ impl DirectFrameExecutor {
             metadata,
             row_count,
         })
+    }
+
+    fn publication_pre_day_raw_liquid(
+        lane: &DirectLaneFrame,
+        day_input: &DirectPublicationDayInput,
+        day_index: usize,
+        seeded_layers: &[DirectSubsurfaceLayerState],
+    ) -> Result<f64, DirectRuntimeError> {
+        if day_input.initial_soil_water_m.is_some()
+            && day_input.pre_builder_raw_layers.is_none()
+            && day_input.percolation_inputs.as_ref().is_none_or(|inputs| inputs.layers.is_empty())
+        {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "raw pre-builder layer initialization",
+            });
+        }
+        if day_index > 0 && day_input.pre_builder_raw_layers.is_none()
+            && (day_input.percolation_inputs.as_ref().is_some_and(|inputs| !inputs.layers.is_empty())
+                || day_input.subsurface_compute_inputs.as_ref().is_some_and(|inputs| !inputs.layers.is_empty()))
+        {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "raw pre-builder snapshot for replacement layers",
+            });
+        }
+        let layers = if let Some(layers) = day_input.pre_builder_raw_layers.as_deref() {
+            layers
+        } else if day_index == 0 {
+            day_input.percolation_inputs.as_ref().map_or(
+                seeded_layers,
+                |inputs| if inputs.layers.is_empty() { seeded_layers } else { inputs.layers.as_slice() },
+            )
+        } else {
+            lane.subsurface_layers.as_slice()
+        };
+        let (liquid, _) = projection::aggregate_storage_from_layers(layers)?;
+        Ok(liquid)
+    }
+
+    fn validate_publication_raw_pre_scalar(
+        day_frame: &DirectDayFrame,
+        raw_liquid_m: f64,
+    ) -> Result<(), DirectRuntimeError> {
+        let scalar = day_frame.water.soil_water_m;
+        let tolerance = day_frame.hydrology_projection_inputs.aggregate_storage_tolerance_m;
+        validate_nonnegative_direct_m("publication_input.raw_pre_scalar_m", scalar)?;
+        validate_nonnegative_direct_m("publication_input.raw_pre_aggregate_tolerance_m", tolerance)?;
+        if (scalar - raw_liquid_m).abs() > tolerance {
+            return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "publication_input.raw_pre_scalar_consistency",
+            });
+        }
+        Ok(())
     }
 
     fn apply_publication_day_input(
@@ -1952,7 +1091,7 @@ impl DirectFrameExecutor {
             day_frame.evapotranspiration_compute_inputs = evapotranspiration_compute_inputs;
         }
         if let Some(decomposition_inputs) = day_input.decomposition_inputs {
-            day_frame.decomposition_inputs = decomposition_inputs;
+            *day_frame.decomposition_inputs = decomposition_inputs;
         }
         if let Some(residue_partition_inputs) = day_input.residue_partition_inputs {
             day_frame.residue_partition_inputs = residue_partition_inputs;
@@ -1990,6 +1129,8 @@ impl DirectFrameExecutor {
                 .frost_runtime_carry
                 .clone_from(&day_input.frost_runtime_carry);
         }
+        day_frame.accept_strict_v1_source_receipt(day_input.strict_v1_source_receipt.clone())?;
+        day_frame.accept_no_irs_proof(day_input.no_irs_cap_proof.clone())?;
         Ok(())
     }
 
@@ -2164,7 +1305,7 @@ impl DirectFrameExecutor {
     fn publish_dynamic_transfer_to_downstream(
         frame: &mut DirectRunFrame,
         day_frame: &DirectDayFrame,
-    ) -> Result<bool, DirectRuntimeError> {
+    ) -> Result<Option<DirectPublishedTransfer>, DirectRuntimeError> {
         Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, day_frame, false)
     }
 
@@ -2179,7 +1320,7 @@ impl DirectFrameExecutor {
         frame: &mut DirectRunFrame,
         day_frame: &DirectDayFrame,
         router_owns_surface: bool,
-    ) -> Result<bool, DirectRuntimeError> {
+    ) -> Result<Option<DirectPublishedTransfer>, DirectRuntimeError> {
         let (lane_id, upstream_lane_id, downstream_lane_id) = {
             let lane = frame.lanes.get(day_frame.lane_index).ok_or(
                 DirectRuntimeError::LaneIndexOutOfRange {
@@ -2190,7 +1331,7 @@ impl DirectFrameExecutor {
             (lane.lane_id, lane.upstream_lane_id, lane.downstream_lane_id)
         };
         if downstream_lane_id == 0 {
-            return Ok(false);
+            return Ok(None);
         }
         let downstream_index = usize::try_from(downstream_lane_id - 1).map_err(|_| {
             DirectRuntimeError::LaneIdOverflow {
@@ -2261,7 +1402,11 @@ impl DirectFrameExecutor {
         downstream_lane.transfer.subsurface_input_m = 0.0;
         DIRECT_AUDIT.record_downstream_operand_production();
         DIRECT_AUDIT.record_direct_state_mutation();
-        Ok(true)
+        Ok(Some(DirectPublishedTransfer {
+            surface_hourly_m: surface_carry_m,
+            lateral_hourly_m: lateral_carry_m,
+            recipient_area_m2: downstream_lane.area_m2,
+        }))
     }
 
     fn day_execution_failure(
@@ -2379,11 +1524,27 @@ impl DirectFrameExecutor {
         counters: &mut DirectExecutionCounters,
         winter_frost_compute_inputs: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
     ) -> Result<(), DirectRuntimeError> {
-        day_frame.frost_daily_consumers =
-            winter_frost_compute_inputs.map(|inputs| DirectFrostDailyConsumers {
+        let diagnostics = HydrologyDiagnosticsGuard::begin()?;
+        let mut candidate = day_frame.clone();
+        let mut candidate_counters = *counters;
+        Self::run_day_spans_hydrology_candidate(&mut candidate, &mut candidate_counters, winter_frost_compute_inputs)?;
+        *day_frame = candidate;
+        *counters = candidate_counters;
+        diagnostics.commit();
+        Ok(())
+    }
+
+    fn run_day_spans_hydrology_candidate(
+        day_frame: &mut DirectDayFrame,
+        counters: &mut DirectExecutionCounters,
+        winter_frost_compute_inputs: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
+    ) -> Result<(), DirectRuntimeError> {
+        day_frame.frost_daily_consumers = winter_frost_compute_inputs.map(|inputs| {
+            DirectFrostDailyConsumers {
                 residue_depth_m: inputs.thermal.residue_depth_m,
                 canopy_height_m: inputs.thermal.canopy_height_m,
-            });
+            }
+        });
         record_direct_span_report!(counters, day_frame.run_r5b_normalization_phase());
         record_direct_span_report!(counters, day_frame.run_r5b_storage_bounds_phase());
         record_direct_span_report!(counters, day_frame.run_r5c_decomposition_phase());
@@ -2397,10 +1558,17 @@ impl DirectFrameExecutor {
         record_direct_span_report!(counters, day_frame.run_r4i_liquid_input_span());
         record_direct_span_report!(counters, day_frame.run_r4j_runon_carry_span());
         record_direct_span_report!(counters, day_frame.run_r4k_infiltration_depression_span());
-        record_direct_span_report!(counters, day_frame.run_r4m_percolation_span());
-        record_direct_span_report!(counters, day_frame.run_r4n_surface_et_span());
-        day_frame.project_r4x_winter_local_liquid_before_saturation(winter_frost_compute_inputs)?;
-        record_direct_span_report!(counters, day_frame.run_r4o_subsurface_compute_span());
+        if day_frame.percolation_inputs.water_balance_cadence == crate::DirectWaterBalanceCadence::Hourly {
+            let (percolation, et, subsurface) = day_frame.run_hourly_hydrology_span(winter_frost_compute_inputs)?;
+            record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(percolation));
+            record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(et));
+            record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(subsurface));
+        } else {
+            record_direct_span_report!(counters, day_frame.run_r4m_percolation_span());
+            record_direct_span_report!(counters, day_frame.run_r4n_surface_et_span());
+            day_frame.project_r4x_winter_local_liquid_before_saturation(winter_frost_compute_inputs)?;
+            record_direct_span_report!(counters, day_frame.run_r4o_subsurface_compute_span());
+        }
         record_direct_span_report!(counters, day_frame.run_r4n_root_uptake_span());
         record_direct_span_report!(counters, day_frame.run_r4g_snow_coupling_span());
         record_direct_span_report!(counters, day_frame.run_r4l_saturation_addback_span());
@@ -2430,4 +1598,785 @@ impl DirectFrameExecutor {
 }
 
 #[cfg(test)]
-include!("03_executor_tests.rs");
+mod cqr_executor_tests {
+    use super::*;
+
+    fn day_frame(day_index: usize, day_count: usize) -> DirectDayFrame {
+        let identity = DirectRunIdentity::new(91, 501, 2, day_count)
+            .expect("valid executor characterization identity");
+        DirectDayFrame::seed(identity, 0, day_index).expect("valid executor day frame")
+    }
+
+    fn calendar_input() -> DirectPublicationDayInput {
+        let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
+            year: 2026,
+            julian_day: 1,
+            month: 1,
+            day_of_month: 1,
+            water_year: 2026,
+        });
+        let mut evapotranspiration = DirectEvapotranspirationComputeInputs::zero();
+        evapotranspiration.residue_mass_kg_m2 = 0.0;
+        evapotranspiration.residue_mass_snapshot_day = Some(0);
+        input.evapotranspiration_compute_inputs = Some(evapotranspiration);
+        input
+    }
+
+    #[test]
+    fn raw_pre_liquid_separates_initial_carried_and_post_frost_sources() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 2).expect("identity");
+        let mut frame = DirectRunFrame::skeleton(identity).expect("frame");
+        let lane = &mut frame.lanes[0];
+        let mut layer = DirectSubsurfaceLayerState::neutral();
+        layer.theta_m = 0.12;
+        layer.residual_theta = 0.05;
+        layer.depth_m = 0.4;
+        layer.frozen_depth_m = 0.1;
+        layer.frozen_water_m = 0.005;
+        let raw_liquid_m = 0.12 + 0.05 * (0.4 - 0.1);
+        let mut input = calendar_input();
+        input.initial_soil_water_m = Some(raw_liquid_m);
+        assert!(matches!(
+            DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[]),
+            Err(DirectRuntimeError::MissingDirectUpstream { .. })
+        ));
+        let mut initial = DirectPercolationInputs::neutral();
+        initial.layers = vec![layer.clone()];
+        input.percolation_inputs = Some(initial);
+        assert_eq!(DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[]).expect("initialized raw").to_bits(), raw_liquid_m.to_bits());
+        let mut selected = day_frame(0, 2);
+        selected.water.soil_water_m = raw_liquid_m + 1.0e-5;
+        selected.hydrology_projection_inputs.aggregate_storage_tolerance_m = 1.0e-9;
+        assert!(matches!(DirectFrameExecutor::validate_publication_raw_pre_scalar(&selected, raw_liquid_m),
+            Err(DirectRuntimeError::DirectClosureToleranceExceeded { field: "publication_input.raw_pre_scalar_consistency" })));
+        selected.water.soil_water_m = raw_liquid_m + 1.0e-12;
+        DirectFrameExecutor::validate_publication_raw_pre_scalar(&selected, raw_liquid_m).expect("existing projection tolerance only, not raw identity acceptance");
+        input.initial_soil_water_m = Some(raw_liquid_m);
+        assert!(matches!(DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 1, &[]),
+            Err(DirectRuntimeError::MissingDirectUpstream { upstream: "raw pre-builder snapshot for replacement layers" })));
+        lane.subsurface_layers = vec![layer.clone()];
+        lane.water.soil_water_m = raw_liquid_m + 1.0e-12;
+        input.initial_soil_water_m = None;
+        input.percolation_inputs = None;
+        let carried = DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 1, &[]).expect("carried raw");
+        assert_eq!(carried.to_bits(), raw_liquid_m.to_bits());
+        assert_ne!(carried.to_bits(), lane.water.soil_water_m.to_bits());
+        // The builder preserves the pre-exchange inventory even when its
+        // hydrology payload already contains a thawed/adjusted layer vector.
+        input.pre_builder_raw_layers = Some(vec![layer]);
+        input.water_balance_pre_frozen_m = Some(0.005);
+        let mut post_frost = DirectPercolationInputs::neutral();
+        post_frost.layers[0].theta_m = raw_liquid_m + 0.005;
+        post_frost.layers[0].residual_theta = 0.0;
+        post_frost.layers[0].frozen_water_m = 0.0;
+        input.percolation_inputs = Some(post_frost);
+        assert_eq!(DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[]).expect("pre-frost snapshot").to_bits(), raw_liquid_m.to_bits());
+        assert_eq!(input.water_balance_pre_frozen_m, Some(0.005));
+    }
+
+    #[test]
+    fn cqr_apply_publication_input_covers_optional_payloads_and_guard_priority() {
+        let mut day = day_frame(0, 1);
+        let mut input = calendar_input();
+        input.precipitation_m = 0.01;
+        input.effective_temperature_c = 2.0;
+        input.interception_m = 0.001;
+        input.canopy_cover_fraction = Some(0.5);
+        input.initial_soil_water_m = Some(0.2);
+        input.storage_input_inputs = Some(day.storage_input_inputs);
+        input.liquid_input_inputs = Some(day.liquid_input_inputs);
+        input.percolation_inputs = Some(DirectPercolationInputs::neutral());
+        input.infiltration_depression_inputs = Some(day.infiltration_depression_inputs.clone());
+        input.subsurface_compute_inputs = Some(DirectSubsurfaceComputeInputs::neutral());
+        input.decomposition_inputs = Some(*day.decomposition_inputs);
+        input.residue_partition_inputs = Some(day.residue_partition_inputs);
+        input.annual_growth_inputs = Some(day.annual_growth_inputs);
+        input.perennial_growth_inputs = Some(day.perennial_growth_inputs);
+        let mut et = day.evapotranspiration_compute_inputs.clone();
+        et.stage_state = None;
+        input.evapotranspiration_compute_inputs = Some(et);
+        input.snow_coupling_inputs = Some(day.snow_coupling_inputs.clone());
+        input.hydrology_projection_inputs = Some(day.hydrology_projection_inputs);
+        input.erosion_inputs = Some(day.erosion_inputs.clone());
+        input.frost_storage_liquid_delta_m = Some(-0.001);
+        input.frost_layer_carry_projection = Some(Vec::new());
+        DirectFrameExecutor::apply_publication_day_input(&mut day, &input)
+            .expect("complete optional publication payload");
+        assert!((day.forcing.precipitation_m - 0.01).abs() < f64::EPSILON);
+        assert!((day.water.soil_water_m - 0.2).abs() < f64::EPSILON);
+        assert_eq!(day.frost_storage_liquid_delta_m, Some(-0.001));
+
+        let mut fallback = calendar_input();
+        fallback.precipitation_m = 0.02;
+        DirectFrameExecutor::apply_publication_day_input(&mut day, &fallback)
+            .expect("precipitation fallback liquid handoff");
+        assert!(
+            (day.liquid_input_inputs.liquid_input_handoff_m - 0.02).abs() < f64::EPSILON
+        );
+
+        let mut invalid = calendar_input();
+        invalid.precipitation_m = -1.0;
+        invalid.effective_temperature_c = f64::NAN;
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &invalid),
+            Err(DirectRuntimeError::NegativeDirectValue {
+                field: "publication_input.precipitation_m"
+            })
+        ));
+        invalid.precipitation_m = 0.0;
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &invalid),
+            Err(DirectRuntimeError::NonFiniteDirectValue {
+                field: "publication_input.effective_temperature_c"
+            })
+        ));
+        invalid.effective_temperature_c = 0.0;
+        invalid.canopy_cover_fraction = Some(1.1);
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &invalid),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "publication_input.canopy_cover_fraction"
+            })
+        ));
+        invalid.canopy_cover_fraction = Some(f64::NAN);
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &invalid),
+            Err(DirectRuntimeError::NonFiniteDirectValue {
+                field: "publication_input.canopy_cover_fraction"
+            })
+        ));
+        invalid.canopy_cover_fraction = None;
+        invalid.initial_soil_water_m = Some(-0.1);
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &invalid),
+            Err(DirectRuntimeError::NegativeDirectValue {
+                field: "publication_input.initial_soil_water_m"
+            })
+        ));
+        invalid.initial_soil_water_m = None;
+        invalid.frost_storage_liquid_delta_m = Some(f64::NAN);
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &invalid),
+            Err(DirectRuntimeError::NonFiniteDirectValue {
+                field: "publication_input.frost_storage_liquid_delta_m"
+            })
+        ));
+    }
+
+    #[test]
+    fn cqr_executor_mode_and_phase_status_cover_both_lifecycle_arms() {
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        assert_eq!(executor.mode(), DirectExecutorMode::ProductionDirect);
+
+        let mut counters = DirectExecutionCounters::default();
+        counters.record_phase_status(
+            DirectPhaseKind::Normalization,
+            DirectPhaseLifecycleStatus::Executed,
+        );
+        counters.record_phase_status(
+            DirectPhaseKind::StorageBounds,
+            DirectPhaseLifecycleStatus::Hold,
+        );
+        let counts = counters.phase_status_counts();
+        assert!(counts.iter().any(|count| {
+            count.phase == DirectPhaseKind::Normalization
+                && count.status == DirectPhaseLifecycleStatus::Executed
+                && count.count == 1
+        }));
+        assert!(counts.iter().any(|count| {
+            count.phase == DirectPhaseKind::StorageBounds
+                && count.status == DirectPhaseLifecycleStatus::Hold
+                && count.count == 1
+        }));
+    }
+
+    #[test]
+    fn cqr_active_selector_and_first_day_empty_layer_payloads_take_guarded_branches() {
+        let identity = DirectRunIdentity::new(94, 501, 1, 1)
+            .expect("valid selector characterization identity");
+        let mut frame = DirectRunFrame::skeleton(identity).expect("selector frame");
+        frame.laned_active = Some(Box::new(laned_active::DirectLanedActiveConfig {
+            lanes: vec![laned_active::DirectLanedActiveLaneConfig {
+                slplen_m: 10.0,
+                width_m: 10.0,
+                mean_gradient: 0.01,
+                skin_friction_coefficient_ko: 500.0,
+                form_drag_coefficient: 0.0,
+                roughness_element_height_m: 0.0,
+                roughness_concentration: 0.0,
+                vegetation_drag_coefficient: 0.0,
+                canopy_height_m: None,
+            }],
+            mesh_policy: laned_active::DirectLanedActiveMeshPolicy::FixedCells { cells: 10 },
+            max_dt_s: 300.0,
+            trace_enabled: false,
+            trace_detail_filter: None,
+            step_trace_enabled: false,
+        }));
+        assert!(matches!(
+            DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly).run_skeleton(&mut frame),
+            Err(DirectRuntimeError::DirectKernelGuardFailure {
+                phase: "laned_active_selector",
+                ..
+            })
+        ));
+
+        let mut day = day_frame(0, 1);
+        day.percolation_inputs = DirectPercolationInputs::neutral();
+        day.subsurface_compute_inputs = DirectSubsurfaceComputeInputs::neutral();
+        let mut input = calendar_input();
+        let mut percolation = DirectPercolationInputs::neutral();
+        percolation.layers.clear();
+        input.percolation_inputs = Some(percolation);
+        let mut subsurface = DirectSubsurfaceComputeInputs::neutral();
+        subsurface.layers.clear();
+        input.subsurface_compute_inputs = Some(subsurface);
+        DirectFrameExecutor::apply_publication_day_input(&mut day, &input)
+            .expect("first-day empty layers inherit seeded layers");
+        assert_eq!(day.percolation_inputs.layers.len(), 1);
+        assert_eq!(day.subsurface_compute_inputs.layers.len(), 1);
+    }
+
+    #[test]
+    fn cqr_publication_layer_inputs_cover_carry_forward_and_cardinality_guards() {
+        let mut day = day_frame(1, 2);
+        day.percolation_inputs = DirectPercolationInputs::neutral();
+        day.subsurface_compute_inputs = DirectSubsurfaceComputeInputs::neutral();
+        day.water.soil_water_m = 0.25;
+
+        let mut input = calendar_input();
+        let mut percolation = DirectPercolationInputs::neutral();
+        percolation.layers.clear();
+        input.percolation_inputs = Some(percolation);
+        let mut subsurface = DirectSubsurfaceComputeInputs::neutral();
+        subsurface.layers.clear();
+        input.subsurface_compute_inputs = Some(subsurface);
+        DirectFrameExecutor::apply_publication_day_input(&mut day, &input)
+            .expect("empty later-day layer payloads carry forward");
+        assert_eq!(day.percolation_inputs.layers.len(), 1);
+        assert!((day.percolation_inputs.soil_water_initial_m - 0.25).abs() < f64::EPSILON);
+        assert_eq!(day.subsurface_compute_inputs.layers.len(), 1);
+
+        let mut bad_percolation = DirectPercolationInputs::neutral();
+        bad_percolation
+            .layers
+            .push(DirectSubsurfaceLayerState::neutral());
+        input.percolation_inputs = Some(bad_percolation);
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_percolation_input(&mut day, &input),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "publication_input.percolation_layers"
+            })
+        ));
+
+        let mut bad_subsurface = DirectSubsurfaceComputeInputs::neutral();
+        bad_subsurface
+            .layers
+            .push(DirectSubsurfaceLayerInputs::neutral());
+        input.subsurface_compute_inputs = Some(bad_subsurface);
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_subsurface_input(&mut day, &input),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "publication_input.subsurface_layers"
+            })
+        ));
+    }
+
+    fn erosion_publisher_fixture() -> (DirectRunFrame, DirectDayFrame) {
+        let identity =
+            DirectRunIdentity::new(92, 501, 2, 1).expect("valid erosion publisher identity");
+        let frame = DirectRunFrame::skeleton(identity).expect("erosion publisher frame");
+        let mut day = DirectDayFrame::seed(identity, 0, 0).expect("erosion publisher day");
+        day.erosion_inputs.wave1_operand_seed.enabled = true;
+        day.erosion_inputs.wave1_operand_seed.efflen_m = 2.0;
+        day.erosion_inputs.wave1_operand_seed.field_width_m = 4.0;
+        day.wave1_hourly_plan
+            .push((0, DirectWave1ContinuityInputs::zero()));
+        (frame, day)
+    }
+
+    #[test]
+    fn cqr_erosion_inflow_publisher_covers_errors_and_downstream_publication() {
+        let (mut frame, mut day) = erosion_publisher_fixture();
+        let mut inactive = day.clone();
+        inactive.erosion_inputs.wave1_operand_seed.enabled = false;
+        assert!(
+            !DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &inactive)
+                .expect("inactive erosion lane")
+        );
+        let downstream_lane_id = frame.lanes[0].downstream_lane_id;
+        frame.lanes[0].downstream_lane_id = 0;
+        assert!(
+            !DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day)
+                .expect("terminal erosion lane")
+        );
+        frame.lanes[0].downstream_lane_id = downstream_lane_id;
+        assert!(matches!(
+            DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "E.3 erosion inflow publisher peak-runoff producer"
+            })
+        ));
+        day.peak_runoff_shadow_projection = Some(DirectPeakRunoffShadowProjection {
+            lane_index: 0,
+            day_index: 0,
+            q_runoff_m: 0.024,
+            peak_runoff_rate_m_s: 1.0,
+            runoff_duration_s: 3600.0,
+            peak_hour_index: Some(0),
+            method_branch: 1.0,
+            tstar: 0.0,
+            qpstar: 0.0,
+            vstar: 0.0,
+        });
+        assert!(matches!(
+            DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "E.3 erosion inflow publisher continuity state"
+            })
+        ));
+        day.erosion.wave1_continuity = Some(Box::new(DirectWave1ContinuityState::inactive()));
+        assert!(matches!(
+            DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "E.3 erosion inflow publisher hourly sediment surface"
+            })
+        ));
+        day.erosion_downstream_operands
+            .publication
+            .hourly_sediment_mass_kg = Some([3.6; 24]);
+        day.wave1_hourly_weights = [1.0 / 24.0; 24];
+        assert!(
+            DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day)
+                .expect("erosion inflow publication")
+        );
+        let intake = frame.lanes[1]
+            .erosion_inflow_intake
+            .as_ref()
+            .expect("downstream erosion intake");
+        assert!((intake.hourly_qsout_kg_m_s[0] - 0.00025).abs() < f64::EPSILON);
+        assert!(intake.exit_fractions.iter().all(|value| value.abs() < f64::EPSILON));
+
+        day.erosion_downstream_operands
+            .publication
+            .sediment_concentration_kg_m3 = Some([1.0, 1.0, 2.0, 0.0, 0.0]);
+        DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day)
+            .expect("positive concentration publication");
+        let expected = [0.25, 0.25, 0.5, 0.0, 0.0];
+        let actual = frame.lanes[1]
+            .erosion_inflow_intake
+            .as_ref()
+            .expect("updated intake")
+            .exit_fractions;
+        assert!(
+            actual
+                .iter()
+                .zip(expected)
+                .all(|(actual, expected)| (actual - expected).abs() < f64::EPSILON)
+        );
+
+        day.erosion_inputs.wave1_operand_seed.field_width_m = 0.0;
+        assert!(matches!(
+            DirectFrameExecutor::publish_erosion_inflow_to_downstream(&mut frame, &day),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "erosion.inflow_publisher.geometry"
+            })
+        ));
+    }
+
+    #[test]
+    fn cqr_day_execution_failure_preserves_context_and_runoff_diagnostics() {
+        let mut day = day_frame(0, 1);
+        let ordinary = DirectFrameExecutor::day_execution_failure(
+            &day,
+            1,
+            2,
+            &DirectRuntimeError::DirectDomainViolation { field: "ordinary" },
+        );
+        assert!(matches!(
+            ordinary,
+            DirectRuntimeError::DirectDayExecutionFailure {
+                lane_index: 1,
+                day_index: 2,
+                ..
+            }
+        ));
+
+        day.runoff_partition_inputs.liquid_input_m = 0.1;
+        day.runoff_partition_inputs.runon_input_m = 0.2;
+        day.storage_reconciliation_inputs.precip_input_m = 0.3;
+        let detailed = DirectFrameExecutor::day_execution_failure(
+            &day,
+            0,
+            0,
+            &DirectRuntimeError::NegativeDirectValue {
+                field: "runoff_partition.partition_runoff_m",
+            },
+        );
+        let DirectRuntimeError::DirectDayExecutionFailure { detail, .. } = detailed else {
+            panic!("expected wrapped day failure")
+        };
+        assert!(detail.contains("liquid_input_m=0.1"));
+        assert!(detail.contains("runon_input_m=0.2"));
+        assert!(detail.contains("storage_precip_input_m=0.3"));
+    }
+
+    #[test]
+    fn cqr_day_execution_failure_enriches_aggregate_storage_context() {
+        let identity =
+            DirectRunIdentity::new(93, 501, 1, 1).expect("valid aggregate diagnostic identity");
+        let mut frame = DirectRunFrame::skeleton(identity).expect("aggregate diagnostic frame");
+        frame.lanes[0].area_m2 = 100.0;
+        // This skeleton fixture explicitly has no frozen store; bind the
+        // required evidence operand from that fixture state rather than
+        // weakening the production missing-authority guard.
+        let frozen_pre_day_m = frame.lanes[0]
+            .winter_column
+            .frost
+            .frwatc_frozen_water_after_m;
+        assert_eq!(frozen_pre_day_m.to_bits(), 0.0_f64.to_bits());
+        let mut input = calendar_input();
+        input.water_balance_pre_frozen_m = Some(frozen_pre_day_m);
+        let mut enriched = false;
+        DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
+            .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
+                &mut frame,
+                DirectPublicationRunMetadata {
+                    run_name: "cqr_aggregate_diagnostic".to_string(),
+                    runtime_selection: "direct".to_string(),
+                    output_policy: "test".to_string(),
+                },
+                |_, _, _| Ok(input.clone()),
+                |_, day_frame| {
+                    let wrapped = DirectFrameExecutor::day_execution_failure(
+                        day_frame,
+                        0,
+                        0,
+                        &DirectRuntimeError::DirectClosureToleranceExceeded {
+                            field: "hydrology_projection.aggregate_storage_delta_m",
+                        },
+                    );
+                    let DirectRuntimeError::DirectDayExecutionFailure { detail, .. } = wrapped
+                    else {
+                        panic!("expected wrapped aggregate diagnostic")
+                    };
+                    enriched = detail.contains("aggregate_storage_from_layers_m=")
+                        && detail.contains("frozen_layer_storage_m=");
+                    Ok(())
+                },
+            )
+            .expect("aggregate diagnostic publication stream");
+        assert!(enriched);
+    }
+}
+
+#[cfg(test)]
+// Exact comparisons assert custody and branch equivalence, not numerical fit.
+#[allow(clippy::float_cmp)]
+mod hourly_coupling_tests {
+    use super::*;
+
+    fn timed_day(hour: usize) -> DirectDayFrame {
+        let mut day = DirectDayFrame::seed(DirectRunIdentity::new(7, 2637, 1, 1).unwrap(), 0, 0).unwrap();
+        let layer = DirectSubsurfaceLayerInputs {
+            theta_m: 0.0, field_capacity_m: 0.005, upper_limit_m: 0.1,
+            conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0,
+            frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5,
+            field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8,
+        };
+        day.water.soil_water_m = 0.0;
+        day.normalization_inputs.storage_initial_m = 0.0;
+        day.normalization_inputs.precipitation_m = 0.02;
+        day.forcing.precipitation_m = 0.02;
+        day.storage_input_inputs.precip_input_handoff_m = Some(0.02);
+        day.storage_reconciliation_inputs.closure_tolerance_m = 1e-12;
+        day.hydrology_projection_inputs.aggregate_storage_tolerance_m = 1e-12;
+        day.liquid_input_inputs.liquid_input_handoff_m = 0.02;
+        day.percolation_inputs.soil_water_initial_m = 0.0;
+        day.percolation_inputs.layers = vec![DirectSubsurfaceLayerState::from(layer.clone())];
+        day.percolation_inputs.lane_substeps = 24;
+        day.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Hourly;
+        day.percolation_inputs.restrictive_layer_enabled = false;
+        day.subsurface_compute_inputs.layers = vec![layer];
+        day.subsurface_compute_inputs.lane_substeps = 24;
+        day.subsurface_compute_inputs.avg_slope = 0.0;
+        day.subsurface_compute_inputs.soil_depth_m = 0.2;
+        day.subsurface_compute_inputs.drain_enabled = false;
+        day.evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(0);
+        day.evapotranspiration_compute_inputs.et_demand_m = 0.0;
+        let start_s = f64::from(u32::try_from(hour).unwrap()) * 3600.0;
+        day.infiltration_depression_inputs.producer_inputs = Some(DirectWb14InfiltrationProducerInputs {
+            hyetograph: vec![DirectWb14HyetographInterval { start_s, end_s: start_s + 3600.0, intensity_m_s: 0.02 / 3600.0 }],
+            hourly_additional_supply_m: [0.0; 24], effective_conductivity_m_s: 1.0,
+            matric_potential_m: 0.01, storage_capacity_m: 0.1, depression_storage_capacity_m: 0.0,
+        });
+        day
+    }
+
+    #[test]
+    fn hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut early = timed_day(0);
+        let mut late = timed_day(23);
+        DirectFrameExecutor::run_day_spans_hydrology(&mut early, &mut DirectExecutionCounters::default(), None).unwrap_or_else(|e| panic!("{e:?}; storage={:?}; water={:?}; perc={:?}; et={:?}; sub={:?}",early.storage_reconciliation_inputs,early.water,early.percolation,early.evapotranspiration_compute,early.subsurface_compute));
+        DirectFrameExecutor::run_day_spans_hydrology(&mut late, &mut DirectExecutionCounters::default(), None).unwrap();
+        // No lateral/ET loss: early ingress permits 24 bottom seepage steps;
+        // hour24 ingress permits one. A uniform daily scalar split aliases both.
+        assert!((early.percolation.deep_seepage_m - 0.000_864).abs() < 1e-12);
+        assert!((late.percolation.deep_seepage_m - 0.000_036).abs() < 1e-12);
+        assert!((early.water.soil_water_m + early.percolation.deep_seepage_m - 0.02).abs() < 1e-12);
+        assert!((late.water.soil_water_m + late.percolation.deep_seepage_m - 0.02).abs() < 1e-12);
+    }
+    #[test]
+    fn hphys0321_source_bins_close_and_depression_enters_soil_once() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.forcing.precipitation_m = 0.04;
+        day.normalization_inputs.precipitation_m = 0.04;
+        day.storage_input_inputs.precip_input_handoff_m = Some(0.04);
+        day.liquid_input_inputs.liquid_input_handoff_m = 0.04;
+        let producer = day.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        producer.storage_capacity_m = 0.005;
+        producer.depression_storage_capacity_m = 0.003;
+        producer.hyetograph.push(DirectWb14HyetographInterval { start_s: 82800.0, end_s: 86400.0, intensity_m_s: 0.02 / 3600.0 });
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let infiltration = day.wb14_hourly_infiltration_m.unwrap();
+        let retention = day.wb14_hourly_depression_retention_m.unwrap();
+        for h in 0..24 {
+            let supplied = if h == 0 || h == 23 { 0.02 } else { 0.0 };
+            assert!((supplied - infiltration[h] - retention[h] - day.wb14_hourly_excess_m[h]).abs() < 1e-12);
+        }
+        assert!((infiltration[0] - 0.005).abs() < 1e-12);
+        assert!((retention[0] - 0.003).abs() < 1e-12);
+        assert_eq!(infiltration[23], 0.0);
+        assert_eq!(retention[23], 0.0);
+        assert!((day.water.soil_water_m + day.deep_seepage.deep_seepage_m - 0.008).abs() < 1e-12);
+        assert!((day.water.runoff_m - 0.032).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hphys0321_daily_regime_remains_a_single_pass() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(23);
+        day.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
+        day.percolation_inputs.lane_substeps = 1;
+        day.subsurface_compute_inputs.lane_substeps = 1;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let exponent = -2.655 / (0.005_f64 / 0.1).log10();
+        let expected = 86400.0 * 1e-8 * (0.02_f64 / 0.1).powf(exponent).max(0.002);
+        assert!((day.percolation.deep_seepage_m - expected).abs() < 1e-12);
+        assert!((day.water.soil_water_m + expected - 0.02).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hphys0321_hour24_missing_selector_rolls_back_complete_day() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(23);
+        let mut top = day.percolation_inputs.layers[0].clone();
+        top.field_capacity_m = 0.0;
+        top.conductivity_m_s = 1.0;
+        let mut lower = top.clone();
+        lower.theta_m = 0.00599;
+        lower.field_capacity_m = 0.01;
+        lower.upper_limit_m = 0.01;
+        lower.frozen_water_m = 0.004;
+        day.percolation_inputs.layers = vec![top, lower];
+        day.percolation_inputs.soil_water_initial_m = 0.00599;
+        day.water.soil_water_m = 0.00599;
+        day.normalization_inputs.storage_initial_m = 0.00599;
+        day.percolation_inputs.restrictive_layer_enabled = true;
+        day.percolation_inputs.restrictive_layer_conductivity_m_s = 0.0;
+        day.percolation_inputs.restrictive_layer_thickness_m = 0.2;
+        day.subsurface_compute_inputs.layers = day.percolation_inputs.layers.iter().map(|l| DirectSubsurfaceLayerInputs {
+            theta_m: l.theta_m, field_capacity_m: l.field_capacity_m, upper_limit_m: l.upper_limit_m,
+            conductivity_m_s: l.conductivity_m_s, depth_m: l.depth_m, residual_theta: l.residual_theta,
+            frozen_depth_m: l.frozen_depth_m, frozen_water_m: l.frozen_water_m, porosity: l.porosity,
+            field_capacity_theta: l.field_capacity_theta, coca: l.coca, lateral_conductivity_m_s: l.lateral_conductivity_m_s,
+        }).collect();
+        day.subsurface_compute_inputs.soil_depth_m = 0.4;
+        day.hydrology_projection_inputs.frozen_soil_water_m = 0.004;
+        let before = day.clone();
+        let mut counters = DirectExecutionCounters::default();
+        let before_counters = counters;
+        let audit_before = direct_runtime_audit_snapshot();
+        let trace_path = std::env::var_os("OPENWEPP_R7H_SUBSURFACE_SATURATION_TRACE_PATH").map(std::path::PathBuf::from);
+        let trace_before = trace_path.as_ref().and_then(|path| std::fs::read(path).ok());
+        let result = DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None);
+        assert!(matches!(result, Err(DirectRuntimeError::MissingDirectUpstream { upstream: "baseline fin selector" })), "{result:?}");
+        assert_eq!(day, before);
+        assert_eq!(counters, before_counters);
+        assert_eq!(direct_runtime_audit_snapshot(), audit_before);
+        if let Some(path) = &trace_path { assert_eq!(std::fs::read(path).ok(), trace_before); }
+        let mut inactive = before.clone();
+        inactive.evapotranspiration_compute_inputs.baseline_fin = Some(crate::direct_runtime::DirectBaselineFin::diagnostic(0.0));
+        DirectFrameExecutor::run_day_spans_hydrology(&mut inactive, &mut counters, None).unwrap();
+        let mut active = before;
+        active.evapotranspiration_compute_inputs.baseline_fin = Some(crate::direct_runtime::DirectBaselineFin::diagnostic(2e-6));
+        DirectFrameExecutor::run_day_spans_hydrology(&mut active, &mut DirectExecutionCounters::default(), None).unwrap();
+        assert!(inactive.subsurface_compute.layer_state_after[1].theta_m > 0.006);
+        assert!((active.subsurface_compute.layer_state_after[1].theta_m - 0.006).abs() < 1e-12);
+        for candidate in [&inactive, &active] {
+            assert!((candidate.water.soil_water_m - 0.02599).abs() < 1e-12);
+        }
+    }
+
+    #[test]
+    fn hphys0321_manual_wetting_includes_retention() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        let producer = day.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        producer.storage_capacity_m = 0.005;
+        producer.depression_storage_capacity_m = 0.003;
+        day.run_r4k_infiltration_depression_span().unwrap();
+        assert!((day.evapotranspiration_compute_inputs.same_pass_infiltration_m - 0.008).abs() < 1e-12);
+        day.infiltration_depression_inputs.producer_inputs = None;
+        day.run_r4k_infiltration_depression_span().unwrap();
+        assert!(day.wb14_hourly_infiltration_m.is_none());
+        assert!(day.wb14_hourly_depression_retention_m.is_none());
+    }
+
+    #[test]
+    fn hphys0321_cross_hour_infiltration_matches_explicit_segments() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut whole = timed_day(0);
+        let producer = whole.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        producer.effective_conductivity_m_s = 1e-6;
+        producer.matric_potential_m = 0.02;
+        producer.hyetograph = vec![DirectWb14HyetographInterval { start_s: 1800.0, end_s: 5400.0, intensity_m_s: 0.02 / 3600.0 }];
+        let mut split = whole.clone();
+        split.infiltration_depression_inputs.producer_inputs.as_mut().unwrap().hyetograph = vec![
+            DirectWb14HyetographInterval { start_s: 1800.0, end_s: 3600.0, intensity_m_s: 0.02 / 3600.0 },
+            DirectWb14HyetographInterval { start_s: 3600.0, end_s: 5400.0, intensity_m_s: 0.02 / 3600.0 },
+        ];
+        whole.run_r4k_infiltration_depression_span().unwrap();
+        split.run_r4k_infiltration_depression_span().unwrap();
+        assert_eq!(whole.wb14_hourly_infiltration_m, split.wb14_hourly_infiltration_m);
+        assert_eq!(whole.wb14_hourly_excess_m, split.wb14_hourly_excess_m);
+    }
+
+    #[test]
+    fn hphys0321_daily_mofe_bins_do_not_select_hourly_cadence() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut early = timed_day(0);
+        early.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
+        early.subsurface_compute_inputs.mofe_hourly_carry_arrays_enabled = true;
+        let mut late = timed_day(23);
+        late.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
+        late.subsurface_compute_inputs.mofe_hourly_carry_arrays_enabled = true;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut early, &mut DirectExecutionCounters::default(), None).unwrap();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut late, &mut DirectExecutionCounters::default(), None).unwrap();
+        assert_eq!(early.percolation.deep_seepage_m, late.percolation.deep_seepage_m);
+        assert_eq!(early.water.soil_water_m, late.water.soil_water_m);
+    }
+
+    #[test]
+    fn hphys0321_shared_layer_basis_mismatch_is_transactional() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.subsurface_compute_inputs.layers[0].residual_theta = 0.01;
+        let before = day.clone();
+        let result = DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None);
+        assert!(matches!(result, Err(DirectRuntimeError::DirectDomainViolation { field: "hourly_hydrology.layer_parameter_identity" })), "{result:?}");
+        assert_eq!(day, before);
+    }
+
+    #[test]
+    fn hphys0321_single_ofe_hourly_saturation_is_source_timed() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.percolation_inputs.layers[0].upper_limit_m = 0.01;
+        day.subsurface_compute_inputs.layers[0].upper_limit_m = 0.01;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let saturation = day.subsurface_compute.hourly_saturation_carry_m;
+        assert!((saturation[0] - 0.009_964).abs() < 1e-12);
+        assert!(saturation[1..].iter().all(|s| *s == 0.0));
+        assert!((day.water.runoff_m - saturation[0]).abs() < 1e-12);
+        assert!((day.water.soil_water_m + day.water.runoff_m + day.deep_seepage.deep_seepage_m - 0.02).abs() < 1e-12);
+    }
+
+    #[test]
+    fn hphys0321_diagnostic_trace_transaction_discards_failure() {
+        let path = std::env::temp_dir().join(format!("openwepp-hphys0321-trace-{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        {
+            let _candidate = HydrologyDiagnosticsGuard::begin().unwrap();
+            append_direct_trace(&path, "failed candidate\n");
+            assert!(!path.exists());
+        }
+        assert!(!path.exists());
+        let candidate = HydrologyDiagnosticsGuard::begin().unwrap();
+        append_direct_trace(&path, "successful hydrology\n");
+        candidate.commit();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "successful hydrology\n");
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn hphys0321_interleaved_reports_reconstruct_storage() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.percolation_inputs.layers[0].upper_limit_m = 0.01;
+        day.subsurface_compute_inputs.layers[0].upper_limit_m = 0.01;
+        day.subsurface_compute_inputs.avg_slope = 0.05;
+        day.evapotranspiration_compute_inputs.et_demand_m = 0.001;
+        DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        let p = &day.percolation;
+        let u = &day.subsurface_compute;
+        let before_et = p.interleaved_ledger.unwrap();
+        let after_tail = u.interleaved_ledger.unwrap();
+        assert_eq!(before_et.completed_tail_hours, 23);
+        assert_eq!(after_tail.completed_tail_hours, 24);
+        assert_eq!(before_et.soil_evaporation_m, 0.0);
+        assert!(after_tail.soil_evaporation_m > 0.0);
+        for (initial, final_storage, ledger) in [(p.soil_water_before_m, p.soil_water_after_m, before_et), (u.soil_water_before_m, u.soil_water_after_m, after_tail)] {
+            let reconstructed = initial + ledger.infiltration_m + ledger.depression_retention_m
+                + ledger.surface_storage_return_m + ledger.frost_local_projection_m
+                - ledger.deep_seepage_m - ledger.soil_evaporation_m - ledger.tile_drainage_m
+                - ledger.lateral_flow_m - ledger.saturation_runoff_m;
+            assert!((reconstructed - final_storage).abs() < 1e-14);
+        }
+        assert_eq!(after_tail.saturation_runoff_m, u.hourly_saturation_carry_m.iter().sum::<f64>());
+        assert_eq!(after_tail.lateral_flow_m, u.lateral_layer_withdrawal_m.iter().sum::<f64>());
+        assert_eq!(after_tail.deep_seepage_m, p.per_layer_flux_m[0]);
+        let raw_final: f64 = u.layer_state_after.iter().map(|l| l.theta_m + l.residual_theta * (l.depth_m-l.frozen_depth_m)).sum();
+        assert_eq!(raw_final, u.soil_water_after_m);
+        assert_eq!(day.percolation_downstream_operands.interleaved_ledger, Some(before_et));
+        assert_eq!(day.percolation_shadow_projection.as_ref().unwrap().interleaved_ledger, Some(before_et));
+        assert_eq!(day.subsurface_compute_downstream_operands.interleaved_ledger, Some(after_tail));
+        assert_eq!(day.subsurface_compute_shadow_projection.as_ref().unwrap().interleaved_ledger, Some(after_tail));
+    }
+
+    /// Frozen synthetic cost protocol: one warmup, five batches of 2000 full
+    /// day pipelines. External process CPU includes startup and warmup.
+    #[test]
+    #[ignore = "explicit frozen release cost measurement only"]
+    #[allow(clippy::assertions_on_constants)] // Ignored debug test must refuse measurement at runtime.
+    fn hphys0321_fixed_release_cost() {
+        assert!(!cfg!(debug_assertions), "release build required");
+        let fixture = timed_day(0);
+        let run = || {
+            let mut day = fixture.clone();
+            DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+            std::hint::black_box(day);
+        };
+        run();
+        for batch in 0..5 {
+            let start = std::time::Instant::now();
+            for _ in 0..2000 { run(); }
+            println!("batch={batch} completed_ofe_days=2000 wall_ns={}", start.elapsed().as_nanos());
+        }
+    }
+
+    #[test]
+    fn hphys0321_consumer_rejects_hourly_mass_moved_between_bins() {
+        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut day = timed_day(0);
+        day.run_r4k_infiltration_depression_span().unwrap();
+        let infiltration = day.wb14_hourly_infiltration_m.as_mut().unwrap();
+        infiltration[0] -= 0.001;
+        infiltration[1] += 0.001; // Daily total still closes.
+        let result = day.run_hourly_hydrology_span(None);
+        assert!(matches!(result, Err(DirectRuntimeError::DirectClosureToleranceExceeded { field: "hourly_hydrology.source_closure_m" })));
+    }
+
+}

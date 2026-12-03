@@ -1,0 +1,11 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling syn v2.0.117
+   Compiling serde_derive v1.0.228
+   Compiling serde v1.0.228
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `release` profile [optimized] target(s) in 51.49s

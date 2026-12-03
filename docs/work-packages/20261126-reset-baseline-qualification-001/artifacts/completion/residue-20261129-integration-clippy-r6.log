@@ -1,0 +1,78 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: this function has too many lines (133/100)
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:1122:1
+     |
+1122 | / fn direct_production_typed_residue_cover_authority(
+1123 | |     management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+1124 | | ) -> Result<DirectProductionResidueCoverAuthority, HillslopeCliError> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (162/100)
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:137:5
+    |
+137 | /     fn project_day(
+138 | |         &self,
+139 | |         growth: &DirectProductionGrowthAuthority,
+140 | |         day: &ClimateDayProjection,
+...   |
+149 | |         water_stress: f64,
+150 | |     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
+    | |__________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this `map_or` can be simplified
+    --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:1016:26
+     |
+1016 |             .all(|value| value.map_or(true, |value| value == 0.0))
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_map_or
+     = note: `-D clippy::unnecessary-map-or` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unnecessary_map_or)]`
+help: use `is_none_or` instead
+     |
+1016 -             .all(|value| value.map_or(true, |value| value == 0.0))
+1016 +             .all(|value| value.is_none_or(|value| value == 0.0))
+     |
+
+error: could not compile `openwepp-runner` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: this `map_or` can be simplified
+   --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:957:30
+    |
+957 |                 .all(|value| value.map_or(true, |value| value == 0.0))
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_map_or
+    = note: `-D clippy::unnecessary-map-or` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_map_or)]`
+help: use `is_none_or` instead
+    |
+957 -                 .all(|value| value.map_or(true, |value| value == 0.0))
+957 +                 .all(|value| value.is_none_or(|value| value == 0.0))
+    |
+
+error: this `map_or` can be simplified
+    --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:1016:26
+     |
+1016 |             .all(|value| value.map_or(true, |value| value == 0.0))
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+     |
+1016 -             .all(|value| value.map_or(true, |value| value == 0.0))
+1016 +             .all(|value| value.is_none_or(|value| value == 0.0))
+     |
+
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors

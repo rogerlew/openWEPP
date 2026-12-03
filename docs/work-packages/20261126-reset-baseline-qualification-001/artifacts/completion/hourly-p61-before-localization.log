@@ -1,0 +1,45 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+────────────
+ Nextest run ID 9b9f72bf-61d0-4e4d-8112-feea24d9b242 with nextest profile: full
+    Starting 1 test across 1 binary
+        FAIL [   0.619s] (1/1) openwepp::erosion_single_ofe_p61_sediment erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+  stdout ───
+
+    running 1 test
+    test erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime ... FAILED
+
+    failures:
+
+    failures:
+        erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+  stderr ───
+
+    thread 'erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime' (2887658) panicked at tests/integration/erosion_single_ofe_p61_sediment.rs:47:6:
+    p61 single-OFE direct-production run should complete: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=1016 ofe=1 residual_mm=-0.000000000012616685474142741 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0.0000000025310309403892006 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 et_storage_return_mm=0 dp_mm=0.24479918227733105 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=218.2200961820518 storage_after_mm=217.47908143641334" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.620s] 1 test run: 0 passed, 1 failed, 0 skipped
+        FAIL [   0.619s] (1/1) openwepp::erosion_single_ofe_p61_sediment erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+  stdout ───
+
+    running 1 test
+    test erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime ... FAILED
+
+    failures:
+
+    failures:
+        erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+  stderr ───
+
+    thread 'erosion_single_ofe_p61_produces_nonzero_sediment_through_direct_runtime' (2887658) panicked at tests/integration/erosion_single_ofe_p61_sediment.rs:47:6:
+    p61 single-OFE direct-production run should complete: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=1016 ofe=1 residual_mm=-0.000000000012616685474142741 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0.0000000025310309403892006 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 et_storage_return_mm=0 dp_mm=0.24479918227733105 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=218.2200961820518 storage_after_mm=217.47908143641334" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

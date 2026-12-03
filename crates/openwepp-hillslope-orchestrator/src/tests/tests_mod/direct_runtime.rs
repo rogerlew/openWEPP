@@ -1,4 +1,4 @@
-use super::direct_runtime_test_lock;
+use super::{bind_fixture_residue_snapshots, direct_runtime_test_lock};
 use crate::{
     DIRECT_PHASE_COUNT, DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT,
     DIRECT_R3B_PHASE_SPAN_COUNT, DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN,
@@ -132,6 +132,7 @@ fn r5a_direct_skeleton_runs_all_days_and_lanes_with_lifecycle_counters() {
         .expect("valid direct skeleton identity should construct");
     let mut frame =
         DirectRunFrame::skeleton(identity).expect("direct skeleton frame should construct");
+    bind_fixture_residue_snapshots(&mut frame);
     let executor = DirectFrameExecutor::new(DirectExecutorMode::Noop);
 
     let report = executor
@@ -228,6 +229,7 @@ fn r6a_publication_capture_records_run_bound_rows_without_publication_alias() {
         .expect("valid direct publication identity should construct");
     let mut frame =
         DirectRunFrame::skeleton(identity).expect("direct frame should construct for capture");
+    bind_fixture_residue_snapshots(&mut frame);
     for (index, lane) in frame.lanes.iter_mut().enumerate() {
         lane.area_m2 = if index == 0 { 100.0 } else { 101.0 };
         lane.publication.runoff_m = 0.875;
@@ -257,8 +259,20 @@ fn r6a_publication_capture_records_run_bound_rows_without_publication_alias() {
         output_policy: "test".to_string(),
     };
 
+    let day_inputs = calendar_days
+        .iter()
+        .copied()
+        .enumerate()
+        .map(|(day_index, calendar)| {
+            let mut input = DirectPublicationDayInput::calendar_only(calendar);
+            input.water_balance_pre_frozen_m = Some(0.0);
+            input.evapotranspiration_compute_inputs =
+                Some(r6h_typed_evapotranspiration_inputs(0.0, day_index));
+            input
+        })
+        .collect::<Vec<_>>();
     let execution = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
-        .run_publication_capture(&mut frame, metadata, &calendar_days)
+        .run_publication_capture_with_day_inputs(&mut frame, metadata, &day_inputs)
         .expect("direct publication capture should execute");
 
     assert_eq!(execution.publication_frame.rows().len(), 4);
@@ -392,7 +406,7 @@ fn r7d4_publication_interception_is_external_to_published_soil_storage() {
     day_input.liquid_input_inputs = Some(DirectLiquidInputInputs {
         liquid_input_handoff_m: 0.0,
     });
-    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
 
     let execution = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
         .run_publication_capture_with_day_inputs(&mut frame, metadata, &[day_input])
@@ -568,7 +582,7 @@ fn r6i_direct_frost_carry_projection_skips_inactive_frost_storage() {
     if let Some(percolation_inputs) = day_input.percolation_inputs.as_mut() {
         percolation_inputs.soil_water_initial_m = initial_soil_water_m;
     }
-    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    day_input.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
     day_input.frost_layer_carry_projection = Some(vec![DirectFrostLayerCarryProjection {
         layer_index: 1,
         fine_layer_count: 10,
@@ -611,14 +625,18 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
         base_layer_inputs,
         process_projection,
     );
-    first_day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    first_day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
 
     let mut replacement_layer_inputs = r6f_typed_base_layer_inputs();
     replacement_layer_inputs.theta_m = 0.123;
     let replacement_layer = DirectSubsurfaceLayerState::from(replacement_layer_inputs.clone());
     let mut second_day = r6f_typed_calendar_day(2);
+    // This test explicitly replaces the physical day-start layer state. Bind
+    // that same independent inventory before executor/frost transformations.
+    second_day.pre_builder_raw_layers = Some(vec![replacement_layer.clone()]);
     second_day.initial_soil_water_m = Some(replacement_layer.theta_m);
     second_day.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: replacement_layer.theta_m,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -632,7 +650,8 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
     });
     second_day.subsurface_compute_inputs =
         Some(r6f_typed_subsurface_inputs(replacement_layer_inputs));
-    second_day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    second_day.evapotranspiration_compute_inputs =
+        Some(r6h_typed_evapotranspiration_inputs(0.0, 1));
     second_day.hydrology_projection_inputs = Some(process_projection);
 
     let metadata = DirectPublicationRunMetadata {
@@ -646,6 +665,14 @@ fn r7h_followup_publication_layers_supersede_carried_layers() {
         .expect("typed direct publication capture should execute");
 
     assert_eq!(execution.report.compatibility_edge_invocation_count, 0);
+    assert_eq!(
+        execution.publication_frame.rows()[1]
+            .water_balance
+            .storage_pre_liquid_m
+            .to_bits(),
+        0.123_f64.to_bits(),
+        "replacement initialization must also source the raw pre-day inventory"
+    );
     assert_eq!(
         frame.lanes[0].subsurface_layers[0].theta_m.to_bits(),
         0.123_f64.to_bits(),
@@ -762,6 +789,7 @@ fn r7d4_mofe_carry_publication_day(theta_m: f64, carry_enabled: bool) -> DirectP
         liquid_input_handoff_m: if carry_enabled { 0.050 } else { 0.0 },
     });
     day.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: theta_m,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -804,7 +832,7 @@ fn r7d4_mofe_carry_publication_day(theta_m: f64, carry_enabled: bool) -> DirectP
             depression_storage_capacity_m: 0.0,
         }),
     });
-    day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0));
+    day.evapotranspiration_compute_inputs = Some(r6h_typed_evapotranspiration_inputs(0.0, 0));
     day.hydrology_projection_inputs = Some(r6f_typed_process_projection());
     day
 }
@@ -919,7 +947,7 @@ fn r6h_typed_second_day_from_carried(
     let mut second_day = r6f_typed_calendar_day(2);
     let soil_evaporation_m = carried_theta_m / 100.0;
     second_day.evapotranspiration_compute_inputs =
-        Some(r6h_typed_evapotranspiration_inputs(soil_evaporation_m));
+        Some(r6h_typed_evapotranspiration_inputs(soil_evaporation_m, 1));
     second_day.hydrology_projection_inputs = Some(process_projection);
     second_day
 }
@@ -962,6 +990,7 @@ fn r6f_typed_first_day(
     let mut first_day = r6f_typed_calendar_day(1);
     first_day.initial_soil_water_m = Some(0.200);
     first_day.percolation_inputs = Some(DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: 0.200,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -983,18 +1012,24 @@ fn r6f_typed_second_day(
     process_projection: DirectHydrologyProjectionInputs,
 ) -> DirectPublicationDayInput {
     let mut second_day = r6f_typed_calendar_day(2);
+    second_day.evapotranspiration_compute_inputs =
+        Some(r6h_typed_evapotranspiration_inputs(0.0, 1));
     second_day.hydrology_projection_inputs = Some(process_projection);
     second_day
 }
 
 fn r6f_typed_calendar_day(day: u16) -> DirectPublicationDayInput {
-    DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
+    let mut input = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
         year: 2026,
         julian_day: day,
         month: 1,
         day_of_month: if day == 1 { 1 } else { 2 },
         water_year: 2026,
-    })
+    });
+    // These synthetic typed-process fixtures declare an unfrozen pre-day
+    // state; keep the required provenance explicit rather than defaulted.
+    input.water_balance_pre_frozen_m = Some(0.0);
+    input
 }
 
 fn r6f_typed_subsurface_inputs(
@@ -1018,20 +1053,23 @@ fn r6f_typed_subsurface_inputs(
 }
 
 fn r6f_typed_evapotranspiration_inputs() -> DirectEvapotranspirationComputeInputs {
-    r6h_typed_evapotranspiration_inputs(0.010)
+    r6h_typed_evapotranspiration_inputs(0.010, 0)
 }
 
 fn r6h_typed_evapotranspiration_inputs(
     soil_evaporation_m: f64,
+    snapshot_day: usize,
 ) -> DirectEvapotranspirationComputeInputs {
     DirectEvapotranspirationComputeInputs {
         et_demand_m: soil_evaporation_m,
         leaf_area_index: 0.0,
         canopy_height_m: 0.0,
         canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(snapshot_day),
         residue_interception_m: 0.0,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.0,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -1056,6 +1094,7 @@ fn r5e_direct_endpoint_records_exactly_ordered_fourteen_phase_entries() {
         .expect("valid direct skeleton identity should construct");
     let mut frame =
         DirectRunFrame::skeleton(identity).expect("direct skeleton frame should construct");
+    bind_fixture_residue_snapshots(&mut frame);
     let executor = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly);
 
     let report = executor
@@ -1100,6 +1139,7 @@ fn r5a_direct_skeleton_commits_day_state_back_to_lane_state() {
     frame.lanes[0].transfer.upstream_flow_m = 0.125;
     frame.lanes[0].transfer.surface_hourly_weights[5] = 1.0;
     frame.lanes[0].day_inputs = vec![r5a_peak_runoff_day_inputs(); 3];
+    bind_fixture_residue_snapshots(&mut frame);
     let executor = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly);
 
     let report = executor
@@ -1605,9 +1645,11 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
         leaf_area_index: 1.2,
         canopy_height_m: 0.35,
         canopy_cover_fraction: 0.45,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0002,
         same_pass_infiltration_m: 0.006,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.35,
         plant_tolerance: 0.2,
         growth_context_required: false,
@@ -1625,6 +1667,7 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
         flat_residue_offset_kg_m2: 0.01,
         buried_residue_kg_m2: 0.005,
         cover_fraction: 0.35,
+        ..crate::DirectResiduePartitionInputs::zero()
     };
     day.snow_coupling_inputs = DirectSnowCouplingInputs {
         snow_coupling_handoff_m: 0.002,

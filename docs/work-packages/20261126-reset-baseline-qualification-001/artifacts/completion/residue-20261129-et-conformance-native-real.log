@@ -1,0 +1,31 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID bf9592ea-5a21-40a9-8ae4-e15339da76ab with nextest profile: default
+    Starting 1 test across 14 binaries (267 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+running 1 test
+
+thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (491016) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:480:10:
+native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime upstream span M-E4/M-I raw pre-day and actual-transfer provenance for active publication must execute before this span" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+failures:
+
+failures:
+    hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.03s
+
+        FAIL [   0.032s] (1/1) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.034s] 1 test run: 0 passed, 1 failed, 267 skipped
+        FAIL [   0.032s] (1/1) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+error: test run failed

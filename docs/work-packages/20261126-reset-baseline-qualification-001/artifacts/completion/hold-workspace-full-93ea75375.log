@@ -1,0 +1,91 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 40.91s
+────────────
+ Nextest run ID 232255ad-1a64-48c6-84a5-7baceeb652de with nextest profile: full
+    Starting 2484 tests across 214 binaries (36 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.007s] ( 242/2484) openwepp::erod14_contract_authority_closure_contract erod14_wave2_addenda_are_present_in_required_contracts
+  stdout ───
+
+    running 1 test
+    test erod14_wave2_addenda_are_present_in_required_contracts ... FAILED
+
+    failures:
+
+    failures:
+        erod14_wave2_addenda_are_present_in_required_contracts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'erod14_wave2_addenda_are_present_in_required_contracts' (3477940) panicked at tests/integration/erod14_contract_authority_closure_contract.rs:71:21:
+    docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md registry row for the deleted EROD14/EROD15 arm must carry the deleted-historical status: | `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod14-wave-2-active-producer-coupling-addendum` | `historical` | `historical-or-superseded` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. The mapped runoff invariants (INV-RUNOFFPART-007/008/009) remain live in their own right. |
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.132s] ( 253/2484) openwepp::dff_ws2_ksatadj_direct_runtime dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+  stdout ───
+
+    running 1 test
+    test dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (3477922) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:
+    DFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 74: direct runtime upstream span baseline fin selector must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 760.436s] 2484 tests run: 2482 passed (3 slow), 2 failed, 36 skipped
+        FAIL [   0.007s] ( 242/2484) openwepp::erod14_contract_authority_closure_contract erod14_wave2_addenda_are_present_in_required_contracts
+  stdout ───
+
+    running 1 test
+    test erod14_wave2_addenda_are_present_in_required_contracts ... FAILED
+
+    failures:
+
+    failures:
+        erod14_wave2_addenda_are_present_in_required_contracts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'erod14_wave2_addenda_are_present_in_required_contracts' (3477940) panicked at tests/integration/erod14_contract_authority_closure_contract.rs:71:21:
+    docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md registry row for the deleted EROD14/EROD15 arm must carry the deleted-historical status: | `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod14-wave-2-active-producer-coupling-addendum` | `historical` | `historical-or-superseded` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. The mapped runoff invariants (INV-RUNOFFPART-007/008/009) remain live in their own right. |
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.132s] ( 253/2484) openwepp::dff_ws2_ksatadj_direct_runtime dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+  stdout ───
+
+    running 1 test
+    test dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (3477922) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:
+    DFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 74: direct runtime upstream span baseline fin selector must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,57 @@
+Independent QA reviewer: /root/qa (rust_qa_reviewer)
+Source: b03c6b3fa51bf1c16fcb71382d93a61a833ed4ad plus package-only continuation record.
+Original terminal review response:
+
+Static same-reviewer QA disposition: **HOLD accepted**, contingent on correcting the package’s top status from “ACTIVE” to explicit stopped/HOLD pending owner scope/authority decision.
+
+The new finding faithfully documents:
+
+- Baseline `cv` requires standing plus ground residue for both ET branches.
+- Current state lacks producer-owned standing mass and hardcodes partition standing mass to zero.
+- Canopy fraction/interception are not mass substitutes.
+- A standing-pool producer/timing migration exceeds bounded wiring absent owner adoption.
+- No law/regime, routing/lint/B/C work, gates, or campaign was claimed as completed.
+
+`git diff --check` passes. No source or contract edits occurred.
+
+Original same-reviewer fix-verification response:
+
+Static fix verification — PASS.
+
+The package status now accurately states:
+
+`BOUNDED CONTINUATION STOPPED; QUALIFICATION HOLD pending owner scope/authority decision.`
+
+The explicit missing-input boundary, unchanged historical counts/campaign, and no-new-checks disposition are coherent. `git diff --check` passes. Final verdict: **HOLD accepted; no remaining QA finding.**
+
+Executor clarification: “no-new-checks” means no model/test/authority execution; the documentation whitespace check above did execute.
+
+Independent correctness reviewer: /root/correctness (rust_code_reviewer)
+Original primary-evidence review response:
+
+Static primary-evidence verdict: explicit Checkpoint A HOLD is correct. Baseline cv is standing rmagt + flat Σrmogt (watbal_hourly 531-537), both ET branches consume it; rmagt is independently decayed/floored, flattened/managed, and harvest-added (decomp 579-581,645-707; resup 245-264,353-364). Rust has no persistent standing producer and hardcodes standing=0 (builder state 332-342; runtime 189-197), so generic baseline-authoritative ET repair cannot be completed as consumer wiring. Do not infer two regimes from differing equations. One concrete package correction needed: do not describe current named `surface_residue_kg_m2` as an authoritative available fallen-mass route without qualification. It is initialized from `sumsrm_seed` (builder 1112-1117), while canonical input spec says `sumsrm` is submerged residue, not surface (`plant-file.spec.md:433-434`); meanwhile the evolved interrill/rill ground pools may furnish the baseline flat blend but have not been bound as ET rmogt. Suggested wording: named surface state exists but lacks proven rmogt lineage; standing contribution is definitely unavailable. Also top status is still ACTIVE, not STOPPED/HOLD, despite QA artifact claiming it was fixed. Current status additionally has untracked `artifacts/completion/continuation-20261129-review.txt`, so exact diff is not package-only unless intentionally admitted/linked. No production/law changes; no rerun required for this static stop.
+
+Executor fix response: Qualified surface-state lineage and linked this transcript explicitly in package disposition. Top status was already STOPPED when rechecked; reviewer asked to verify current file rather than earlier snapshot. No production changes.
+
+Original final QA response after surface-lineage clarification:
+
+Static final QA review — **HOLD accepted.**
+
+The amended wording correctly limits the named surface state: `sumsrm_seed` is documented as submerged residue, so it cannot be claimed as baseline `rmogt`. The possible ground-pool relation is properly left as requiring custody/adjudication.
+
+Disposition claims are faithful: no model, test, authority, build, or campaign execution is claimed; only `git diff --check` ran and passed. Historical results remain clearly labeled. The package record and linked raw review transcript are the only continuation artifacts; no source or authority change occurred.
+
+Original final correctness fix-verification response:
+
+Static verdict — source `b03c6b3fa51bf1c16fcb71382d93a61a833ed4ad` plus package continuation.
+
+Findings: No remaining blocking finding against the STOPPED/HOLD disposition. The requested correction is verified:
+
+- Production has no persistent standing-residue state and hardcodes `standing_residue_kg_m2 = 0.0` in `00d_authority_runtime_impl.rs`.
+- The named surface state is not proven `rmogt` custody: it is seeded from `sumsrm`, canonically defined as submerged residue. The package now states this accurately and treats evolved interrill/rill pools only as possible, unadmitted flat-mass sources.
+- Baseline `rmagt` is independently evolved and receives management/harvest transfers, so zero cannot be assumed beyond initialization.
+- Chapter 5 and pinned-baseline equations do not by themselves establish separate selectable regimes. No law was improperly selected.
+
+Residual risk and missing tests: ET residue-law precedence, standing/flat producer custody, routing combined-control-volume authority, two lint repairs, three active-consumer failures, and all campaign/performance evidence remain unresolved. No model or test gate ran; campaign remains 0/12 and costs unknown. Ran: `git diff --check`, PASS.
+
+Approval: Checkpoint A scientific/scope HOLD accepted. This is not ET conformance, workspace-green, campaign, performance, or qualification approval.

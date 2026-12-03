@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:1089:
+     management: &'a ManagementParseOutput,
+     soil_projection: &'a TypedSoilWb11RuntimeProjection,
+     layer_seed: &'a DirectProductionTypedLayerSeed,
+-    frost_projection: &'a openwepp_hillslope_orchestrator::runtime_inputs::TypedFrostRuntimeProjection,
++    frost_projection:
++        &'a openwepp_hillslope_orchestrator::runtime_inputs::TypedFrostRuntimeProjection,
+     execution_lane: ExecutionLane,
+     contributor_ofe_count: usize,
+     startup_selected: bool,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:1103:
+         && inputs.contributor_ofe_count == 1
+         && inputs.management.topology_count == 1
+         && inputs.management.schedule.ofe_initial_refs.len() == 1
+-        && inputs.management
++        && inputs
++            .management
+             .schedule
+             .slots
+             .iter()

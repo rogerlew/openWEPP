@@ -1,0 +1,56 @@
+{
+  "capture_schema": "openwepp-baseline-idat-tlive-test-receipt-v1",
+  "f32": {
+    "ddm": {
+      "bits": 0,
+      "value": 0.0
+    },
+    "gdd": {
+      "bits": 0,
+      "value": 0.0
+    },
+    "matches_capture_bits": {
+      "ddm": true,
+      "gdd": true,
+      "par": true,
+      "reg": true
+    },
+    "par": {
+      "bits": 1049002802,
+      "value": 0.26271969079971313
+    },
+    "reg": {
+      "bits": 0,
+      "value": 0.0
+    }
+  },
+  "f64": {
+    "ddm": 0.0,
+    "gdd": 0.0,
+    "matches_capture": {
+      "ddm": true,
+      "gdd": true,
+      "par": true,
+      "reg": true
+    },
+    "par": 0.26271972684319933,
+    "reg": 0.0
+  },
+  "kind": "independent QA reconstruction from direct test-only capture",
+  "limits": [
+    "Reconstruction is for the captured p313 day and test transaction only.",
+    "It does not establish WAT equality/closure, a general positive-growth law, campaign evidence, or baseline/current trajectory equivalence.",
+    "The direct capture was used; the earlier mirrored capture is superseded and was not used."
+  ],
+  "receipt_and_consumer": {
+    "adjusted_be_zero": true,
+    "pre_growth_cover_positive": true,
+    "pre_growth_lai_positive": true,
+    "prior_tlive_zero_bits": true,
+    "receipt_staged_pending_day_zero": true,
+    "transaction_late_failure": true,
+    "transaction_retry_count_one": true,
+    "transaction_rollback_count_zero": true,
+    "wb15_interception_zero_bits": true
+  }
+}

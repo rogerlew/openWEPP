@@ -1,0 +1,25 @@
+{
+  "source_commit": "60969e992aaacb52ffff1db206d14e96babb2674",
+  "custody_root": "/workdir/.cache/openwepp/r0-day202-diagnostic-60969e992",
+  "sha256": {
+    "develop": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a",
+    "openwepp-env": "6e9b32bb421ccc332f13dfb4288b77c8c1286673fd05e6754783851747fe93cd",
+    "source.bundle": "7cac82f8e3c15a2f75f08cbd52ab9bf15611eb633088d370cbcba031a267b1ee",
+    "frozen-erod16-test": "589b6f448dd8b0ffe4d753577eb312a5c59193e562238b444424c39731becb44",
+    "nix-toolchain/flake.nix": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb",
+    "nix-toolchain/flake.lock": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6",
+    "failed-input-copy/p4.man": "853484a8195b94ef6fde276a8770753f3f026be197b181dc4d6df6d4af9f5c30",
+    "failed-input-copy/p4.slp": "8d007f0ea6a7899de0903834f352f7d41f87071c04810a5c1a1e76e8f4b5f2a3",
+    "failed-input-copy/p4.sol": "ac93a019bafa288080db529a3f8f23caf336734b4df79133557050772168b946",
+    "failed-input-copy/p4.run.toml": "cec0563c34518af4b14775182919e245f568773863b5276a2551be0605209a13",
+    "failed-input-copy/p4.cli": "18372780d0e51428bb22989aae735559b6d9c1ddfc5049748cf7d9bfe919b073"
+  },
+  "ldd": "\tlinux-vdso.so.1 (0x00007732f0b46000)\n\tlibgcc_s.so.1 => /nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib/libgcc_s.so.1 (0x00007732f0b11000)\n\tlibm.so.6 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libm.so.6 (0x00007732ee708000)\n\tlibc.so.6 => /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libc.so.6 (0x00007732ee400000)\n\t/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/ld-linux-x86-64.so.2 => /lib64/ld-linux-x86-64.so.2 (0x00007732f0b48000)\n",
+  "note": "Adjacent build metadata JSON is stale (06f7d804, prior binary hash); not used as executable identity. Preserved actual executable bytes and current hash.",
+  "source_archive_format": "git archive default tar (file named source.bundle; not a git bundle)",
+  "environment_gc_roots": [
+    "/workdir/.cache/openwepp/r0-day202-diagnostic-60969e992/environment-root",
+    "/workdir/.cache/openwepp/r0-day202-diagnostic-60969e992/zlib-root"
+  ],
+  "retention": "Package owner retains source, binaries, input copies, existing .venv and GC roots until diagnostic disposition and authorized correction evidence are safely recoverable; no cleanup authorized."
+}

@@ -3,12 +3,13 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-use openwepp_runner::{HillslopeCliError, HillslopeRunReport, HillslopeRunRequest, SidecarPolicy};
+use openwepp_runner::{
+    HillslopeCliError, HillslopeRunReport, HillslopeRunRequest, SidecarPolicy,
+    execute_hillslope_run,
+};
 use parquet::file::reader::{FileReader, SerializedFileReader};
 use parquet::record::{Row, RowAccessor};
 use serde_json::Value;
-
-mod common;
 
 const RUNFILE_CONTRACT: &str =
     include_str!("../../docs/contracts/openwepp-hillslope-runfile-contract.md");
@@ -74,7 +75,6 @@ fn cli03_watershed_contract_surface_declares_pw0_inputs_and_hillslope_block() {
         "chanwb",
         "chnwb",
         "soil_pw0",
-        "totalwatsed3",
         "loss_hill",
         "loss_chn",
         "loss_out",
@@ -177,9 +177,8 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error =
-        execute_pre_stage3_validation_fixture_with_runfile(runfile, "cli03_schema_mismatch")
-            .expect_err("schema mismatch should fail hard");
+    let error = execute_fixture_with_runfile(runfile, "cli03_schema_mismatch")
+        .expect_err("schema mismatch should fail hard");
 
     assert_eq!(error.code(), "CLIHILL-E-010");
     assert!(error.to_string().contains("unsupported schema"));
@@ -204,7 +203,7 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error = execute_pre_stage3_validation_fixture_with_runfile(runfile, "cli03_non_metric")
+    let error = execute_fixture_with_runfile(runfile, "cli03_non_metric")
         .expect_err("non-metric unit_system should fail hard");
 
     assert!(
@@ -232,9 +231,8 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error =
-        execute_pre_stage3_validation_fixture_with_runfile(runfile, "cli03_unresolved_inputs")
-            .expect_err("unresolved required .run inputs should fail hard");
+    let error = execute_fixture_with_runfile(runfile, "cli03_unresolved_inputs")
+        .expect_err("unresolved required .run inputs should fail hard");
 
     assert!(
         error.to_string().contains("missing")
@@ -264,9 +262,8 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error =
-        execute_pre_stage3_validation_fixture_with_runfile(runfile, "cli03_missing_pmetpara")
-            .expect_err("strict runfile mode must reject a missing pmetpara override");
+    let error = execute_fixture_with_runfile(runfile, "cli03_missing_pmetpara")
+        .expect_err("strict runfile mode must reject a missing pmetpara override");
 
     assert_eq!(error.code(), "CLIHILL-E-010");
     let message = error.to_string();
@@ -383,11 +380,8 @@ wat = " "
     ];
 
     for (index, (runfile, expected)) in cases.into_iter().enumerate() {
-        let error = execute_pre_stage3_validation_fixture_with_runfile(
-            runfile,
-            &format!("m07_branch_{index}"),
-        )
-        .expect_err("branch fixture must fail closed");
+        let error = execute_fixture_with_runfile(runfile, &format!("m07_branch_{index}"))
+            .expect_err("branch fixture must fail closed");
         assert_eq!(error.code(), "CLIHILL-E-010");
         assert!(
             error.to_string().contains(expected),
@@ -564,9 +558,10 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error = execute_pre_stage3_validation_fixture_with_customizer(
+    let error = execute_fixture_with_runfile_report_with_mode_and_customizer(
         runfile,
         "cli03_mofe02_soil_guard",
+        false,
         |run_dir| {
             write_single_ofe_slope(&run_dir.join("case.slp"));
             write_soil_with_ntemp(&run_dir.join("case.sol"), 2);
@@ -599,9 +594,10 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error = execute_pre_stage3_validation_fixture_with_customizer(
+    let error = execute_fixture_with_runfile_report_with_mode_and_customizer(
         runfile,
         "cli03_mofe02_slope_mismatch",
+        false,
         |run_dir| write_two_ofe_slope(&run_dir.join("case.slp")),
     )
     .expect_err("slope topology mismatch should fail before runtime merge");
@@ -631,9 +627,10 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error = execute_pre_stage3_validation_fixture_with_customizer(
+    let error = execute_fixture_with_runfile_report_with_mode_and_customizer(
         runfile,
         "cli03_mofe02_management_soil_mismatch",
+        false,
         |run_dir| {
             write_two_ofe_slope(&run_dir.join("case.slp"));
             write_soil_with_ntemp(&run_dir.join("case.sol"), 2);
@@ -665,9 +662,10 @@ pass = "output/H1.hbp"
 loss = "output/H1.loss.json"
 "#;
 
-    let error = execute_pre_stage3_validation_fixture_with_customizer(
+    let error = execute_fixture_with_runfile_report_with_mode_and_customizer(
         runfile,
         "cli03_mofe02_triad_mismatch",
+        false,
         |run_dir| {
             write_two_ofe_slope(&run_dir.join("case.slp"));
             write_soil_with_ntemp(&run_dir.join("case.sol"), 3);
@@ -1049,10 +1047,11 @@ fn assert_mf_multiofe_publication_wat_rows(wat_output: &Path) {
     assert_mf_multiofe_publication_not_cloned(&wat_rows[0..3]);
 }
 
-/// Destination-basis accepted `UpstreamRunon` depths for OFEs 2 and 3 in the
-/// M-F routed fixture. These values are frozen from the accepted receipt and
-/// routed-disposition reconstruction, independently of every public Q column.
-const MF_ACCEPTED_UPSTREAM_RUNON_MM: [f64; 2] = [144.710_274_008_372_32, 483.033_410_756_098_65];
+/// Local-length QOFE/Q ratios of the fixture (OFE 1/2/3). Pre-MOFEFID-B02 the
+/// published `QOFE` carried this local-length depth; post-B02 the published
+/// `QOFE == Q` (INV-RUNOFFPART-032) and the local-length runoff basis is
+/// internal, so the handoff is reconstructed as `Q * local_ratio`.
+const QOFE_LOCAL_LENGTH_RATIOS: [f64; 3] = [1.0, 2.5, 6.0];
 
 fn assert_mf_multiofe_publication_surface_handoff(day_rows: &[Row]) {
     assert_eq!(
@@ -1060,22 +1059,30 @@ fn assert_mf_multiofe_publication_surface_handoff(day_rows: &[Row]) {
         3,
         "M-F active routed-day fixture must expose one row per OFE"
     );
+    let upstream_to_downstream_area_ratios = [1.5, 2.0];
     for ofe_offset in 1..day_rows.len() {
+        // MOFEFID-B02: `UpStrmQ` (routed runon) still reflects the upstream
+        // OFE's LOCAL-length runoff depth, but the published `QOFE == Q` no
+        // longer carries it; reconstruct the local runoff from published `Q`
+        // and the known local-length ratio.
         let upstream_q = row_f64_value(&day_rows[ofe_offset - 1], "Q");
+        let upstream_local_runoff = upstream_q * QOFE_LOCAL_LENGTH_RATIOS[ofe_offset - 1];
         let downstream_upstrmq = row_f64_value(&day_rows[ofe_offset], "UpStrmQ");
-        let expected_downstream_upstrmq = MF_ACCEPTED_UPSTREAM_RUNON_MM[ofe_offset - 1];
+        let expected_downstream_upstrmq =
+            upstream_local_runoff * upstream_to_downstream_area_ratios[ofe_offset - 1];
         assert!(
-            expected_downstream_upstrmq > 1.0e-9 && downstream_upstrmq > 1.0e-9,
-            "M-F-REDO requires nonzero accepted and published downstream UpStrmQ"
+            upstream_q > 1.0e-9,
+            "M-F-REDO requires nonzero upstream Q on active handoff rows"
+        );
+        assert!(
+            downstream_upstrmq > 1.0e-9,
+            "M-F-REDO requires nonzero downstream UpStrmQ on active handoff rows"
         );
         assert!(
             (downstream_upstrmq - expected_downstream_upstrmq).abs() <= 1.0e-6,
-            "downstream UpStrmQ ({downstream_upstrmq}) must equal independently reconstructed accepted destination-basis runon ({expected_downstream_upstrmq})",
-        );
-        assert_ne!(
-            downstream_upstrmq.to_bits(),
-            upstream_q.to_bits(),
-            "upstream public Q is a rejected downstream UpStrmQ alias",
+            "downstream UpStrmQ ({downstream_upstrmq}) must equal upstream local runoff (Q {upstream_q} * local ratio {}) scaled by area ratio {}",
+            QOFE_LOCAL_LENGTH_RATIOS[ofe_offset - 1],
+            upstream_to_downstream_area_ratios[ofe_offset - 1]
         );
     }
 }
@@ -1235,12 +1242,11 @@ wat = "output/H1.wat.parquet"
     assert!(report.output_loss.is_file());
 }
 
-fn execute_pre_stage3_validation_fixture_with_runfile(
+fn execute_fixture_with_runfile(
     runfile_payload: &str,
     prefix: &str,
 ) -> Result<(), HillslopeCliError> {
-    execute_pre_stage3_validation_fixture_with_customizer(runfile_payload, prefix, |_| {})
-        .map(|_| ())
+    execute_fixture_with_runfile_report(runfile_payload, prefix).map(|_| ())
 }
 
 fn execute_fixture_with_runfile_report(
@@ -1281,45 +1287,13 @@ fn execute_fixture_with_runfile_report_with_mode_and_customizer(
     fs::write(&run_file_path, runfile_payload).expect("runfile fixture should be writable");
 
     let output_dir = temp_run_dir.join("output");
-    let report = common::execute_with_adaptive_stage3_owner_seed(
+    let report = execute_hillslope_run(
         &HillslopeRunRequest {
             run_dir: temp_run_dir.clone(),
             run_file: PathBuf::from("case.run"),
             output_dir,
             sidecar_policy: SidecarPolicy::Compat,
             legacy_sidecar_discovery,
-            manifest_path: None,
-        },
-        &["openwepp-cli-hill".to_string()],
-    )?;
-
-    Ok((report, temp_run_dir))
-}
-
-fn execute_pre_stage3_validation_fixture_with_customizer(
-    runfile_payload: &str,
-    prefix: &str,
-    customizer: impl FnOnce(&Path),
-) -> Result<(HillslopeRunReport, PathBuf), HillslopeCliError> {
-    let _execution_guard = runner_execution_lock()
-        .lock()
-        .expect("runner execution lock should be acquirable");
-
-    let source_fixture_dir = fixture_path("hillslope_run_dir");
-    let temp_run_dir = copy_fixture_to_temp(&source_fixture_dir, prefix);
-    customizer(&temp_run_dir);
-
-    let run_file_path = temp_run_dir.join("case.run");
-    fs::write(&run_file_path, runfile_payload).expect("runfile fixture should be writable");
-
-    let output_dir = temp_run_dir.join("output");
-    let report = common::execute_pre_stage3_validation_failure(
-        &HillslopeRunRequest {
-            run_dir: temp_run_dir.clone(),
-            run_file: PathBuf::from("case.run"),
-            output_dir,
-            sidecar_policy: SidecarPolicy::Compat,
-            legacy_sidecar_discovery: false,
             manifest_path: None,
         },
         &["openwepp-cli-hill".to_string()],

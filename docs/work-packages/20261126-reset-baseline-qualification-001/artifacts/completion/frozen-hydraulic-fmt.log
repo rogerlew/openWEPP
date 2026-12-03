@@ -1,0 +1,134 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:162:
+     Wave1EnrichmentInputs, Wave1EnrichmentRegionOperands, Wave1EnrichmentState,
+ };
+ pub use hydrology::{
+-    compute_frozen_layer_conductivities,
+     DirectActiveFrostPartitionInputs, DirectActiveSnowPartitionInputs, DirectFrostControlInputs,
+     DirectFrostFineLayerProjection, DirectFrostHourlyForcing, DirectFrostLayerInput,
+-    FrozenHydraulicFineLayer, FrozenHydraulicKfactorSelector, FrozenHydraulicLayerInput,
+-    FrozenHydraulicLayerOutput,
+     DirectFrostLayerProjection, DirectFrostLayerShadowProjection, DirectFrostPriorStateInput,
+     DirectFrostThermalInputs, DirectKsatadjEffectiveConductivityInputs,
+     DirectKsatadjEffectiveConductivityOutcome, DirectKsatadjLayerInputs,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:182:
+     DirectSnowSurfaceEnergyHourDiagnostics, DirectSnowSurfaceEnergyOptions,
+     DirectSnowTerminalEventModel, DirectSnowTerminalEventRequest, DirectSnowTerminalEventResult,
+     DirectSnowTurbulentGeometry, DirectSnowVerboseDiagnostics, DirectWinterFrostComputeInputs,
+-    DirectWinterFrostPartitionOutcome, FrostSeasonalTemperatureCurve,
++    DirectWinterFrostPartitionOutcome, FrostSeasonalTemperatureCurve, FrozenHydraulicFineLayer,
++    FrozenHydraulicKfactorSelector, FrozenHydraulicLayerInput, FrozenHydraulicLayerOutput,
+     STURM1995_CDM_CRITICAL_TEMPERATURE_C, STURM1995_EPHEMERAL_CDM_THRESHOLD_C_MONTH,
+     STURM1995_HIGH_LOW_CDM_THRESHOLD_C_MONTH, STURM1995_HIGH_PRECIP_SPR_THRESHOLD_MM_DAY,
+     STURM1995_HIGH_WIND_MIN_M_S, STURM1995_LOW_WIND_MAX_M_S, SnowAlbedoError, SnowAlbedoModel,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:193:
+     SnowStage3EvaluationOperator, SnowStage3LiquidRoutingModel, SnowStage3TurbulentTransferError,
+     SnowSurfaceLongwaveModel, SnowSurfaceSublimationModel, SnowTerminalNumericsFailure,
+     Sturm1995ClimateClassAssignmentError, Sturm1995ClimateNormals, Sturm2010DensityParameters,
+-    Wb11HydrologyKernel, Wb11HydrologyKernelGuardError, snow_density_compaction_v1_constants,
+-    snow_density_shallow_guard_v1_constants, snow_density_spring_densification_v1_constants,
+-    sturm1995_climate_class_from_normals, sturm2010_bulk_density_kg_m3,
+-    sturm2010_density_parameters_for_class, update_snow_albedo_state,
++    Wb11HydrologyKernel, Wb11HydrologyKernelGuardError, compute_frozen_layer_conductivities,
++    snow_density_compaction_v1_constants, snow_density_shallow_guard_v1_constants,
++    snow_density_spring_densification_v1_constants, sturm1995_climate_class_from_normals,
++    sturm2010_bulk_density_kg_m3, sturm2010_density_parameters_for_class, update_snow_albedo_state,
+     update_snow_density_runtime_state,
+ };
+ pub use runtime_inputs::{
+Diff in /workdir/openWEPP-ecohydrology-reset/tests/integration/frozen_hydraulic_producer_contract.rs:1:
+ use openwepp_hillslope_orchestrator::{
+-    compute_frozen_layer_conductivities, FrozenHydraulicFineLayer,
+-    FrozenHydraulicKfactorSelector, FrozenHydraulicLayerInput,
++    FrozenHydraulicFineLayer, FrozenHydraulicKfactorSelector, FrozenHydraulicLayerInput,
++    compute_frozen_layer_conductivities,
+ };
+ 
+ fn assert_close(actual: f64, expected: f64) {
+Diff in /workdir/openWEPP-ecohydrology-reset/tests/integration/frozen_hydraulic_producer_contract.rs:7:
+-    assert!((actual - expected).abs() <= 1.0e-12, "actual={actual} expected={expected}");
++    assert!(
++        (actual - expected).abs() <= 1.0e-12,
++        "actual={actual} expected={expected}"
++    );
+ }
+ 
+ #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/tests/integration/frozen_hydraulic_producer_contract.rs:42:
+ #[test]
+ fn frsoil_preserves_zero_unfrozen_heave_and_selector_precedence() {
+     let input = |selector| FrozenHydraulicLayerInput {
+-        layer_index: 1, frozen_bottom_layer_index: 1, sand_fraction: 0.4,
+-        clay_fraction: 0.2, orgmat_fraction: 0.02, thickness_m: 0.05,
+-        unfrozen_ssc_m_s: 0.0, kfactor_selector: selector,
+-        fine_layers: vec![FrozenHydraulicFineLayer { fine_index: 1, fgfrst: 1.0,
+-            slfsd_m: 0.05, slsic_m: 0.03, slsw_theta: 0.2, sltime_s: 0.0 }],
++        layer_index: 1,
++        frozen_bottom_layer_index: 1,
++        sand_fraction: 0.4,
++        clay_fraction: 0.2,
++        orgmat_fraction: 0.02,
++        thickness_m: 0.05,
++        unfrozen_ssc_m_s: 0.0,
++        kfactor_selector: selector,
++        fine_layers: vec![FrozenHydraulicFineLayer {
++            fine_index: 1,
++            fgfrst: 1.0,
++            slfsd_m: 0.05,
++            slsic_m: 0.03,
++            slsw_theta: 0.2,
++            sltime_s: 0.0,
++        }],
+     };
+     let crop = compute_frozen_layer_conductivities(input(FrozenHydraulicKfactorSelector::Crop {
+-        stem_diameter_m: 0.11, perennial_root_mass_max: 2.0, kfactor1: 0.1, kfactor2: 0.2, kfactor3: 0.3,
+-    })).expect("zero U is admitted by the heave floor branch");
++        stem_diameter_m: 0.11,
++        perennial_root_mass_max: 2.0,
++        kfactor1: 0.1,
++        kfactor2: 0.2,
++        kfactor3: 0.3,
++    }))
++    .expect("zero U is admitted by the heave floor branch");
+     assert_close(crop.ssc_m_s, 0.0);
+     let range = compute_frozen_layer_conductivities(input(FrozenHydraulicKfactorSelector::Range {
+-        grass_height_m: 0.1, shrub_height_m: 0.0, tree_height_m: 4.0, kfactor1: 0.1, kfactor2: 0.2, kfactor3: 0.3,
+-    })).expect("grass precedes tree in baseline selector");
++        grass_height_m: 0.1,
++        shrub_height_m: 0.0,
++        tree_height_m: 4.0,
++        kfactor1: 0.1,
++        kfactor2: 0.2,
++        kfactor3: 0.3,
++    }))
++    .expect("grass precedes tree in baseline selector");
+     assert_close(range.sscv_m_s, 0.0);
+ }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/tests/integration/frozen_hydraulic_producer_contract.rs:61:
+ #[test]
+ fn frsoil_rejects_missing_fine_state_and_invalid_layer_domain() {
+     let base = FrozenHydraulicLayerInput {
+-        layer_index: 1, frozen_bottom_layer_index: 1, sand_fraction: 0.4, clay_fraction: 0.2,
+-        orgmat_fraction: 0.02, thickness_m: 0.05, unfrozen_ssc_m_s: 1.0e-6,
+-        kfactor_selector: FrozenHydraulicKfactorSelector::Crop { stem_diameter_m: 0.0, perennial_root_mass_max: 0.0, kfactor1: 0.5, kfactor2: 0.5, kfactor3: 0.5 },
++        layer_index: 1,
++        frozen_bottom_layer_index: 1,
++        sand_fraction: 0.4,
++        clay_fraction: 0.2,
++        orgmat_fraction: 0.02,
++        thickness_m: 0.05,
++        unfrozen_ssc_m_s: 1.0e-6,
++        kfactor_selector: FrozenHydraulicKfactorSelector::Crop {
++            stem_diameter_m: 0.0,
++            perennial_root_mass_max: 0.0,
++            kfactor1: 0.5,
++            kfactor2: 0.5,
++            kfactor3: 0.5,
++        },
+         fine_layers: vec![],
+     };
+     assert!(compute_frozen_layer_conductivities(base).is_err());

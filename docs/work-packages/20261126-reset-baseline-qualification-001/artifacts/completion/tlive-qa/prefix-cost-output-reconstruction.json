@@ -1,0 +1,123 @@
+{
+  "all_chronologies_complete": true,
+  "all_hashes_identical": true,
+  "evidence_class": "Ran: independent read-only reconstruction from retained outputs; no model execution",
+  "limits": [
+    "This verifies only retained warm 83-day one-OFE prefix outputs.",
+    "It does not establish day-84/full-trajectory, authentic campaign, cold, scaling, whole-run, or release qualification."
+  ],
+  "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+  "per_element_guard_mm": 1e-11,
+  "runs": {
+    "run-0": {
+      "active_router_rows": 0,
+      "hashes_match_warmup": true,
+      "jsonl_rows": 83,
+      "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+      "ofe_ids": [
+        1
+      ],
+      "omitted_transfer_and_active_terms_zero": true,
+      "pass_parquet_rows": 83,
+      "sha256": {
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "sim_day_indices_exact_1_to_83": true,
+      "wat_parquet_rows": 83
+    },
+    "run-1": {
+      "active_router_rows": 0,
+      "hashes_match_warmup": true,
+      "jsonl_rows": 83,
+      "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+      "ofe_ids": [
+        1
+      ],
+      "omitted_transfer_and_active_terms_zero": true,
+      "pass_parquet_rows": 83,
+      "sha256": {
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "sim_day_indices_exact_1_to_83": true,
+      "wat_parquet_rows": 83
+    },
+    "run-2": {
+      "active_router_rows": 0,
+      "hashes_match_warmup": true,
+      "jsonl_rows": 83,
+      "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+      "ofe_ids": [
+        1
+      ],
+      "omitted_transfer_and_active_terms_zero": true,
+      "pass_parquet_rows": 83,
+      "sha256": {
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "sim_day_indices_exact_1_to_83": true,
+      "wat_parquet_rows": 83
+    },
+    "run-3": {
+      "active_router_rows": 0,
+      "hashes_match_warmup": true,
+      "jsonl_rows": 83,
+      "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+      "ofe_ids": [
+        1
+      ],
+      "omitted_transfer_and_active_terms_zero": true,
+      "pass_parquet_rows": 83,
+      "sha256": {
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "sim_day_indices_exact_1_to_83": true,
+      "wat_parquet_rows": 83
+    },
+    "run-4": {
+      "active_router_rows": 0,
+      "hashes_match_warmup": true,
+      "jsonl_rows": 83,
+      "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+      "ofe_ids": [
+        1
+      ],
+      "omitted_transfer_and_active_terms_zero": true,
+      "pass_parquet_rows": 83,
+      "sha256": {
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "sim_day_indices_exact_1_to_83": true,
+      "wat_parquet_rows": 83
+    },
+    "warmup": {
+      "active_router_rows": 0,
+      "hashes_match_warmup": true,
+      "jsonl_rows": 83,
+      "max_abs_mofe_residual_mm": 1.2612133559741778e-13,
+      "ofe_ids": [
+        1
+      ],
+      "omitted_transfer_and_active_terms_zero": true,
+      "pass_parquet_rows": 83,
+      "sha256": {
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "sim_day_indices_exact_1_to_83": true,
+      "wat_parquet_rows": 83
+    }
+  },
+  "schema": "openwepp-prefix-cost-secondary-qa-reconstruction-v1",
+  "source_commit": "54150518611d078a8b58501cd157973dcd9b4cb1"
+}

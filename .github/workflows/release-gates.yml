@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - ecohydrology-reset
   schedule:
     - cron: "0 9 * * 1"
   workflow_dispatch:

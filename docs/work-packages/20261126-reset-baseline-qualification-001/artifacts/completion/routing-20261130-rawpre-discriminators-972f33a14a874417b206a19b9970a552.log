@@ -1,0 +1,55 @@
+argv: ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -p openwepp-runner -E \"test(raw_pre_liquid_separates) | test(native_builder_raw_pre_survives)\" --locked"]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.97s
+────────────
+ Nextest run ID 9040d059-4f3c-414e-8ed3-c88dffc91717 with nextest profile: default
+    Starting 2 tests across 15 binaries (787 tests skipped)
+        FAIL [   0.010s] (2/2) openwepp-runner hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 186 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance' (963607) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:577:9:
+    must exercise the native rebalance, not a coincidentally equal layer source
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.013s] 2 tests run: 1 passed, 1 failed, 787 skipped
+        FAIL [   0.010s] (2/2) openwepp-runner hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 186 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_builder_raw_pre_survives_wet_no_final_frost_rebalance' (963607) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:577:9:
+    must exercise the native rebalance, not a coincidentally equal layer source
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+exit: 100

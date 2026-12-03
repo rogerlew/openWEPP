@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.73s
+────────────
+ Nextest run ID ec770718-a747-4341-bdfe-33f6dc846e4c with nextest profile: default
+    Starting 1 test across 14 binaries (287 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+running 1 test
+TLIVE_RECEIPT={"committed_day_count_before":0,"f32":{"btemp":{"bits":1073741824,"value":2.0},"ddm":{"bits":0,"value":0.0},"extnct":{"bits":1055286886,"value":0.44999998807907104},"gdd":{"bits":0,"value":0.0},"lai":{"bits":1052174143,"value":0.3572330176830292},"otemp":{"bits":1101004800,"value":20.0},"par":{"bits":1049002802,"value":0.26271969079971313},"radly":{"bits":1117126656,"value":75.0},"reg":{"bits":0,"value":0.0},"tmax":{"bits":3239470694,"value":-9.399999618530273},"tmin":{"bits":3245342720,"value":-15.0},"watstr":{"bits":1065353216,"value":1.0}},"f64":{"btemp":2.0,"ddm":0.0,"extnct":0.45,"gdd":0.0,"lai":0.3572330259245131,"otemp":20.0,"par":0.26271972684319933,"radly":75.0,"reg":0.0,"tmax":-9.4,"tmin":-15.0,"watstr":1.0},"final_writer":{"adjusted_be":0.0,"beinp":0.0,"yld_zero_proven_by_admission":true},"lane_index":0,"pending_day_index_before":null,"pre_growth":{"cancov":0.4,"lai":0.3572330259245131},"prior_committed_tlive_bits":0,"prior_committed_tlive_kg_m2":0.0,"schema":"openwepp-baseline-idat-tlive-test-receipt-v1","wb15":{"interception_bits":0,"interception_m":0.0,"receipt_count_after_build":0,"receipt_pending_after_build":0}}
+test hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 201 filtered out; finished in 0.02s
+
+        PASS [   0.022s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+────────────
+     Summary [   0.023s] 1 test run: 1 passed, 287 skipped
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.24s

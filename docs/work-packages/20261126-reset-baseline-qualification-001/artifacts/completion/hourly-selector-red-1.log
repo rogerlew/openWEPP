@@ -1,0 +1,84 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.42s
+────────────
+ Nextest run ID 70e80a75-7308-4aef-8c35-05d3cd677756 with nextest profile: full
+    Starting 2 tests across 1 binary (519 tests skipped)
+        FAIL [   0.003s] (1/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass' (2623554) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:497:35:
+    finite signed fin selects UL without becoming ingress: MissingDirectUpstream { upstream: "residue cv producer snapshot" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit' (2623555) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:484:5:
+    missing selector must not silently choose UL: Err(MissingDirectUpstream { upstream: "residue cv producer snapshot" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.005s] 2 tests run: 0 passed, 2 failed, 519 skipped
+        FAIL [   0.003s] (1/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_signed_fin_is_a_selector_not_nonnegative_water_mass' (2623554) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:497:35:
+    finite signed fin selects UL without becoming ingress: MissingDirectUpstream { upstream: "residue cv producer snapshot" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 520 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::hphys0321_missing_fin_rejects_observable_frozen_cap_without_surface_commit' (2623555) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:484:5:
+    missing selector must not silently choose UL: Err(MissingDirectUpstream { upstream: "residue cv producer snapshot" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

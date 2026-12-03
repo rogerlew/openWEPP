@@ -1,0 +1,228 @@
+diff --git a/docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md b/docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md
+index 112cee244..ac03b0b7c 100644
+--- a/docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md
+@@ -4,7 +4,7 @@ title: Soil Input Parser Contract (.sol)
+ status: in_review
+ maturity: draft
+ owner: openWEPP
+-contract_version: 0.1.17
++contract_version: 0.1.18
+ evidence_mode: Static
+ last_updated_utc: 2026-12-02T00:00:00Z
+ ---
+@@ -25,7 +25,7 @@ Evidence mode: `Static`
+ - `[DIRECT][E-WF-SOL-04]` `/workdir/wepp-forest_260430_baseline/src/input.for:668-675` and `/workdir/wepp-forest_260430_baseline/src/perc.for:186-213`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` (restrictive `kslast` is read without a positive-only rule; exact zero is retained and consumed as an impermeable lower boundary).
+ - `[DIRECT][E-WF-SOL-05]` `/workdir/wepp-forest_260430_baseline/src/infpar.for:615-647`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` (`ksatfac` divides conductivity and `ksatrec` occurs only in exponential ratios, so both are dimensionless; `lkeff`/`keff` are mm h^-1).
+ - `[DIRECT][E-WP-SOL-01]` `/workdir/wepppy/wepp/soils/utils/wepp_soil_util.py` (`_parse_sol` parser surface cited by survey).
+-- `[DIRECT][E-OW-SOIL-SEAM-01]` `/home/workdir/openWEPP/crates/openwepp-hillslope-orchestrator/src/runtime_inputs.rs` (soil parser-to-runtime projection seam for canonical `thetdr`/`thetfc` symbols).
++- `[DIRECT][E-OW-SOIL-SEAM-01]` `crates/openwepp-input-contract/src/parsers/soil.rs` and `crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs` (current parser and measured-theta runtime projection seam).
+ - `[DIRECT][E-AUTH-SOL-01]` `/home/workdir/openWEPP/docs/specifications/external-authority/required-suite-obligations.json` (`cas_l4_infile_soil_producer_contract_001` machine obligations for required symbol/order/arity and fixture-integrity guards).
+ - `[INFERENCE][E-PHYS-SOL-01]` Physical/common-sense invariants: positive layer depths, bounded volumetric fractions, non-negative conductivity and erodibility parameters.
+ 
+@@ -133,8 +133,10 @@ per_ofe_restrictive_line = slflag ui_bdrkth kslast ;  (* accepted when rows are
+ | `salb,sat,ki,kr,shcrit,avke` | `ofe[i].base_fields` | `soil.ofe[i].base_params` | `input::soil` | init | immutable | watbal, evap, erodibility initialization | `G-SOL-005` |
+ | `solthk,sand,clay,orgmat,cec,rfg` | `ofe[i].layers[j].texture_rows` | `soil.ofe[i].layers[j].texture_state` | `input::soil` | init,daily | immutable | watbal, evap, erosion, root-zone accounting | `G-SOL-006`, `G-SOL-007` |
+ | `bd,ksat,anisotropy,fc,wp (measured)` | `ofe[i].layers[j].hydraulic_rows` | `soil.ofe[i].layers[j].hydraulic_state` | `input::soil` | init,daily,event | immutable | infiltration, percolation, freeze-thaw conductivity logic, hourly lateral horizontal conductivity projection | `G-SOL-006`, `G-SOL-007`, `G-SOL-015` |
+-| `theta_r,theta_s,alpha,npar,ks,wp(rosetta),fc(rosetta)` | `ofe[i].layers[j].rosetta_rows` | `soil.ofe[i].layers[j].rosetta_state` | `input::soil` | init,daily,event | immutable | pedotransfer recalculation paths and conductivity adjustments | `G-SOL-006`, `G-SOL-008` |
+-| `ksatadj,luse,stext,ksatfac,ksatrec,burn_code,lkeff,texid_enum,uksat` | `ofe[i].policy_hdr` | `soil.ofe[i].policy_state` | `input::soil` | init,daily,event | immutable | disturbed-land conductivity adjustment and revegetation controls | `G-SOL-008` |
++| `theta_r,theta_s,alpha,npar,ks,wp(rosetta),fc(rosetta)` | `ofe[i].layers[j].rosetta_rows` | `soil.ofe[i].layers[j].rosetta_state` | `input::soil` | immutable parser custody | immutable | no current runtime consumer established by the parser/projection seam; distinct measured-theta lineage remains authoritative | `G-SOL-006`, `G-SOL-008` |
++| `ksatadj,ksatfac,ksatrec,lkeff` | `ofe[i].policy_hdr` | `soil.ofe[i].policy_state` | `input::soil` | init,daily,event | immutable | admitted disturbed-land conductivity projection | `G-SOL-008` |
++| `luse` | `ofe[i].policy_hdr` | `soil.ofe[i].policy_state` | `input::soil` | init | immutable | forest land-use reconciliation where admitted | `G-SOL-008` |
++| `stext,burn_code,texid_enum,uksat` | `ofe[i].policy_hdr` | parsed policy custody | `input::soil` | parse finalize | immutable | no current runtime consumer established; no lifecycle inference | `G-SOL-008` |
+ | restrictive layer row | `footer.restrictive` | `soil.restrictive_layer` | `input::soil` | init | immutable | percolation lower-bound condition | `G-SOL-009` |
+ 
+ ## 5. State Ownership and Mutability
+@@ -151,7 +153,7 @@ per_ofe_restrictive_line = slflag ui_bdrkth kslast ;  (* accepted when rows are
+ | `D-SOL-001` | Derive cumulative layer bottoms and verify strictly increasing `solthk` per OFE. | parse finalize | `C-SOL-001` |
+ | `D-SOL-002` | Normalize optional disturbed/reveg control blocks into one policy enum surface by datver. | per OFE parse finalize | `C-SOL-002` |
+ | `D-SOL-003` | Derive restrictive-layer effective presence from `slflag`; when active require positive finite thickness and finite non-negative `kslast`. Exact-zero conductivity preserves active presence and means an impermeable lower boundary. | footer parse finalize | `C-SOL-003` |
+-| `D-SOL-004` | Runtime export precedence for canonical hydrology theta symbols is datver-compatible and fail-closed: `thetdr := theta_r_rosetta` when present, else `wp_measured`; `thetfc := fc_rosetta` when present, else `fc_measured`; if neither source exists for a required layer, projection fails with typed runtime error. | parser-to-runtime seam projection | `C-SOL-004` |
++| `D-SOL-004` | For explicit-measured-payload families `7777`, `7778`, `9002`, `9003`, and `9005`, current runtime projection derives canonical hydrology `thetdr`/`thetfc` from measured `wp`/`fc` through the baseline-normalized corrected-layer and SCON/`cpm` lineage. Rosetta fields remain parsed custody only; they are not a current projection fallback or precedence source. Missing required measured values fail closed with typed normalization-input errors. | parser-to-runtime seam projection | `C-SOL-004` |
+ | `D-SOL-005` | Runtime export of disturbed-land conductivity-adjustment regime metadata is deterministic and fail-closed: `solwpv := datver_raw`; per-OFE policy aliases (`ofe{i}_ksatadj`, `ofe{i}_ksatfac`, `ofe{i}_ksatrec`, `ofe{i}_lkeff`) are projected when datver policy fields exist; primary OFE aliases (`ksatadj`, `ksatfac`, `ksatrec`, `lkeff`) mirror OFE1. `ksatfac` and `ksatrec` forward unchanged as dimensionless raw values despite legacy runtime field labels ending `_mm_h` and `_per_day`; `lkeff` remains mm/h. Existing parser admission remains non-negative; active `solwpv=9001` runtime use requires finite positive `ksatfac`/`ksatrec`. When policy is absent, `ksatadj := 0` and regime-only fields remain omitted. | parser-to-runtime seam projection | `C-SOL-005` |
+ | `D-SOL-006` | Runtime conductivity export across 200 mm normalized layers preserves the baseline split between vertical and hourly-horizontal conductivity: for normalized layers with bottom depth `<= 0.2 m`, the source `ksat` used for each overlapped source segment is the top source-layer `ksat`; below that top interval, vertical percolation `ssc` / `wb18_perc_ssc_####` is the layer thickness divided by `Σ(thickness_source / ksat_source)`, while hourly horizontal `ui_ssh` / `wb19_lateral_ssh_####` is the thickness-weighted arithmetic mean of `ksat_source * anisotropy_source`. The two surfaces may be equal for homogeneous layers but must not be aliased. | parser-to-runtime seam projection | `C-SOL-006` |
+ | `D-SOL-007` | The admitted selected baseline-IDAT startup is exactly `datver=9002`, one OFE, default `TILAGE(0.1,0.2 m)`, and binary parsed `ksflag`. It retains immutable INPUT-normalized vertical `ssc` and horizontal `ui_ssh` separately through the two leading 0.1 m TILAGE copies and SCON correction into the runtime seed. Both conductivity surfaces are finite positive values; horizontal `ui_ssh` derives from positive `ksat*anisotropy` and cannot be zero. `ksflag=0` disables only FROSTN dispatch; snow/WINTER remains independently dispatched. Any selected non-9002 mode, nonbinary `ksflag`, unsupported geometry, invalid conductivity source, or aliased lateral surface fails closed; compatibility projection is not a fallback. | selected startup parser-to-runtime seam | `C-SOL-007` |
+@@ -160,7 +162,7 @@ Closure hooks:
+ - `C-SOL-001`: layer-depth closure and count closure (`nsl` rows present).
+ - `C-SOL-002`: datver-policy-row arity closure.
+ - `C-SOL-003`: restrictive-layer field closure and domain checks.
+-- `C-SOL-004`: runtime theta export source closure (`Rosetta` preferred with measured fallback; no silent defaults when both missing).
++- `C-SOL-004`: measured-family runtime theta lineage closure through baseline normalization and SCON/`cpm` correction (no Rosetta substitution or silent defaults when required measured values are missing).
+ - `C-SOL-005`: runtime `ksatadj` regime export closure (`solwpv` + policy aliases) with no silent fabrication of regime-only fields.
+ - `C-SOL-006`: runtime conductivity projection closure (top-200 mm source `ksat` rule, `ssc` harmonic/inverse-conductivity normalized below the top interval, `ui_ssh` arithmetic `ksat*anisotropy`, non-aliased split-layer tests).
+ - `C-SOL-007`: selected baseline-IDAT startup closure (authoritative mode/geometry/`ksflag` admission, finite positive vertical/lateral conductivity custody through TILAGE/SCON, and snow-versus-FROSTN dispatch separation).
+@@ -196,9 +198,11 @@ No silent fallback masking for invalid required inputs. `[DIRECT][E-SPEC-SOL-01]
+ | `datver,solcom,ntemp,ksflag` | `soil.version`, `soil.meta`, `soil.mode` | hillslope/watershed parse result payload | same canonical names in metadata block | no parser-side coercion |
+ | `slid,texid,nsl,salb,sat,ki,kr,shcrit,avke` | `soil.ofe[*].base_params` | runtime initialization payload | aliases from Section 3; units preserved | shared across watbal/evap/erosion setup |
+ | `solthk,sand,clay,orgmat,cec,rfg,bd,ksat,anisotropy,fc,wp,theta_r,theta_s,alpha,npar,ks,wp(rosetta),fc(rosetta)` | `soil.ofe[*].layers[*]` | interchange/hydrology-state export | canonical symbol continuity with explicit alias names for duplicate `wp`/`fc` fields | measured vs Rosetta variants remain distinct in boundary schema |
+-| `theta_r,fc_rosetta,wp(measured),fc(measured)` | `soil.ofe[*].layers[*]` | hillslope runtime seed projection (`thetdr`,`thetfc`) | `thetdr := theta_r_rosetta` else `wp_measured`; `thetfc := fc_rosetta` else `fc_measured` | fail-closed typed runtime error when required source pair is unavailable or non-finite |
++| `wp(measured),fc(measured)` | `soil.ofe[*].layers[*]` | hillslope runtime seed projection (`thetdr`,`thetfc`) | for explicit-measured-payload `7777`/`7778`/`9002`/`9003`/`9005`, baseline normalization plus SCON/`cpm` derives `thetdr`/`thetfc` from measured `wp`/`fc`; Rosetta fields are not projected here | missing/non-finite measured inputs fail closed with typed normalization-input errors |
+ | `ksat,anisotropy` | `soil.ofe[*].layers[*]` | hillslope runtime conductivity projection (`ssc`,`wb18_perc_ssc_####`,`wb19_lateral_ssh_####`) | for normalized layers with bottom `<= 0.2 m`, use top source-layer `ksat` for overlapped source segments; below that interval, `ssc := thickness / Σ(thickness_source/ksat_source)` over each normalized runtime layer; `wb19_lateral_ssh := Σ(thickness_source*ksat_source*anisotropy_source)/thickness` for modern hourly horizontal conductivity | `ssc` and `wb19_lateral_ssh` are distinct runtime surfaces; `wb19_lateral_ssh` defaults source anisotropy to `1.0` only where the datver omits anisotropy |
+-| `ksatadj,luse,stext,ksatfac,ksatrec,burn_code,lkeff,texid_enum,uksat` | `soil.ofe[*].policy_state` | disturbed/revegetation policy boundary | exported as datver-scoped policy blocks | missing datver-inapplicable fields are omitted, not default-filled |
++| `ksatadj,ksatfac,ksatrec,lkeff` | `soil.ofe[*].policy_state` | admitted disturbed-policy runtime projection | exported only on the datver-scoped projection surface | missing datver-inapplicable fields are omitted, not default-filled |
++| `luse` | `soil.ofe[*].policy_state` | forest land-use reconciliation | admitted separately where that reconciliation applies | no conductivity-law inference |
++| `stext,burn_code,texid_enum,uksat` | `soil.ofe[*].policy_state` | parser/interchange custody | retained in parsed datver-scoped policy state; no current runtime export is asserted | HOLD remains for any future consumer/policy |
+ | `datver_raw,ksatadj,ksatfac,ksatrec,lkeff` | `soil.version.datver` + `soil.ofe[*].policy_state` | hillslope runtime seed projection (`solwpv`,`ksatadj`,`ksatfac`,`ksatrec`,`lkeff`) | `solwpv := datver_raw`; primary aliases mirror OFE1 policy; per-OFE aliases prefixed `ofe{i}_*`; `ksatfac`/`ksatrec` forward unchanged as dimensionless values and `lkeff` as mm/h | Compatibility implementation labels `ksatfac_mm_h` and `ksatrec_per_day` are raw-field names only, not unit conversions or public aliases; `ksatadj` defaults to `0` only when policy is absent; regime-only fields are not synthetic defaults |
+ | `slflag,ui_bdrkth,kslast` | `soil.restrictive_layer` | lower-boundary/percolation payload | exported as optional restrictive-layer object | present only when `slflag=1` |
+ 
+@@ -246,7 +250,7 @@ Unsupported forms must fail with typed errors from Section 7.
+ | `G-SOL-009` | restrictive-layer closure: active rows require positive finite `ui_bdrkth` and finite non-negative `kslast`; zero conductivity remains active/impermeable | footer parse | `SOL-E-009` |
+ | `G-SOL-010` | quoted header parse (`7778/9002/9003/9005`) must unquote to exactly two identifier fields (`slid`,`texid`) and preserve numeric arity/order for remaining fields with either 9-token form (includes `avke`) or 8-token form (omits `avke`, normalized to `0.0`); single/double quotes are both accepted | OFE header parse | `SOL-E-006` |
+ | `G-SOL-011` | per-OFE restrictive-layer rows (`7778/9002/9003/9005`) must either be absent or pairwise identical before profile-level normalization | OFE/footer parse | `SOL-E-006` |
+-| `G-SOL-012` | runtime theta export closure requires at least one valid source per required layer for each canonical symbol (`thetdr`: `theta_r_rosetta` or `wp_measured`; `thetfc`: `fc_rosetta` or `fc_measured`) with no silent defaulting | parser-to-runtime seam projection | typed runtime seam failure (`HS-RUNTIME-E-*`) |
++| `G-SOL-012` | for explicit-measured-payload `7777`/`7778`/`9002`/`9003`/`9005`, runtime theta lineage requires finite `wp_measured` and `fc_measured` for every required layer before baseline normalization and SCON/`cpm` correction; Rosetta fields cannot substitute and no silent default is permitted | parser-to-runtime seam projection | typed `MissingCorrectedLayerNormalizationInput` / non-finite normalization-input failure |
+ | `G-SOL-013` | runtime `ksatadj` regime metadata export closure requires finite `solwpv` and binary `ksatadj` aliases; active-regime fields (`ksatfac`, `ksatrec`, `lkeff`) must only be exported from datver-applicable policy records | parser-to-runtime seam projection | typed runtime seam failure (`HS-RUNTIME-E-*`) |
+ | `G-SOL-014` | required producer-contract anti-drift obligations for canonical symbols and datver row envelopes must pass via suite `cas_l4_infile_soil_producer_contract_001` (required/hard-fail) including fixture lock/provenance integrity | release-gate authority lane (`required`) | release gate hard-fail |
+ | `G-SOL-015` | runtime conductivity projection must reject missing, non-finite, or non-positive source `ksat`; normalized layers with bottom `<= 0.2 m` must apply the top source-layer `ksat` rule; split-source normalized layers below that interval must compute vertical `ssc` by inverse-conductivity weighting and hourly `ui_ssh` by arithmetic `ksat*anisotropy` weighting | parser-to-runtime seam projection | typed runtime seam failure (`HS-RUNTIME-E-*`) |
+@@ -263,20 +267,21 @@ Canonical soil symbols are preserved (`datver`, `solcom`, `ntemp`, `ksflag`, `sl
+ | `ksat`, `anisotropy` | `TypedSoilWb11LayerRuntimeProjection.ssc_m_s`; `TypedSoilWb11LayerRuntimeProjection.lateral_ssh_m_s`; `wb19_lateral_ssh_####` | normalized vertical and hourly-horizontal conductivity projection | source `ksat` `mm/h` is converted to `m/s` by the declared projection; `ui_ssh` applies dimensionless anisotropy and remains a separate horizontal surface | `SC-INFILE-SOIL-001`, `SC-PERC-001`, `SC-SUBHYD-001` | `[DIRECT][Static]` |
+ | `ksatfac`, `ksatrec` | `TypedSoilWb11RuntimeProjection.ksatfac_mm_h`, `TypedSoilWb11RuntimeProjection.ksatrec_per_day` | disturbed-policy projection | dimensionless raw values are forwarded without conversion; historical Rust suffixes do not declare dimensions | `SC-INFILE-SOIL-001` | `[DIRECT][Static]` |
+ | `lkeff` | `TypedSoilWb11RuntimeProjection.lkeff_mm_h` | disturbed-policy projection | `mm/h` is preserved | `SC-INFILE-SOIL-001` | `[DIRECT][Static]` |
+-| `theta_r`, `wp`, `fc` | `TypedSoilWb11LayerRuntimeProjection.thetdr`; `TypedSoilWb11LayerRuntimeProjection.thetfc` | parser-to-runtime hydraulic projection | `thetdr := theta_r_rosetta` else `wp_measured`; `thetfc := fc_rosetta` else `fc_measured`; each preserves `m^3/m^3` | `SC-INFILE-SOIL-001`, `SC-SOIL-001` | `[DIRECT][Static]` |
++| `wp`, `fc` (measured) | `TypedSoilWb11LayerRuntimeProjection.thetdr`; `TypedSoilWb11LayerRuntimeProjection.thetfc` | parser-to-runtime hydraulic projection | for explicit-measured-payload `7777`/`7778`/`9002`/`9003`/`9005`, each output is baseline-normalized and SCON/`cpm`-corrected from measured input while preserving `m^3/m^3`; Rosetta fields have no current projection alias | `SC-INFILE-SOIL-001`, `SC-SOIL-001` | `[DIRECT][Static]` |
+ 
+ ## 13. HOLD Gap Register
+ 
+ | Gap ID | Statement | Evidence | Disposition |
+ | --- | --- | --- | --- |
+-| `SOL-GAP-001` | Runtime export precedence for duplicated measured vs Rosetta `wp`/`fc` fields is ratified in `D-SOL-004`; non-runtime downstream interaction policy outside parser-to-runtime seam remains partially unspecified. | `[DIRECT][E-SPEC-SOL-01]`, `[DIRECT][E-OW-SOIL-SEAM-01]`, `[INFERENCE][E-SURVEY-SOL-01]` | `HOLD` |
++| `SOL-GAP-001` | `D-SOL-004` identifies the actual measured-family parser-to-runtime lineage: canonical `thetdr`/`thetfc` derive from measured `wp`/`fc` through baseline normalization and SCON/`cpm`; missing required measured inputs fail typed normalization. Source inspection establishes no current executable Rosetta-theta consumer at this seam; Rosetta parser fields are custody only. The residual prospective policy scope is parsed `97.5`/`2006.2` base rows lacking measured theta: future runtime admission needs separately authorized inputs and consumer policy, not inferred Rosetta precedence. `SC-SOIL-001#OBL-SOIL-P-019` and AUTH12 retain measured-theta authority for `7777`, `7778`, `9002`, `9003`, and `9005` with explicit payloads. | `[DIRECT][E-SPEC-SOL-01]`, `[DIRECT][E-OW-SOIL-SEAM-01]`, `[DIRECT][SC-SOIL-001#OBL-SOIL-P-019]` | `runtime seam RESOLVED; prospective policy HOLD` |
+ | `SOL-GAP-002` | `ksflag` frost/freeze suppression behavior remains unformalized as a portable parser-contract compatibility rule. `SC-SNOWFREEZE-001#OBL-SNOWFREEZE-P-074` admits only its fully evidenced `9002` single-OFE, default-no-operation, zero-initial-frost, SCON-override-absent conjunction; it does not close or generalize this gap. | `[DIRECT][E-SPEC-SOL-01]`, `[INFERENCE][E-WF-SOL-01]` | `HOLD` |
+-| `SOL-GAP-003` | Operational policy for `9005` revegetation controls (`uksat`, `lkeff`, `texid_enum`) is partially wepppy-derived and needs finalized openWEPP authority language. | `[DIRECT][E-SPEC-SOL-01]`, `[DIRECT][E-WP-SOL-01]` | `HOLD` |
++| `SOL-GAP-003` | `9005` parser custody is concrete in `DisturbedPolicy::V9005 { texid_enum, uksat_mm_h, lkeff_mm_h, ... }`. Current typed projection consumes shared `ksatadj` and `lkeff_mm_h`; forest land-use reconciliation separately consumes `luse`. No current projection field or admitted consumer is established for `texid_enum` or `uksat_mm_h`, and no distinct 9005 revegetation conductivity law is established. | `[DIRECT][E-SPEC-SOL-01]`, `[DIRECT][E-WP-SOL-01]`, `[DIRECT][E-OW-SOIL-SEAM-01]` | `HOLD` |
+ 
+ ## 14. Revision History
+ 
+ | Date UTC | Version | Change |
+ | --- | --- | --- |
++| `2026-12-02` | `0.1.18` | Corrected stale Rosetta-precedence claims: explicit measured-payload families derive theta through baseline normalization and SCON/`cpm`, while Rosetta fields remain parser custody without a proven runtime consumer. Identified concrete V9005 parser/projection/land-use surfaces and retained prospective `texid_enum`/`uksat_mm_h` and non-runtime-policy HOLD. No parser, runtime, unit, or lifecycle change. |
+ | `2026-12-02` | `0.1.17` | Re-exposed the existing field specification and legacy/runtime alias material under canonical `Variables and Units` and `Symbol Alias Map` headings. This is a schema-only repair: parser semantics, units, aliases, guards, bindings, lifecycle and BEI applicability are unchanged. |
+ | `2026-12-01` | `0.1.16` | COMPATFROST01 amendment records that the `SC-SNOWFREEZE-001#OBL-SNOWFREEZE-P-074` compatibility exception is a pinned runtime conjunction, not portable `ksflag` parser semantics; `SOL-GAP-002` remains HOLD. |
+ | `2026-12-01` | `0.1.15` | STARTUPGRID02 amendment: makes selected-startup `ssc`/`ui_ssh` finite-positive domain explicit, retaining baseline `ksat>0` and anisotropy `>0` authority and requiring layer-indexed failure before TILAGE/SCON publication. |
+diff --git a/docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md b/docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md
+index 88b83aacc..4c92ee46a 100644
+--- a/docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md
+@@ -4,7 +4,7 @@ title: Subsurface Hydrology and Drainage Process Contract
+ status: in_review
+ maturity: draft
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 38
++contract_version: 39
+ producer_scope:
+   - Daily subsurface lateral-flow flux surfaces from drainable-layer states
+   - Surface depressional-storage and artificial-drainage flux surfaces
+@@ -373,7 +373,7 @@ alias continuity for production kernels.
+ | `α` | `atan(avgslp)` | slope angle reconstructed from runtime slope ratio | `rad` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `anisrt` | `wb19_lateral_anisotropy_ratio` | lateral anisotropy multiplier | dimensionless preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `Pe` | `Pe` | percolation carry-forward coupling surface | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+-| `DS`, `PR`, `Vi`, `Qi`, `FL` | identity names | surface storage/fill/release branch surfaces | chapter-declared units preserved | `[DIRECT][Static]` |
++| `DS`, `PR`, `Vi`, `Qi`, `FL` | no full Chapter-6 direct-runtime identity alias established | Baseline Chapter-6 surface depressional-storage/fill/release state; current WB14 accepts `depression_storage_capacity_m` and publishes aggregate cumulative-infiltration/depression-delta plus hourly retention, but no equality proof binds that avedep-style retention boundary to the complete `DS/PR/Vi/Qi/FL` formulation | baseline `DS`/`PR`/`FL` are `cm` and `Vi`/`Qi` are `cm h^-1`; current boundary is `m`. No conversion or equivalence is asserted pending equation/producer/consumer proof | `[DIRECT][Static]` |
+ | `D.C.` | `wb11_drainage_coefficient` | WB19 drainage-capacity cap | `m d^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `ddrain`, `sdrain`, `drdiam` | `wb19_drain_depth`, `wb19_drain_spacing`, `wb19_drain_diameter` | WB19 drainage-geometry surfaces | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `Qdd`, `Qd` | `Qdd`, `Qd` | drainage and aggregate subsurface-loss outputs | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+@@ -925,7 +925,7 @@ eligible.
+ | Gap ID | Statement | Impact | Promotability | Evidence |
+ |---|---|---|---|---|
+ | GAP-SUBHYD-001 | Per-invariant comparator vectors for Chapter-6 lateral-flow, storage-branch, and drainage-drawdown families are not yet curated in this package. | Limits immediate automation depth for invariant-specific acceptance checks. | promotable-with-risk | `[DIRECT][Static]` |
+-| GAP-SUBHYD-002 | Concrete openWEPP runtime-field aliases for remaining non-`ksatadj` subsurface/drainage surfaces are not yet fixed. | `Keff_ksatadj` aliases are fixed by version 34; remaining alias map work stays pending boundary finalization. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
++| GAP-SUBHYD-002 | The fixed WB19 aliases cover `q/Qdd/Qd`, `latqcc`, `ui_ssh`, layer drainage thresholds and withdrawals. Baseline `grna.for:472-550` has an `avedep` depression subtraction; current WB14 computes `depression_storage_delta_m = rainfall_excess_m.min(depression_storage_capacity_m)` and removes earliest hourly retained depth. This is a concrete aggregate avedep-style boundary, but no equality proof connects it to the full Chapter-6 Eq. 6.2.6–6.2.9 `DS/PR/Vi/Qi/FL` formulation. | Do not assign the legacy names to WB19 or claim complete Chapter-6 equivalence. Promotion remains non-promotable until an equation/producer/consumer proof establishes that mapping and units, or formally excludes it from this contract's subsurface scope. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | GAP-SUBHYD-003 | Companion routing contract `SC-ROUTE-001` is authored and registered, but remains `in_review`/`draft`; the watershed handoff lacks complete coupled implementation/conformance evidence. | Promotion-readiness depends on routing lifecycle advancement and demonstrated handoff consistency, not authoring the existing contract. | non-promotable | `[DIRECT][Static]` |
+ | GAP-SUBHYD-004 | Chapter-6 validation reports strong storm-runoff agreement but explicitly notes less-acceptable peak-runoff agreement due hydraulic-roughness uncertainty in available datasets. | Peak-rate confidence for coupled routing interpretation is lower than aggregate runoff-volume confidence until dedicated evidence is added. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
+ 
+@@ -933,6 +933,7 @@ eligible.
+ 
+ | Date UTC | Version | Author | Change |
+ |---|---|---|---|
++| `2026-12-02` | `39` | `Codex` | Corrected GAP-SUBHYD-002: names fixed WB19 aliases; distinguishes concrete baseline `avedep`/current WB14 aggregate retention from the unproven full Chapter-6 `DS/PR/Vi/Qi/FL` equivalence; retains HOLD. No runtime, unit conversion, or lifecycle change. |
+ | `2026-12-02` | `38` | `Codex` | Corrected `ksatrec` units to dimensionless recovery-shape coefficient, matching its exponential use and pinned `infpar` lineage; no name, value, suffix, conversion, runtime, or lifecycle change. |
+ | `2026-12-02` | `37` | `Codex` | R0 lifecycle reconciliation corrects GAP-SUBHYD-003 from absent routing authorship to the existing `SC-ROUTE-001` draft/in-review lifecycle and coupled-handoff conformance hold. No runtime, physics, tolerance, or lifecycle promotion. |
+ | `2026-11-30` | `36` | `Codex` | Expose existing WB13 SubRIn/latqcc/Tile symbols and mm aliases; distinguish internal metre-valued lateral target from published realized depth. No runtime or lifecycle change. |
+diff --git a/tests/integration/infile_soil_parser_contract.rs b/tests/integration/infile_soil_parser_contract.rs
+index dc7e6e943..34724e14d 100644
+--- a/tests/integration/infile_soil_parser_contract.rs
++++ b/tests/integration/infile_soil_parser_contract.rs
+@@ -1,4 +1,6 @@
+-use openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime;
++use openwepp_hillslope_orchestrator::runtime_inputs::{
++    HillslopeRuntimeInputError, project_typed_soil_wb11_runtime,
++};
+ use openwepp_input_contract::parsers::soil::{
+     DisturbedPolicy, ParserMode, SoilDatver, SoilErrorCode, SoilParserOptions, TopologyScope,
+     parse_soil,
+@@ -189,6 +191,75 @@ fn strict_9002_soil_parser_projects_corrected_theta_to_typed_state() {
+     );
+ }
+ 
++#[test]
++fn typed_soil_projection_keeps_measured_theta_when_rosetta_values_conflict() {
++    let parsed = parse_soil(VALID_9002, strict()).expect("valid 9002 profile should parse");
++    let expected = project_typed_soil_wb11_runtime(&parsed)
++        .expect("measured-theta profile should project to typed runtime state");
++
++    let mut conflicting_rosetta = parsed.clone();
++    let layer = &mut conflicting_rosetta.ofes[0].layers[0];
++    layer.theta_r_rosetta = Some(0.01);
++    layer.wp_rosetta = Some(0.02);
++    layer.fc_rosetta = Some(0.99);
++
++    let observed = project_typed_soil_wb11_runtime(&conflicting_rosetta)
++        .expect("Rosetta conflict must not displace measured-theta projection");
++    assert_eq!(
++        observed
++            .layers
++            .iter()
++            .map(|layer| (layer.thetfc.to_bits(), layer.thetdr.to_bits()))
++            .collect::<Vec<_>>(),
++        expected
++            .layers
++            .iter()
++            .map(|layer| (layer.thetfc.to_bits(), layer.thetdr.to_bits()))
++            .collect::<Vec<_>>(),
++        "changing only Rosetta fields must leave every measured-theta output bitwise unchanged",
++    );
++}
++
++#[test]
++fn typed_soil_projection_rejects_missing_measured_theta_despite_rosetta_values() {
++    let mut parsed = parse_soil(VALID_9002, strict()).expect("valid 9002 profile should parse");
++    let layer = &mut parsed.ofes[0].layers[0];
++    layer.fc_measured = None;
++    layer.fc_rosetta = Some(0.99);
++
++    let err = project_typed_soil_wb11_runtime(&parsed).expect_err(
++        "Rosetta field capacity must not substitute for missing measured field capacity",
++    );
++    assert!(matches!(
++        err,
++        HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
++            ofe_index: 1,
++            layer_index: 1,
++            field: "fc_measured",
++        }
++    ));
++}
++
++#[test]
++fn typed_soil_projection_rejects_missing_measured_wp_despite_rosetta_values() {
++    let mut parsed = parse_soil(VALID_9002, strict()).expect("valid 9002 profile should parse");
++    let layer = &mut parsed.ofes[0].layers[0];
++    layer.wp_measured = None;
++    layer.theta_r_rosetta = Some(0.01);
++    layer.wp_rosetta = Some(0.02);
++
++    let err = project_typed_soil_wb11_runtime(&parsed)
++        .expect_err("Rosetta wilting-point fields must not substitute for missing measured wp");
++    assert!(matches!(
++        err,
++        HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
++            ofe_index: 1,
++            layer_index: 1,
++            field: "wp_measured",
++        }
++    ));
++}
++
+ #[test]
+ fn strict_9002_soil_parser_projects_harmonic_vertical_ssc_below_top_interval() {
+     let parsed = parse_soil(HARMONIC_SSC_9002, strict()).expect("harmonic probe should parse");

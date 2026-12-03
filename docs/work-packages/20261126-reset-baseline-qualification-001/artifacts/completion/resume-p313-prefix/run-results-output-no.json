@@ -1,0 +1,55 @@
+{
+  "equality": {
+    "all_standard_products_equal": true,
+    "off_on": true,
+    "release_off": true
+  },
+  "off": {
+    "output": {
+      "H313.ebe.dat": "70b0b925612b1a330b0bfc591aee7621b99eb5eec03773ea4fc42d000d54d392",
+      "H313.element.dat": "682d8d5c696182915f8e3b90dcbc0096fa31b12023c99e71e5a42b4bd9d3cd15",
+      "H313.loss.dat": "f33186585eed8ea1544da2f067f62247af488441656e90acaaee75b13ce36aeb",
+      "H313.pass.dat": "c488ba7f505302dbd6a1cfb18ae171b1bd7af71b1d9f89f076f7a6c21ec113b1",
+      "H313.plot.dat": "f5a577b26dd14ea5cf2d19fbbe6f962b8ae1be0ed894d34af1855c2c92126d56",
+      "H313.soil.dat": "e35854137a9d49a6519669c829a049a1bbb6342929641e1f6af1ee0fc5d4a85a"
+    },
+    "rc": 0,
+    "seconds": 0.03231385350227356,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "trace_lines": 0,
+    "trace_sha256": null
+  },
+  "on": {
+    "output": {
+      "H313.ebe.dat": "70b0b925612b1a330b0bfc591aee7621b99eb5eec03773ea4fc42d000d54d392",
+      "H313.element.dat": "682d8d5c696182915f8e3b90dcbc0096fa31b12023c99e71e5a42b4bd9d3cd15",
+      "H313.loss.dat": "f33186585eed8ea1544da2f067f62247af488441656e90acaaee75b13ce36aeb",
+      "H313.pass.dat": "c488ba7f505302dbd6a1cfb18ae171b1bd7af71b1d9f89f076f7a6c21ec113b1",
+      "H313.plot.dat": "f5a577b26dd14ea5cf2d19fbbe6f962b8ae1be0ed894d34af1855c2c92126d56",
+      "H313.soil.dat": "e35854137a9d49a6519669c829a049a1bbb6342929641e1f6af1ee0fc5d4a85a"
+    },
+    "rc": 0,
+    "seconds": 0.022453797049820423,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "trace_lines": 0,
+    "trace_sha256": null
+  },
+  "release": {
+    "output": {
+      "H313.ebe.dat": "70b0b925612b1a330b0bfc591aee7621b99eb5eec03773ea4fc42d000d54d392",
+      "H313.element.dat": "682d8d5c696182915f8e3b90dcbc0096fa31b12023c99e71e5a42b4bd9d3cd15",
+      "H313.loss.dat": "f33186585eed8ea1544da2f067f62247af488441656e90acaaee75b13ce36aeb",
+      "H313.pass.dat": "c488ba7f505302dbd6a1cfb18ae171b1bd7af71b1d9f89f076f7a6c21ec113b1",
+      "H313.plot.dat": "f5a577b26dd14ea5cf2d19fbbe6f962b8ae1be0ed894d34af1855c2c92126d56",
+      "H313.soil.dat": "e35854137a9d49a6519669c829a049a1bbb6342929641e1f6af1ee0fc5d4a85a"
+    },
+    "rc": 0,
+    "seconds": 0.027045374736189842,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "dbba6e47bc07899921a344573258aa195c3ac0196dd46b881e8425e7efda6630",
+    "trace_lines": 0,
+    "trace_sha256": null
+  }
+}

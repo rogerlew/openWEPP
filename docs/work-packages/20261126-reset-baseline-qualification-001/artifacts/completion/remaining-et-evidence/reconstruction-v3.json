@@ -1,0 +1,60 @@
+{
+  "binary_sha256": "3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a",
+  "checks": {
+    "fail": 0,
+    "max_error": {
+      "Ws_authority_branch": 4.342082249308987e-13,
+      "aggregate_actual_equals_Ep": 0.0,
+      "root_delta_equals_Ui": 1.2370746788059606e-16,
+      "sum_UPi_equals_potential": 1.0083080204115191e-17,
+      "sum_Ui_equals_actual": 1.0083080204115191e-17,
+      "sum_Ui_equals_aggregate_actual": 1.0083080204115191e-17,
+      "surface_delta_equals_Es_minus_return": 1.8431436932253575e-16
+    },
+    "pass": 30674,
+    "total": 30674
+  },
+  "failures": [],
+  "limits": [
+    "Effective root depth is min(input root_depth_m, sum(root_layer_depth_m)); positive-demand/effective-root-depth branch is covered, zero branch is not.",
+    "Positive PMET storage-return branch is not covered: all retained returns are zero.",
+    "No pre-surface individual layer state or phase timestamps are emitted; aggregate root storage delta is checked only against summed Ui."
+  ],
+  "material_positive_counts": {
+    "actual_uptake_m": 4382,
+    "pmet_demand_m": 4382,
+    "pmet_return_m": 0,
+    "water_stress": 4382,
+    "ws_demand_or_root_zero_branch": 0,
+    "ws_ratio_above_one_before_min": 885,
+    "ws_ratio_min_branch": 4382
+  },
+  "mode_rows": {
+    "compatibility": 2191,
+    "selected": 2191
+  },
+  "publication_comparison": [
+    {
+      "byte_identical": true,
+      "current_sha256": "7f22dbdddb0e58a97a4864ddef857aed59ddd6421f365939f82a432f68eea331",
+      "mode": "compatibility",
+      "retained_sha256": "7f22dbdddb0e58a97a4864ddef857aed59ddd6421f365939f82a432f68eea331"
+    },
+    {
+      "byte_identical": true,
+      "current_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+      "mode": "selected",
+      "retained_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd"
+    }
+  ],
+  "schema": "openwepp-r0-remaining-et-reconstruction-v3",
+  "source": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "trace_rows": 4382,
+  "trace_sha256": "763a3fce4958cbee5dd82713c3142b19cfd1c07379d6dc7c66d75167cef18288",
+  "units": {
+    "depth_storage_uptake": "m",
+    "tolerance_dimensionless": 1e-12,
+    "tolerance_m": 1e-12,
+    "water_stress": "dimensionless"
+  }
+}

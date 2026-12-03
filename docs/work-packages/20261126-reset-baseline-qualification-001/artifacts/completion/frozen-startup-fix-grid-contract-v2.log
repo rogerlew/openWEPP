@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=tools/dev/heavy cargo nextest run --no-fail-fast --test frozen_startup_grid_contract
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+────────────
+ Nextest run ID 34e3db80-a7fc-427f-bd2f-4c7e61383bdd with nextest profile: default
+    Starting 6 tests across 1 binary
+────────────
+     Summary [   0.005s] 6 tests run: 6 passed, 0 skipped

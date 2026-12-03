@@ -1,67 +1,39 @@
 #[allow(clippy::wildcard_imports)]
 use super::super::*;
-use super::snow_mass_transition::{
-    SNOW_SOLID_TO_LIQUID_CLOSURE_TOLERANCE_M, SNOW_STAGE3_LIQUID_CLOSURE_TOLERANCE_M,
-};
-use crate::snow_stage3_terminal_handoff::Stage3SnowSurfaceBoundaryReceiptV1;
-use openwepp_coupled_time::{Digest32, FramedField, framed_sha256};
-use openwepp_coupled_time::{ModelTimeNs, TimeSupport};
 use openwepp_meteorology::surface_energy::{
-    EnergyFluxWattsPerSquareMeter, MassFluxKilogramsPerSquareMeterSecond, PositiveLengthMeters,
+    conductive_heat_flux, latent_heat_flux_from_mass_flux,
+    latent_heat_for_surface_temperature, net_shortwave_radiation,
+    precipitation_advected_heat_flux, saturation_vapor_pressure_snobal_pa,
+    snow_effective_thermal_conductivity_snobal, snow_longwave_dilley_unsworth, specific_heat_ice,
+    specific_heat_water, surface_energy_balance,
+    turbulent_fluxes_monin_obukhov_with_diagnostics, EnergyFluxWattsPerSquareMeter,
+    MassFluxKilogramsPerSquareMeterSecond, PositiveLengthMeters,
     PrecipitationAdvectedHeatInputs, PrecipitationMassFluxKilogramsPerSquareMeterSecond,
     PressurePascals, RadiativeFluxWattsPerSquareMeter, SnowLongwaveInputs,
     SurfaceEnergyBalanceTerms, ThermalConductivityWattsPerMeterKelvin, TurbulentFluxDiagnostics,
-    TurbulentFluxInputs, TurbulentTransferOptions, conductive_heat_flux,
-    latent_heat_flux_from_mass_flux, latent_heat_for_surface_temperature, net_shortwave_radiation,
-    precipitation_advected_heat_flux, saturation_vapor_pressure_snobal_pa,
-    snow_effective_thermal_conductivity_snobal, snow_longwave_dilley_unsworth, specific_heat_ice,
-    specific_heat_water, surface_energy_balance, turbulent_fluxes_monin_obukhov_with_diagnostics,
+    TurbulentFluxInputs, TurbulentTransferOptions,
 };
-use openwepp_unit_boundary::{FractionUnitInterval, LinearRateMetersPerSecond, TemperatureCelsius};
-use std::collections::{BTreeMap, BTreeSet};
+use openwepp_unit_boundary::{
+    FractionUnitInterval, LinearRateMetersPerSecond, TemperatureCelsius,
+};
+use super::snow_mass_transition::{
+    SNOW_SOLID_TO_LIQUID_CLOSURE_TOLERANCE_M, SNOW_STAGE3_LIQUID_CLOSURE_TOLERANCE_M,
+};
 
 mod stage3_solver;
 
 const STAGE3_RHO_WATER_KG_M3: f64 = 1_000.0;
-pub(crate) const STAGE3_LATENT_HEAT_FUSION_J_KG: f64 = 333_600.0;
+const STAGE3_LATENT_HEAT_FUSION_J_KG: f64 = 333_600.0;
 const STAGE3_SPECIFIC_HEAT_ICE_J_KG_K: f64 = 2_100.0;
-pub(crate) const STAGE3_DEFAULT_SNOW_ALBEDO: f64 = 0.82;
+const STAGE3_DEFAULT_SNOW_ALBEDO: f64 = 0.82;
 const STAGE3_SECONDS_PER_HOUR: f64 = 3_600.0;
 const STAGE3_ACTIVE_LAYER_MAX_DEPTH_M: f64 = 0.25;
 const STAGE3_NORMAL_TIMESTEP_MASS_KG_M2: f64 = 60.0;
 const STAGE3_MEDIUM_TIMESTEP_MASS_KG_M2: f64 = 10.0;
-pub(crate) const STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M: f64 = 0.001;
-
-pub(crate) fn stage3_total_represented_ice_swe_m(state: &DirectSnowStage3PersistentState) -> f64 {
-    state
-        .layers
-        .iter()
-        .filter(|layer| snow_density_layer_has_resolved_mass(layer.mass_swe_m))
-        .map(|layer| layer.mass_swe_m)
-        .sum()
-}
-
-pub(crate) fn stage3_has_represented_ice(state: &DirectSnowStage3PersistentState) -> bool {
-    state
-        .layers
-        .iter()
-        .any(|layer| snow_density_layer_has_resolved_mass(layer.mass_swe_m))
-}
-
-pub(crate) fn stage3_is_resolved_thermal_domain(state: &DirectSnowStage3PersistentState) -> bool {
-    stage3_total_represented_ice_swe_m(state) > STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M
-}
-
-pub(crate) fn stage3_is_terminal_event_domain(state: &DirectSnowStage3PersistentState) -> bool {
-    state.schema_version == 2
-        && state.terminal_event_model == Some(DirectSnowTerminalEventModel::EnthalpyEventV1)
-        && stage3_has_represented_ice(state)
-        && stage3_total_represented_ice_swe_m(state) <= STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M
-}
+const STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M: f64 = 0.001;
 const STAGE3_MEDIUM_TIMESTEP_SECONDS: f64 = 900.0;
 const STAGE3_SMALL_TIMESTEP_SECONDS: f64 = 60.0;
 const STAGE3_ENERGY_CLOSURE_TOLERANCE_J_M2: f64 = 1.0e-6;
-const STAGE3_REFREEZE_COLD_CONTENT_ROUNDOFF_J_M2: f64 = 1.0e-9;
 const STAGE3_BULK_EQUIVALENT_LAYER_CLOSURE_TOLERANCE_M: f64 = 1.0e-9;
 const STAGE3_BULK_EQUIVALENT_MAX_LAYERS: usize = 16;
 
@@ -74,8 +46,10 @@ impl SnowStage3ConductivityError {
     /// outside the primitive's domain.
     pub fn replay(
         &self,
-    ) -> Result<ThermalConductivityWattsPerMeterKelvin, openwepp_meteorology::MeteorologyError>
-    {
+    ) -> Result<
+        ThermalConductivityWattsPerMeterKelvin,
+        openwepp_meteorology::MeteorologyError,
+    > {
         let pressure = PressurePascals::try_new(self.atmospheric_pressure_pa)?;
         snow_effective_thermal_conductivity_snobal(
             self.layer.density_kg_m3,
@@ -148,13 +122,8 @@ struct Stage3CarrierReconciliation {
     aerodynamic_roughness_length_m: f64,
     turbulent_options: TurbulentTransferOptions,
     surface_vapor_pressure_pa: f64,
-    surface_latent_heat_j_kg: Option<f64>,
-    turbulent: Option<TurbulentFluxDiagnostics>,
-    vapor_mass_flux_kg_m2_s: f64,
-    sensible_flux_w_m2: f64,
-    latent_flux_w_m2: f64,
+    turbulent: TurbulentFluxDiagnostics,
     precipitation_advected_flux_w_m2: f64,
-    snow_soil_heat_flux_w_m2: f64,
     complete_external_flux_w_m2: f64,
 }
 
@@ -178,14 +147,11 @@ struct Stage3ReconciliationState {
 #[allow(clippy::struct_field_names)]
 #[derive(Clone, Copy)]
 struct Stage3ReconciliationTransfer {
-    lower_cold_before_conduction_j_m2: Option<f64>,
-    lower_cold_after_conduction_j_m2: Option<f64>,
     active_cold_energy_change_j_m2: Option<f64>,
     lower_cold_energy_change_j_m2: Option<f64>,
     cold_content_export_j_m2: Option<f64>,
     internal_active_lower_conduction_j_m2: Option<f64>,
     melt_kg_m2: Option<f64>,
-    refrozen_kg_m2: Option<f64>,
     sublimation_kg_m2: Option<f64>,
     deposition_kg_m2: Option<f64>,
     legacy_sequential_complete_j_m2: Option<f64>,
@@ -194,14 +160,11 @@ struct Stage3ReconciliationTransfer {
 
 impl Stage3ReconciliationTransfer {
     const SAME_STATE: Self = Self {
-        lower_cold_before_conduction_j_m2: None,
-        lower_cold_after_conduction_j_m2: None,
         active_cold_energy_change_j_m2: None,
         lower_cold_energy_change_j_m2: None,
         cold_content_export_j_m2: None,
         internal_active_lower_conduction_j_m2: None,
         melt_kg_m2: None,
-        refrozen_kg_m2: None,
         sublimation_kg_m2: None,
         deposition_kg_m2: None,
         legacy_sequential_complete_j_m2: None,
@@ -215,1499 +178,7 @@ struct Stage3SurfaceInterval {
     snow_depth_m: f64,
     snow_density_kg_m3: f64,
     duration_seconds: f64,
-    forcing_duration_seconds: f64,
-    boundary: Option<Stage3SnowSurfaceBoundaryReceiptV1>,
 }
-
-/// Controls whether terminal chronology is forbidden, inspected without
-/// publication, or required at one exact covered endpoint.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum CoveredTerminalExecutionMode {
-    PersistentReject,
-    /// One exact unpublished adaptive trial transaction. The outer
-    /// complete-owner controller compares this direct result with its
-    /// composed H1/H2 result and owns acceptance.
-    DirectStepTrial,
-    /// Unpublished adaptive event discovery. The caller must replay the
-    /// selected endpoint under `ExactEndpoint` before any publication.
-    DiscoveryProbe,
-    ExactEndpoint {
-        expected_tick: ModelTimeNs,
-    },
-    #[cfg(test)]
-    PhaseComplementarityEndpoint,
-}
-
-mod terminal_evidence_sealed {
-    pub(crate) trait Sealed {}
-}
-
-#[derive(Clone, Copy)]
-pub(crate) struct TerminalPairEvidenceHook {
-    pub duration_s: f64,
-    pub proposed_next_duration_s: f64,
-    pub components: [(f64, f64, f64, f64, f64); 5],
-    pub scaled_error: f64,
-    pub rejected: bool,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum TerminalFloorDecision {
-    Accepted,
-    #[cfg(test)]
-    Rejected,
-}
-
-pub(crate) struct TerminalAdmissionEvidenceHook {
-    pub proposed_duration_s: f64,
-    pub required_half_duration_s: f64,
-    pub minimum_duration_s: f64,
-    pub decision: TerminalFloorDecision,
-    pub provider_calls_before: u64,
-    pub provider_calls_after: u64,
-}
-
-pub(crate) trait TerminalEvidenceMode<J>: terminal_evidence_sealed::Sealed {
-    const ENABLED: bool;
-    type State;
-    type ProviderState;
-    type ProviderProjection;
-    type ProviderFailureProjection;
-    type CouplingState;
-    fn new_state() -> Self::State;
-    fn new_provider_state() -> Self::ProviderState;
-    fn new_coupling_state() -> Self::CouplingState;
-    fn project_provider_success(
-        _: &CoveredTerminalTrialRequestV1,
-        _: &crate::v9_real_consumer_shadow::CoveredCarrierPhaseResultV1,
-    ) -> Self::ProviderProjection;
-    fn project_provider_failure(
-        _: &crate::v9_real_consumer_shadow::DirectV11RealConsumerError,
-    ) -> Self::ProviderFailureProjection;
-    fn provider_success(
-        _: &mut Self::ProviderState,
-        _: &CoveredTerminalTrialRequestV1,
-        _: Self::ProviderProjection,
-    ) {
-    }
-    fn provider_failure(
-        _: &mut Self::ProviderState,
-        _: &CoveredTerminalTrialRequestV1,
-        _: Self::ProviderFailureProjection,
-    ) {
-    }
-    fn merge_provider(_: &mut Self::State, _: Self::ProviderState) {}
-    fn provider_call_count(_: &Self::State) -> u64 {
-        0
-    }
-    fn pair(_: &mut Self::State, _: TerminalPairEvidenceHook) {}
-    fn admission(_: &mut Self::State, _: TerminalAdmissionEvidenceHook) {}
-    fn coupling_iteration(_: &mut Self::CouplingState, _: TerminalCouplingIterationHook) {}
-    fn coupling_selection(_: &mut Self::CouplingState, _: TerminalCouplingSelectionHook) {}
-    fn merge_coupling(_: &mut Self::State, _: Self::CouplingState) {}
-    fn selected_trial(_: &mut Self::State, _: TerminalSelectedTrialHook<'_, J>) {}
-}
-
-pub(crate) enum NoEvidence {}
-impl terminal_evidence_sealed::Sealed for NoEvidence {}
-impl<J> TerminalEvidenceMode<J> for NoEvidence {
-    const ENABLED: bool = false;
-    type State = ();
-    type ProviderState = ();
-    type ProviderProjection = ();
-    type ProviderFailureProjection = ();
-    type CouplingState = ();
-    #[inline(always)]
-    fn new_state() {}
-    #[inline(always)]
-    fn new_provider_state() {}
-    #[inline(always)]
-    fn new_coupling_state() {}
-    #[inline(always)]
-    fn project_provider_success(
-        request: &CoveredTerminalTrialRequestV1,
-        result: &crate::v9_real_consumer_shadow::CoveredCarrierPhaseResultV1,
-    ) {
-        let _ = request;
-        let _ = &result.transition.trial_snow_soil_receipt;
-    }
-    #[inline(always)]
-    fn project_provider_failure(_: &crate::v9_real_consumer_shadow::DirectV11RealConsumerError) {}
-    #[inline(always)]
-    fn provider_success(_: &mut (), _: &CoveredTerminalTrialRequestV1, _: ()) {}
-    #[inline(always)]
-    fn provider_failure(_: &mut (), _: &CoveredTerminalTrialRequestV1, _: ()) {}
-    #[inline(always)]
-    fn merge_provider(_: &mut (), _: ()) {}
-    #[inline(always)]
-    fn provider_call_count(_: &()) -> u64 {
-        0
-    }
-    #[inline(always)]
-    fn pair(_: &mut (), value: TerminalPairEvidenceHook) {
-        let TerminalPairEvidenceHook {
-            duration_s,
-            proposed_next_duration_s,
-            components,
-            scaled_error,
-            rejected,
-        } = value;
-        let _ = (
-            duration_s,
-            proposed_next_duration_s,
-            components,
-            scaled_error,
-            rejected,
-        );
-    }
-    #[inline(always)]
-    fn admission(_: &mut (), value: TerminalAdmissionEvidenceHook) {
-        let TerminalAdmissionEvidenceHook {
-            proposed_duration_s,
-            required_half_duration_s,
-            minimum_duration_s,
-            decision,
-            provider_calls_before,
-            provider_calls_after,
-        } = value;
-        let _ = (
-            proposed_duration_s,
-            required_half_duration_s,
-            minimum_duration_s,
-            decision,
-            provider_calls_before,
-            provider_calls_after,
-        );
-    }
-    #[inline(always)]
-    fn coupling_iteration(_: &mut (), value: TerminalCouplingIterationHook) {
-        let TerminalCouplingIterationHook {
-            request,
-            outgoing,
-            comparisons,
-            converged,
-        } = value;
-        let _ = (request, outgoing, comparisons, converged);
-    }
-    #[inline(always)]
-    fn coupling_selection(_: &mut (), value: TerminalCouplingSelectionHook) {
-        let TerminalCouplingSelectionHook {
-            request,
-            reason,
-            post_loop_three_component_check,
-        } = value;
-        let _ = (request, reason, post_loop_three_component_check);
-    }
-    #[inline(always)]
-    fn selected_trial(_: &mut (), value: TerminalSelectedTrialHook<'_, J>) {
-        let TerminalSelectedTrialHook {
-            position,
-            role,
-            attempt_ordinal,
-            relative_start_s,
-            duration_s,
-            beginning,
-            ending,
-            ledger,
-            beginning_joint,
-            carrier_ending_joint,
-            hydrology_ending_joint,
-        } = value;
-        let _ = (
-            position,
-            role,
-            attempt_ordinal,
-            relative_start_s,
-            duration_s,
-            beginning,
-            ending,
-            ledger,
-            beginning_joint,
-            carrier_ending_joint,
-            hydrology_ending_joint,
-        );
-    }
-}
-
-#[derive(Clone)]
-pub(crate) struct TerminalCouplingIterationHook {
-    pub request: CoveredTerminalTrialRequestV1,
-    pub outgoing: CoveredTerminalEndingSnowHintV1,
-    pub comparisons: Option<[(f64, f64, f64, f64, bool); 4]>,
-    pub converged: bool,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum TerminalCouplingSelectionReason {
-    FourComponentConvergenceBreak,
-    IterationLoopExhausted,
-}
-
-#[derive(Clone)]
-pub(crate) struct TerminalCouplingSelectionHook {
-    pub request: CoveredTerminalTrialRequestV1,
-    pub reason: TerminalCouplingSelectionReason,
-    pub post_loop_three_component_check: bool,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum TerminalPairPosition {
-    Coarse,
-    Fine1,
-    Fine2,
-}
-
-pub(crate) struct TerminalSelectedTrialHook<'a, J> {
-    pub position: TerminalPairPosition,
-    pub role: CoveredTerminalTrialRoleV1,
-    pub attempt_ordinal: u32,
-    pub relative_start_s: f64,
-    pub duration_s: f64,
-    pub beginning: TerminalStateEvidence,
-    pub ending: TerminalStateEvidence,
-    pub ledger: TerminalLedgerEvidence,
-    pub beginning_joint: &'a J,
-    pub carrier_ending_joint: &'a J,
-    pub hydrology_ending_joint: &'a J,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct TerminalStateEvidence {
-    pub ice_kg_m2: f64,
-    pub liquid_kg_m2: f64,
-    pub cold_content_j_m2: f64,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct TerminalLedgerEvidence {
-    pub complete_energy_j_m2: f64,
-    pub cold_energy_change_j_m2: f64,
-    pub refrozen_kg_m2: f64,
-    pub deposition_kg_m2: f64,
-    pub sublimation_kg_m2: f64,
-    pub melt_kg_m2: f64,
-    pub unallocated_energy_j_m2: f64,
-    pub shortwave_energy_j_m2: f64,
-    pub longwave_energy_j_m2: f64,
-    pub sensible_energy_j_m2: f64,
-    pub latent_energy_j_m2: f64,
-    pub advected_energy_j_m2: f64,
-    pub snow_soil_heat_energy_j_m2: f64,
-    pub external_liquid_kg_m2: f64,
-}
-
-#[cfg(test)]
-#[derive(Clone, Default)]
-pub(crate) struct CaptureState {
-    pub provider_calls: Vec<CapturedProviderCall>,
-    pub pairs: Vec<CapturedPair>,
-    pub admissions: Vec<(f64, f64, f64, TerminalFloorDecision, u64, u64)>,
-    pub coupling_iterations: Vec<CapturedCouplingIteration>,
-    pub coupling_selections: Vec<TerminalCouplingSelectionHook>,
-    pub selected_trials: Vec<CapturedSelectedTrial>,
-}
-
-#[cfg(test)]
-#[derive(Clone)]
-pub(crate) struct CapturedPair {
-    pub duration_s: f64,
-    pub proposed_next_duration_s: f64,
-    /// Ordered ice, liquid, cold content, complete energy, unallocated energy.
-    /// Each tuple is `(coarse, refined, delta, denominator, scaled)`.
-    pub components: Vec<(f64, f64, f64, f64, f64)>,
-    pub maximum_scaled: f64,
-    pub rejected: bool,
-}
-
-#[cfg(test)]
-#[derive(Clone)]
-pub(crate) enum CapturedProviderOutcome {
-    Success(Box<crate::v9_real_consumer_shadow::CoveredCarrierPhaseResultV1>),
-    Failure(CapturedProviderFailure),
-}
-#[cfg(test)]
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum CapturedProviderFailure {
-    CoupledTime,
-    Runtime,
-    Vegetation,
-    Serialization,
-    Identity(&'static str),
-    OpenSnowLowerBoundaryDomain,
-    ComponentCarrierReferenceFluxCustody,
-    AdaptiveRefinement(&'static str),
-    CoveredBoundary,
-    Stage3,
-    Stage3PrecipitationCustody(&'static str),
-    Stage3SnowSoilHeatCustody(&'static str),
-    ZeroDurationSnowLiquid,
-    SurfaceLiquidReplay,
-}
-#[cfg(test)]
-#[derive(Clone)]
-pub(crate) struct CapturedProviderCall {
-    pub ordinal: u64,
-    pub request: CoveredTerminalTrialRequestV1,
-    pub outcome: CapturedProviderOutcome,
-}
-#[cfg(test)]
-#[derive(Clone)]
-pub(crate) struct CapturedCouplingIteration {
-    pub hook: TerminalCouplingIterationHook,
-}
-#[cfg(test)]
-#[derive(Clone)]
-pub(crate) struct CapturedSelectedTrial {
-    pub position: TerminalPairPosition,
-    pub role: CoveredTerminalTrialRoleV1,
-    pub attempt_ordinal: u32,
-    pub relative_start_s: f64,
-    pub duration_s: f64,
-    pub beginning: TerminalStateEvidence,
-    pub ending: TerminalStateEvidence,
-    pub ledger: TerminalLedgerEvidence,
-    pub beginning_joint: Option<CoveredTerminalJointTrialStateV1>,
-    pub carrier_ending_joint: Option<CoveredTerminalJointTrialStateV1>,
-    pub hydrology_ending_joint: Option<CoveredTerminalJointTrialStateV1>,
-}
-
-#[cfg(test)]
-pub(crate) struct ValidatedCaptureState {
-    pub pairs: Vec<ValidatedCapturedPair>,
-    pub floor: ValidatedFloorAdmission,
-    pub call_count_through_final_pair: u64,
-    pub call_count_at_floor: u64,
-}
-
-#[cfg(test)]
-pub(crate) struct ValidatedCouplingIteration {
-    pub draft: TerminalCouplingIterationHook,
-    pub provider_ordinal: u64,
-}
-
-#[cfg(test)]
-pub(crate) struct ValidatedCapturedPair {
-    pub trials: [(); 3],
-    pub decision: CapturedPair,
-}
-
-#[cfg(test)]
-pub(crate) struct ValidatedFloorAdmission {
-    pub decision: TerminalFloorDecision,
-}
-
-#[cfg(test)]
-fn same_terminal_call_key(
-    left: &CoveredTerminalTrialRequestV1,
-    right: &CoveredTerminalTrialRequestV1,
-) -> bool {
-    left.lane_id == right.lane_id
-        && left.support == right.support
-        && left.role == right.role
-        && left.attempt_ordinal == right.attempt_ordinal
-        && left.coupling_iteration == right.coupling_iteration
-        && left.beginning_joint.receipt_sha256() == right.beginning_joint.receipt_sha256()
-}
-
-#[cfg(test)]
-fn same_terminal_coupling_group(
-    left: &CoveredTerminalTrialRequestV1,
-    right: &CoveredTerminalTrialRequestV1,
-) -> bool {
-    left.lane_id == right.lane_id
-        && left.support == right.support
-        && left.role == right.role
-        && left.attempt_ordinal == right.attempt_ordinal
-        && left.beginning_joint.receipt_sha256() == right.beginning_joint.receipt_sha256()
-}
-
-#[cfg(test)]
-impl CaptureState {
-    pub(crate) fn validate(self) -> Result<ValidatedCaptureState, &'static str> {
-        if self.admissions.is_empty() || self.pairs.is_empty() {
-            return Err("floor/pair cardinality");
-        }
-        if self
-            .provider_calls
-            .iter()
-            .enumerate()
-            .any(|(ordinal, call)| call.ordinal != ordinal as u64)
-        {
-            return Err("provider order");
-        }
-        if self.selected_trials.len() != self.pairs.len() * 3 {
-            return Err("selected trial cardinality");
-        }
-        if self.coupling_selections.len() != self.selected_trials.len()
-            || self
-                .coupling_selections
-                .iter()
-                .zip(&self.selected_trials)
-                .any(|(selection, trial)| {
-                    selection.request.role != trial.role
-                        || selection.request.attempt_ordinal != trial.attempt_ordinal
-                        || f64::from_bits(selection.request.support.duration_s_bits()).to_bits()
-                            != trial.duration_s.to_bits()
-                })
-        {
-            return Err("selection/trial order");
-        }
-        for (pair, trials) in self.pairs.iter().zip(self.selected_trials.chunks_exact(3)) {
-            if trials[0].position != TerminalPairPosition::Coarse
-                || trials[1].position != TerminalPairPosition::Fine1
-                || trials[2].position != TerminalPairPosition::Fine2
-                || !matches!(
-                    trials[0].role,
-                    CoveredTerminalTrialRoleV1::Full | CoveredTerminalTrialRoleV1::Retry
-                )
-                || trials[1].role != CoveredTerminalTrialRoleV1::Half1
-                || trials[2].role != CoveredTerminalTrialRoleV1::Half2
-                || trials[2].beginning != trials[1].ending
-                || trials[2].beginning_joint != trials[1].hydrology_ending_joint
-                || trials[0].attempt_ordinal.checked_add(1) != Some(trials[1].attempt_ordinal)
-                || trials[1].attempt_ordinal.checked_add(1) != Some(trials[2].attempt_ordinal)
-                || trials[0].beginning != trials[1].beginning
-                || trials[0].beginning_joint != trials[1].beginning_joint
-                || trials[0].relative_start_s.to_bits() != trials[1].relative_start_s.to_bits()
-                || trials[2].relative_start_s.to_bits()
-                    != (trials[1].relative_start_s + trials[1].duration_s).to_bits()
-                || trials[0].duration_s.to_bits() != pair.duration_s.to_bits()
-                || trials[1].duration_s.to_bits() != (pair.duration_s / 2.0).to_bits()
-                || trials[2].duration_s.to_bits() != trials[1].duration_s.to_bits()
-            {
-                return Err("selected trial order/join");
-            }
-            if pair.components.len() != 5 {
-                return Err("decision cardinality");
-            }
-            let coarse = [
-                trials[0].ending.ice_kg_m2,
-                trials[0].ending.liquid_kg_m2,
-                trials[0].ending.cold_content_j_m2,
-                trials[0].ledger.complete_energy_j_m2,
-                trials[0].ledger.unallocated_energy_j_m2,
-            ];
-            let refined = [
-                trials[2].ending.ice_kg_m2,
-                trials[2].ending.liquid_kg_m2,
-                trials[2].ending.cold_content_j_m2,
-                trials[1].ledger.complete_energy_j_m2 + trials[2].ledger.complete_energy_j_m2,
-                trials[1].ledger.unallocated_energy_j_m2 + trials[2].ledger.unallocated_energy_j_m2,
-            ];
-            for (index, component) in pair.components.iter().enumerate() {
-                let absolute = if index < 2 {
-                    stage3_solver::MASS_ABSOLUTE_TOLERANCE_KG_M2
-                } else {
-                    stage3_solver::ENERGY_ABSOLUTE_TOLERANCE_J_M2
-                };
-                let delta = refined[index] - coarse[index];
-                let denominator = absolute
-                    + stage3_solver::RELATIVE_ERROR_TOLERANCE
-                        * coarse[index].abs().max(refined[index].abs());
-                let expected = (
-                    coarse[index],
-                    refined[index],
-                    delta,
-                    denominator,
-                    delta.abs() / denominator,
-                );
-                if component.0.to_bits() != expected.0.to_bits()
-                    || component.1.to_bits() != expected.1.to_bits()
-                    || component.2.to_bits() != expected.2.to_bits()
-                    || component.3.to_bits() != expected.3.to_bits()
-                    || component.4.to_bits() != expected.4.to_bits()
-                {
-                    return Err("decision reconstruction");
-                }
-            }
-            let maximum = pair.components[1..]
-                .iter()
-                .fold(pair.components[0].4, |current, component| {
-                    current.max(component.4)
-                });
-            if maximum.to_bits() != pair.maximum_scaled.to_bits()
-                || pair.rejected != (pair.maximum_scaled > 1.0 && pair.components[0].1 > 0.0)
-            {
-                return Err("decision predicate");
-            }
-        }
-        let successful_calls = self
-            .provider_calls
-            .iter()
-            .filter(|call| matches!(call.outcome, CapturedProviderOutcome::Success(_)))
-            .collect::<Vec<_>>();
-        for (index, call) in self.provider_calls.iter().enumerate() {
-            if self.provider_calls[index + 1..]
-                .iter()
-                .any(|other| same_terminal_call_key(&call.request, &other.request))
-            {
-                return Err("provider key uniqueness");
-            }
-            if matches!(call.outcome, CapturedProviderOutcome::Failure(_))
-                && self
-                    .coupling_iterations
-                    .iter()
-                    .any(|iteration| same_terminal_call_key(&call.request, &iteration.hook.request))
-            {
-                return Err("failed provider iteration join");
-            }
-            if let CapturedProviderOutcome::Failure(
-                CapturedProviderFailure::Identity(detail)
-                | CapturedProviderFailure::Stage3PrecipitationCustody(detail)
-                | CapturedProviderFailure::Stage3SnowSoilHeatCustody(detail),
-            ) = &call.outcome
-                && detail.is_empty()
-            {
-                return Err("failed provider detail");
-            }
-            if let CapturedProviderOutcome::Success(result) = &call.outcome {
-                if result.transition.boundary.support != call.request.support
-                    || result.transition.beginning_joint != call.request.beginning_joint
-                    || result.transition.probe_child_identity.trial_support != call.request.support
-                    || result.transition.probe_child_identity.role != call.request.role
-                    || result.transition.probe_child_identity.attempt_ordinal
-                        != call.request.attempt_ordinal
-                    || result
-                        .transition
-                        .probe_child_identity
-                        .beginning_joint_sha256
-                        != call.request.beginning_joint.receipt_sha256()
-                {
-                    return Err("provider result/request join");
-                }
-            }
-        }
-        if successful_calls.len() != self.coupling_iterations.len() {
-            return Err("provider/iteration cardinality");
-        }
-        let mut validated_iterations = Vec::with_capacity(self.coupling_iterations.len());
-        let mut preceding_provider_ordinal = None;
-        for iteration in &self.coupling_iterations {
-            let matching = successful_calls
-                .iter()
-                .filter(|call| same_terminal_call_key(&call.request, &iteration.hook.request))
-                .collect::<Vec<_>>();
-            if matching.len() != 1 {
-                return Err("provider/iteration join");
-            }
-            let zero = iteration.hook.request.coupling_iteration == 0;
-            if zero != iteration.hook.comparisons.is_none()
-                || zero
-                    != iteration
-                        .hook
-                        .request
-                        .ending_snow_hint
-                        .is_none()
-            {
-                return Err("iteration zero optionality");
-            }
-            if let Some(previous) = iteration.hook.request.ending_snow_hint {
-                let expected = terminal_coupling_comparisons(previous, iteration.hook.outgoing);
-                if iteration.hook.comparisons != Some(expected)
-                    || iteration.hook.converged != expected.iter().all(|comparison| comparison.4)
-                {
-                    return Err("iteration comparison reconstruction");
-                }
-            } else if iteration.hook.converged {
-                return Err("iteration zero convergence");
-            }
-            if preceding_provider_ordinal.is_some_and(|ordinal| ordinal >= matching[0].ordinal) {
-                return Err("coupling iteration order");
-            }
-            preceding_provider_ordinal = Some(matching[0].ordinal);
-            validated_iterations.push(ValidatedCouplingIteration {
-                draft: iteration.hook.clone(),
-                provider_ordinal: matching[0].ordinal,
-            });
-        }
-        if successful_calls.iter().any(|call| {
-            self.coupling_iterations
-                .iter()
-                .filter(|iteration| same_terminal_call_key(&call.request, &iteration.hook.request))
-                .count()
-                != 1
-        }) {
-            return Err("provider/iteration reverse join");
-        }
-        let mut group_start = 0;
-        while group_start < self.coupling_iterations.len() {
-            let first = &self.coupling_iterations[group_start].hook;
-            if first.request.coupling_iteration != 0
-                || first.request.ending_snow_hint.is_some()
-            {
-                return Err("coupling group start");
-            }
-            let mut group_end = group_start + 1;
-            while group_end < self.coupling_iterations.len()
-                && same_terminal_coupling_group(
-                    &first.request,
-                    &self.coupling_iterations[group_end].hook.request,
-                )
-            {
-                let previous = &self.coupling_iterations[group_end - 1].hook;
-                let current = &self.coupling_iterations[group_end].hook;
-                if current.request.coupling_iteration
-                    != previous
-                        .request
-                        .coupling_iteration
-                        .checked_add(1)
-                        .ok_or("coupling ordinal")?
-                    || current.request.ending_snow_hint != Some(previous.outgoing)
-                {
-                    return Err("coupling group chain");
-                }
-                group_end += 1;
-            }
-            let final_request = &self.coupling_iterations[group_end - 1].hook.request;
-            if self
-                .coupling_selections
-                .iter()
-                .filter(|selection| same_terminal_call_key(&selection.request, final_request))
-                .count()
-                != 1
-                || self.coupling_selections.iter().any(|selection| {
-                    same_terminal_coupling_group(&selection.request, &first.request)
-                        && !same_terminal_call_key(&selection.request, final_request)
-                })
-            {
-                return Err("coupling group selection");
-            }
-            group_start = group_end;
-        }
-        for selection in &self.coupling_selections {
-            let matching = self
-                .coupling_iterations
-                .iter()
-                .filter(|iteration| {
-                    same_terminal_call_key(&iteration.hook.request, &selection.request)
-                })
-                .collect::<Vec<_>>();
-            if matching.len() != 1
-                || selection.post_loop_three_component_check != true
-                || (selection.reason
-                    == TerminalCouplingSelectionReason::FourComponentConvergenceBreak)
-                    != matching[0].hook.converged
-            {
-                return Err("coupling selection join");
-            }
-        }
-        let final_pair = self.pairs.last().ok_or("final pair")?;
-        let final_trials = &self.selected_trials[self.selected_trials.len() - 3..];
-        if final_trials[0].role != CoveredTerminalTrialRoleV1::Retry {
-            return Err("final retry role");
-        }
-        let floor = self.admissions.last().ok_or("floor admission")?;
-        if floor.0.to_bits() != final_pair.proposed_next_duration_s.to_bits()
-            || floor.1.to_bits() != 0.0_f64.to_bits()
-            || floor.2.to_bits() != 0.6_f64.to_bits()
-            || floor.3 != TerminalFloorDecision::Accepted
-        {
-            return Err("floor join");
-        }
-        let call_count_through_final_pair = validated_iterations
-            .iter()
-            .filter(|iteration| {
-                final_trials.iter().any(|trial| {
-                    iteration.draft.request.role == trial.role
-                        && iteration.draft.request.attempt_ordinal == trial.attempt_ordinal
-                })
-            })
-            .map(|iteration| iteration.provider_ordinal + 1)
-            .max()
-            .ok_or("final pair calls")?;
-        let call_count_at_floor = self.provider_calls.len() as u64;
-        if call_count_through_final_pair >= call_count_at_floor {
-            return Err("floor provider call boundary");
-        }
-        let mut validated_pairs = Vec::with_capacity(self.pairs.len());
-        for (decision, trials) in self
-            .pairs
-            .into_iter()
-            .zip(self.selected_trials.chunks_exact(3))
-        {
-            let validated_trials = trials
-                .iter()
-                .cloned()
-                .map(|draft| {
-                    let matching = self
-                        .coupling_selections
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, selection)| {
-                            selection.request.role == draft.role
-                                && selection.request.attempt_ordinal == draft.attempt_ordinal
-                        })
-                        .collect::<Vec<_>>();
-                    if matching.len() != 1 {
-                        return Err("trial/coupling selection join");
-                    }
-                    let (_, selection) = matching[0];
-                    let iteration = validated_iterations
-                        .iter()
-                        .find(|iteration| {
-                            same_terminal_call_key(&iteration.draft.request, &selection.request)
-                        })
-                        .ok_or("selected iteration")?;
-                    if draft.beginning_joint.as_ref() != Some(&selection.request.beginning_joint) {
-                        return Err("trial beginning joint");
-                    }
-                    let provider = self
-                        .provider_calls
-                        .get(iteration.provider_ordinal as usize)
-                        .ok_or("selected provider ordinal")?;
-                    let CapturedProviderOutcome::Success(result) = &provider.outcome else {
-                        return Err("selected provider outcome");
-                    };
-                    if draft.carrier_ending_joint.as_ref() != Some(result.ending_candidates.joint())
-                    {
-                        return Err("trial carrier ending joint");
-                    }
-                    let expected_hydrology_ending = draft
-                        .carrier_ending_joint
-                        .as_ref()
-                        .ok_or("trial carrier ending joint")?
-                        .with_terminal_hydrology_state(
-                            selection.request.lane_id,
-                            draft.ending.ice_kg_m2,
-                            draft.ending.liquid_kg_m2,
-                            draft.ending.cold_content_j_m2,
-                        )
-                        .map_err(|_| "trial hydrology ending reconstruction")?;
-                    if draft.hydrology_ending_joint.as_ref() != Some(&expected_hydrology_ending) {
-                        return Err("trial hydrology ending joint");
-                    }
-                    if iteration.draft.outgoing.ice_kg_m2.to_bits()
-                        != draft.ending.ice_kg_m2.to_bits()
-                        || iteration.draft.outgoing.liquid_kg_m2.to_bits()
-                            != draft.ending.liquid_kg_m2.to_bits()
-                        || iteration.draft.outgoing.cold_content_j_m2.to_bits()
-                            != draft.ending.cold_content_j_m2.to_bits()
-                    {
-                        return Err("selected coupling/trial ending");
-                    }
-                    Ok(())
-                })
-                .collect::<Result<Vec<_>, &'static str>>()?
-                .try_into()
-                .map_err(|_| "validated trial array")?;
-            validated_pairs.push(ValidatedCapturedPair {
-                trials: validated_trials,
-                decision,
-            });
-        }
-        Ok(ValidatedCaptureState {
-            pairs: validated_pairs,
-            floor: ValidatedFloorAdmission { decision: floor.3 },
-            call_count_through_final_pair,
-            call_count_at_floor,
-        })
-    }
-}
-
-#[cfg(test)]
-pub(crate) enum CaptureEvidence {}
-#[cfg(test)]
-impl terminal_evidence_sealed::Sealed for CaptureEvidence {}
-#[cfg(test)]
-impl TerminalEvidenceMode<Option<CoveredTerminalJointTrialStateV1>> for CaptureEvidence {
-    const ENABLED: bool = true;
-    type State = CaptureState;
-    type ProviderState = Vec<CapturedProviderCall>;
-    type ProviderProjection = crate::v9_real_consumer_shadow::CoveredCarrierPhaseResultV1;
-    type ProviderFailureProjection = CapturedProviderFailure;
-    type CouplingState = (
-        Vec<TerminalCouplingIterationHook>,
-        Vec<TerminalCouplingSelectionHook>,
-    );
-    fn new_state() -> Self::State {
-        CaptureState::default()
-    }
-    fn new_provider_state() -> Self::ProviderState {
-        Vec::new()
-    }
-    fn new_coupling_state() -> Self::CouplingState {
-        (Vec::new(), Vec::new())
-    }
-    fn project_provider_success(
-        _: &CoveredTerminalTrialRequestV1,
-        result: &crate::v9_real_consumer_shadow::CoveredCarrierPhaseResultV1,
-    ) -> Self::ProviderProjection {
-        result.clone()
-    }
-    fn project_provider_failure(
-        error: &crate::v9_real_consumer_shadow::DirectV11RealConsumerError,
-    ) -> Self::ProviderFailureProjection {
-        use crate::v9_real_consumer_shadow::DirectV11RealConsumerError as Error;
-        match error {
-            Error::CoupledTime(_) => CapturedProviderFailure::CoupledTime,
-            Error::Runtime(_) => CapturedProviderFailure::Runtime,
-            Error::Vegetation(_) => CapturedProviderFailure::Vegetation,
-            Error::Serialization(_) => CapturedProviderFailure::Serialization,
-            Error::Identity(value) => CapturedProviderFailure::Identity(value),
-            Error::OpenSnowLowerBoundaryDomain { .. } => {
-                CapturedProviderFailure::OpenSnowLowerBoundaryDomain
-            }
-            Error::ComponentCarrierReferenceFluxCustody { .. } => {
-                CapturedProviderFailure::ComponentCarrierReferenceFluxCustody
-            }
-            Error::AdaptiveRefinement(value) => CapturedProviderFailure::AdaptiveRefinement(value),
-            Error::CoveredBoundary(_) => CapturedProviderFailure::CoveredBoundary,
-            Error::Stage3(_) => CapturedProviderFailure::Stage3,
-            Error::Stage3PrecipitationCustody(value) => {
-                CapturedProviderFailure::Stage3PrecipitationCustody(value)
-            }
-            Error::Stage3SnowSoilHeatCustody(value) => {
-                CapturedProviderFailure::Stage3SnowSoilHeatCustody(value)
-            }
-            Error::ZeroDurationSnowLiquid(_) => CapturedProviderFailure::ZeroDurationSnowLiquid,
-            Error::SurfaceLiquidReplay(_) => CapturedProviderFailure::SurfaceLiquidReplay,
-        }
-    }
-    fn provider_success(
-        state: &mut Self::ProviderState,
-        request: &CoveredTerminalTrialRequestV1,
-        result: Self::ProviderProjection,
-    ) {
-        state.push(CapturedProviderCall {
-            ordinal: state.len() as u64,
-            request: request.clone(),
-            outcome: CapturedProviderOutcome::Success(Box::new(result)),
-        });
-    }
-    fn provider_failure(
-        state: &mut Self::ProviderState,
-        request: &CoveredTerminalTrialRequestV1,
-        error: Self::ProviderFailureProjection,
-    ) {
-        state.push(CapturedProviderCall {
-            ordinal: state.len() as u64,
-            request: request.clone(),
-            outcome: CapturedProviderOutcome::Failure(error),
-        });
-    }
-    fn merge_provider(state: &mut Self::State, mut provider: Self::ProviderState) {
-        let base = state.provider_calls.len() as u64;
-        for call in &mut provider {
-            call.ordinal += base;
-        }
-        state.provider_calls.extend(provider);
-    }
-    fn provider_call_count(state: &Self::State) -> u64 {
-        state.provider_calls.len() as u64
-    }
-    fn pair(state: &mut Self::State, value: TerminalPairEvidenceHook) {
-        state.pairs.push(CapturedPair {
-            duration_s: value.duration_s,
-            proposed_next_duration_s: value.proposed_next_duration_s,
-            components: value.components.into_iter().collect(),
-            maximum_scaled: value.scaled_error,
-            rejected: value.rejected,
-        });
-    }
-    fn admission(state: &mut Self::State, value: TerminalAdmissionEvidenceHook) {
-        state.admissions.push((
-            value.proposed_duration_s,
-            value.required_half_duration_s,
-            value.minimum_duration_s,
-            value.decision,
-            value.provider_calls_before,
-            value.provider_calls_after,
-        ));
-    }
-    fn coupling_iteration(state: &mut Self::CouplingState, value: TerminalCouplingIterationHook) {
-        state.0.push(value);
-    }
-    fn coupling_selection(state: &mut Self::CouplingState, value: TerminalCouplingSelectionHook) {
-        state.1.push(value);
-    }
-    fn merge_coupling(state: &mut Self::State, coupling: Self::CouplingState) {
-        state.coupling_iterations.extend(
-            coupling
-                .0
-                .into_iter()
-                .map(|hook| CapturedCouplingIteration { hook }),
-        );
-        state.coupling_selections.extend(coupling.1);
-    }
-    fn selected_trial(
-        state: &mut Self::State,
-        value: TerminalSelectedTrialHook<'_, Option<CoveredTerminalJointTrialStateV1>>,
-    ) {
-        state.selected_trials.push(CapturedSelectedTrial {
-            position: value.position,
-            role: value.role,
-            attempt_ordinal: value.attempt_ordinal,
-            relative_start_s: value.relative_start_s,
-            duration_s: value.duration_s,
-            beginning: value.beginning,
-            ending: value.ending,
-            ledger: value.ledger,
-            beginning_joint: value.beginning_joint.clone(),
-            carrier_ending_joint: value.carrier_ending_joint.clone(),
-            hydrology_ending_joint: value.hydrology_ending_joint.clone(),
-        });
-    }
-}
-
-/// Pure input presented to the covered carrier for every adaptive and
-/// event-root terminal trial. The support is the exact absolute interval
-/// beginning at the supplied trial state; it is never a scaled parent receipt.
-#[derive(Clone, Debug)]
-pub(crate) struct CoveredTerminalTrialRequestV1 {
-    pub lane_id: u32,
-    pub support: TimeSupport,
-    pub role: CoveredTerminalTrialRoleV1,
-    pub attempt_ordinal: u32,
-    /// Zero-based iteration within one adaptive/root attempt. This is not an
-    /// accepted chronology ordinal and may never escape probe evaluation.
-    pub coupling_iteration: u32,
-    pub ice_kg_m2: f64,
-    pub liquid_kg_m2: f64,
-    pub cold_content_j_m2: f64,
-    pub surface_temperature_c: f64,
-    pub snow_depth_m: f64,
-    pub snow_density_kg_m3: f64,
-    /// Exact typed Stage-3 owner at the beginning of this trial. This binds
-    /// state-dependent open-snow terms and receipt identity to the same
-    /// adaptive chronology represented by `beginning_joint`.
-    pub beginning_stage3_state: Box<DirectSnowStage3PersistentState>,
-    /// Hydrology ending-state estimate from the preceding coupled replay.
-    /// `None` denotes the first replay from the immutable trial-start joint.
-    pub ending_snow_hint: Option<CoveredTerminalEndingSnowHintV1>,
-    pub beginning_joint: CoveredTerminalJointTrialStateV1,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub(crate) struct CoveredTerminalEndingSnowHintV1 {
-    pub ice_kg_m2: f64,
-    pub liquid_kg_m2: f64,
-    pub cold_content_j_m2: f64,
-    pub surface_temperature_c: f64,
-}
-
-pub(crate) fn terminal_coupling_comparisons(
-    previous: CoveredTerminalEndingSnowHintV1,
-    next: CoveredTerminalEndingSnowHintV1,
-) -> [(f64, f64, f64, f64, bool); 4] {
-    let comparison = |left: f64, right: f64, tolerance: f64| {
-        let difference = (left - right).abs();
-        (left, right, difference, tolerance, difference <= tolerance)
-    };
-    [
-        comparison(previous.ice_kg_m2, next.ice_kg_m2, 1.0e-9),
-        comparison(previous.liquid_kg_m2, next.liquid_kg_m2, 1.0e-9),
-        comparison(previous.cold_content_j_m2, next.cold_content_j_m2, 1.0e-6),
-        comparison(
-            previous.surface_temperature_c,
-            next.surface_temperature_c,
-            1.0e-9,
-        ),
-    ]
-}
-
-pub(crate) fn terminal_coupling_four_component_converged(
-    previous: CoveredTerminalEndingSnowHintV1,
-    next: CoveredTerminalEndingSnowHintV1,
-) -> bool {
-    terminal_coupling_comparisons(previous, next)
-        .into_iter()
-        .all(|comparison| comparison.4)
-}
-
-pub(crate) fn terminal_coupling_post_loop_three_component_converged(
-    previous: CoveredTerminalEndingSnowHintV1,
-    next: CoveredTerminalEndingSnowHintV1,
-) -> bool {
-    terminal_coupling_comparisons(previous, next)[..3]
-        .iter()
-        .all(|comparison| comparison.4)
-}
-
-pub(crate) fn require_terminal_coupling_live_convergence(
-    selected_live_converged: bool,
-) -> Result<(), DirectSnowStage3EvaluationError> {
-    if selected_live_converged {
-        Ok(())
-    } else {
-        Err(DirectSnowStage3EvaluationError::TerminalCustody(
-            "covered terminal coupled trial nonconvergence",
-        ))
-    }
-}
-
-/// Immutable, unpublished seven-owner candidate carried between covered
-/// terminal trials. These bytes are never installed by the hydrology solver.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) struct CoveredTerminalJointTrialStateV1 {
-    authority: JointTrialAuthorityV1,
-    owner_bytes: BTreeMap<String, Vec<u8>>,
-    receipt_sha256: Digest32,
-}
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) struct JointTrialAuthorityV1 {
-    pub source_owner_set_sha256: Digest32,
-    pub lane_id: u32,
-    pub source_snow_owner_sha256: Digest32,
-    pub interval_index: u64,
-    pub state_support: TimeSupport,
-    pub accepted_predecessors: Vec<Digest32>,
-}
-
-impl CoveredTerminalJointTrialStateV1 {
-    pub(crate) fn try_new(
-        authority: JointTrialAuthorityV1,
-        owner_bytes: BTreeMap<String, Vec<u8>>,
-    ) -> Result<Self, DirectSnowStage3EvaluationError> {
-        const OWNER_IDS: [&str; 7] = [
-            "vegetation",
-            "snow",
-            "land_surface_energy",
-            "hydrology",
-            "bgc",
-            "soil_thermal",
-            "surface_liquid",
-        ];
-        if owner_bytes.len() != OWNER_IDS.len()
-            || OWNER_IDS.iter().any(|id| !owner_bytes.contains_key(*id))
-        {
-            return Err(Wb11HydrologyKernel::stage3_domain_error(
-                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                "snow.terminal_joint_trial_complete_owner_set",
-                owner_bytes.len() as f64,
-                Some(7.0),
-                Some(7.0),
-            )
-            .into());
-        }
-        if authority.source_owner_set_sha256 == Digest32::zero()
-            || authority.source_snow_owner_sha256 == Digest32::zero()
-            || authority.accepted_predecessors.contains(&Digest32::zero())
-            || authority
-                .accepted_predecessors
-                .iter()
-                .collect::<std::collections::BTreeSet<_>>()
-                .len()
-                != authority.accepted_predecessors.len()
-        {
-            return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                "terminal joint authority",
-            ));
-        }
-        let receipt_sha256 = covered_terminal_joint_digest(&authority, &owner_bytes)?;
-        Ok(Self {
-            authority,
-            owner_bytes,
-            receipt_sha256,
-        })
-    }
-
-    pub(crate) fn owner_bytes(&self) -> &BTreeMap<String, Vec<u8>> {
-        &self.owner_bytes
-    }
-    pub(crate) const fn receipt_sha256(&self) -> Digest32 {
-        self.receipt_sha256
-    }
-    pub(crate) const fn authority(&self) -> &JointTrialAuthorityV1 {
-        &self.authority
-    }
-
-    /// Seal the hydrology-owned aggregate snow candidate after one carrier
-    /// trial. The carrier may evolve the other six unpublished candidates,
-    /// but it cannot claim an ending snow owner before the terminal operator
-    /// has applied the accepted flux integral.
-    pub(crate) fn with_terminal_hydrology_state(
-        &self,
-        lane_id: u32,
-        ice_kg_m2: f64,
-        liquid_kg_m2: f64,
-        cold_content_j_m2: f64,
-    ) -> Result<Self, DirectSnowStage3EvaluationError> {
-        if [ice_kg_m2, liquid_kg_m2, cold_content_j_m2]
-            .iter()
-            .any(|value| !value.is_finite() || *value < 0.0)
-        {
-            return Err(Wb11HydrologyKernel::stage3_domain_error(
-                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                "snow.terminal_joint_trial_hydrology_state",
-                1.0,
-                Some(0.0),
-                Some(0.0),
-            )
-            .into());
-        }
-        let prior_snow = self.owner_bytes.get("snow").ok_or_else(|| {
-            DirectSnowStage3EvaluationError::TerminalCustody("terminal joint missing snow owner")
-        })?;
-        let mut snow = Vec::with_capacity(100);
-        snow.extend_from_slice(b"OPENWEPP_STAGE3_TERMINAL_TRIAL_SNOW_V1\0");
-        snow.extend_from_slice(&lane_id.to_be_bytes());
-        snow.extend_from_slice(openwepp_coupled_time::digest_bytes(prior_snow).as_bytes());
-        snow.extend_from_slice(&ice_kg_m2.to_bits().to_be_bytes());
-        snow.extend_from_slice(&liquid_kg_m2.to_bits().to_be_bytes());
-        snow.extend_from_slice(&cold_content_j_m2.to_bits().to_be_bytes());
-        let mut owners = self.owner_bytes.clone();
-        owners.insert("snow".to_owned(), snow);
-        let mut authority = self.authority.clone();
-        // `self` is the carrier-complete trial result presented to the
-        // hydrology join. Its identity is the accepted fine predecessor;
-        // discarded coarse/retry alternatives never reach the returned chain.
-        let predecessor = self.receipt_sha256;
-        if authority.accepted_predecessors.contains(&predecessor) {
-            return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                "duplicate terminal predecessor",
-            ));
-        }
-        authority.accepted_predecessors.push(predecessor);
-        Self::try_new(authority, owners)
-    }
-}
-
-fn covered_terminal_joint_digest(
-    authority: &JointTrialAuthorityV1,
-    owner_bytes: &BTreeMap<String, Vec<u8>>,
-) -> Result<Digest32, DirectSnowStage3EvaluationError> {
-    const OWNER_IDS: [&str; 7] = [
-        "vegetation",
-        "snow",
-        "land_surface_energy",
-        "hydrology",
-        "bgc",
-        "soil_thermal",
-        "surface_liquid",
-    ];
-    let schema = 1_u32.to_be_bytes();
-    let mut fields = Vec::with_capacity(8 + owner_bytes.len() * 2);
-    fields.push(FramedField {
-        tag: "schema",
-        value: &schema,
-    });
-    let lane = authority.lane_id.to_be_bytes();
-    let interval = authority.interval_index.to_be_bytes();
-    let start = authority.state_support.start_ns().get().to_be_bytes();
-    let end = authority.state_support.end_ns().get().to_be_bytes();
-    let mut predecessors = (authority.accepted_predecessors.len() as u32)
-        .to_be_bytes()
-        .to_vec();
-    for predecessor in &authority.accepted_predecessors {
-        predecessors.extend_from_slice(predecessor.as_bytes());
-    }
-    fields.extend([
-        FramedField {
-            tag: "source_owner_set",
-            value: authority.source_owner_set_sha256.as_bytes(),
-        },
-        FramedField {
-            tag: "lane",
-            value: &lane,
-        },
-        FramedField {
-            tag: "source_snow_owner",
-            value: authority.source_snow_owner_sha256.as_bytes(),
-        },
-        FramedField {
-            tag: "interval_index",
-            value: &interval,
-        },
-        FramedField {
-            tag: "state_support_start",
-            value: &start,
-        },
-        FramedField {
-            tag: "state_support_end",
-            value: &end,
-        },
-        FramedField {
-            tag: "accepted_predecessors",
-            value: &predecessors,
-        },
-    ]);
-    for owner_id in OWNER_IDS {
-        let bytes =
-            owner_bytes
-                .get(owner_id)
-                .ok_or(DirectSnowStage3EvaluationError::TerminalCustody(
-                    "terminal joint canonical owner order",
-                ))?;
-        fields.push(FramedField {
-            tag: "owner_id",
-            value: owner_id.as_bytes(),
-        });
-        fields.push(FramedField {
-            tag: "owner_bytes",
-            value: bytes,
-        });
-    }
-    framed_sha256("covered-terminal-joint-trial-state", &fields).map_err(|_| {
-        Wb11HydrologyKernel::stage3_domain_error(
-            HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-            "snow.terminal_joint_trial_canonical_framing",
-            1.0,
-            Some(0.0),
-            Some(0.0),
-        )
-        .into()
-    })
-}
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) struct CoveredProbeChildIdentityV1 {
-    pub parent_transaction_sha256: Digest32,
-    pub enclosing_parent_support: TimeSupport,
-    pub trial_support: TimeSupport,
-    pub physical_child_ordinal: u32,
-    pub role: CoveredTerminalTrialRoleV1,
-    pub attempt_ordinal: u32,
-    pub beginning_joint_sha256: Digest32,
-    pub beginning_owner_set_sha256: Digest32,
-    pub complete_forcing_sha256: Digest32,
-    pub topology_sha256: Digest32,
-    pub receipt_sha256: Digest32,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) struct ProbeChildAuthorityV1 {
-    pub parent_transaction_sha256: Digest32,
-    pub enclosing_parent_support: TimeSupport,
-    pub trial_support: TimeSupport,
-    pub physical_child_ordinal: u32,
-    pub attempt_ordinal: u32,
-    pub role: CoveredTerminalTrialRoleV1,
-    pub beginning_joint_sha256: Digest32,
-    pub beginning_owner_set_sha256: Digest32,
-    pub complete_forcing_sha256: Digest32,
-    pub topology_sha256: Digest32,
-}
-
-impl CoveredProbeChildIdentityV1 {
-    pub(crate) fn try_new(
-        authority: ProbeChildAuthorityV1,
-    ) -> Result<Self, DirectSnowStage3EvaluationError> {
-        let ProbeChildAuthorityV1 {
-            parent_transaction_sha256,
-            enclosing_parent_support,
-            trial_support,
-            physical_child_ordinal,
-            attempt_ordinal,
-            role,
-            beginning_joint_sha256,
-            beginning_owner_set_sha256,
-            complete_forcing_sha256,
-            topology_sha256,
-        } = authority;
-        if [
-            parent_transaction_sha256,
-            beginning_joint_sha256,
-            beginning_owner_set_sha256,
-            complete_forcing_sha256,
-            topology_sha256,
-        ]
-        .contains(&Digest32::zero())
-            || trial_support.start_ns() < enclosing_parent_support.start_ns()
-            || trial_support.end_ns() > enclosing_parent_support.end_ns()
-        {
-            return Err(Wb11HydrologyKernel::stage3_domain_error(
-                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                "snow.terminal_probe_child_support",
-                1.0,
-                Some(0.0),
-                Some(0.0),
-            )
-            .into());
-        }
-        let ordinal = physical_child_ordinal.to_be_bytes();
-        let role_byte = [role as u8];
-        let attempt = attempt_ordinal.to_be_bytes();
-        let parent_start = enclosing_parent_support.start_ns().get().to_be_bytes();
-        let parent_end = enclosing_parent_support.end_ns().get().to_be_bytes();
-        let trial_start = trial_support.start_ns().get().to_be_bytes();
-        let trial_end = trial_support.end_ns().get().to_be_bytes();
-        let schema = 1_u32.to_be_bytes();
-        let receipt_sha256 = framed_sha256(
-            "covered-probe-child-identity",
-            &[
-                FramedField {
-                    tag: "schema",
-                    value: &schema,
-                },
-                FramedField {
-                    tag: "parent_transaction",
-                    value: parent_transaction_sha256.as_bytes(),
-                },
-                FramedField {
-                    tag: "enclosing_support_start",
-                    value: &parent_start,
-                },
-                FramedField {
-                    tag: "enclosing_support_end",
-                    value: &parent_end,
-                },
-                FramedField {
-                    tag: "trial_support_start",
-                    value: &trial_start,
-                },
-                FramedField {
-                    tag: "trial_support_end",
-                    value: &trial_end,
-                },
-                FramedField {
-                    tag: "physical_child_ordinal",
-                    value: &ordinal,
-                },
-                FramedField {
-                    tag: "attempt",
-                    value: &attempt,
-                },
-                FramedField {
-                    tag: "role",
-                    value: &role_byte,
-                },
-                FramedField {
-                    tag: "beginning_joint",
-                    value: beginning_joint_sha256.as_bytes(),
-                },
-                FramedField {
-                    tag: "beginning_owner_set",
-                    value: beginning_owner_set_sha256.as_bytes(),
-                },
-                FramedField {
-                    tag: "complete_forcing",
-                    value: complete_forcing_sha256.as_bytes(),
-                },
-                FramedField {
-                    tag: "topology",
-                    value: topology_sha256.as_bytes(),
-                },
-            ],
-        )
-        .map_err(|_| {
-            Wb11HydrologyKernel::stage3_domain_error(
-                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                "snow.terminal_probe_child_canonical_framing",
-                1.0,
-                Some(0.0),
-                Some(0.0),
-            )
-        })?;
-        Ok(Self {
-            parent_transaction_sha256,
-            enclosing_parent_support,
-            trial_support,
-            physical_child_ordinal,
-            role,
-            attempt_ordinal,
-            beginning_joint_sha256,
-            beginning_owner_set_sha256,
-            complete_forcing_sha256,
-            topology_sha256,
-            receipt_sha256,
-        })
-    }
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct CoveredTerminalTrialTransitionV1 {
-    pub boundary: Stage3SnowSurfaceBoundaryReceiptV1,
-    pub beginning_joint: CoveredTerminalJointTrialStateV1,
-    pub ending_joint: CoveredTerminalJointTrialStateV1,
-    pub probe_child_identity: CoveredProbeChildIdentityV1,
-    pub trial_snow_soil_receipt:
-        Option<crate::v9_real_consumer_shadow::TerminalSnowSoilTrialReceiptV1>,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[repr(u8)]
-pub(crate) enum CoveredTerminalTrialRoleV1 {
-    Full = 0,
-    Half1 = 1,
-    Half2 = 2,
-    Retry = 3,
-    #[cfg(test)]
-    BracketUpper = 5,
-    Root = 6,
-}
-
-pub(crate) type CoveredTerminalTrialProviderV1<'a> = dyn FnMut(
-        CoveredTerminalTrialRequestV1,
-    ) -> Result<CoveredTerminalTrialTransitionV1, DirectSnowStage3EvaluationError>
-    + 'a;
-
-#[derive(Clone, Debug)]
-pub(crate) struct CoveredTerminalLaneTrialStateV2 {
-    pub lane_id: u32,
-    pub schema_version: u16,
-    pub terminal_event_model: Option<DirectSnowTerminalEventModel>,
-    pub next_interval_index: u64,
-    pub snow_density_model: SnowDensityModel,
-    pub ice_kg_m2: f64,
-    pub liquid_kg_m2: f64,
-    pub cold_content_j_m2: f64,
-    pub surface_temperature_c: f64,
-    pub snow_depth_m: f64,
-    pub snow_density_kg_m3: f64,
-    /// Per-layer density coordinates in the exact represented-layer order.
-    /// These are charged outer candidates, not prior map outputs.
-    pub layer_density_kg_m3: Vec<f64>,
-    /// Exact settling chronology paired with `layer_density_kg_m3`.
-    pub layer_settle_day_count: Vec<f64>,
-    /// Exact represented-layer topology/phase template for this charged map.
-    pub represented_layers: Vec<crate::DirectSnowLayerState>,
-    pub resolved_beginning: bool,
-    pub candidate_event_tick: Option<ModelTimeNs>,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct CoveredTerminalBatchTrialRequestV2 {
-    pub support: TimeSupport,
-    pub role: CoveredTerminalTrialRoleV1,
-    pub attempt_ordinal: u32,
-    pub lanes: BTreeMap<u32, CoveredTerminalLaneTrialStateV2>,
-    pub beginning_joint: CoveredTerminalJointTrialStateV1,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct CoveredTerminalBatchCarrierCandidatesV2 {
-    pub support: TimeSupport,
-    pub beginning_joint_sha256: Digest32,
-    pub carrier_joint: CoveredTerminalJointTrialStateV1,
-    pub boundaries_by_lane: BTreeMap<u32, Stage3SnowSurfaceBoundaryReceiptV1>,
-    pub ordered_q_ss_receipts_by_lane:
-        BTreeMap<u32, crate::v9_real_consumer_shadow::TerminalSnowSoilTrialReceiptV1>,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct CoveredTerminalBatchTrialResultV2 {
-    pub ending_joint: CoveredTerminalJointTrialStateV1,
-    pub decision: CoveredTerminalBatchDecisionV2,
-}
-
-/// One atomic decision over every active snow lane in a candidate support.
-///
-/// `terminating_lanes` is the ordered same-tick event group at the earliest
-/// accepted boundary. All other lanes are installed from the same candidate
-/// as `surviving_lanes`; they are never recomputed after event selection.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(crate) struct CoveredTerminalBatchDecisionV2 {
-    pub event_tick: Option<ModelTimeNs>,
-    pub terminating_lanes: Vec<u32>,
-    pub surviving_lanes: Vec<u32>,
-    pub beginning_joint_sha256: Digest32,
-    pub carrier_joint_sha256: Digest32,
-    pub ending_joint_sha256: Digest32,
-    pub receipt_sha256: Digest32,
-}
-
-pub(crate) type CoveredTerminalBatchTrialProviderV2<'a> = dyn FnMut(
-        &CoveredTerminalBatchTrialRequestV2,
-    ) -> Result<CoveredTerminalBatchCarrierCandidatesV2, DirectSnowStage3EvaluationError>
-    + 'a;
-
-pub(crate) type CoveredTerminalBatchHydrologyJoinV2<'a> = dyn FnMut(
-        &CoveredTerminalBatchTrialRequestV2,
-        &CoveredTerminalBatchCarrierCandidatesV2,
-        &BTreeMap<u32, DirectSnowStage3PersistentState>,
-    ) -> Result<CoveredTerminalJointTrialStateV1, DirectSnowStage3EvaluationError>
-    + 'a;
 
 #[derive(Clone, Copy)]
 struct Stage3ThermalControlVolume {
@@ -1751,7 +222,7 @@ struct Stage3SubstepDiagnostics {
     atmospheric_pressure_pa: f64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 struct Stage3EvaluationTag {
     operator: SnowStage3EvaluationOperator,
     source_snapshot_id: &'static str,
@@ -1800,7 +271,8 @@ impl Stage3EvaluationTag {
             },
             coverage_id: "evaluated_seconds_over_requested_seconds_v1",
             claim_class: operator.claim_class(),
-            unresolved_boundaries_id: "snow_ground_cross_day_terminal_recipient_unresolved_v1",
+            unresolved_boundaries_id:
+                "snow_ground_cross_day_terminal_recipient_unresolved_v1",
             pairing_id: if paired {
                 Some("stage3_carrier_pair_v1")
             } else {
@@ -1816,7 +288,7 @@ impl Stage3EvaluationTag {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 struct Stage3ShadowSummary {
     tag: Stage3EvaluationTag,
     source_fingerprint: u64,
@@ -1836,7 +308,6 @@ struct Stage3ShadowSummary {
     complete_sensible_j_m2: f64,
     complete_latent_j_m2: f64,
     complete_advected_j_m2: f64,
-    complete_snow_soil_heat_j_m2: f64,
     internal_active_lower_conduction_j_m2: f64,
     complete_vapor_mass_exchange_kg_m2: f64,
     cold_content_export_j_m2: f64,
@@ -1853,61 +324,53 @@ struct Stage3ShadowSummary {
     final_layers: Vec<DirectSnowLayerState>,
     terminal_event: Option<DirectSnowTerminalEventResult>,
     terminal_intervals: Vec<DirectSnowTerminalEventResult>,
-    terminal_ending_joint: Option<CoveredTerminalJointTrialStateV1>,
-    terminal_accepted_microsteps:
-        Vec<stage3_solver::TerminalAcceptedMicrostep<Option<CoveredTerminalJointTrialStateV1>>>,
     terminal_refrozen_kg_m2: f64,
-    persistent_refrozen_kg_m2: f64,
     terminal_deposition_kg_m2: f64,
 }
 
 impl Stage3ShadowSummary {
     const fn new(tag: Stage3EvaluationTag) -> Self {
         Self {
-            tag,
-            source_fingerprint: 0,
-            forcing_fingerprint: 0,
-            geometry_fingerprint: 0,
-            non_formulation_fingerprint: 0,
-            surface_arm_non_formulation_fingerprint: 0,
-            complete_arm_non_formulation_fingerprint: 0,
-            requested_seconds: 24.0 * STAGE3_SECONDS_PER_HOUR,
-            evaluated_seconds: 0.0,
-            surface_arm_shortwave_j_m2: 0.0,
-            surface_arm_longwave_j_m2: 0.0,
-            surface_arm_latent_j_m2: 0.0,
-            surface_arm_total_j_m2: 0.0,
-            complete_shortwave_j_m2: 0.0,
-            complete_longwave_j_m2: 0.0,
-            complete_sensible_j_m2: 0.0,
-            complete_latent_j_m2: 0.0,
-            complete_advected_j_m2: 0.0,
-            complete_snow_soil_heat_j_m2: 0.0,
-            internal_active_lower_conduction_j_m2: 0.0,
-            complete_vapor_mass_exchange_kg_m2: 0.0,
-            cold_content_export_j_m2: 0.0,
-            available_ice_kg_m2: 0.0,
-            complete_energy_j_m2: 0.0,
-            cold_energy_change_j_m2: 0.0,
-            excess_energy_j_m2: 0.0,
-            sublimation_kg_m2: 0.0,
-            melt_kg_m2: 0.0,
-            unallocated_after_exhaustion_j_m2: 0.0,
-            maximum_energy_closure_residual_j_m2: 0.0,
-            hourly: [DirectSnowStage3EvaluationHourDiagnostics::zero(); 24],
-            reconciliation: DirectSnowStage3OperatorReconciliation {
-                schema_version: 6,
-                hourly_status: [DirectSnowStage3ReconciliationHourStatus::not_selected(); 24],
-                tuples: Vec::new(),
-            },
-            final_layers: Vec::new(),
-            terminal_event: None,
-            terminal_intervals: Vec::new(),
-            terminal_ending_joint: None,
-            terminal_accepted_microsteps: Vec::new(),
-            terminal_refrozen_kg_m2: 0.0,
-            persistent_refrozen_kg_m2: 0.0,
-            terminal_deposition_kg_m2: 0.0,
+        tag,
+        source_fingerprint: 0,
+        forcing_fingerprint: 0,
+        geometry_fingerprint: 0,
+        non_formulation_fingerprint: 0,
+        surface_arm_non_formulation_fingerprint: 0,
+        complete_arm_non_formulation_fingerprint: 0,
+        requested_seconds: 24.0 * STAGE3_SECONDS_PER_HOUR,
+        evaluated_seconds: 0.0,
+        surface_arm_shortwave_j_m2: 0.0,
+        surface_arm_longwave_j_m2: 0.0,
+        surface_arm_latent_j_m2: 0.0,
+        surface_arm_total_j_m2: 0.0,
+        complete_shortwave_j_m2: 0.0,
+        complete_longwave_j_m2: 0.0,
+        complete_sensible_j_m2: 0.0,
+        complete_latent_j_m2: 0.0,
+        complete_advected_j_m2: 0.0,
+        internal_active_lower_conduction_j_m2: 0.0,
+        complete_vapor_mass_exchange_kg_m2: 0.0,
+        cold_content_export_j_m2: 0.0,
+        available_ice_kg_m2: 0.0,
+        complete_energy_j_m2: 0.0,
+        cold_energy_change_j_m2: 0.0,
+        excess_energy_j_m2: 0.0,
+        sublimation_kg_m2: 0.0,
+        melt_kg_m2: 0.0,
+        unallocated_after_exhaustion_j_m2: 0.0,
+        maximum_energy_closure_residual_j_m2: 0.0,
+        hourly: [DirectSnowStage3EvaluationHourDiagnostics::zero(); 24],
+        reconciliation: DirectSnowStage3OperatorReconciliation {
+            schema_version: 6,
+            hourly_status: [DirectSnowStage3ReconciliationHourStatus::not_selected(); 24],
+            tuples: Vec::new(),
+        },
+        final_layers: Vec::new(),
+        terminal_event: None,
+        terminal_intervals: Vec::new(),
+        terminal_refrozen_kg_m2: 0.0,
+        terminal_deposition_kg_m2: 0.0,
         }
     }
 }
@@ -2129,27 +592,21 @@ impl Wb11HydrologyKernel {
         ) {
             Ok(result) => Ok(result.authoritative),
             Err(DirectSnowStage3EvaluationError::Kernel(source)) => Err(*source),
-            Err(DirectSnowStage3EvaluationError::TurbulentTransfer(snapshot)) => {
-                Err(Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
+            Err(DirectSnowStage3EvaluationError::TurbulentTransfer(snapshot)) => Err(
+                Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
                     phase_class: snapshot.phase_class,
                     symbol: BoundarySymbol::from("snow.stage3_shadow_turbulent_flux"),
                     value: snapshot.wind_speed_m_s,
                     minimum: Some(0.0),
                     maximum: None,
-                })
-            }
-            Err(DirectSnowStage3EvaluationError::TerminalNumerics(_)) => {
-                Err(Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
+                },
+            ),
+            Err(DirectSnowStage3EvaluationError::TerminalNumerics(_)) => Err(
+                Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
                     phase_class: HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
                     symbol: BoundarySymbol::from("snow.unreachable_terminal_numerics"),
-                })
-            }
-            Err(DirectSnowStage3EvaluationError::TerminalCustody(_)) => {
-                Err(Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
-                    phase_class: HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                    symbol: BoundarySymbol::from("snow.terminal_custody"),
-                })
-            }
+                },
+            ),
         }
     }
 
@@ -2212,13 +669,13 @@ impl Wb11HydrologyKernel {
         } else {
             Self::inactive_snow_coupling_from_typed(phase_class, inputs, capture)?
         };
-        let (routed_melt_m, post_winter_rain_m) = Self::resolve_snow_partition_terms(
+        let (routed_melt_m, post_winter_rain_m) =
+            Self::resolve_snow_partition_terms(phase_class, inputs.hyetograph_rainfall_m, &snow_coupling)?;
+        let density_outcome = Self::resolve_typed_snow_density_outcome(
             phase_class,
-            inputs.hyetograph_rainfall_m,
+            inputs,
             &snow_coupling,
         )?;
-        let density_outcome =
-            Self::resolve_typed_snow_density_outcome(phase_class, inputs, &snow_coupling)?;
         let mut density_process_diagnostics = density_outcome.density_process_diagnostics;
         let mut snow_layers_after = density_outcome.layers_after;
         let stage3_resolution = Self::resolve_stage3_liquid_routing(
@@ -2235,10 +692,10 @@ impl Wb11HydrologyKernel {
             capture,
             evaluation_operator,
         )?;
-        snow_layers_after.retain(|layer| snow_density_layer_has_resolved_mass(layer.mass_swe_m));
-        let runtime_swe_after_m = (density_outcome.runtime_swe_after_m
-            - stage3_resolution.outcome.sublimation_m)
-            .max(0.0);
+        snow_layers_after
+            .retain(|layer| snow_density_layer_has_resolved_mass(layer.mass_swe_m));
+        let runtime_swe_after_m =
+            (density_outcome.runtime_swe_after_m - stage3_resolution.outcome.sublimation_m).max(0.0);
         let runtime_depth_after_m = if stage3_resolution.outcome.enabled {
             snow_layers_after
                 .iter()
@@ -2275,82 +732,74 @@ impl Wb11HydrologyKernel {
                     &inputs.snow_layers,
                 )
             })?;
-        let accumulation_melt_diagnostics =
-            snow_coupling.verbose_diagnostics.as_deref().map(|verbose| {
-                DirectSnowAccumulationMeltDiagnostics {
-                    wind_m_s: inputs.wind_m_s,
-                    dewpoint_c: inputs.dewpoint_c,
-                    canopy_cover_fraction: inputs.canopy_cover_fraction,
-                    hourly_active_precipitation_m: std::array::from_fn(|index| {
-                        inputs.hourly[index].active_precipitation_m
-                    }),
-                    hourly_rain_m: std::array::from_fn(|index| inputs.hourly[index].rain_m),
-                    hourly_snowfall_depth_m: std::array::from_fn(|index| {
-                        inputs.hourly[index].snowfall_m
-                    }),
-                    hourly_snowfall_swe_m: std::array::from_fn(|index| {
-                        inputs.hourly[index].snowfall_m * 0.1
-                    }),
-                    hourly_air_temperature_c: std::array::from_fn(|index| {
-                        inputs.hourly[index].air_temperature_c
-                    }),
-                    hourly_radiation_mj_m2: std::array::from_fn(|index| {
-                        inputs.hourly[index].radiation_mj_m2
-                    }),
-                    hourly_cloud_fraction: std::array::from_fn(|index| {
-                        inputs.hourly[index].cloud_fraction
-                    }),
-                    hourly_rain_fraction: std::array::from_fn(|index| {
-                        inputs.hourly[index].rain_fraction
-                    }),
-                    hourly_snow_fraction: std::array::from_fn(|index| {
-                        inputs.hourly[index].snow_fraction
-                    }),
-                    hourly_phase_model: std::array::from_fn(|index| {
-                        inputs.hourly[index].phase_model
-                    }),
-                    hourly_hydrometeor_temperature_c: std::array::from_fn(|index| {
-                        inputs.hourly[index].hydrometeor_temperature_c
-                    }),
-                    hourly_melt: verbose.hourly_melt,
-                    hourly_routed_melt_m: snow_coupling.hourly_routed_melt,
-                    hourly_liquid_holding_capacity_m: verbose.hourly_trace.liquid_holding_capacity,
-                    hourly_liquid_water_retained_before_m: verbose
-                        .hourly_trace
-                        .liquid_water_retained_before,
-                    hourly_liquid_water_retained_after_m: verbose
-                        .hourly_trace
-                        .liquid_water_retained_after,
-                    hourly_liquid_water_released_m: verbose.hourly_trace.liquid_water_released,
-                    hourly_rain_released_m: verbose.hourly_trace.rain_released,
-                    hourly_sublimation_m: verbose.hourly_trace.sublimation,
-                    hourly_pack_depth_before_m: verbose.hourly_trace.pack_depth_before,
-                    hourly_pack_depth_after_m: verbose.hourly_trace.pack_depth_after,
-                    hourly_pack_density_before_kg_m3: verbose.hourly_trace.pack_density_before,
-                    hourly_pack_density_after_kg_m3: verbose.hourly_trace.pack_density_after,
-                    modeled_wind_redistribution_m: [0.0; 24],
+        let accumulation_melt_diagnostics = snow_coupling.verbose_diagnostics.as_deref().map(|verbose| DirectSnowAccumulationMeltDiagnostics {
+            wind_m_s: inputs.wind_m_s,
+            dewpoint_c: inputs.dewpoint_c,
+            canopy_cover_fraction: inputs.canopy_cover_fraction,
+            hourly_active_precipitation_m: std::array::from_fn(|index| {
+                inputs.hourly[index].active_precipitation_m
+            }),
+            hourly_rain_m: std::array::from_fn(|index| inputs.hourly[index].rain_m),
+            hourly_snowfall_depth_m: std::array::from_fn(|index| {
+                inputs.hourly[index].snowfall_m
+            }),
+            hourly_snowfall_swe_m: std::array::from_fn(|index| {
+                inputs.hourly[index].snowfall_m * 0.1
+            }),
+            hourly_air_temperature_c: std::array::from_fn(|index| {
+                inputs.hourly[index].air_temperature_c
+            }),
+            hourly_radiation_mj_m2: std::array::from_fn(|index| {
+                inputs.hourly[index].radiation_mj_m2
+            }),
+            hourly_cloud_fraction: std::array::from_fn(|index| {
+                inputs.hourly[index].cloud_fraction
+            }),
+            hourly_rain_fraction: std::array::from_fn(|index| {
+                inputs.hourly[index].rain_fraction
+            }),
+            hourly_snow_fraction: std::array::from_fn(|index| {
+                inputs.hourly[index].snow_fraction
+            }),
+            hourly_phase_model: std::array::from_fn(|index| {
+                inputs.hourly[index].phase_model
+            }),
+            hourly_hydrometeor_temperature_c: std::array::from_fn(|index| {
+                inputs.hourly[index].hydrometeor_temperature_c
+            }),
+            hourly_melt: verbose.hourly_melt,
+            hourly_routed_melt_m: snow_coupling.hourly_routed_melt,
+            hourly_liquid_holding_capacity_m: verbose.hourly_trace.liquid_holding_capacity,
+            hourly_liquid_water_retained_before_m: verbose.hourly_trace.liquid_water_retained_before,
+            hourly_liquid_water_retained_after_m: verbose.hourly_trace.liquid_water_retained_after,
+            hourly_liquid_water_released_m: verbose.hourly_trace.liquid_water_released,
+            hourly_rain_released_m: verbose.hourly_trace.rain_released,
+            hourly_sublimation_m: verbose.hourly_trace.sublimation,
+            hourly_pack_depth_before_m: verbose.hourly_trace.pack_depth_before,
+            hourly_pack_depth_after_m: verbose.hourly_trace.pack_depth_after,
+            hourly_pack_density_before_kg_m3: verbose.hourly_trace.pack_density_before,
+            hourly_pack_density_after_kg_m3: verbose.hourly_trace.pack_density_after,
+            modeled_wind_redistribution_m: [0.0; 24],
+        });
+        let verbose_diagnostics = match (
+            accumulation_melt_diagnostics,
+            stage3_resolution.diagnostics,
+        ) {
+            (Some(accumulation_melt), Some(stage3)) => Some(Box::new(
+                DirectSnowVerboseDiagnostics { accumulation_melt, stage3 },
+            )),
+            (None, None) => None,
+            _ => {
+                return Err(Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
+                    phase_class,
+                    symbol: BoundarySymbol::from("snow.verbose_diagnostic_capture_mismatch"),
+                    value: 1.0,
+                    minimum: Some(0.0),
+                    maximum: Some(0.0),
                 }
-            });
-        let verbose_diagnostics =
-            match (accumulation_melt_diagnostics, stage3_resolution.diagnostics) {
-                (Some(accumulation_melt), Some(stage3)) => {
-                    Some(Box::new(DirectSnowVerboseDiagnostics {
-                        accumulation_melt,
-                        stage3,
-                    }))
-                }
-                (None, None) => None,
-                _ => {
-                    return Err(Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
-                        phase_class,
-                        symbol: BoundarySymbol::from("snow.verbose_diagnostic_capture_mismatch"),
-                        value: 1.0,
-                        minimum: Some(0.0),
-                        maximum: Some(0.0),
-                    }
-                    .into());
-                }
-            };
+                .into());
+            }
+        };
 
         let solid_to_liquid_ledger = DirectSnowSolidToLiquidLedger {
             raw_signed_melt_m: snow_coupling.raw_melt,
@@ -2418,7 +867,9 @@ impl Wb11HydrologyKernel {
             .iter()
             .map(|hour| hour.snowfall_m * 0.1)
             .sum::<f64>();
-        let residual_m = inputs.runtime_swe_m + typed_snowfall_swe_m + partition.rain_retained_m
+        let residual_m = inputs.runtime_swe_m
+            + typed_snowfall_swe_m
+            + partition.rain_retained_m
             - partition
                 .mass_transition_ledgers
                 .solid_to_liquid()
@@ -2498,12 +949,12 @@ impl Wb11HydrologyKernel {
             redistributed_melt: 0.0,
             wet_compaction_liquid_input_m: 0.0,
             hourly_routed_melt: [0.0; 24],
-            verbose_diagnostics: capture.is_verbose().then(|| {
-                Box::new(SnowCouplingVerboseDiagnostics {
+            verbose_diagnostics: capture.is_verbose().then(|| Box::new(
+                SnowCouplingVerboseDiagnostics {
                     hourly_melt: [DirectSnowMeltHourDiagnostics::default(); 24],
                     hourly_trace: SnowHourlyTrace::default(),
-                })
-            }),
+                },
+            )),
             snowpack_state_loss: 0.0,
             runtime_swe: inputs.runtime_swe_m,
             runtime_depth_m: inputs.runtime_depth_m,
@@ -2620,7 +1071,9 @@ impl Wb11HydrologyKernel {
                 tolerance_kg_m3,
             } => Wb11HydrologyKernelGuardError::StateSymbolOutOfRange {
                 phase_class,
-                symbol: BoundarySymbol::from("snow_density_process_closure_residual_kg_m3"),
+                symbol: BoundarySymbol::from(
+                    "snow_density_process_closure_residual_kg_m3",
+                ),
                 value: *residual_kg_m3,
                 minimum: Some(-*tolerance_kg_m3),
                 maximum: Some(*tolerance_kg_m3),
@@ -2686,4 +1139,269 @@ impl Wb11HydrologyKernel {
     }
 }
 
-include!("runoff_reconciliation/cqr_row5_tests.rs");
+#[cfg(test)]
+mod cqr_row5_tests {
+    use super::*;
+
+    #[test]
+    fn eb04w2b_storage_guard_enforces_exact_tolerance_and_nonfinite_rejection() {
+        let phase_class = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+        for residual_m in [
+            -SNOW_SOLID_TO_LIQUID_CLOSURE_TOLERANCE_M,
+            0.0,
+            SNOW_SOLID_TO_LIQUID_CLOSURE_TOLERANCE_M,
+        ] {
+            Wb11HydrologyKernel::validate_direct_snow_storage_residual(
+                phase_class,
+                residual_m,
+            )
+            .expect("exact-tolerance daily snow closure residual must be accepted");
+        }
+
+        for residual_m in [
+            f64::from_bits(SNOW_SOLID_TO_LIQUID_CLOSURE_TOLERANCE_M.to_bits() + 1),
+            -f64::from_bits(SNOW_SOLID_TO_LIQUID_CLOSURE_TOLERANCE_M.to_bits() + 1),
+        ] {
+            let error = Wb11HydrologyKernel::validate_direct_snow_storage_residual(
+                phase_class,
+                residual_m,
+            )
+            .expect_err("over-tolerance daily snow closure residual must fail closed");
+            assert!(matches!(
+                error,
+                Wb11HydrologyKernelGuardError::StateSymbolOutOfRange { .. }
+            ));
+            assert_eq!(error.code(), "HKERNEL-WB14-RUNOFF-E-003");
+            assert!(error
+                .to_string()
+                .contains("snow.daily_storage_closure_residual_m"));
+        }
+
+        let error = Wb11HydrologyKernel::validate_direct_snow_storage_residual(
+            phase_class,
+            f64::NAN,
+        )
+        .expect_err("non-finite daily snow closure residual must fail closed");
+        assert!(matches!(
+            error,
+            Wb11HydrologyKernelGuardError::NonFiniteStateSymbol { .. }
+        ));
+        assert_eq!(error.code(), "HKERNEL-WB14-RUNOFF-E-002");
+        assert!(error
+            .to_string()
+            .contains("snow.daily_storage_closure_residual_m"));
+    }
+
+    #[test]
+    fn eb04c_lower_volume_threshold_is_strict_on_native_swe() {
+        let threshold = STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M;
+        let just_below = f64::from_bits(threshold.to_bits() - 1);
+        let just_above = f64::from_bits(threshold.to_bits() + 1);
+
+        assert!(Wb11HydrologyKernel::stage3_lower_volume_is_subresolution_swe_m(
+            just_below
+        ));
+        assert!(!Wb11HydrologyKernel::stage3_lower_volume_is_subresolution_swe_m(
+            threshold
+        ));
+        assert!(!Wb11HydrologyKernel::stage3_lower_volume_is_subresolution_swe_m(
+            just_above
+        ));
+    }
+
+    #[test]
+    fn partial_sublimation_retains_mass_resolved_subnanometer_swe_remainder() {
+        let original_mass_swe_m = 1.0e-6;
+        let represented_remainder_swe_m = 5.0e-10;
+        let requested_m = original_mass_swe_m - represented_remainder_swe_m;
+        let mut layer = DirectSnowLayerState::new(original_mass_swe_m, 2.0e-6, 500.0, 8.0);
+        layer.liquid_water_m = 2.0e-7;
+        layer.refrozen_liquid_m = 1.0e-7;
+        let mut layers = vec![layer];
+        let original_cold_content_j_m2 = 2.1;
+        let mut cold_content_by_layer = vec![original_cold_content_j_m2];
+        let mut active_layer_count = 1;
+
+        let (removed_m, exported_j_m2, removed_layer_count) =
+            Wb11HydrologyKernel::remove_stage3_active_sublimation(
+                requested_m,
+                &mut layers,
+                &mut cold_content_by_layer,
+                &mut active_layer_count,
+            );
+
+        assert_eq!(layers.len(), 1);
+        assert_eq!(active_layer_count, 1);
+        assert_eq!(removed_layer_count, 0);
+        assert!(snow_density_layer_has_resolved_mass(layers[0].mass_swe_m));
+        assert!((layers[0].mass_swe_m - represented_remainder_swe_m).abs() <= 1.0e-18);
+        assert!((removed_m + layers[0].mass_swe_m - original_mass_swe_m).abs() <= 1.0e-18);
+        assert!(
+            (exported_j_m2 + cold_content_by_layer[0] - original_cold_content_j_m2).abs()
+                <= 1.0e-12
+        );
+        assert!((layers[0].liquid_water_m - 1.0e-10).abs() <= 1.0e-18);
+        assert!((layers[0].refrozen_liquid_m - 5.0e-11).abs() <= 1.0e-18);
+    }
+
+    #[test]
+    fn stage3_target_trim_preserves_coupled_mass_resolved_remainder() {
+        let original_mass_swe_m = 2.0e-6;
+        let represented_remainder_swe_m = 5.0e-10;
+        let removal_m = original_mass_swe_m - represented_remainder_swe_m;
+        let mut surface = DirectSnowLayerState::new(original_mass_swe_m, 4.0e-6, 500.0, 9.0);
+        surface.temperature_c = -4.0;
+        surface.liquid_water_m = 4.0e-7;
+        surface.cold_content_j_m2 = 16.8;
+        surface.refrozen_liquid_m = 2.0e-7;
+        let lower = DirectSnowLayerState::new(0.1, 0.2, 500.0, 20.0);
+        let target_swe_m = surface.mass_swe_m + lower.mass_swe_m - removal_m;
+        let mut layers = vec![surface, lower];
+
+        Wb11HydrologyKernel::adjust_stage3_layer_swe_to_target(
+            &mut layers,
+            target_swe_m,
+            0.2,
+            500.0,
+            20.0,
+        );
+
+        assert_eq!(layers.len(), 2);
+        let retained = layers[0];
+        let retained_fraction = retained.mass_swe_m / original_mass_swe_m;
+        assert!((retained.mass_swe_m - represented_remainder_swe_m).abs() <= 1.0e-15);
+        assert!(snow_density_layer_has_resolved_mass(retained.mass_swe_m));
+        assert!((retained.liquid_water_m - surface.liquid_water_m * retained_fraction).abs() <= 1.0e-18);
+        assert!((retained.refrozen_liquid_m - surface.refrozen_liquid_m * retained_fraction).abs() <= 1.0e-18);
+        assert!((retained.cold_content_j_m2 - surface.cold_content_j_m2 * retained_fraction).abs() <= 1.0e-15);
+        assert_eq!(retained.density_kg_m3.to_bits(), surface.density_kg_m3.to_bits());
+        assert_eq!(retained.temperature_c.to_bits(), surface.temperature_c.to_bits());
+        assert_eq!(retained.settle_day_count.to_bits(), surface.settle_day_count.to_bits());
+        let reconstructed_swe_m = layers.iter().map(|layer| layer.mass_swe_m).sum::<f64>();
+        assert!((reconstructed_swe_m - target_swe_m).abs() <= 1.0e-15);
+    }
+
+    #[test]
+    fn stage3_target_trim_continues_below_residual_tolerance_across_layers() {
+        let mut removed = DirectSnowLayerState::new(2.0e-6, 4.0e-6, 500.0, 9.0);
+        removed.liquid_water_m = 4.0e-7;
+        removed.cold_content_j_m2 = 16.8;
+        removed.refrozen_liquid_m = 2.0e-7;
+        let mut retained = DirectSnowLayerState::new(2.0e-9, 4.0e-9, 500.0, 12.0);
+        retained.temperature_c = -3.0;
+        retained.liquid_water_m = 8.0e-10;
+        retained.cold_content_j_m2 = 4.2e-3;
+        retained.refrozen_liquid_m = 4.0e-10;
+        let target_swe_m = 1.5e-9;
+        let mut layers = vec![removed, retained];
+
+        Wb11HydrologyKernel::adjust_stage3_layer_swe_to_target(
+            &mut layers,
+            target_swe_m,
+            3.0e-9,
+            500.0,
+            12.0,
+        );
+
+        assert_eq!(layers.len(), 1);
+        let result = layers[0];
+        let retained_fraction = 0.75;
+        assert!((result.mass_swe_m - target_swe_m).abs() <= 1.0e-18);
+        assert!(snow_density_layer_has_resolved_mass(result.mass_swe_m));
+        assert!((result.liquid_water_m - retained.liquid_water_m * retained_fraction).abs() <= 1.0e-18);
+        assert!((result.refrozen_liquid_m - retained.refrozen_liquid_m * retained_fraction).abs() <= 1.0e-18);
+        assert!((result.cold_content_j_m2 - retained.cold_content_j_m2 * retained_fraction).abs() <= 1.0e-15);
+        assert_eq!(result.density_kg_m3.to_bits(), retained.density_kg_m3.to_bits());
+        assert_eq!(result.temperature_c.to_bits(), retained.temperature_c.to_bits());
+        assert_eq!(result.settle_day_count.to_bits(), retained.settle_day_count.to_bits());
+    }
+
+    #[test]
+    fn snow_density_guard_error_maps_all_error_variants() {
+        let phase_class = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+        let replay_layers = [DirectSnowLayerState::new(0.2, 0.4, 500.0, 2.0)];
+        let cases = [
+            SnowDensityError::NonFiniteInput {
+                symbol: "row5.nonfinite",
+                value: f64::NAN,
+            },
+            SnowDensityError::OutOfRangeInput {
+                symbol: "row5.range",
+                value: -1.0,
+                minimum: Some(0.0),
+                maximum: Some(1.0),
+            },
+            SnowDensityError::MissingClimateClassAssignment {
+                model: "sturm2010",
+            },
+            SnowDensityError::MissingSturmDayOfYear {
+                model: "sturm2010",
+            },
+            SnowDensityError::MissingClimateClassDensityParameters { class: "alpine" },
+            SnowDensityError::LayerAggregateMismatch {
+                symbol: "prior_layers.thickness_m",
+                value: 0.4,
+                expected: 0.5,
+            },
+            SnowDensityError::DiagnosticClosureViolation {
+                residual_kg_m3: 2.0e-9,
+                tolerance_kg_m3: 1.0e-9,
+            },
+        ];
+
+        let mapped = cases
+            .iter()
+            .map(|error| {
+                Wb11HydrologyKernel::snow_density_guard_error(
+                    phase_class,
+                    error,
+                    0.2,
+                    0.5,
+                    &replay_layers,
+                )
+            })
+            .collect::<Vec<_>>();
+
+        assert!(matches!(
+            mapped[0],
+            Wb11HydrologyKernelGuardError::NonFiniteStateSymbol { .. }
+        ));
+        assert!(matches!(
+            mapped[1],
+            Wb11HydrologyKernelGuardError::StateSymbolOutOfRange { .. }
+        ));
+        assert!(matches!(
+            mapped[2],
+            Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol { .. }
+        ));
+        assert!(mapped[2].to_string().contains("snow_climate_class"));
+        assert!(mapped[3]
+            .to_string()
+            .contains("sturm2010_density_day_of_year"));
+        assert!(mapped[4]
+            .to_string()
+            .contains("sturm2010_density_parameters"));
+        assert!(matches!(
+            mapped[5],
+            Wb11HydrologyKernelGuardError::SnowLayerAggregateMismatch(_)
+        ));
+        assert!(matches!(
+            mapped[6],
+            Wb11HydrologyKernelGuardError::StateSymbolOutOfRange { .. }
+        ));
+        if let Wb11HydrologyKernelGuardError::SnowLayerAggregateMismatch(snapshot) = &mapped[5] {
+            assert!((snapshot.replay_value() - snapshot.value).abs() <= f64::EPSILON);
+            assert!((snapshot.replay_value() - snapshot.expected).abs() > f64::EPSILON);
+            assert!((snapshot.expected - snapshot.prior_depth_m).abs() <= f64::EPSILON);
+            let replay_swe_m = snapshot
+                .prior_layers
+                .iter()
+                .map(|layer| layer.mass_swe_m)
+                .sum::<f64>();
+            assert!((replay_swe_m - snapshot.prior_swe_m).abs() <= f64::EPSILON);
+        }
+        assert!(mapped[5]
+            .to_string()
+            .contains("prior_layers.thickness_m=0.4 does not match expected 0.5"));
+    }
+}

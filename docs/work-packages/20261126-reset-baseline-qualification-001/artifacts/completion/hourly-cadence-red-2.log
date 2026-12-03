@@ -1,0 +1,46 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.31s
+────────────
+ Nextest run ID 8f3b8316-2ee2-4b4c-bca1-236796c11096 with nextest profile: full
+    Starting 1 test across 1 binary (522 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress' (2637783) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2061:113:
+    called `Result::unwrap()` on an `Err` value: DirectClosureToleranceExceeded { field: "hydrology_projection.aggregate_storage_delta_m" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 522 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress' (2637783) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2061:113:
+    called `Result::unwrap()` on an `Err` value: DirectClosureToleranceExceeded { field: "hydrology_projection.aggregate_storage_delta_m" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

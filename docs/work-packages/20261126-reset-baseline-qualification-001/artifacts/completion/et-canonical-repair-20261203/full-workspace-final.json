@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "bash",
+    "-c",
+    "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source_commit": "e2569c675250c9018f9a111936fc91e0bbe637f7",
+  "production_sha256_before": "480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5",
+  "started_unix": 1796315454.811923,
+  "exit_code": 0,
+  "finished_unix": 1796316212.3588705,
+  "production_sha256_after": "480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5",
+  "source_commit_after": "e2569c675250c9018f9a111936fc91e0bbe637f7"
+}

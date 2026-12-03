@@ -1,0 +1,3 @@
+source=81105a55901ddf7bee05890613a9e54f691983da
+argv=['bash', 'tools/release/check_science_contract_admission.sh', '--base-ref', '1221200f181157bd8930b7fa97199b0d4683f68e', '--head-ref', '81105a55901ddf7bee05890613a9e54f691983da']
+ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}

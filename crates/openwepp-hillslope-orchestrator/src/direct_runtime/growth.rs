@@ -119,7 +119,7 @@ impl DirectDayFrame {
         let growth = self.compute_r5d_annual_growth()?;
         DIRECT_AUDIT.record_direct_compute_operation();
 
-        self.annual_growth_inputs = DirectGrowthInputs::from_frame_annual(self)?;
+        self.annual_growth_inputs = DirectGrowthInputs::<f64>::from_frame_annual(self)?;
         self.annual_growth = growth;
         DIRECT_AUDIT.record_direct_state_mutation();
 
@@ -156,7 +156,7 @@ impl DirectDayFrame {
         let growth = self.compute_r5d_perennial_growth()?;
         DIRECT_AUDIT.record_direct_compute_operation();
 
-        self.perennial_growth_inputs = DirectGrowthInputs::from_frame_perennial(self)?;
+        self.perennial_growth_inputs = DirectGrowthInputs::<f64>::from_frame_perennial(self)?;
         self.perennial_growth = growth;
         DIRECT_AUDIT.record_direct_state_mutation();
 
@@ -190,7 +190,7 @@ impl DirectDayFrame {
                 upstream: "R5C residue partition transition",
             });
         }
-        let inputs = DirectGrowthInputs::from_frame_annual(self)?;
+        let inputs = DirectGrowthInputs::<f64>::from_frame_annual(self)?;
         inputs.compute_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
     }
 
@@ -205,7 +205,7 @@ impl DirectDayFrame {
                 upstream: "R5D annual growth transition",
             });
         }
-        let inputs = DirectGrowthInputs::from_frame_perennial(self)?;
+        let inputs = DirectGrowthInputs::<f64>::from_frame_perennial(self)?;
         inputs.compute_for_management_class(DirectGrowthManagementClass::Perennial)
     }
 
@@ -213,9 +213,16 @@ impl DirectDayFrame {
         &mut self,
         operands: DirectGrowthDownstreamOperands,
     ) -> Result<(), DirectRuntimeError> {
-        self.evapotranspiration_compute_inputs
-            .growth_context_required = true;
         if operands.active_context.is_active() && operands.active_action.consumes_plant_state() {
+            if self.evapotranspiration_compute_inputs.et_demand_m.to_bits()
+                != operands.et_demand_m.to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "growth.et_demand_m must equal finalized evapotranspiration demand",
+                });
+            }
+            self.evapotranspiration_compute_inputs
+                .growth_context_required = true;
             self.evapotranspiration_compute_inputs.et_demand_m = operands.et_demand_m;
             self.evapotranspiration_compute_inputs.leaf_area_index =
                 operands.state_after.leaf_area_index;
@@ -231,6 +238,9 @@ impl DirectDayFrame {
                 "growth.downstream_evapotranspiration_et_demand_m",
                 self.evapotranspiration_compute_inputs.et_demand_m,
             )?;
+        } else {
+            self.evapotranspiration_compute_inputs
+                .growth_context_required = true;
         }
         Ok(())
     }
@@ -243,20 +253,6 @@ enum DirectGrowthManagementClass {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    serde(rename_all = "snake_case")
-)]
 pub enum DirectGrowthActiveContext {
     Inactive,
     AnnualOrFallow {
@@ -300,20 +296,6 @@ impl DirectGrowthActiveContext {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    serde(rename_all = "snake_case")
-)]
 pub enum DirectGrowthAction {
     None,
     PrePlantSkip,
@@ -351,13 +333,6 @@ impl DirectGrowthAction {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectGrowthStateSurface {
     pub sumgdd: f64,
     pub live_biomass_kg_m2: f64,
@@ -405,14 +380,7 @@ impl DirectGrowthStateSurface {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
-pub struct DirectGrowthInputs {
+pub struct DirectGrowthInputs<D = f64> {
     pub active_context: DirectGrowthActiveContext,
     pub active_action: DirectGrowthAction,
     pub state_before: DirectGrowthStateSurface,
@@ -443,14 +411,19 @@ pub struct DirectGrowthInputs {
     pub rsr: f64,
     pub rtmmax: f64,
     pub rdmax: f64,
-    pub et_demand_m: f64,
+    pub et_demand_m: D,
     pub residue_interception_m: f64,
     pub plant_tolerance: f64,
 }
 
-impl DirectGrowthInputs {
+/// Builder-only demand marker.  It is deliberately zero-sized: a state preview
+/// cannot be mistaken for an ET-ready runtime payload or enlarge a day frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DeferredEtDemand;
+
+impl<D: Copy> DirectGrowthInputs<D> {
     #[must_use]
-    pub const fn zero() -> Self {
+    pub const fn zero_with_demand(et_demand_m: D) -> Self {
         Self {
             active_context: DirectGrowthActiveContext::Inactive,
             active_action: DirectGrowthAction::None,
@@ -482,35 +455,31 @@ impl DirectGrowthInputs {
             rsr: 0.0,
             rtmmax: 0.0,
             rdmax: 0.0,
-            et_demand_m: 0.0,
+            et_demand_m,
             residue_interception_m: 0.0,
             plant_tolerance: 0.0,
         }
     }
 
-    fn from_frame_annual(frame: &DirectDayFrame) -> Result<Self, DirectRuntimeError> {
+    fn from_frame_annual(
+        frame: &DirectDayFrame,
+    ) -> Result<DirectGrowthInputs<f64>, DirectRuntimeError> {
         frame
             .annual_growth_inputs
             .validate_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)?;
         Ok(frame.annual_growth_inputs)
     }
 
-    fn from_frame_perennial(frame: &DirectDayFrame) -> Result<Self, DirectRuntimeError> {
+    fn from_frame_perennial(
+        frame: &DirectDayFrame,
+    ) -> Result<DirectGrowthInputs<f64>, DirectRuntimeError> {
         frame
             .perennial_growth_inputs
             .validate_for_management_class(DirectGrowthManagementClass::Perennial)?;
         Ok(frame.perennial_growth_inputs)
     }
 
-    pub fn compute_annual_or_fallow(self) -> Result<DirectGrowthState, DirectRuntimeError> {
-        self.compute_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
-    }
-
-    pub fn compute_perennial(self) -> Result<DirectGrowthState, DirectRuntimeError> {
-        self.compute_for_management_class(DirectGrowthManagementClass::Perennial)
-    }
-
-    fn validate_for_management_class(
+    fn validate_for_preview(
         self,
         management_class: DirectGrowthManagementClass,
     ) -> Result<(), DirectRuntimeError> {
@@ -520,7 +489,7 @@ impl DirectGrowthInputs {
         if self.active_context.is_active() && self.active_action.requires_equation_inputs() {
             self.validate_equation_inputs(management_class)?;
         } else if self.active_context.is_active() {
-            self.validate_downstream_inputs()?;
+            self.validate_non_demand_downstream_inputs()?;
         }
         Ok(())
     }
@@ -680,7 +649,7 @@ impl DirectGrowthInputs {
         self,
         management_class: DirectGrowthManagementClass,
     ) -> Result<(), DirectRuntimeError> {
-        self.validate_downstream_inputs()?;
+        self.validate_non_demand_downstream_inputs()?;
         self.validate_weather_and_thermal_inputs()?;
         self.validate_growth_shape_inputs()?;
         self.validate_root_growth_inputs(management_class)?;
@@ -740,8 +709,7 @@ impl DirectGrowthInputs {
         Ok(())
     }
 
-    fn validate_downstream_inputs(self) -> Result<(), DirectRuntimeError> {
-        validate_nonnegative_direct_m("growth.et_demand_m", self.et_demand_m)?;
+    fn validate_non_demand_downstream_inputs(self) -> Result<(), DirectRuntimeError> {
         validate_nonnegative_direct_m(
             "growth.residue_interception_m",
             self.residue_interception_m,
@@ -758,11 +726,11 @@ impl DirectGrowthInputs {
         })
     }
 
-    fn compute_for_management_class(
+    fn compute_state_surface_for_management_class(
         self,
         management_class: DirectGrowthManagementClass,
-    ) -> Result<DirectGrowthState, DirectRuntimeError> {
-        self.validate_for_management_class(management_class)?;
+    ) -> Result<DirectGrowthStateSurface, DirectRuntimeError> {
+        self.validate_for_preview(management_class)?;
 
         let state_after = if self.active_context == DirectGrowthActiveContext::Inactive
             || self.active_action == DirectGrowthAction::PrePlantSkip
@@ -776,30 +744,7 @@ impl DirectGrowthInputs {
         };
         state_after.validate("growth.state_after")?;
 
-        let mut state = DirectGrowthState {
-            active_context: self.active_context,
-            active_action: self.active_action,
-            state_before: self.state_before,
-            state_after,
-            water_stress: self.water_stress,
-            temperature_stress: 0.0,
-            regulation_factor: 0.0,
-            gdd: 0.0,
-            gddmax_effective: 0.0,
-            fphu: 0.0,
-            par: 0.0,
-            daily_biomass_increment_kg_m2: 0.0,
-            senescence_biomass_decline_fraction: 0.0,
-            senescence_canopy_decline_fraction: 0.0,
-            et_demand_m: self.et_demand_m,
-            residue_interception_m: self.residue_interception_m,
-            plant_tolerance: self.plant_tolerance,
-        };
-
-        if self.active_context.is_active() && self.active_action.requires_equation_inputs() {
-            state = self.compute_equation_diagnostics(management_class, state)?;
-        }
-        Ok(state)
+        Ok(state_after)
     }
 
     fn compute_root_mass_and_depth_candidates(
@@ -1086,8 +1031,119 @@ impl DirectGrowthInputs {
     }
 }
 
+impl DirectGrowthInputs<f64> {
+    #[must_use]
+    pub const fn zero() -> Self {
+        Self::zero_with_demand(0.0)
+    }
+}
+
 trait DirectGrowthActionExt {
     fn requires_equation_inputs(self) -> bool;
+}
+
+impl DirectGrowthInputs<f64> {
+    pub fn compute_annual_or_fallow(self) -> Result<DirectGrowthState, DirectRuntimeError> {
+        self.compute_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
+    }
+
+    pub fn compute_perennial(self) -> Result<DirectGrowthState, DirectRuntimeError> {
+        self.compute_for_management_class(DirectGrowthManagementClass::Perennial)
+    }
+
+    fn validate_for_management_class(
+        self,
+        management_class: DirectGrowthManagementClass,
+    ) -> Result<(), DirectRuntimeError> {
+        self.validate_for_preview(management_class)?;
+        if self.active_context.is_active() {
+            validate_nonnegative_direct_m("growth.et_demand_m", self.et_demand_m)?;
+        }
+        Ok(())
+    }
+
+    fn compute_for_management_class(
+        self,
+        management_class: DirectGrowthManagementClass,
+    ) -> Result<DirectGrowthState, DirectRuntimeError> {
+        self.validate_for_management_class(management_class)?;
+        let state_after = self.compute_state_surface_for_management_class(management_class)?;
+        let mut state = DirectGrowthState {
+            active_context: self.active_context,
+            active_action: self.active_action,
+            state_before: self.state_before,
+            state_after,
+            water_stress: self.water_stress,
+            temperature_stress: 0.0,
+            regulation_factor: 0.0,
+            gdd: 0.0,
+            gddmax_effective: 0.0,
+            fphu: 0.0,
+            par: 0.0,
+            daily_biomass_increment_kg_m2: 0.0,
+            senescence_biomass_decline_fraction: 0.0,
+            senescence_canopy_decline_fraction: 0.0,
+            et_demand_m: self.et_demand_m,
+            residue_interception_m: self.residue_interception_m,
+            plant_tolerance: self.plant_tolerance,
+        };
+        if self.active_context.is_active() && self.active_action.requires_equation_inputs() {
+            state = self.compute_equation_diagnostics(management_class, state)?;
+        }
+        Ok(state)
+    }
+}
+
+impl DirectGrowthInputs<DeferredEtDemand> {
+    pub fn preview_annual_or_fallow(self) -> Result<DirectGrowthStateSurface, DirectRuntimeError> {
+        self.compute_state_surface_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
+    }
+
+    pub fn preview_perennial(self) -> Result<DirectGrowthStateSurface, DirectRuntimeError> {
+        self.compute_state_surface_for_management_class(DirectGrowthManagementClass::Perennial)
+    }
+
+    pub fn bind_et_demand(
+        self,
+        et_demand_m: f64,
+    ) -> Result<DirectGrowthInputs<f64>, DirectRuntimeError> {
+        validate_nonnegative_direct_m("growth.et_demand_m", et_demand_m)?;
+        Ok(DirectGrowthInputs {
+            active_context: self.active_context,
+            active_action: self.active_action,
+            state_before: self.state_before,
+            planting_day: self.planting_day,
+            harvest_day: self.harvest_day,
+            stop_day: self.stop_day,
+            water_stress: self.water_stress,
+            temperature_max_c: self.temperature_max_c,
+            temperature_min_c: self.temperature_min_c,
+            radiation_mj_m2: self.radiation_mj_m2,
+            monthly_temperature_max_c: self.monthly_temperature_max_c,
+            monthly_temperature_min_c: self.monthly_temperature_min_c,
+            soil_depth_m: self.soil_depth_m,
+            btemp: self.btemp,
+            otemp: self.otemp,
+            gddmax: self.gddmax,
+            dlai: self.dlai,
+            dropfc: self.dropfc,
+            decfct: self.decfct,
+            spriod: self.spriod,
+            bb: self.bb,
+            bbb: self.bbb,
+            hmax: self.hmax,
+            beinp: self.beinp,
+            extnct: self.extnct,
+            hi: self.hi,
+            xmxlai: self.xmxlai,
+            rsr: self.rsr,
+            rtmmax: self.rtmmax,
+            rdmax: self.rdmax,
+            et_demand_m,
+            residue_interception_m: self.residue_interception_m,
+            plant_tolerance: self.plant_tolerance,
+        })
+    }
 }
 
 impl DirectGrowthActionExt for DirectGrowthAction {
@@ -1325,6 +1381,7 @@ fn day_count_to_f64(day_count: usize) -> Result<f64, DirectRuntimeError> {
 #[cfg(test)]
 mod cqr_row6_growth_tests {
     use super::*;
+    use crate::DirectRunIdentity;
 
     fn annual_context(runtime_day_of_year: u16) -> DirectGrowthActiveContext {
         DirectGrowthActiveContext::AnnualOrFallow {
@@ -1807,7 +1864,7 @@ mod cqr_row6_growth_tests {
                 et_demand_m: -1.0e-6,
                 ..annual
             }
-            .validate_equation_inputs(DirectGrowthManagementClass::AnnualOrFallow),
+            .validate_for_management_class(DirectGrowthManagementClass::AnnualOrFallow),
             "growth.et_demand_m",
         );
         assert_nonfinite(
@@ -1817,6 +1874,39 @@ mod cqr_row6_growth_tests {
             }
             .validate_equation_inputs(DirectGrowthManagementClass::AnnualOrFallow),
             "growth.plant_tolerance",
+        );
+    }
+
+    #[test]
+    fn active_growth_rejects_a_demand_that_would_overwrite_final_et_seed() {
+        let identity = DirectRunIdentity::new(7, 2637, 1, 1).expect("identity");
+        let mut frame = DirectDayFrame::seed(identity, 0, 0).expect("frame");
+        frame.evapotranspiration_compute_inputs.et_demand_m = 0.004;
+        let mut growth = annual_inputs();
+        growth.et_demand_m = 0.006;
+        let operands = DirectGrowthDownstreamOperands::from(
+            growth
+                .compute_annual_or_fallow()
+                .expect("valid active growth"),
+        );
+        let error = frame
+            .apply_growth_downstream_to_r4n(operands)
+            .expect_err("an earlier growth demand must not replace final ET demand");
+        assert_direct_domain(
+            Err(error),
+            "growth.et_demand_m must equal finalized evapotranspiration demand",
+        );
+        assert_eq!(
+            frame
+                .evapotranspiration_compute_inputs
+                .et_demand_m
+                .to_bits(),
+            0.004_f64.to_bits()
+        );
+        assert!(
+            !frame
+                .evapotranspiration_compute_inputs
+                .growth_context_required
         );
     }
 

@@ -12,8 +12,6 @@ from pathlib import Path
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO_ROOT / "tools"))
-from sc_contract_directory import ContractSet, ContractError
 DEFAULT_CONTRACT_DIR = Path("docs/specifications/science-contracts/contracts")
 REGISTRY_SOURCE = Path("crates/openwepp-sim-contract/src/units_mod/boundary_catalog.rs")
 
@@ -375,37 +373,7 @@ def lint_contract(
 ) -> list[Finding]:
     relative_path = path.relative_to(REPO_ROOT) if path.is_relative_to(REPO_ROOT) else path
     path_text = str(relative_path)
-    try:
-        contract = ContractSet(path)
-    except ContractError as error:
-        return [Finding("SCUNIT-E-013", path_text, 1, str(error))]
-    origins = {}
-    if contract.directory:
-        # Merge all declared normative unit/alias tables, retaining row locations.
-        # Do not take only the first chapter or first distributed table.
-        lines = []
-        for fragment, headers in [
-            ("Variables and Units", ["Symbol", "Units"]),
-            ("Symbol Alias Map", ["Canonical symbol", "Boundary/API name", "Scope", "Units check"]),
-        ]:
-            selected = [(doc, table) for doc in contract.documents.values()
-                        if doc.kind == "normative" for table in doc.tables
-                        if fragment.lower() in table.heading.lower()]
-            if not selected:
-                continue
-            lines.extend([f"## {fragment}", "| " + " | ".join(headers) + " |",
-                          "|" + "---|" * len(headers)])
-            for doc, table in selected:
-                if not set(headers).issubset(table.headers):
-                    return [Finding("SCUNIT-E-013", str(doc.path), table.line,
-                                    f"{fragment} table lacks required columns")]
-                for line_number, row in table.rows:
-                    values = [row[table.headers.index(h)] for h in headers]
-                    lines.append("| " + " | ".join(values) + " |")
-                    origins[len(lines)] = (str(doc.path), line_number)
-            lines.append("")
-    else:
-        lines = contract.documents[contract.entry].text.splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     findings: list[Finding] = []
     contract_id = contract_id_for(path)
     variables_declared: set[str] = set()
@@ -577,8 +545,7 @@ def lint_contract(
                         )
                     )
 
-    return [Finding(f.code, origins.get(f.line, (f.path, f.line))[0],
-                    origins.get(f.line, (f.path, f.line))[1], f.message) for f in findings]
+    return findings
 
 
 def main() -> int:

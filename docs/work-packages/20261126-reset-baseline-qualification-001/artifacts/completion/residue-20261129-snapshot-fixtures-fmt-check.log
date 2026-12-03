@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:306:
+     day.run_r5c_residue_partition_phase()
+         .expect("R5C residue partition should pass before R5D");
+     day.evapotranspiration_compute_inputs.residue_mass_kg_m2 = 0.0;
+-    day.evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(day.day_index);
++    day.evapotranspiration_compute_inputs
++        .residue_mass_snapshot_day = Some(day.day_index);
+     day
+ }
+ 

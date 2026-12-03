@@ -1,0 +1,86 @@
+{
+  "base": "a6f0a11d1a5a852c4c03638f20275d20bfbd300e",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-SOIL-001.md": "7c6ca3d098c932adc99fe5bc8f2547c928cddf1c4b1a91d0393457bff50d1c5d"
+  },
+  "source_unchanged_after": true,
+  "unchanged_scopes": [
+    "crates",
+    "tests",
+    "tools",
+    "Cargo.toml",
+    "Cargo.lock",
+    ".config",
+    "assurance",
+    "docs/specifications/external-authority"
+  ],
+  "unchanged_scopes_diff": "",
+  "assurance_source_member": false,
+  "assurance_generation": "d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f",
+  "records": [
+    {
+      "name": "units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.04841208457946777,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/soil-hold-resolution/units.log"
+    },
+    {
+      "name": "bei",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SOIL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.02420639991760254,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/soil-hold-resolution/bei.log"
+    },
+    {
+      "name": "anti-evasion",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.028160810470581055,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/soil-hold-resolution/anti-evasion.log"
+    },
+    {
+      "name": "admission",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "a6f0a11d1a5a852c4c03638f20275d20bfbd300e",
+        "--worktree"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 1,
+      "seconds": 0.0971684455871582,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/soil-hold-resolution/admission.log"
+    },
+    {
+      "name": "source-whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.020552396774291992,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/soil-hold-resolution/source-whitespace.log"
+    }
+  ]
+}

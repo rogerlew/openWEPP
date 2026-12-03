@@ -1,0 +1,8 @@
+# Linux / Python 3.12 baseline validation environment.
+# Exact versions recovered from /workdir/openWEPP/.venv on 2026-11-26.
+# Includes comparator I/O plus historical pandas-based diagnostic harnesses.
+numpy==2.5.2
+pandas==3.0.5
+pyarrow==22.0.0
+python-dateutil==2.9.0.post0
+six==1.17.0

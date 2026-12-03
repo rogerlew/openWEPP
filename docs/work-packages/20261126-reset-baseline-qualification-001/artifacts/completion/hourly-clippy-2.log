@@ -1,0 +1,14 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this expression creates a reference which is immediately dereferenced by the compiler
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:419:17
+    |
+419 |                 &percolation,
+    |                 ^^^^^^^^^^^^ help: change this to: `percolation`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_borrow
+    = note: `-D clippy::needless-borrow` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_borrow)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

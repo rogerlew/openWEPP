@@ -1,0 +1,61 @@
+cwd: /workdir/openWEPP-ecohydrology-reset
+source: b9094465d7b0cbb319d7d532c29679b845fb3686
+base: b9094465d7b0cbb319d7d532c29679b845fb3686
+
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 11 binding exposure row(s) fully consolidated
+exit: 0
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+PASS: SC unit compliance lint found no findings
+exit: 0
+
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-PERC-001.md
+FAIL docs/specifications/science-contracts/contracts/SC-PERC-001.md: missing Binding Exposure Index
+exit: 1
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-PERC-001.md
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:1: SCUNIT-E-009: registry symbol 'Dp' for SC-PERC-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:1: SCUNIT-E-009: registry symbol 'management_initial_tillay2' for SC-PERC-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Dp' for canonical symbol 'Dp' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Dp:mm' for canonical symbol 'Dp' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:87: SCUNIT-E-004: symbol 'Pe' declares units '`m d^-1`', but registry requires 'mm'
+docs/specifications/science-contracts/contracts/SC-PERC-001.md:298: SCUNIT-E-008: alias row for 'Pe' does not mention registry unit 'mm' in Units check
+FAIL: 6 SC unit compliance finding(s)
+exit: 1
+
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md
+FAIL docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md: 2 issue(s)
+- EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM: invalid status deleted-historical
+- EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM: invalid binding classification none
+exit: 1
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md
+PASS: SC unit compliance lint found no findings
+exit: 0
+
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md
+PASS docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md: 23 binding exposure row(s) fully consolidated
+exit: 0
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-009: registry symbol 'SubRIn' for SC-SUBHYD-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-009: registry symbol 'latqcc' for SC-SUBHYD-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-009: registry symbol 'Tile' for SC-SUBHYD-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.SubRIn' for canonical symbol 'SubRIn' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.SubRIn:mm' for canonical symbol 'SubRIn' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.latqcc' for canonical symbol 'latqcc' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.latqcc:mm' for canonical symbol 'latqcc' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Tile' for canonical symbol 'Tile' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Tile:mm' for canonical symbol 'Tile' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md:361: SCUNIT-E-008: alias row for 'latqcc' does not mention registry unit 'mm' in Units check
+FAIL: 10 SC unit compliance finding(s)
+exit: 1
+
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 82 binding exposure row(s), 23 science-review-follow-on row(s) not yet consolidated
+strict mode: deferred rows are not-consolidated; failing completion gate
+exit: 1
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+PASS: SC unit compliance lint found no findings
+exit: 0
+
+argv: bash tools/release/check_science_contract_admission.sh --base-ref b9094465d --worktree
+ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}
+exit: 1

@@ -1,0 +1,76 @@
+{
+  "tested_head": "765a3f72078cd24fa4e5dc4c92aa9f8020325e9f",
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing_raw_reconstruction.py",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/unequal-two-day-reset.api-rows.jsonl"
+  ],
+  "exit": 0,
+  "script_sha256": "cfce5987cd947e13d429e66c0c6907a26a1d8a38292e4e8ba607bce9a9abee3a",
+  "result": {
+    "source": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "b9e8f533dc9eab433b970f7c2e5adbc5926f15da466de4a942c39b8c397caafe",
+    "days": [
+      {
+        "day": 1,
+        "lanes": [
+          {
+            "ofe_id": 1,
+            "residuals_mm": {
+              "soil": 1.1712242897144507e-13,
+              "release_injection": 0.0,
+              "router": 4.908695550154152e-14,
+              "surface_seam": 0.0,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          },
+          {
+            "ofe_id": 2,
+            "residuals_mm": {
+              "soil": -1.2422075800001752e-13,
+              "release_injection": -2.4844151600003504e-14,
+              "router": 1.1587467582189134e-13,
+              "surface_seam": 3.2297397080004553e-13,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          }
+        ],
+        "combined_mm": 2.1255551924447442e-13,
+        "pass": true
+      },
+      {
+        "day": 2,
+        "lanes": [
+          {
+            "ofe_id": 1,
+            "residuals_mm": {
+              "soil": 9.76020241428709e-15,
+              "release_injection": 0.0,
+              "router": -6.996082589928442e-15,
+              "surface_seam": 0.0,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          },
+          {
+            "ofe_id": 2,
+            "residuals_mm": {
+              "soil": 1.2422075800001752e-14,
+              "release_injection": -1.2422075800001752e-14,
+              "router": 3.2025664171879515e-14,
+              "surface_seam": -6.211037900000876e-15,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          }
+        ],
+        "combined_mm": 1.518253708889103e-14,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "stderr": ""
+}

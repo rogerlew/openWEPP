@@ -2,193 +2,179 @@
 use super::*;
 
 mod evaluation;
-mod liquid_routing;
-mod persistent_state;
-mod support;
 mod terminal_event;
-const STAGE3_NEUTRAL_BULK_VAPOR_TRANSFER_ID: &str = "neutral_bulk_stage3_v1";
-#[cfg(test)]
-pub(super) use terminal_event::{
-    ENERGY_ABSOLUTE_TOLERANCE_J_M2, MASS_ABSOLUTE_TOLERANCE_KG_M2, RELATIVE_ERROR_TOLERANCE,
-};
-pub(super) use terminal_event::{TerminalAcceptedMicrostep, TerminalLedger, TerminalState};
 
 impl Wb11HydrologyKernel {
-    fn terminal_cumulative_quantity(beginning: f64, prefix: f64) -> f64 {
-        beginning + prefix
-    }
-
-    fn terminal_cumulative_refrozen_liquid_m(
-        beginning: &DirectSnowStage3PersistentState,
-        prefix: TerminalLedger,
-    ) -> f64 {
-        beginning
-            .layers
-            .iter()
-            .map(|layer| layer.refrozen_liquid_m)
-            .sum::<f64>()
-            + prefix.refrozen_kg_m2 / STAGE3_RHO_WATER_KG_M3
-    }
-
-    fn terminal_cumulative_cold_energy_change_j_m2(
-        beginning_j_m2: f64,
-        prefix: TerminalLedger,
-    ) -> f64 {
-        beginning_j_m2
-            + (prefix.cold_energy_change_j_m2
-                - STAGE3_LATENT_HEAT_FUSION_J_KG * prefix.refrozen_kg_m2)
-    }
-
-    /// Project the solver-local evaluation counter back onto the enclosing
-    /// runner-parent cadence. Adaptive children and terminal-search
-    /// microsteps are not runner intervals: they retain the parent's cursor;
-    /// only the child that closes the parent advances it once.
-    pub(crate) fn project_stage3_parent_cadence_state(
-        beginning: &DirectSnowStage3PersistentState,
-        ending: &mut DirectSnowStage3PersistentState,
-        closes_parent: bool,
-    ) -> Result<(), DirectSnowStage3EvaluationError> {
-        if beginning.lane_id != ending.lane_id
-            || beginning.schema_version != ending.schema_version
-            || beginning.fingerprint != Self::stage3_persistent_state_fingerprint(beginning)
-        {
-            return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                "Stage-3 parent cadence projection identity",
-            ));
-        }
-        ending.next_interval_index = beginning
-            .next_interval_index
-            .checked_add(u64::from(closes_parent))
-            .ok_or(DirectSnowStage3EvaluationError::TerminalCustody(
-                "Stage-3 parent cadence cursor overflow",
-            ))?;
-        ending.fingerprint = Self::stage3_persistent_state_fingerprint(ending);
-        Self::validate_stage3_persistent_state(ending)
-    }
-
-    pub(crate) fn project_stage3_parent_cadence_result(
-        beginning: &DirectSnowStage3PersistentState,
-        result: &mut DirectSnowStage3PersistentDayResult,
-        closes_parent: bool,
-    ) -> Result<(), DirectSnowStage3EvaluationError> {
-        if result.start_state.as_ref() != beginning {
-            return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                "Stage-3 parent cadence result predecessor",
-            ));
-        }
-        Self::project_stage3_parent_cadence_state(beginning, &mut result.state, closes_parent)?;
-        result.end_state_fingerprint = result.state.fingerprint;
-        Ok(())
-    }
-
-    fn materialize_terminal_microstep_state(
-        beginning: &DirectSnowStage3PersistentState,
-        terminal: TerminalState,
-        prefix: TerminalLedger,
-        accepted_microsteps: usize,
-        density_kg_m3: f64,
-        settle_day_count: f64,
+    pub fn initialize_stage3_persistent_state(
+        lane_id: u32,
+        layers: Vec<DirectSnowLayerState>,
     ) -> Result<DirectSnowStage3PersistentState, DirectSnowStage3EvaluationError> {
-        if !density_kg_m3.is_finite() || density_kg_m3 <= 0.0 {
-            return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                "adaptive terminal density",
-            ));
-        }
-        if accepted_microsteps == 0 {
-            let prefix_is_zero = [
-                prefix.complete_energy_j_m2,
-                prefix.cold_energy_change_j_m2,
-                prefix.refrozen_kg_m2,
-                prefix.deposition_kg_m2,
-                prefix.sublimation_kg_m2,
-                prefix.melt_kg_m2,
-                prefix.unallocated_energy_j_m2,
-                prefix.shortwave_energy_j_m2,
-                prefix.longwave_energy_j_m2,
-                prefix.sensible_energy_j_m2,
-                prefix.latent_energy_j_m2,
-                prefix.advected_energy_j_m2,
-                prefix.snow_soil_heat_energy_j_m2,
-                prefix.external_liquid_kg_m2,
-            ]
-            .iter()
-            .all(|value| value.to_bits() == 0.0_f64.to_bits());
-            if !prefix_is_zero {
-                return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                    "adaptive terminal zero-prefix ledger",
-                ));
-            }
-            return Ok(beginning.clone());
-        }
-        let mut state = beginning.clone();
-        state.next_interval_index = state
-            .next_interval_index
-            .checked_add(u64::try_from(accepted_microsteps).map_err(|_| {
-                DirectSnowStage3EvaluationError::TerminalCustody(
-                    "adaptive terminal microstep count width",
-                )
-            })?)
-            .ok_or(DirectSnowStage3EvaluationError::TerminalCustody(
-                "adaptive terminal interval overflow",
-            ))?;
-        let retained_refrozen_m = Self::terminal_cumulative_refrozen_liquid_m(beginning, prefix);
-        state.layers = if terminal.ice_kg_m2 > 0.0 {
-            let mass_swe_m = terminal.ice_kg_m2 / STAGE3_RHO_WATER_KG_M3;
-            vec![DirectSnowLayerState {
-                mass_swe_m,
-                thickness_m: mass_swe_m * STAGE3_RHO_WATER_KG_M3 / density_kg_m3,
-                density_kg_m3,
-                settle_day_count,
-                temperature_c: Self::stage3_temperature_from_cold_content_values(
-                    mass_swe_m,
-                    terminal.cold_content_j_m2,
-                ),
-                liquid_water_m: terminal.liquid_kg_m2 / STAGE3_RHO_WATER_KG_M3,
-                cold_content_j_m2: terminal.cold_content_j_m2,
-                refrozen_liquid_m: retained_refrozen_m,
-            }]
-        } else {
-            Vec::new()
-        };
-        state.detached_retained_liquid_kg_m2 = 0.0;
-        state.cumulative_external_liquid_kg_m2 = Self::terminal_cumulative_quantity(
-            beginning.cumulative_external_liquid_kg_m2,
-            prefix.external_liquid_kg_m2,
-        );
-        state.cumulative_deposition_kg_m2 = Self::terminal_cumulative_quantity(
-            beginning.cumulative_deposition_kg_m2,
-            prefix.deposition_kg_m2,
-        );
-        state.cumulative_sublimation_kg_m2 = Self::terminal_cumulative_quantity(
-            beginning.cumulative_sublimation_kg_m2,
-            prefix.sublimation_kg_m2,
-        );
-        state.cumulative_melt_kg_m2 =
-            Self::terminal_cumulative_quantity(beginning.cumulative_melt_kg_m2, prefix.melt_kg_m2);
-        state.cumulative_unresolved_liquid_kg_m2 = Self::terminal_cumulative_quantity(
-            beginning.cumulative_unresolved_liquid_kg_m2,
-            if terminal.ice_kg_m2 == 0.0 {
-                terminal.liquid_kg_m2
-            } else {
-                0.0
-            },
-        );
-        state.cumulative_complete_energy_j_m2 = Self::terminal_cumulative_quantity(
-            beginning.cumulative_complete_energy_j_m2,
-            prefix.complete_energy_j_m2,
-        );
-        state.cumulative_cold_energy_change_j_m2 =
-            Self::terminal_cumulative_cold_energy_change_j_m2(
-                beginning.cumulative_cold_energy_change_j_m2,
-                prefix,
-            );
-        state.cumulative_terminal_unallocated_energy_j_m2 = Self::terminal_cumulative_quantity(
-            beginning.cumulative_terminal_unallocated_energy_j_m2,
-            prefix.unallocated_energy_j_m2,
-        );
+        Self::initialize_stage3_persistent_state_with_retained_liquid(lane_id, layers, 0.0)
+    }
+
+    pub fn initialize_stage3_persistent_state_with_terminal_event(
+        lane_id: u32,
+        layers: Vec<DirectSnowLayerState>,
+        request: DirectSnowTerminalEventRequest,
+    ) -> Result<DirectSnowStage3PersistentState, DirectSnowStage3EvaluationError> {
+        Self::initialize_stage3_persistent_state_with_retained_liquid_and_terminal_event(
+            lane_id, layers, 0.0, request,
+        )
+    }
+
+    pub fn initialize_stage3_persistent_state_with_retained_liquid_and_terminal_event(
+        lane_id: u32,
+        layers: Vec<DirectSnowLayerState>,
+        detached_retained_liquid_kg_m2: f64,
+        request: DirectSnowTerminalEventRequest,
+    ) -> Result<DirectSnowStage3PersistentState, DirectSnowStage3EvaluationError> {
+        let mut state = Self::initialize_stage3_persistent_state_with_retained_liquid(
+            lane_id,
+            layers,
+            detached_retained_liquid_kg_m2,
+        )?;
+        state.schema_version = 2;
+        state.terminal_event_model = Some(request.model);
         state.fingerprint = Self::stage3_persistent_state_fingerprint(&state);
         Self::validate_stage3_persistent_state(&state)?;
         Ok(state)
+    }
+
+    pub fn initialize_stage3_persistent_state_with_retained_liquid(
+        lane_id: u32,
+        layers: Vec<DirectSnowLayerState>,
+        detached_retained_liquid_kg_m2: f64,
+    ) -> Result<DirectSnowStage3PersistentState, DirectSnowStage3EvaluationError> {
+        let initial_ice_kg_m2 =
+            Self::stage3_total_ice_mass_swe_m(&layers) * STAGE3_RHO_WATER_KG_M3;
+        let initial_retained_liquid_kg_m2 = layers
+            .iter()
+            .map(|layer| layer.liquid_water_m * STAGE3_RHO_WATER_KG_M3)
+            .sum::<f64>()
+            + detached_retained_liquid_kg_m2;
+        let state = DirectSnowStage3PersistentState {
+            schema_version: 1,
+            terminal_event_model: None,
+            fingerprint: 0,
+            lane_id,
+            next_interval_index: 0,
+            layers,
+            detached_retained_liquid_kg_m2,
+            initial_ice_kg_m2,
+            initial_retained_liquid_kg_m2,
+            cumulative_snowfall_kg_m2: 0.0,
+            cumulative_external_liquid_kg_m2: 0.0,
+            cumulative_deposition_kg_m2: 0.0,
+            cumulative_sublimation_kg_m2: 0.0,
+            cumulative_melt_kg_m2: 0.0,
+            cumulative_unresolved_liquid_kg_m2: 0.0,
+            cumulative_complete_energy_j_m2: 0.0,
+            cumulative_cold_energy_change_j_m2: 0.0,
+            cumulative_terminal_unallocated_energy_j_m2: 0.0,
+        };
+        let mut state = state;
+        state.fingerprint = Self::stage3_persistent_state_fingerprint(&state);
+        Self::validate_stage3_persistent_state(&state)?;
+        Ok(state)
+    }
+
+    pub fn restore_stage3_persistent_state(
+        snapshot: DirectSnowStage3PersistentState,
+        lane_id: u32,
+        next_interval_index: u64,
+    ) -> Result<DirectSnowStage3PersistentState, DirectSnowStage3EvaluationError> {
+        Self::validate_stage3_persistent_state(&snapshot)?;
+        if snapshot.lane_id != lane_id || snapshot.next_interval_index != next_interval_index {
+            return Err(Self::stage3_domain_error(
+                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
+                "snow.stage3_persistent_restore_identity_or_order",
+                1.0,
+                Some(0.0),
+                Some(0.0),
+            )
+            .into());
+        }
+        Ok(snapshot)
+    }
+
+    pub fn serialize_stage3_persistent_state(
+        state: &DirectSnowStage3PersistentState,
+    ) -> Result<Vec<u8>, DirectSnowStage3EvaluationError> {
+        Self::validate_stage3_persistent_state(state)?;
+        serde_json::to_vec(state).map_err(|_| {
+            Self::stage3_domain_error(
+                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
+                "snow.stage3_persistent_snapshot_serialize",
+                1.0,
+                Some(0.0),
+                Some(0.0),
+            )
+            .into()
+        })
+    }
+
+    pub fn restore_stage3_persistent_state_json(
+        snapshot: &[u8],
+        lane_id: u32,
+        next_interval_index: u64,
+    ) -> Result<DirectSnowStage3PersistentState, DirectSnowStage3EvaluationError> {
+        let state: DirectSnowStage3PersistentState =
+            serde_json::from_slice(snapshot).map_err(|_| {
+                Self::stage3_domain_error(
+                    HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
+                    "snow.stage3_persistent_snapshot_deserialize",
+                    1.0,
+                    Some(0.0),
+                    Some(0.0),
+                )
+            })?;
+        Self::restore_stage3_persistent_state(state, lane_id, next_interval_index)
+    }
+
+    #[allow(clippy::too_many_lines)]
+    pub fn evaluate_stage3_persistent_day(
+        inputs: &DirectActiveSnowPartitionInputs,
+        state: &DirectSnowStage3PersistentState,
+        lane_id: u32,
+        interval_index: u64,
+    ) -> Result<DirectSnowStage3PersistentDayResult, DirectSnowStage3EvaluationError> {
+        if state.schema_version != 1 {
+            return Err(Self::stage3_domain_error(
+                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
+                "snow.stage3_persistent_request_state_mismatch",
+                f64::from(state.schema_version),
+                Some(1.0),
+                Some(1.0),
+            )
+            .into());
+        }
+        Self::evaluate_stage3_persistent_day_internal(inputs, state, lane_id, interval_index, None)
+    }
+
+    pub fn evaluate_stage3_persistent_day_with_terminal_event(
+        inputs: &DirectActiveSnowPartitionInputs,
+        state: &DirectSnowStage3PersistentState,
+        lane_id: u32,
+        interval_index: u64,
+        request: DirectSnowTerminalEventRequest,
+    ) -> Result<DirectSnowStage3PersistentDayResult, DirectSnowStage3EvaluationError> {
+        if state.schema_version != 2 || state.terminal_event_model != Some(request.model) {
+            return Err(Self::stage3_domain_error(
+                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
+                "snow.stage3_persistent_request_state_mismatch",
+                f64::from(state.schema_version),
+                Some(2.0),
+                Some(2.0),
+            )
+            .into());
+        }
+        Self::evaluate_stage3_persistent_day_internal(
+            inputs,
+            state,
+            lane_id,
+            interval_index,
+            Some(request),
+        )
     }
 
     #[allow(clippy::too_many_lines)]
@@ -197,66 +183,9 @@ impl Wb11HydrologyKernel {
         state: &DirectSnowStage3PersistentState,
         lane_id: u32,
         interval_index: u64,
-        supports: &[DirectSnowStage3SupportInput],
         terminal_request: Option<DirectSnowTerminalEventRequest>,
-        boundary: Option<Stage3SnowSurfaceBoundaryReceiptV1>,
-        terminal_trial_context: Option<(
-            TimeSupport,
-            CoveredTerminalExecutionMode,
-            CoveredTerminalJointTrialStateV1,
-            &mut CoveredTerminalTrialProviderV1<'_>,
-        )>,
-    ) -> Result<DirectSnowStage3PersistentDayResult, DirectSnowStage3EvaluationError> {
-        let mut evidence = <NoEvidence as TerminalEvidenceMode<
-            Option<CoveredTerminalJointTrialStateV1>,
-        >>::new_state();
-        Self::evaluate_stage3_persistent_day_internal_with_evidence::<NoEvidence>(
-            inputs,
-            state,
-            lane_id,
-            interval_index,
-            supports,
-            terminal_request,
-            boundary,
-            terminal_trial_context,
-            &mut evidence,
-        )
-    }
-
-    #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
-    fn evaluate_stage3_persistent_day_internal_with_evidence<
-        M: TerminalEvidenceMode<Option<CoveredTerminalJointTrialStateV1>>,
-    >(
-        inputs: &DirectActiveSnowPartitionInputs,
-        state: &DirectSnowStage3PersistentState,
-        lane_id: u32,
-        interval_index: u64,
-        supports: &[DirectSnowStage3SupportInput],
-        terminal_request: Option<DirectSnowTerminalEventRequest>,
-        boundary: Option<Stage3SnowSurfaceBoundaryReceiptV1>,
-        terminal_trial_context: Option<(
-            TimeSupport,
-            CoveredTerminalExecutionMode,
-            CoveredTerminalJointTrialStateV1,
-            &mut CoveredTerminalTrialProviderV1<'_>,
-        )>,
-        evidence: &mut M::State,
     ) -> Result<DirectSnowStage3PersistentDayResult, DirectSnowStage3EvaluationError> {
         Self::validate_stage3_persistent_state(state)?;
-        if terminal_request.is_some_and(|request| Some(request.model) != state.terminal_event_model)
-        {
-            return Err(Self::stage3_domain_error(
-                HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                "snow.stage3_persistent_terminal_request_binding",
-                1.0,
-                Some(0.0),
-                Some(0.0),
-            )
-            .into());
-        }
-        let terminal_request = state
-            .terminal_event_model
-            .map(|model| DirectSnowTerminalEventRequest { model });
         if state.lane_id != lane_id || state.next_interval_index != interval_index {
             return Err(Self::stage3_domain_error(
                 HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
@@ -267,10 +196,11 @@ impl Wb11HydrologyKernel {
             )
             .into());
         }
-        let tag =
-            Stage3EvaluationTag::new(SnowStage3EvaluationOperator::PersistentAccumulationShadowV1);
-        let start_ice_kg_m2 =
-            Self::stage3_total_ice_mass_swe_m(&state.layers) * STAGE3_RHO_WATER_KG_M3;
+        let tag = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::PersistentAccumulationShadowV1,
+        );
+        let start_ice_kg_m2 = Self::stage3_total_ice_mass_swe_m(&state.layers)
+            * STAGE3_RHO_WATER_KG_M3;
         let start_retained_liquid_kg_m2 = state
             .layers
             .iter()
@@ -282,35 +212,28 @@ impl Wb11HydrologyKernel {
             .iter()
             .map(Self::stage3_layer_cold_content_j_m2)
             .collect();
-        let terminal_trace_support = terminal_trial_context
-            .as_ref()
-            .map(|(support, _, _, _)| *support);
-        let summary = Self::evaluate_stage3_sequential_melt_shadow_with_evidence::<M>(
+        let summary = Self::evaluate_stage3_sequential_melt_shadow(
             HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
             tag,
             inputs,
-            supports,
             state.layers.clone(),
             cold_content,
             terminal_request,
             state.detached_retained_liquid_kg_m2,
-            boundary,
-            terminal_trial_context.map(|(support, mode, joint, provider)| {
-                (lane_id, support, mode, joint, state, provider)
-            }),
-            evidence,
         )?;
         Self::validate_stage3_shadow_summary(
             HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
             &summary,
         )?;
-        let snowfall_kg_m2 = supports
+        let snowfall_kg_m2 = inputs
+            .hourly
             .iter()
-            .map(|support| support.forcing.snowfall_m * 0.1 * STAGE3_RHO_WATER_KG_M3)
+            .map(|hour| hour.snowfall_m * 0.1 * STAGE3_RHO_WATER_KG_M3)
             .sum::<f64>();
-        let external_liquid_kg_m2 = supports
+        let external_liquid_kg_m2 = inputs
+            .hourly
             .iter()
-            .map(|support| support.forcing.rain_m * STAGE3_RHO_WATER_KG_M3)
+            .map(|hour| hour.rain_m * STAGE3_RHO_WATER_KG_M3)
             .sum::<f64>();
         let deposition_kg_m2 = summary
             .reconciliation
@@ -319,9 +242,9 @@ impl Wb11HydrologyKernel {
             .filter_map(|tuple| tuple.deposition_kg_m2)
             .sum::<f64>()
             + summary.terminal_deposition_kg_m2;
-        let refrozen_kg_m2 = summary.terminal_refrozen_kg_m2 + summary.persistent_refrozen_kg_m2;
-        let end_ice_kg_m2 =
-            Self::stage3_total_ice_mass_swe_m(&summary.final_layers) * STAGE3_RHO_WATER_KG_M3;
+        let refrozen_kg_m2 = summary.terminal_refrozen_kg_m2;
+        let end_ice_kg_m2 = Self::stage3_total_ice_mass_swe_m(&summary.final_layers)
+            * STAGE3_RHO_WATER_KG_M3;
         let end_retained_liquid_kg_m2 = summary
             .final_layers
             .iter()
@@ -329,11 +252,16 @@ impl Wb11HydrologyKernel {
             .sum::<f64>();
         let retained_liquid_censored_loss_kg_m2 =
             (start_retained_liquid_kg_m2 - end_retained_liquid_kg_m2).max(0.0);
-        let unresolved_liquid_kg_m2 =
+        let unresolved_liquid_kg_m2 = if terminal_request.is_some() {
             (external_liquid_kg_m2 + summary.melt_kg_m2 + start_retained_liquid_kg_m2
                 - refrozen_kg_m2
                 - end_retained_liquid_kg_m2)
-                .max(0.0);
+                .max(0.0)
+        } else {
+            external_liquid_kg_m2
+                + summary.melt_kg_m2
+                + retained_liquid_censored_loss_kg_m2
+        };
         let residual = start_ice_kg_m2 + snowfall_kg_m2 + deposition_kg_m2 + refrozen_kg_m2
             - summary.sublimation_kg_m2
             - summary.melt_kg_m2
@@ -388,160 +316,6 @@ impl Wb11HydrologyKernel {
             (true, false) => "disappeared",
             (true, true) => "active",
         };
-        let mut covered_terminal_accepted_microsteps = Vec::new();
-        if terminal_trace_support.is_some() && !summary.terminal_accepted_microsteps.is_empty() {
-            let base_support = terminal_trace_support.ok_or(
-                DirectSnowStage3EvaluationError::TerminalCustody("adaptive terminal trace support"),
-            )?;
-            let represented_depth_m = state
-                .layers
-                .iter()
-                .map(|layer| layer.thickness_m)
-                .sum::<f64>();
-            let density_kg_m3 = if represented_depth_m > 0.0 {
-                start_ice_kg_m2 / represented_depth_m
-            } else {
-                inputs.newsnw_kg_m3
-            };
-            let settle_day_count = state
-                .layers
-                .first()
-                .map_or(0.0, |layer| layer.settle_day_count);
-            let mut trace_state = state.clone();
-            let mut trace_prefix = TerminalLedger::default();
-            // Persistent accumulation inserts the support's solid
-            // precipitation once, before terminal enthalpy integration.  The
-            // composed trace starts from the pre-forcing persistent state, so
-            // install that one-time source ledger entry before materializing
-            // any accepted microstep.  Subsequent trace states inherit it.
-            trace_state.cumulative_snowfall_kg_m2 += snowfall_kg_m2;
-            for step in &summary.terminal_accepted_microsteps {
-                trace_prefix = trace_prefix.add(step.ledger);
-                let relative_start_ns = evaluation::seconds_to_exact_ns(
-                    HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                    step.relative_start_s,
-                )?;
-                let relative_end_ns = evaluation::seconds_to_exact_ns(
-                    HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
-                    step.relative_start_s + step.duration_s,
-                )?;
-                let support = TimeSupport::new(
-                    ModelTimeNs::new(base_support.start_ns().get() + relative_start_ns),
-                    ModelTimeNs::new(base_support.start_ns().get() + relative_end_ns),
-                )
-                .map_err(|_| {
-                    DirectSnowStage3EvaluationError::TerminalCustody(
-                        "adaptive terminal trace time support",
-                    )
-                })?;
-                if support.end_ns() > base_support.end_ns() {
-                    return Err(DirectSnowStage3EvaluationError::TerminalCustody(
-                        "adaptive terminal trace outside support",
-                    ));
-                }
-                trace_state.next_interval_index = trace_state
-                    .next_interval_index
-                    .checked_add(1)
-                    .ok_or(DirectSnowStage3EvaluationError::TerminalCustody(
-                        "adaptive terminal trace interval overflow",
-                    ))?;
-                let retained_refrozen_m =
-                    Self::terminal_cumulative_refrozen_liquid_m(state, trace_prefix);
-                trace_state.layers = if step.ending.ice_kg_m2 > 0.0 {
-                    let mass_swe_m = step.ending.ice_kg_m2 / STAGE3_RHO_WATER_KG_M3;
-                    vec![DirectSnowLayerState {
-                        mass_swe_m,
-                        thickness_m: mass_swe_m * STAGE3_RHO_WATER_KG_M3 / density_kg_m3,
-                        density_kg_m3,
-                        settle_day_count,
-                        temperature_c: Self::stage3_temperature_from_cold_content_values(
-                            mass_swe_m,
-                            step.ending.cold_content_j_m2,
-                        ),
-                        liquid_water_m: step.ending.liquid_kg_m2 / STAGE3_RHO_WATER_KG_M3,
-                        cold_content_j_m2: step.ending.cold_content_j_m2,
-                        refrozen_liquid_m: retained_refrozen_m,
-                    }]
-                } else {
-                    Vec::new()
-                };
-                trace_state.detached_retained_liquid_kg_m2 = 0.0;
-                trace_state.cumulative_external_liquid_kg_m2 = Self::terminal_cumulative_quantity(
-                    state.cumulative_external_liquid_kg_m2,
-                    trace_prefix.external_liquid_kg_m2,
-                );
-                trace_state.cumulative_deposition_kg_m2 = Self::terminal_cumulative_quantity(
-                    state.cumulative_deposition_kg_m2,
-                    trace_prefix.deposition_kg_m2,
-                );
-                trace_state.cumulative_sublimation_kg_m2 = Self::terminal_cumulative_quantity(
-                    state.cumulative_sublimation_kg_m2,
-                    trace_prefix.sublimation_kg_m2,
-                );
-                trace_state.cumulative_melt_kg_m2 = Self::terminal_cumulative_quantity(
-                    state.cumulative_melt_kg_m2,
-                    trace_prefix.melt_kg_m2,
-                );
-                trace_state.cumulative_unresolved_liquid_kg_m2 = Self::terminal_cumulative_quantity(
-                    state.cumulative_unresolved_liquid_kg_m2,
-                    if step.ending.ice_kg_m2 == 0.0 {
-                        step.ending.liquid_kg_m2
-                    } else {
-                        0.0
-                    },
-                );
-                trace_state.cumulative_complete_energy_j_m2 = Self::terminal_cumulative_quantity(
-                    state.cumulative_complete_energy_j_m2,
-                    trace_prefix.complete_energy_j_m2,
-                );
-                trace_state.cumulative_cold_energy_change_j_m2 =
-                    Self::terminal_cumulative_cold_energy_change_j_m2(
-                        state.cumulative_cold_energy_change_j_m2,
-                        trace_prefix,
-                    );
-                trace_state.cumulative_terminal_unallocated_energy_j_m2 =
-                    Self::terminal_cumulative_quantity(
-                        state.cumulative_terminal_unallocated_energy_j_m2,
-                        trace_prefix.unallocated_energy_j_m2,
-                    );
-                trace_state.fingerprint = Self::stage3_persistent_state_fingerprint(&trace_state);
-                Self::validate_stage3_persistent_state(&trace_state)?;
-                covered_terminal_accepted_microsteps.push(CoveredTerminalAcceptedMicrostepV1 {
-                    support,
-                    beginning_ice_kg_m2: step.beginning.ice_kg_m2,
-                    beginning_liquid_kg_m2: step.beginning.liquid_kg_m2,
-                    beginning_cold_content_j_m2: step.beginning.cold_content_j_m2,
-                    ending_ice_kg_m2: step.ending.ice_kg_m2,
-                    ending_liquid_kg_m2: step.ending.liquid_kg_m2,
-                    ending_cold_content_j_m2: step.ending.cold_content_j_m2,
-                    complete_energy_j_m2: step.ledger.complete_energy_j_m2,
-                    shortwave_energy_j_m2: step.ledger.shortwave_energy_j_m2,
-                    longwave_energy_j_m2: step.ledger.longwave_energy_j_m2,
-                    sensible_energy_j_m2: step.ledger.sensible_energy_j_m2,
-                    latent_energy_j_m2: step.ledger.latent_energy_j_m2,
-                    advected_energy_j_m2: step.ledger.advected_energy_j_m2,
-                    snow_soil_heat_energy_j_m2: step.ledger.snow_soil_heat_energy_j_m2,
-                    cold_energy_change_j_m2: step.ledger.cold_energy_change_j_m2,
-                    refrozen_kg_m2: step.ledger.refrozen_kg_m2,
-                    deposition_kg_m2: step.ledger.deposition_kg_m2,
-                    sublimation_kg_m2: step.ledger.sublimation_kg_m2,
-                    melt_kg_m2: step.ledger.melt_kg_m2,
-                    unallocated_energy_j_m2: step.ledger.unallocated_energy_j_m2,
-                    external_liquid_kg_m2: step.ledger.external_liquid_kg_m2,
-                    carrier_ending_joint: step.carrier_ending_joint.clone().ok_or(
-                        DirectSnowStage3EvaluationError::TerminalCustody(
-                            "adaptive terminal carrier ending joint",
-                        ),
-                    )?,
-                    hydrology_ending_joint: step.hydrology_ending_joint.clone().ok_or(
-                        DirectSnowStage3EvaluationError::TerminalCustody(
-                            "adaptive terminal hydrology ending joint",
-                        ),
-                    )?,
-                    ending_state: trace_state.clone(),
-                });
-            }
-        }
         let mut next = state.clone();
         next.next_interval_index = next.next_interval_index.checked_add(1).ok_or_else(|| {
             Self::stage3_domain_error(
@@ -565,22 +339,7 @@ impl Wb11HydrologyKernel {
         next.cumulative_terminal_unallocated_energy_j_m2 +=
             summary.unallocated_after_exhaustion_j_m2;
         next.fingerprint = Self::stage3_persistent_state_fingerprint(&next);
-        if let Some(step) = covered_terminal_accepted_microsteps.last() {
-            next = step.ending_state.clone();
-        }
         Self::validate_stage3_persistent_state(&next)?;
-        // Adaptive acceptance installs the composed trace endpoint rather
-        // than the less-resolved aggregate `summary.final_layers`. Closure
-        // and result operands must therefore be reconstructed from the owner
-        // state that is actually returned.
-        let end_ice_kg_m2 =
-            Self::stage3_total_ice_mass_swe_m(&next.layers) * STAGE3_RHO_WATER_KG_M3;
-        let end_retained_liquid_kg_m2 = next
-            .layers
-            .iter()
-            .map(|layer| layer.liquid_water_m * STAGE3_RHO_WATER_KG_M3)
-            .sum::<f64>()
-            + next.detached_retained_liquid_kg_m2;
         let cumulative_energy_residual = next.cumulative_complete_energy_j_m2
             - next.cumulative_cold_energy_change_j_m2
             - STAGE3_LATENT_HEAT_FUSION_J_KG * next.cumulative_melt_kg_m2
@@ -647,12 +406,10 @@ impl Wb11HydrologyKernel {
             terminal_unallocated_energy_j_m2: summary.unallocated_after_exhaustion_j_m2,
             terminal_event: summary.terminal_event,
             terminal_intervals: summary.terminal_intervals,
-            covered_terminal_ending_joint: summary.terminal_ending_joint,
-            covered_terminal_accepted_microsteps,
         })
     }
 
-    pub(crate) fn validate_stage3_persistent_state(
+    fn validate_stage3_persistent_state(
         state: &DirectSnowStage3PersistentState,
     ) -> Result<(), DirectSnowStage3EvaluationError> {
         let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
@@ -698,38 +455,17 @@ impl Wb11HydrologyKernel {
                 "snow.stage3_persistent_detached_retained_liquid",
                 state.detached_retained_liquid_kg_m2,
             ),
-            (
-                "snow.stage3_persistent_initial_ice",
-                state.initial_ice_kg_m2,
-            ),
+            ("snow.stage3_persistent_initial_ice", state.initial_ice_kg_m2),
             (
                 "snow.stage3_persistent_initial_retained_liquid",
                 state.initial_retained_liquid_kg_m2,
             ),
-            (
-                "snow.stage3_persistent_cumulative_snowfall",
-                state.cumulative_snowfall_kg_m2,
-            ),
-            (
-                "snow.stage3_persistent_cumulative_external_liquid",
-                state.cumulative_external_liquid_kg_m2,
-            ),
-            (
-                "snow.stage3_persistent_cumulative_deposition",
-                state.cumulative_deposition_kg_m2,
-            ),
-            (
-                "snow.stage3_persistent_cumulative_sublimation",
-                state.cumulative_sublimation_kg_m2,
-            ),
-            (
-                "snow.stage3_persistent_cumulative_melt",
-                state.cumulative_melt_kg_m2,
-            ),
-            (
-                "snow.stage3_persistent_cumulative_unresolved_liquid",
-                state.cumulative_unresolved_liquid_kg_m2,
-            ),
+            ("snow.stage3_persistent_cumulative_snowfall", state.cumulative_snowfall_kg_m2),
+            ("snow.stage3_persistent_cumulative_external_liquid", state.cumulative_external_liquid_kg_m2),
+            ("snow.stage3_persistent_cumulative_deposition", state.cumulative_deposition_kg_m2),
+            ("snow.stage3_persistent_cumulative_sublimation", state.cumulative_sublimation_kg_m2),
+            ("snow.stage3_persistent_cumulative_melt", state.cumulative_melt_kg_m2),
+            ("snow.stage3_persistent_cumulative_unresolved_liquid", state.cumulative_unresolved_liquid_kg_m2),
         ] {
             Self::require_direct_typed_snow_value_with(
                 phase,
@@ -759,11 +495,7 @@ impl Wb11HydrologyKernel {
         }
         Self::require_direct_typed_snow_value_with(
             phase,
-            || {
-                BoundarySymbol::from(
-                    "snow.stage3_persistent_cumulative_terminal_unallocated_energy",
-                )
-            },
+            || BoundarySymbol::from("snow.stage3_persistent_cumulative_terminal_unallocated_energy"),
             state.cumulative_terminal_unallocated_energy_j_m2,
             Some(0.0),
             None,
@@ -771,69 +503,7 @@ impl Wb11HydrologyKernel {
         Ok(())
     }
 
-    /// Reconstruct the persistent owner's cumulative water and energy
-    /// identities from its represented endpoint. This is stricter than the
-    /// snapshot domain/fingerprint validator and is also used for unpublished
-    /// nonlinear iterates before they may supply another trial evaluation.
-    pub(crate) fn validate_stage3_persistent_cumulative_closure(
-        state: &DirectSnowStage3PersistentState,
-    ) -> Result<(), DirectSnowStage3EvaluationError> {
-        Self::validate_stage3_persistent_state(state)?;
-        let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
-        let end_ice_kg_m2 =
-            Self::stage3_total_ice_mass_swe_m(&state.layers) * STAGE3_RHO_WATER_KG_M3;
-        let end_retained_liquid_kg_m2 = state
-            .layers
-            .iter()
-            .map(|layer| layer.liquid_water_m * STAGE3_RHO_WATER_KG_M3)
-            .sum::<f64>()
-            + state.detached_retained_liquid_kg_m2;
-        let cumulative_energy_residual = state.cumulative_complete_energy_j_m2
-            - state.cumulative_cold_energy_change_j_m2
-            - STAGE3_LATENT_HEAT_FUSION_J_KG * state.cumulative_melt_kg_m2
-            - state.cumulative_terminal_unallocated_energy_j_m2;
-        let cumulative_energy_scale = state.cumulative_complete_energy_j_m2.abs()
-            + state.cumulative_cold_energy_change_j_m2.abs()
-            + (STAGE3_LATENT_HEAT_FUSION_J_KG * state.cumulative_melt_kg_m2).abs()
-            + state.cumulative_terminal_unallocated_energy_j_m2.abs();
-        Self::require_direct_typed_snow_value_with(
-            phase,
-            || BoundarySymbol::from("snow.stage3_persistent_cumulative_energy_residual_j_m2"),
-            cumulative_energy_residual.abs(),
-            Some(0.0),
-            Some(1.0e-6_f64.max(1.0e-12 * cumulative_energy_scale)),
-        )?;
-        let cumulative_residual = state.initial_ice_kg_m2
-            + state.initial_retained_liquid_kg_m2
-            + state.cumulative_snowfall_kg_m2
-            + state.cumulative_external_liquid_kg_m2
-            + state.cumulative_deposition_kg_m2
-            - state.cumulative_sublimation_kg_m2
-            - state.cumulative_unresolved_liquid_kg_m2
-            - end_ice_kg_m2
-            - end_retained_liquid_kg_m2;
-        let cumulative_scale = state.initial_ice_kg_m2
-            + state.initial_retained_liquid_kg_m2
-            + state.cumulative_snowfall_kg_m2
-            + state.cumulative_external_liquid_kg_m2
-            + state.cumulative_deposition_kg_m2
-            + state.cumulative_sublimation_kg_m2
-            + state.cumulative_unresolved_liquid_kg_m2
-            + end_ice_kg_m2
-            + end_retained_liquid_kg_m2;
-        Self::require_direct_typed_snow_value_with(
-            phase,
-            || BoundarySymbol::from("snow.stage3_persistent_cumulative_water_residual_kg_m2"),
-            cumulative_residual.abs(),
-            Some(0.0),
-            Some(1.0e-12_f64.max(1.0e-12 * cumulative_scale)),
-        )?;
-        Ok(())
-    }
-
-    pub(crate) fn stage3_persistent_state_fingerprint(
-        state: &DirectSnowStage3PersistentState,
-    ) -> u64 {
+    fn stage3_persistent_state_fingerprint(state: &DirectSnowStage3PersistentState) -> u64 {
         let mut fingerprint = Self::stage3_fnv1a_start();
         fingerprint = Self::stage3_fnv1a_u64(fingerprint, u64::from(state.schema_version));
         fingerprint = Self::stage3_fnv1a_u64(fingerprint, u64::from(state.lane_id));
@@ -860,8 +530,10 @@ impl Wb11HydrologyKernel {
             state.cumulative_cold_energy_change_j_m2,
             state.cumulative_terminal_unallocated_energy_j_m2,
         ] {
-            fingerprint =
-                Self::stage3_fnv1a_u64(fingerprint, if value == 0.0 { 0 } else { value.to_bits() });
+            fingerprint = Self::stage3_fnv1a_u64(
+                fingerprint,
+                if value == 0.0 { 0 } else { value.to_bits() },
+            );
         }
         for layer in &state.layers {
             for value in [
@@ -902,17 +574,17 @@ impl Wb11HydrologyKernel {
                 inputs.surface_energy_options.complete_carrier_shadow,
                 evaluation_operator,
             )?
-            .map(|operator| {
-                let tag = Stage3EvaluationTag::new(operator);
-                Self::validate_stage3_evaluation_tag(phase_class, tag)?;
-                Ok::<Stage3EvaluationTag, Wb11HydrologyKernelGuardError>(tag)
-            })
-            .transpose()?
+                .map(|operator| {
+                    let tag = Stage3EvaluationTag::new(operator);
+                    Self::validate_stage3_evaluation_tag(phase_class, tag)?;
+                    Ok::<Stage3EvaluationTag, Wb11HydrologyKernelGuardError>(tag)
+                })
+                .transpose()?
         } else {
             None
         };
-        let project_legacy_shadow =
-            evaluation_operator.is_none() && inputs.surface_energy_options.complete_carrier_shadow;
+        let project_legacy_shadow = evaluation_operator.is_none()
+            && inputs.surface_energy_options.complete_carrier_shadow;
         Self::prepare_stage3_layer_stack(phase_class, inputs, aggregate, layers)?;
         if layers.is_empty() {
             let meltwater_temperature_c = if incoming_liquid_m > WB11_ZERO_THRESHOLD {
@@ -968,8 +640,8 @@ impl Wb11HydrologyKernel {
 
         let mut cold_content_by_layer = Vec::with_capacity(layers.len());
         let mut cold_content_before_j_m2 = 0.0;
-        let initially_unresolved =
-            Self::stage3_total_ice_mass_swe_m(layers) <= STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M;
+        let initially_unresolved = Self::stage3_total_ice_mass_swe_m(layers)
+            <= STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M;
         for layer in layers.iter() {
             Self::validate_stage3_layer(phase_class, layer)?;
             let cold_content = if initially_unresolved {
@@ -981,43 +653,31 @@ impl Wb11HydrologyKernel {
             cold_content_before_j_m2 += cold_content;
         }
         let shadow_summary = match evaluation_tag {
-            Some(tag) if tag.operator == SnowStage3EvaluationOperator::SameStatePairedCarrierV1 => {
-                let summary = Self::evaluate_stage3_same_state_paired_carrier(
-                    phase_class,
-                    tag,
-                    inputs,
-                    layers,
-                    &cold_content_by_layer,
-                )?;
-                Self::validate_stage3_shadow_summary(phase_class, &summary)?;
-                Some(summary)
-            }
-            Some(tag) => {
-                let supports = inputs
-                    .hourly
-                    .iter()
-                    .copied()
-                    .map(|forcing| DirectSnowStage3SupportInput {
-                        forcing,
-                        duration_seconds: STAGE3_SECONDS_PER_HOUR,
-                    })
-                    .collect::<Vec<_>>();
-                let summary = Self::evaluate_stage3_sequential_melt_shadow(
-                    phase_class,
-                    tag,
-                    inputs,
-                    &supports,
-                    layers.clone(),
-                    cold_content_by_layer.clone(),
-                    None,
-                    0.0,
-                    None,
-                    None,
-                )?;
-                Self::validate_stage3_shadow_summary(phase_class, &summary)?;
-                Some(summary)
-            }
-            None => None,
+                Some(tag) if tag.operator == SnowStage3EvaluationOperator::SameStatePairedCarrierV1 => {
+                    let summary = Self::evaluate_stage3_same_state_paired_carrier(
+                        phase_class,
+                        tag,
+                        inputs,
+                        layers,
+                        &cold_content_by_layer,
+                    )?;
+                    Self::validate_stage3_shadow_summary(phase_class, &summary)?;
+                    Some(summary)
+                }
+                Some(tag) => {
+                    let summary = Self::evaluate_stage3_sequential_melt_shadow(
+                        phase_class,
+                        tag,
+                        inputs,
+                        layers.clone(),
+                        cold_content_by_layer.clone(),
+                        None,
+                        0.0,
+                    )?;
+                    Self::validate_stage3_shadow_summary(phase_class, &summary)?;
+                    Some(summary)
+                }
+                None => None,
         };
         let mut active_layer_count: usize;
 
@@ -1053,7 +713,8 @@ impl Wb11HydrologyKernel {
                 let total_mass_swe_m = Self::stage3_total_ice_mass_swe_m(layers);
                 if total_mass_swe_m <= STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M {
                     let total_mass_kg_m2 = total_mass_swe_m * STAGE3_RHO_WATER_KG_M3;
-                    thermal_domain_suspended_seconds += STAGE3_SECONDS_PER_HOUR - elapsed_seconds;
+                    thermal_domain_suspended_seconds +=
+                        STAGE3_SECONDS_PER_HOUR - elapsed_seconds;
                     minimum_unresolved_thermal_mass_kg_m2 =
                         if minimum_unresolved_thermal_mass_kg_m2 > 0.0 {
                             minimum_unresolved_thermal_mass_kg_m2.min(total_mass_kg_m2)
@@ -1066,13 +727,14 @@ impl Wb11HydrologyKernel {
                     Self::align_stage3_active_layer_boundary(layers, &mut cold_content_by_layer);
                 let (_, lower_mass_swe_m) =
                     Self::stage3_control_volume_masses_swe_m(layers, active_layer_count);
-                let collapsed_lower_mass_kg_m2 =
-                    if Self::stage3_lower_volume_is_subresolution_swe_m(lower_mass_swe_m) {
-                        active_layer_count = layers.len();
-                        Some(lower_mass_swe_m * STAGE3_RHO_WATER_KG_M3)
-                    } else {
-                        None
-                    };
+                let collapsed_lower_mass_kg_m2 = if Self::
+                    stage3_lower_volume_is_subresolution_swe_m(lower_mass_swe_m)
+                {
+                    active_layer_count = layers.len();
+                    Some(lower_mass_swe_m * STAGE3_RHO_WATER_KG_M3)
+                } else {
+                    None
+                };
                 Self::normalize_stage3_control_volume_temperature(
                     &mut layers[..active_layer_count],
                     &mut cold_content_by_layer[..active_layer_count],
@@ -1092,12 +754,12 @@ impl Wb11HydrologyKernel {
                     requested_substep_seconds.min(STAGE3_SECONDS_PER_HOUR - elapsed_seconds);
                 if let Some(collapsed_mass_kg_m2) = collapsed_lower_mass_kg_m2 {
                     lower_thermal_volume_collapsed_seconds += substep_seconds;
-                    minimum_collapsed_lower_mass_kg_m2 = if minimum_collapsed_lower_mass_kg_m2 > 0.0
-                    {
-                        minimum_collapsed_lower_mass_kg_m2.min(collapsed_mass_kg_m2)
-                    } else {
-                        collapsed_mass_kg_m2
-                    };
+                    minimum_collapsed_lower_mass_kg_m2 =
+                        if minimum_collapsed_lower_mass_kg_m2 > 0.0 {
+                            minimum_collapsed_lower_mass_kg_m2.min(collapsed_mass_kg_m2)
+                        } else {
+                            collapsed_mass_kg_m2
+                        };
                 }
                 let active_state = Self::stage3_control_volume_state(
                     phase_class,
@@ -1115,10 +777,11 @@ impl Wb11HydrologyKernel {
                 } else {
                     None
                 };
-                let surface_temperature_c = Self::stage3_temperature_from_cold_content_values(
-                    active_state.mass_swe_m,
-                    active_state.cold_content_j_m2,
-                );
+                let surface_temperature_c =
+                    Self::stage3_temperature_from_cold_content_values(
+                        active_state.mass_swe_m,
+                        active_state.cold_content_j_m2,
+                    );
                 let carrier = Self::stage3_hourly_surface_energy(
                     phase_class,
                     inputs,
@@ -1128,8 +791,6 @@ impl Wb11HydrologyKernel {
                         snow_depth_m: active_state.depth_m,
                         snow_density_kg_m3: active_state.density_kg_m3,
                         duration_seconds: substep_seconds,
-                        forcing_duration_seconds: STAGE3_SECONDS_PER_HOUR,
-                        boundary: None,
                     },
                     None,
                     capture,
@@ -1141,7 +802,8 @@ impl Wb11HydrologyKernel {
                 latent_mass_energy_j_m2 += carrier.latent_mass_energy_j_m2;
                 hour_latent_energy_j_m2 += carrier.latent_j_m2;
                 hour_latent_mass_energy_j_m2 += carrier.latent_mass_energy_j_m2;
-                mass_latent_identity_residual_j_m2 += carrier.mass_latent_identity_residual_j_m2;
+                mass_latent_identity_residual_j_m2 +=
+                    carrier.mass_latent_identity_residual_j_m2;
                 let conduction = Self::apply_stage3_active_lower_conduction(
                     phase_class,
                     layers,
@@ -1150,7 +812,8 @@ impl Wb11HydrologyKernel {
                     substep_seconds,
                     inputs.surface_energy_options.atmospheric_pressure_pa,
                 )?;
-                conduction_energy_j_m2 += conduction.active_energy + conduction.lower_energy;
+                conduction_energy_j_m2 +=
+                    conduction.active_energy + conduction.lower_energy;
                 let applied = Self::apply_stage3_control_volume_energy(
                     carrier.total_j_m2,
                     layers,
@@ -1158,16 +821,18 @@ impl Wb11HydrologyKernel {
                     0,
                     active_layer_count,
                 );
-                let active_cold_content_after_fluxes_j_m2 = cold_content_by_layer
-                    [..active_layer_count]
-                    .iter()
-                    .sum::<f64>();
-                let lower_cold_content_after_fluxes_j_m2 = cold_content_by_layer
-                    [active_layer_count..]
-                    .iter()
-                    .sum::<f64>();
-                let active_energy_closure_residual_j_m2 = applied + conduction.active_energy
-                    - (active_state.cold_content_j_m2 - active_cold_content_after_fluxes_j_m2);
+                let active_cold_content_after_fluxes_j_m2 =
+                    cold_content_by_layer[..active_layer_count]
+                        .iter()
+                        .sum::<f64>();
+                let lower_cold_content_after_fluxes_j_m2 =
+                    cold_content_by_layer[active_layer_count..]
+                        .iter()
+                        .sum::<f64>();
+                let active_energy_closure_residual_j_m2 = applied
+                    + conduction.active_energy
+                    - (active_state.cold_content_j_m2
+                        - active_cold_content_after_fluxes_j_m2);
                 let lower_energy_closure_residual_j_m2 = conduction.lower_energy
                     - (lower_state.map_or(0.0, |state| state.cold_content_j_m2)
                         - lower_cold_content_after_fluxes_j_m2);
@@ -1210,12 +875,13 @@ impl Wb11HydrologyKernel {
                     );
                 }
                 if carrier.sublimation_m > 0.0 {
-                    let (removed_m, exported_j_m2, _) = Self::remove_stage3_active_sublimation(
-                        carrier.sublimation_m,
-                        layers,
-                        &mut cold_content_by_layer,
-                        &mut active_layer_count,
-                    );
+                    let (removed_m, exported_j_m2, _) =
+                        Self::remove_stage3_active_sublimation(
+                            carrier.sublimation_m,
+                            layers,
+                            &mut cold_content_by_layer,
+                            &mut active_layer_count,
+                        );
                     cold_content_export_j_m2 += exported_j_m2;
                     sublimation_m += removed_m;
                 }
@@ -1237,12 +903,16 @@ impl Wb11HydrologyKernel {
                     hour_diagnostics.shadow_complete_energy_j_m2 = sequential.complete_energy_j_m2;
                     hour_diagnostics.shadow_vapor_mass_exchange_kg_m2 =
                         sequential.vapor_mass_exchange_kg_m2;
-                    hour_diagnostics.shadow_cold_required_j_m2 = sequential.cold_required_j_m2;
+                    hour_diagnostics.shadow_cold_required_j_m2 =
+                        sequential.cold_required_j_m2;
                     hour_diagnostics.shadow_cold_energy_change_j_m2 =
                         sequential.cold_energy_change_j_m2;
-                    hour_diagnostics.shadow_excess_energy_j_m2 = sequential.excess_energy_j_m2;
-                    hour_diagnostics.shadow_ice_available_kg_m2 = sequential.ice_available_kg_m2;
-                    hour_diagnostics.shadow_sublimation_kg_m2 = sequential.sublimation_kg_m2;
+                    hour_diagnostics.shadow_excess_energy_j_m2 =
+                        sequential.excess_energy_j_m2;
+                    hour_diagnostics.shadow_ice_available_kg_m2 =
+                        sequential.ice_available_kg_m2;
+                    hour_diagnostics.shadow_sublimation_kg_m2 =
+                        sequential.sublimation_kg_m2;
                     hour_diagnostics.shadow_melt_kg_m2 = sequential.melt_kg_m2;
                     hour_diagnostics.shadow_unallocated_after_exhaustion_j_m2 =
                         sequential.unallocated_after_exhaustion_j_m2;
@@ -1268,11 +938,12 @@ impl Wb11HydrologyKernel {
             refrozen_liquid_m * STAGE3_LATENT_HEAT_FUSION_J_KG * STAGE3_RHO_WATER_KG_M3;
         let liquid_closure_residual_m =
             incoming_liquid_m - routed_liquid_m - retained_delta_m - refrozen_liquid_m;
-        let energy_closure_residual_j_m2 = surface_energy_j_m2
-            + conduction_energy_j_m2
-            + latent_refreeze_energy_j_m2
-            + cold_content_export_j_m2
-            - (cold_content_before_j_m2 - cold_content_after_j_m2);
+        let energy_closure_residual_j_m2 =
+            surface_energy_j_m2
+                + conduction_energy_j_m2
+                + latent_refreeze_energy_j_m2
+                + cold_content_export_j_m2
+                - (cold_content_before_j_m2 - cold_content_after_j_m2);
 
         Self::require_direct_typed_snow_value_with(
             phase_class,
@@ -1346,10 +1017,14 @@ impl Wb11HydrologyKernel {
                         .map_or(0.0, |shadow| shadow.sublimation_kg_m2),
                     shadow_melt_kg_m2: legacy_shadow_summary
                         .map_or(0.0, |shadow| shadow.melt_kg_m2),
-                    shadow_unallocated_after_exhaustion_j_m2: legacy_shadow_summary
-                        .map_or(0.0, |shadow| shadow.unallocated_after_exhaustion_j_m2),
-                    shadow_maximum_energy_closure_residual_j_m2: legacy_shadow_summary
-                        .map_or(0.0, |shadow| shadow.maximum_energy_closure_residual_j_m2),
+                    shadow_unallocated_after_exhaustion_j_m2: legacy_shadow_summary.map_or(
+                        0.0,
+                        |shadow| shadow.unallocated_after_exhaustion_j_m2,
+                    ),
+                    shadow_maximum_energy_closure_residual_j_m2: legacy_shadow_summary.map_or(
+                        0.0,
+                        |shadow| shadow.maximum_energy_closure_residual_j_m2,
+                    ),
                     thermal_domain_suspended_seconds,
                     minimum_unresolved_thermal_mass_kg_m2,
                     lower_thermal_volume_collapsed_seconds,
@@ -1357,9 +1032,7 @@ impl Wb11HydrologyKernel {
                     hourly_surface_energy: *hourly_surface_energy,
                 }
             }),
-            evaluation: shadow_summary
-                .as_ref()
-                .map(Self::stage3_evaluation_diagnostics),
+            evaluation: shadow_summary.as_ref().map(Self::stage3_evaluation_diagnostics),
             reconciliation: shadow_summary
                 .as_ref()
                 .map(|summary| Box::new(summary.reconciliation.clone())),
@@ -1376,7 +1049,6 @@ impl Wb11HydrologyKernel {
             + shadow.complete_sensible_j_m2
             + shadow.complete_latent_j_m2
             + shadow.complete_advected_j_m2
-            + shadow.complete_snow_soil_heat_j_m2
             + shadow.internal_active_lower_conduction_j_m2;
         DirectSnowStage3EvaluationDiagnostics {
             operator: tag.operator,
@@ -1394,7 +1066,8 @@ impl Wb11HydrologyKernel {
             forcing_fingerprint: shadow.forcing_fingerprint,
             geometry_fingerprint: shadow.geometry_fingerprint,
             non_formulation_fingerprint: shadow.non_formulation_fingerprint,
-            surface_arm_non_formulation_fingerprint: shadow.surface_arm_non_formulation_fingerprint,
+            surface_arm_non_formulation_fingerprint: shadow
+                .surface_arm_non_formulation_fingerprint,
             complete_arm_non_formulation_fingerprint: shadow
                 .complete_arm_non_formulation_fingerprint,
             requested_seconds: shadow.requested_seconds,
@@ -1413,7 +1086,6 @@ impl Wb11HydrologyKernel {
             complete_arm_sensible_j_m2: shadow.complete_sensible_j_m2,
             complete_arm_latent_j_m2: shadow.complete_latent_j_m2,
             complete_arm_advected_j_m2: shadow.complete_advected_j_m2,
-            complete_arm_snow_soil_heat_j_m2: shadow.complete_snow_soil_heat_j_m2,
             complete_arm_internal_active_lower_conduction_j_m2: shadow
                 .internal_active_lower_conduction_j_m2,
             complete_arm_applicable: true,
@@ -1444,11 +1116,11 @@ impl Wb11HydrologyKernel {
         inputs: &DirectActiveSnowPartitionInputs,
         incoming_liquid_m: f64,
     ) -> Result<bool, Wb11HydrologyKernelGuardError> {
+        let surface_energy_enabled = inputs.surface_energy_options.longwave_model
+            != SnowSurfaceLongwaveModel::Disabled
+            || inputs.surface_energy_options.sublimation_model
+                != SnowSurfaceSublimationModel::Disabled;
         if inputs.stage3_liquid_routing_model == SnowStage3LiquidRoutingModel::Disabled {
-            let surface_energy_enabled = inputs.surface_energy_options.longwave_model
-                != SnowSurfaceLongwaveModel::Disabled
-                || inputs.surface_energy_options.sublimation_model
-                    != SnowSurfaceSublimationModel::Disabled;
             if surface_energy_enabled {
                 return Err(Self::stage3_domain_error(
                     phase_class,
@@ -1471,7 +1143,6 @@ impl Wb11HydrologyKernel {
                 Some(0.0),
             ));
         }
-        Self::validate_stage3_production_physics(phase_class, inputs)?;
         if !matches!(
             inputs.snow_density_model,
             SnowDensityModel::PhysicsBulkDensityCompactionV1
@@ -1492,34 +1163,23 @@ impl Wb11HydrologyKernel {
             Some(0.0),
             None,
         )?;
-        Ok(true)
-    }
-
-    pub(super) fn validate_stage3_production_physics(
-        phase_class: HillslopeKernelPhaseClass,
-        inputs: &DirectActiveSnowPartitionInputs,
-    ) -> Result<(), Wb11HydrologyKernelGuardError> {
-        if inputs.snow_melt_model != SnowMeltModel::AdaptiveCompositionalStage3V1 {
-            return Err(Self::stage3_domain_error(
-                phase_class,
-                "snow.stage3_obsolete_snow_model_selector",
-                1.0,
-                Some(0.0),
-                Some(0.0),
-            ));
-        }
         if inputs.surface_energy_options.sublimation_model
-            != SnowSurfaceSublimationModel::NeutralBulkStage3V1
+            != SnowSurfaceSublimationModel::Disabled
+            && matches!(
+                inputs.snow_melt_model,
+                SnowMeltModel::CoeOpenSublimationStageAV1
+                    | SnowMeltModel::CoeOpenSublimationStageBV1
+            )
         {
             return Err(Self::stage3_domain_error(
                 phase_class,
-                "snow.stage3_obsolete_sublimation_selector",
+                "snow.incompatible_sublimation_selectors",
                 1.0,
                 Some(0.0),
                 Some(0.0),
             ));
         }
-        Ok(())
+        Ok(true)
     }
 
     fn stage3_evaluation_operator(
@@ -1538,22 +1198,24 @@ impl Wb11HydrologyKernel {
                 ))
             }
             (false, operator) => Ok(operator),
-            (true, None | Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1)) => Ok(
-                Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1),
-            ),
+            (true, None | Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1)) => {
+                Ok(Some(SnowStage3EvaluationOperator::SequentialResolvedShadowV1))
+            }
             (
                 true,
                 Some(
                     SnowStage3EvaluationOperator::SameStatePairedCarrierV1
                     | SnowStage3EvaluationOperator::PersistentAccumulationShadowV1,
                 ),
-            ) => Err(Self::stage3_domain_error(
-                phase_class,
-                "snow.stage3_evaluation_request_conflict",
-                2.0,
-                Some(0.0),
-                Some(1.0),
-            )),
+            ) => {
+                Err(Self::stage3_domain_error(
+                    phase_class,
+                    "snow.stage3_evaluation_request_conflict",
+                    2.0,
+                    Some(0.0),
+                    Some(1.0),
+                ))
+            }
         }
     }
 
@@ -1625,7 +1287,6 @@ impl Wb11HydrologyKernel {
                     - summary.complete_sensible_j_m2
                     - summary.complete_latent_j_m2
                     - summary.complete_advected_j_m2
-                    - summary.complete_snow_soil_heat_j_m2
                     - summary.internal_active_lower_conduction_j_m2,
             ),
         ] {
@@ -1707,16 +1368,16 @@ impl Wb11HydrologyKernel {
                 || tuple.substep_index != count_by_hour[tuple.hour_index]
                 || tuple.elapsed_start_seconds.to_bits()
                     != elapsed_by_hour[tuple.hour_index].to_bits()
-                || !tuple.requested_seconds.is_finite()
-                || tuple.requested_seconds <= 0.0
+                || tuple.requested_seconds.to_bits() != STAGE3_SECONDS_PER_HOUR.to_bits()
                 || tuple.evaluated_seconds.to_bits() != tuple.duration_seconds.to_bits()
                 || !tuple.duration_seconds.is_finite()
                 || tuple.duration_seconds <= 0.0
                 || !tuple.applicable
                 || tuple.applicability_reason != "evaluated"
                 || tuple.longwave_model_id != "dilley_unsworth_subcanopy_v1"
-                || tuple.sublimation_model_id != STAGE3_NEUTRAL_BULK_VAPOR_TRANSFER_ID
-                || tuple.elapsed_start_seconds + tuple.duration_seconds > tuple.requested_seconds
+                || tuple.sublimation_model_id != "disabled"
+                || tuple.elapsed_start_seconds + tuple.duration_seconds
+                    > STAGE3_SECONDS_PER_HOUR
             {
                 return Err(Self::stage3_domain_error(
                     phase_class,
@@ -1773,14 +1434,15 @@ impl Wb11HydrologyKernel {
                 tuple.incoming_shortwave_w_m2 * (1.0 - tuple.snow_albedo_fraction);
             let rain_flux_reconstructed =
                 tuple.rain_m * STAGE3_RHO_WATER_KG_M3 / STAGE3_SECONDS_PER_HOUR;
-            let snow_flux_reconstructed =
-                tuple.snowfall_geometric_m * 0.1 * STAGE3_RHO_WATER_KG_M3 / STAGE3_SECONDS_PER_HOUR;
+            let snow_flux_reconstructed = tuple.snowfall_geometric_m
+                * 0.1
+                * STAGE3_RHO_WATER_KG_M3
+                / STAGE3_SECONDS_PER_HOUR;
             let external_reconstructed = tuple.net_shortwave_w_m2
                 + tuple.net_longwave_w_m2
                 + tuple.sensible_flux_w_m2
                 + tuple.latent_flux_w_m2
-                + tuple.precipitation_advected_flux_w_m2
-                + tuple.snow_soil_heat_flux_w_m2;
+                + tuple.precipitation_advected_flux_w_m2;
             let vapor_mass_reconstructed = tuple.vapor_mass_flux_kg_m2_s * duration_seconds;
             let reconstruction = [
                 (
@@ -1827,7 +1489,6 @@ impl Wb11HydrologyKernel {
                             tuple.sensible_flux_w_m2,
                             tuple.latent_flux_w_m2,
                             tuple.precipitation_advected_flux_w_m2,
-                            tuple.snow_soil_heat_flux_w_m2,
                         ],
                     ),
                 ),
@@ -1850,8 +1511,8 @@ impl Wb11HydrologyKernel {
                 )?;
             }
             if let Some(latent_heat_j_kg) = tuple.surface_latent_heat_j_kg {
-                let latent_residual =
-                    tuple.latent_flux_w_m2 - tuple.vapor_mass_flux_kg_m2_s * latent_heat_j_kg;
+                let latent_residual = tuple.latent_flux_w_m2
+                    - tuple.vapor_mass_flux_kg_m2_s * latent_heat_j_kg;
                 let latent_reconstructed = tuple.vapor_mass_flux_kg_m2_s * latent_heat_j_kg;
                 Self::require_direct_typed_snow_value_with(
                     phase_class,
@@ -1880,22 +1541,17 @@ impl Wb11HydrologyKernel {
                     && tuple.after_surface_applicable
                     && tuple.after_surface_applicability_reason == "resolved_surface"
                     && tuple.active_ice_mass_after_kg_m2.is_some_and(|value| {
-                        value.to_bits() == tuple.active_ice_mass_before_kg_m2.to_bits()
-                    })
-                    && tuple.active_depth_after_m.is_some_and(|value| {
-                        value.to_bits() == tuple.active_depth_before_m.to_bits()
-                    })
-                    && tuple.active_density_after_kg_m3.is_some_and(|value| {
-                        value.to_bits() == tuple.active_density_before_kg_m3.to_bits()
-                    })
-                    && tuple.active_cold_after_j_m2.is_some_and(|value| {
-                        value.to_bits() == tuple.active_cold_before_j_m2.to_bits()
-                    })
-                    && tuple.surface_temperature_after_c.is_some_and(|value| {
-                        value.to_bits() == tuple.surface_temperature_before_c.to_bits()
-                    })
-                    && tuple.total_ice_mass_after_kg_m2.to_bits()
-                        == tuple.total_ice_mass_before_kg_m2.to_bits()
+                    value.to_bits() == tuple.active_ice_mass_before_kg_m2.to_bits()
+                }) && tuple.active_depth_after_m.is_some_and(|value| {
+                    value.to_bits() == tuple.active_depth_before_m.to_bits()
+                }) && tuple.active_density_after_kg_m3.is_some_and(|value| {
+                    value.to_bits() == tuple.active_density_before_kg_m3.to_bits()
+                }) && tuple.active_cold_after_j_m2.is_some_and(|value| {
+                    value.to_bits() == tuple.active_cold_before_j_m2.to_bits()
+                }) && tuple.surface_temperature_after_c.is_some_and(|value| {
+                    value.to_bits() == tuple.surface_temperature_before_c.to_bits()
+                }) && tuple.total_ice_mass_after_kg_m2.to_bits()
+                    == tuple.total_ice_mass_before_kg_m2.to_bits()
                     && tuple.active_layer_prefix_count_after
                         == Some(tuple.active_layer_prefix_count_before)
                     && tuple.total_layer_count_after == tuple.total_layer_count_before
@@ -1908,7 +1564,6 @@ impl Wb11HydrologyKernel {
                     && tuple.sublimation_kg_m2.is_none()
                     && tuple.deposition_kg_m2.is_none()
                     && tuple.melt_kg_m2.is_none()
-                    && tuple.refrozen_kg_m2.is_none()
                     && tuple.active_cold_energy_change_j_m2.is_none()
                     && tuple.lower_cold_energy_change_j_m2.is_none()
                     && tuple.cold_content_export_j_m2.is_none()
@@ -1928,7 +1583,6 @@ impl Wb11HydrologyKernel {
                 Some(melt_kg_m2),
                 Some(sublimation_kg_m2),
                 Some(deposition_kg_m2),
-                Some(refrozen_kg_m2),
                 Some(active_cold_change_j_m2),
                 Some(lower_cold_change_j_m2),
                 Some(cold_export_j_m2),
@@ -1939,7 +1593,6 @@ impl Wb11HydrologyKernel {
                 tuple.melt_kg_m2,
                 tuple.sublimation_kg_m2,
                 tuple.deposition_kg_m2,
-                tuple.refrozen_kg_m2,
                 tuple.active_cold_energy_change_j_m2,
                 tuple.lower_cold_energy_change_j_m2,
                 tuple.cold_content_export_j_m2,
@@ -1957,7 +1610,8 @@ impl Wb11HydrologyKernel {
                         && tuple.active_cold_after_j_m2.is_some()
                         && tuple.surface_temperature_after_c.is_some()
                 } else {
-                    tuple.after_surface_applicability_reason == "post_substep_no_resolved_surface"
+                    tuple.after_surface_applicability_reason
+                        == "post_substep_no_resolved_surface"
                         && tuple.active_layer_prefix_count_after.is_none()
                         && tuple.active_layer_state_fingerprint_after_fnv1a64.is_none()
                         && tuple.active_ice_mass_after_kg_m2.is_none()
@@ -1978,15 +1632,16 @@ impl Wb11HydrologyKernel {
                 for (index, (symbol, residual)) in [
                     (
                         "snow.stage3_reconciliation_mass_endpoint",
-                        tuple.total_ice_mass_after_kg_m2 - tuple.total_ice_mass_before_kg_m2
+                        tuple.total_ice_mass_after_kg_m2
+                            - tuple.total_ice_mass_before_kg_m2
                             + melt_kg_m2
                             + sublimation_kg_m2
-                            - deposition_kg_m2
-                            - refrozen_kg_m2,
+                            - deposition_kg_m2,
                     ),
                     (
                         "snow.stage3_reconciliation_cold_endpoint",
-                        tuple.total_cold_after_j_m2 - tuple.total_cold_before_j_m2
+                        tuple.total_cold_after_j_m2
+                            - tuple.total_cold_before_j_m2
                             + active_cold_change_j_m2
                             + lower_cold_change_j_m2
                             + cold_export_j_m2,
@@ -2019,7 +1674,6 @@ impl Wb11HydrologyKernel {
                                     melt_kg_m2,
                                     sublimation_kg_m2,
                                     deposition_kg_m2,
-                                    refrozen_kg_m2,
                                 ],
                             )
                         } else {
@@ -2089,7 +1743,8 @@ impl Wb11HydrologyKernel {
             if summary.tag.operator == SnowStage3EvaluationOperator::SameStatePairedCarrierV1
                 && status.evaluated
                 && (count_by_hour[hour_index] != 1
-                    || elapsed_by_hour[hour_index].to_bits() != STAGE3_SECONDS_PER_HOUR.to_bits())
+                    || elapsed_by_hour[hour_index].to_bits()
+                        != STAGE3_SECONDS_PER_HOUR.to_bits())
             {
                 return Err(Self::stage3_domain_error(
                     phase_class,
@@ -2182,7 +1837,8 @@ impl Wb11HydrologyKernel {
                 if remaining_removal_m >= layers[0].mass_swe_m
                     || !snow_density_layer_has_resolved_mass(residual_mass_swe_m)
                 {
-                    remaining_removal_m = (remaining_removal_m - layers[0].mass_swe_m).max(0.0);
+                    remaining_removal_m =
+                        (remaining_removal_m - layers[0].mass_swe_m).max(0.0);
                     layers.remove(0);
                 } else {
                     let original_mass_m = layers[0].mass_swe_m;
@@ -2195,7 +1851,9 @@ impl Wb11HydrologyKernel {
                     remaining_removal_m = 0.0;
                 }
             }
-        } else if target_swe_m > current_swe_m + STAGE3_BULK_EQUIVALENT_LAYER_CLOSURE_TOLERANCE_M {
+        } else if target_swe_m
+            > current_swe_m + STAGE3_BULK_EQUIVALENT_LAYER_CLOSURE_TOLERANCE_M
+        {
             let added_swe_m = target_swe_m - current_swe_m;
             layers.insert(
                 0,
@@ -2270,8 +1928,8 @@ impl Wb11HydrologyKernel {
                 layer.settle_day_count = aggregate.settle_day_count_after;
             }
             layer.density_kg_m3 = aggregate.density_after_kg_m3;
-            layer.thickness_m =
-                layer.mass_swe_m * STAGE3_RHO_WATER_KG_M3 / aggregate.density_after_kg_m3;
+            layer.thickness_m = layer.mass_swe_m * STAGE3_RHO_WATER_KG_M3
+                / aggregate.density_after_kg_m3;
             if aggregate.swe_after_m > STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M {
                 layer.cold_content_j_m2 = Self::stage3_layer_cold_content_j_m2(layer);
             }
@@ -2297,6 +1955,140 @@ impl Wb11HydrologyKernel {
         )
     }
 
+    fn route_stage3_liquid_through_layers(
+        incoming_liquid_m: f64,
+        layers: &mut [DirectSnowLayerState],
+        cold_content_by_layer: &mut [f64],
+        reconstruct_temperature: bool,
+    ) -> (f64, f64, f64) {
+        let mut liquid_to_route_m = incoming_liquid_m;
+        let mut retained_delta_m = 0.0;
+        let mut refrozen_liquid_m = 0.0;
+        for (layer, cold_content) in layers.iter_mut().zip(cold_content_by_layer.iter_mut()) {
+            let refreeze_capacity_m =
+                (*cold_content / (STAGE3_LATENT_HEAT_FUSION_J_KG * STAGE3_RHO_WATER_KG_M3))
+                    .max(0.0);
+            let refrozen_here_m = liquid_to_route_m.min(refreeze_capacity_m);
+            liquid_to_route_m -= refrozen_here_m;
+            *cold_content -=
+                refrozen_here_m * STAGE3_LATENT_HEAT_FUSION_J_KG * STAGE3_RHO_WATER_KG_M3;
+            refrozen_liquid_m += refrozen_here_m;
+
+            let capacity_m =
+                Self::stage3_layer_liquid_holding_capacity_m(layer.thickness_m, layer.density_kg_m3);
+            let available_capacity_m = (capacity_m - layer.liquid_water_m).max(0.0);
+            let retained_here_m = liquid_to_route_m.min(available_capacity_m);
+            liquid_to_route_m -= retained_here_m;
+            retained_delta_m += retained_here_m;
+
+            layer.liquid_water_m += retained_here_m;
+            layer.refrozen_liquid_m += refrozen_here_m;
+            layer.cold_content_j_m2 = (*cold_content).max(0.0);
+            if reconstruct_temperature {
+                layer.temperature_c = Self::stage3_temperature_from_cold_content(layer);
+            }
+        }
+        (liquid_to_route_m.max(0.0), retained_delta_m, refrozen_liquid_m)
+    }
+
+    fn validate_stage3_layer(
+        phase_class: HillslopeKernelPhaseClass,
+        layer: &DirectSnowLayerState,
+    ) -> Result<(), Wb11HydrologyKernelGuardError> {
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_mass_swe_m"),
+            layer.mass_swe_m,
+            Some(0.0),
+            None,
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_thickness_m"),
+            layer.thickness_m,
+            Some(0.0),
+            None,
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_density_kg_m3"),
+            layer.density_kg_m3,
+            Some(0.0),
+            Some(SIMIMPL29_SNOW_DENSITY_CAP_KG_M3),
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_settle_day_count"),
+            layer.settle_day_count,
+            Some(0.0),
+            None,
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_temperature_c"),
+            layer.temperature_c,
+            None,
+            Some(0.0),
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_liquid_water_m"),
+            layer.liquid_water_m,
+            Some(0.0),
+            None,
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_cold_content_j_m2"),
+            layer.cold_content_j_m2,
+            Some(0.0),
+            None,
+        )?;
+        Self::require_direct_typed_snow_value_with(
+            phase_class,
+            || BoundarySymbol::from("snow.stage3_layer_refrozen_liquid_m"),
+            layer.refrozen_liquid_m,
+            Some(0.0),
+            None,
+        )
+    }
+
+    fn stage3_total_ice_mass_swe_m(layers: &[DirectSnowLayerState]) -> f64 {
+        layers.iter().map(|layer| layer.mass_swe_m).sum()
+    }
+
+    fn stage3_control_volume_masses_swe_m(
+        layers: &[DirectSnowLayerState],
+        active_layer_count: usize,
+    ) -> (f64, f64) {
+        let active_mass_swe_m = Self::stage3_total_ice_mass_swe_m(&layers[..active_layer_count]);
+        let lower_mass_swe_m = if active_layer_count < layers.len() {
+            Self::stage3_total_ice_mass_swe_m(&layers[active_layer_count..])
+        } else {
+            0.0
+        };
+        (active_mass_swe_m, lower_mass_swe_m)
+    }
+
+    pub(super) fn stage3_lower_volume_is_subresolution_swe_m(lower_mass_swe_m: f64) -> bool {
+        lower_mass_swe_m > 0.0
+            && lower_mass_swe_m < STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M
+    }
+
+    fn stage3_layer_cold_content_j_m2(layer: &DirectSnowLayerState) -> f64 {
+        let cold_content = if layer.cold_content_j_m2 > WB11_ZERO_THRESHOLD {
+            layer.cold_content_j_m2
+        } else if layer.temperature_c >= 0.0 || layer.mass_swe_m <= WB11_ZERO_THRESHOLD {
+            0.0
+        } else {
+            layer.mass_swe_m
+                * STAGE3_RHO_WATER_KG_M3
+                * STAGE3_SPECIFIC_HEAT_ICE_J_KG_K
+                * (-layer.temperature_c)
+        };
+        cold_content.max(0.0)
+    }
+
     // This contract adapter keeps the independently reconstructable longwave,
     // vapor-mass, latent-energy, and total-energy operands adjacent.
     #[allow(clippy::too_many_lines)]
@@ -2316,22 +2108,21 @@ impl Wb11HydrologyKernel {
             }
             let active_depth_in_layer_m = target_depth_m - depth_above_m;
             if active_depth_in_layer_m > WB11_ZERO_THRESHOLD
-                && active_depth_in_layer_m < layer.thickness_m - WB11_ZERO_THRESHOLD
+                && active_depth_in_layer_m
+                    < layer.thickness_m - WB11_ZERO_THRESHOLD
             {
                 let active_fraction = active_depth_in_layer_m / layer.thickness_m;
                 let lower_fraction = 1.0 - active_fraction;
                 let original_cold_content = cold_content_by_layer[index];
                 let mut active_part = layer;
                 active_part.mass_swe_m *= active_fraction;
-                active_part.thickness_m =
-                    active_part.mass_swe_m * STAGE3_RHO_WATER_KG_M3 / active_part.density_kg_m3;
+                active_part.thickness_m = active_depth_in_layer_m;
                 active_part.liquid_water_m *= active_fraction;
                 active_part.cold_content_j_m2 = original_cold_content * active_fraction;
                 active_part.refrozen_liquid_m *= active_fraction;
                 let mut lower_part = layer;
                 lower_part.mass_swe_m *= lower_fraction;
-                lower_part.thickness_m =
-                    lower_part.mass_swe_m * STAGE3_RHO_WATER_KG_M3 / lower_part.density_kg_m3;
+                lower_part.thickness_m -= active_depth_in_layer_m;
                 lower_part.liquid_water_m *= lower_fraction;
                 lower_part.cold_content_j_m2 = original_cold_content * lower_fraction;
                 lower_part.refrozen_liquid_m *= lower_fraction;
@@ -2359,7 +2150,8 @@ impl Wb11HydrologyKernel {
             total_cold_content_j_m2,
         );
         for (layer, cold_content) in layers.iter_mut().zip(cold_content_by_layer.iter_mut()) {
-            *cold_content = total_cold_content_j_m2 * layer.mass_swe_m / total_mass_swe_m;
+            *cold_content =
+                total_cold_content_j_m2 * layer.mass_swe_m / total_mass_swe_m;
             layer.cold_content_j_m2 = *cold_content;
             layer.temperature_c = temperature_c;
         }
@@ -2375,11 +2167,8 @@ impl Wb11HydrologyKernel {
             if index + 1 == active_layer_count
                 || (layers[index].density_kg_m3 - layers[index + 1].density_kg_m3).abs()
                     > WB11_ZERO_THRESHOLD
-                // These fragments came from one logical layer.  Settling age is
-                // a discrete chronology coordinate, so only the bit-identical
-                // halves of that layer may be rejoined here.
-                || layers[index].settle_day_count.to_bits()
-                    != layers[index + 1].settle_day_count.to_bits()
+                || (layers[index].settle_day_count - layers[index + 1].settle_day_count).abs()
+                    > WB11_ZERO_THRESHOLD
                 || (layers[index].temperature_c - layers[index + 1].temperature_c).abs()
                     > WB11_ZERO_THRESHOLD
             {
@@ -2410,35 +2199,24 @@ impl Wb11HydrologyKernel {
         cold_content_j_m2: f64,
     ) -> DirectSnowLayerState {
         let mass_swe_m = upper.mass_swe_m + lower.mass_swe_m;
-        let summed_thickness_m = upper.thickness_m + lower.thickness_m;
+        let thickness_m = upper.thickness_m + lower.thickness_m;
         let mut projected = upper;
         projected.mass_swe_m = mass_swe_m;
-        projected.density_kg_m3 = mass_swe_m * STAGE3_RHO_WATER_KG_M3 / summed_thickness_m;
-        projected.thickness_m = mass_swe_m * STAGE3_RHO_WATER_KG_M3 / projected.density_kg_m3;
-        // `coalesce_stage3_thermal_fragments` admits only fragments whose
-        // chronology bits are identical.  Preserve that envelope coordinate
-        // exactly instead of recomputing it through a mass-weighted expression
-        // that can move an integer-valued age by one ULP.
-        projected.settle_day_count = upper.settle_day_count;
+        projected.thickness_m = thickness_m;
+        projected.density_kg_m3 = mass_swe_m * STAGE3_RHO_WATER_KG_M3 / thickness_m;
+        projected.settle_day_count = if mass_swe_m > WB11_ZERO_THRESHOLD {
+            (upper.settle_day_count * upper.mass_swe_m
+                + lower.settle_day_count * lower.mass_swe_m)
+                / mass_swe_m
+        } else {
+            0.0
+        };
         projected.liquid_water_m = upper.liquid_water_m + lower.liquid_water_m;
         projected.cold_content_j_m2 = cold_content_j_m2;
         projected.temperature_c =
             Self::stage3_temperature_from_cold_content_values(mass_swe_m, cold_content_j_m2);
         projected.refrozen_liquid_m = upper.refrozen_liquid_m + lower.refrozen_liquid_m;
         projected
-    }
-
-    #[cfg(test)]
-    pub(super) fn coalesce_stage3_thermal_fragments_for_test(
-        layers: &mut Vec<DirectSnowLayerState>,
-        cold_content_by_layer: &mut Vec<f64>,
-        active_layer_count: usize,
-    ) -> usize {
-        Self::coalesce_stage3_thermal_fragments(
-            layers,
-            cold_content_by_layer,
-            active_layer_count,
-        )
     }
 
     fn stage3_control_volume_state(
@@ -2472,17 +2250,18 @@ impl Wb11HydrologyKernel {
             .map_err(|source| {
                 Wb11HydrologyKernelGuardError::SnowStage3Conductivity(Box::new(
                     SnowStage3ConductivityError {
-                        phase_class,
-                        source,
-                        layer_index,
-                        layer: *layer,
-                        control_volume_layers: layers.to_vec(),
-                        control_volume_temperature: temperature,
-                        atmospheric_pressure_pa,
+                    phase_class,
+                    source,
+                    layer_index,
+                    layer: *layer,
+                    control_volume_layers: layers.to_vec(),
+                    control_volume_temperature: temperature,
+                    atmospheric_pressure_pa,
                     },
                 ))
             })?;
-            resistance_m2_k_w += layer.thickness_m / conductivity.as_watts_per_meter_kelvin();
+            resistance_m2_k_w +=
+                layer.thickness_m / conductivity.as_watts_per_meter_kelvin();
         }
         Ok(Stage3ThermalControlVolume {
             mass_swe_m,
@@ -2493,7 +2272,10 @@ impl Wb11HydrologyKernel {
         })
     }
 
-    fn stage3_substep_seconds(layers: &[DirectSnowLayerState], active_layer_count: usize) -> f64 {
+    fn stage3_substep_seconds(
+        layers: &[DirectSnowLayerState],
+        active_layer_count: usize,
+    ) -> f64 {
         let active_mass_kg_m2 = layers[..active_layer_count]
             .iter()
             .map(|layer| layer.mass_swe_m * STAGE3_RHO_WATER_KG_M3)
@@ -2545,7 +2327,8 @@ impl Wb11HydrologyKernel {
                 .iter()
                 .zip(&mut cold_content_by_layer[start..end])
             {
-                *cold_content += -energy_j_m2 * layer.mass_swe_m / total_mass_swe_m;
+                *cold_content +=
+                    -energy_j_m2 * layer.mass_swe_m / total_mass_swe_m;
             }
             energy_j_m2
         }
@@ -2574,12 +2357,13 @@ impl Wb11HydrologyKernel {
             &cold_content_by_layer[active_layer_count..],
             atmospheric_pressure_pa,
         )?;
-        let requested_transfer_j_m2 = Self::stage3_active_lower_conduction_energy(
-            phase_class,
-            active,
-            lower,
-            duration_seconds,
-        )?;
+        let requested_transfer_j_m2 =
+            Self::stage3_active_lower_conduction_energy(
+                phase_class,
+                active,
+                lower,
+                duration_seconds,
+            )?;
         let exchange = if requested_transfer_j_m2 > 0.0 {
             let transfer_j_m2 = requested_transfer_j_m2.min(
                 cold_content_by_layer[..active_layer_count]
@@ -2655,8 +2439,8 @@ impl Wb11HydrologyKernel {
             lower.cold_content_j_m2,
         );
         let flux = conductive_heat_flux(
-            ThermalConductivityWattsPerMeterKelvin::try_new(active.conductivity_w_m_k).map_err(
-                |_| {
+            ThermalConductivityWattsPerMeterKelvin::try_new(active.conductivity_w_m_k)
+                .map_err(|_| {
                     Self::stage3_domain_error(
                         phase_class,
                         "snow.stage3_active_conductivity_w_m_k",
@@ -2664,10 +2448,9 @@ impl Wb11HydrologyKernel {
                         Some(0.0),
                         None,
                     )
-                },
-            )?,
-            ThermalConductivityWattsPerMeterKelvin::try_new(lower.conductivity_w_m_k).map_err(
-                |_| {
+                })?,
+            ThermalConductivityWattsPerMeterKelvin::try_new(lower.conductivity_w_m_k)
+                .map_err(|_| {
                     Self::stage3_domain_error(
                         phase_class,
                         "snow.stage3_lower_conductivity_w_m_k",
@@ -2675,8 +2458,7 @@ impl Wb11HydrologyKernel {
                         Some(0.0),
                         None,
                     )
-                },
-            )?,
+                })?,
             Self::stage3_temperature(phase_class, active_temperature_c)?,
             Self::stage3_temperature(phase_class, lower_temperature_c)?,
             PositiveLengthMeters::try_new(active.depth_m).map_err(|_| {
@@ -2725,11 +2507,7 @@ impl Wb11HydrologyKernel {
         let mut removed_m = 0.0;
         let mut exported_j_m2 = 0.0;
         let mut removed_layer_count = 0;
-        // This is an exact material debit, not a domain/branch classification.
-        // Vapor exchange smaller than the generic WB11 zero threshold still
-        // appears in the accepted mass ledger and must therefore be removed
-        // from the represented snow state.
-        while remaining_m > 0.0 && *active_layer_count > 0 {
+        while remaining_m > WB11_ZERO_THRESHOLD && *active_layer_count > 0 {
             let layer_mass_m = layers[0].mass_swe_m;
             let removal_m = remaining_m.min(layer_mass_m);
             let fraction_removed = removal_m / layer_mass_m;
@@ -2787,42 +2565,55 @@ impl Wb11HydrologyKernel {
             hourly.shadow_complete_energy_j_m2 +=
                 surface.shadow_complete_energy_j_m2 + conduction.active_energy;
         }
-        hourly.shadow_vapor_mass_exchange_kg_m2 += surface.shadow_vapor_mass_exchange_kg_m2;
+        hourly.shadow_vapor_mass_exchange_kg_m2 +=
+            surface.shadow_vapor_mass_exchange_kg_m2;
         hourly.shadow_complete_carrier_evaluated |= surface.shadow_complete_carrier_evaluated;
         hourly.potential_surface_energy_j_m2 += surface.potential_surface_energy_j_m2;
         hourly.applied_surface_energy_j_m2 += applied_j_m2;
         hourly.unused_positive_energy_j_m2 += unused_j_m2;
-        hourly.active_layer_mass_kg_m2 += active.mass_swe_m * STAGE3_RHO_WATER_KG_M3 * weight;
+        hourly.active_layer_mass_kg_m2 +=
+            active.mass_swe_m * STAGE3_RHO_WATER_KG_M3 * weight;
         hourly.active_layer_depth_m += active.depth_m * weight;
-        hourly.active_layer_temperature_c += Self::stage3_temperature_from_cold_content_values(
-            active.mass_swe_m,
-            active.cold_content_j_m2,
-        ) * weight;
+        hourly.active_layer_temperature_c +=
+            Self::stage3_temperature_from_cold_content_values(
+                active.mass_swe_m,
+                active.cold_content_j_m2,
+            ) * weight;
         hourly.active_layer_cold_content_j_m2 += active.cold_content_j_m2 * weight;
-        hourly.active_layer_effective_conductivity_w_m_k += active.conductivity_w_m_k * weight;
+        hourly.active_layer_effective_conductivity_w_m_k +=
+            active.conductivity_w_m_k * weight;
         hourly.active_layer_thermal_resistance_m2_k_w +=
             active.depth_m / active.conductivity_w_m_k * weight;
         hourly.atmospheric_pressure_pa += atmospheric_pressure_pa * weight;
         if let Some(lower) = lower {
             hourly.lower_layer_present_fraction += weight;
-            hourly.lower_layer_mass_kg_m2 += lower.mass_swe_m * STAGE3_RHO_WATER_KG_M3 * weight;
+            hourly.lower_layer_mass_kg_m2 +=
+                lower.mass_swe_m * STAGE3_RHO_WATER_KG_M3 * weight;
             hourly.lower_layer_depth_m += lower.depth_m * weight;
-            hourly.lower_layer_temperature_c += Self::stage3_temperature_from_cold_content_values(
-                lower.mass_swe_m,
-                lower.cold_content_j_m2,
-            ) * weight;
+            hourly.lower_layer_temperature_c +=
+                Self::stage3_temperature_from_cold_content_values(
+                    lower.mass_swe_m,
+                    lower.cold_content_j_m2,
+                ) * weight;
             hourly.lower_layer_cold_content_j_m2 += lower.cold_content_j_m2 * weight;
-            hourly.lower_layer_effective_conductivity_w_m_k += lower.conductivity_w_m_k * weight;
+            hourly.lower_layer_effective_conductivity_w_m_k +=
+                lower.conductivity_w_m_k * weight;
             hourly.lower_layer_thermal_resistance_m2_k_w +=
                 lower.depth_m / lower.conductivity_w_m_k * weight;
-            Self::accumulate_stage3_conduction_diagnostics(hourly, lower, substep, weight);
+            Self::accumulate_stage3_conduction_diagnostics(
+                hourly,
+                lower,
+                substep,
+                weight,
+            );
         }
         hourly.active_lower_conduction_w_m2 += conduction.flux * weight;
         hourly.substep_count += 1;
         if hourly.minimum_substep_seconds == 0.0 {
             hourly.minimum_substep_seconds = duration_seconds;
         } else {
-            hourly.minimum_substep_seconds = hourly.minimum_substep_seconds.min(duration_seconds);
+            hourly.minimum_substep_seconds =
+                hourly.minimum_substep_seconds.min(duration_seconds);
         }
         hourly.maximum_active_energy_closure_residual_j_m2 = hourly
             .maximum_active_energy_closure_residual_j_m2
@@ -2845,31 +2636,43 @@ impl Wb11HydrologyKernel {
         let conduction = substep.conduction;
         let requested_conduction_w_m2 =
             conduction.requested_active_energy / substep.duration_seconds;
-        let rejected_conduction_w_m2 = conduction.rejected_active_energy / substep.duration_seconds;
-        hourly.requested_active_lower_conduction_w_m2 += requested_conduction_w_m2 * weight;
-        hourly.rejected_active_lower_conduction_w_m2 += rejected_conduction_w_m2 * weight;
-        if requested_conduction_w_m2.abs() <= hourly.peak_substep_requested_g0_w_m2.abs() {
+        let rejected_conduction_w_m2 =
+            conduction.rejected_active_energy / substep.duration_seconds;
+        hourly.requested_active_lower_conduction_w_m2 +=
+            requested_conduction_w_m2 * weight;
+        hourly.rejected_active_lower_conduction_w_m2 +=
+            rejected_conduction_w_m2 * weight;
+        if requested_conduction_w_m2.abs()
+            <= hourly.peak_substep_requested_g0_w_m2.abs()
+        {
             return;
         }
         hourly.peak_substep_applied_g0_w_m2 = conduction.flux;
-        hourly.peak_substep_requested_g0_w_m2 = requested_conduction_w_m2;
-        hourly.peak_substep_rejected_g0_w_m2 = rejected_conduction_w_m2;
+        hourly.peak_substep_requested_g0_w_m2 =
+            requested_conduction_w_m2;
+        hourly.peak_substep_rejected_g0_w_m2 =
+            rejected_conduction_w_m2;
         hourly.peak_substep_pressure_pa = substep.atmospheric_pressure_pa;
         hourly.peak_substep_active_temperature_c =
             Self::stage3_temperature_from_cold_content_values(
                 active.mass_swe_m,
                 active.cold_content_j_m2,
             );
-        hourly.peak_substep_lower_temperature_c = Self::stage3_temperature_from_cold_content_values(
-            lower.mass_swe_m,
-            lower.cold_content_j_m2,
-        );
+        hourly.peak_substep_lower_temperature_c =
+            Self::stage3_temperature_from_cold_content_values(
+                lower.mass_swe_m,
+                lower.cold_content_j_m2,
+            );
         hourly.peak_substep_active_depth_m = active.depth_m;
         hourly.peak_substep_lower_depth_m = lower.depth_m;
-        hourly.peak_substep_active_conductivity_w_m_k = active.conductivity_w_m_k;
-        hourly.peak_substep_lower_conductivity_w_m_k = lower.conductivity_w_m_k;
-        hourly.peak_substep_active_resistance_m2_k_w = active.depth_m / active.conductivity_w_m_k;
-        hourly.peak_substep_lower_resistance_m2_k_w = lower.depth_m / lower.conductivity_w_m_k;
+        hourly.peak_substep_active_conductivity_w_m_k =
+            active.conductivity_w_m_k;
+        hourly.peak_substep_lower_conductivity_w_m_k =
+            lower.conductivity_w_m_k;
+        hourly.peak_substep_active_resistance_m2_k_w =
+            active.depth_m / active.conductivity_w_m_k;
+        hourly.peak_substep_lower_resistance_m2_k_w =
+            lower.depth_m / lower.conductivity_w_m_k;
     }
 
     fn finish_stage3_hour_diagnostics(
@@ -2879,11 +2682,15 @@ impl Wb11HydrologyKernel {
     ) {
         hourly.latent_flux_w_m2 = latent_energy_j_m2 / STAGE3_SECONDS_PER_HOUR;
         if hourly.vapor_mass_exchange_kg_m2 != 0.0 {
-            hourly.latent_heat_j_kg = latent_mass_energy_j_m2 / hourly.vapor_mass_exchange_kg_m2;
+            hourly.latent_heat_j_kg =
+                latent_mass_energy_j_m2 / hourly.vapor_mass_exchange_kg_m2;
         }
     }
 
-    fn stage3_layer_liquid_holding_capacity_m(snow_depth_m: f64, snow_density_kg_m3: f64) -> f64 {
+    fn stage3_layer_liquid_holding_capacity_m(
+        snow_depth_m: f64,
+        snow_density_kg_m3: f64,
+    ) -> f64 {
         if snow_depth_m <= WB11_ZERO_THRESHOLD
             || snow_density_kg_m3 <= WB11_ZERO_THRESHOLD
             || snow_density_kg_m3 >= SIMIMPL29_RHO_ICE_KG_M3
@@ -2891,17 +2698,15 @@ impl Wb11HydrologyKernel {
             return 0.0;
         }
         let pore_fraction = 1.0 - (snow_density_kg_m3 / SIMIMPL29_RHO_ICE_KG_M3);
-        (SIMIMPL29_LIQUID_HOLDING_CAPACITY_VOLUME_FRACTION * pore_fraction * snow_depth_m).max(0.0)
+        (SIMIMPL29_LIQUID_HOLDING_CAPACITY_VOLUME_FRACTION * pore_fraction * snow_depth_m)
+            .max(0.0)
     }
 
     fn stage3_temperature_from_cold_content(layer: &DirectSnowLayerState) -> f64 {
         Self::stage3_temperature_from_cold_content_values(layer.mass_swe_m, layer.cold_content_j_m2)
     }
 
-    pub(crate) fn stage3_temperature_from_cold_content_values(
-        mass_swe_m: f64,
-        cold_content_j_m2: f64,
-    ) -> f64 {
+    fn stage3_temperature_from_cold_content_values(mass_swe_m: f64, cold_content_j_m2: f64) -> f64 {
         if cold_content_j_m2 <= WB11_ZERO_THRESHOLD || mass_swe_m <= WB11_ZERO_THRESHOLD {
             0.0
         } else {
@@ -2923,7 +2728,7 @@ impl Wb11HydrologyKernel {
         })
     }
 
-    pub(super) fn stage3_domain_error(
+    fn stage3_domain_error(
         phase_class: HillslopeKernelPhaseClass,
         symbol: &'static str,
         value: f64,
@@ -2945,11 +2750,247 @@ impl Wb11HydrologyKernel {
             maximum,
         }
     }
+
 }
 
 #[cfg(test)]
-include!("stage3_solver_cumulative_order_tests.rs");
+mod stage3_evaluation_validation_tests {
+    use super::*;
 
-#[cfg(test)]
-#[path = "stage3_evaluation_validation_tests.rs"]
-mod stage3_evaluation_validation_tests;
+    fn reconciliation_inputs() -> DirectActiveSnowPartitionInputs {
+        let mut layer = DirectSnowLayerState::new(0.18, 0.40, 450.0, 12.0);
+        layer.temperature_c = -8.0;
+        layer.cold_content_j_m2 = 0.18 * 1_000.0 * 2_100.0 * 8.0;
+        DirectActiveSnowPartitionInputs {
+            hyetograph_rainfall_m: 0.0,
+            rst_c: 0.0,
+            newsnw_kg_m3: 100.0,
+            ssd_kg_m3: 522.0,
+            runtime_swe_m: 0.18,
+            runtime_depth_m: 0.40,
+            runtime_density_kg_m3: 450.0,
+            runtime_settle_day_count: 12.0,
+            liquid_water_retained_m: 0.0,
+            tmax_c: -3.0,
+            tmin_c: -7.0,
+            canopy_cover_fraction: 0.45,
+            wind_m_s: 3.0,
+            dewpoint_c: -15.0,
+            snow_melt_model: SnowMeltModel::CoeLiquidHoldingCapacityV1,
+            snow_density_model: SnowDensityModel::PhysicsBulkDensityCompactionV1,
+            stage3_liquid_routing_model: SnowStage3LiquidRoutingModel::LayeredThermalLiquidV1,
+            surface_energy_options: DirectSnowSurfaceEnergyOptions {
+                longwave_model: SnowSurfaceLongwaveModel::DilleyUnsworthSubcanopyV1,
+                sublimation_model: SnowSurfaceSublimationModel::Disabled,
+                daily_solar_radiation_mj_m2: 5.0,
+                daily_extraterrestrial_radiation_mj_m2: 10.0,
+                daylight: true,
+                atmospheric_pressure_pa: 101_324.6,
+                turbulent_geometry: DirectSnowTurbulentGeometry::CLIGEN_V1,
+                complete_carrier_shadow: false,
+            },
+            sturm_climate_class: None,
+            sturm_day_of_year: None,
+            coe_boundary_depth_m: 0.40,
+            coe_boundary_density_kg_m3: 450.0,
+            coe_boundary_settle_day_count: 12.0,
+            snow_albedo_model: None,
+            snow_albedo_state: None,
+            snow_layers: vec![layer],
+            underlying_surface_albedo: 0.2,
+            hourly: [DirectSnowHourlyForcing {
+                radiation_mj_m2: 0.0,
+                air_temperature_c: -5.0,
+                ..DirectSnowHourlyForcing::zero()
+            }; 24],
+        }
+    }
+
+    #[test]
+    fn paired_arm_fingerprint_mismatch_fails_closed() {
+        let tag = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SameStatePairedCarrierV1,
+        );
+        let mut summary = Stage3ShadowSummary::new(tag);
+        summary.source_fingerprint = 1;
+        summary.forcing_fingerprint = 2;
+        summary.geometry_fingerprint = 3;
+        summary.non_formulation_fingerprint = 4;
+        summary.surface_arm_non_formulation_fingerprint = 5;
+        summary.complete_arm_non_formulation_fingerprint = 6;
+        summary.evaluated_seconds = summary.requested_seconds;
+        for hour in &mut summary.hourly {
+            hour.requested_seconds = STAGE3_SECONDS_PER_HOUR;
+            hour.evaluated_seconds = STAGE3_SECONDS_PER_HOUR;
+        }
+
+        let error = Wb11HydrologyKernel::validate_stage3_shadow_summary(
+            HillslopeKernelPhaseClass::HydrologyRunoffReconciliation,
+            &summary,
+        )
+        .expect_err("paired fingerprint mismatch must fail");
+        assert!(
+            error
+                .to_string()
+                .contains("stage3_evaluation_paired_fingerprint_equality")
+        );
+    }
+
+    #[test]
+    fn operator_tags_have_exact_distinct_cadence() {
+        let paired = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SameStatePairedCarrierV1,
+        );
+        let sequential = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SequentialResolvedShadowV1,
+        );
+        assert_eq!(paired.cadence_id, "stage3_fixed_hourly_immutable_snapshot_v1");
+        assert_eq!(
+            sequential.cadence_id,
+            "stage3_dynamic_substep_with_hourly_forcing_v1"
+        );
+    }
+
+    #[test]
+    fn reconciliation_validator_rejects_global_order_reason_and_projection_mutations() {
+        let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+        let inputs = reconciliation_inputs();
+        let cold = vec![inputs.snow_layers[0].cold_content_j_m2];
+        let tag = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SameStatePairedCarrierV1,
+        );
+        let valid = Wb11HydrologyKernel::evaluate_stage3_same_state_paired_carrier(
+            phase,
+            tag,
+            &inputs,
+            &inputs.snow_layers,
+            &cold,
+        )
+        .expect("valid same-state reconciliation");
+        Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &valid)
+            .expect("unmodified reconciliation must pass");
+
+        let mut reordered = valid.clone();
+        reordered.reconciliation.tuples.swap(0, 1);
+        assert!(Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &reordered).is_err());
+
+        let mut bad_reason = valid.clone();
+        bad_reason.reconciliation.hourly_status[0].reason = "invented";
+        assert!(Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &bad_reason).is_err());
+
+        let mut bad_projection = valid;
+        bad_projection.reconciliation.tuples[0].projection_id = "aligned_active_dynamic";
+        assert!(
+            Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &bad_projection).is_err()
+        );
+    }
+
+    #[test]
+    fn sequential_reconciliation_mass_guard_uses_mass_scale_tolerance() {
+        let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+        let inputs = reconciliation_inputs();
+        let cold = vec![inputs.snow_layers[0].cold_content_j_m2];
+        let tag = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SequentialResolvedShadowV1,
+        );
+        let mut summary = Wb11HydrologyKernel::evaluate_stage3_sequential_melt_shadow(
+            phase,
+            tag,
+            &inputs,
+            inputs.snow_layers.clone(),
+            cold,
+            None,
+            0.0,
+        )
+        .expect("valid sequential reconciliation");
+        Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &summary)
+            .expect("unmodified sequential reconciliation must pass");
+        summary.reconciliation.tuples[0].total_ice_mass_after_kg_m2 += 1.0e-8;
+        assert!(Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &summary).is_err());
+    }
+
+    #[test]
+    fn sequential_reconciliation_serializes_exact_transition_continuity() {
+        let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+        let mut inputs = reconciliation_inputs();
+        inputs.runtime_swe_m = 0.02;
+        inputs.runtime_depth_m = 0.04;
+        inputs.runtime_density_kg_m3 = 500.0;
+        inputs.coe_boundary_depth_m = 0.04;
+        inputs.coe_boundary_density_kg_m3 = 500.0;
+        inputs.snow_layers[0].mass_swe_m = 0.02;
+        inputs.snow_layers[0].thickness_m = 0.04;
+        inputs.snow_layers[0].density_kg_m3 = 500.0;
+        inputs.snow_layers[0].cold_content_j_m2 = 0.02 * 1_000.0 * 2_100.0 * 8.0;
+        let cold = vec![inputs.snow_layers[0].cold_content_j_m2];
+        let tag = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SequentialResolvedShadowV1,
+        );
+        let mut summary = Wb11HydrologyKernel::evaluate_stage3_sequential_melt_shadow(
+            phase,
+            tag,
+            &inputs,
+            inputs.snow_layers.clone(),
+            cold,
+            None,
+            0.0,
+        )
+        .expect("valid sequential reconciliation");
+        assert!(summary.reconciliation.tuples.len() > 1);
+        assert_eq!(summary.reconciliation.tuples[0].hour_index, 0);
+        assert_eq!(summary.reconciliation.tuples[0].substep_index, 0);
+        assert_eq!(summary.reconciliation.tuples[1].hour_index, 0);
+        assert_eq!(summary.reconciliation.tuples[1].substep_index, 1);
+        for pair in summary.reconciliation.tuples.windows(2) {
+            let (previous, next) = (&pair[0], &pair[1]);
+            assert_eq!(
+                previous.total_layer_state_fingerprint_after_fnv1a64,
+                next.total_layer_state_fingerprint_before_fnv1a64
+            );
+            assert_eq!(
+                previous.total_cold_after_j_m2.to_bits(),
+                next.total_cold_before_j_m2.to_bits()
+            );
+            assert_eq!(
+                previous.total_ice_mass_after_kg_m2.to_bits(),
+                next.total_ice_mass_before_kg_m2.to_bits()
+            );
+        }
+        Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &summary)
+            .expect("exactly continuous reconciliation must pass");
+
+        summary.reconciliation.tuples[1].total_layer_state_fingerprint_before_fnv1a64 ^=
+            1;
+        assert!(Wb11HydrologyKernel::validate_stage3_reconciliation(phase, &summary).is_err());
+    }
+
+    #[test]
+    fn same_state_suppresses_day_start_pack_at_resolved_mass_boundary() {
+        let phase = HillslopeKernelPhaseClass::HydrologyRunoffReconciliation;
+        let mut inputs = reconciliation_inputs();
+        inputs.runtime_swe_m = STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M;
+        inputs.runtime_depth_m = 0.002;
+        inputs.runtime_density_kg_m3 = 500.0;
+        inputs.snow_layers[0].mass_swe_m = STAGE3_MINIMUM_RESOLVED_THERMAL_MASS_SWE_M;
+        inputs.snow_layers[0].thickness_m = 0.002;
+        inputs.snow_layers[0].density_kg_m3 = 500.0;
+        inputs.snow_layers[0].cold_content_j_m2 = 0.0;
+        let tag = Stage3EvaluationTag::new(
+            SnowStage3EvaluationOperator::SameStatePairedCarrierV1,
+        );
+        let summary = Wb11HydrologyKernel::evaluate_stage3_same_state_paired_carrier(
+            phase,
+            tag,
+            &inputs,
+            &inputs.snow_layers,
+            &[0.0],
+        )
+        .expect("boundary pack is a valid non-evaluated state");
+        assert!(summary.reconciliation.tuples.is_empty());
+        assert!(summary.reconciliation.hourly_status.iter().all(|status| {
+            !status.evaluated && status.reason == "no_resolved_snow_at_day_start"
+        }));
+    }
+    #[path = "persistent_tests.rs"]
+    mod persistent_tests;
+}

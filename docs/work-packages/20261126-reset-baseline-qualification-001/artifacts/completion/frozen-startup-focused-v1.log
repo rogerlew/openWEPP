@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+   --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs:280:31
+    |
+280 |             .max(prior_bottom.abs())
+    |                               ^^^
+    |
+help: you must specify a type for this binding, like `f32`
+    |
+259 |     let mut prior_bottom: f32 = 0.0;
+    |                         +++++
+
+error[E0609]: no field `thetadr` on type `LegacyCorrectedLayerMoisture`
+   --> crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs:349:25
+    |
+349 |             - corrected.thetadr)
+    |                         ^^^^^^^ unknown field
+    |
+help: a field with a similar name exists
+    |
+349 -             - corrected.thetadr)
+349 +             - corrected.thetdr)
+    |
+
+Some errors have detailed explanations: E0609, E0689.
+For more information about an error, try `rustc --explain E0609`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --test frozen_startup_grid_contract` exited with code 101

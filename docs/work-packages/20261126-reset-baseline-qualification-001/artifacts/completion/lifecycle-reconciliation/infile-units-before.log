@@ -1,0 +1,3 @@
+docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+FAIL: 2 SC unit compliance finding(s)

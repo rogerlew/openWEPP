@@ -1,0 +1,238 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: for loop over a single element
+   --> tests/integration/snow_surface_eb04w_accumulation_melt_diagnostics_contract.rs:123:5
+    |
+123 | /     for marker in ["INV-RUNOFFPART-033"] {
+124 | |         assert!(
+125 | |             runoff.contains(marker),
+126 | |             "missing runoff contract marker {marker}"
+127 | |         );
+128 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_element_loop
+    = note: `-D clippy::single-element-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+    |
+123 ~     {
+124 +         let marker = "INV-RUNOFFPART-033";
+125 +         assert!(
+126 +             runoff.contains(marker),
+127 +             "missing runoff contract marker {marker}"
+128 +         );
+129 +     }
+    |
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:41:13
+   |
+41 |             0.306775,
+   |             ^^^^^^^^ help: consider: `0.306_775`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+   = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:46:13
+   |
+46 |             4.166666666666667e-6,
+   |             ^^^^^^^^^^^^^^^^^^^^ help: consider: `4.166_666_666_666_667e-6`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:58:13
+   |
+58 |             9.999999999999997e-6,
+   |             ^^^^^^^^^^^^^^^^^^^^ help: consider: `9.999_999_999_999_997e-6`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:61:13
+   |
+61 |             0.6000000000000001,
+   |             ^^^^^^^^^^^^^^^^^^ help: consider: `0.600_000_000_000_000_1`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:79:13
+   |
+79 |             0.001625,
+   |             ^^^^^^^^ help: consider: `0.001_625`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:80:13
+   |
+80 |             0.218805,
+   |             ^^^^^^^^ help: consider: `0.218_805`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:85:13
+   |
+85 |             2.727272727272727e-5,
+   |             ^^^^^^^^^^^^^^^^^^^^ help: consider: `2.727_272_727_272_727e-5`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+  --> tests/integration/frozen_startup_grid_contract.rs:97:13
+   |
+97 |             3.000000000000003e-5,
+   |             ^^^^^^^^^^^^^^^^^^^^ help: consider: `3.000_000_000_000_003e-5`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:101:9
+    |
+101 |         4.1666666666666665e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^^ help: consider: `4.166_666_666_666_666_5e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:102:9
+    |
+102 |         9.099999999999999e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^ help: consider: `9.099_999_999_999_999e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:106:9
+    |
+106 |         2.9999999999999963e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^^ help: consider: `2.999_999_999_999_996_3e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:127:9
+    |
+127 |         0.6000000000000001
+    |         ^^^^^^^^^^^^^^^^^^ help: consider: `0.600_000_000_000_000_1`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:148:43
+    |
+148 |         assert!((layer.unfrozen_ssc_m_s - 4.166666666666667e-6).abs() < 1e-20);
+    |                                           ^^^^^^^^^^^^^^^^^^^^ help: consider: `4.166_666_666_666_667e-6`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:149:42
+    |
+149 |         assert!((layer.lateral_ssh_m_s - 4.1666666666666665e-5).abs() < 1e-20);
+    |                                          ^^^^^^^^^^^^^^^^^^^^^ help: consider: `4.166_666_666_666_666_5e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:158:29
+    |
+158 |         vec![0.1, 0.2, 0.4, 0.6000000000000001, 0.8, 1.0, 1.2],
+    |                             ^^^^^^^^^^^^^^^^^^ help: consider: `0.600_000_000_000_000_1`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:161:47
+    |
+161 |         assert!((layer.theta_field_capacity - 0.306775).abs() < 1e-15);
+    |                                               ^^^^^^^^ help: consider: `0.306_775`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:166:9
+    |
+166 |         4.1666666666666665e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^^ help: consider: `4.166_666_666_666_666_5e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:167:9
+    |
+167 |         4.1666666666666665e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^^ help: consider: `4.166_666_666_666_666_5e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:168:9
+    |
+168 |         9.099999999999999e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^ help: consider: `9.099_999_999_999_999e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:172:9
+    |
+172 |         2.9999999999999963e-5,
+    |         ^^^^^^^^^^^^^^^^^^^^^ help: consider: `2.999_999_999_999_996_3e-5`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:260:44
+    |
+260 |     modern_selection[0].unfrozen_ssc_m_s = 0.00000010801 / 3.6e6;
+    |                                            ^^^^^^^^^^^^^ help: consider: `0.000_000_108_01`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+   --> tests/integration/frozen_startup_grid_contract.rs:339:49
+    |
+339 |     above_modern_selector[0].unfrozen_ssc_m_s = 0.00000010802 / 3.6e6;
+    |                                                 ^^^^^^^^^^^^^ help: consider: `0.000_000_108_02`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: could not compile `openwepp` (test "snow_surface_eb04w_accumulation_melt_diagnostics_contract") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: this function has too many arguments (10/7)
+  --> tests/integration/frozen_startup_grid_contract.rs:6:1
+   |
+ 6 | / fn source_layer(
+ 7 | |     bottom_depth_m: f64,
+ 8 | |     sand: f64,
+ 9 | |     clay: f64,
+...  |
+16 | |     ssc_m_s: f64,
+17 | | ) -> StartupSoilSourceLayer {
+   | |___________________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+   = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: strict comparison of `f32` or `f64`
+   --> tests/integration/frozen_startup_grid_contract.rs:125:5
+    |
+125 | /     assert_eq!(
+126 | |         output.source_grid.layers[2].bottom_depth_m,
+127 | |         0.6000000000000001
+128 | |     );
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: could not compile `openwepp` (test "frozen_startup_grid_contract") due to 24 previous errors

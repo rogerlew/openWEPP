@@ -1,0 +1,18 @@
+{
+  "diagnostic_case": "/workdir/.cache/ow-cold/simimpl18_partition_1795746850435188024",
+  "original_case": "/workdir/.cache/openwepp/r0-day202-correction-d7df00239/failed-cold-case",
+  "input_matches": {
+    "case.run": true,
+    "case.man": true,
+    "pmetpara.txt": true,
+    "case.sol": true,
+    "case.slp": true,
+    "wepp_ui.txt": true,
+    "snow.txt": true,
+    "frost.txt": true,
+    "case.cli": true
+  },
+  "output_files": [],
+  "exit": 101,
+  "source_restored_to": "d2988ebf8210e3d0a78e4c1e0771306862122881"
+}

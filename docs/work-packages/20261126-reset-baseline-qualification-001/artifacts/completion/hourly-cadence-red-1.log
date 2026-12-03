@@ -1,0 +1,18 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0603]: module `tests_mod` is private
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2058:36
+     |
+2058 |         let _guard = crate::tests::tests_mod::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+     |                                    ^^^^^^^^^  ------------------------ function `direct_runtime_test_lock` is not publicly re-exported
+     |                                    |
+     |                                    private module
+     |
+note: the module `tests_mod` is defined here
+    --> crates/openwepp-hillslope-orchestrator/src/tests.rs:4:1
+     |
+   4 | mod tests_mod;
+     | ^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0603`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator --lib` exited with code 101

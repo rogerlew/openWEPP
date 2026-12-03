@@ -1,0 +1,156 @@
+{
+  "caller_complete_days_1_74": true,
+  "caller_irs_days": [
+    65,
+    66,
+    67
+  ],
+  "carry_raw_zero_failures": {
+    "P313_SWU_CARRY": [],
+    "P313_WB_CARRY_BEFORE_CLEANUP": [],
+    "P313_WB_CARRY_POSTCLEAN": [],
+    "P313_WB_CARRY_PRE": []
+  },
+  "daily_required_records_missing": {},
+  "fin_formula": "REAL4 ordered rain - ((plaint - pintlv) + resint) + wmelt + irdept + iraplo, then final - runoff_later",
+  "fin_real4_ordered_reconstruction_failures": [],
+  "idat_capacity_raw_bits": {
+    "65": {
+      "P313_IDAT_KPLANT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_KRES": {
+        "bits": "3906BE73",
+        "value": 0.00012850183702539653
+      },
+      "P313_IDAT_POSTRM_PLAINT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_POSTRM_RESINT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_TLIVE": {
+        "bits": "00000000",
+        "value": 0.0
+      }
+    },
+    "66": {
+      "P313_IDAT_KPLANT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_KRES": {
+        "bits": "3906BE8A",
+        "value": 0.00012850217171944678
+      },
+      "P313_IDAT_POSTRM_PLAINT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_POSTRM_RESINT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_TLIVE": {
+        "bits": "00000000",
+        "value": 0.0
+      }
+    },
+    "67": {
+      "P313_IDAT_KPLANT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_KRES": {
+        "bits": "3906BE9E",
+        "value": 0.00012850246275775135
+      },
+      "P313_IDAT_POSTRM_PLAINT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_POSTRM_RESINT": {
+        "bits": "00000000",
+        "value": 0.0
+      },
+      "P313_IDAT_TLIVE": {
+        "bits": "00000000",
+        "value": 0.0
+      }
+    }
+  },
+  "idat_days": [
+    65,
+    66,
+    67
+  ],
+  "limits": [
+    "Trace reconstruction verifies this executed prefix only.",
+    "It cannot establish WAT equality or water closure because water output was disabled.",
+    "It does not establish baseline/current trajectory equivalence, a global carry certificate, or a production/campaign result.",
+    "PMET factor values are recorded; ETKS derivation branching is not reconstructed here."
+  ],
+  "mutation_records": 0,
+  "mutation_tag_records": 0,
+  "raw_ep": {
+    "count": 74,
+    "max": 0.00022233917843550444,
+    "min": 2.908913666033186e-05,
+    "positive_all": true
+  },
+  "reviewer": "secondary QA independent reconstruction",
+  "tag_counts": {
+    "P313_CONT_IRSYST": 74,
+    "P313_CONT_IRS_BRANCH": 74,
+    "P313_CONT_NOIRR": 74,
+    "P313_CONT_NOMELT": 74,
+    "P313_CONT_NORFLG": 74,
+    "P313_EVP_ETKS": 74,
+    "P313_EVP_ETORC": 74,
+    "P313_EVP_KCBCON": 74,
+    "P313_EVP_LAI": 74,
+    "P313_EVP_RAW_EP": 74,
+    "P313_EVP_RTD": 74,
+    "P313_FIN_A": 74,
+    "P313_FIN_C": 74,
+    "P313_FIN_FINAL": 74,
+    "P313_FIN_IRAPLO": 74,
+    "P313_FIN_IRDEPT": 74,
+    "P313_FIN_MELT": 74,
+    "P313_FIN_R": 74,
+    "P313_FIN_RAIN": 74,
+    "P313_FIN_RUNOFF_LATER": 74,
+    "P313_IDAT_CANCOV": 3,
+    "P313_IDAT_DEADMS": 3,
+    "P313_IDAT_KPLANT": 3,
+    "P313_IDAT_KRES": 3,
+    "P313_IDAT_LIVEMS": 3,
+    "P313_IDAT_POSTRM_PLAINT": 3,
+    "P313_IDAT_POSTRM_RESINT": 3,
+    "P313_IDAT_POSTSNOW": 3,
+    "P313_IDAT_RM": 3,
+    "P313_IDAT_TLIVE": 3,
+    "P313_INIT_PINTLV": 20,
+    "P313_IRS_BRANCH": 3,
+    "P313_IRS_IDAT_DONE": 3,
+    "P313_IRS_IRRINT": 3,
+    "P313_IRS_NORAIN": 3,
+    "P313_IRS_RAIN": 3,
+    "P313_IRS_WMELT": 3,
+    "P313_SWU_CARRY": 74,
+    "P313_SWU_EP": 74,
+    "P313_WB_CARRY_BEFORE_CLEANUP": 74,
+    "P313_WB_CARRY_POSTCLEAN": 74,
+    "P313_WB_CARRY_PRE": 74,
+    "P313_WB_FIN_PRECLIP": 74,
+    "P313_WB_IFLGET": 74,
+    "P313_WB_PLAINT_POSTCLEAN": 74,
+    "P313_WB_PLAINT_PRECLEAN": 74
+  },
+  "trace": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/resume-p313-prefix/p313-prefix-qa2-repaired.trace",
+  "trace_rows": 2214,
+  "trace_sha256": "dbedf479ccfcccf3868cbd8968be7fd8c354022cc6db5d3205a58b2a85d0953e"
+}

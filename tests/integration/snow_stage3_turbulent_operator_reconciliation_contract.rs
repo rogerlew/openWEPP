@@ -78,7 +78,6 @@ fn protected_external_struct_literals_remain_exhaustive(authoritative: DirectSno
         complete_arm_sensible_j_m2: 0.0,
         complete_arm_latent_j_m2: 0.0,
         complete_arm_advected_j_m2: 0.0,
-        complete_arm_snow_soil_heat_j_m2: 0.0,
         complete_arm_internal_active_lower_conduction_j_m2: 0.0,
         complete_arm_applicable: false,
         complete_arm_internal_conduction_applicable: false,
@@ -247,8 +246,7 @@ fn v130_retains_additive_default_off_operator_reconciliation() {
     let contract = read(CONTRACT);
 
     for required in [
-        "contract_version: 140",
-        "| `2026-08-06` | `130` | `Codex` |",
+        "contract_version: 138",
         "REF-SNOWFREEZE-STAGE3-OPERATOR-RECONCILIATION",
         "INV-SNOWFREEZE-096",
         "OBL-SNOWFREEZE-P-069",
@@ -297,12 +295,7 @@ fn v130_retains_production_and_claim_holds() {
     ] {
         assert!(contract.contains(required), "{CONTRACT} missing {required}");
     }
-    for required in [
-        "v140 owner amendment selects an exact 60-second adaptive Stage-3 floor",
-        "non-versioned ADR-0044 amendments bind one canonical covered solver",
-        "production",
-        "cutover",
-    ] {
+    for required in ["v135", "schema-v8", "production", "cutover"] {
         assert!(index.contains(required), "{INDEX} missing {required}");
     }
 }
@@ -491,8 +484,7 @@ fn inactive_operator_lifecycle_returns_before_hourly_forcing_acquisition() {
 
     assert!(inactive_guard < inactive_return);
     assert!(inactive_return < forcing_acquisition);
-    assert!(function.contains("let persistent_requested = true;"));
-    assert!(function.contains("SnowStage3EvaluationOperator::PersistentAccumulationShadowV1"));
+    assert!(function.contains("self.snow_stage3_evaluation_operator,"));
     assert!(function.contains("&& !persistent_requested"));
 }
 
@@ -522,7 +514,7 @@ fn v130_binding_surfaces_each_retain_inv_096() {
         "OBL-SNOWFREEZE-C-011",
         "TOL-SNOWFREEZE-018",
         "TOL-SNOWFREEZE-019",
-        "`flagged-binding-addition`",
+        "Bounded dual review accepted 2026-12-02",
     ] {
         assert!(
             exposure.contains(required),
@@ -563,8 +555,7 @@ fn v131_binds_raw_opportunity_separately_from_bounded_transfer() {
     assert_v131_normative_sections(&snow, &energy);
 
     for required in [
-        "contract_version: 140",
-        "| `2026-08-07` | `131` | `Codex` |",
+        "contract_version: 138",
         "INV-SNOWFREEZE-098",
         "OBL-SNOWFREEZE-P-071",
         "OBL-SNOWFREEZE-C-013",
@@ -576,8 +567,7 @@ fn v131_binds_raw_opportunity_separately_from_bounded_transfer() {
         assert!(snow.contains(required), "{CONTRACT} missing {required}");
     }
     for required in [
-        "contract_version: 58",
-        "Version 18 defines the persistent Stage 3 snow--soil conductive boundary",
+        "contract_version: 13",
         "`m_v,raw`",
         "Signed bounded vapor transfer",
         "INV-SNOWENERGY-032",
@@ -733,8 +723,6 @@ fn v131_retains_fail_closed_authority_gaps_and_protected_boundaries() {
     assert!(energy.contains("makes no production correction"));
     assert!(package.contains("Quantify an isolated consequence only if"));
     assert!(package.contains("otherwise record implementation/reference parity"));
-    assert!(
-        index.contains("v140 owner amendment selects an exact 60-second adaptive Stage-3 floor")
-    );
-    assert!(index.contains("non-versioned ADR-0044 amendments bind one canonical covered solver"));
+    assert!(index.contains("v135 admits a fingerprint-bound terminal-event extension"));
+    assert!(index.contains("v12 admits evaluation-only shallow-pack enthalpy"));
 }

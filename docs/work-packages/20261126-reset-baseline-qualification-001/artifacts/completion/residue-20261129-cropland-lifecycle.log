@@ -1,0 +1,184 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unused imports: `CroplandResidueCustodyState`, `CroplandResidueCustodyUpdate`, and `cropland_flat_residue_water_factor`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:173:5
+    |
+173 |     CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+179 |     cropland_flat_residue_water_factor, residue_ground_cover_fraction,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `CROPLAND_NUMERICAL_FLOOR_KG_M2` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:11:7
+   |
+11 | const CROPLAND_NUMERICAL_FLOOR_KG_M2: f64 = 1.0e-5;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `CroplandResidueCustodyState` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:16:12
+   |
+16 | pub struct CroplandResidueCustodyState {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CroplandResidueCustodyUpdate` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:23:12
+   |
+23 | pub struct CroplandResidueCustodyUpdate {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `advance` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:34:12
+   |
+31 | impl CroplandResidueCustodyState {
+   | -------------------------------- method in this implementation
+...
+34 |     pub fn advance(
+   |            ^^^^^^^
+
+warning: function `cropland_flat_residue_water_factor` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:100:8
+    |
+100 | pub fn cropland_flat_residue_water_factor(
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:173:5
+    |
+172 | pub use decomposition::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+173 |     CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:173:34
+    |
+172 | pub use decomposition::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+173 |     CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:179:5
+    |
+172 | pub use decomposition::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+...
+179 |     cropland_flat_residue_water_factor, residue_ground_cover_fraction,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:16:1
+   |
+16 | pub struct CroplandResidueCustodyState {
+   | ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:23:1
+   |
+23 | pub struct CroplandResidueCustodyUpdate {
+   | ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:34:5
+   |
+34 |       pub fn advance(
+   |       ^--
+   |       |
+   |  _____help: consider restricting its visibility: `pub(crate)`
+   | |
+35 | |         self,
+36 | |         standing_environment: f64,
+37 | |         flat_environment: f64,
+...  |
+40 | |         interrill_weight: f64,
+41 | |     ) -> Result<CroplandResidueCustodyUpdate, DirectRuntimeError> {
+   | |_________________________________________________________________^
+
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:100:1
+    |
+100 |   pub fn cropland_flat_residue_water_factor(
+    |   ^--
+    |   |
+    |  _help: consider restricting its visibility: `pub(crate)`
+    | |
+101 | |     layers: &[DirectSubsurfaceLayerState],
+102 | | ) -> Result<f64, DirectRuntimeError> {
+    | |____________________________________^
+    |
+    = help: or consider exporting it for use by other crates
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 13 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 8 suggestions)
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 8 warnings (8 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.56s
+────────────
+ Nextest run ID 8b7a67bd-281d-4919-b863-0465bf4b1869 with nextest profile: full
+    Starting 3 tests across 1 binary (497 tests skipped)
+        FAIL [   0.005s] (3/3) openwepp-hillslope-orchestrator direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 499 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one' (36999) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1093:9:
+    assertion `left == right` failed
+      left: 1.5000000000000002e-5
+     right: 1.5e-5
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 3 tests run: 2 passed, 1 failed, 497 skipped
+        FAIL [   0.005s] (3/3) openwepp-hillslope-orchestrator direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one
+  stdout ───
+
+    running 1 test
+    test direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 499 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::decomposition::cropland_custody_tests::floors_are_named_additions_and_fact_credits_only_cohort_one' (36999) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1093:9:
+    assertion `left == right` failed
+      left: 1.5000000000000002e-5
+     right: 1.5e-5
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

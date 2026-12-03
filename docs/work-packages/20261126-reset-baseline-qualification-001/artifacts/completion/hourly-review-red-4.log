@@ -1,0 +1,48 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0597]: `audit` does not live long enough
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/04_audit_error_helpers.rs:986:9
+     |
+ 985 |         let audit = DirectRuntimeAuditCounters::new();
+     |             ----- binding `audit` declared here
+ 986 |         audit.record_wave1_flux_refused_quantum();
+     |         ^^^^^------------------------------------
+     |         |
+     |         borrowed value does not live long enough
+     |         argument requires that `audit` is borrowed for `'static`
+...
+1000 |     }
+     |     - `audit` dropped here while still borrowed
+
+error[E0597]: `audit` does not live long enough
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/04_audit_error_helpers.rs:987:9
+     |
+ 985 |         let audit = DirectRuntimeAuditCounters::new();
+     |             ----- binding `audit` declared here
+ 986 |         audit.record_wave1_flux_refused_quantum();
+ 987 |         audit.record_compatibility_edge_invocation();
+     |         ^^^^^---------------------------------------
+     |         |
+     |         borrowed value does not live long enough
+     |         argument requires that `audit` is borrowed for `'static`
+...
+1000 |     }
+     |     - `audit` dropped here while still borrowed
+
+error[E0597]: `audit` does not live long enough
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/04_audit_error_helpers.rs:988:9
+     |
+ 985 |         let audit = DirectRuntimeAuditCounters::new();
+     |             ----- binding `audit` declared here
+...
+ 988 |         audit.record_ksatadj_effective_conductivity_evaluation();
+     |         ^^^^^---------------------------------------------------
+     |         |
+     |         borrowed value does not live long enough
+     |         argument requires that `audit` is borrowed for `'static`
+...
+1000 |     }
+     |     - `audit` dropped here while still borrowed
+
+For more information about this error, try `rustc --explain E0597`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 3 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator --lib` exited with code 101

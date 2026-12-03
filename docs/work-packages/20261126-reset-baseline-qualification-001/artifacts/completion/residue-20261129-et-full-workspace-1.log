@@ -1,0 +1,3401 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.56s
+────────────
+ Nextest run ID 433506e0-5e6f-4871-a2a5-953928959abd with nextest profile: full
+    Starting 2434 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.024s] (  38/2434) openwepp::assurance_v2_amendment_contract attribution_check_is_read_only_and_apply_is_layer_proportional
+  stdout ───
+
+    running 1 test
+    test attribution_check_is_read_only_and_apply_is_layer_proportional ... FAILED
+
+    failures:
+
+    failures:
+        attribution_check_is_read_only_and_apply_is_layer_proportional
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'attribution_check_is_read_only_and_apply_is_layer_proportional' (556987) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  39/2434) openwepp::assurance_v2_amendment_contract implementation_rebind_adopts_only_the_finite_contract_surface
+  stdout ───
+
+    running 1 test
+    test implementation_rebind_adopts_only_the_finite_contract_surface ... FAILED
+
+    failures:
+
+    failures:
+        implementation_rebind_adopts_only_the_finite_contract_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'implementation_rebind_adopts_only_the_finite_contract_surface' (557034) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.026s] (  41/2434) openwepp::assurance_v2_amendment_contract inspect_exposes_layered_identity_without_mutation
+  stdout ───
+
+    running 1 test
+    test inspect_exposes_layered_identity_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        inspect_exposes_layered_identity_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'inspect_exposes_layered_identity_without_mutation' (557076) panicked at tests/integration/assurance_v2_amendment_contract.rs:251:50:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  42/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_accepts_complete_owned_internal_source_set
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_accepts_complete_owned_internal_source_set ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_accepts_complete_owned_internal_source_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_accepts_complete_owned_internal_source_set' (557078) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.095s] (  43/2434) openwepp::assurance_dossier_build_contract public_builder_stays_zero_report_while_validation_admits_internal_v2
+  stdout ───
+
+    running 1 test
+    test public_builder_stays_zero_report_while_validation_admits_internal_v2 ... FAILED
+
+    failures:
+
+    failures:
+        public_builder_stays_zero_report_while_validation_admits_internal_v2
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'public_builder_stays_zero_report_while_validation_admits_internal_v2' (556965) panicked at tests/integration/assurance_dossier_build_contract.rs:38:10:
+    run public and internal-source validate CLI: Invalid("SHA-256 mismatch for identified source 'docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  44/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_admits_new_declared_external_local_content
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_admits_new_declared_external_local_content ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_admits_new_declared_external_local_content
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_admits_new_declared_external_local_content' (557136) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  45/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_drift_owned_by_another_report
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_drift_owned_by_another_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_drift_owned_by_another_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_drift_owned_by_another_report' (557135) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  46/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_invalid_new_external_sources_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_invalid_new_external_sources_without_mutation' (557153) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.040s] (  49/2434) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+  stdout ───
+
+    running 1 test
+    test new_report_admission_checks_applies_and_repeats_as_no_op ... FAILED
+
+    failures:
+
+    failures:
+        new_report_admission_checks_applies_and_repeats_as_no_op
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'new_report_admission_checks_applies_and_repeats_as_no_op' (557182) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.039s] (  51/2434) openwepp::assurance_v2_amendment_contract production_generation_chain_and_recovery_inspection_are_current
+  stdout ───
+
+    running 1 test
+    test production_generation_chain_and_recovery_inspection_are_current ... FAILED
+
+    failures:
+
+    failures:
+        production_generation_chain_and_recovery_inspection_are_current
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'production_generation_chain_and_recovery_inspection_are_current' (557196) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  53/2434) openwepp::assurance_v2_amendment_contract report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+  stdout ───
+
+    running 1 test
+    test report_source_adoption_rejects_noncanonical_unchanged_reset_repair ... FAILED
+
+    failures:
+
+    failures:
+        report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'report_source_adoption_rejects_noncanonical_unchanged_reset_repair' (557215) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.031s] (  55/2434) openwepp::assurance_v2_amendment_contract role_assignment_is_typed_receipted_and_idempotent
+  stdout ───
+
+    running 1 test
+    test role_assignment_is_typed_receipted_and_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        role_assignment_is_typed_receipted_and_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'role_assignment_is_typed_receipted_and_idempotent' (557229) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.033s] (  56/2434) openwepp::assurance_v2_amendment_contract stale_optional_generation_rejects_check_and_apply_without_writes
+  stdout ───
+
+    running 1 test
+    test stale_optional_generation_rejects_check_and_apply_without_writes ... FAILED
+
+    failures:
+
+    failures:
+        stale_optional_generation_rejects_check_and_apply_without_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'stale_optional_generation_rejects_check_and_apply_without_writes' (557231) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.622s] (  58/2434) openwepp::assurance_v2_assembly_contract canopy_named_and_all_builds_are_byte_equivalent_and_complete
+  stdout ───
+
+    running 1 test
+    test canopy_named_and_all_builds_are_byte_equivalent_and_complete ... FAILED
+
+    failures:
+
+    failures:
+        canopy_named_and_all_builds_are_byte_equivalent_and_complete
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.61s
+
+  stderr ───
+
+    thread 'canopy_named_and_all_builds_are_byte_equivalent_and_complete' (557312) panicked at tests/integration/assurance_v2_assembly_contract.rs:98:10:
+    build named canopy report: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  59/2434) openwepp::assurance_v2_assembly_contract malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+  stdout ───
+
+    running 1 test
+    test malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed' (557331) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  60/2434) openwepp::assurance_v2_assembly_contract manifest_markdown_metadata_is_escaped_without_creating_external_links
+  stdout ───
+
+    running 1 test
+    test manifest_markdown_metadata_is_escaped_without_creating_external_links ... FAILED
+
+    failures:
+
+    failures:
+        manifest_markdown_metadata_is_escaped_without_creating_external_links
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'manifest_markdown_metadata_is_escaped_without_creating_external_links' (557333) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  61/2434) openwepp::assurance_v2_assembly_contract mtime_changes_do_not_affect_assembly_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_changes_do_not_affect_assembly_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_changes_do_not_affect_assembly_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'mtime_changes_do_not_affect_assembly_bytes' (557335) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.569s] (  62/2434) openwepp::assurance_v2_assembly_contract real_cli_selects_v2_staging_without_weakening_zero_public_operations
+  stdout ───
+
+    running 1 test
+    test real_cli_selects_v2_staging_without_weakening_zero_public_operations ... FAILED
+
+    failures:
+
+    failures:
+        real_cli_selects_v2_staging_without_weakening_zero_public_operations
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.56s
+
+  stderr ───
+
+    thread 'real_cli_selects_v2_staging_without_weakening_zero_public_operations' (557337) panicked at tests/integration/assurance_v2_assembly_contract.rs:558:6:
+    build all reports through real CLI: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.966s] (  63/2434) openwepp::assurance_v2_assembly_contract real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+  stdout ───
+
+    running 1 test
+    test real_named_and_all_builds_are_deterministic_equivalent_and_checkable ... FAILED
+
+    failures:
+
+    failures:
+        real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.96s
+
+  stderr ───
+
+    thread 'real_named_and_all_builds_are_deterministic_equivalent_and_checkable' (557367) panicked at tests/integration/assurance_v2_assembly_contract.rs:37:10:
+    build all reports: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  66/2434) openwepp::assurance_v2_assembly_contract stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+  stdout ───
+
+    running 1 test
+    test stale_missing_unit_precision_orphan_and_figure_drift_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'stale_missing_unit_precision_orphan_and_figure_drift_fail_closed' (557484) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  70/2434) openwepp::assurance_v2_normalization_contract apply_rebinds_complete_graph_builds_and_is_idempotent
+  stdout ───
+
+    running 1 test
+    test apply_rebinds_complete_graph_builds_and_is_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        apply_rebinds_complete_graph_builds_and_is_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'apply_rebinds_complete_graph_builds_and_is_idempotent' (557494) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  71/2434) openwepp::assurance_v2_normalization_contract check_detects_converter_diff_without_writing
+  stdout ───
+
+    running 1 test
+    test check_detects_converter_diff_without_writing ... FAILED
+
+    failures:
+
+    failures:
+        check_detects_converter_diff_without_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'check_detects_converter_diff_without_writing' (557496) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   2.998s] (  72/2434) openwepp::assurance_v2_normalization_contract current_report_is_american_english_and_check_is_read_only
+  stdout ───
+
+    running 1 test
+    test current_report_is_american_english_and_check_is_read_only ... FAILED
+
+    failures:
+
+    failures:
+        current_report_is_american_english_and_check_is_read_only
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.99s
+
+  stderr ───
+
+    thread 'current_report_is_american_english_and_check_is_read_only' (557498) panicked at tests/integration/assurance_v2_normalization_contract.rs:28:10:
+    current production DRAFT is normalized: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] (  73/2434) openwepp::assurance_v2_normalization_contract equivalent_inputs_emit_identical_receipts
+  stdout ───
+
+    running 1 test
+    test equivalent_inputs_emit_identical_receipts ... FAILED
+
+    failures:
+
+    failures:
+        equivalent_inputs_emit_identical_receipts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'equivalent_inputs_emit_identical_receipts' (557552) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (  74/2434) openwepp::assurance_v2_normalization_contract lifecycle_review_and_packet_boundaries_fail_before_writing
+  stdout ───
+
+    running 1 test
+    test lifecycle_review_and_packet_boundaries_fail_before_writing ... FAILED
+
+    failures:
+
+    failures:
+        lifecycle_review_and_packet_boundaries_fail_before_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'lifecycle_review_and_packet_boundaries_fail_before_writing' (557554) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.051s] (  75/2434) openwepp::assurance_v2_planner_contract content_changes_select_expected_transitive_consumers
+  stdout ───
+
+    running 1 test
+    test content_changes_select_expected_transitive_consumers ... FAILED
+
+    failures:
+
+    failures:
+        content_changes_select_expected_transitive_consumers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'content_changes_select_expected_transitive_consumers' (557556) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.793s] (  76/2434) openwepp::assurance_v2_planner_contract current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+  stdout ───
+
+    running 1 test
+    test current_one_and_all_plans_are_equivalent_stable_and_cli_consumed ... FAILED
+
+    failures:
+
+    failures:
+        current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 3.78s
+
+  stderr ───
+
+    thread 'current_one_and_all_plans_are_equivalent_stable_and_cli_consumed' (557558) panicked at tests/integration/assurance_v2_planner_contract.rs:68:5:
+    assertion `left == right` failed
+      left: String("selected")
+     right: "current"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  77/2434) openwepp::assurance_v2_planner_contract malformed_authority_remains_an_explicit_blocker
+  stdout ───
+
+    running 1 test
+    test malformed_authority_remains_an_explicit_blocker ... FAILED
+
+    failures:
+
+    failures:
+        malformed_authority_remains_an_explicit_blocker
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'malformed_authority_remains_an_explicit_blocker' (557679) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  78/2434) openwepp::assurance_v2_planner_contract manifest_method_figure_review_and_software_changes_select_the_report
+  stdout ───
+
+    running 1 test
+    test manifest_method_figure_review_and_software_changes_select_the_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_method_figure_review_and_software_changes_select_the_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_method_figure_review_and_software_changes_select_the_report' (557681) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (  79/2434) openwepp::assurance_v2_planner_contract mtime_only_change_does_not_change_plan_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_only_change_does_not_change_plan_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_only_change_does_not_change_plan_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'mtime_only_change_does_not_change_plan_bytes' (557683) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  80/2434) openwepp::assurance_v2_planner_contract named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+  stdout ───
+
+    running 1 test
+    test named_selection_isolated_and_all_plan_does_not_select_unrelated_report ... FAILED
+
+    failures:
+
+    failures:
+        named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'named_selection_isolated_and_all_plan_does_not_select_unrelated_report' (557685) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  82/2434) openwepp::assurance_v2_planner_contract stale_consumer_cannot_mask_a_blocked_prerequisite
+  stdout ───
+
+    running 1 test
+    test stale_consumer_cannot_mask_a_blocked_prerequisite ... FAILED
+
+    failures:
+
+    failures:
+        stale_consumer_cannot_mask_a_blocked_prerequisite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'stale_consumer_cannot_mask_a_blocked_prerequisite' (557689) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  83/2434) openwepp::assurance_v2_planner_contract unavailable_declared_content_blocks_consumers_with_relative_reasons
+  stdout ───
+
+    running 1 test
+    test unavailable_declared_content_blocks_consumers_with_relative_reasons ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_declared_content_blocks_consumers_with_relative_reasons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'unavailable_declared_content_blocks_consumers_with_relative_reasons' (557691) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  84/2434) openwepp::assurance_v2_planner_contract unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+  stdout ───
+
+    running 1 test
+    test unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan' (557693) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  86/2434) openwepp::assurance_v2_publication_contract aliased_usersum_root_fails_closed
+  stdout ───
+
+    running 1 test
+    test aliased_usersum_root_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        aliased_usersum_root_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'aliased_usersum_root_fails_closed' (557801) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] (  87/2434) openwepp::assurance_v2_publication_contract all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+  stdout ───
+
+    running 1 test
+    test all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation ... FAILED
+
+    failures:
+
+    failures:
+        all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation' (557803) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  88/2434) openwepp::assurance_v2_publication_contract approval_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test approval_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        approval_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'approval_conflicts_and_release_mismatch_fail_before_publication' (557805) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] (  89/2434) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+  stdout ───
+
+    running 1 test
+    test authority_bound_byte_negative_matrix_is_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        authority_bound_byte_negative_matrix_is_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'authority_bound_byte_negative_matrix_is_fail_closed' (557807) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  90/2434) openwepp::assurance_v2_publication_contract bootstrap_empty_directory_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_empty_directory_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_empty_directory_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'bootstrap_empty_directory_fails_closed' (557809) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  91/2434) openwepp::assurance_v2_publication_contract bootstrap_unowned_readme_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_unowned_readme_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_unowned_readme_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'bootstrap_unowned_readme_fails_closed' (557811) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  92/2434) openwepp::assurance_v2_publication_contract canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+  stdout ───
+
+    running 1 test
+    test canonical_public_path_and_real_markdown_narrative_link_are_mandatory ... FAILED
+
+    failures:
+
+    failures:
+        canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'canonical_public_path_and_real_markdown_narrative_link_are_mandatory' (557813) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] (  94/2434) openwepp::assurance_v2_publication_contract concurrent_reader_observes_only_complete_old_or_new_report_bytes
+  stdout ───
+
+    running 1 test
+    test concurrent_reader_observes_only_complete_old_or_new_report_bytes ... FAILED
+
+    failures:
+
+    failures:
+        concurrent_reader_observes_only_complete_old_or_new_report_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'concurrent_reader_observes_only_complete_old_or_new_report_bytes' (557817) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (  96/2434) openwepp::assurance_v2_publication_contract every_precommit_fault_boundary_preserves_the_prior_public_generation
+  stdout ───
+
+    running 1 test
+    test every_precommit_fault_boundary_preserves_the_prior_public_generation ... FAILED
+
+    failures:
+
+    failures:
+        every_precommit_fault_boundary_preserves_the_prior_public_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'every_precommit_fault_boundary_preserves_the_prior_public_generation' (557831) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] (  97/2434) openwepp::assurance_v2_publication_contract in_review_source_cannot_publish
+  stdout ───
+
+    running 1 test
+    test in_review_source_cannot_publish ... FAILED
+
+    failures:
+
+    failures:
+        in_review_source_cannot_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'in_review_source_cannot_publish' (557833) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  98/2434) openwepp::assurance_v2_publication_contract missing_competence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_competence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_competence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'missing_competence_fails_closed' (557835) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  99/2434) openwepp::assurance_v2_publication_contract missing_independence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_independence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_independence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'missing_independence_fails_closed' (557837) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 100/2434) openwepp::assurance_v2_publication_contract missing_release_transfer_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_release_transfer_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_release_transfer_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'missing_release_transfer_fails_closed' (557839) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 101/2434) openwepp::assurance_v2_publication_contract multi_report_production_snapshot_replays_complete_authority
+  stdout ───
+
+    running 1 test
+    test multi_report_production_snapshot_replays_complete_authority ... FAILED
+
+    failures:
+
+    failures:
+        multi_report_production_snapshot_replays_complete_authority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'multi_report_production_snapshot_replays_complete_authority' (557841) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 102/2434) openwepp::assurance_v2_publication_contract multiply_linked_staging_bytes_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test multiply_linked_staging_bytes_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        multiply_linked_staging_bytes_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'multiply_linked_staging_bytes_fail_before_publication' (557843) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 103/2434) openwepp::assurance_v2_publication_contract named_publication_preserves_receipted_peer_and_all_mode_converges
+  stdout ───
+
+    running 1 test
+    test named_publication_preserves_receipted_peer_and_all_mode_converges ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_preserves_receipted_peer_and_all_mode_converges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'named_publication_preserves_receipted_peer_and_all_mode_converges' (557845) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] ( 104/2434) openwepp::assurance_v2_publication_contract named_publication_rejects_unreceipted_prior_catalog_entries
+  stdout ───
+
+    running 1 test
+    test named_publication_rejects_unreceipted_prior_catalog_entries ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_rejects_unreceipted_prior_catalog_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'named_publication_rejects_unreceipted_prior_catalog_entries' (557847) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 105/2434) openwepp::assurance_v2_publication_contract narrative_drift_fails_closed
+  stdout ───
+
+    running 1 test
+    test narrative_drift_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        narrative_drift_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'narrative_drift_fails_closed' (557849) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 107/2434) openwepp::assurance_v2_publication_contract receipt_preparation_is_reused_only_when_bytes_match
+  stdout ───
+
+    running 1 test
+    test receipt_preparation_is_reused_only_when_bytes_match ... FAILED
+
+    failures:
+
+    failures:
+        receipt_preparation_is_reused_only_when_bytes_match
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'receipt_preparation_is_reused_only_when_bytes_match' (557854) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 108/2434) openwepp::assurance_v2_publication_contract reconstructed_production_snapshot_passes_and_forged_roots_fail
+  stdout ───
+
+    running 1 test
+    test reconstructed_production_snapshot_passes_and_forged_roots_fail ... FAILED
+
+    failures:
+
+    failures:
+        reconstructed_production_snapshot_passes_and_forged_roots_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'reconstructed_production_snapshot_passes_and_forged_roots_fail' (557856) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 109/2434) openwepp::assurance_v2_publication_contract release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+  stdout ───
+
+    running 1 test
+    test release_driver_persists_verified_v2_artifacts_and_discovery_sidecar ... FAILED
+
+    failures:
+
+    failures:
+        release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'release_driver_persists_verified_v2_artifacts_and_discovery_sidecar' (557858) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.028s] ( 112/2434) openwepp::assurance_v2_publication_contract simultaneous_publishers_serialize_and_converge_on_one_generation
+  stdout ───
+
+    running 1 test
+    test simultaneous_publishers_serialize_and_converge_on_one_generation ... FAILED
+
+    failures:
+
+    failures:
+        simultaneous_publishers_serialize_and_converge_on_one_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'simultaneous_publishers_serialize_and_converge_on_one_generation' (557865) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] ( 113/2434) openwepp::assurance_v2_publication_contract special_files_on_public_and_immutable_surfaces_fail_closed
+  stdout ───
+
+    running 1 test
+    test special_files_on_public_and_immutable_surfaces_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        special_files_on_public_and_immutable_surfaces_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'special_files_on_public_and_immutable_surfaces_fail_closed' (557867) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 114/2434) openwepp::assurance_v2_publication_contract staging_fifo_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_fifo_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_fifo_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'staging_fifo_fails_closed' (557869) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 115/2434) openwepp::assurance_v2_publication_contract staging_symlink_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_symlink_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_symlink_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'staging_symlink_fails_closed' (557871) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 116/2434) openwepp::assurance_v2_publication_contract stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication' (557873) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 117/2434) openwepp::assurance_v2_publication_contract superseded_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test superseded_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        superseded_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'superseded_report_fails_closed' (557875) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 118/2434) openwepp::assurance_v2_publication_contract synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+  stdout ───
+
+    running 1 test
+    test synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it ... FAILED
+
+    failures:
+
+    failures:
+        synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it' (557877) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 119/2434) openwepp::assurance_v2_publication_contract withdrawn_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test withdrawn_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        withdrawn_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'withdrawn_report_fails_closed' (557879) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] ( 120/2434) openwepp::assurance_v2_publication_contract wrong_principal_kind_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_kind_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_kind_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'wrong_principal_kind_fails_closed' (557881) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 121/2434) openwepp::assurance_v2_publication_contract wrong_principal_role_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_role_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_role_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'wrong_principal_role_fails_closed' (557883) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 122/2434) openwepp::assurance_v2_publication_contract wrong_principal_trust_domain_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_trust_domain_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_trust_domain_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'wrong_principal_trust_domain_fails_closed' (557885) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.055s] ( 123/2434) openwepp::assurance_v2_source_contract every_record_family_has_executable_field_consumption
+  stdout ───
+
+    running 1 test
+    test every_record_family_has_executable_field_consumption ... FAILED
+
+    failures:
+
+    failures:
+        every_record_family_has_executable_field_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'every_record_family_has_executable_field_consumption' (557889) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.055s] ( 124/2434) openwepp::assurance_v2_source_contract content_schema_contract_and_report_versions_are_enforced
+  stdout ───
+
+    running 1 test
+    test content_schema_contract_and_report_versions_are_enforced ... FAILED
+
+    failures:
+
+    failures:
+        content_schema_contract_and_report_versions_are_enforced
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'content_schema_contract_and_report_versions_are_enforced' (557888) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.027s] ( 125/2434) openwepp::assurance_v2_source_contract named_validation_isolated_from_an_unselected_broken_report
+  stdout ───
+
+    running 1 test
+    test named_validation_isolated_from_an_unselected_broken_report ... FAILED
+
+    failures:
+
+    failures:
+        named_validation_isolated_from_an_unselected_broken_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'named_validation_isolated_from_an_unselected_broken_report' (557892) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.039s] ( 126/2434) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (557895) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 128/2434) openwepp::assurance_v2_source_contract real_source_and_cli_validate_named_and_all_deterministically
+  stdout ───
+
+    running 1 test
+    test real_source_and_cli_validate_named_and_all_deterministically ... FAILED
+
+    failures:
+
+    failures:
+        real_source_and_cli_validate_named_and_all_deterministically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'real_source_and_cli_validate_named_and_all_deterministically' (557917) panicked at tests/integration/assurance_v2_source_contract.rs:34:41:
+    validate all sources: Invalid("SHA-256 mismatch for identified source 'docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 131/2434) openwepp::assurance_v2_source_contract restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+  stdout ───
+
+    running 1 test
+    test restricted_evidence_and_draft_lifecycle_contradictions_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'restricted_evidence_and_draft_lifecycle_contradictions_fail_closed' (557923) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] ( 132/2434) openwepp::assurance_v2_source_contract schema_required_nullable_fields_cannot_be_omitted
+  stdout ───
+
+    running 1 test
+    test schema_required_nullable_fields_cannot_be_omitted ... FAILED
+
+    failures:
+
+    failures:
+        schema_required_nullable_fields_cannot_be_omitted
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'schema_required_nullable_fields_cannot_be_omitted' (557925) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] ( 133/2434) openwepp::assurance_v2_source_contract unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+  stdout ───
+
+    running 1 test
+    test unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed' (557927) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.006s] ( 815/2434) openwepp::mofe01_inter_ofe_route_contract mofe01_mi_hillslope_total_closure_contract_authority_is_present
+  stdout ───
+
+    running 1 test
+    test mofe01_mi_hillslope_total_closure_contract_authority_is_present ... FAILED
+
+    failures:
+
+    failures:
+        mofe01_mi_hillslope_total_closure_contract_authority_is_present
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'mofe01_mi_hillslope_total_closure_contract_authority_is_present' (638940) panicked at tests/integration/mofe01_inter_ofe_route_contract.rs:132:5:
+    SC-WATBAL-001 must carry M-I hillslope-total and scheduler-lifecycle closure authority
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (1251/2434) openwepp-assurance cli::tests::amendment_recovery_command_reaches_typed_backend
+  stdout ───
+
+    running 1 test
+    test cli::tests::amendment_recovery_command_reaches_typed_backend ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::amendment_recovery_command_reaches_typed_backend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (640058) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:
+    calculate implementation rebind: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.022s] (1252/2434) openwepp-assurance cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+  stdout ───
+
+    running 1 test
+    test cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (640061) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (1258/2434) openwepp-assurance v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+  stdout ───
+
+    running 1 test
+    test v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing ... FAILED
+
+    failures:
+
+    failures:
+        v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (640068) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:
+    copy exact v2 fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (1273/2434) openwepp-assurance v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (640110) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (1274/2434) openwepp-assurance v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::every_precommit_fault_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (640112) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (1275/2434) openwepp-assurance v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (640111) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.027s] (1285/2434) openwepp-assurance v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (640116) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1363/2434) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families
+  stdout ───
+
+    running 1 test
+    test direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families' (640289) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs:1512:22:
+    expected NegativeDirectValue for growth.et_demand_m, got Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (1569/2434) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (640895) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:242:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1570/2434) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (640901) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:198:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1738/2434) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context' (641235) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:38:10:
+    valid annual growth should execute: DirectDomainViolation { field: "growth.et_demand_m must equal finalized evapotranspiration demand" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1740/2434) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel' (641239) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:144:10:
+    winter annual sentinel gddmax should resolve through monthly climate: DirectDomainViolation { field: "growth.et_demand_m must equal finalized evapotranspiration demand" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1741/2434) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity' (641241) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:103:10:
+    valid perennial grazing growth should execute: DirectDomainViolation { field: "growth.et_demand_m must equal finalized evapotranspiration demand" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.051s] (2091/2434) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (641998) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:650:10:
+    native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime upstream span M-E4/M-I raw pre-day and actual-transfer provenance for active publication must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 324.731s] 2434 tests run: 2345 passed (1 slow), 89 failed, 33 skipped
+        FAIL [   0.024s] (  38/2434) openwepp::assurance_v2_amendment_contract attribution_check_is_read_only_and_apply_is_layer_proportional
+  stdout ───
+
+    running 1 test
+    test attribution_check_is_read_only_and_apply_is_layer_proportional ... FAILED
+
+    failures:
+
+    failures:
+        attribution_check_is_read_only_and_apply_is_layer_proportional
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'attribution_check_is_read_only_and_apply_is_layer_proportional' (556987) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  39/2434) openwepp::assurance_v2_amendment_contract implementation_rebind_adopts_only_the_finite_contract_surface
+  stdout ───
+
+    running 1 test
+    test implementation_rebind_adopts_only_the_finite_contract_surface ... FAILED
+
+    failures:
+
+    failures:
+        implementation_rebind_adopts_only_the_finite_contract_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'implementation_rebind_adopts_only_the_finite_contract_surface' (557034) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.026s] (  41/2434) openwepp::assurance_v2_amendment_contract inspect_exposes_layered_identity_without_mutation
+  stdout ───
+
+    running 1 test
+    test inspect_exposes_layered_identity_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        inspect_exposes_layered_identity_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'inspect_exposes_layered_identity_without_mutation' (557076) panicked at tests/integration/assurance_v2_amendment_contract.rs:251:50:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  42/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_accepts_complete_owned_internal_source_set
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_accepts_complete_owned_internal_source_set ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_accepts_complete_owned_internal_source_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_accepts_complete_owned_internal_source_set' (557078) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.095s] (  43/2434) openwepp::assurance_dossier_build_contract public_builder_stays_zero_report_while_validation_admits_internal_v2
+  stdout ───
+
+    running 1 test
+    test public_builder_stays_zero_report_while_validation_admits_internal_v2 ... FAILED
+
+    failures:
+
+    failures:
+        public_builder_stays_zero_report_while_validation_admits_internal_v2
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.09s
+
+  stderr ───
+
+    thread 'public_builder_stays_zero_report_while_validation_admits_internal_v2' (556965) panicked at tests/integration/assurance_dossier_build_contract.rs:38:10:
+    run public and internal-source validate CLI: Invalid("SHA-256 mismatch for identified source 'docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  44/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_admits_new_declared_external_local_content
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_admits_new_declared_external_local_content ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_admits_new_declared_external_local_content
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_admits_new_declared_external_local_content' (557136) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  45/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_drift_owned_by_another_report
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_drift_owned_by_another_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_drift_owned_by_another_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_drift_owned_by_another_report' (557135) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  46/2434) openwepp::assurance_v2_amendment_contract manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+  stdout ───
+
+    running 1 test
+    test manifest_adoption_rejects_invalid_new_external_sources_without_mutation ... FAILED
+
+    failures:
+
+    failures:
+        manifest_adoption_rejects_invalid_new_external_sources_without_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_adoption_rejects_invalid_new_external_sources_without_mutation' (557153) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.040s] (  49/2434) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+  stdout ───
+
+    running 1 test
+    test new_report_admission_checks_applies_and_repeats_as_no_op ... FAILED
+
+    failures:
+
+    failures:
+        new_report_admission_checks_applies_and_repeats_as_no_op
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'new_report_admission_checks_applies_and_repeats_as_no_op' (557182) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.039s] (  51/2434) openwepp::assurance_v2_amendment_contract production_generation_chain_and_recovery_inspection_are_current
+  stdout ───
+
+    running 1 test
+    test production_generation_chain_and_recovery_inspection_are_current ... FAILED
+
+    failures:
+
+    failures:
+        production_generation_chain_and_recovery_inspection_are_current
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'production_generation_chain_and_recovery_inspection_are_current' (557196) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  53/2434) openwepp::assurance_v2_amendment_contract report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+  stdout ───
+
+    running 1 test
+    test report_source_adoption_rejects_noncanonical_unchanged_reset_repair ... FAILED
+
+    failures:
+
+    failures:
+        report_source_adoption_rejects_noncanonical_unchanged_reset_repair
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'report_source_adoption_rejects_noncanonical_unchanged_reset_repair' (557215) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.031s] (  55/2434) openwepp::assurance_v2_amendment_contract role_assignment_is_typed_receipted_and_idempotent
+  stdout ───
+
+    running 1 test
+    test role_assignment_is_typed_receipted_and_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        role_assignment_is_typed_receipted_and_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'role_assignment_is_typed_receipted_and_idempotent' (557229) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.033s] (  56/2434) openwepp::assurance_v2_amendment_contract stale_optional_generation_rejects_check_and_apply_without_writes
+  stdout ───
+
+    running 1 test
+    test stale_optional_generation_rejects_check_and_apply_without_writes ... FAILED
+
+    failures:
+
+    failures:
+        stale_optional_generation_rejects_check_and_apply_without_writes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'stale_optional_generation_rejects_check_and_apply_without_writes' (557231) panicked at tests/integration/assurance_v2_amendment_contract.rs:1498:80:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.622s] (  58/2434) openwepp::assurance_v2_assembly_contract canopy_named_and_all_builds_are_byte_equivalent_and_complete
+  stdout ───
+
+    running 1 test
+    test canopy_named_and_all_builds_are_byte_equivalent_and_complete ... FAILED
+
+    failures:
+
+    failures:
+        canopy_named_and_all_builds_are_byte_equivalent_and_complete
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.61s
+
+  stderr ───
+
+    thread 'canopy_named_and_all_builds_are_byte_equivalent_and_complete' (557312) panicked at tests/integration/assurance_v2_assembly_contract.rs:98:10:
+    build named canopy report: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  59/2434) openwepp::assurance_v2_assembly_contract malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+  stdout ───
+
+    running 1 test
+    test malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed' (557331) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  60/2434) openwepp::assurance_v2_assembly_contract manifest_markdown_metadata_is_escaped_without_creating_external_links
+  stdout ───
+
+    running 1 test
+    test manifest_markdown_metadata_is_escaped_without_creating_external_links ... FAILED
+
+    failures:
+
+    failures:
+        manifest_markdown_metadata_is_escaped_without_creating_external_links
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'manifest_markdown_metadata_is_escaped_without_creating_external_links' (557333) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  61/2434) openwepp::assurance_v2_assembly_contract mtime_changes_do_not_affect_assembly_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_changes_do_not_affect_assembly_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_changes_do_not_affect_assembly_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'mtime_changes_do_not_affect_assembly_bytes' (557335) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.569s] (  62/2434) openwepp::assurance_v2_assembly_contract real_cli_selects_v2_staging_without_weakening_zero_public_operations
+  stdout ───
+
+    running 1 test
+    test real_cli_selects_v2_staging_without_weakening_zero_public_operations ... FAILED
+
+    failures:
+
+    failures:
+        real_cli_selects_v2_staging_without_weakening_zero_public_operations
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.56s
+
+  stderr ───
+
+    thread 'real_cli_selects_v2_staging_without_weakening_zero_public_operations' (557337) panicked at tests/integration/assurance_v2_assembly_contract.rs:558:6:
+    build all reports through real CLI: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   1.966s] (  63/2434) openwepp::assurance_v2_assembly_contract real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+  stdout ───
+
+    running 1 test
+    test real_named_and_all_builds_are_deterministic_equivalent_and_checkable ... FAILED
+
+    failures:
+
+    failures:
+        real_named_and_all_builds_are_deterministic_equivalent_and_checkable
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.96s
+
+  stderr ───
+
+    thread 'real_named_and_all_builds_are_deterministic_equivalent_and_checkable' (557367) panicked at tests/integration/assurance_v2_assembly_contract.rs:37:10:
+    build all reports: Invalid("report 'native-forest-canopy-phenology-evaluation' is not current and cannot be assembled")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (  66/2434) openwepp::assurance_v2_assembly_contract stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+  stdout ───
+
+    running 1 test
+    test stale_missing_unit_precision_orphan_and_figure_drift_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        stale_missing_unit_precision_orphan_and_figure_drift_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'stale_missing_unit_precision_orphan_and_figure_drift_fail_closed' (557484) panicked at tests/integration/assurance_v2_assembly_contract.rs:738:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  70/2434) openwepp::assurance_v2_normalization_contract apply_rebinds_complete_graph_builds_and_is_idempotent
+  stdout ───
+
+    running 1 test
+    test apply_rebinds_complete_graph_builds_and_is_idempotent ... FAILED
+
+    failures:
+
+    failures:
+        apply_rebinds_complete_graph_builds_and_is_idempotent
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'apply_rebinds_complete_graph_builds_and_is_idempotent' (557494) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  71/2434) openwepp::assurance_v2_normalization_contract check_detects_converter_diff_without_writing
+  stdout ───
+
+    running 1 test
+    test check_detects_converter_diff_without_writing ... FAILED
+
+    failures:
+
+    failures:
+        check_detects_converter_diff_without_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'check_detects_converter_diff_without_writing' (557496) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   2.998s] (  72/2434) openwepp::assurance_v2_normalization_contract current_report_is_american_english_and_check_is_read_only
+  stdout ───
+
+    running 1 test
+    test current_report_is_american_english_and_check_is_read_only ... FAILED
+
+    failures:
+
+    failures:
+        current_report_is_american_english_and_check_is_read_only
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 2.99s
+
+  stderr ───
+
+    thread 'current_report_is_american_english_and_check_is_read_only' (557498) panicked at tests/integration/assurance_v2_normalization_contract.rs:28:10:
+    current production DRAFT is normalized: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] (  73/2434) openwepp::assurance_v2_normalization_contract equivalent_inputs_emit_identical_receipts
+  stdout ───
+
+    running 1 test
+    test equivalent_inputs_emit_identical_receipts ... FAILED
+
+    failures:
+
+    failures:
+        equivalent_inputs_emit_identical_receipts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'equivalent_inputs_emit_identical_receipts' (557552) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (  74/2434) openwepp::assurance_v2_normalization_contract lifecycle_review_and_packet_boundaries_fail_before_writing
+  stdout ───
+
+    running 1 test
+    test lifecycle_review_and_packet_boundaries_fail_before_writing ... FAILED
+
+    failures:
+
+    failures:
+        lifecycle_review_and_packet_boundaries_fail_before_writing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'lifecycle_review_and_packet_boundaries_fail_before_writing' (557554) panicked at tests/integration/assurance_v2_normalization_contract.rs:250:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.051s] (  75/2434) openwepp::assurance_v2_planner_contract content_changes_select_expected_transitive_consumers
+  stdout ───
+
+    running 1 test
+    test content_changes_select_expected_transitive_consumers ... FAILED
+
+    failures:
+
+    failures:
+        content_changes_select_expected_transitive_consumers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'content_changes_select_expected_transitive_consumers' (557556) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.793s] (  76/2434) openwepp::assurance_v2_planner_contract current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+  stdout ───
+
+    running 1 test
+    test current_one_and_all_plans_are_equivalent_stable_and_cli_consumed ... FAILED
+
+    failures:
+
+    failures:
+        current_one_and_all_plans_are_equivalent_stable_and_cli_consumed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 3.78s
+
+  stderr ───
+
+    thread 'current_one_and_all_plans_are_equivalent_stable_and_cli_consumed' (557558) panicked at tests/integration/assurance_v2_planner_contract.rs:68:5:
+    assertion `left == right` failed
+      left: String("selected")
+     right: "current"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  77/2434) openwepp::assurance_v2_planner_contract malformed_authority_remains_an_explicit_blocker
+  stdout ───
+
+    running 1 test
+    test malformed_authority_remains_an_explicit_blocker ... FAILED
+
+    failures:
+
+    failures:
+        malformed_authority_remains_an_explicit_blocker
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'malformed_authority_remains_an_explicit_blocker' (557679) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  78/2434) openwepp::assurance_v2_planner_contract manifest_method_figure_review_and_software_changes_select_the_report
+  stdout ───
+
+    running 1 test
+    test manifest_method_figure_review_and_software_changes_select_the_report ... FAILED
+
+    failures:
+
+    failures:
+        manifest_method_figure_review_and_software_changes_select_the_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'manifest_method_figure_review_and_software_changes_select_the_report' (557681) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (  79/2434) openwepp::assurance_v2_planner_contract mtime_only_change_does_not_change_plan_bytes
+  stdout ───
+
+    running 1 test
+    test mtime_only_change_does_not_change_plan_bytes ... FAILED
+
+    failures:
+
+    failures:
+        mtime_only_change_does_not_change_plan_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'mtime_only_change_does_not_change_plan_bytes' (557683) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (  80/2434) openwepp::assurance_v2_planner_contract named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+  stdout ───
+
+    running 1 test
+    test named_selection_isolated_and_all_plan_does_not_select_unrelated_report ... FAILED
+
+    failures:
+
+    failures:
+        named_selection_isolated_and_all_plan_does_not_select_unrelated_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'named_selection_isolated_and_all_plan_does_not_select_unrelated_report' (557685) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  82/2434) openwepp::assurance_v2_planner_contract stale_consumer_cannot_mask_a_blocked_prerequisite
+  stdout ───
+
+    running 1 test
+    test stale_consumer_cannot_mask_a_blocked_prerequisite ... FAILED
+
+    failures:
+
+    failures:
+        stale_consumer_cannot_mask_a_blocked_prerequisite
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'stale_consumer_cannot_mask_a_blocked_prerequisite' (557689) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  83/2434) openwepp::assurance_v2_planner_contract unavailable_declared_content_blocks_consumers_with_relative_reasons
+  stdout ───
+
+    running 1 test
+    test unavailable_declared_content_blocks_consumers_with_relative_reasons ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_declared_content_blocks_consumers_with_relative_reasons
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'unavailable_declared_content_blocks_consumers_with_relative_reasons' (557691) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  84/2434) openwepp::assurance_v2_planner_contract unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+  stdout ───
+
+    running 1 test
+    test unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan ... FAILED
+
+    failures:
+
+    failures:
+        unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan' (557693) panicked at tests/integration/assurance_v2_planner_contract.rs:448:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  86/2434) openwepp::assurance_v2_publication_contract aliased_usersum_root_fails_closed
+  stdout ───
+
+    running 1 test
+    test aliased_usersum_root_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        aliased_usersum_root_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'aliased_usersum_root_fails_closed' (557801) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] (  87/2434) openwepp::assurance_v2_publication_contract all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+  stdout ───
+
+    running 1 test
+    test all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation ... FAILED
+
+    failures:
+
+    failures:
+        all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation' (557803) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  88/2434) openwepp::assurance_v2_publication_contract approval_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test approval_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        approval_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'approval_conflicts_and_release_mismatch_fail_before_publication' (557805) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] (  89/2434) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+  stdout ───
+
+    running 1 test
+    test authority_bound_byte_negative_matrix_is_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        authority_bound_byte_negative_matrix_is_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'authority_bound_byte_negative_matrix_is_fail_closed' (557807) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  90/2434) openwepp::assurance_v2_publication_contract bootstrap_empty_directory_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_empty_directory_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_empty_directory_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'bootstrap_empty_directory_fails_closed' (557809) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] (  91/2434) openwepp::assurance_v2_publication_contract bootstrap_unowned_readme_fails_closed
+  stdout ───
+
+    running 1 test
+    test bootstrap_unowned_readme_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        bootstrap_unowned_readme_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'bootstrap_unowned_readme_fails_closed' (557811) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  92/2434) openwepp::assurance_v2_publication_contract canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+  stdout ───
+
+    running 1 test
+    test canonical_public_path_and_real_markdown_narrative_link_are_mandatory ... FAILED
+
+    failures:
+
+    failures:
+        canonical_public_path_and_real_markdown_narrative_link_are_mandatory
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'canonical_public_path_and_real_markdown_narrative_link_are_mandatory' (557813) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] (  94/2434) openwepp::assurance_v2_publication_contract concurrent_reader_observes_only_complete_old_or_new_report_bytes
+  stdout ───
+
+    running 1 test
+    test concurrent_reader_observes_only_complete_old_or_new_report_bytes ... FAILED
+
+    failures:
+
+    failures:
+        concurrent_reader_observes_only_complete_old_or_new_report_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'concurrent_reader_observes_only_complete_old_or_new_report_bytes' (557817) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (  96/2434) openwepp::assurance_v2_publication_contract every_precommit_fault_boundary_preserves_the_prior_public_generation
+  stdout ───
+
+    running 1 test
+    test every_precommit_fault_boundary_preserves_the_prior_public_generation ... FAILED
+
+    failures:
+
+    failures:
+        every_precommit_fault_boundary_preserves_the_prior_public_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'every_precommit_fault_boundary_preserves_the_prior_public_generation' (557831) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] (  97/2434) openwepp::assurance_v2_publication_contract in_review_source_cannot_publish
+  stdout ───
+
+    running 1 test
+    test in_review_source_cannot_publish ... FAILED
+
+    failures:
+
+    failures:
+        in_review_source_cannot_publish
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'in_review_source_cannot_publish' (557833) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  98/2434) openwepp::assurance_v2_publication_contract missing_competence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_competence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_competence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'missing_competence_fails_closed' (557835) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] (  99/2434) openwepp::assurance_v2_publication_contract missing_independence_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_independence_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_independence_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'missing_independence_fails_closed' (557837) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 100/2434) openwepp::assurance_v2_publication_contract missing_release_transfer_fails_closed
+  stdout ───
+
+    running 1 test
+    test missing_release_transfer_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        missing_release_transfer_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'missing_release_transfer_fails_closed' (557839) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 101/2434) openwepp::assurance_v2_publication_contract multi_report_production_snapshot_replays_complete_authority
+  stdout ───
+
+    running 1 test
+    test multi_report_production_snapshot_replays_complete_authority ... FAILED
+
+    failures:
+
+    failures:
+        multi_report_production_snapshot_replays_complete_authority
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'multi_report_production_snapshot_replays_complete_authority' (557841) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 102/2434) openwepp::assurance_v2_publication_contract multiply_linked_staging_bytes_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test multiply_linked_staging_bytes_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        multiply_linked_staging_bytes_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'multiply_linked_staging_bytes_fail_before_publication' (557843) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 103/2434) openwepp::assurance_v2_publication_contract named_publication_preserves_receipted_peer_and_all_mode_converges
+  stdout ───
+
+    running 1 test
+    test named_publication_preserves_receipted_peer_and_all_mode_converges ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_preserves_receipted_peer_and_all_mode_converges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'named_publication_preserves_receipted_peer_and_all_mode_converges' (557845) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] ( 104/2434) openwepp::assurance_v2_publication_contract named_publication_rejects_unreceipted_prior_catalog_entries
+  stdout ───
+
+    running 1 test
+    test named_publication_rejects_unreceipted_prior_catalog_entries ... FAILED
+
+    failures:
+
+    failures:
+        named_publication_rejects_unreceipted_prior_catalog_entries
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'named_publication_rejects_unreceipted_prior_catalog_entries' (557847) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 105/2434) openwepp::assurance_v2_publication_contract narrative_drift_fails_closed
+  stdout ───
+
+    running 1 test
+    test narrative_drift_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        narrative_drift_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'narrative_drift_fails_closed' (557849) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 107/2434) openwepp::assurance_v2_publication_contract receipt_preparation_is_reused_only_when_bytes_match
+  stdout ───
+
+    running 1 test
+    test receipt_preparation_is_reused_only_when_bytes_match ... FAILED
+
+    failures:
+
+    failures:
+        receipt_preparation_is_reused_only_when_bytes_match
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'receipt_preparation_is_reused_only_when_bytes_match' (557854) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 108/2434) openwepp::assurance_v2_publication_contract reconstructed_production_snapshot_passes_and_forged_roots_fail
+  stdout ───
+
+    running 1 test
+    test reconstructed_production_snapshot_passes_and_forged_roots_fail ... FAILED
+
+    failures:
+
+    failures:
+        reconstructed_production_snapshot_passes_and_forged_roots_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'reconstructed_production_snapshot_passes_and_forged_roots_fail' (557856) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 109/2434) openwepp::assurance_v2_publication_contract release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+  stdout ───
+
+    running 1 test
+    test release_driver_persists_verified_v2_artifacts_and_discovery_sidecar ... FAILED
+
+    failures:
+
+    failures:
+        release_driver_persists_verified_v2_artifacts_and_discovery_sidecar
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'release_driver_persists_verified_v2_artifacts_and_discovery_sidecar' (557858) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.028s] ( 112/2434) openwepp::assurance_v2_publication_contract simultaneous_publishers_serialize_and_converge_on_one_generation
+  stdout ───
+
+    running 1 test
+    test simultaneous_publishers_serialize_and_converge_on_one_generation ... FAILED
+
+    failures:
+
+    failures:
+        simultaneous_publishers_serialize_and_converge_on_one_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'simultaneous_publishers_serialize_and_converge_on_one_generation' (557865) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.038s] ( 113/2434) openwepp::assurance_v2_publication_contract special_files_on_public_and_immutable_surfaces_fail_closed
+  stdout ───
+
+    running 1 test
+    test special_files_on_public_and_immutable_surfaces_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        special_files_on_public_and_immutable_surfaces_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'special_files_on_public_and_immutable_surfaces_fail_closed' (557867) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 114/2434) openwepp::assurance_v2_publication_contract staging_fifo_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_fifo_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_fifo_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'staging_fifo_fails_closed' (557869) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 115/2434) openwepp::assurance_v2_publication_contract staging_symlink_fails_closed
+  stdout ───
+
+    running 1 test
+    test staging_symlink_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        staging_symlink_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'staging_symlink_fails_closed' (557871) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 116/2434) openwepp::assurance_v2_publication_contract stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+  stdout ───
+
+    running 1 test
+    test stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication ... FAILED
+
+    failures:
+
+    failures:
+        stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication' (557873) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 117/2434) openwepp::assurance_v2_publication_contract superseded_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test superseded_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        superseded_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'superseded_report_fails_closed' (557875) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 118/2434) openwepp::assurance_v2_publication_contract synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+  stdout ───
+
+    running 1 test
+    test synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it ... FAILED
+
+    failures:
+
+    failures:
+        synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it' (557877) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 119/2434) openwepp::assurance_v2_publication_contract withdrawn_report_fails_closed
+  stdout ───
+
+    running 1 test
+    test withdrawn_report_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        withdrawn_report_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'withdrawn_report_fails_closed' (557879) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.034s] ( 120/2434) openwepp::assurance_v2_publication_contract wrong_principal_kind_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_kind_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_kind_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'wrong_principal_kind_fails_closed' (557881) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 121/2434) openwepp::assurance_v2_publication_contract wrong_principal_role_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_role_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_role_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'wrong_principal_role_fails_closed' (557883) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.035s] ( 122/2434) openwepp::assurance_v2_publication_contract wrong_principal_trust_domain_fails_closed
+  stdout ───
+
+    running 1 test
+    test wrong_principal_trust_domain_fails_closed ... FAILED
+
+    failures:
+
+    failures:
+        wrong_principal_trust_domain_fails_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'wrong_principal_trust_domain_fails_closed' (557885) panicked at tests/integration/assurance_v2_publication_contract.rs:1752:68:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.055s] ( 123/2434) openwepp::assurance_v2_source_contract every_record_family_has_executable_field_consumption
+  stdout ───
+
+    running 1 test
+    test every_record_family_has_executable_field_consumption ... FAILED
+
+    failures:
+
+    failures:
+        every_record_family_has_executable_field_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'every_record_family_has_executable_field_consumption' (557889) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.055s] ( 124/2434) openwepp::assurance_v2_source_contract content_schema_contract_and_report_versions_are_enforced
+  stdout ───
+
+    running 1 test
+    test content_schema_contract_and_report_versions_are_enforced ... FAILED
+
+    failures:
+
+    failures:
+        content_schema_contract_and_report_versions_are_enforced
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'content_schema_contract_and_report_versions_are_enforced' (557888) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.027s] ( 125/2434) openwepp::assurance_v2_source_contract named_validation_isolated_from_an_unselected_broken_report
+  stdout ───
+
+    running 1 test
+    test named_validation_isolated_from_an_unselected_broken_report ... FAILED
+
+    failures:
+
+    failures:
+        named_validation_isolated_from_an_unselected_broken_report
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'named_validation_isolated_from_an_unselected_broken_report' (557892) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.039s] ( 126/2434) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (557895) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.128s] ( 128/2434) openwepp::assurance_v2_source_contract real_source_and_cli_validate_named_and_all_deterministically
+  stdout ───
+
+    running 1 test
+    test real_source_and_cli_validate_named_and_all_deterministically ... FAILED
+
+    failures:
+
+    failures:
+        real_source_and_cli_validate_named_and_all_deterministically
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.12s
+
+  stderr ───
+
+    thread 'real_source_and_cli_validate_named_and_all_deterministically' (557917) panicked at tests/integration/assurance_v2_source_contract.rs:34:41:
+    validate all sources: Invalid("SHA-256 mismatch for identified source 'docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md'")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.036s] ( 131/2434) openwepp::assurance_v2_source_contract restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+  stdout ───
+
+    running 1 test
+    test restricted_evidence_and_draft_lifecycle_contradictions_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        restricted_evidence_and_draft_lifecycle_contradictions_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'restricted_evidence_and_draft_lifecycle_contradictions_fail_closed' (557923) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] ( 132/2434) openwepp::assurance_v2_source_contract schema_required_nullable_fields_cannot_be_omitted
+  stdout ───
+
+    running 1 test
+    test schema_required_nullable_fields_cannot_be_omitted ... FAILED
+
+    failures:
+
+    failures:
+        schema_required_nullable_fields_cannot_be_omitted
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'schema_required_nullable_fields_cannot_be_omitted' (557925) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] ( 133/2434) openwepp::assurance_v2_source_contract unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+  stdout ───
+
+    running 1 test
+    test unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed' (557927) panicked at tests/integration/assurance_v2_source_contract.rs:662:69:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 815/2434) openwepp::mofe01_inter_ofe_route_contract mofe01_mi_hillslope_total_closure_contract_authority_is_present
+  stdout ───
+
+    running 1 test
+    test mofe01_mi_hillslope_total_closure_contract_authority_is_present ... FAILED
+
+    failures:
+
+    failures:
+        mofe01_mi_hillslope_total_closure_contract_authority_is_present
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'mofe01_mi_hillslope_total_closure_contract_authority_is_present' (638940) panicked at tests/integration/mofe01_inter_ofe_route_contract.rs:132:5:
+    SC-WATBAL-001 must carry M-I hillslope-total and scheduler-lifecycle closure authority
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.024s] (1251/2434) openwepp-assurance cli::tests::amendment_recovery_command_reaches_typed_backend
+  stdout ───
+
+    running 1 test
+    test cli::tests::amendment_recovery_command_reaches_typed_backend ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::amendment_recovery_command_reaches_typed_backend
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'cli::tests::amendment_recovery_command_reaches_typed_backend' (640058) panicked at crates/openwepp-assurance/src/cli.rs:1271:18:
+    calculate implementation rebind: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.022s] (1252/2434) openwepp-assurance cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+  stdout ───
+
+    running 1 test
+    test cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths ... FAILED
+
+    failures:
+
+    failures:
+        cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths' (640061) panicked at crates/openwepp-assurance/src/cli.rs:1413:14:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (1258/2434) openwepp-assurance v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+  stdout ───
+
+    running 1 test
+    test v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing ... FAILED
+
+    failures:
+
+    failures:
+        v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing' (640068) panicked at crates/openwepp-assurance/src/v2/assembly.rs:2065:60:
+    copy exact v2 fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.021s] (1273/2434) openwepp-assurance v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation' (640110) panicked at crates/openwepp-assurance/src/v2/transaction.rs:710:65:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (1274/2434) openwepp-assurance v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::every_precommit_fault_preserves_the_active_generation ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::every_precommit_fault_preserves_the_active_generation
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::every_precommit_fault_preserves_the_active_generation' (640112) panicked at crates/openwepp-assurance/src/v2/transaction.rs:690:69:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.023s] (1275/2434) openwepp-assurance v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state' (640111) panicked at crates/openwepp-assurance/src/v2/transaction.rs:742:65:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.027s] (1285/2434) openwepp-assurance v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+  stdout ───
+
+    running 1 test
+    test v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members ... FAILED
+
+    failures:
+
+    failures:
+        v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members' (640116) panicked at crates/openwepp-assurance/src/v2/transaction.rs:771:65:
+    copy fixture: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1363/2434) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families
+  stdout ───
+
+    running 1 test
+    test direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::growth::cqr_row6_growth_tests::cqr_row6_equation_input_validation_covers_guard_families' (640289) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs:1512:22:
+    expected NegativeDirectValue for growth.et_demand_m, got Ok(())
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (1569/2434) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (640895) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:242:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1570/2434) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (640901) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:198:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1738/2434) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_annual_growth_phase_computes_mutates_downstream_shadow_and_r4n_context' (641235) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:38:10:
+    valid annual growth should execute: DirectDomainViolation { field: "growth.et_demand_m must equal finalized evapotranspiration demand" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (1740/2434) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_growth_resolves_annual_rotation_boundary_gddmax_sentinel' (641239) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:144:10:
+    winter annual sentinel gddmax should resolve through monthly climate: DirectDomainViolation { field: "growth.et_demand_m must equal finalized evapotranspiration demand" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (1741/2434) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r5d::r5d_perennial_growth_phase_supports_grazing_after_annual_phase_identity' (641241) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5d.rs:103:10:
+    valid perennial grazing growth should execute: DirectDomainViolation { field: "growth.et_demand_m must equal finalized evapotranspiration demand" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.051s] (2091/2434) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (641998) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:650:10:
+    native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime upstream span M-E4/M-I raw pre-day and actual-transfer provenance for active publication must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

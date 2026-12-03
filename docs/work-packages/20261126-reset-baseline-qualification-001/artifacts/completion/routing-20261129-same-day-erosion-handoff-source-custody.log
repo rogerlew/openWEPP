@@ -1,0 +1,555 @@
+argv: ['git', 'rev-parse', 'HEAD']
+exit: 0
+36c97783ae7186bed2bce225f790242627b5e374
+
+argv: ['git', 'status', '--short', '--', 'crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs', 'crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs']
+exit: 0
+ M crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+ M crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+
+argv: ['git', 'diff', '--check']
+exit: 0
+
+argv: ['git', 'diff', '--', 'crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs', 'crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs']
+exit: 0
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 7516c04c9..398a9341b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -374,7 +374,7 @@ impl DirectFrameExecutor {
+                     DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: frame.lanes.len() },
+                 )?;
+                 let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
+-                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing,
++                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing, None,
+                 )?;
+                 consume_row(&row, &day_frame)?;
+                 row_count = row_count.checked_add(1).ok_or(
+@@ -451,6 +451,8 @@ impl DirectFrameExecutor {
+         lane_count: usize,
+         counters: &mut DirectExecutionCounters,
+         build_day_input: &mut F,
++        pre_day_water_balances: &mut Vec<DirectPublicationPreDayWaterBalance>,
++        outgoing_transfers: &mut Vec<Option<DirectPublishedTransfer>>,
+     ) -> Result<
+         (
+             Vec<DirectDayFrame>,
+@@ -468,10 +470,31 @@ impl DirectFrameExecutor {
+     {
+         let mut day_frames: Vec<DirectDayFrame> = Vec::with_capacity(lane_count);
+         let mut day_inputs: Vec<DirectPublicationDayInput> = Vec::with_capacity(lane_count);
++        pre_day_water_balances.clear();
++        outgoing_transfers.clear();
+         for lane_index in 0..lane_count {
+             let day_input = build_day_input(frame, day_index, lane_index)?;
+             let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
+             Self::apply_publication_day_input(&mut day_frame, &day_input)?;
++            let raw_frost = day_frame.winter_frost_outcome.as_ref();
++            pre_day_water_balances.push(DirectPublicationPreDayWaterBalance {
++                depths_m: DirectPublicationPreDayWaterDepths {
++                    liquid: day_frame.water.soil_water_m,
++                    frozen: day_input.water_balance_pre_frozen_m.ok_or(
++                        DirectRuntimeError::MissingDirectUpstream {
++                            upstream: "runner frost pre-day authority",
++                        },
++                    )?,
++                    frost_net_liquid_delta: raw_frost
++                        .map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
++                    frost_exchange_frozen_before: raw_frost
++                        .map_or(0.0, |value| value.frwatc_frozen_water_before_m),
++                    frost_exchange_frozen_after: raw_frost
++                        .map_or(0.0, |value| value.frwatc_frozen_water_after_m),
++                    watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m),
++                    watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m),
++                },
++            });
+             Self::run_day_spans_hydrology(
+                 &mut day_frame,
+                 counters,
+@@ -480,10 +503,13 @@ impl DirectFrameExecutor {
+             .map_err(|source| {
+                 Self::day_execution_failure(&day_frame, lane_index, day_index, &source)
+             })?;
+-            if Self::publish_dynamic_transfer_to_downstream_with_ownership(frame, &day_frame, true)?.is_some()
+-            {
++            let outgoing = Self::publish_dynamic_transfer_to_downstream_with_ownership(
++                frame, &day_frame, true,
++            )?;
++            if outgoing.is_some() {
+                 counters.record_dynamic_transfer_publication();
+             }
++            outgoing_transfers.push(outgoing);
+             day_inputs.push(day_input);
+             day_frames.push(day_frame);
+         }
+@@ -542,6 +568,9 @@ impl DirectFrameExecutor {
+                 Some(Box::new(laned_active::DirectLanedActiveDayRouting {
+                     canopy_height_m_consumed: None,
+                     source_m3: 0.0,
++                    soil_release_m3: 0.0,
++                    solver_injected_m3: 0.0,
++                    solver_inflow_m3: 0.0,
+                     outlet_m3: 0.0,
+                     mesh_end_storage_m3: 0.0,
+                     clamp_m3: 0.0,
+@@ -568,9 +597,11 @@ impl DirectFrameExecutor {
+         lane_sources: &[laned_active::LanedActiveLaneSource],
+         day_index: usize,
+         window_s: Option<f64>,
++        routing_evidence: &mut Vec<DirectPublicationActiveRoutingEvidence>,
+     ) -> Result<laned_active::DirectLanedActiveDayBooks, DirectRuntimeError> {
+         let lane_count = frame.identity.lane_count;
+         let mut books = laned_active::DirectLanedActiveDayBooks::default();
++        routing_evidence.clear();
+         let mut upstream: Option<crate::ofe_routing::cascade::UpstreamHandoff> = None;
+         for lane_index in 0..lane_count {
+             let area_m2 = frame
+@@ -604,6 +635,20 @@ impl DirectFrameExecutor {
+                     Self::day_execution_failure(day_frame, lane_index, day_index, &source)
+                 })?;
+                 upstream = Some(handoff);
++                let routing = day_frame.laned_active_routing.as_deref().ok_or(
++                    DirectRuntimeError::MissingDirectUpstream {
++                        upstream: "active router solver ledger capture",
++                    },
++                )?;
++                routing_evidence.push(DirectPublicationActiveRoutingEvidence {
++                    active: true,
++                    soil_release_m3: routing.soil_release_m3,
++                    solver_injected_m3: routing.solver_injected_m3,
++                    solver_inflow_m3: routing.solver_inflow_m3,
++                    solver_outflow_m3: routing.outlet_m3,
++                    mesh_storage_delta_m3: routing.mesh_end_storage_m3,
++                    clamp_m3: routing.clamp_m3,
++                });
+             } else {
+                 Self::mark_laned_active_zero_source_lane(
+                     day_frame,
+@@ -614,6 +659,10 @@ impl DirectFrameExecutor {
+                     config.trace_enabled,
+                     &mut books,
+                 )?;
++                routing_evidence.push(DirectPublicationActiveRoutingEvidence {
++                    active: true,
++                    ..DirectPublicationActiveRoutingEvidence::default()
++                });
+             }
+         }
+         Ok(books)
+@@ -624,6 +673,10 @@ impl DirectFrameExecutor {
+         frame: &mut DirectRunFrame,
+         day_frames: &mut [DirectDayFrame],
+         day_inputs: &[DirectPublicationDayInput],
++        pre_day_water_balances: &[DirectPublicationPreDayWaterBalance],
++        outgoing_transfers: &[Option<DirectPublishedTransfer>],
++        routing_evidence: &[DirectPublicationActiveRoutingEvidence],
++        staged_rows: &mut Vec<DirectPublicationDayRow>,
+         books: &laned_active::DirectLanedActiveDayBooks,
+         summary: &mut laned_active::DirectLanedActiveRunSummary,
+         phase_plan: [DirectPhaseKind; DIRECT_PHASE_COUNT],
+@@ -637,6 +690,7 @@ impl DirectFrameExecutor {
+     {
+         let lane_count = frame.identity.lane_count;
+         let day_index = day_frames[0].day_index;
++        staged_rows.clear();
+         for lane_index in 0..lane_count {
+             let day_frame = &mut day_frames[lane_index];
+             day_frame
+@@ -668,20 +722,53 @@ impl DirectFrameExecutor {
+                         lane_index,
+                         lane_count: frame.lanes.len(),
+                     })?;
+-            let row =
+-                DirectPublicationDayRow::from_day_frame(day_frame, &day_inputs[lane_index], lane)?;
+-            consume_row(&row, day_frame)?;
+-            *row_count =
+-                row_count
+-                    .checked_add(1)
+-                    .ok_or(DirectRuntimeError::DirectDomainViolation {
+-                        field: "publication.row_count",
+-                    })?;
+-            if Self::publish_erosion_inflow_to_downstream(frame, &day_frames[lane_index])? {
++            let active_routing = *routing_evidence.get(lane_index).ok_or(
++                DirectRuntimeError::MissingDirectUpstream {
++                    upstream: "active router publication evidence",
++                },
++            )?;
++            let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
++                day_frame,
++                &day_inputs[lane_index],
++                lane,
++                *pre_day_water_balances.get(lane_index).ok_or(
++                    DirectRuntimeError::LaneIndexOutOfRange {
++                        lane_index,
++                        lane_count: pre_day_water_balances.len(),
++                    },
++                )?,
++                outgoing_transfers.get(lane_index).ok_or(
++                    DirectRuntimeError::LaneIndexOutOfRange {
++                        lane_index,
++                        lane_count: outgoing_transfers.len(),
++                    },
++                )?.clone(),
++                Some(active_routing),
++            )?;
++            staged_rows.push(row);
++            // E.3 is a same-day, lane-ordered dependency: publish lane N's
++            // completed erosion outflow before lane N+1 seeds and solves its
++            // erosion intake. The enclosing day rollback restores this
++            // provisional persistent mutation if later preflight fails.
++            if Self::publish_erosion_inflow_to_downstream(frame, day_frame)? {
+                 counters.record_dynamic_transfer_publication();
+             }
+-            frame.commit_day_frame(&day_frames[lane_index])?;
++        }
++        validate_active_publication_day_rows(staged_rows)?;
++        // All fallible internal mutations finish before callbacks. The caller
++        // owns any callback side effects; a callback error still rolls back
++        // this day's persistent run state in the enclosing day transaction.
++        for day_frame in day_frames.iter() {
++            frame.commit_day_frame(day_frame)?;
+             counters.record_day_frame_commit();
++            *row_count = row_count.checked_add(1).ok_or(
++                DirectRuntimeError::DirectDomainViolation {
++                    field: "publication.row_count",
++                },
++            )?;
++        }
++        for (row, day_frame) in staged_rows.iter().zip(day_frames.iter()) {
++            consume_row(row, day_frame)?;
+         }
+         Ok(())
+     }
+@@ -731,6 +818,13 @@ impl DirectFrameExecutor {
+             config.max_dt_s,
+             config.trace_enabled,
+         );
++        let lane_count = frame.identity.lane_count;
++        // Reused run-scope vectors retain raw publication provenance without
++        // enlarging the fixed `DirectDayFrame` or allocating trace records.
++        let mut pre_day_water_balances = Vec::with_capacity(lane_count);
++        let mut outgoing_transfers = Vec::with_capacity(lane_count);
++        let mut routing_evidence = Vec::with_capacity(lane_count);
++        let mut staged_rows = Vec::with_capacity(lane_count);
+ 
+         let transfer_span_report = frame.run_r3c_lane_transfer_span()?;
+         counters.record_span(
+@@ -742,8 +836,14 @@ impl DirectFrameExecutor {
+             transfer_span_report.compatibility_edge_invocation_count,
+         );
+ 
+-        let lane_count = frame.identity.lane_count;
+         for day_index in 0..frame.identity.day_count {
++            // Hydrology transfer and erosion-inflow helpers mutate lane-owned
++            // downstream operands before publication.  Retain the complete
++            // day-start lane state so any later validation/callback failure
++            // cannot expose a partial day through persistent run state.
++            let lanes_before_day = frame.lanes.clone();
++            let groundwater_before_day = frame.groundwater;
++            let day_result = (|| -> Result<(), DirectRuntimeError> {
+             // Phase 1: hydrology for every lane, in lane order, with the
+             // SURFACE transfer suppressed (router ownership) and the LATERAL
+             // transfer published unchanged.
+@@ -754,6 +854,8 @@ impl DirectFrameExecutor {
+                     lane_count,
+                     &mut counters,
+                     &mut build_day_input,
++                    &mut pre_day_water_balances,
++                    &mut outgoing_transfers,
+                 )?;
+ 
+             // The shared day window (rev-27 window row): last active source
+@@ -771,6 +873,7 @@ impl DirectFrameExecutor {
+                 &lane_sources,
+                 day_index,
+                 window_s,
++                &mut routing_evidence,
+             )?;
+ 
+             laned_active::laned_active_enforce_day_closure(day_index, &books, &mut summary)?;
+@@ -784,6 +887,10 @@ impl DirectFrameExecutor {
+                 frame,
+                 &mut day_frames,
+                 &day_inputs,
++                &pre_day_water_balances,
++                &outgoing_transfers,
++                &routing_evidence,
++                &mut staged_rows,
+                 &books,
+                 &mut summary,
+                 phase_plan,
+@@ -792,6 +899,13 @@ impl DirectFrameExecutor {
+                 &mut row_count,
+                 &mut consume_row,
+             )?;
++            Ok(())
++            })();
++            if let Err(error) = day_result {
++                frame.lanes = lanes_before_day;
++                frame.groundwater = groundwater_before_day;
++                return Err(error);
++            }
+         }
+         if row_count != expected_row_count {
+             return Err(DirectRuntimeError::PublicationRowCountMismatch {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+index 783ba7f2b..d498ae849 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+@@ -1,12 +1,13 @@
+ use crate::{
+     DirectEvapotranspirationComputeInputs, DirectEvapotranspirationPmetInputs, DirectExecutorMode,
+-    DirectFrameExecutor, DirectHydrologyProjectionInputs, DirectInfiltrationDepressionInputs,
+-    DirectLanedActiveConfig, DirectLanedActiveLaneConfig, DirectLanedActiveMeshPolicy,
+-    DirectLanedActiveTraceDetailFilter, DirectLiquidInputInputs, DirectPercolationInputs,
+-    DirectPublicationCalendarDay, DirectPublicationDayInput, DirectPublicationRunMetadata,
+-    DirectRunFrame, DirectRunIdentity, DirectRuntimeError, DirectSubsurfaceComputeInputs,
+-    DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState, DirectWb14HyetographInterval,
+-    DirectWb14InfiltrationProducerInputs,
++    DirectFrameExecutor, DirectGroundwaterAuthority, DirectHydrologyProjectionInputs,
++    DirectInfiltrationDepressionInputs, DirectLanedActiveConfig, DirectLanedActiveLaneConfig,
++    DirectLanedActiveMeshPolicy, DirectLanedActiveTraceDetailFilter, DirectLiquidInputInputs,
++    DirectPercolationInputs, DirectPublicationCalendarDay, DirectPublicationDayInput,
++    DirectPublicationRunMetadata, DirectRunFrame, DirectRunIdentity, DirectRuntimeError,
++    DirectSubsurfaceComputeInputs, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
++    DirectWave1OperandSeed, DirectWave1SlopeSegment, DirectWb14HyetographInterval,
++    DirectWb14InfiltrationProducerInputs, ErosionConsolidationBaselines, ErosionParticleClass,
+ };
+ 
+ fn active_config(lane_count: usize, trace_enabled: bool) -> DirectLanedActiveConfig {
+@@ -56,6 +57,7 @@ fn publication_day(theta_m: f64, wet: bool) -> DirectPublicationDayInput {
+     };
+     day.precipitation_m = if wet { 0.050 } else { 0.0 };
+     day.initial_soil_water_m = Some(theta_m);
++    day.water_balance_pre_frozen_m = Some(0.0);
+     day.liquid_input_inputs = Some(DirectLiquidInputInputs {
+         liquid_input_handoff_m: day.precipitation_m,
+     });
+@@ -148,6 +150,56 @@ fn metadata(name: &str) -> DirectPublicationRunMetadata {
+     }
+ }
+ 
++/// Enabled, nonzero Wave-1 production seed for the active two-lane E.3
++/// handoff regression. Lane 0 must publish its actual solved qout/qsout
++/// before lane 1 begins its same-day erosion solve.
++fn enabled_erosion_seed() -> DirectWave1OperandSeed {
++    let classes = core::array::from_fn(|index| ErosionParticleClass {
++        dia_m: [2.0e-6, 1.0e-5, 3.0e-5, 3.0e-4, 2.0e-4][index],
++        spg: [2.60, 2.65, 1.80, 1.60, 2.65][index],
++        frac: [0.05, 0.35, 0.25, 0.20, 0.15][index],
++        fall_m_s: [1.0e-6, 5.0e-5, 4.0e-4, 2.0e-2, 2.5e-2][index],
++        frcly: [1.0, 0.0, 0.4, 0.2, 0.0][index],
++        frslt: [0.0, 1.0, 0.6, 0.4, 0.0][index],
++        frsnd: [0.0, 0.0, 0.0, 0.4, 1.0][index],
++        frorg: [0.02, 0.0, 0.008, 0.004, 0.0][index],
++    });
++    DirectWave1OperandSeed {
++        enabled: true,
++        is_cropland: false,
++        segments: vec![DirectWave1SlopeSegment {
++            xu: 0.0,
++            xl: 1.0,
++            a: 0.0,
++            b: 1.0,
++        }],
++        slplen_m: 100.0,
++        efflen_m: 100.0,
++        cntlen_m: 100.0,
++        rspace_m: 1.0,
++        field_width_m: 30.0,
++        avg_slope: 0.30,
++        slpend: 0.30,
++        sand: 0.25,
++        ssasol: 6.0,
++        classes,
++        veleff_m_s: 0.005,
++        baselines: ErosionConsolidationBaselines {
++            kicrat: 1.0,
++            krcrat: 1.0,
++            tccrat: 1.0,
++            bconsd: 0.02,
++        },
++        kr_s_m: 5.0e-4,
++        ki: 1.0e6,
++        shcrit_pa: 1.0,
++        hmax_m: 0.0,
++        flivmx: 0.0,
++        random_roughness_m: 0.01,
++        initial_daydis: 100.0,
++    }
++}
++
+ #[test]
+ fn cqr_laned_active_publication_rejects_non_linear_topology_before_input_build() {
+     let identity = DirectRunIdentity::new(17, 501, 2, 1).expect("valid active identity");
+@@ -246,3 +298,170 @@ fn cqr_laned_active_positive_source_publication_routes_before_consumption() {
+     assert_eq!(summary.days_routed, 1);
+     assert!(summary.total_source_m3 > 0.0);
+ }
++
++#[test]
++fn cqr_laned_active_same_day_erosion_handoff_is_consumed_by_downstream_solve() {
++    let identity = DirectRunIdentity::new(17, 505, 2, 1).expect("valid active identity");
++    let mut frame = DirectRunFrame::skeleton(identity).expect("active frame");
++    frame.lanes[0].area_m2 = 100.0;
++    frame.lanes[1].area_m2 = 100.0;
++    frame.laned_active = Some(Box::new(active_config(2, false)));
++
++    let execution = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
++        .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
++            &mut frame,
++            metadata("cqr_active_same_day_erosion_handoff"),
++            |_, _, _| {
++                let mut day = publication_day(0.700, true);
++                let mut erosion = crate::DirectErosionInputs::zero();
++                // The production Wave-1 hourly continuity chain below is
++                // enabled by its operand seed; the retained pointwise arm is
++                // intentionally disabled for this executor-ordering test.
++                erosion.wave1_enabled = false;
++                *erosion.wave1_operand_seed = enabled_erosion_seed();
++                day.erosion_inputs = Some(erosion);
++                Ok(day)
++            },
++            |_, day_frame| {
++                if day_frame.lane_index == 1 {
++                    // This is the day frame handed to the completed downstream
++                    // solve, not the persistent lane intake after publication.
++                    // The old delayed publisher left this value absent here.
++                    let intake = day_frame
++                        .erosion_inflow_intake
++                        .as_ref()
++                        .expect("lane 2 erosion solve must consume lane 1 same-day handoff");
++                    assert!(
++                        intake.hourly_qout_m2_s.iter().any(|value| *value > 0.0),
++                        "lane 2 must consume lane 1's nonzero solved water outflow"
++                    );
++                    assert!(
++                        intake.hourly_qsout_kg_m_s.iter().any(|value| *value > 0.0),
++                        "lane 2 must consume lane 1's nonzero solved sediment outflow"
++                    );
++                }
++                Ok(())
++            },
++        )
++        .expect("two-lane active erosion stream");
++    assert_eq!(execution.row_count, 2);
++}
++
++#[test]
++fn cqr_laned_active_raw_operand_perturbation_has_no_callbacks_or_state_commit() {
++    let identity = DirectRunIdentity::new(17, 503, 2, 1).expect("valid identity");
++    let mut frame = DirectRunFrame::skeleton(identity).expect("active frame");
++    frame.lanes[0].area_m2 = 100.0;
++    frame.lanes[1].area_m2 = 100.0;
++    frame.laned_active = Some(Box::new(active_config(2, false)));
++    let lanes_before = frame.lanes.clone();
++    frame
++        .configure_groundwater(
++            DirectGroundwaterAuthority::linear_reservoir(0.001, 0.10, 0.20, 0.0)
++                .expect("valid groundwater authority"),
++        )
++        .expect("groundwater should configure");
++    let groundwater_before = frame.groundwater;
++    let mut callbacks = 0;
++    let error = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
++        .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
++            &mut frame,
++            metadata("cqr_active_raw_operand_perturbation"),
++            |_, _, lane_index| {
++                let mut day = publication_day(0.700, false);
++                if lane_index == 1 {
++                    // Raw pre-day frozen evidence is distinct from the
++                    // reconciled liquid store. Deliberately perturb only this
++                    // provenance operand: preflight must reject it before any
++                    // callback or persistent-state commit.
++                    day.water_balance_pre_frozen_m = Some(0.001);
++                }
++                Ok(day)
++            },
++            |_, _| {
++                callbacks += 1;
++                Ok(())
++            },
++        )
++        .expect_err("raw operand perturbation must precede callbacks");
++    assert!(matches!(
++        error,
++        DirectRuntimeError::DirectClosureToleranceExceeded { .. }
++    ));
++    assert_eq!(callbacks, 0);
++    assert_eq!(frame.lanes, lanes_before);
++    assert_eq!(frame.groundwater, groundwater_before);
++}
++
++#[test]
++fn cqr_laned_active_zero_source_multilane_callback_failure_commits_nothing() {
++    let identity = DirectRunIdentity::new(17, 504, 2, 1).expect("valid identity");
++    let mut frame = DirectRunFrame::skeleton(identity).expect("active frame");
++    frame.lanes[0].area_m2 = 100.0;
++    frame.lanes[1].area_m2 = 100.0;
++    frame.laned_active = Some(Box::new(active_config(2, false)));
++    let lanes_before = frame.lanes.clone();
++    frame
++        .configure_groundwater(
++            DirectGroundwaterAuthority::linear_reservoir(0.001, 0.10, 0.20, 0.0)
++                .expect("valid groundwater authority"),
++        )
++        .expect("groundwater should configure");
++    let groundwater_before = frame.groundwater;
++    let mut callbacks = 0;
++    let error = DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
++        .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
++            &mut frame,
++            metadata("cqr_active_callback_transaction"),
++            |_, _, _| Ok(publication_day(0.700, false)),
++            |_, _| {
++                callbacks += 1;
++                if callbacks == 2 {
++                    Err(DirectRuntimeError::DirectDomainViolation {
++                        field: "test.callback",
++                    })
++                } else {
++                    Ok(())
++                }
++            },
++        )
++        .expect_err("callback failure must precede commits");
++    assert!(matches!(
++        error,
++        DirectRuntimeError::DirectDomainViolation {
++            field: "test.callback"
++        }
++    ));
++    assert_eq!(callbacks, 2);
++    assert_eq!(frame.lanes, lanes_before);
++    assert_eq!(frame.groundwater, groundwater_before);
++}
++
++#[test]
++fn cqr_laned_active_zero_source_publishes_without_trace_capture() {
++    let identity = DirectRunIdentity::new(17, 502, 1, 1).expect("valid active identity");
++    let mut frame = DirectRunFrame::skeleton(identity).expect("active frame");
++    frame.lanes[0].area_m2 = 100.0;
++    frame.laned_active = Some(Box::new(active_config(1, false)));
++    let day_input = publication_day(0.700, false);
++    DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
++        .run_publication_stream_with_interleaved_day_inputs_and_day_frames(
++            &mut frame,
++            metadata("cqr_active_zero_source_trace_off"),
++            |_, _, _| Ok(day_input.clone()),
++            |row, _| {
++                assert!(row.water_balance.active_router_owned);
++                assert_eq!(row.water_balance.active_solver_injected_m3, 0.0);
++                assert_eq!(row.water_balance.active_mesh_storage_delta_m3, 0.0);
++                Ok(())
++            },
++        )
++        .expect("trace-off zero-source active stream");
++    assert!(
++        frame
++            .laned_active_summary
++            .as_ref()
++            .and_then(|summary| summary.trace_records.as_ref())
++            .is_none()
++    );
++}

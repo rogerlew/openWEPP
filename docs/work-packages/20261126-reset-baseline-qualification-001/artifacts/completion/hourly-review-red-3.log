@@ -1,0 +1,62 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:228:5
+    |
+227 | pub use evapotranspiration::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+228 |     DirectBaselineFin,
+    |     ^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.63s
+────────────
+ Nextest run ID 1a36ca5d-aa6b-4489-9f74-158d87894ac3 with nextest profile: full
+    Starting 11 tests across 1 binary (519 tests skipped)
+        FAIL [   0.005s] ( 6/11) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 529 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day' (2682393) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2169:9:
+    assertion `left == right` failed
+      left: DirectRuntimeAuditSnapshot { run_frame_constructions: 0, day_frame_constructions: 1, day_frame_commits: 0, executor_constructions: 0, skeleton_runs: 0, publication_capture_runs: 0, phase_view_constructions: 0, erod14_qin_clamped_events: 0, wave1_flux_refused_quanta: 0, phase_span_runs: 12, direct_phase_entries: 17, direct_compute_operations: 11, direct_state_mutations: 11, downstream_operand_productions: 11, shadow_projections: 11, compatibility_edge_invocations: 0, ksatadj_effective_conductivity_evaluations: 0 }
+     right: DirectRuntimeAuditSnapshot { run_frame_constructions: 0, day_frame_constructions: 1, day_frame_commits: 0, executor_constructions: 0, skeleton_runs: 0, publication_capture_runs: 0, phase_view_constructions: 0, erod14_qin_clamped_events: 0, wave1_flux_refused_quanta: 0, phase_span_runs: 0, direct_phase_entries: 0, direct_compute_operations: 0, direct_state_mutations: 0, downstream_operand_productions: 0, shadow_projections: 0, compatibility_edge_invocations: 0, ksatadj_effective_conductivity_evaluations: 0 }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.010s] 11 tests run: 10 passed, 1 failed, 519 skipped
+        FAIL [   0.005s] ( 6/11) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 529 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day' (2682393) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2169:9:
+    assertion `left == right` failed
+      left: DirectRuntimeAuditSnapshot { run_frame_constructions: 0, day_frame_constructions: 1, day_frame_commits: 0, executor_constructions: 0, skeleton_runs: 0, publication_capture_runs: 0, phase_view_constructions: 0, erod14_qin_clamped_events: 0, wave1_flux_refused_quanta: 0, phase_span_runs: 12, direct_phase_entries: 17, direct_compute_operations: 11, direct_state_mutations: 11, downstream_operand_productions: 11, shadow_projections: 11, compatibility_edge_invocations: 0, ksatadj_effective_conductivity_evaluations: 0 }
+     right: DirectRuntimeAuditSnapshot { run_frame_constructions: 0, day_frame_constructions: 1, day_frame_commits: 0, executor_constructions: 0, skeleton_runs: 0, publication_capture_runs: 0, phase_view_constructions: 0, erod14_qin_clamped_events: 0, wave1_flux_refused_quanta: 0, phase_span_runs: 0, direct_phase_entries: 0, direct_compute_operations: 0, direct_state_mutations: 0, downstream_operand_productions: 0, shadow_projections: 0, compatibility_edge_invocations: 0, ksatadj_effective_conductivity_evaluations: 0 }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

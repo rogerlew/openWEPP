@@ -1,0 +1,20 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-et-evidence/reconstruct_p313_et_v3.py"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "seconds": 0.2750513553619385,
+  "sha256": {
+    "reconstruct_p313_et_v3.py": "33f82f921b6eae232825a8a9cded8cbaa2c453e433e067d453cc3f4bf2d9494b",
+    "p313-et.jsonl": "763a3fce4958cbee5dd82713c3142b19cfd1c07379d6dc7c66d75167cef18288",
+    "capture-receipt.json": "d594ca407bd9d26ef408b59110d0a95d5c5bd9c80d65862601e1d70cd14ac31c",
+    "completion.json": "c863afaeeeb8bdb83d45e696b5a79ae59a1229d1579dd2bdf19337590124aa92",
+    "reconstruction-v3.json": "ecd4692953bb012c8abb096e626126ec8dee8f82a78612ffbdbe6144e9114147",
+    "observed-outputs/compatibility/manifest.json": "727e5d804990a64050f603361703954dd254cfdd4604269022538fd55f4ecf78",
+    "observed-outputs/compatibility/H313.water-balance-provenance.jsonl": "7f22dbdddb0e58a97a4864ddef857aed59ddd6421f365939f82a432f68eea331",
+    "observed-outputs/selected/manifest.json": "3572c08573e91547551bd42e2d8f01446f7de289054b2ddb56da3fd9aeab4f5b",
+    "observed-outputs/selected/H313.water-balance-provenance.jsonl": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd"
+  }
+}

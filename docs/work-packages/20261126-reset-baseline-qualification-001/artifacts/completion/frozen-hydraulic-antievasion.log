@@ -1,0 +1,2 @@
+{"cwd": "/workdir/openWEPP-ecohydrology-reset", "base": "b6a3f1d14", "argv": ["bash", "tools/release/check_authority_suite_antievasion.sh"]}
+PASS: authority suite anti-evasion checks passed.

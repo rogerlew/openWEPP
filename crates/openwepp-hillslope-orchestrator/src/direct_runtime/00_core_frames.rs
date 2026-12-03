@@ -162,13 +162,6 @@ pub struct DirectLaneConstructorInputs {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectSnowRuntimeCarry {
     pub runtime_swe_m: f64,
     pub runtime_depth_m: f64,
@@ -242,13 +235,6 @@ fn direct_snow_runtime_carry_from_winter_state(
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostRuntimeCarry {
     pub active_frost_coupling: bool,
     pub dfrost_m: f64,
@@ -283,13 +269,6 @@ pub struct DirectFrostRuntimeCarry {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostLayerShadowCarry {
     pub layer_index: usize,
     pub st_m: f64,
@@ -302,13 +281,6 @@ pub struct DirectFrostLayerShadowCarry {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostFineLayerCarry {
     pub layer_index: usize,
     pub fine_index: usize,
@@ -498,19 +470,14 @@ impl DirectLaneConstructorInputs {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectDayConstructorInputs {
     pub forcing: DirectDayForcing,
     pub normalization_inputs: DirectNormalizationInputs,
     pub interception_m: f64,
     pub storage_bounds_inputs: DirectStorageBoundsInputs,
-    pub decomposition_inputs: DirectDecompositionInputs,
+    /// Constructor payload shares its single allocation with the committed
+    /// frame, keeping the copied day-constructor envelope bounded.
+    pub decomposition_inputs: Box<DirectDecompositionInputs>,
     pub residue_partition_inputs: DirectResiduePartitionInputs,
     pub annual_growth_inputs: DirectGrowthInputs,
     pub perennial_growth_inputs: DirectGrowthInputs,
@@ -546,7 +513,7 @@ impl DirectDayConstructorInputs {
             normalization_inputs: DirectNormalizationInputs::zero(),
             interception_m: 0.0,
             storage_bounds_inputs: DirectStorageBoundsInputs::zero(),
-            decomposition_inputs: DirectDecompositionInputs::zero(),
+            decomposition_inputs: Box::new(DirectDecompositionInputs::zero()),
             residue_partition_inputs: DirectResiduePartitionInputs::zero(),
             annual_growth_inputs: DirectGrowthInputs::zero(),
             perennial_growth_inputs: DirectGrowthInputs::zero(),
@@ -578,6 +545,7 @@ impl DirectDayConstructorInputs {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectRunFrame {
+    no_irs_scope: Option<Box<no_irs_cap::BoundNoIrsScope>>,
     pub identity: DirectRunIdentity,
     pub lanes: Vec<DirectLaneFrame>,
     pub phase_plan: DirectPhasePlan,
@@ -586,18 +554,6 @@ pub struct DirectRunFrame {
     pub lane_transfer_downstream_operands: DirectRunTransferDownstreamOperands,
     pub lane_transfer_shadow_projection: Option<DirectRunTransferShadowProjection>,
     pub groundwater: DirectGroundwaterRunState,
-    /// Default-off native snow-free surface/depression and litter liquid.
-    /// `None` preserves the production lane exactly; shadow consumers must
-    /// provide a strict digest-bound state before requesting this owner.
-    pub surface_liquid_shadow: Option<Box<DirectSurfaceLiquidOwnedState>>,
-    /// Historical pre-V11 shadow attachment retained only by unit diagnostics.
-    #[cfg(test)]
-    pub snow_stage3_shadow: Option<Box<snow_stage3_shadow::DirectSnowStage3ShadowAttachment>>,
-    /// Default-off constitutive Stage-3/V11 attachment. Its candidate is
-    /// staged from a sealed 48-support forcing capability and installed only
-    /// at the scheduler commit boundary.
-    pub snow_stage3_v11_attachment:
-        Option<Box<crate::snow_stage3_v11_attachment::DirectSnowStage3V11ShadowAttachment>>,
     /// D15A (rev 27): the opt-in ACTIVE routing configuration. `Some` IS the
     /// activation selector inside the orchestrator (the runner sets it from
     /// `OPENWEPP_LANED_ACTIVE=1` after its fail-closed preflight); `None`
@@ -624,12 +580,9 @@ impl DirectRunFrame {
             lane_transfer_downstream_operands: DirectRunTransferDownstreamOperands::zero(),
             lane_transfer_shadow_projection: None,
             groundwater: DirectGroundwaterRunState::disabled(),
-            surface_liquid_shadow: None,
-            #[cfg(test)]
-            snow_stage3_shadow: None,
-            snow_stage3_v11_attachment: None,
             laned_active: None,
             laned_active_summary: None,
+            no_irs_scope: None,
         })
     }
 
@@ -656,12 +609,9 @@ impl DirectRunFrame {
             lane_transfer_downstream_operands: DirectRunTransferDownstreamOperands::zero(),
             lane_transfer_shadow_projection: None,
             groundwater: DirectGroundwaterRunState::disabled(),
-            surface_liquid_shadow: None,
-            #[cfg(test)]
-            snow_stage3_shadow: None,
-            snow_stage3_v11_attachment: None,
             laned_active: None,
             laned_active_summary: None,
+            no_irs_scope: None,
         })
     }
 
@@ -671,91 +621,6 @@ impl DirectRunFrame {
     ) -> Result<(), DirectRuntimeError> {
         let total_area_m2 = self.total_area_m2()?;
         self.groundwater = DirectGroundwaterRunState::from_authority(authority, total_area_m2)?;
-        Ok(())
-    }
-
-    pub fn configure_surface_liquid_shadow(
-        &mut self,
-        configuration: &DirectSurfaceLiquidConfiguration,
-        state: DirectSurfaceLiquidOwnedState,
-    ) -> Result<(), DirectSurfaceLiquidError> {
-        let (beginning_owner_sha256, attempted_owner_sha256) = surface_liquid_attachment_hashes(
-            configuration,
-            &state,
-            self.surface_liquid_shadow.as_deref(),
-        );
-        configuration
-            .preflight_schema_and_identity_structure()
-            .map_err(|error| {
-                surface_liquid_attachment_error(
-                    error,
-                    DirectSurfaceLiquidPhase::Configuration,
-                    surface_liquid_configuration_context(configuration, None),
-                    beginning_owner_sha256.clone(),
-                    attempted_owner_sha256.clone(),
-                )
-            })?;
-        validate_surface_liquid_frame_identities(
-            self.identity.run_id,
-            &self.lanes,
-            configuration,
-            beginning_owner_sha256.clone(),
-            attempted_owner_sha256.clone(),
-        )?;
-        state
-            .preflight_schema_and_identity_structure(configuration)
-            .map_err(|error| {
-                surface_liquid_attachment_error(
-                    error,
-                    DirectSurfaceLiquidPhase::Restart,
-                    surface_liquid_state_context(&state),
-                    beginning_owner_sha256.clone(),
-                    attempted_owner_sha256.clone(),
-                )
-            })?;
-        configuration.preflight_declared_digest().map_err(|error| {
-            surface_liquid_attachment_error(
-                error,
-                DirectSurfaceLiquidPhase::Configuration,
-                surface_liquid_configuration_context(configuration, None),
-                beginning_owner_sha256.clone(),
-                attempted_owner_sha256.clone(),
-            )
-        })?;
-        state.preflight_declared_digest().map_err(|error| {
-            surface_liquid_attachment_error(
-                error,
-                DirectSurfaceLiquidPhase::Restart,
-                surface_liquid_state_context(&state),
-                beginning_owner_sha256.clone(),
-                attempted_owner_sha256.clone(),
-            )
-        })?;
-        surface_liquid_attachment::validate_surface_liquid_frame_domains(
-            &self.lanes,
-            configuration,
-            beginning_owner_sha256.as_deref(),
-            attempted_owner_sha256.as_deref(),
-        )?;
-        configuration.validate().map_err(|error| {
-            surface_liquid_attachment_error(
-                error,
-                DirectSurfaceLiquidPhase::Configuration,
-                surface_liquid_configuration_context(configuration, None),
-                beginning_owner_sha256.clone(),
-                attempted_owner_sha256.clone(),
-            )
-        })?;
-        state.validate(configuration).map_err(|error| {
-            surface_liquid_attachment_error(
-                error,
-                DirectSurfaceLiquidPhase::Restart,
-                surface_liquid_state_context(&state),
-                beginning_owner_sha256,
-                attempted_owner_sha256,
-            )
-        })?;
-        self.surface_liquid_shadow = Some(Box::new(state));
         Ok(())
     }
 
@@ -829,7 +694,7 @@ impl DirectRunFrame {
         Ok(total_area_m2)
     }
 
-    pub(crate) fn seed_day_frame(
+    fn seed_day_frame(
         &self,
         lane_index: usize,
         day_index: usize,
@@ -848,6 +713,7 @@ impl DirectRunFrame {
                 lane_count: self.lanes.len(),
             })?;
         let mut day_frame = DirectDayFrame::seed(self.identity, lane_index, day_index)?;
+        day_frame.no_irs_context = no_irs_cap::day_context(self, lane, day_index);
         day_frame.upstream_area_ratio = lane.upstream_area_ratio;
         day_frame.water = lane.water.clone();
         day_frame.transfer = lane.transfer.clone();
@@ -1104,6 +970,7 @@ impl DirectRunFrame {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectLaneFrame {
+    last_successful_pmet_day: Option<usize>,
     pub lane_id: u32,
     pub upstream_lane_id: u32,
     pub downstream_lane_id: u32,
@@ -1136,6 +1003,23 @@ pub struct DirectLaneFrame {
 }
 
 impl DirectLaneFrame {
+    #[must_use]
+    pub const fn last_successful_pmet_day(&self) -> Option<usize> {
+        self.last_successful_pmet_day
+    }
+
+    /// Physical liquid inventory of the carried layers, independently of the
+    /// separately reconciled water scalar (INV-WATBAL-100).
+    pub fn raw_liquid_soil_water_m(&self) -> Result<f64, DirectRuntimeError> {
+        if self.subsurface_layers.is_empty() {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "persistent raw subsurface layers",
+            });
+        }
+        projection::aggregate_storage_from_layers(&self.subsurface_layers)
+            .map(|(liquid_m, _)| liquid_m)
+    }
+
     fn skeleton(lane_index: usize, lane_count: usize) -> Result<Self, DirectRuntimeError> {
         let lane_id = u32::try_from(lane_index + 1)
             .map_err(|_| DirectRuntimeError::LaneIdOverflow { lane_index })?;
@@ -1171,6 +1055,7 @@ impl DirectLaneFrame {
             frost_runtime_carry: None,
             erosion_runtime_carry: DirectErosionRuntimeCarry::inert(),
             day_inputs: Vec::new(),
+            last_successful_pmet_day: None,
         })
     }
 
@@ -1222,6 +1107,7 @@ impl DirectLaneFrame {
             erosion_runtime_carry: DirectErosionRuntimeCarry::inert(),
             erosion_inflow_intake: None,
             day_inputs: inputs.day_inputs,
+            last_successful_pmet_day: None,
         }
     }
 
@@ -1310,12 +1196,10 @@ impl DirectLaneFrame {
         self.erosion_runtime_carry = day_frame.erosion_runtime_carry;
         // E.3: the day consumed (or dropped) this lane's inflow intake.
         self.erosion_inflow_intake = None;
+        self.last_successful_pmet_day = day_frame.no_irs_pmet_cleanup_complete().then_some(day_frame.day_index);
         Ok(())
     }
 }
-
-#[cfg(test)]
-include!("00_core_frames_test_projection.rs");
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DirectErosionDailyConsumers {
@@ -1333,6 +1217,7 @@ pub struct DirectFrostDailyConsumers {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectDayFrame {
+    no_irs_context: Option<Box<no_irs_cap::NoIrsDayContext>>,
     pub identity: DirectRunIdentity,
     pub lane_index: usize,
     pub day_index: usize,
@@ -1344,6 +1229,9 @@ pub struct DirectDayFrame {
     /// DC01: WB14 per-hour infiltration-excess profile (INV-RUNOFFPART-031),
     /// set at R4K, consumed by the downstream surface-transfer publication.
     pub wb14_hourly_excess_m: [f64; 24],
+    /// Producer-timed current-law soil ingress, distinct from baseline fin.
+    pub wb14_hourly_infiltration_m: Option<Box<[f64; 24]>>,
+    pub wb14_hourly_depression_retention_m: Option<Box<[f64; 24]>>,
     /// SC-SED-001 1b-C: WB14 per-hour RAINFALL depth (m), the parallel of
     /// `wb14_hourly_excess_m`, set at R4K. Feeds the erosion `effint`
     /// (mean rainfall intensity over excess periods); unread until the
@@ -1377,7 +1265,8 @@ pub struct DirectDayFrame {
     pub storage_bounds: DirectStorageBoundsState,
     pub storage_bounds_downstream_operands: DirectStorageBoundsDownstreamOperands,
     pub storage_bounds_shadow_projection: Option<DirectStorageBoundsShadowProjection>,
-    pub decomposition_inputs: DirectDecompositionInputs,
+    /// Shares the constructor allocation with the committed frame.
+    pub decomposition_inputs: Box<DirectDecompositionInputs>,
     pub decomposition: DirectDecompositionState,
     pub decomposition_downstream_operands: DirectDecompositionDownstreamOperands,
     pub decomposition_shadow_projection: Option<DirectDecompositionShadowProjection>,
@@ -1428,7 +1317,7 @@ pub struct DirectDayFrame {
     pub subsurface_compute_inputs: DirectSubsurfaceComputeInputs,
     pub subsurface_compute: DirectSubsurfaceComputeState,
     pub subsurface_compute_downstream_operands: DirectSubsurfaceComputeDownstreamOperands,
-    pub subsurface_compute_shadow_projection: Option<DirectSubsurfaceComputeShadowProjection>,
+    pub subsurface_compute_shadow_projection: Option<Box<DirectSubsurfaceComputeShadowProjection>>,
     pub storage_input: DirectStorageInputState,
     pub storage_input_downstream_operands: DirectStorageInputDownstreamOperands,
     pub storage_input_shadow_projection: Option<DirectStorageInputShadowProjection>,
@@ -1506,6 +1395,7 @@ impl DirectDayFrame {
         DIRECT_AUDIT.record_day_frame_construction();
 
         Ok(Self {
+            no_irs_context: None,
             identity,
             lane_index,
             day_index,
@@ -1515,6 +1405,8 @@ impl DirectDayFrame {
             water: DirectWaterState::zero(),
             transfer: DirectTransferBuffers::zero(),
             wb14_hourly_excess_m: [0.0; 24],
+            wb14_hourly_infiltration_m: None,
+            wb14_hourly_depression_retention_m: None,
             wb14_hourly_rainfall_m: [0.0; 24],
             wat5_subhourly_requested: false,
             wat5_subhourly_generation: None,
@@ -1531,7 +1423,7 @@ impl DirectDayFrame {
             storage_bounds: DirectStorageBoundsState::zero(),
             storage_bounds_downstream_operands: DirectStorageBoundsDownstreamOperands::zero(),
             storage_bounds_shadow_projection: None,
-            decomposition_inputs: DirectDecompositionInputs::zero(),
+            decomposition_inputs: Box::new(DirectDecompositionInputs::zero()),
             decomposition: DirectDecompositionState::zero(),
             decomposition_downstream_operands: DirectDecompositionDownstreamOperands::zero(),
             decomposition_shadow_projection: None,
@@ -2335,11 +2227,6 @@ fn validate_direct_snow_lane_state(
             .map_err(|_| DirectRuntimeError::DirectDomainViolation {
                 field: direct_snow_lane_validation_field(prefix, "snow_albedo_state"),
             })?;
-        if state.runtime_swe_m <= 1.0e-9 || state.runtime_depth_m <= 1.0e-9 {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: direct_snow_lane_validation_field(prefix, "snow_albedo_state"),
-            });
-        }
     }
     validate_direct_snow_layers(prefix, state)?;
     Ok(())
@@ -2363,40 +2250,12 @@ fn validate_direct_snow_layers(
             ("layers.thickness_m", layer.thickness_m),
             ("layers.density_kg_m3", layer.density_kg_m3),
             ("layers.settle_day_count", layer.settle_day_count),
-            ("layers.liquid_water_m", layer.liquid_water_m),
-            ("layers.cold_content_j_m2", layer.cold_content_j_m2),
-            ("layers.refrozen_liquid_m", layer.refrozen_liquid_m),
         ] {
             validate_nonnegative_direct_m(direct_snow_lane_validation_field(prefix, field), value)?;
         }
-        validate_finite(
-            direct_snow_lane_validation_field(prefix, "layers.temperature_c"),
-            layer.temperature_c,
-        )?;
         if layer.density_kg_m3 > 522.0 {
             return Err(DirectRuntimeError::DirectDomainViolation {
                 field: direct_snow_lane_validation_field(prefix, "layers.density_kg_m3"),
-            });
-        }
-        if layer.mass_swe_m > LAYER_CLOSURE_TOLERANCE_M
-            && layer.thickness_m > LAYER_CLOSURE_TOLERANCE_M
-        {
-            let reconstructed_density = layer.mass_swe_m * 1_000.0 / layer.thickness_m;
-            if (layer.density_kg_m3 - reconstructed_density).abs() > 1.0e-4 {
-                return Err(DirectRuntimeError::DirectDomainViolation {
-                    field: direct_snow_lane_validation_field(prefix, "layers.density_kg_m3"),
-                });
-            }
-        } else if layer.mass_swe_m > LAYER_CLOSURE_TOLERANCE_M
-            || layer.thickness_m > LAYER_CLOSURE_TOLERANCE_M
-        {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: direct_snow_lane_validation_field(prefix, "layers.density_kg_m3"),
-            });
-        }
-        if layer.liquid_water_m > layer.mass_swe_m || layer.refrozen_liquid_m > layer.mass_swe_m {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: direct_snow_lane_validation_field(prefix, "layers.liquid_water_m"),
             });
         }
         layer_swe_sum_m += layer.mass_swe_m;
@@ -2418,12 +2277,6 @@ fn validate_direct_snow_layers(
     {
         return Err(DirectRuntimeError::DirectDomainViolation {
             field: direct_snow_lane_validation_field(prefix, "layers"),
-        });
-    }
-    let aggregate_density_kg_m3 = state.runtime_swe_m * 1_000.0 / state.runtime_depth_m;
-    if (state.runtime_density_kg_m3 - aggregate_density_kg_m3).abs() > 1.0e-4 {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: direct_snow_lane_validation_field(prefix, "runtime_density_kg_m3"),
         });
     }
     Ok(())
@@ -2488,93 +2341,7 @@ fn validate_direct_frost_runtime_carry(
 ) -> Result<(), DirectRuntimeError> {
     validate_direct_frost_runtime_scalar_carry(carry)?;
     validate_direct_frost_runtime_layer_shadows(carry)?;
-    validate_direct_frost_runtime_fine_layers(carry)?;
-    validate_direct_frost_runtime_structure(carry)
-}
-
-fn validate_direct_frost_runtime_structure(
-    carry: &DirectFrostRuntimeCarry,
-) -> Result<(), DirectRuntimeError> {
-    let expected_fine_layer_count =
-        crate::hydrology::Wb11HydrologyKernel::diagnostic_count_to_f64(carry.fine_layers.len());
-    if carry.total_fine_layer_count.to_bits() != expected_fine_layer_count.to_bits() {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "constructor.frost_runtime_carry.total_fine_layer_count",
-        });
-    }
-    if carry.layer_shadows.is_empty() != carry.fine_layers.is_empty() {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "constructor.frost_runtime_carry.layer_shadow.layer_index",
-        });
-    }
-    if carry
-        .layer_shadows
-        .windows(2)
-        .any(|pair| pair[0].layer_index >= pair[1].layer_index)
-    {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "constructor.frost_runtime_carry.layer_shadow.layer_index",
-        });
-    }
-    let mut prior: Option<(usize, usize)> = None;
-    for fine in &carry.fine_layers {
-        if !carry.layer_shadows.is_empty()
-            && carry
-                .layer_shadows
-                .binary_search_by_key(&fine.layer_index, |layer| layer.layer_index)
-                .is_err()
-        {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "constructor.frost_runtime_carry.fine_layer.layer_index",
-            });
-        }
-        let expected_fine_index = match prior {
-            Some((layer_index, fine_index)) if layer_index == fine.layer_index => fine_index
-                .checked_add(1)
-                .ok_or(DirectRuntimeError::DirectDomainViolation {
-                    field: "constructor.frost_runtime_carry.fine_layer.fine_index",
-                })?,
-            Some((layer_index, _)) if layer_index < fine.layer_index => 1,
-            None => 1,
-            _ => {
-                return Err(DirectRuntimeError::DirectDomainViolation {
-                    field: "constructor.frost_runtime_carry.fine_layer.layer_index",
-                });
-            }
-        };
-        if fine.fine_index != expected_fine_index {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "constructor.frost_runtime_carry.fine_layer.fine_index",
-            });
-        }
-        prior = Some((fine.layer_index, fine.fine_index));
-    }
-    if carry.layer_shadows.iter().any(|layer| {
-        !carry
-            .fine_layers
-            .iter()
-            .any(|fine| fine.layer_index == layer.layer_index)
-    }) {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "constructor.frost_runtime_carry.layer_shadow.layer_index",
-        });
-    }
-    Ok(())
-}
-
-/// Validate the complete persisted winter domain before a production lane is consumed.
-pub(crate) fn validate_direct_production_winter_lane_domain(
-    lane: &DirectLaneFrame,
-) -> Result<(), DirectRuntimeError> {
-    validate_direct_snow_lane_state("constructor.winter_column.snow", &lane.winter_column.snow)?;
-    if let Some(carry) = &lane.snow_runtime_carry {
-        validate_direct_snow_runtime_carry(carry)?;
-    }
-    validate_direct_frost_runtime_carry(&lane.winter_column.frost.clone().into())?;
-    if let Some(carry) = &lane.frost_runtime_carry {
-        validate_direct_frost_runtime_carry(carry)?;
-    }
-    Ok(())
+    validate_direct_frost_runtime_fine_layers(carry)
 }
 
 fn validate_direct_frost_runtime_scalar_carry(
@@ -2774,10 +2541,9 @@ fn validate_direct_evapotranspiration_compute_inputs(
         "constructor.et.same_pass_infiltration_m",
         inputs.same_pass_infiltration_m,
     )?;
-    validate_nonnegative_direct_m(
-        "constructor.et.outside_water_depth_m",
-        inputs.outside_water_depth_m,
-    )?;
+    if let Some(fin) = inputs.baseline_fin {
+        validate_finite("constructor.et.baseline_fin", fin.metres())?;
+    }
     validate_nonnegative_direct_m("constructor.et.root_depth_m", inputs.root_depth_m)?;
     validate_finite("constructor.et.plant_tolerance", inputs.plant_tolerance)?;
     if let Some(stage) = inputs.stage_state {

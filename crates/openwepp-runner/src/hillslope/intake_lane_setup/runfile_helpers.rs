@@ -128,11 +128,6 @@ pub(crate) fn parse_runfile_execution_config(
         runfile.inputs.pmetpara.as_deref(),
         "inputs.pmetpara",
     )?;
-    let snow_stage3_v11_owner_seed_path = resolve_optional_runfile_path(
-        run_file_path,
-        runfile.inputs.snow_stage3_v11_owner_seed.as_deref(),
-        "inputs.snow_stage3_v11_owner_seed",
-    )?;
     if !legacy_sidecar_discovery
         && let Some(path) = pmetpara_path.as_ref()
         && !path.is_file()
@@ -147,7 +142,9 @@ pub(crate) fn parse_runfile_execution_config(
     }
 
     Ok(RunfileExecutionConfig {
+        schema: runfile.schema,
         run_name: runfile.run_name,
+        interception_biomass_mode: runfile.interception_biomass_mode,
         soil_path,
         management_path,
         slope_path,
@@ -156,7 +153,6 @@ pub(crate) fn parse_runfile_execution_config(
         sidecar_overrides: RunfileSidecarOverrides {
             wepp_ui: runfile.inputs.wepp_ui,
             pmetpara_path,
-            snow_stage3_v11_owner_seed_path,
             snow: runfile.inputs.snow,
             frost: runfile.inputs.frost,
         },
@@ -324,4 +320,82 @@ pub(crate) fn optional_sidecar_binding_path(
         .iter()
         .find(|binding| binding.sidecar_id.as_str() == sidecar_id)
         .map(|binding| binding.resolved_path.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn document(extra: &str) -> String {
+        format!(
+            r#"schema = "openwepp-hillslope-runfile-v1"
+run_name = "fixture"
+unit_system = "metric"
+{extra}
+[inputs]
+soil = "soil.sol"
+management = "management.man"
+slope = "slope.slp"
+climate = "climate.cli"
+[outputs]
+pass = "pass.out"
+loss = "loss.out"
+"#
+        )
+    }
+
+    #[test]
+    fn runfile_v1_rejects_unknown_top_level_control_surface() {
+        let result =
+            toml::from_str::<HillslopeRunfileDocument>(&document("irrigation = \"hidden\""));
+        assert!(
+            result
+                .expect_err("unknown top key")
+                .to_string()
+                .contains("unknown field `irrigation`")
+        );
+    }
+
+    #[test]
+    fn runfile_v1_rejects_unknown_input_control_surface() {
+        let payload = document("").replace("[inputs]", "[inputs]\nirrigation = \"hidden\"");
+        let result = toml::from_str::<HillslopeRunfileDocument>(&payload);
+        assert!(
+            result
+                .expect_err("unknown input key")
+                .to_string()
+                .contains("unknown field `irrigation`")
+        );
+    }
+
+    #[test]
+    fn runfile_v1_accepts_documented_control_surface() {
+        assert!(toml::from_str::<HillslopeRunfileDocument>(&document("")).is_ok());
+    }
+
+    #[test]
+    fn runfile_v1_accepts_explicit_interception_biomass_modes() {
+        for mode in ["compatibility_vdmt", "baseline_idat_tlive"] {
+            assert!(
+                toml::from_str::<HillslopeRunfileDocument>(&document(&format!(
+                    "interception_biomass_mode = \"{mode}\""
+                )))
+                .is_ok(),
+                "mode {mode} must be admitted by strict-v1 parsing"
+            );
+        }
+    }
+
+    #[test]
+    fn runfile_v1_rejects_unknown_interception_biomass_mode() {
+        let result = toml::from_str::<HillslopeRunfileDocument>(&document(
+            "interception_biomass_mode = \"numeric_fallback\"",
+        ));
+        assert!(
+            result
+                .expect_err("unknown biomass mode")
+                .to_string()
+                .contains("unknown variant `numeric_fallback`")
+        );
+    }
 }

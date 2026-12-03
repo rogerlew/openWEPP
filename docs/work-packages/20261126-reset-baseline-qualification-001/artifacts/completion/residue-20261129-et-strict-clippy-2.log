@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: binding's name is too similar to existing binding
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:318:9
+    |
+318 |     let etkr = 1.0; // fixed wet vector; avoids claiming the unowned soil-term migration.
+    |         ^^^^
+    |
+note: existing binding defined here
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:317:9
+    |
+317 |     let etke = kcbadj * (-0.45 * low_et.leaf_area_index).exp();
+    |         ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+    = note: `-D clippy::similar-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::similar_names)]`
+
+error: manual implementation of `midpoint` which can overflow
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:305:11
+    |
+305 |         * (((forcing.tmax_c + 273.2).powi(4) + (forcing.tmin_c + 273.2).powi(4)) / 2.0)
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `f64::midpoint` instead: `f64::midpoint((forcing.tmax_c + 273.2).powi(4), (forcing.tmin_c + 273.2).powi(4))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+    = note: `-D clippy::manual-midpoint` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_midpoint)]`
+
+error: this function has too many lines (128/100)
+   --> crates/openwepp-runner/src/hillslope/03_tests.rs:459:5
+    |
+459 |     fn native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed() {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: manual implementation of `midpoint` which can overflow
+   --> crates/openwepp-runner/src/hillslope/03_tests.rs:527:19
+    |
+527 |                 * (((forcing.tmax_c + 273.2).powi(4) + (forcing.tmin_c + 273.2).powi(4)) / 2.0)
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: use `f64::midpoint` instead: `f64::midpoint((forcing.tmax_c + 273.2).powi(4), (forcing.tmin_c + 273.2).powi(4))`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_midpoint
+
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors

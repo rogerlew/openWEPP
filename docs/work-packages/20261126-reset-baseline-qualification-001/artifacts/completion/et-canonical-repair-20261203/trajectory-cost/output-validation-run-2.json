@@ -1,0 +1,20 @@
+{
+  "protocol": "selected-p313-2191-raw-output-v1",
+  "pass": true,
+  "storage_operand": "storage_post_layers_mm",
+  "tolerance_mm": 1e-11,
+  "jsonl_rows": 2191,
+  "chronology_exact": true,
+  "ofe_ids": [
+    1
+  ],
+  "numeric_values_finite": true,
+  "inactive_single_ofe_v2": true,
+  "parquet_rows": {
+    "trajectory.wat.parquet": 2191,
+    "trajectory.pass.parquet": 2191
+  },
+  "max_abs_raw_closure_mm": 1.4210854715202004e-13,
+  "max_abs_physical_liquid_carry_mm": 0.0,
+  "max_abs_physical_frozen_carry_mm": 0.0
+}

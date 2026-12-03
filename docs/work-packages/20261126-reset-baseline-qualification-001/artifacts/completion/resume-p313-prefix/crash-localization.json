@@ -1,0 +1,28 @@
+{
+  "status": "STATIC-ATTRIBUTED",
+  "scope": "read-only localization after retained pre-chronology failures",
+  "source": {
+    "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+    "file": "src/outfil.for",
+    "outfil_lines": "190-211",
+    "format_lines": "618-654"
+  },
+  "path": [
+    "outfil.for:190 selects water balance output from stdin Yes",
+    "outfil.for:195 opens unit 35",
+    "outfil.for:199-208 writes formats 1400 then 1500",
+    "outfil.for:648-654 includes the FORMAT 1500 continuation that gfortran warned has missing commas"
+  ],
+  "primary_evidence": {
+    "build_warning": "build-attempt-2.stderr reports legacy missing-comma FORMAT warnings at outfil.for:649 and :687",
+    "gdb": "off-retry3-gdb.stdout locates SIGSEGV in libgfortran _gfortrani_format_error; stack after it is space-corrupt",
+    "lane_result": "release/off/on all terminated before chronology, with zero observer trace rows and empty output files"
+  },
+  "conclusion": "The crash is consistent with a malformed baseline water-output FORMAT path. It is neither an observer result nor a physical-input/daily-mode failure.",
+  "output_suppression": {
+    "physical_inputs_unchanged": true,
+    "daily_mode_unchanged": true,
+    "standard_output_contract_changed": true,
+    "disposition": "not self-authorized: suppressing water output would avoid the defective source path but changes the frozen legacy stdin/output protocol; adoption requires orchestrator authority and explicit evidence-limit revision. Repairing FORMAT 1500 is a baseline source modification, outside this diagnostic authority."
+  }
+}

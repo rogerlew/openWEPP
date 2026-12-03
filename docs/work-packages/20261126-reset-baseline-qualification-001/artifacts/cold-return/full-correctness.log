@@ -1,0 +1,57 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.48s
+────────────
+ Nextest run ID 96baffe9-1309-45d8-85be-88c643adede2 with nextest profile: full
+    Starting 2410 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.007s] (1298/2410) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context' (3468667) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1777:14:
+    aggregate diagnostic publication stream: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 4 tests still running
+────────────
+     Summary [ 707.077s] 1302/2410 tests run: 1301 passed (3 slow), 1 failed, 33 skipped
+        FAIL [   0.007s] (1298/2410) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context' (3468667) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:1777:14:
+    aggregate diagnostic publication stream: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 1108/2410 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

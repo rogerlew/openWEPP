@@ -1,0 +1,22 @@
+{
+  "schema": "openwepp-binary-release-metadata-v1",
+  "binary_name": "openwepp_runner-4fb6bf40239f73d2",
+  "binary_role": "hillslope",
+  "release_tag": "openwepp_runner-4fb6bf40239f73d2",
+  "source_repo": "https://github.com/rogerlew/openWEPP",
+  "source_commit": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "built_utc": "2026-12-02T06:50:20.15079387Z",
+  "sha256": "3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a",
+  "features": {
+    "hbp_supported": true,
+    "hbp_schema_major": 1,
+    "hbp_schema_minor": 0,
+    "hbp_pass_family": "H*.hbp",
+    "mode2_master_pass_prompt_required": true
+  },
+  "validation": {
+    "schema_valid": true,
+    "release_lint_level": "contract_v1",
+    "validated_utc": "2026-12-02T06:50:20.15079387Z"
+  }
+}

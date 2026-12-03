@@ -1,0 +1,26 @@
+{
+  "status": "BLOCKED",
+  "kind": "infrastructure",
+  "baseline": {
+    "path": "/workdir/wepp-forest_260430_baseline",
+    "commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70"
+  },
+  "archive_source": "/workdir/.cache/openwepp/retained/r0-p313-prefix/source/src",
+  "command": "tools/dev/develop tools/dev/heavy bash -lc 'cd /workdir/.cache/openwepp/retained/r0-p313-prefix/source/src && make clean && make wepp_hill'",
+  "result": {
+    "exit_code": 127,
+    "first_failure": "make: gfortran: No such file or directory",
+    "first_object": "annchn_hill.o"
+  },
+  "repair_investigation": {
+    "command": "tools/dev/develop bash -lc 'command -v gfortran; command -v flang; command -v ifort; command -v ifx'",
+    "result": "no compiler found; existing Nix gcc packages expose C/C++ only, not gfortran"
+  },
+  "evidence": {
+    "stdout": "/workdir/.cache/openwepp/retained/r0-p313-prefix/evidence/build.stdout",
+    "stderr": "/workdir/.cache/openwepp/retained/r0-p313-prefix/evidence/build.stderr",
+    "compiler_discovery_stdout": "/workdir/.cache/openwepp/retained/r0-p313-prefix/evidence/compiler-discovery.stdout",
+    "patch": "p313-prefix.patch"
+  },
+  "next_required_action": "recover an already-pinned Fortran compiler route; do not invent or upgrade a toolchain"
+}

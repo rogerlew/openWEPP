@@ -1,0 +1,56 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.72s
+────────────
+ Nextest run ID d570aa8d-6a88-49a3-aca7-677bec3314f4 with nextest profile: default
+    Starting 1 test across 1 binary (208 tests skipped)
+        FAIL [   0.019s] (1/1) openwepp-runner hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.01s
+
+  stderr ───
+    COMPAT_FROST_ELIGIBILITY datver=V9002 ntemp=1 observed_ofes=1 topology=1 initial_refs=1 slots=[0, 0, 0, 0, 0, 0] nop=0 nseq=0 ksf=false ssc=[15.0, 35.99999999999999, 36.0, 36.0, 98.18181818181817, 108.00000000000007]
+
+    thread 'hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid' (3233099) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3443:9:
+    assertion `left == right` failed: the proven V9002/default/no-operation/zero-frost compatibility conjunction must suppress only FROSTN
+      left: None
+     right: Some(false)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.020s] 1 test run: 0 passed, 1 failed, 208 skipped
+        FAIL [   0.019s] (1/1) openwepp-runner hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 208 filtered out; finished in 0.01s
+
+  stderr ───
+    COMPAT_FROST_ELIGIBILITY datver=V9002 ntemp=1 observed_ofes=1 topology=1 initial_refs=1 slots=[0, 0, 0, 0, 0, 0] nop=0 nseq=0 ksf=false ssc=[15.0, 35.99999999999999, 36.0, 36.0, 98.18181818181817, 108.00000000000007]
+
+    thread 'hillslope::tests::p313_compatibility_seed_retains_the_normalized_source_grid' (3233099) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3443:9:
+    assertion `left == right` failed: the proven V9002/default/no-operation/zero-frost compatibility conjunction must suppress only FROSTN
+      left: None
+     right: Some(false)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

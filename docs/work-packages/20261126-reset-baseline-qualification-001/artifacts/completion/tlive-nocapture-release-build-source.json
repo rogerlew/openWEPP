@@ -1,0 +1,22 @@
+{
+  "source_commit": "6e90c37391c9c96c792fdebe917fb52d6f4e5a5f",
+  "argv": [
+    "tools/dev/heavy",
+    "cargo",
+    "test",
+    "--release",
+    "--no-run",
+    "--lib",
+    "-p",
+    "openwepp-runner",
+    "--message-format=json"
+  ],
+  "exit_code": 0,
+  "jsonl_sha256": "d038faeb247ef7c95ef9206ddba4fcc196eb057f7d482ea8028a915c34a3346f",
+  "binary_sha256": {
+    "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_runner-815805874adf96cd": "088289328a6ec732d8082fbe13798f767ec7c722eda0d0de21204debce7f7802"
+  },
+  "cargo_target_dir": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+  "tmpdir": "/workdir/.cache/ow-cold",
+  "cargo_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+}

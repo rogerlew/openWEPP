@@ -1,0 +1,17 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+assurance inspection: PASS
+report: snow-and-frozen-soil-process-evaluation
+lifecycle: DRAFT
+generation: d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f
+science_root: 392a207213224c15af34dd4922321dfd3294acd65c6aa3db24aa2f5a8387bfee
+communication_root: 165b881c884bb540a8de13f946fed33bcbed866548344a8e2a809cd7758af02f
+attribution_root: c05a07cb2f45d19fa7044e88206cc0c8a9ab5b54397de56e8de3ed101ebaf6a3
+review_governance_root: d1975e59596517ecb0268d6415aa5c18bc16ef40e5acc61b697d3ffd2026133c
+content_review_subject_root: ec211410a3d00d77d7e14db84ea74e38095fe2dfd7b2f50bcbfe4547bc20e5dd
+finding_ledger_root: not_applicable
+approval_lock_root: not_applicable
+active_events: 0
+invalidated_events: 12

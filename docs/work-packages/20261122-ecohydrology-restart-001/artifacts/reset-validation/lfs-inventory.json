@@ -1,0 +1,787 @@
+{
+ "files": [
+  {
+   "name": "docs/work-packages/20260727-canopy-cal-04b-calibration-readiness-and-ensemble-execution-001/artifacts/failure-ledger.csv",
+   "size": 264749925,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "d84b341d75bee75a5e5b20ba8e882c4667335c9fb10896cb55e8c71c0502e356",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "docs/work-packages/20260728-canopy-cal-05-litter-source-decomposition-readiness-001/artifacts/producer-results.csv",
+   "size": 61711995,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e0778f36e0286a30fe17523cd19e0f204928c8c17211409de17b7af4cb970e63",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "docs/work-packages/20260728-canopy-cal-05-litter-source-decomposition-readiness-001/artifacts/ridge-producer-results.csv",
+   "size": 19750700,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "4ee2c2e0c757a7aa61c37ff3c9627f74a98f78e489d615e05a4acbe720421d1d",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "docs/work-packages/20260728-canopy-cal-06-canopy-gradient-congruence-001/artifacts/daily-climatology.csv",
+   "size": 22729675,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e3b973d51d93b0dc804dc06feb7021cf5e4f39c85fc034da3f615e63a81dc410",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap1.pdf",
+   "size": 162108,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "4669e7bb9de3cdc32a6ac745f9e96bac160558d1c531a5e2343fc92ef7460fd6",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap10.pdf",
+   "size": 26166,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6495a1433500c47090acf3c83caad773b79c442097fca62302ad9fbd50b22ecc",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap11.pdf",
+   "size": 54279,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "61425c63dec71e119e25c93439a6e8bf0294b7efffe350f9a75e945fbcdf5e13",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap12.pdf",
+   "size": 54242,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e9c4a0777376ba82b639b80e519065c67c378d7c2b40655d1731cfb5e353dbbf",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap13.pdf",
+   "size": 83618,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "4cbc5d3ab185455c07c34cdff2b3b795773bb363bffa74fb2ba70a725fb06868",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap14.pdf",
+   "size": 144593,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "53a5ae6c2c6e3d209428bd22f0b9055ee915768e60ea8457f0226b6066b5bbfd",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap2.pdf",
+   "size": 273990,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "39671477d089dbdc933e4b257fdd4cff9c6cced535a82fcd0036cdf4781cf544",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap3.pdf",
+   "size": 75346,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "ffd628a5f759b8fdb476e35bb542742c67e705407f9f42a8c4d133e181c5db43",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap4.pdf",
+   "size": 107210,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "33d6a8725d40f86e115ff81da8d3da250aa7dd0c216a4056d69a3d52b3d3cce5",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap5.pdf",
+   "size": 102926,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "fa15c43f79b4d984a5c186c73a638ba63a45748f07e6c26260136c7b78bbfd2b",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap6.pdf",
+   "size": 65886,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "0fa5dd028d906ee901ee092bceac54dbfc72517019483cab715617942389d885",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap7.pdf",
+   "size": 360514,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "c3bbb6ca4a4ac9e0dd63b0adfafa66f089c2d4d3f4cbba9fb1a2e898f87e781f",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap8.pdf",
+   "size": 209102,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "290705dd7539808e4f5622277ed7ef0e262c2d954a0f5ae2d6b425c8ec0a8521",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/50201000/chap9.pdf",
+   "size": 63035,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "46a1c753731bbd1fe33c4c3a9ddea9109e50cd998a70b107195896c6abb8d8aa",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/elliot_2026/bill_elliot_2026_modeling_hardwood_and_mixed_forests_in_wepp.pdf",
+   "size": 7112603,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "26084a8b202bdccdee29c7be01288c6be1c74383e792ca5f52964624721c75ad",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/amatya_et_al_2022_santee_hydrometeorology_water_quality.pdf",
+   "size": 1690634,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "d57c33246ab2e31fa83c8d47f458d42187966f808a6f4268b2cf8777520b6a10",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/amatya_trettin_2019_long_term_ecohydrologic_monitoring.pdf",
+   "size": 1757490,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "f0d797210bfbab3674a5d7671190653344b6f7b1d89a3bf26e20e7c4b6dac3e9",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/coates_et_al_2020_forest_composition_fuel_loading_soil_chemistry.pdf",
+   "size": 3867541,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "a8daa5560ba3ca9dcef5801456419fc28c974379a1bff8102e712de97456add2",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/dun_et_al_2009_adapting_wepp_for_forest_applications.pdf",
+   "size": 689560,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "c883e7852966a694b1e49c67e020bf9d9f221e42806ef52734f71466a1a42943",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/foster_et_al_1987_wepp_user_requirements.pdf",
+   "size": 5279531,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "9e87f4e205c99686b67ffc65341e0cfa91d39e9f2ec48144e8246b8510eb507a",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/gosz_et_al_1976_organic_matter_nutrient_dynamics.pdf",
+   "size": 1131573,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "33e793922fbb56fee67aac130861a88282af637281304a9edbcac972b7c06879",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/gresham_1982_litterfall_patterns.pdf",
+   "size": 149435,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "a9f1684c4b6833aefac67790a1d0a2f366b96dfd733923093fa78f856d3deb2c",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/srivastava_et_al_2020_modeling_forest_management_effects_wepp.pdf",
+   "size": 1612012,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "14b5a93e34ccaaa29080ccaf5dd104b195fea86ae1cdcac176106f8f4d2b591f",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/canopy_phenology/literature/yang_et_al_2018_mercury_in_tree_tissues.pdf",
+   "size": 2296530,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "182ab3b386bdf45c6aac98f6f29e0647487d11ab8f0e8d336587bfeed576d900",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Amico2011.pdf",
+   "size": 1862597,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "cf752bec3ce4fd1efbe3de129c16d027564c70239a9ea9d9b2761a2ffe822540",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Anderson2006_SNOW17.pdf",
+   "size": 424298,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "7bcf40605fadec4c61e69d47d06ea3857792e0d4ca29f1fc31a82bd8e09686fa",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Best2011_JULES_Part1.pdf",
+   "size": 596153,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "84a909165937108a48d566ecce6a46d4b4c1fa3a3640c7a4b3d65a41c67355a7",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Bonan2014_StomatalConductance.pdf",
+   "size": 6902241,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "f30cf69192383fd10e231f858c81e5ad9a5649e653bef419c638b428a4b32fe0",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Devoie2022.pdf",
+   "size": 933980,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "a1bf6c5aa4e170df004c4b3d6362ea6c6140e35c4b986ec87da72b1c5c685392",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Forrester2014_LightAbsorption.pdf",
+   "size": 4955424,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e37b393b6f05f9b202c3c4ac2a8c19a60cb1f84945bc51118aa13098f2d9dbb0",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Gupta2023_HESS.pdf",
+   "size": 8444620,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "385eeef78b731a6fda6634acb1442d81324cc93989355f4a1cf39dc9cc5e627c",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/HEC_RAS_1D_Sediment_Transport_UserManual_20260710.pdf",
+   "size": 37463088,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "30cbad44bd037a8c5eae7b30b755e80cce308f92357bdf689464b3e67fec9ed4",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/HEC_RAS_Hydraulic_Reference_Manual_v6_4_1.pdf",
+   "size": 24351600,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "3bcbef841102aa86b829a1a8ce923a0b38486022cc475c8a6cd0ad9ba5b270e1",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Jennings2018_NatComm.pdf",
+   "size": 5508407,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "32f5341295f9674cce60a12a8dabb1666737af71299eec0ee240036e09ee4b0f",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Krinner2018_ESM-SnowMIP.pdf",
+   "size": 3591190,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "ead4e0e451450f053d195eac5ac130807ceb570646a780aef4ba1a2f26b63627",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/LaschBorn2020_4C_v2_2.pdf",
+   "size": 3678239,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "2a82f7123cbf262c2845be2ac87c41b998a308f8f28f4b55cb376fe6c61d4e19",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Lute2022_SnowClim.pdf",
+   "size": 14352983,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "ad886d4a3b4eac1f497f26948b78cbc99fa43b111c83edb01d35e801b4a9e34e",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Martens2017_GLEAMv3.pdf",
+   "size": 12629963,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "51eb4aa1a69bfea44fe06d41d5891f18ec44d0635e6370a34fd4770119ff5eb2",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/NSIDC-0768_GlobalSeasonalSnowClassification_v1_UserGuide.pdf",
+   "size": 246813,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6bc4760987657fdb2c1df27703daaf440dd05e60656410b278a2104e2f0e7983",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/R16_2024_HEC_RAS_Hydraulic_Reference_Manual_v6_6.pdf",
+   "size": 24462936,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "9360ef093696d1c05eccb05f5d68897a68433ca14fd7c296cbec3e95850de9df",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/USGS_PP1302_1986_Kinematic_Wave_Models.pdf",
+   "size": 806006,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "03bc6cda22fa72b92a39d679d719b5eb83dcb3b802375e44bfa21115c6b10c64",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/Vionnet2012_Crocus.pdf",
+   "size": 1630682,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "a4c028efd081b867955f9fc8063c94f8ceb4548e9e7ef87f01bf2122f6eb63b8",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/creams/312-ch3.pdf",
+   "size": 3154061,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "a40450c29b925e45acfb593abfd8676a9051121f566902d734138cdc8d5ddbcd",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/creams/312.pdf",
+   "size": 46029334,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "edad5a475a4fd3034e138fff568dde5e8e837837f2ee7b53633d6e566ae82c33",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/kineros/703.pdf",
+   "size": 7095052,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6c56c39746d5dc95e9fe7c18a2edeb0fef279c2c7a625ac77da26c8498d89e59",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "references/vendorable/usersum2024.pdf",
+   "size": 1497608,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6d3bb9f5ae4925bb54389e9b30dc3b4d893c749aee62816d985b27e2bb14055d",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/inputs/p1.cli",
+   "size": 2594129,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "3292c6fee1b171bcf1462b3fc24f968d5a7fbe7921489774630e37789410d132",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/metadata/hillslopes.parquet",
+   "size": 10699,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "5a0c7a511379e5fb93abb20424373bada4523db38ae1570a84a82bda88fc8b04",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.ebe.dat",
+   "size": 4856,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "15050221e29b7b0189e36957056324b885c029427691d408e0a100777af445c4",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.element.dat",
+   "size": 425945,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "43c64ec63cab4b82f9e538ddc764a44abc4fa40320f1a5d5990c6968ebfd9add",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.loss.dat",
+   "size": 7408,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "3728b52e09d67f2a1f18a7a77f70fceb5e7fbce91329175b350964acdaa1a746",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.pass.dat",
+   "size": 3621458,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "33117cae6cf2450df07a08308e7e7b390f276298a500b45001f35beb923012a6",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.plot.dat",
+   "size": 3473,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "0a2fff3717278d6c64c2d5eb8d1ece20d69d247d59af1acb57a441eb49f92692",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.soil.dat",
+   "size": 3506821,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "cf12f1fc5d0515e97aa360c50eca832e01df77c148dcedd3376d6064117e6941",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/hubbard_brook_unassailable_sensuousness/outputs/H1.wat.dat",
+   "size": 6612380,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "087ceb06b4f8f24f8cac79eed7e15ae88a3a3e91da30ea16ea110e43b8e9eddd",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/inputs/p2.cli",
+   "size": 2594129,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "3e15924ddbe0b3c4e67e715c9fc6e9b7214fe1c0a1dc791ae4a2ed507aba5a17",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/metadata/hillslopes.parquet",
+   "size": 9460,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "7fe9de3083fbd4a20a67b797e8ab1ad99613c093b7554be380ed81037d3e5c5f",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.ebe.dat",
+   "size": 44432,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "aa3905a654a5631b43214b8502fe85a3b75126635067793d2fba72a48fc1a9eb",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.element.dat",
+   "size": 491195,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "b108bd690baceb3c738664201690b14e4882574603f8b6279e816d68e8bf309b",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.loss.dat",
+   "size": 6880,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e82e035be09511d282fd940903a116c62010bbb827b189ab689fee50a9caaf8d",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.pass.dat",
+   "size": 2885570,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "b711dc5235aae2c81f99cec308bd20bc9fcc69e8c262d8769dacba53dded5b30",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.plot.dat",
+   "size": 3473,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "bf7e8be352720d00e8500c948c7bda95d7f93f5890a6d2dac209eb183d16a709",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.soil.dat",
+   "size": 3506821,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "5e2d8fb78a9289480d13c8d795f5b99ba29dbe4e0b866f3d45a672852e2c8b63",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/canopy_phenology/elliot_reproduction/source/weppcloud/santee_clean_burning_griddle/outputs/H2.wat.dat",
+   "size": 6612380,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "a5c42774ddf360ca0581d9eeff76baa6dec4ba47ce4d5f6cc76aae257e4c216f",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/coweeta_streamflow/archives/RDS-2016-0025-2.zip",
+   "size": 4571794,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "f4391c60d352457f0318f9b4efcd53a9193d5c0a2f76395e36a1c8b15a387d49",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/coweeta_streamflow/archives/RDS-2016-0025-2_Metadata_Fileindex.zip",
+   "size": 19163,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "7f71b1fda37e61bac4c5d468da5af09844db5f4e170b9215ef6cc57f33d40b76",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/coweeta_streamflow/data/RDS-2016-0025-2/Supplements/CoweetaBasinMap.pdf",
+   "size": 3162860,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "857813b64119af96c6d77162b0a8f4934b42e9f466de4e9d977fe9967de235b4",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_Hillslope_Bromide_Tracer_Experiment_Discharge_and_Bromide_Concentration_1995.xls",
+   "size": 300032,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "4ed29bc68eec12b26ebc31910408bf2acaa04e682f4aa06628f58db5dd9b98cb",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_Rainfall_Runoff_1975_to_1988.xlsx",
+   "size": 2966540,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "49e90b60d23693e42a6c6da8c1538a1b1187fec7ce917bbf6c5a4b6aa7c67605",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_Rainfall_Runoff_2015.xlsx",
+   "size": 1598448,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6606dfd8332b47cfb73b7f6a8d0ab46c3620991f9918168c84f67694f80ed6d3",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_hillslope_Trench_Discharge_Data_1993.xlsx",
+   "size": 1909967,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e1a0441118e7e167853a6a0f45480d57b1ae05567655fc86c57adcc65c5995d8",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/data/M8_hillslope_Trench_Survey_Data_1993.xlsx",
+   "size": 10766,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "2fbcffdbe791e0a8d0bed7f5d4ca551225582bcbed1a4bb31655c3618aa565de",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Abstract_References.pdf",
+   "size": 423526,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "53c57d98aa7e83dbb307ef0f5b0f99e10bc1480b6804e95ed8b52c3bd31a4fa2",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Hillslope_flow_and_rain_metadata_Report.pdf",
+   "size": 736802,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e51a060892ad1cbcbd3da927be4ff9398a6895ff0ccadf8ba65b1fa58ad5cc30",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Phase_1_Metadata_Report.pdf",
+   "size": 1412241,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "52673b690f2c6f1582317788961d6f1c01886d46bb9a0eea6f8ac9aac938b749",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/maimai_m8/metadata/Phase_3_Meta_Data_Report.pdf",
+   "size": 357127,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6209fd05725e10d7114977d9eff5990a795cfd9c1e296aa71e8e13826bb56e47",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Max_Water_Table_Maps.xls",
+   "size": 35328,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6f3c48a554d10d9228a01fc912a117c7252d25838ab1ea7af2bf76b33f389727",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Panola_Hillslope_DEM.XLS",
+   "size": 159744,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "1960dbb0cc254cf154c9930b95e704bf8486cc422d442a8808bebe29a7a61095",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Soil_Moisture_Retention_Curves.XLS",
+   "size": 14848,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "6a9e153feb7e17f5fad712701165ec975f7b03cff31b3991ef345bc674122855",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Soil_Moisture_Surveys.XLS",
+   "size": 229376,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "e799c6273cb227ec5d8246d5111e8316d615305f93a2be394337cfd5f2b45798",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Trench_Flow.XLS",
+   "size": 1998848,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "7eee72cb5ca3c9e4c49ef9849026eeb7c8e8c1424642935ebee2c553493b35eb",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/forest_lateral_flow_authority/panola_pmrw_2002/data/Water_Table_Recording_Wells.XLS",
+   "size": 37384192,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "2fc6f96bef85c9d72d660e970a57cb835b19640b4b7caf1237f1b4614ef53391",
+   "version": "https://git-lfs.github.com/spec/v1"
+  },
+  {
+   "name": "tests/fixtures/precip_phase_observed/jennings2018/jennings_et_al_2018_file2_ppt_phase_met_observations.csv",
+   "size": 1206721342,
+   "checkout": false,
+   "downloaded": false,
+   "oid_type": "sha256",
+   "oid": "0cc82fbc5211c2c24b19653c4711d63a88fc4ed7bd90fc39cce84913d071f3a1",
+   "version": "https://git-lfs.github.com/spec/v1"
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "tested_head": "765a3f72078cd24fa4e5dc4c92aa9f8020325e9f",
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing_raw_reconstruction.py",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/clamp-pulse-17-0.5.api-rows.jsonl"
+  ],
+  "exit": 0,
+  "script_sha256": "cfce5987cd947e13d429e66c0c6907a26a1d8a38292e4e8ba607bce9a9abee3a",
+  "result": {
+    "source": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/clamp-pulse-17-0.5.api-rows.jsonl",
+    "sha256": "665b28a6360dc851cca0c2498782b246d17a32936449b3df15416683d2dd3399",
+    "days": [
+      {
+        "day": 1,
+        "lanes": [
+          {
+            "ofe_id": 1,
+            "residuals_mm": {
+              "soil": 1.5616323862859345e-13,
+              "release_injection": -7.808161931429672e-14,
+              "router": -2.3245294578089215e-13,
+              "surface_seam": 0.0,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          },
+          {
+            "ofe_id": 2,
+            "residuals_mm": {
+              "soil": 0.0,
+              "release_injection": -4.738645858765317e-20,
+              "router": 3.592272652612811e-14,
+              "surface_seam": 3.503025375600494e-12,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          }
+        ],
+        "combined_mm": 2.095190118266962e-12,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "stderr": ""
+}

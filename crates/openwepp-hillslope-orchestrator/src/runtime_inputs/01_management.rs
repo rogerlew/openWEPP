@@ -92,6 +92,7 @@ struct InitialSeedProjection {
     /// residue plant) — the `covcal.for`/`init1.for` covers↔mass operand
     /// (GAP-SED-009 closure).
     residue_cover_factor: f64,
+    residue_flattening_factor: f64,
     routing: Option<ManagementRoutingCoefficientExtension>,
 }
 
@@ -111,10 +112,43 @@ pub fn build_hillslope_pl_runtime_surfaces_from_management(
     seed_schedule_metadata(&mut surfaces.schedule, management)?;
     seed_growth_defaults(&mut surfaces.growth);
     project_initial_seed_surfaces(&mut surfaces, management)?;
+    project_residue_plant_registry(&mut surfaces.decomp, management)?;
     project_schedule_slot_surfaces(&mut surfaces, management)?;
     apply_primary_initial_live_canopy_assimilation(&mut surfaces.growth)?;
 
     Ok(surfaces.into_runtime_surfaces())
+}
+
+fn project_residue_plant_registry(
+    surface: &mut BTreeMap<BoundarySymbol, BoundaryValue>,
+    management: &ManagementParseOutput,
+) -> Result<(), HillslopeRuntimeInputError> {
+    surface.insert(
+        BoundarySymbol::from("pl_residue_plant_count"),
+        BoundaryValue::scalar(usize_to_f64(
+            "pl_residue_plant_count",
+            management.registries.plants.len(),
+        )?),
+    );
+    for (index, scenario) in management.registries.plants.iter().enumerate() {
+        let identifier = index + 1;
+        let root = format!("pl_residue_plant_{identifier:04}_kind");
+        let openwepp_input_contract::parsers::management::PlantScenarioData::Cropland(plant) = &scenario.data else {
+            surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(2.0));
+            continue;
+        };
+        surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(1.0));
+        let oratea = validate_projection_non_negative("oratea", 0, identifier, plant.residue_line[0])?;
+        let fact = validate_projection_fraction("fact", 0, identifier, plant.growth_line[3])?;
+        let cf = validate_projection_non_negative("residue_cover_factor_cf", 0, identifier, plant.canopy_line[4])?;
+        for (root, value) in [("oratea", oratea), ("fact", fact), ("cf", cf)] {
+            surface.insert(
+                BoundarySymbol::from(format!("pl_residue_plant_{identifier:04}_{root}")),
+                BoundaryValue::scalar(value),
+            );
+        }
+    }
+    Ok(())
 }
 
 fn validate_management_schedule_shape(
@@ -333,6 +367,12 @@ fn build_initial_seed_projection(
         0,
         residue_plant_cropland.canopy_line[4],
     )?;
+    let residue_flattening_factor = validate_projection_fraction(
+        "residue_flattening_factor_fact",
+        0,
+        0,
+        residue_plant_cropland.growth_line[3],
+    )?;
 
     Ok(InitialSeedProjection {
         imngmt: initial_data.imngmt,
@@ -354,6 +394,7 @@ fn build_initial_seed_projection(
         sumrtm,
         sumsrm,
         residue_cover_factor,
+        residue_flattening_factor,
         routing: residue_plant_cropland.routing,
     })
 }
@@ -426,6 +467,8 @@ fn build_initial_seed_projection_forest(
         sumrtm,
         sumsrm,
         residue_cover_factor,
+        // Native litter does not enter cropland FACT custody.
+        residue_flattening_factor: 1.0,
         routing: residue_plant.routing,
 })
 }
@@ -599,6 +642,7 @@ fn insert_initial_decomp_seed_symbols(
         ),
         (pl_decomp_ofe_symbol("sumrtm_seed", ofe_index), seed.sumrtm),
         (pl_decomp_ofe_symbol("sumsrm_seed", ofe_index), seed.sumsrm),
+        (pl_decomp_ofe_symbol("fact", ofe_index), seed.residue_flattening_factor),
         (
             pl_decomp_ofe_symbol("residue_depth_m_seed", ofe_index),
             seed.residue_depth_m,
@@ -705,6 +749,7 @@ fn insert_primary_initial_decomp_aliases(
         ("iresd_seed", usize_to_f64("iresd_seed", seed.iresd)?),
         ("sumrtm_seed", seed.sumrtm),
         ("sumsrm_seed", seed.sumsrm),
+        ("fact", seed.residue_flattening_factor),
         ("frost.runtime_residue_depth_m", seed.residue_depth_m),
         ("resdep", seed.residue_depth_m),
     ] {
@@ -2212,6 +2257,7 @@ description 3
         // The 19 growth-kernel symbols are emitted at slot 1 / crop 1 with the
         // forest operands (lookup-owned values reconciled with the authoritative
         // `forest high sev fire` row).
+        assert_scalar_close(forest_growth_scalar(&surfaces, "itype"), 1.0);
         assert_scalar_close(forest_growth_scalar(&surfaces, "bb"), 14.0);
         assert_scalar_close(forest_growth_scalar(&surfaces, "bbb"), 3.0);
         assert_scalar_close(forest_growth_scalar(&surfaces, "btemp"), 2.0);

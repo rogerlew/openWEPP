@@ -1,0 +1,29 @@
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:1:
+ use super::direct_runtime_test_lock;
+ use crate::{
+-    DirectActiveFrostPartitionInputs, DirectDayFrame,
++    DirectActiveFrostPartitionInputs, DirectCanopyInterceptionInputs, DirectDayFrame,
+     DirectEvapotranspirationSurfaceDownstreamOperands,
+     DirectEvapotranspirationSurfaceShadowProjection, DirectEvapotranspirationSurfaceState,
+     DirectExecutorMode, DirectFrameExecutor, DirectFrostControlInputs, DirectFrostFineLayerCarry,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:14:
+     DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState, DirectWb14HyetographInterval,
+     DirectWb14InfiltrationProducerInputs, DirectWinterFrostComputeInputs,
+     DirectWinterFrostPartitionOutcome, Wb11HydrologyKernel, compute_direct_canopy_interception,
+-    DirectCanopyInterceptionInputs, reset_direct_runtime_audit_counters,
++    reset_direct_runtime_audit_counters,
+ };
+ 
+ #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r7g_frost.rs:1202:
+     // SC-WATBAL-001 INV-WATBAL-102/103 and TOL-WATBAL-006 require custody
+     // of every positive source-backed depth, even below WB11's roundoff scale.
+     let positive_source_m = 1.0e-13;
+-    day.winter_column.frost = DirectFrostLaneState::from(sample_frost_runtime_carry(
+-        0.005, 0.001, 0.123,
+-    ));
++    day.winter_column.frost =
++        DirectFrostLaneState::from(sample_frost_runtime_carry(0.005, 0.001, 0.123));
+     day.runoff_partition_inputs.liquid_input_m = positive_source_m;
+     day.runoff_partition_inputs.cumulative_infiltration_m = 0.0;
+     day.runoff_partition_inputs.depression_storage_delta_m = 0.0;

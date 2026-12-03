@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/openwepp-assurance",
+    "verify-generation",
+    "--base-ref",
+    "15763d7f6d5d4125333d9b7583424c714f5f5ea4"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0,
+  "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\ngeneration verification: PASS\nbase_ref: 15763d7f6d5d4125333d9b7583424c714f5f5ea4\ncurrent_generation: 16e8420408a02708aff5b5d7c275f4531ddae719b9fff0766ba9bf6f187ea548\ntransitions: 82\n",
+  "stderr": ""
+}

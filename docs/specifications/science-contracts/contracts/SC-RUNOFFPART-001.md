@@ -4,7 +4,7 @@ title: Surface Runoff Partition Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 49
+contract_version: 55
 producer_scope:
   - Event-scale infiltration accounting and rainfall-excess partition surfaces
   - Depression-storage satisfaction/release and runoff onset transition surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Erosion/hydraulics consumers requiring runoff duration, volume, and peak discharge
   - Comparator/replay surfaces using Tier-A single-OFE runoff acceptance signals
 evidence_level: static
-last_reviewed: 2026-09-01
+last_reviewed: 2026-12-02
 supersedes: []
 superseded_by: []
 ---
@@ -138,6 +138,7 @@ replace the Chapter-4 process equations. `[DIRECT][Static] + [INFERENCE][Static]
 | INV-RUNOFFPART-012 | HPHYS0240 runoff-carryover authority invariant: WB12/WB14 runoff partitioning must use same-pass `wb12_runoff_carryover` flux when present, use `wb12_runon_input` only as finite non-negative compatibility input when the flux is absent, and publish the resolved carryover flux into the runoff closure/output boundary. Malformed present carryover fluxes hard-fail and cannot be silently replaced by stale state. | hard-fail | REF-RUNOFFPART-CH4-RAINEX, REF-RUNOFFPART-CH5-COUPLING, REF-RUNOFFPART-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-RUNOFFPART-013 | HPHYS0241 MOFE hourly carry-array runoff invariant: when MOFE hourly carry arrays are enabled, WB12/WB14 runoff partitioning must resolve runon from the explicit 24-slot upstream array sum `Σ(ui_SUrunf(ii) + ui_LfUrf(ii))` with required area-scaling provenance when non-zero upstream carry is present. Daily aggregate `wb12_runoff_carryover` may only summarize the resolved array-derived value after array provenance is preserved; stale pre-seeded aggregate carry must be purged before array-enabled execution, and any same-lifecycle aggregate publication retained after resolution must match the array-derived value or hard-fail. Missing/malformed arrays cannot fall back to daily aggregate state. | hard-fail | REF-RUNOFFPART-LEGACY-HOURLY-CARRY, REF-RUNOFFPART-CH4-MULTIOFE, REF-RUNOFFPART-CH5-COUPLING, REF-RUNOFFPART-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-RUNOFFPART-014 | HPHYS0242 surface-saturation runoff addback invariant: when MOFE hourly carry arrays are enabled, WB12/WB14 runoff publication must add `surdra = Σui_SCrunf(ii)` to partition-derived runoff `Q`, use that same addback in closure residuals, and reject missing, malformed, non-finite, negative, or aggregate-only current saturation payloads. Positive top-layer saturation excess cannot remain hidden in storage or be replaced by `wb12_runoff_carryover`. | hard-fail | REF-RUNOFFPART-LEGACY-HOURLY-CARRY, REF-RUNOFFPART-CH4-RAINEX, REF-RUNOFFPART-CH5-COUPLING, REF-RUNOFFPART-PHYS-BOUNDS, SC-WATBAL-001#INV-WATBAL-034 | `[DIRECT][Static] + [INFERENCE][Static]` |
+| INV-RUNOFFPART-034 | HPHYS0321 current-law hourly ingress custody invariant: current Green-Ampt event ingress `I_GA` and depression-retention diagnostic `D_ret` remain separate partition operands, with `I_GA + D_ret` admitted once into the corresponding WB18 hour bins in their existing WB14 chronology. `D_ret` is not persistent storage and is not subtracted again from `P-Q` storage accounting. Uniform daily/24 ingress, a synthetic baseline `fin`, or qinf-derived hourly debit is invalid. | hard-fail | INV-RUNOFFPART-001, INV-RUNOFFPART-003, SC-PERC-001#INV-PERC-017, SC-WATBAL-001#INV-WATBAL-103 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-RUNOFFPART-015 | HPHYS0283 snowmelt event-forcing invariant: WB12 runoff partition must include routed snowmelt in the event liquid supply available to Green-Ampt infiltration before residual runoff is computed, and the resulting infiltration must remain available to WB18 same-pass layer ingress. A closure that adds melt to `Q`/runoff residuals while omitting it from infiltration forcing or downstream layer storage violates baseline `wmelt -> smrate/fin/xfin` semantics. | hard-fail | REF-RUNOFFPART-LEGACY-WMELT-INFIL, REF-RUNOFFPART-CH4-INFIL, REF-RUNOFFPART-CH4-RAINEX, SC-SNOWFREEZE-001#INV-SNOWFREEZE-018, SC-PERC-001#INV-PERC-016 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-RUNOFFPART-016 | HPHYS0285 local-liquid infiltration handoff invariant: WB12/WB14 runoff partition must treat positive same-pass infiltration from direct rain, routed snowmelt, or irrigation as both a runoff residual term and a WB18 layer-storage ingress obligation. Active-snow state may affect snowmelt supply, but it cannot gate whether non-snow positive local infiltration remains available to WB18 `fin/xfin` ingress. MOFE carry/runon infiltration remains a follow-up closure item under the existing carry-array invariants. | hard-fail | REF-RUNOFFPART-LEGACY-FIN-INFIL, REF-RUNOFFPART-CH4-INFIL, REF-RUNOFFPART-CH4-RAINEX, SC-PERC-001#INV-PERC-017, SC-WATBAL-001#INV-WATBAL-060 | `[DIRECT][Static] + [INFERENCE][Static]` |
 | INV-RUNOFFPART-017 | HPHYS0287 snow liquid partition guard invariant: WB12/WB14 runoff partition must validate projected runtime snow-state domains before deciding that snow coupling is inactive and before assembling direct-rain, retained-rain, routed-melt, irrigation, infiltration, and residual runoff terms. When any snow option/control/runtime state is projected, missing runtime snow vector members must hard-fail rather than defaulting to zero. Material negative or non-finite `snow.runtime_swe`/depth/density/settle state must hard-fail instead of being canonicalized to zero by the inactive branch. This guard protects the liquid-partition lineage without allowing invalid snow state to suppress valid non-snow infiltration. | hard-fail | SC-SNOWFREEZE-001#INV-SNOWFREEZE-020, INV-RUNOFFPART-015, INV-RUNOFFPART-016, REF-RUNOFFPART-CH4-INFIL, REF-RUNOFFPART-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -162,6 +163,7 @@ replace the Chapter-4 process equations. `[DIRECT][Static] + [INFERENCE][Static]
 
 | Invariant ID | Guard class | Enforcement path | Failure behavior | Gate impact | Evidence |
 |---|---|---|---|---|---|
+| `INV-RUNOFFPART-034` | runtime + governance | HPHYS0321 source-bin/shared-state consumer and transactional publication checks | Typed failure on missing or non-closing custody, ambiguous observable selector, or failed transition; no partial day commit | Contract-derived hourly custody/cadence vectors | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-RUNOFFPART-001` | runtime | Event partition closure assembler | Typed hard error on residual above tolerance | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-RUNOFFPART-002` | runtime | Rainfall-excess branch evaluator | Typed hard error on branch-condition violation or inconsistent branch output | Tier-A gate | `[DIRECT][Static]` |
 | `INV-RUNOFFPART-003` | runtime | Depression-storage adjustment and runoff-start validator | Typed hard error when routing starts before required storage condition or storage adjustment violates Eq. [4.3.3]-[4.3.4] | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -210,8 +212,10 @@ runoff partition internals.
 | `Qv`, `qp` | identity names | routed-runoff and peak-runoff outputs | `m` and `m^2 s^-1` preserved | `[DIRECT][Static]` |
 | `Q` | `HillslopeProductionFluxSymbol::Wb12RunoffQ -> Q` | runoff-depth handoff to daily water-balance and erosion consumers | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `wb20_forward_solver_lane_enabled` | `wb20_forward_solver_lane_enabled` | WB20 runoff closure lane selector (`1` forward-solver, `0`/absent compatibility) for WB12 closure-delta semantics | scalar in `{0,1}` preserved | `[INFERENCE][Static]` |
-| `peakro`, `watdur` | `HillslopeProductionStateSymbol::{Wb16Peakro,Wb16Watdur}` | WB16 peak-runoff/duration state aliases exported for erosion and routing intake | `m^3 s^-1`, `s` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` | `HillslopeProductionStateSymbol::{Wb16MethodBranch,Wb16Tstar,Wb16Qpstar,Wb16Vstar}` | WB16 branch-traceability surfaces required by downstream contract diagnostics | branch metadata + scalar continuity diagnostics preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `peakro_depth` | `DirectPeakRunoffDownstreamOperands::peak_runoff_rate_m_s` -> `DirectErod13Inputs::peakro_m_s` | Internal maximum hourly mean runoff-depth rate for erosion under WATBAL102–104/SED014 | `m s^-1` | `[DIRECT][Static]` |
+| `watdur_rect`, erosion alias `watdur` | `runoff_duration_s` -> `DirectErod13Inputs::watdur_s` | Rectangular-equivalent Q/internal-peak duration, not rainfall duration | `s` | `[DIRECT][Static]` |
+| public `peakro` | public `peakro_m3_s` | Internal depth rate times exact public event Area once; never the erosion depth-rate operand | `m^3 s^-1` | `[DIRECT][Static]` |
+| `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` | `HillslopeProductionStateSymbol::{Wb16MethodBranch,Wb16Tstar,Wb16Qpstar,Wb16Vstar}` | Historical analytical diagnostics only; not required production peak or erosion forcing | historical metadata only; no production-validity claim | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `De` | identity name | effective-runoff-duration coupling surface | `s` preserved | `[DIRECT][Static]` |
 | `Qj-1`, `Vj`, `Qj` | identity names | multi-OFE case-classification surfaces | `m` preserved | `[DIRECT][Static]` |
 | `ui_SUrunf(ii)` | `ui_SUrunf_{hour:04}` state symbol | MOFE hourly upstream saturation-runoff carry into current-OFE runon closure | `m` preserved; `hour=1..24` | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -229,14 +233,14 @@ runoff partition internals.
 
 | Boundary ID | Canonical symbols | Runtime alias surface | Producer ownership | Consumer ownership | Evidence |
 |---|---|---|---|---|---|
-| `EROD-BND-001` | `Q`, `peakro`, `watdur`, `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` | `HillslopeProductionFluxSymbol::Wb12RunoffQ`; `HillslopeProductionStateSymbol::{Wb16Peakro,Wb16Watdur,Wb16MethodBranch,Wb16Tstar,Wb16Qpstar,Wb16Vstar}` | `SC-RUNOFFPART-001` via WB12/WB16 outputs | `SC-SED-001`, `SC-HYDRAULICS-001`, `SC-ROUTE-001`, `SC-WATBAL-001` | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `EROD-BND-001` | Internal erosion: `Q`, `peakro_depth`, `watdur` (`watdur_rect` semantics); public: `peakro` | `DirectErod13Inputs::{q_runoff_m,peakro_m_s,watdur_s}`; public volumetric peak is a separate boundary | SC-RUNOFFPART-001 and SC-WATBAL-001 INV-WATBAL-102/103/104 | SC-SED-001 uses depth rate; SC-HYDRAULICS-001, SC-ROUTE-001 and SC-WATBAL-001 retain their separately declared public boundaries | `[DIRECT][Static]` |
 | `EROD-BND-006` | `Qj-1`, `Vj`, `Qj`, `Ka`, `(Ψθd)a`, `Sa`, `Fp`, `Fh` | canonical identity boundary symbols (runtime projection owner deferred under erosion-physics `HOLD`) | `SC-RUNOFFPART-001` | downstream OFE cascade and erosion-coupled routing lanes | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## EROD12 Cross-Domain Ownership and Guard Closure Addendum
 
 | Cross-domain lane | Producer ownership | Consumer guard ownership | Closure posture | Evidence |
 |---|---|---|---|---|
-| Runoff and peak-duration export (`Q`, `peakro`, `watdur`, `wb16_*`) | `SC-RUNOFFPART-001` (`INV-RUNOFFPART-009`, `INV-RUNOFFPART-011`) + `SC-WATBAL-001` (`INV-WATBAL-007`, `INV-WATBAL-016`) | `SC-SED-001` (`INV-SED-004`), `SC-HYDRAULICS-001` (`INV-HYDRAULICS-008`, `INV-HYDRAULICS-011`), `SC-ROUTE-001` (`INV-ROUTE-011`) | Required Wave-0 producer/consumer guard ownership is explicit and canonicalized. | `[DIRECT][Static] + [INFERENCE][Static]` |
+| Runoff/internal peak-duration export (`Q`, `peakro_depth`, `watdur`); separate public `peakro` | `SC-RUNOFFPART-001` (`INV-RUNOFFPART-009`, `INV-RUNOFFPART-011`) + `SC-WATBAL-001` (`INV-WATBAL-007`, `INV-WATBAL-016`, `INV-WATBAL-102/103/104`) | `SC-SED-001` (`INV-SED-004`, `INV-SED-014`), `SC-HYDRAULICS-001` (`INV-HYDRAULICS-008`, `INV-HYDRAULICS-011`), `SC-ROUTE-001` (`INV-ROUTE-011`) | Required Wave-0 producer/consumer guard ownership is explicit and canonicalized. | `[DIRECT][Static] + [INFERENCE][Static]` |
 | Multi-OFE downstream handoff (`Qj-1`, `Vj`, `Qj`, `Ka`, `(Ψθd)a`, `Sa`, `Fp`, `Fh`) | `SC-RUNOFFPART-001` (`INV-RUNOFFPART-007`..`009`) | downstream erosion/routing consumers (`SC-SED-001`, `SC-ROUTE-001`) | Cross-domain ownership semantics are explicit for required erosion-lane OFE boundary surfaces. | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Allowed Degenerate States
@@ -282,6 +286,16 @@ runoff partition internals.
 - OBL-RUNOFFPART-P-010: For HPHYS0296 acceptance, preserve `RM` producer-consumer identity evidence showing that WB12/WB14 liquid forcing and WB13 `RM` publication consume the same `snow.routed_melt_m` and `snow.post_winter_rain_m` surfaces, with residual `Q` closed, and require the `SC-SNOWFREEZE-001#INV-SNOWFREEZE-027` per-window defective-model verdict before any snow/`RM` residual leaves the failing set; closed runoff identity alone only excludes runoff/storage compensation. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-RUNOFFPART-P-011: For HPHYS0297, preserve closed residual `Q`, WB12/WB14 liquid forcing, and WB13 `RM` publication identity alongside the snow/`RM` reconstruction ledger so runoff remains excluded only as evidence, never as a downstream compensation path. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-RUNOFFPART-P-012: For HPHYS0298, publish runoff-consumer identity evidence for each target window in the paired partition ledger and preserve `Q`/WB12/WB14/WB13 closure only as first-divergence context, not as snow/`RM` acceptance or downstream compensation authority. `[DIRECT][Static] + [INFERENCE][Static]`
+
+- OBL-RUNOFFPART-P-013: Production WB16 and enabled EROD13 water-side forcing
+  satisfy SC-WATBAL-001 INV-WATBAL-102/103/104 and OBL-WATBAL-P-041: internal
+  depth-rate/public volumetric separation, rectangular-equivalent duration,
+  real hourly source/volume custody, producer ownership, unchanged hydraulic-or-
+  inflow activation and domain guards, and no substitute analytical forcing.
+  Historical WB16 calculations cannot discharge this obligation. Current WATBAL
+  WB16 vectors and SED Wave-1 consumer guard/vector obligations remain required.
+  Local dry zero peak/duration does not disable SED016 inflow-only deposition.
+  `[DIRECT][Static]`
 
 ## Consumer Obligations
 
@@ -501,6 +515,7 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 | Surface | Symbols |
 |---|---|
 | Plant runtime interception inputs | `cancov`, `lai`, `vdmt` |
+| Baseline-IDAT optional interception input | strict-v1 `interception_biomass_mode=baseline_idat_tlive`, prior committed `tlive`, pre-growth `cancov`/`lai` |
 | Hyetograph forcing inputs | `ninten` or `nbrkpt`; `timem_####`; `intsty_####` |
 | Runoff reconciliation outputs | `I`, `wb12_infiltration`, `Q`, `wb12_runoff_closure_delta`, `wb12_runoff_reconciled` |
 
@@ -509,9 +524,10 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 1. Compute hyetograph rainfall first (`wb14_hyetograph_rainfall`) from subdaily
    forcing.
 2. Compute canopy interception from plant runtime state using Eq. [5.1.2]
-   lineage (Chapter-5 coupling) with biomass proxy
-   `VE_raw = vdmt * 10000`, capped to `VE = min(VE_raw, 8000)` for
-   interception-equation evaluation only:
+   lineage (Chapter-5 coupling). Compatibility uses `VE_raw = vdmt * 10000`;
+   strict-v1 `baseline_idat_tlive` uses only prior committed `VE_raw = tlive *
+   10000` under `SC-PLANT-001#INV-PLANT-041`. Both cap to `VE = min(VE_raw,
+   8000)` for interception-equation evaluation only:
    - `Ipot = cancov * ((0.000627 * VE - 3.73349e-8 * VE^2) / 1000)`
 3. Apply interception-before-infiltration coupling:
    - `I = min(Ipot, wb14_hyetograph_rainfall)` for `lai > 0` and `cancov > 0`
@@ -526,6 +542,15 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
      finite and non-negative
 6. Missing/non-finite/out-of-domain canopy symbols are invalid runoff states.
    Silent defaults/clamps are prohibited.
+7. The optional baseline-IDAT lane may consume only its typed prior committed
+   `tlive` before same-day growth. Zero is a valid input and yields its ordinary
+   zero capacity; `vdmt`/`hia` derivation, native foliar biomass, or a post-growth
+   preview are not aliases. Unselected compatibility behavior is unchanged.
+8. That lane is direct-Daily, single-OFE `lanuse=1` established-perennial
+   zero-increment (`imngmt=2`, `jdplt=0`, `jdstop=0`, `mgtopt=3`, finite
+   dual-receipt `be=0`) only. Missing/non-finite or negative `tlive`, a phase
+   breach, non-receipted transition, native conflict, or other regime selection
+   hard-fails; it cannot fall through to `vdmt`.
 
 ### WB15 Typed Guard Codes
 
@@ -546,6 +571,9 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 4. Out-of-domain canopy interception symbol (`cancov`, `lai`, negative/non-finite
    `vdmt`) or coupled runoff-closure overflow
    hard-fails with `HKERNEL-WB14-RUNOFF-E-003`.
+5. Strict-v1 baseline-IDAT vector uses a prior committed zero `tlive` despite
+   positive `cancov`/`lai`, yielding zero plant capacity without compatibility
+   fallback; unsupported scope/action and non-finite/negative `tlive` fail.
 
 ## IRRIG10 Irrigation Runtime Coupling Addendum
 
@@ -639,17 +667,20 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 
 ### CLIM06 Deterministic Runoff Rule
 
-1. Active CLIM06 coupling is explicit when
-   `frost.options.frost_file_present = 1` and `frost.options.wintRed = 1`.
+1. Active CLIM06 coupling follows `SC-SNOWFREEZE-001#INV-SNOWFREEZE-009`:
+   runtime thermal/state triggers with `wintRed`; `frost_file_present` is
+   provenance only and cannot suppress standard coupling.
 2. Runoff reconciliation must consume frozen-soil effective infiltration
    capacity from `frost.runtime_infcap_frz` when active CLIM06 coupling is
    enabled.
 3. CLIM06 frozen-state domains are bounded and non-negative:
-   - `0 <= frost.runtime_dfrost <= 0.20`
-   - `0 <= frost.runtime_dthaw <= 0.20`
+   - `0 <= frost.runtime_dfrost <= profile_depth`
+   - `0 <= frost.runtime_dthaw <= profile_depth`
    - `frost.runtime_nft >= 0`
    - `frost.runtime_ws_frz >= 0`
-   - `0 <= frost.runtime_infcap_frz <= ssc`
+   - `frost.runtime_infcap_frz` is finite and non-negative; its frozen-hydraulic
+     upper behavior is governed by `SC-SOIL-001#INV-SOIL-006`/`OBL-SOIL-P-020`,
+     not the superseded scalar `<= ssc` envelope.
 4. Active-coupling missing/non-finite/out-of-domain frost controls or
    frozen-state runtime symbols are hard-fail runoff states; no fallback/default
    branch is allowed.
@@ -676,7 +707,24 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 
 ## WB16 Peak-Runoff Kernel Addendum
 
-### WB16 Required Surfaces
+Production WB16 required inputs, outputs, deterministic rules and contract-test
+vectors follow SC-WATBAL-001's WB16 Peak Runoff Closure-Diagnostics Addendum
+and INV-WATBAL-102/103/104. These supersede the analytical input table, rules
+and analytical-specific vectors retained below. APPMTH's peak floor, rainfall-
+duration/intensity construction, dimensionless branches and ealpha compatibility
+seeding are historical diagnostics only; they cannot supply production peak or
+EROD13 forcing. Retirement applies to their use as WB16 peak operands, not
+separately governed uses elsewhere. The WB16 typed guard family remains active.
+
+Current production uses closing post-partition 24-bin runoff depths, with dry
+zero peak/duration and no positive floor. Positive hourly sources are preserved;
+peak is the maximum hourly mean (earliest maximum hour), rectangular duration is
+Q/internal peak, and public peak multiplies exact event Area once. Require the
+current concentrated/spread, source-hour, missing-timing, invalid-domain,
+dry-zero, positive-small-flow and public-area/unit vectors of WATBAL WB16.
+Historical branch-vector success cannot discharge these current obligations.
+
+### Historical analytical WB16 surfaces
 
 | Surface | Symbols |
 |---|---|
@@ -685,7 +733,7 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 | WB16 outputs | `peakro`, `watdur`, `wb16_peak_method_branch`, `wb16_tstar`, `wb16_qpstar`, `wb16_vstar` |
 | WB16 provenance outputs | `wb16_ealpha_compatibility_seed_used`, `wb16_ealpha_seed_policy` |
 
-### WB16 Deterministic Peak-Runoff Rule
+### Historical analytical WB16 rules
 
 1. WB16 peak runoff consumes accepted WB14/WB15/IRRIG10-coupled runoff depth
    `Q` at closure diagnostics.
@@ -749,7 +797,7 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 | Non-finite required symbol | `HKERNEL-WB16-PEAK-E-002` |
 | Domain/closure violation | `HKERNEL-WB16-PEAK-E-003` |
 
-### WB16 Contract-Test Vectors
+### Historical analytical WB16 vectors
 
 1. Nominal WB16 vector emits finite `peakro` and `watdur` with continuity
    `watdur = Q/peakro`.
@@ -796,16 +844,23 @@ Closure delta beyond `wb12_runoff_closure_tolerance` is an invalid closure state
 
 ## EROD13 Wave-1 Active Producer-Coupling Addendum
 
-1. When `erod13_core_enabled = 1`, runoff producer surfaces
-   (`Q`, `peakro`, `watdur`, `wb16_peak_method_branch`, `wb16_tstar`,
-   `wb16_qpstar`, `wb16_vstar`) are mandatory for Wave-1 erosion-core
-   consumer execution.
-2. Producer ownership remains in `SC-RUNOFFPART-001` with continuity across
-   WB12/WB16 authorities; consumer-side typed guard ownership is enforced in
-   `SC-SED-001` through `HKERNEL-EROD13-CORE-E-001..003`.
-3. Missing/non-finite/out-of-domain runoff coupling symbols on the enabled
-   Wave-1 path must hard-fail; fallback synthesis of peak/duration or runoff
-   inputs is prohibited.
+1. On the existing enabled Wave-1 ingress path, required water-side payload
+   is `Q` in m, internal `peakro_depth` in m/s and `watdur` with rectangular-
+   equivalent `watdur_rect` semantics. For a positive local runoff event,
+   `watdur_rect=Q/peakro_depth` with finite positive local Q/peak/duration.
+   Local dry runoff has zero local peak/duration; this does not disable a
+   downstream deposition solve with positive upstream erosion inflow under
+   SC-SED-001#INV-SED-016. Existing hydraulic-or-inflow applicability gates
+   remain unchanged; no local peak is fabricated to activate an inflow-only run.
+   Production peak/source custody follows INV-WATBAL-102/103/104 and
+   SC-SED-001#INV-SED-014. Public volumetric `peakro` and historical analytical
+   WB16 branch diagnostics cannot substitute for internal erosion forcing.
+2. Producer ownership remains SC-WATBAL-001 and SC-RUNOFFPART-001;
+   SC-SED-001 owns consumer guards `HKERNEL-EROD13-CORE-E-001..003`.
+3. Missing/non-finite/domain-invalid required forcing hard-fails under those
+   guards. No fallback reconstruction, analytical replacement peak or fabricated
+   temporal allocation is allowed. The closing 24-bin/method/hour provenance is
+   producer-owned; it is not an invented field of `DirectErod13Inputs`.
 
 ## EROD14 Wave-2 Active Producer-Coupling Addendum
 
@@ -955,6 +1010,7 @@ row requiring new binding promotion.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
+| `HPHYS0321-HOURLY-CUSTODY` | `SC-WATBAL-001.md#hourly-shared-state-coupling-hphys0321` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-034` | `none` | This RUNOFFPART exposure is limited to ingress custody. The full shared mutable hourly chronology, lane cadence, transitions, and atomic-day obligation remain WATBAL-owned under `SC-WATBAL-001#INV-WATBAL-106`, outside this local index; no lifecycle or producer promotion. |
 | `EROD12-CROSS-DOMAIN-OWNERSHIP-AND-GUARD-CLOSURE-ADDENDUM` | `SC-RUNOFFPART-001.md#erod12-cross-domain-ownership-and-guard-closure-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-007, INV-RUNOFFPART-008, INV-RUNOFFPART-009, INV-RUNOFFPART-011` | `none` | SCSTRUCT09 map-in-core: runoff/peak-duration and multi-OFE producer ownership maps to existing case, aggregation, coupling, and forward-lane invariants; cross-contract consumer detail remains active core context. |
 | `WB12-RUNOFF-RECONCILIATION-ADDENDUM` | `SC-RUNOFFPART-001.md#wb12-runoff-reconciliation-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-009, INV-RUNOFFPART-011, INV-RUNOFFPART-012` | `none` | SCSTRUCT09 map-in-core: WB12 closure equation maps to event partition and daily coupling invariants; forward-lane closure-delta semantics map to `INV-RUNOFFPART-011`; carryover precedence maps to `INV-RUNOFFPART-012`. |
 | `WB13-DAILY-OUTPUT-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#wb13-daily-output-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-009, INV-RUNOFFPART-019, INV-RUNOFFPART-020, INV-RUNOFFPART-021` | `none` | SCSTRUCT09 map-in-core: WB13 runoff/runon publication maps to downstream coupling, routed-melt publication, post-winter-rain publication, and same-day snow publication lifecycle invariants. |
@@ -963,10 +1019,10 @@ row requiring new binding promotion.
 | `IRRIG10-IRRIGATION-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#irrig10-irrigation-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-009, INV-RUNOFFPART-016` | `none` | SCSTRUCT09 map-in-core: irrigation forcing participates in event closure and daily `Q` coupling, while same-pass infiltration/runoff availability maps to `INV-RUNOFFPART-016`; schedule guard detail stays core-resident. |
 | `CLIM05-SNOW-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#clim05-snow-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-015, INV-RUNOFFPART-017` | `none` | SCSTRUCT09 map-in-core: signed snow liquid forcing maps to event closure and routed-melt infiltration forcing, while projected snow-state guard posture maps to `INV-RUNOFFPART-017`. |
 | `CLIM06-FROZEN-SOIL-RUNTIME-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#clim06-frozen-soil-runtime-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-001, INV-RUNOFFPART-004, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: frozen infiltration-capacity consumption and domains are exposed by event closure, infiltration-domain, and downstream coupling invariants; frost control guard detail remains core. |
-| `WB16-PEAK-RUNOFF-KERNEL-ADDENDUM` | `SC-RUNOFFPART-001.md#wb16-peak-runoff-kernel-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: peak/runoff-duration branch equations, near-zero behavior, and `m`/`ealpha` producer provenance are exposed by peak-discharge and runoff-surface coupling invariants. |
+| `WB16-PEAK-RUNOFF-KERNEL-ADDENDUM` | `SC-RUNOFFPART-001.md#wb16-peak-runoff-kernel-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `none` | Existing current-hourly production authority and OBL-P-013 remain core; analytical branches/floors remain diagnostic history only, with no lifecycle or implementation promotion. |
 | `ARCH22-TYPED-PRODUCTION-SURFACE-ADDENDUM` | `SC-RUNOFFPART-001.md#arch22-typed-production-surface-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-009, INV-RUNOFFPART-011` | `none` | SCSTRUCT09 map-in-core: typed production surfaces preserve required runoff boundary payloads and WB12/WB16 guard behavior already exposed by coupling and forward-lane invariants; migration detail remains core. |
-| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod13-wave-1-active-producer-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009` | `none` | SCSTRUCT09 map-in-core: Wave-1 mandatory `Q`, `peakro`, `watdur`, and branch surfaces map to existing peak-discharge and downstream coupling invariants; enabled-path guard detail remains core. |
-| `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod14-wave-2-active-producer-coupling-addendum` | `deleted-historical` | `none` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. The mapped runoff invariants (INV-RUNOFFPART-007/008/009) remain live in their own right. |
+| `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod13-wave-1-active-producer-coupling-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-005, INV-RUNOFFPART-009, OBL-RUNOFFPART-P-013` | `none` | Existing current-hourly production authority and OBL-P-013 remain core; analytical branches/floors remain diagnostic history only, with no lifecycle or implementation promotion. |
+| `EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | `SC-RUNOFFPART-001.md#erod14-wave-2-active-producer-coupling-addendum` | `historical` | `historical-or-superseded` | `none` | `none` | E.3 stage 2e: the runtime arm is DELETED (SC-SED-001 rev 45); the addendum is retained as historical specification only — no live obligations, the SCSTRUCT promotion gate is void. The Wave-1 chain (`SC-SED-001#INV-SED-016`) owns all inter-OFE erosion coupling. The mapped runoff invariants (INV-RUNOFFPART-007/008/009) remain live in their own right. |
 | `HPHYS0240-HOURLY-RUNOFF-CARRYOVER-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0240-hourly-runoff-carryover-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-012` | `none` | SCSTRUCT09 map-in-core: same-pass carryover precedence, republished carryover, anti-shadow behavior, and malformed flux rejection are directly exposed by `INV-RUNOFFPART-012`. |
 | `HPHYS0241-MOFE-HOURLY-CARRY-ARRAY-RUNOFF-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0241-mofe-hourly-carry-array-runoff-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-013` | `none` | SCSTRUCT09 map-in-core: hourly upstream carry-array authority, aggregate anti-shadow, area-scaling provenance, and malformed-array rejection are directly exposed by `INV-RUNOFFPART-013`. |
 | `HPHYS0242-SURFACE-SATURATION-RUNOFF-ADDBACK-ADDENDUM` | `SC-RUNOFFPART-001.md#hphys0242-surface-saturation-runoff-addback-addendum` | `active` | `maps-to-existing-INV` | `INV-RUNOFFPART-014` | `none` | SCSTRUCT09 map-in-core: `surdra` addback, same-pass `Q` closure, hidden-storage prohibition, and current-array rejection are directly exposed by `INV-RUNOFFPART-014`. |
@@ -988,6 +1044,13 @@ row requiring new binding promotion.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `55` | `Codex` | Corrected HPHYS0321 Binding Exposure Index scope: retained only INV-RUNOFFPART-034 ingress custody and explicitly excluded the separately WATBAL-owned full shared-hourly authority from this local index. No lifecycle, runtime, or producer promotion. |
+| `2026-12-02` | `54` | `Codex` | Reconciled HPHYS0321, WB16, and EROD13 Binding Exposure Index rows to their existing core invariant/obligation authority. Current hourly production authority and analytical-history limits are unchanged; no lifecycle or implementation promotion. |
+| `2026-12-01` | `53` | `Codex` | Record scoped baseline FRSOIL authority reconciliation: retire stale scalar nonamplification, frost-file activation and 0.20 m depth-cap clauses in favor of owning SOIL/SNOWFREEZE invariants. |
+| `2026-11-30` | `52` | `Codex` | Contract-first WB15 cross-binding for the opt-in baseline-IDAT `tlive` lane: exact prior-commit phase, selector/scope and fallback prohibition; no interception equation or compatibility/native behavior change. |
+| `2026-11-30` | `51` | `Codex` | Reconcile WB16/EROD13 with existing hourly peak authority: internal depth-rate versus public volumetric units, hydraulic-or-inflow activation, historical analytical-only rules/vectors, unchanged typed guards and current hourly vectors. |
+| `2026-11-30` | `50` | `Codex` | Use schema-defined historical/nonbinding BEI labels for the already deleted EROD14 arm; no revived or removed obligation and no validator change. |
+| `2026-11-30` | `49` | `Codex` | HPHYS0321: bound current-law source-timed `I_GA`/`D_ret` hourly custody and prohibited daily/24 or qinf timing fabrication. |
 | `2026-07-04` | `47` | `Claude Code` | E.3 stage 2e (Codex round-2): the EROD14/EROD15 binding-exposure REGISTRY rows flipped `active` → `deleted-historical` (the body-addendum banners landed in the prior revision; the registry posture now matches — no live obligations, SCSTRUCT promotion gates void). |
 | `2026-07-04` | `46` | `Claude Code` | E.3 stage 2e disposition: the EROD14 Wave-2 addendum is marked DELETED-historical (the runtime arm is removed; the Wave-1 chain `SC-SED-001#INV-SED-016` is the sole multi-OFE erosion engine); manifest lineage noted (`erod14_wave2_enabled` permanently false; kernel-status field replaced by `multi_ofe_wave1_chained`, true only on no-tillage multi-OFE runs). |
 | `2026-07-04` | `45` | `Claude Code` | E.3 disposition amendment: `INV-RUNOFFPART-030` recorded SATISFIED on the Wave-1 multi-OFE chain (the `SC-SED-001#INV-SED-016` hourly erosion handoff carries the required prior-OFE erosion `qout` + sediment/class-fraction lineage; manifests publish `erod14_qin_sediment_coupled = true` / `wave1-hourly-sediment-coupled-handoff`), remaining binding for any non-Wave-1 path; `INV-RUNOFFPART-031`'s erosion-side interim-clamp scope superseded (decreasing-flow hours are ordinary deposition quanta on the chain — no clamp present). Water-side runon re-infiltration unchanged. |
@@ -1039,35 +1102,3 @@ row requiring new binding promotion.
 | `2026-07-01` | `19` | `Claude Code` | MOFEFID-DC01 amendment: added `REF-RUNOFFPART-BASELINE-RUNON-FIN` (baseline `fin`/`xfin` runon-admission source intent, ADR-0024) and `INV-RUNOFFPART-031` (runon re-infiltration: WB14 supply includes area-scaled upstream surface+lateral carry; dry-runon hourly time-base synthesis; single-OFE bit-identity; erosion decreasing-flow boundary stays in the `INV-RUNOFFPART-030` hold). Executes the promotion anticipated by `REF-RUNOFFPART-LEGACY-FIN-INFIL`; evidence: MOFEFID-A01 F-A2 + A02 probe (−10.1 pp lower bound). |
 | `2026-07-02` | `20` | `Claude Code` | MOFEFID-B02 amendment: `INV-RUNOFFPART-032` — published `QOFE == Q` on all WB13 rows (post-`wepp_260516` convention), with `H.pass.runvol` and peak byte-invariant via the retained per-OFE local-length basis; operator-authorized B7 disposition. Downstream volume recovery recipe updated (`Q(outlet)*A_total`, not `QOFE*per_OFE_area`). |
 | `2026-08-02` | `21` | `Codex` | SNOW-SURFACE-EB-04W2B amendment: added `INV-RUNOFFPART-033`, binding positive typed snowfall to shared snow-consumer activation and independent fail-closed daily SWE storage closure while preserving the warm all-rain inactive path. |
-
-## Accepted Stage-3 Routed-Liquid Amendment
-
-`INV-RUNOFFPART-034` — WB12/WB14 consumes the accepted non-CoE Stage-3 /
-surface-liquid owner as the sole routed-snow liquid source. The producer-owned
-24 hourly depths close to the same daily `snow.routed_melt_m` under the
-existing `INV-RUNOFFPART-019`--`022` authority and flow through the same
-infiltration/runoff partition used by downstream publication. CoE, a Stage-3
-diagnostic opportunity, SWE differencing, raw precipitation, uniform daily
-retiming, or a state/default substitute is invalid. Exact source receipt,
-support, owner, event, destination, order, and exact-one transfer custody are
-preserved into WB14 and Lane D.
-
-The real-runner obligation is to prove hourly/daily source closure, same-pass
-capacity partition, explicit zeroes, accepted-only source identity, Lane-D
-per-OFE consumption, and fail-closed rejection of every alias above.
-
-`OBL-RUNOFFPART-P-013` / `OBL-RUNOFFPART-C-005` — Publish and consume the one
-accepted Stage-3/surface-liquid 24-bin source through WB14 and Lane D; prove
-daily closure, capacity partition, exact zeroes, owner identity, and rejected
-CoE/SWE-delta/raw-precipitation/uniform aliases.
-
-### Profile integration
-
-| Profile surface | Binding |
-| --- | --- |
-| algorithm step | Join accepted surface-liquid receipt, publish 24-bin WB14 input and daily scalar, partition infiltration/runoff, hand accepted source to Lane D. |
-| branch/guard | Exact accepted owner/hourly closure or typed failure; no state/default/CoE/scalar reconstruction. |
-| invariant guard map | `INV-RUNOFFPART-034` -> source join, hourly/daily validator, WB14 capacity partition, Lane-D handoff. |
-| test vector | `P-013/C-005`: positive/zero source, daily closure, capacity/noncapacity, alias/retiming/owner poisons, rollback. |
-| binding exposure | `RUNOFFPART-STAGE3-ACCEPTED-ROUTED-LIQUID`, active, `new-INV`, IDs `034/P-013/C-005`, dual review/verification. |
-| change log | 2026-09-01, contract 49: bound accepted non-CoE Stage-3 routed liquid into WB14 and Lane D. |

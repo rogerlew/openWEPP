@@ -1,0 +1,149 @@
+cwd: /workdir/openWEPP-ecohydrology-reset
+argv: ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo clippy -p openwepp -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-hillslope-output --all-targets --locked -- -D warnings"]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking serde_core v1.0.228
+    Checking memchr v2.8.0
+    Checking num-traits v0.2.19
+    Checking libc v0.2.186
+    Checking zerocopy v0.8.48
+    Checking alloc-no-stdlib v2.0.4
+    Checking twox-hash v2.1.2
+    Checking lz4_flex v0.11.6
+    Checking alloc-stdlib v0.2.2
+    Checking brotli-decompressor v4.0.3
+    Checking simdutf8 v0.1.5
+    Checking zerofrom v0.1.8
+    Checking num-integer v0.1.46
+    Checking num-complex v0.4.6
+    Checking chrono v0.4.44
+    Checking num-bigint v0.4.6
+    Checking num-iter v0.1.45
+   Compiling jobserver v0.1.34
+    Checking getrandom v0.3.4
+    Checking ordered-float v2.10.1
+    Checking atoi v2.0.0
+    Checking brotli v7.0.0
+    Checking stable_deref_trait v1.2.1
+    Checking thrift v0.17.0
+    Checking yoke v0.8.3
+   Compiling cc v1.2.62
+    Checking zerovec v0.11.6
+    Checking writeable v0.6.3
+    Checking litemap v0.8.2
+    Checking smallvec v1.15.2
+    Checking num-rational v0.4.2
+    Checking zerotrie v0.2.4
+    Checking serde v1.0.228
+    Checking serde_json v1.0.150
+    Checking num v0.4.3
+    Checking utf8_iter v1.0.4
+    Checking icu_normalizer_data v2.2.0
+    Checking icu_properties_data v2.2.0
+    Checking aho-corasick v1.1.4
+    Checking scopeguard v1.2.0
+    Checking regex-syntax v0.8.11
+    Checking serde_yaml v0.9.34+deprecated
+    Checking serde_spanned v0.6.9
+    Checking toml_datetime v0.6.11
+    Checking toml_edit v0.22.27
+    Checking tinystr v0.8.3
+   Compiling zstd-sys v2.0.16+zstd.1.5.7
+    Checking icu_locale_core v2.2.0
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking potential_utf v0.1.5
+    Checking icu_collections v2.2.0
+    Checking lock_api v0.4.14
+    Checking half v2.7.1
+    Checking ahash v0.8.12
+    Checking icu_provider v2.2.0
+    Checking regex-automata v0.4.15
+    Checking ref-cast v1.0.25
+    Checking parking_lot_core v0.9.12
+    Checking borrow-or-share v0.2.4
+    Checking arrow-buffer v54.3.1
+    Checking foldhash v0.2.0
+    Checking icu_properties v2.2.0
+    Checking icu_normalizer v2.2.0
+    Checking allocator-api2 v0.2.21
+    Checking toml v0.8.23
+    Checking bit-vec v0.8.0
+    Checking hashbrown v0.16.1
+    Checking arrow-data v54.3.1
+    Checking bit-set v0.8.0
+    Checking parking_lot v0.12.5
+    Checking fluent-uri v0.4.1
+    Checking lazy_static v1.5.0
+    Checking bitflags v2.13.0
+    Checking arrow-array v54.3.1
+    Checking vsimd v0.8.0
+    Checking idna_adapter v1.2.2
+    Checking outref v0.5.2
+    Checking percent-encoding v2.3.2
+    Checking unicase v2.9.0
+    Checking idna v1.1.0
+    Checking referencing v0.42.2
+    Checking pulldown-cmark v0.13.4
+    Checking uuid-simd v0.8.0
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking fraction v0.15.4
+    Checking unicode-general-category v1.1.0
+    Checking email_address v0.2.9
+    Checking quick-xml v0.41.0
+    Checking num-cmp v0.1.0
+    Checking data-encoding v2.11.0
+    Checking bytecount v0.6.9
+    Checking fancy-regex v0.17.0
+    Checking regex v1.13.0
+    Checking openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+    Checking arrow-select v54.3.1
+    Checking arrow-ipc v54.3.1
+    Checking jsonschema v0.42.2
+    Checking arrow-cast v54.3.1
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling zstd-safe v7.2.4
+    Checking zstd v0.13.3
+    Checking parquet v54.3.1
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: unnecessary `!=` operation
+   --> tests/integration/land_surface_energy_balance_authority_contract.rs:238:9
+    |
+238 | /         if gap != "004" {
+239 | |             assert!(
+240 | |                 line.contains("`AUTHORITY_MISSING`"),
+241 | |                 "gap {gap} lost AUTHORITY_MISSING"
+...   |
+247 | |             );
+248 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#if_not_else
+    = note: `-D clippy::if-not-else` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::if_not_else)]`
+help: try
+    |
+238 ~         if gap == "004" {
+239 +             assert!(
+240 +                 line.contains("`IMPLEMENTATION_MISSING`"),
+241 +                 "gap 004 lost IMPLEMENTATION_MISSING"
+242 +             );
+243 +         } else {
+244 +             assert!(
+245 +                 line.contains("`AUTHORITY_MISSING`"),
+246 +                 "gap {gap} lost AUTHORITY_MISSING"
+247 +             );
+248 +         }
+    |
+
+error: could not compile `openwepp` (test "land_surface_energy_balance_authority_contract") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+
+exit_code: 101

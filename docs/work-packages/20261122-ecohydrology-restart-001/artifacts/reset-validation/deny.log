@@ -1,0 +1,364 @@
+warning[license-not-encountered]: license was not encountered
+   ┌─ /workdir/openWEPP-ecohydrology-reset/deny.toml:14:4
+   │
+14 │   "MIT-0",
+   │    ━━━━━ unmatched license allowance
+
+error[unmaintained]: chrono is unmaintained
+   ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:32:1
+   │
+32 │ chrono 0.4.44 registry+https://github.com/rust-lang/crates.io-index
+   │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+   │
+   ├ ID: RUSTSEC-2026-0543
+   ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0543
+   ├ The chrono crate is unmaintained; all versions are affected.
+     
+     Recommended alternatives:
+     
+     - [jiff](https://crates.io/crates/jiff)
+     - [time](https://crates.io/crates/time)
+   ├ Announcement: https://github.com/chronotope/chrono/issues/1768
+   ├ Solution: No safe upgrade is available!
+   ├ chrono v0.4.44
+     ├── arrow-array v54.3.1
+     │   ├── arrow-cast v54.3.1
+     │   │   └── parquet v54.3.1
+     │   │       ├── (dev) openwepp v0.1.0
+     │   │       ├── openwepp-hillslope-output v0.1.0
+     │   │       │   ├── (dev) openwepp v0.1.0 (*)
+     │   │       │   └── openwepp-runner v0.1.0
+     │   │       │       └── openwepp v0.1.0 (*)
+     │   │       ├── openwepp-runner v0.1.0 (*)
+     │   │       └── openwepp-watershed-output v0.1.0
+     │   │           ├── openwepp v0.1.0 (*)
+     │   │           └── openwepp-runner v0.1.0 (*)
+     │   ├── arrow-ipc v54.3.1
+     │   │   ├── openwepp-hillslope-output v0.1.0 (*)
+     │   │   └── parquet v54.3.1 (*)
+     │   ├── arrow-select v54.3.1
+     │   │   ├── arrow-cast v54.3.1 (*)
+     │   │   └── parquet v54.3.1 (*)
+     │   ├── (dev) openwepp v0.1.0 (*)
+     │   ├── openwepp-hillslope-output v0.1.0 (*)
+     │   ├── openwepp-runner v0.1.0 (*)
+     │   ├── openwepp-watershed-output v0.1.0 (*)
+     │   └── parquet v54.3.1 (*)
+     ├── arrow-cast v54.3.1 (*)
+     └── parquet v54.3.1 (*)
+
+error[vulnerability]: Exponential event growth with `ENABLE_WIKILINKS`
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:137:1
+    │
+137 │ pulldown-cmark 0.13.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0414
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0414
+    ├ When `Options::ENABLE_WIKILINKS` is enabled, a wikilink with a pipe separator
+      and empty display text, such as `[[a|]]`, leaks its child node's sibling chain
+      into the content that follows it. Each such link roughly doubles the number of
+      events the parser yields for the rest of the document, so output grows
+      exponentially with input size: 16 repetitions of `[[a|]] ` (112 bytes) yield
+      327,676 events, where the fixed parser yields 65. A document of a few kilobytes
+      is enough to exhaust memory in a process that collects the events or renders
+      them to HTML.
+      
+      Applications that parse untrusted Markdown with `ENABLE_WIKILINKS` set,
+      including through `Options::all()`, are affected. The option is off by default.
+      Parsing without it is not affected.
+      
+      The flaw was fixed in
+      [#1102](https://github.com/pulldown-cmark/pulldown-cmark/pull/1102) and
+      released in 0.13.5.
+    ├ Announcement: https://github.com/pulldown-cmark/pulldown-cmark/issues/1179
+    ├ Solution: Upgrade to >=0.13.5 (try `cargo update -p pulldown-cmark`)
+    ├ pulldown-cmark v0.13.4
+      └── openwepp-assurance v0.1.0
+          └── (dev) openwepp v0.1.0
+
+error[vulnerability]: Quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS`
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:137:1
+    │
+137 │ pulldown-cmark 0.13.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0433
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0433
+    ├ With `Options::ENABLE_WIKILINKS`, handle_wikilink builds a wikilink's target
+      from the raw text of its body: scan_wikilink_pipe walks it looking for |, then
+      contains('\0') and from_replace_nuls walk it again.
+      Once a wikilink is created, disable_all_links only disables Link entries, so
+      every enclosing `![[` stays live on the wikilink stack.
+      On `![[![[![[…]]]]]]` each of those openers then resolves in turn and rescans
+      everything inside it, which is quadratic in the nesting depth.
+      The event count stays tiny, because in the unpiped case each enclosing image
+      replaces its body with a fresh text node, so all of that work is thrown away.
+      
+      Applications that parse untrusted Markdown with `ENABLE_WIKILINKS` set,
+      including through `Options::all()`, are affected. The option is off by default.
+      Parsing without it is not affected.
+      
+      The flaw was fixed in
+      [#1186](https://github.com/pulldown-cmark/pulldown-cmark/pull/1186) and
+      released in 0.13.6.
+    ├ Announcement: https://github.com/pulldown-cmark/pulldown-cmark/pull/1186
+    ├ Solution: Upgrade to >=0.13.6 (try `cargo update -p pulldown-cmark`)
+    ├ pulldown-cmark v0.13.4
+      └── openwepp-assurance v0.1.0
+          └── (dev) openwepp v0.1.0
+
+error[vulnerability]: Unbounded memory allocation in `thrift` binary protocol `read_bytes`
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:171:1
+    │
+171 │ thrift 0.17.0 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0435
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0435
+    ├ Affected versions of the `thrift` crate size a buffer directly from an attacker-controlled 4-byte length read off the wire, before reading any payload and with no upper bound, allowing a hostile peer to force a large eager allocation or an immediate abort (denial of service, CWE-400 / CWE-789). This is the Rust implementation's instance of the CVE-2020-13949 pattern, published by the Apache Thrift PMC as CVE-2026-43868.
+      
+      ## Details
+      
+      In `TBinaryInputProtocol::read_bytes` (`src/protocol/binary.rs`), the length is read as a `i32` from the transport and cast straight to `usize` to size a zeroing buffer **before** any payload is read:
+      
+      ```rust
+      fn read_bytes(&mut self) -> crate::Result<Vec<u8>> {
+          let num_bytes = self.transport.read_i32::<BigEndian>()? as usize; // length from the wire
+          let mut buf = vec![0u8; num_bytes];                               // unbounded eager allocation
+          self.transport.read_exact(&mut buf).map(|_| buf).map_err(From::from)
+      }
+      ```
+      
+      There is no check that `num_bytes` is non-negative or that it fits within the data actually available:
+      
+      - A length of `0x7FFFFFFF` forces a ~2 GiB allocation; `0x20000000` forces 512 MiB; and so on, from only a 4-byte input.
+      - A negative length casts to a huge `usize` (up to `usize::MAX`), causing an immediate allocation failure / abort.
+      
+      `read_string` routes through `read_bytes`, so string fields are affected the same way. The sink is reachable from any peer sending binary-protocol data, so this is an unauthenticated, network-reachable denial of service.
+      
+      ## The fix
+      
+      From `thrift` 0.23.0 onward, `read_bytes` goes through `read_binary_len`, which rejects negative sizes and enforces `TConfiguration::max_string_size` (default 100 MiB), alongside default message, frame, and recursion limits.
+      
+      A separate, related gap on the non-strict message-name path was published as CVE-2026-58389 and fixed in 0.24.0; this advisory covers the `read_bytes` unbounded allocation (CVE-2026-43868), fixed in 0.23.0.
+    ├ Announcement: https://lists.apache.org/thread/zj76dtwnbbs1m7z3focf4wd51pqpsmn9
+    ├ Solution: Upgrade to >=0.23.0 (try `cargo update -p thrift`)
+    ├ thrift v0.17.0
+      └── parquet v54.3.1
+          ├── (dev) openwepp v0.1.0
+          ├── openwepp-hillslope-output v0.1.0
+          │   ├── (dev) openwepp v0.1.0 (*)
+          │   └── openwepp-runner v0.1.0
+          │       └── openwepp v0.1.0 (*)
+          ├── openwepp-runner v0.1.0 (*)
+          └── openwepp-watershed-output v0.1.0
+              ├── openwepp v0.1.0 (*)
+              └── openwepp-runner v0.1.0 (*)
+
+error[unmaintained]: unsafe-libyaml is unmaintained
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:186:1
+    │
+186 │ unsafe-libyaml 0.2.11 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmaintained advisory detected
+    │
+    ├ ID: RUSTSEC-2024-0449
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2024-0449
+    ├ The [repository](https://github.com/dtolnay/unsafe-libyaml) was archived by
+      its owner on 2024-03-25 and is read-only. The last release is 0.2.11
+      (March 2024).
+      
+      `unsafe-libyaml` is a machine translation of libyaml's C code into unsafe
+      Rust (c2rust). Bugs found in it will not be fixed upstream. It is used by
+      `serde_yaml` (itself deprecated) and by forks such as `serde_yaml_ng`.
+      
+      ## Alternatives
+      
+      Consider a YAML parser written in safe Rust, for example:
+      
+      - [saphyr](https://crates.io/crates/saphyr) ([serde-saphyr](https://crates.io/crates/serde-saphyr) for serde users)
+      - [noyalib](https://crates.io/crates/noyalib)
+    ├ Announcement: https://github.com/dtolnay/unsafe-libyaml
+    ├ Solution: No safe upgrade is available!
+    ├ unsafe-libyaml v0.2.11
+      └── serde_yaml v0.9.34+deprecated
+          ├── (dev) openwepp v0.1.0
+          ├── openwepp-assurance v0.1.0
+          │   └── (dev) openwepp v0.1.0 (*)
+          ├── openwepp-landuse-migrate v0.1.0
+          │   └── (dev) openwepp v0.1.0 (*)
+          └── openwepp-management-schema v0.1.0
+              ├── openwepp v0.1.0 (*)
+              ├── openwepp-input-contract v0.1.0
+              │   ├── openwepp v0.1.0 (*)
+              │   ├── openwepp-climate-runtime-adapter v0.1.0
+              │   │   ├── openwepp v0.1.0 (*)
+              │   │   ├── openwepp-hillslope-orchestrator v0.1.0
+              │   │   │   ├── openwepp v0.1.0 (*)
+              │   │   │   └── openwepp-runner v0.1.0
+              │   │   │       └── openwepp v0.1.0 (*)
+              │   │   └── openwepp-watershed-orchestrator v0.1.0
+              │   │       ├── openwepp v0.1.0 (*)
+              │   │       ├── openwepp-runner v0.1.0 (*)
+              │   │       └── openwepp-watershed-output v0.1.0
+              │   │           ├── openwepp v0.1.0 (*)
+              │   │           └── openwepp-runner v0.1.0 (*)
+              │   ├── openwepp-hillslope-orchestrator v0.1.0 (*)
+              │   ├── openwepp-landuse-migrate v0.1.0 (*)
+              │   ├── openwepp-runner v0.1.0 (*)
+              │   └── openwepp-watershed-orchestrator v0.1.0 (*)
+              └── openwepp-landuse-migrate v0.1.0 (*)
+
+error[vulnerability]: Data from an abandoned stream leaks into the next stream on a reused context
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:216:1
+    │
+216 │ zstd 0.13.3 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0391
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0391
+    ├ The `with_context` constructors of the stream encoders and decoders used the
+      borrowed context as it was. When a stream was abandoned on a context, for
+      example an encoder dropped before `finish()` after an error, whatever it
+      left there was carried into the next stream: the input buffered by the
+      previous encoder (up to 128 KiB, or all of it with `zstdmt`) became the
+      start of the next frame, and a decoder returned undelivered output of the
+      previous stream.
+      
+      An application reusing one context for data that must stay separate, such
+      as different users' requests, could disclose one user's plaintext to
+      another. Whoever supplies the data can cause the abandonment with invalid
+      input.
+      
+      The flaw was corrected by resetting the context's session in
+      `with_context`.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/74ace2dcdca62a2ce0f034895d6079458311e003
+    ├ Solution: Upgrade to ^0.13.4 OR >=0.14.3 (try `cargo update -p zstd`)
+    ├ zstd v0.13.3
+      └── parquet v54.3.1
+          ├── (dev) openwepp v0.1.0
+          ├── openwepp-hillslope-output v0.1.0
+          │   ├── (dev) openwepp v0.1.0 (*)
+          │   └── openwepp-runner v0.1.0
+          │       └── openwepp v0.1.0 (*)
+          ├── openwepp-runner v0.1.0 (*)
+          └── openwepp-watershed-output v0.1.0
+              ├── openwepp v0.1.0 (*)
+              └── openwepp-runner v0.1.0 (*)
+
+error[vulnerability]: `Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:217:1
+    │
+217 │ zstd-safe 7.2.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0398
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0398
+    ├ `ZSTD_seekable_decompress` shortens the requested length to the end of the
+      data without checking that the offset is before it. For an offset past the
+      end, it returns a wrapped-around length without writing anything, and
+      `Seekable::decompress` passed that length to `Vec::set_len`.
+      
+      With the `seekable` feature, whoever supplies the archive, or chooses the
+      offset, can leave the caller's `Vec<u8>` with a length far beyond its
+      capacity. Reading it then discloses neighbouring heap memory, and appending
+      to it corrupts memory. Offsets near `u64::MAX` can also hang the call.
+      
+      The flaw was corrected by clamping requests to the end of the data, and by
+      checking every count reported by the C library against the buffer capacity.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/80506be743fae2ed0c2fe8b21c374c6a2eab0be7
+    ├ Solution: Upgrade to ^7.4.0 OR >=8.2.0 (try `cargo update -p zstd-safe`)
+    ├ zstd-safe v7.2.4
+      └── zstd v0.13.3
+          └── parquet v54.3.1
+              ├── (dev) openwepp v0.1.0
+              ├── openwepp-hillslope-output v0.1.0
+              │   ├── (dev) openwepp v0.1.0 (*)
+              │   └── openwepp-runner v0.1.0
+              │       └── openwepp v0.1.0 (*)
+              ├── openwepp-runner v0.1.0 (*)
+              └── openwepp-watershed-output v0.1.0
+                  ├── openwepp v0.1.0 (*)
+                  └── openwepp-runner v0.1.0 (*)
+
+error[vulnerability]: Uninitialized memory exposed when streaming decompression of a legacy frame fails
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:217:1
+    │
+217 │ zstd-safe 7.2.4 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0403
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0403
+    ├ When decompression fails inside a legacy (zstd v0.4 to v0.7) frame, the
+      bundled zstd library reports the output buffer as fully written although
+      nothing was written. `DCtx::decompress_stream` committed that position even
+      on error, and for a `Vec<u8>` destination this extended the vector's length
+      over uninitialized memory.
+      
+      Legacy support is enabled by default. A 5- or 6-byte corrupt legacy frame is
+      enough: through `zstd::stream::write::Decoder`, up to 32 KiB of stale heap
+      memory is then passed to the wrapped writer on the next `write()` or
+      `flush()`, or when an `auto_flush()`/`on_flush()` decoder is dropped. Whether
+      this reaches an attacker depends on where the application sends the
+      decompressed output. `zstd::stream::read::Decoder`, `zstd::decode_all` and
+      the bulk API are not affected.
+      
+      Before zstd-safe 4.0.0, output buffers could only be initialized slices.
+      The zstd crate's own writer had the same flaw from 0.4.22 to 0.7.x, which is
+      covered by a separate advisory.
+      
+      The flaw was corrected by only committing the buffer positions of a
+      successful call.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/006e1d1ad1eeaf6b5d4c28329e70217adabcec43
+    ├ Solution: Upgrade to ^7.4.0 OR >=8.2.0 (try `cargo update -p zstd-safe`)
+    ├ zstd-safe v7.2.4
+      └── zstd v0.13.3
+          └── parquet v54.3.1
+              ├── (dev) openwepp v0.1.0
+              ├── openwepp-hillslope-output v0.1.0
+              │   ├── (dev) openwepp v0.1.0 (*)
+              │   └── openwepp-runner v0.1.0
+              │       └── openwepp v0.1.0 (*)
+              ├── openwepp-runner v0.1.0 (*)
+              └── openwepp-watershed-output v0.1.0
+                  ├── openwepp v0.1.0 (*)
+                  └── openwepp-runner v0.1.0 (*)
+
+error[vulnerability]: WebAssembly allocator shim corrupts memory on allocation failure
+    ┌─ /workdir/openWEPP-ecohydrology-reset/Cargo.lock:218:1
+    │
+218 │ zstd-sys 2.0.16+zstd.1.5.7 registry+https://github.com/rust-lang/crates.io-index
+    │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+    │
+    ├ ID: RUSTSEC-2026-0410
+    ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0410
+    ├ On wasm32, zstd-sys provides `malloc` and `free` to the C library through a
+      shim over Rust's allocator. The shim did not check for allocation failure:
+      it wrote its size header to address 0 and returned address 4, which the C
+      library used as a valid buffer. `free(NULL)` also read below address 0.
+      
+      Whenever the instance cannot grow its memory by what a frame asks for, a
+      small crafted frame (a 9-byte header declaring a 128 MiB window is enough)
+      made decompression write decoded data over the bottom of the module's
+      linear memory, instead of failing. The corruption stays within the wasm
+      sandbox.
+      
+      The flaw was corrected by returning NULL on allocation failure or size
+      overflow, and by making `free(NULL)` a no-op.
+    ├ Announcement: https://github.com/gyscos/zstd-rs/commit/165d1625553c236b9700ca794b8a7c51f5d98314
+    ├ Solution: Upgrade to >=2.1.2 (try `cargo update -p zstd-sys`)
+    ├ zstd-sys v2.0.16+zstd.1.5.7
+      └── zstd-safe v7.2.4
+          └── zstd v0.13.3
+              └── parquet v54.3.1
+                  ├── (dev) openwepp v0.1.0
+                  ├── openwepp-hillslope-output v0.1.0
+                  │   ├── (dev) openwepp v0.1.0 (*)
+                  │   └── openwepp-runner v0.1.0
+                  │       └── openwepp v0.1.0 (*)
+                  ├── openwepp-runner v0.1.0 (*)
+                  └── openwepp-watershed-output v0.1.0
+                      ├── openwepp v0.1.0 (*)
+                      └── openwepp-runner v0.1.0 (*)
+
+advisories FAILED, bans ok, licenses ok, sources ok

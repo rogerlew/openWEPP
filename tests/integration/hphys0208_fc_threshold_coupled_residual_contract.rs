@@ -3,11 +3,9 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
-use openwepp_runner::{HillslopeRunRequest, SidecarPolicy};
+use openwepp_runner::{HillslopeRunRequest, SidecarPolicy, execute_hillslope_run};
 use parquet::file::reader::{FileReader, SerializedFileReader};
 use parquet::record::{Row, RowAccessor};
-
-mod common;
 
 const EPS: f64 = 1.0e-6;
 
@@ -123,7 +121,7 @@ fn hphys0208_sat_perturbation_changes_coupled_wb13_publications() {
 }
 
 fn execute_fixture_and_load_first_row(run_dir: &Path) -> Row {
-    let report = common::execute_with_adaptive_stage3_owner_seed(
+    let report = execute_hillslope_run(
         &HillslopeRunRequest {
             run_dir: run_dir.to_path_buf(),
             run_file: PathBuf::from("case.run"),

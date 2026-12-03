@@ -1,0 +1,29 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=tools/dev/heavy cargo nextest run -p openwepp-runner p313_startup_tillage_projection_feeds_the_actual_wb11_seed_and_disables_frostn
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0609]: no field `source_layer_index` on type `&openwepp_hillslope_orchestrator::DirectSubsurfaceLayerState`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3313:23
+     |
+3313 |                 layer.source_layer_index,
+     |                       ^^^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `theta_m`, `field_capacity_m`, `upper_limit_m`, `conductivity_m_s`, `depth_m` ... and 7 others
+
+error[E0609]: no field `source_layer_index` on type `&openwepp_hillslope_orchestrator::DirectSubsurfaceLayerState`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3320:23
+     |
+3320 |                 layer.source_layer_index,
+     |                       ^^^^^^^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `theta_m`, `field_capacity_m`, `upper_limit_m`, `conductivity_m_s`, `depth_m` ... and 7 others
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

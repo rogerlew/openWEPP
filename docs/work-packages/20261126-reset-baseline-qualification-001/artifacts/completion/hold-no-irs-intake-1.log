@@ -1,0 +1,13 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0609]: no field `mode` on type `openwepp_input_contract::parsers::pmetpara::PmetparaFile`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3162:110
+     |
+3162 |             sidecars.discovery_mode, inputs.climate.mode.itemp, sidecars.irrigation_paths, sidecars.pmetpara.mode);
+     |                                                                                                              ^^^^ unknown field
+     |
+     = note: available fields are: `sidecar_present`, `iflget`, `record_count`, `line_count_closed`, `records` ... and 2 others
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --lib` exited with code 101

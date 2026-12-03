@@ -1,0 +1,24 @@
+COMMAND_ARGV=['tools/dev/develop', 'env', 'CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239', 'TMPDIR=/workdir/.cache/ow-cold', 'bash', '-c', 'export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo clippy --locked -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-hillslope-output --all-targets -- -D warnings']
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: this function has too many lines (116/100)
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:766:5
+    |
+766 | /     fn observe(
+767 | |         &mut self,
+768 | |         operands: impl std::borrow::Borrow<MofeMiDayOperands>,
+769 | |     ) -> Result<(), HillslopeCliError> {
+    | |______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+COMMAND_EXIT=101

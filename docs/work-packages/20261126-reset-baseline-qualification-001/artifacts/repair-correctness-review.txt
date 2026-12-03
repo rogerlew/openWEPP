@@ -1,0 +1,13 @@
+/root/correctness — independent review of in-progress repair diff against ce22bcd22.
+Original response:
+
+Static review; no builds or model runs performed.
+
+- High — 03_executor.rs:678: laned-active publication still reaches the fail-closed fallback because real pre-day, routed sent/received, and terminal outlet operands are not wired. This correctly prevents fabricated evidence, but blocks the active campaign path.
+- High — 01_publication.rs:513: the new full frozen-layer sum uses pre-percolation percolation_inputs.layers, not the final root-uptake layer state used by projection and lane commit. It also lacks the INV-WATBAL-095 two-sided comparison against frwatc_frozen_water_after; TOL-WATBAL-007 is the applicable threshold.
+- High — 04_direct_publication.rs:610: transfer validation collapses 24-bin sent/received arrays to totals. INV-WATBAL-096 requires corresponding hourly bins; shifted hours can currently receive manifest PASS.
+- High — reconstruct-water-balance.py:64: parser expects receiver-local field names, while the producer emits upstream-basis arrays plus an area ratio. Synthetic checks do not prove the parser can consume a real sidecar.
+
+Confirmed corrections: gross RM/interception accounting is no longer double-subtracted; outlet exports use raw hydrology operands; pre-day frozen state comes from canonical frwatc_frozen_water_after_m; fabricated fallback rows now fail closed.
+
+Residual evidence missing: corrected focused tests, real producer-to-parser sidecar exercise, and any model/campaign execution. Current disposition remains blocking/HOLD.

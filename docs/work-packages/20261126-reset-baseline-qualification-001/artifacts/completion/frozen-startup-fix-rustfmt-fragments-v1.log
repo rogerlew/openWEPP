@@ -1,0 +1,359 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+argv=rustfmt --edition 2024 --config skip_children=true --check scoped production fragments and integration guards
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs:296:
+             });
+         }
+         if !layer.lateral_ssh_m_s.is_finite() || layer.lateral_ssh_m_s <= 0.0 {
+-            return Err(StartupTillageGridError::InvalidLateralConductivity {
+-                layer_index: index,
+-            });
++            return Err(StartupTillageGridError::InvalidLateralConductivity { layer_index: index });
+         }
+         let ssc_mm_h = layer.unfrozen_ssc_m_s * 3.6e6;
+         if (input.solwpv >= 2006 && ssc_mm_h <= 0.000_000_108_01)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:245:
+             surface_litter_input_kg_m2: surface_litter_projection.surface_litter_input_kg_m2,
+             leaf_litter_input_kg_m2: surface_litter_projection.leaf_litter_input_kg_m2,
+             needle_litter_input_kg_m2: surface_litter_projection.needle_litter_input_kg_m2,
+-            fine_woody_litter_input_kg_m2: surface_litter_projection
+-                .fine_woody_litter_input_kg_m2,
++            fine_woody_litter_input_kg_m2: surface_litter_projection.fine_woody_litter_input_kg_m2,
+             needle_litter_status: surface_litter_projection.needle_litter_status,
+             needle_litter_source_mode: surface_litter_projection.needle_litter_source_mode,
+             fine_woody_litter_status: surface_litter_projection.fine_woody_litter_status,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:400:
+                 .standing_kg_m2
+         },
+         cropland_residue_ids: state_before.cropland_residue_ids,
+-        cropland_ridge_kg_m2: cropland_update
+-            .map_or(state_before.cropland_ridge_kg_m2, |update| update.state.ridge_kg_m2),
+-        cropland_rill_kg_m2: cropland_update
+-            .map_or(state_before.cropland_rill_kg_m2, |update| update.state.rill_kg_m2),
++        cropland_ridge_kg_m2: cropland_update.map_or(state_before.cropland_ridge_kg_m2, |update| {
++            update.state.ridge_kg_m2
++        }),
++        cropland_rill_kg_m2: cropland_update.map_or(state_before.cropland_rill_kg_m2, |update| {
++            update.state.rill_kg_m2
++        }),
+         surface_residue_kg_m2: decomposition_state.surface_residue_kg_m2,
+         root_residue_kg_m2: decomposition_state.root_residue_kg_m2,
+         interrill_ground_residue_kg_m2: decomposition_state.interrill_ground_residue_kg_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:410:
+         rill_ground_residue_kg_m2: decomposition_state.rill_ground_residue_kg_m2,
+-        pending_surface_litter_kg_m2: surface_litter_projection
+-            .pending_surface_litter_after_kg_m2,
++        pending_surface_litter_kg_m2: surface_litter_projection.pending_surface_litter_after_kg_m2,
+         residue_depth_m: decomposition_state.residue_depth_m,
+     })
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:429:
+         ),
+         HillslopeCliError,
+     > {
+-        let DirectProductionResiduePlantAuthority::Cropland { oratea, fact, .. } = residue_plant else {
+-            return Err(direct_growth_failure("cropland residue custody selected a native residue plant"));
++        let DirectProductionResiduePlantAuthority::Cropland { oratea, fact, .. } = residue_plant
++        else {
++            return Err(direct_growth_failure(
++                "cropland residue custody selected a native residue plant",
++            ));
+         };
+-        let active_count = state_before.cropland_residue_ids.iter().take_while(|&&id| id != 0).count();
++        let active_count = state_before
++            .cropland_residue_ids
++            .iter()
++            .take_while(|&&id| id != 0)
++            .count();
+         if active_count == 0
+-            || state_before.cropland_residue_ids[active_count..].iter().any(|&id| id != 0)
++            || state_before.cropland_residue_ids[active_count..]
++                .iter()
++                .any(|&id| id != 0)
+         {
+-            return Err(direct_growth_failure("cropland residue identifiers must form a nonempty contiguous prefix"));
++            return Err(direct_growth_failure(
++                "cropland residue identifiers must form a nonempty contiguous prefix",
++            ));
+         }
+         let mut cover_factors = [0.0; 3];
+         for (index, cover_factor) in cover_factors.iter_mut().enumerate().take(active_count) {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:449:
+                     ));
+                 }
+             };
+-            if !factor.is_finite() || factor < 0.0
++            if !factor.is_finite()
++                || factor < 0.0
+                 || !state_before.cropland_ridge_kg_m2[index].is_finite()
+                 || state_before.cropland_ridge_kg_m2[index] < 0.0
+                 || !state_before.cropland_rill_kg_m2[index].is_finite()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:456:
+                 || state_before.cropland_rill_kg_m2[index] < 0.0
+             {
+-                return Err(direct_growth_failure("active cropland residue cohort operands must be finite and nonnegative"));
++                return Err(direct_growth_failure(
++                    "active cropland residue cohort operands must be finite and nonnegative",
++                ));
+             }
+             *cover_factor = factor;
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:462:
+-        let active_cohort_count = u8::try_from(active_count)
+-            .map_err(|_| direct_growth_failure("cropland residue cohort count cannot be represented"))?;
+-        let (standing_environment, flat_environment) = openwepp_hillslope_orchestrator::cropland_residue_environments(
+-            forcing.tmax_c, forcing.tmin_c, forcing.prcp_m, flat_water_factor,
+-        ).map_err(|source| direct_publication_runtime_error(&source))?;
+-        let custody_regime = openwepp_hillslope_orchestrator::DirectResidueCustodyRegime::Cropland {
+-            state_before: openwepp_hillslope_orchestrator::CroplandResidueCustodyState {
+-                standing_kg_m2: state_before.standing_residue_kg_m2,
+-                ridge_kg_m2: state_before.cropland_ridge_kg_m2,
+-                rill_kg_m2: state_before.cropland_rill_kg_m2,
+-            },
+-            residue_ids: state_before.cropland_residue_ids,
+-            oratea: [oratea, 0.0, 0.0], fact, standing_environment,
+-            flat_environment, interrill_weight: self.rescov_interrill_weight,
+-            active_cohort_count,
+-        };
++        let active_cohort_count = u8::try_from(active_count).map_err(|_| {
++            direct_growth_failure("cropland residue cohort count cannot be represented")
++        })?;
++        let (standing_environment, flat_environment) =
++            openwepp_hillslope_orchestrator::cropland_residue_environments(
++                forcing.tmax_c,
++                forcing.tmin_c,
++                forcing.prcp_m,
++                flat_water_factor,
++            )
++            .map_err(|source| direct_publication_runtime_error(&source))?;
++        let custody_regime =
++            openwepp_hillslope_orchestrator::DirectResidueCustodyRegime::Cropland {
++                state_before: openwepp_hillslope_orchestrator::CroplandResidueCustodyState {
++                    standing_kg_m2: state_before.standing_residue_kg_m2,
++                    ridge_kg_m2: state_before.cropland_ridge_kg_m2,
++                    rill_kg_m2: state_before.cropland_rill_kg_m2,
++                },
++                residue_ids: state_before.cropland_residue_ids,
++                oratea: [oratea, 0.0, 0.0],
++                fact,
++                standing_environment,
++                flat_environment,
++                interrill_weight: self.rescov_interrill_weight,
++                active_cohort_count,
++            };
+         Ok((active_cohort_count, cover_factors, custody_regime))
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:483:
+         residue_id: u32,
+     ) -> Result<DirectProductionResiduePlantAuthority, HillslopeCliError> {
+         if residue_id == 0 {
+-            return Err(direct_growth_failure("cropland residue identifier 1 is absent"));
++            return Err(direct_growth_failure(
++                "cropland residue identifier 1 is absent",
++            ));
+         }
+         let index = usize::try_from(residue_id - 1).map_err(|_| {
+-            direct_growth_failure("cropland residue identifier cannot index retained residue registry")
++            direct_growth_failure(
++                "cropland residue identifier cannot index retained residue registry",
++            )
+         })?;
+         self.residue_plants.get(index).copied().ok_or_else(|| {
+             direct_growth_failure(format!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:505:
+             ),
+         });
+     }
+-    value.to_string().parse::<u32>().map_err(|_| HillslopeCliError::RuntimeSurfaceFailure {
+-        surface: "direct_production_residue_id",
+-        detail: format!("{SIMOUT_GUARD_ID} iresd_seed is outside u32 range, observed {value}"),
+-    })
++    value
++        .to_string()
++        .parse::<u32>()
++        .map_err(|_| HillslopeCliError::RuntimeSurfaceFailure {
++            surface: "direct_production_residue_id",
++            detail: format!("{SIMOUT_GUARD_ID} iresd_seed is outside u32 range, observed {value}"),
++        })
+ }
+ 
+ #[allow(clippy::too_many_arguments)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:531:
+         native_leaf_off_litter_kg_m2,
+     )?;
+     let external = direct_production_external_litter(active_crop, day, ofe_index)?;
+-    let total = internal.surface_litter_input_kg_m2
+-        + external.needle_kg_m2
+-        + external.fine_woody_kg_m2;
++    let total =
++        internal.surface_litter_input_kg_m2 + external.needle_kg_m2 + external.fine_woody_kg_m2;
+     if !total.is_finite() {
+         return Err(HillslopeCliError::RuntimeSurfaceFailure {
+             surface: "direct_production_residue_cover",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:601:
+         month,
+         day: day_of_month,
+     };
+-    let (needle_kg_m2, needle_status, needle_source_mode) = direct_production_tissue_litter(
+-            "needle",
+-            &forcing.needle,
+-            date,
+-            ofe_index,
+-        )?;
++    let (needle_kg_m2, needle_status, needle_source_mode) =
++        direct_production_tissue_litter("needle", &forcing.needle, date, ofe_index)?;
+     let (fine_woody_kg_m2, fine_woody_status, fine_woody_source_mode) =
+-        direct_production_tissue_litter(
+-            "fine_woody",
+-            &forcing.fine_woody,
+-            date,
+-            ofe_index,
+-        )?;
++        direct_production_tissue_litter("fine_woody", &forcing.fine_woody, date, ofe_index)?;
+     Ok(DirectProductionExternalLitter {
+         needle_kg_m2,
+         fine_woody_kg_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:657:
+             if date < support_start || date > support_end {
+                 return Err(direct_growth_failure(format!(
+                     "{SIMOUT_GUARD_ID} {tissue_name} litter date {:04}-{:02}-{:02} is outside authenticated support {}..{}",
+-                    date.year,
+-                    date.month,
+-                    date.day,
+-                    payload.support_start,
+-                    payload.support_end
++                    date.year, date.month, date.day, payload.support_start, payload.support_end
+                 )));
+             }
+             let value = payload.daily_mass_kg_m2(date).unwrap_or(0.0);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:706:
+                 ),
+             });
+         }
+-        return Ok(direct_production_internal_litter_result(
+-            native_litter,
+-            0.0,
+-        ));
++        return Ok(direct_production_internal_litter_result(native_litter, 0.0));
+     }
+     let daily_litter_loss_kg_m2 =
+         (state_before.live_biomass_kg_m2 - state_after.live_biomass_kg_m2).max(0.0);
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:930:
+             )));
+         }
+         let (et_demand_m, pmet) = if let Some(pmet_authority) = &self.pmet {
+-            let seed = pmet_authority.compute_seed(day, forcing, layers, self, climate_request, residue_mass_kg_m2)?;
++            let seed = pmet_authority.compute_seed(
++                day,
++                forcing,
++                layers,
++                self,
++                climate_request,
++                residue_mass_kg_m2,
++            )?;
+             (
+                 seed.et_demand_m,
+                 Some(DirectEvapotranspirationPmetInputs {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:1336:
+         et_inputs: &DirectEvapotranspirationComputeInputs,
+     ) -> Result<(DirectGrowthInputs, DirectGrowthInputs), HillslopeCliError> {
+         self.growth_inputs(
+-            day, simulation_year, ofe_index, forcing, state_before, water_stress,
+-            et_inputs.et_demand_m, et_inputs.residue_interception_m, et_inputs.plant_tolerance,
++            day,
++            simulation_year,
++            ofe_index,
++            forcing,
++            state_before,
++            water_stress,
++            et_inputs.et_demand_m,
++            et_inputs.residue_interception_m,
++            et_inputs.plant_tolerance,
+         )
+     }
+     #[allow(clippy::too_many_arguments)]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:146:
+     assert_eq!(source.matches("compute_strict_v1_wb15(binding").count(), 1);
+     assert_eq!(source.matches("capture_strict_v1_pmet(binding").count(), 1);
+     assert!(source.contains("inputs_with_growth_surface("));
+-    assert_eq!(source.matches("bind_strict_v1_zero_k_sources(binding, wb15, pmet)").count(), 1);
++    assert_eq!(
++        source
++            .matches("bind_strict_v1_zero_k_sources(binding, wb15, pmet)")
++            .count(),
++        1
++    );
+     for forbidden in [
+         "bind_baseline_idat_zero_k_source",
+         "bind_strict_v1_zero_k_sources(binding, k64",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:292:
+     let frost_body = impl_body
+         .split("    fn frost_day_context(")
+         .nth(1)
+-        .and_then(|tail| tail.split("\n    pub(super) fn active_frost_forcing").next())
++        .and_then(|tail| {
++            tail.split("\n    pub(super) fn active_frost_forcing")
++                .next()
++        })
+         .expect("R7G typed frost day context body must be present");
+ 
+     assert!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:482:
+     let builder_source = direct_publication_day_input_and_helpers_source();
+ 
+     assert!(
+-        runner_source.contains("run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer"),
++        runner_source.contains(
++            "run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer"
++        ),
+         "Lane D shadow must use the frame-aware stream so dynamic operands come from the executed day frame"
+     );
+     assert!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:525:
+ fn canopy_phenology_02_real_consumers_share_the_typed_native_state() {
+     let builder =
+         include_str!("../direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs",);
+-    let frost =
+-        include_str!("../direct_publication/day_input_and_helpers/00a_snow_frost_authority_impl.rs",);
++    let frost = include_str!(
++        "../direct_publication/day_input_and_helpers/00a_snow_frost_authority_impl.rs",
++    );
+     let residue =
+         include_str!("../direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs",);
+     let growth =
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:598:
+             "the executor must publish the typed state to its real downstream consumers"
+         );
+     assert!(
+-        erosion.contains(
+-            "growth_state.active_action == DirectGrowthAction::TypedStateOverride",
+-        ) && erosion.contains("growth.canopy_height_m")
++        erosion.contains("growth_state.active_action == DirectGrowthAction::TypedStateOverride",)
++            && erosion.contains("growth.canopy_height_m")
+             && erosion.contains(".map_or(0.0, |pmet| pmet.canopy_height_m)"),
+         "native active erosion must consume post-growth height while legacy paths retain PMET semantics"
+     );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:633:
+         "the three-source sum must enter the real decomposition input once"
+     );
+     assert_eq!(
+-        residue
+-            .matches("+ external.needle_kg_m2")
+-            .count(),
++        residue.matches("+ external.needle_kg_m2").count(),
+         1,
+         "external needle influx must not have a downstream re-addition path"
+     );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:642:
+     assert_eq!(
+-        residue
+-            .matches("+ external.fine_woody_kg_m2")
+-            .count(),
++        residue.matches("+ external.fine_woody_kg_m2").count(),
+         1,
+         "external fine-woody influx must not have a downstream re-addition path"
+     );

@@ -367,16 +367,17 @@ def require_priority_clear(path: Path | None, boundary: str) -> None:
 
 
 def final_current_main(repo: Path, head: str, workflow_mode: bool) -> bool:
+    # Preserve the receipt field name; the trusted default is the reset branch.
     if not workflow_mode:
         return True
     output = tool_output(
-        ["git", "ls-remote", "--exit-code", "origin", "refs/heads/main"], repo
+        ["git", "ls-remote", "--exit-code", "origin", "refs/heads/ecohydrology-reset"], repo
     )
     fields = output.split()
-    if len(fields) != 2 or fields[1] != "refs/heads/main":
-        raise QualityError("current main lookup is malformed")
+    if len(fields) != 2 or fields[1] != "refs/heads/ecohydrology-reset":
+        raise QualityError("current default-branch lookup is malformed")
     current = required_sha(
-        fields[0], "current main", re.compile(r"^[0-9a-f]{40}$")
+        fields[0], "current default branch", re.compile(r"^[0-9a-f]{40}$")
     )
     return current == head
 

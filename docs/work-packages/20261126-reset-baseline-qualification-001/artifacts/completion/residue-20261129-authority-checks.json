@@ -1,0 +1,57 @@
+{
+  "base": "fc8dd3f697bde678e7c91ca0a40da78f695f7e70",
+  "evidence": "preimplementation authority cut; no production edits",
+  "checks": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit_code": 0,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/residue-20261129-unit-evap.log"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit_code": 0,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/residue-20261129-binding-evap.log"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md"
+      ],
+      "exit_code": 0,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/residue-20261129-unit-residue.log"
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md"
+      ],
+      "exit_code": 1,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/residue-20261129-binding-residue.log"
+    },
+    {
+      "command": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "fc8dd3f697bde678e7c91ca0a40da78f695f7e70",
+        "--worktree"
+      ],
+      "exit_code": 1,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/residue-20261129-admission.log"
+    }
+  ]
+}

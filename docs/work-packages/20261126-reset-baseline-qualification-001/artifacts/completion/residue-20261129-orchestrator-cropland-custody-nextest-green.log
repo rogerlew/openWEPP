@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.13s
+────────────
+ Nextest run ID c1492134-9548-479c-ae36-5ad4f81d40cf with nextest profile: default
+    Starting 7 tests across 1 binary (497 tests skipped)
+────────────
+     Summary [   0.007s] 7 tests run: 7 passed, 497 skipped

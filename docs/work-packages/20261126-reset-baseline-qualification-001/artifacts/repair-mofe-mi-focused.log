@@ -1,0 +1,64 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0425]: cannot find value `summary` in this scope
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs:339:39
+    |
+339 |         transfer_identity_max_abs_mm: summary.transfer_identity_max_abs_mm,
+    |                                       ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `summary` in this scope
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs:340:42
+    |
+340 |         per_element_identity_max_abs_mm: summary.per_element_identity_max_abs_mm,
+    |                                          ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `summary` in this scope
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs:341:53
+    |
+341 |         aggregate_transfer_cancellation_max_abs_mm: summary.aggregate_transfer_cancellation_max_abs_mm,
+    |                                                     ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `summary` in this scope
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/02_publication_and_manifest_helpers.rs:342:46
+    |
+342 |         hillslope_total_identity_max_abs_mm: summary.hillslope_total_identity_max_abs_mm,
+    |                                              ^^^^^^^ not found in this scope
+
+error[E0063]: missing field `water_balance` in initializer of `openwepp_hillslope_orchestrator::DirectPublicationDayRow`
+   --> crates/openwepp-runner/src/hillslope/laned_shadow.rs:619:9
+    |
+619 |         DirectPublicationDayRow {
+    |         ^^^^^^^^^^^^^^^^^^^^^^^ missing `water_balance`
+
+error[E0063]: missing fields `aggregate_transfer_cancellation_max_abs_mm`, `hillslope_total_identity_max_abs_mm`, `per_element_identity_max_abs_mm` and 1 other field in initializer of `hillslope::DirectPublicationOutputSummary`
+   --> crates/openwepp-runner/src/hillslope/tests03/cqr_laned_active_outputs.rs:145:18
+    |
+145 |         summary: DirectPublicationOutputSummary {
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `aggregate_transfer_cancellation_max_abs_mm`, `hillslope_total_identity_max_abs_mm`, `per_element_identity_max_abs_mm` and 1 other field
+
+error[E0063]: missing field `water_balance` in initializer of `openwepp_hillslope_orchestrator::DirectPublicationDayRow`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1596:24
+     |
+1596 |         let zero_row = DirectPublicationDayRow {
+     |                        ^^^^^^^^^^^^^^^^^^^^^^^ missing `water_balance`
+
+error[E0063]: missing field `water_balance` in initializer of `openwepp_hillslope_orchestrator::DirectPublicationDayRow`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1835:19
+     |
+1835 |         let row = DirectPublicationDayRow {
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^ missing `water_balance`
+
+error[E0063]: missing field `water_balance` in initializer of `openwepp_hillslope_orchestrator::DirectPublicationDayRow`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1988:9
+     |
+1988 |         DirectPublicationDayRow {
+     |         ^^^^^^^^^^^^^^^^^^^^^^^ missing `water_balance`
+
+Some errors have detailed explanations: E0063, E0425.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `openwepp-runner` (lib test) due to 9 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --lib` exited with code 101

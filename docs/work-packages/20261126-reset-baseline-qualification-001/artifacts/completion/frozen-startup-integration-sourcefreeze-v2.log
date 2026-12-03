@@ -1,0 +1,23 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.94s
+────────────
+ Nextest run ID faa3c1c3-5e1a-4d2d-849a-d0029de70877 with nextest profile: default
+    Starting 5 tests across 1 binary
+────────────
+     Summary [   0.005s] 5 tests run: 5 passed, 0 skipped
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.71s
+────────────
+ Nextest run ID c24d8e12-9b3b-44a2-9f76-f8dab98170b9 with nextest profile: default
+    Starting 1 test across 14 binaries (292 tests skipped)
+────────────
+     Summary [   0.021s] 1 test run: 1 passed, 292 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID cb7daad8-f100-4d2c-9476-1da9f6eb51f3 with nextest profile: default
+    Starting 1 test across 14 binaries (292 tests skipped)
+────────────
+     Summary [   0.020s] 1 test run: 1 passed, 292 skipped
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.40s

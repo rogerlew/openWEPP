@@ -1,0 +1,255 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:457:13
+    |
+457 |     inputs: DirectDecompositionInputs,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionInputs`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+    = note: `-D clippy::large-types-passed-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_types_passed_by_value)]`
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:487:13
+    |
+487 |     inputs: DirectDecompositionInputs,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionInputs`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:515:13
+    |
+515 |     inputs: DirectDecompositionInputs,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionInputs`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:577:13
+    |
+577 |     inputs: DirectDecompositionInputs,
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionInputs`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this function has too many lines (160/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:730:5
+    |
+730 |     pub fn compute_state(self) -> Result<DirectDecompositionState, DirectRuntimeError> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: using `contains()` instead of `iter().any()` is more efficient
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:748:24
+    |
+748 |                     || residue_ids[..active].iter().any(|id| *id == 0)
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `residue_ids[..active].contains(&0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_contains
+    = note: `-D clippy::manual-contains` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_contains)]`
+
+error: using `contains()` instead of `iter().any()` is more efficient
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:874:20
+    |
+874 |                 || residue_ids[..active].iter().any(|id| *id == 0)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `residue_ids[..active].contains(&0)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_contains
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1060:25
+     |
+1060 |     fn inactive(inputs: DirectDecompositionInputs) -> Self {
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionInputs`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 8 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1354:9
+     |
+1354 |         assert_eq!(update.floor_added_standing_kg_m2, 1.0e-5);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1355:9
+     |
+1355 |         assert_eq!(update.floor_added_ridge_kg_m2, [1.0e-5; 3]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1356:9
+     |
+1356 |         assert_eq!(update.floor_added_rill_kg_m2, [1.0e-5; 3]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1357:9
+     |
+1357 |         assert_eq!(update.state.standing_kg_m2, 5.0e-6);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1360:9
+     |
+1360 |         assert_eq!(update.state.ridge_kg_m2[1], 1.0e-5);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1361:9
+     |
+1361 |         assert_eq!(update.state.rill_kg_m2[2], 1.0e-5);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1398:9
+     |
+1398 |         assert_eq!(first.floor_added_standing_kg_m2, 1.0e-5);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1399:9
+     |
+1399 |         assert_eq!(first.floor_added_ridge_kg_m2[0], 1.0e-5);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1400:9
+     |
+1400 |         assert_eq!(first.floor_added_rill_kg_m2[0], 1.0e-5);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1401:9
+     |
+1401 |         assert_eq!(second.floor_added_standing_kg_m2, 5.0e-6);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1402:9
+     |
+1402 |         assert_eq!(second.floor_added_ridge_kg_m2[0], 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1403:9
+     |
+1403 |         assert_eq!(second.floor_added_rill_kg_m2[0], 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1434:9
+     |
+1434 |         assert_eq!(update.floor_added_ridge_kg_m2, [1.0e-5, 0.0, 0.0]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1435:9
+     |
+1435 |         assert_eq!(update.floor_added_rill_kg_m2, [1.0e-5, 0.0, 0.0]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1436:9
+     |
+1436 |         assert_eq!(update.flat_mass_kg_m2, [1.0e-5, 0.0, 0.0]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:1491:9
+     |
+1491 | /         assert_eq!(
+1492 | |             state
+1493 | |                 .cropland_custody_update
+1494 | |                 .expect("custody")
+...    |
+1497 | |             0.2 * (-0.1_f64).exp()
+1498 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this function has too many lines (101/100)
+  --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:35:1
+   |
+35 | fn publication_day(theta_m: f64, wet: bool) -> DirectPublicationDayInput {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this argument (288 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:508:38
+    |
+508 | fn expected_annual_cut_state(inputs: DirectDecompositionInputs) -> DirectDecompositionState {
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionInputs`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:553:21
+    |
+553 |     expected_state: DirectDecompositionState,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionState`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:605:15
+    |
+605 |     observed: DirectDecompositionState,
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionState`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this argument (296 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:606:15
+    |
+606 |     expected: DirectDecompositionState,
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&DirectDecompositionState`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 29 previous errors

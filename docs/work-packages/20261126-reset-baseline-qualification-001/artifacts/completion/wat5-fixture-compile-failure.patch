@@ -1,0 +1,60 @@
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs b/crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs
+index 9b5dc4668..121f9c47f 100644
+--- a/crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs
+@@ -194,7 +194,54 @@ fn production_runner_publishes_positive_depression_storage_for_independent_recon
+         },
+     )
+     .expect("create real WAT5 streaming sink");
+-    let row = r6j_multiofe_publication_row(1, 1);
++    // This sink-only row is deliberately separate from the shared R6J
++    // presentation fixture.  Its raw M-E4 operands state a known 2 mm input,
++    // 1 mm interception loss, and 10 -> 11 mm liquid-store change; therefore
++    // the publication identity is closed without deriving a storage remainder
++    // from the residual.  WAT5 values below still come from `day`'s real WB14
++    // execution, not from this row.
++    let mut row = r6j_multiofe_publication_row(1, 1);
++    row.liquid_input.rm_mm = 2.0;
++    row.liquid_input.irrigation_mm = 0.0;
++    row.runoff.q_mm = 0.0;
++    row.runoff.qofe_mm = 0.0;
++    row.runoff.runvol_m3 = 0.0;
++    row.evaporation.ep_mm = 0.0;
++    row.evaporation.es_mm = 0.0;
++    row.evaporation.er_mm = 0.0;
++    row.evaporation.total_evapotranspiration_mm = 0.0;
++    row.subsurface.dp_mm = 0.0;
++    row.subsurface.latqcc_mm = 0.0;
++    row.subsurface.tile_mm = 0.0;
++    row.transfer.upstream_surface_mm = 0.0;
++    row.transfer.upstream_lateral_mm = 0.0;
++    row.storage.total_soil_mm = 11.0;
++    row.storage.soil_water_total_mm = 11.0;
++    row.storage.frozwt_mm = 0.0;
++    row.interception.interception_mm = 1.0;
++    row.interception.interception_storage_mm = Some(0.0);
++    row.water_balance = openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands {
++        storage_pre_liquid_m: 0.010,
++        storage_pre_frozen_m: 0.0,
++        storage_post_layers_m: 0.011,
++        storage_post_reconciled_m: 0.011,
++        storage_post_frozen_m: 0.0,
++        storage_post_frozen_layers_m: 0.0,
++        frost_net_liquid_delta_m: 0.0,
++        frost_exchange_frozen_before_m: 0.0,
++        frost_exchange_frozen_after_m: 0.0,
++        watpdg_m: 0.0,
++        watbtm_m: 0.0,
++        evapotranspiration_storage_return_m: 0.0,
++        incoming_surface_hourly_m: [0.0; 24],
++        incoming_lateral_hourly_m: [0.0; 24],
++        outgoing_surface_hourly_m: [0.0; 24],
++        outgoing_lateral_hourly_m: [0.0; 24],
++        recipient_area_m2: None,
++        incoming_upstream_area_ratio: 0.0,
++        local_surface_export_m: 0.0,
++        local_lateral_export_m: 0.0,
++    };
+     sink.observe_row(&row).expect("observe publication row");
+     sink.observe_subhourly_generation(&row, &day)
+         .expect("map real WAT5 event into public rows");

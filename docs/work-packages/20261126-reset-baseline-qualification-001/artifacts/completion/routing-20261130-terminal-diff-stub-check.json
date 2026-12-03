@@ -1,0 +1,8 @@
+{
+  "base": "36c97783ae7186bed2bce225f790242627b5e374",
+  "source_patch_sha256": "ee18cb62cf87cdaa54106ee8f609fed0e4cc0e5ee7d51ef0b203818689223ee5",
+  "scan": "added lines: todo!, unimplemented!, TODO/FIXME or placeholder panic/unreachable messages",
+  "findings": [],
+  "diff_check_exit": 0,
+  "diff_check_output": ""
+}

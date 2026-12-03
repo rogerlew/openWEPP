@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py", line 136, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py", line 129, in main
+    "source_sha256": {str(path): sha256(path) for path in source_paths},
+                                 ^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py", line 20, in sha256
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+                          ^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workdir/openWEPP-ecohydrology-reset/docs/crates/openwepp-hillslope-orchestrator/src/direct_runtime/runoff.rs'
+argv: .venv/bin/python docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py
+source: docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen_selector_probes.py
+exit: 1

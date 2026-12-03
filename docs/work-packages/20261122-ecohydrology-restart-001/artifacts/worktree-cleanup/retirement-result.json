@@ -1,0 +1,128 @@
+{
+  "result": "PASS",
+  "recovery_root": "/workdir/openwepp-recovery/20261126-reset-cleanup/20261126T203806Z-capture",
+  "plan_sha256": "6c7d717ffab0d0cd46c611603383c37c0e36b01c537c3237885d81d33d7039fb",
+  "operator_sha256": "e906c5a2d70ba0983e2eee364b7ed57416adb0469f9cee81f7fbf31bd2e27460",
+  "journal_sha256": "e48cd43927e111090ad4f72d07a248c13751fb2fd0ba56901c8d30c63e2b3de9",
+  "launcher_exit": 0,
+  "retired_count": 22,
+  "retired_existing_worktrees": 2,
+  "removed_stale_registrations": 20,
+  "selected_allocated_bytes": 18991501312,
+  "free_bytes_before": 915675361280,
+  "free_bytes_after": 934573989888,
+  "protected_result": "PASS",
+  "retired": [
+    {
+      "path": "/tmp/openwepp-A-source04-reconstruct-3pE593/source",
+      "admin": "/workdir/openWEPP/.git/worktrees/source",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-A-source04-reconstruct-emUn88qF/source",
+      "admin": "/workdir/openWEPP/.git/worktrees/source1",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-c4-rust-review-4E1lHo",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-c4-rust-review-4E1lHo",
+      "allocated_bytes": 6156288
+    },
+    {
+      "path": "/tmp/openwepp-c4-rust-review-QTe2Wr",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-c4-rust-review-QTe2Wr",
+      "allocated_bytes": 6156288
+    },
+    {
+      "path": "/tmp/openwepp-child4-comparator-3ea08d81d-1787186203",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-child4-comparator-3ea08d81d-1787186203",
+      "allocated_bytes": 6234112
+    },
+    {
+      "path": "/tmp/openwepp-controlled-mechanisms-Hb6uS2/F",
+      "admin": "/workdir/openWEPP/.git/worktrees/F",
+      "allocated_bytes": 6537216
+    },
+    {
+      "path": "/tmp/openwepp-controlled-mechanisms-Hb6uS2/R",
+      "admin": "/workdir/openWEPP/.git/worktrees/R",
+      "allocated_bytes": 6537216
+    },
+    {
+      "path": "/tmp/openwepp-hotpath-jacobian-jmvOZh/A",
+      "admin": "/workdir/openWEPP/.git/worktrees/A",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-hotpath-jacobian-jmvOZh/J",
+      "admin": "/workdir/openWEPP/.git/worktrees/J1",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-native-physical-obs",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-native-physical-obs",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-residual-jacobian-FC2T1v/J",
+      "admin": "/workdir/openWEPP/.git/worktrees/J",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-stage3-support-representation-Q0so8k",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-stage3-support-representation-Q0so8k",
+      "allocated_bytes": 6529024
+    },
+    {
+      "path": "/tmp/openwepp-v10-cap-eval.gqCnWL",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v10-cap-eval.gqCnWL",
+      "allocated_bytes": 6180864
+    },
+    {
+      "path": "/tmp/openwepp-v31-on-head",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v31-on-head",
+      "allocated_bytes": 6496256
+    },
+    {
+      "path": "/tmp/openwepp-v31-patch-replay",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v31-patch-replay",
+      "allocated_bytes": 6459392
+    },
+    {
+      "path": "/tmp/openwepp-v31-patch-replay2",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v31-patch-replay2",
+      "allocated_bytes": 6459392
+    },
+    {
+      "path": "/tmp/openwepp-v31-replay",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v31-replay",
+      "allocated_bytes": 6459392
+    },
+    {
+      "path": "/tmp/openwepp-v61-candidate-cut",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v61-candidate-cut",
+      "allocated_bytes": 6492160
+    },
+    {
+      "path": "/tmp/openwepp-v61-replay",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v61-replay",
+      "allocated_bytes": 6492160
+    },
+    {
+      "path": "/tmp/openwepp-v61-reverse-cleanup",
+      "admin": "/workdir/openWEPP/.git/worktrees/openwepp-v61-reverse-cleanup",
+      "allocated_bytes": 6492160
+    },
+    {
+      "path": "/workdir/openWEPP-ecohydrology-restart",
+      "admin": "/workdir/openWEPP/.git/worktrees/openWEPP-ecohydrology-restart",
+      "allocated_bytes": 468303872
+    },
+    {
+      "path": "/workdir/.cache/openwepp/heat-receipt-validation-20261014/b-runtime-preparation-20261018-203300/successor",
+      "admin": "/workdir/openWEPP/.git/worktrees/successor",
+      "allocated_bytes": 18394341376
+    }
+  ],
+  "worktrees_after": "worktree /workdir/openWEPP\nHEAD dfd0926b53a5479cbd4a4def42b41d53f3b14b5a\nbranch refs/heads/main\n\nworktree /workdir/openWEPP-ecohydrology-reset\nHEAD 6c3e8fb2b626a30a596496184bd04ecec3297213\nbranch refs/heads/ecohydrology-reset\n\n"
+}

@@ -1,0 +1,128 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.31s
+────────────
+ Nextest run ID a2740972-c2aa-462f-a9a2-8c16957f55b4 with nextest profile: full
+    Starting 9 tests across 1 binary (519 tests skipped)
+        FAIL [   0.004s] (3/9) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention' (2675699) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2186:9:
+    assertion failed: (day.evapotranspiration_compute_inputs.same_pass_infiltration_m - 0.008).abs()
+        < 1e-12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (5/9) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments' (2675700) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2208:9:
+    assertion `left == right` failed
+      left: Some([0.006808467390736046, 0.006808467390736046, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+     right: Some([0.008548245055534347, 0.005068689725937749, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (7/9) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day' (2675703) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2162:9:
+    Err(DirectClosureToleranceExceeded { field: "hydrology_projection.frozen_layer_storage_m" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.010s] 9 tests run: 6 passed, 3 failed, 519 skipped
+        FAIL [   0.004s] (3/9) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_manual_wetting_includes_retention' (2675699) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2186:9:
+    assertion failed: (day.evapotranspiration_compute_inputs.same_pass_infiltration_m - 0.008).abs()
+        < 1e-12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (5/9) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_cross_hour_infiltration_matches_explicit_segments' (2675700) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2208:9:
+    assertion `left == right` failed
+      left: Some([0.006808467390736046, 0.006808467390736046, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+     right: Some([0.008548245055534347, 0.005068689725937749, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (7/9) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 527 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_hour24_missing_selector_rolls_back_complete_day' (2675703) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2162:9:
+    Err(DirectClosureToleranceExceeded { field: "hydrology_projection.frozen_layer_storage_m" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

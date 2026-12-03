@@ -1,0 +1,1 @@
+Parent tool-output transcript: first reconstruction exited1 before numerical evaluation: KeyError: 'fc' at script line54. Printed log names are fc_fraction/residual_fraction; script initially expected fc/residual. Empty -1.json is not numerical evidence. Correct parser field names without changing values or arithmetic.

@@ -1,0 +1,70 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=focused residual batch excluding strict raw runner conductivity oracle RED
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.95s
+────────────
+ Nextest run ID 8ed0b7db-9fe5-491e-a724-b5825232971d with nextest profile: default
+    Starting 6 tests across 14 binaries (289 tests skipped)
+────────────
+     Summary [   0.027s] 6 tests run: 6 passed, 289 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.57s
+────────────
+ Nextest run ID 17f9c593-da9e-4926-8778-58f846b98070 with nextest profile: default
+    Starting 2 tests across 1 binary (561 tests skipped)
+────────────
+     Summary [   0.006s] 2 tests run: 2 passed, 561 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.51s
+────────────
+ Nextest run ID b073565d-8cd0-4b98-8d02-d926d63a1157 with nextest profile: default
+    Starting 6 tests across 1 binary
+        FAIL [   0.003s] (1/6) openwepp::frozen_startup_grid_contract p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive
+  stdout ───
+
+    running 1 test
+    test p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive ... FAILED
+
+    failures:
+
+    failures:
+        p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive' (3031169) panicked at tests/integration/frozen_startup_grid_contract.rs:180:9:
+    source 6 lost its independent lateral conductivity
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.005s] 6 tests run: 5 passed, 1 failed, 0 skipped
+        FAIL [   0.003s] (1/6) openwepp::frozen_startup_grid_contract p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive
+  stdout ───
+
+    running 1 test
+    test p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive ... FAILED
+
+    failures:
+
+    failures:
+        p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive' (3031169) panicked at tests/integration/frozen_startup_grid_contract.rs:180:9:
+    source 6 lost its independent lateral conductivity
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

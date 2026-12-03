@@ -1,0 +1,25 @@
+{
+  "source_commit": "93ea75375201721488cb9b7c78afdd91fa6c68a2",
+  "built_binary": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_hillslope_orchestrator-5a2c5d02f38f87af",
+  "retained_binary": "/workdir/.cache/openwepp/retained/r0-hold-93ea75375/ddb41576ac01687e5acafcdd2d7cdecc1c0c26693b5d2d37e15531625c01130b-libtest",
+  "binary_sha256": "ddb41576ac01687e5acafcdd2d7cdecc1c0c26693b5d2d37e15531625c01130b",
+  "binary_bytes": 5541800,
+  "argv": [
+    "/workdir/.cache/openwepp/retained/r0-hold-93ea75375/ddb41576ac01687e5acafcdd2d7cdecc1c0c26693b5d2d37e15531625c01130b-libtest",
+    "--ignored",
+    "--exact",
+    "direct_runtime::no_irs_cap::tests::no_irs_fixed_release_proof_cost",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "batches": 10,
+  "calls_per_batch": 2000,
+  "warmups": 2,
+  "denominator": "transactions",
+  "cpu_definition": "wait4 child user+system including setup/startup/warmup; no subtraction",
+  "limits": "warm synthetic pipeline, builder+day0, or sealed proof transactions only; not authentic/cold/scaling/whole-run qualification",
+  "cpu_affinity": [
+    0
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "cargo",
+    "fmt",
+    "--all",
+    "--",
+    "--check"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 1,
+  "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\nDiff in /workdir/openWEPP-ecohydrology-reset/tests/integration/erod14_contract_authority_closure_contract.rs:62:\n                     && line.contains(\"EROD14-WAVE-2-ACTIVE-PRODUCER-COUPLING-ADDENDUM\")\n                 {\n                     assert!(\n-                        line.contains(\"| `historical` | `historical-or-superseded` | `none` | `none` |\"),\n+                        line.contains(\n+                            \"| `historical` | `historical-or-superseded` | `none` | `none` |\"\n+                        ),\n                         \"{path} WATBAL EROD14 historical row must use valid historical BEI enums and no live IDs/gate: {line}\"\n                     );\n                 } else {\n",
+  "stderr": ""
+}

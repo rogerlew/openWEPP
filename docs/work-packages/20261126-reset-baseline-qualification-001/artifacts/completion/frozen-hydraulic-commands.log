@@ -1,0 +1,4 @@
+pre-edit identity:
+b6a3f1d14ef96b0ad3ed8f06b06103f31d54bf16
+cargo nextest run --test frozen_hydraulic_producer_contract => 101
+tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold tools/dev/heavy cargo nextest run --test frozen_hydraulic_producer_contract => 100

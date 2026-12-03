@@ -1,0 +1,76 @@
+{
+  "sha256_before": {
+    "tests/integration/canopy_litter_external_boundary_contract.rs": "34085ca2dc253a62b39e4e66276f9870b64a96cb7e0cd5d9e7c1164d9676e422",
+    "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs": "6ccf999ae59150d11656494a40026a1468378d21bc0cb801af208ebdad502f60",
+    "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "d5219f96b69e5780279e1a6db62265b1821429f64d34e062b732a5516ab0e40f",
+    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67"
+  },
+  "sha256_after": {
+    "tests/integration/canopy_litter_external_boundary_contract.rs": "34085ca2dc253a62b39e4e66276f9870b64a96cb7e0cd5d9e7c1164d9676e422",
+    "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs": "6ccf999ae59150d11656494a40026a1468378d21bc0cb801af208ebdad502f60",
+    "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "d5219f96b69e5780279e1a6db62265b1821429f64d34e062b732a5516ab0e40f",
+    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67"
+  },
+  "records": [
+    {
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "--test",
+        "canopy_litter_external_boundary_contract",
+        "--test",
+        "snow_terminal_enthalpy_event_numerics_contract"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.3682889938354492,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/terminal-tests.log"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "rustfmt",
+        "--check",
+        "--edition",
+        "2024",
+        "tests/integration/canopy_litter_external_boundary_contract.rs",
+        "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.1397325992584229,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/terminal-test-format.log"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "clippy",
+        "--test",
+        "canopy_litter_external_boundary_contract",
+        "--test",
+        "snow_terminal_enthalpy_event_numerics_contract",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.2952744960784912,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/terminal-test-clippy.log"
+    }
+  ]
+}

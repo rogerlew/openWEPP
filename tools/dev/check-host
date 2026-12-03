@@ -48,7 +48,7 @@ else
     fail "systemd-tmpfiles-clean.timer is not active"
 fi
 
-if systemd-tmpfiles --cat-config | grep -Fxq 'q /tmp 1777 root root 3d'; then
+if systemd-tmpfiles --cat-config | grep -Fx 'q /tmp 1777 root root 3d' > /dev/null; then
     pass "/tmp retention policy is 3d"
 else
     fail "/tmp retention policy is not 3d"

@@ -1,0 +1,15 @@
+Adviser /root/repair_lineage_advice, gpt-6-astra science_advisor; independent acceptance reviewer: NO.
+Static: advised against source ce22bcd2248800d7cd254a8ee5e6c3177e09ffb2; no simulation/tests executed by this adviser.
+
+Recommendation: proceed with authorized minimal snapshot/provenance extension. SC-WATBAL-001 already supplies M-E4/M-I authority; missing published operands do not imply missing physics.
+
+Initial liquid: lane.water.soil_water_m, copied by 00_core_frames.rs:712; runner builder 00c_day_input_builder_impl.rs:370 admits same value. storage.rs:353-383 captures before frost ingress. Snapshot after admitted initialization, before water-moving phases.
+Initial frozen: effective pre-day frost state's frwatc_frozen_water_after_m; preserve initial-authority selection (00a_snow_frost_authority_impl.rs:30-43), not an uninitialized lane zero.
+Current frost exchange: copy winter_frost_outcome before runoff.rs:895 consumes it. Preserve net liquid, exchange frozen before/after, watpdg and watbtm. End-of-day carry loses thaw-complete evidence when ingress clears inactive frost state.
+Final storage: hydrology_projection.total_soil_m + frozen_soil_water_m. Expose aggregate_storage_from_layers_m independently calculated from final layers in projection.rs:167-201. Scalar reconciliation residual at storage.rs:803/822 repeats its defining arithmetic and is not independent.
+Transfers: actual outgoing arrays constructed in 03_executor.rs:1109-1193; incoming arrays copied to downstream day frame at 00_core_frames.rs:713. Sender day_frame.transfer is incoming, not outgoing. Compare retained sides with area_upstream/area_current (runner 05_runner_execution_and_outputs.rs:345-350).
+Gross input: RM=liquid_input+interception (01_publication.rs:374); subtract interception once, do not add Irr again.
+Frost adjustment: net_liquid_delta + frozen_after - frozen_before + watpdg; upper overflow also outflow; lower overflow belongs solely to Dp.
+
+Acceptance remains conditional on executed reconstruction, independently perturbable transfer operands, final-layer reconciliation, existing tolerances and complementary independent reviews. Streamed JSONL can carry bounded operands without retaining trajectories.
+Risks: current arithmetic may reveal real closure failure; do not compensate via provenance. Verify actual watbtm-to-Dp realization, not just contract wording. Contract retains watpdg>0 fixture question. Demonstrated accounting mismatch requires attribution under existing stop boundary.

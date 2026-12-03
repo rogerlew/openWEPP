@@ -1,0 +1,181 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
+index 9bb540b94..4fc720880 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
+@@ -1580,9 +1580,9 @@ fn withdraw_soil_evaporation(
+             layer.theta_m -= withdrawn_m;
+             remaining_m -= withdrawn_m;
+             layer_withdrawal_m[index] = withdrawn_m;
+-            if layer.theta_m < 1.0e-10 {
+-                layer.theta_m = 0.0;
+-            }
++            // Owner-adopted baseline deviation (SC-EVAP-001 INV-EVAP-029):
++            // preserve every positive soil-evaporation remainder.  The legacy
++            // cleanup zeroed real storage and broke later WB13 closure.
+         }
+         if cumulative_depth_m > WB17_SOIL_EVAPORATION_DEPTH_M {
+             break;
+@@ -1740,3 +1740,75 @@ fn normalize_within_zero_tolerance(value: f64) -> Result<f64, DirectRuntimeError
+         Ok(value)
+     }
+ }
++
++#[cfg(test)]
++mod soil_evaporation_withdrawal_tests {
++    use super::*;
++
++    fn layer(theta_m: f64, depth_m: f64) -> DirectSubsurfaceLayerState {
++        let mut layer = DirectSubsurfaceLayerState::neutral();
++        layer.theta_m = theta_m;
++        layer.depth_m = depth_m;
++        layer.upper_limit_m = 1.0;
++        layer
++    }
++
++    #[test]
++    fn soil_evaporation_preserves_positive_remainder_in_partial_depth_vector() {
++        // Day-202 observed top-layer storage: only 0.10 m of this 0.20 m
++        // layer is in the soil-evaporation depth, so extraction is one half.
++        let observed_theta_m = 1.125_250_553_744_521_2e-10;
++        let mut layers = vec![layer(observed_theta_m, 0.20), layer(0.4, 0.20)];
++        let (actual_m, withdrawals) = withdraw_soil_evaporation(&mut layers, 1.0e-10)
++            .expect("finite partial-depth withdrawal");
++        let half_theta_m = observed_theta_m * 0.5;
++        assert_eq!(actual_m.to_bits(), half_theta_m.to_bits());
++        assert_eq!(withdrawals[0].to_bits(), half_theta_m.to_bits());
++        assert_eq!(layers[0].theta_m.to_bits(), half_theta_m.to_bits());
++        assert_eq!(layers[1].theta_m.to_bits(), 0.4_f64.to_bits());
++    }
++
++    #[test]
++    fn soil_evaporation_preserves_remainders_below_at_and_above_legacy_cleanup() {
++        for (remainder_m, label) in [(0.9e-10, "below"), (1.0e-10, "at"), (1.1e-10, "above")] {
++            let mut layers = vec![layer(4.0e-10, 0.05)];
++            withdraw_soil_evaporation(&mut layers, 4.0e-10 - remainder_m)
++                .unwrap_or_else(|error| panic!("{label} threshold withdrawal: {error}"));
++            assert!(
++                (layers[0].theta_m - remainder_m).abs() <= 1.0e-24,
++                "{label} threshold remainder changed: {:?}",
++                layers[0].theta_m
++            );
++        }
++
++        let mut exhausted = vec![layer(4.0e-10, 0.05)];
++        withdraw_soil_evaporation(&mut exhausted, 4.0e-10).expect("exact exhaustion");
++        assert_eq!(exhausted[0].theta_m.to_bits(), 0.0_f64.to_bits());
++    }
++
++    #[test]
++    fn soil_evaporation_rejects_invalid_demand_without_mutating_layers() {
++        for demand_m in [-1.0, f64::NAN] {
++            let mut layers = vec![layer(0.25, 0.05)];
++            let before = layers[0].theta_m.to_bits();
++            let error = withdraw_soil_evaporation(&mut layers, demand_m)
++                .expect_err("invalid demand must fail closed");
++            if demand_m.is_nan() {
++                assert!(matches!(
++                    error,
++                    DirectRuntimeError::NonFiniteDirectValue {
++                        field: "evapotranspiration.soil_evaporation_demand_m"
++                    }
++                ));
++            } else {
++                assert!(matches!(
++                    error,
++                    DirectRuntimeError::NegativeDirectValue {
++                        field: "evapotranspiration.soil_evaporation_demand_m"
++                    }
++                ));
++            }
++            assert_eq!(layers[0].theta_m.to_bits(), before);
++        }
++    }
++}
+diff --git a/docs/specifications/science-contracts/contracts/SC-EVAP-001.md b/docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+index c00284583..c0a8a177c 100644
+--- a/docs/specifications/science-contracts/contracts/SC-EVAP-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
+ status: in_review
+ maturity: draft
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 27
++contract_version: 28
+ producer_scope:
+   - Potential and actual evapotranspiration partition surfaces
+   - Evaporation/transpiration stress and availability-limited ET surfaces
+@@ -14,7 +14,7 @@ consumer_scope:
+   - Plant-growth and residue-state consumers influenced by ET stress signals
+   - Comparator/replay surfaces using Tier-A daily closure confidence signals
+ evidence_level: Static
+-last_reviewed: 2026-08-08
++last_reviewed: 2026-11-27
+ supersedes: []
+ superseded_by: []
+ ---
+@@ -235,6 +235,7 @@ WB17 mutates ET boundary surfaces deterministically:
+ | INV-EVAP-026 | HPHYS0286 post-ET upper-limit redistribution invariant: WB17 ET phase completion must preserve baseline `watbal_hourly.for:564-590` retention semantics by moving any lower-layer `st(i)`/`wb18_perc_theta_i` above its active upper cap into the next higher layer before WB19 drainage/lateral and before aggregate storage publication. The active cap is `max(ul(i)-frzw(i),0)` when same-pass outside water is present (`fin > 1.0e-6`) and `ul(i)` otherwise. This seam must conserve layer liquid storage across the redistribution, except for prior ET extraction, and cannot be replaced by a discard clamp, scalar `wb11_soil_water` correction, or publication-only WB13 compensation. | hard-fail | REF-EVAP-LEGACY-POST-ET-UL, INV-EVAP-015, SC-PERC-001#INV-PERC-018, SC-WATBAL-001#INV-WATBAL-061 | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-027 | HPHYS0295 cumulative storage-budget ET ownership invariant: after HPHYS0294 closes local WB18/WB19 identities, any production change to WB17 `Ep`/`Es` or ET storage mutation must be backed by cumulative row-to-row budget evidence that joins candidate/baseline `Ep`, `Es`, `Er`, `Total-Soil`, `SoilWaterTotal`, WB18 `D`, WB19 `latqcc`, and HPHYS0293 excluded snow/`RM` masks. A same-day `Ep`/`Es` residual is not sufficient to patch WB17 unless cumulative storage-accounting proves ET extraction magnitude or ordering is the residual owner after percolation, lateral, and snow masks are separated. | governance-hold | INV-EVAP-018, INV-EVAP-023, INV-EVAP-024, INV-EVAP-026, SC-WATBAL-001#INV-WATBAL-070 | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-028 | Current WB17/PMET/`swu` ET authority remains active until atomic real-consumer cutover. A future vegetation transaction emits layer-resolved potential demand in Stage A, hydrology alone accepts and mutates layer withdrawals in Stage B, and vegetation finalizes interval-integrated actual transpiration in Stage C exactly equal to accepted withdrawals; a compatibility `Ep` is read-only and cannot be a second ET model. | governance-hold | INV-EVAP-016, SC-VEGETATION-001#INV-VEGETATION-010, SC-VEGETATION-001#INV-VEGETATION-011, SC-VEGETATION-001#INV-VEGETATION-013 | `[DIRECT][Static] + [INFERENCE][Static]` |
++| INV-EVAP-029 | Soil-evaporation extraction must retain every nonnegative post-withdrawal layer remainder; positive `st(i)` / `theta_m` below `1e-10 m` must not be discarded or relabeled as ET. Only the depth-limited modeled withdrawal changes storage. Exact depletion remains zero and invalid domains retain typed failure. This explicitly supersedes the pinned baseline's positive-small-storage cleanup for soil evaporation only; M-E4 tolerance is unchanged. | hard-fail | REF-EVAP-CH5-BAL, REF-EVAP-LEGACY-SOILX, INV-EVAP-015, SC-WATBAL-001#TOL-WATBAL-007 | `[INFERENCE][Static]` |
+ 
+ ## Invariant Guard Map
+ 
+@@ -267,6 +268,7 @@ WB17 mutates ET boundary surfaces deterministically:
+ | `INV-EVAP-026` | runtime + governance | Post-ET lower-layer upper-limit redistribution before WB19 and aggregate writeback | Typed hard error / explicit `HOLD` when lower-layer excess remains below WB19, is discarded, or uses stale/non-authoritative outside-water/frozen-water lineage | HPHYS0286 layer-retention/WB17-WB18 coupling gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-027` | governance | Cumulative row-to-row storage-budget classifier for ET ownership across `Ep`, `Es`, `Er`, storage, `D`, `latqcc`, snow, and `RM` masks | Explicit `HOLD` when WB17 ownership is asserted from same-day comparator deltas without cumulative budget evidence separating percolation, lateral, and excluded snow producer residuals | HPHYS0295 cumulative storage-budget gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-028` | governance + future integration | Vegetation Stage A/B/C ownership and compatibility-cutover validator | Explicit `HOLD` on vegetation soil mutation, potential-as-actual aliasing, duplicate ET debit, writable adapter feedback, or cutover without a real consumer and old-owner retirement | VEGETATION-BOUNDARY-AUTHORITY gate | `[DIRECT][Static] + [INFERENCE][Static]` |
++| `INV-EVAP-029` | runtime + contract regression | Depth-limited soil-withdrawal state/flux reconstruction | Preserve positive remainders; existing typed domain guards and M-E4 hard failure on unaccounted loss remain binding | Captured partial-depth tiny-storage vector, positive-remainder threshold boundaries, exact-depletion test, and real consumer closure | `[INFERENCE][Static]` |
+ 
+ ## Symbol Alias Map
+ 
+@@ -535,6 +537,28 @@ Minimum WB17 ET production-kernel conformance vectors:
+    case and a root-uptake layer-mutation case before production code edits are
+    promotable.
+ 
++### Soil-evaporation positive-remainder conservation decision (2026-11-27)
++
++The owner adopted the day-202 diagnostic proposal in reset-baseline qualification:
++retain the positive remainder after the modeled upper-0.10-m soil evaporation
++withdrawal. This conservation decision explicitly supersedes only the
++`st < 1e-10 m -> 0` soil-evaporation cleanup in pinned baseline
++`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`, `evap.for:639,643,655` and
++`evappm.for:494,499,509`. It does not change evaporation demand, depth partition,
++root uptake, process equations, negative-domain handling, or TOL-WATBAL-007.
++The discarded remainder is not an additional physical evaporation flux.
++`INV-EVAP-029` binds implementation; existing independent layer-storage and
++flux checks must remain in force. `[INFERENCE][Static]`
++
++Contract-derived regression vectors must include the observed top-layer storage
++`1.1252505537445212e-10 m` in a `0.20 m` layer with upper-`0.10 m` extraction,
++positive remainders on both sides of the retired `1e-10 m` cleanup threshold,
++and exact depletion. Check the independently expected retained storage and
++withdrawal, not just a scalar reconciled balance. Diagnostic operand provenance
++is retained in `docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/day202/`;
++those artifacts support the decision but do not replace this authority.
++`[INFERENCE][Static]`
++
+ ## HPHYS0250 Final Ep Lineage Addendum
+ 
+ 1. Management-derived PL runtime activation surfaces must remain present through
+@@ -623,6 +647,7 @@ Minimum WB17 ET production-kernel conformance vectors:
+ 
+ | Date UTC | Version | Author | Change |
+ |---|---|---|---|
++| `2026-11-27` | `28` | `Codex` | Owner-adopted conservation correction: added INV-EVAP-029 and explicit narrow baseline deviation retaining positive post-soil-evaporation remainders; no flux compensation or tolerance change. |
+ | `2026-08-08` | `27` | `Codex` | VEGETATION-BOUNDARY-AUTHORITY amendment: added `INV-EVAP-028` to bind future native vegetation to Stage A demand, hydrology-owned Stage B withdrawals, exact Stage C transpiration, and retained current WB17 authority until real-consumer cutover. |
+ | `2026-06-05` | `26` | `Codex` | HPHYS0295 amendment: added cumulative storage-budget ET ownership classifier requiring row-to-row storage accounting across ET, percolation, lateral, and excluded snow/`RM` masks before WB17 production edits. |
+ | `2026-06-04` | `25` | `Codex` | HPHYS0286 amendment: added `INV-EVAP-026` requiring baseline `watbal_hourly.for` post-ET lower-layer upper-limit redistribution before WB19 and aggregate storage publication. |
+diff --git a/docs/specifications/science-contracts/index.md b/docs/specifications/science-contracts/index.md
+index 8c5d58ad4..a6557e196 100644
+--- a/docs/specifications/science-contracts/index.md
++++ b/docs/specifications/science-contracts/index.md
+@@ -47,7 +47,7 @@ Unit governance remains mandatory for science contracts, runtime boundary symbol
+ |---|---|---|---|---|---|---|---|---|---|
+ | `SC-BIOGEOCHEM-001` | Vegetation Biogeochemistry Exchange and Receiving-State Contract | `approved` | `active` | openWEPP maintainers + forest biogeochemistry reviewer | `docs/specifications/science-contracts/contracts/SC-BIOGEOCHEM-001.md` | `static` | `2026-08-11` |  | Mineral-N arbitration and litter/CWD C/N/dry-material receiving boundary; transformations remain an explicit dependency. |
+ | `SC-CLIMATE-001` | Climate Forcing Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-CLIMATE-001.md` | `static` | `2026-06-03` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+-| `SC-EVAP-001` | Evapotranspiration Stress Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-EVAP-001.md` | `static` | `2026-08-08` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
++| `SC-EVAP-001` | Evapotranspiration Stress Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-EVAP-001.md` | `static` | `2026-11-27` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+ | `SC-GWBASEFLOW-001` | Groundwater Reservoir Baseflow Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md` | `static` | `2026-07-08` |  | M-T2A linear groundwater-reservoir baseflow authority; implementation follows in M-T2B. |
+ | `SC-HYDRAULICS-001` | Overland Hydraulics Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-HYDRAULICS-001.md` | `static` | `2026-05-25` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+ | `SC-IMPOUND-001` | Surface Impoundment Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-IMPOUND-001.md` | `static` | `2026-05-28` |  | Lifecycle-only row; amendment history lives in the canonical contract. |

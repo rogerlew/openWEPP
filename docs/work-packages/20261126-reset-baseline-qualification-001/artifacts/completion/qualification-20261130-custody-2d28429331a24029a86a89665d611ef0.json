@@ -1,0 +1,50 @@
+{
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "utc": "2026-11-30T17:41:30.143121+00:00",
+  "results": [
+    {
+      "argv": [
+        "tools/dev/develop",
+        "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/openwepp-assurance",
+        "validate",
+        "--all"
+      ],
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\nvalidation: PASS\npublic_reports: 0\nv2_reports_total: 3\nv2_reports_selected: 3\nsource_root_sha256: b3a70c447171f9429f15d58d3f1ef710ea6f29242accea1054fa07b999ba1ac2\nreports:\n  - id=linear-groundwater-reservoir-recurrence version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=cc3e97511b3f122452d80f20d28dfc8347bec1c39437b30f82ce61f81e1da7ad\n  - id=native-forest-canopy-phenology-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=8f30734c350a7ddb4298e778a1c0231dd84f26d1a7879756fa02fd84e3fefd98\n  - id=snow-and-frozen-soil-process-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=5eb4db806bf697b1b35f8ce048eb36a6afa5d35c4cf76b4c561d144e61c2bb4e\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/debug/openwepp-assurance",
+        "verify-generation",
+        "--base-ref",
+        "f9ed6ff6b9904d00d477547d89f96b2fa83c77cc"
+      ],
+      "exit": 4,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\n",
+      "stderr": "ERROR: generation base ref does not match retained migration genesis\n"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\nPASS: authority suite anti-evasion checks passed.\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/qualification-checks\n  scratch: /tmp/openwepp-roger-qualification-checks\n  cache:   /workdir/.cache/openwepp\n",
+      "stderr": ""
+    }
+  ]
+}

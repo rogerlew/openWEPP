@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID e0646bfc-d9e8-42ae-a1a1-8034ba1f21f7 with nextest profile: default
+    Starting 1 test across 14 binaries (266 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand
+
+running 1 test
+test hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.00s
+
+        PASS [   0.009s] (1/1) openwepp-runner hillslope::tests::runner_et_consumers_reject_nonfinite_or_negative_residue_before_pt_or_pmet_demand
+────────────
+     Summary [   0.010s] 1 test run: 1 passed, 266 skipped

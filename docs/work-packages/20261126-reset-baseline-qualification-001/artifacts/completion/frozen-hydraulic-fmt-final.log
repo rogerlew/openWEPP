@@ -1,0 +1,5 @@
+{"cwd": "/workdir/openWEPP-ecohydrology-reset", "argv": ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "tools/dev/heavy", "rustfmt", "--edition", "2024", "--config", "skip_children=true", "--check", "crates/openwepp-hillslope-orchestrator/src/hydrology/03_kernel_support_00_support_helpers.rs", "crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling.rs", "crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs", "crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/mod.rs", "crates/openwepp-hillslope-orchestrator/src/lib.rs", "tests/integration/frozen_hydraulic_producer_contract.rs"]}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp

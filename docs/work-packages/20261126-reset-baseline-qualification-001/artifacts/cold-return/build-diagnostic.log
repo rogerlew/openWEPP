@@ -1,0 +1,5 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.13s
+  Executable tests/integration/pl14s_tier_a_candidate_emission_and_replay_contract.rs (/workdir/.cache/openwepp/targets/day202-diagnostic-60969e992/debug/deps/pl14s_tier_a_candidate_emission_and_replay_contract-488fb67c451ad70f)

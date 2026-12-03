@@ -1,0 +1,28 @@
+Evidence class: STATIC source review plus independent reconstruction of captured diagnostic f64 operands. The reviewer did not run a model, Rust test, or corrected executable.
+
+Finding
+
+The day-202 closure failure is attributable to the soil-evaporation numerical cleanup in `crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:1578-1585`. After the modeled withdrawal is subtracted, the implementation sets a still-positive layer `theta_m < 1e-10 m` to zero without booking that removed storage as evaporation or another flux.
+
+Quantitative attribution
+
+- The runtime guard residual replays exactly from the captured binary64 operands: `5.6262533965067973e-8 mm`, bits `3e6e34a9ee000000`.
+- Day-201 reconciled storage transfers exactly to day-202 committed, seeded, and pre-day scalar storage.
+- Day-201 final layer tuples transfer exactly to day-202 committed and input tuples; maximum component delta is zero.
+- An independent five-layer binary64 fold equals the producer aggregate bit-for-bit: `0.3610489659812325 m`, bits `3fd71b6d1f493776`.
+- The top layer begins the surface operation at `1.1252505537445212e-10 m`, records withdrawal `5.626252768722606e-11 m`, and then zeroes the positive remainder `5.626252768722606e-11 m`.
+- Independent Decimal.from_float reconstruction from individual layer and flux operands gives `5.6262526805211086e-8 mm`; the small difference from the native guard is binary64 operation ordering.
+- Counterfactually restoring the discarded positive remainder leaves `6.27784191355e-15 mm`, below TOL-WATBAL-007. This is arithmetic analysis only, not corrected-runtime or full-model validation.
+
+Classification
+
+Capture, day-boundary state transfer, final-layer aggregation, and demonstrated physical-process behavior are not the source of the material residual. The attributable cause is the unbooked numerical state canonicalization.
+
+Proposal and authority limit
+
+Preserve the positive post-withdrawal remainder instead of zeroing it. Do not relabel the remainder as additional ET, compensate elsewhere, or relax TOL-WATBAL-007. The pinned Fortran baseline contains the same sub-`1e-10` cleanup, so this correction requires explicit baseline-deviation adjudication against SC-EVAP-001 HPHYS0249 layer-derived storage and SC-WATBAL-001 conservation authority. No numerical production change was made or validated by this review.
+
+Reconstruction artifacts
+
+- `independent-reconstruct.py`
+- `independent-reconstruction.json`

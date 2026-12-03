@@ -1,0 +1,128 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.106
+   Compiling version_check v0.9.5
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.45
+   Compiling serde_core v1.0.228
+   Compiling typenum v1.20.0
+   Compiling cfg-if v1.0.4
+   Compiling serde v1.0.228
+   Compiling equivalent v1.0.2
+   Compiling crc32fast v1.5.0
+   Compiling hashbrown v0.17.1
+   Compiling itoa v1.0.18
+   Compiling unsafe-libyaml v0.2.11
+   Compiling simd-adler32 v0.3.9
+   Compiling cpufeatures v0.2.17
+   Compiling adler2 v2.0.1
+   Compiling ryu v1.0.23
+   Compiling zmij v1.0.21
+   Compiling serde_json v1.0.150
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling miniz_oxide v0.8.9
+   Compiling memchr v2.8.0
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling generic-array v0.14.7
+   Compiling flate2 v1.1.9
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling indexmap v2.14.0
+   Compiling syn v2.0.117
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.228
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.60s
+────────────
+ Nextest run ID 24605053-98da-4ba4-8b44-b8d80ab3a465 with nextest profile: default
+    Starting 2 tests across 1 binary (507 tests skipped)
+        FAIL [   0.004s] (1/2) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (784062) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:242:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+        FAIL [   0.005s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (784063) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:198:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.006s] 2 tests run: 0 passed, 2 failed, 507 skipped
+        FAIL [   0.004s] (1/2) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (784062) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:242:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (2/2) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (784063) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:198:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "runner frost pre-day authority" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

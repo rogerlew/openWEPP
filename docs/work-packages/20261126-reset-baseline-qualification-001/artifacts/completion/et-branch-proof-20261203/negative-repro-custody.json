@@ -1,0 +1,56 @@
+{
+  "base": "c92aae205dc423b3a3ae2c7dcb876d8ee30b2a2c",
+  "source_sha256_before": {
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs": "a0c5fdc54c6dcf69c53e8cc2a3ec02e9f8cf150a499aed24517425f478d544be",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "f87b35b1b1bb0a3ecc3ee3384119e5f515903702284912c1c1fa54d800719985"
+  },
+  "source_sha256_after": {
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs": "a0c5fdc54c6dcf69c53e8cc2a3ec02e9f8cf150a499aed24517425f478d544be",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs": "f87b35b1b1bb0a3ecc3ee3384119e5f515903702284912c1c1fa54d800719985"
+  },
+  "environment_log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/repro-environment.log",
+  "records": [
+    {
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "--lib",
+        "-E",
+        "test(r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression)"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 100,
+      "seconds": 4.145715951919556,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression.log"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "--lib",
+        "-E",
+        "test(r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression)"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 100,
+      "seconds": 1.2894682884216309,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression.log"
+    }
+  ]
+}

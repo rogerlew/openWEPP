@@ -1,0 +1,45 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+────────────
+ Nextest run ID d6fdd9b4-e7ad-4600-a735-78030dc90f25 with nextest profile: full
+    Starting 1 test across 1 binary
+        FAIL [   0.079s] (1/1) openwepp::dff_ws2_ksatadj_direct_runtime dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+  stdout ───
+
+    running 1 test
+    test dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+  stderr ───
+
+    thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (3173839) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:
+    DFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 72: direct runtime upstream span baseline fin selector must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.080s] 1 test run: 0 passed, 1 failed, 0 skipped
+        FAIL [   0.079s] (1/1) openwepp::dff_ws2_ksatadj_direct_runtime dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+  stdout ───
+
+    running 1 test
+    test dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+  stderr ───
+
+    thread 'dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect' (3173839) panicked at tests/integration/dff_ws2_ksatadj_direct_runtime.rs:41:6:
+    DFF-WS2 disturbed-burn p313 fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime day execution failed at lane 1 day 72: direct runtime upstream span baseline fin selector must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

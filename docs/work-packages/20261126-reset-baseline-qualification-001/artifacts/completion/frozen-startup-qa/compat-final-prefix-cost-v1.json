@@ -1,0 +1,151 @@
+{
+  "all_chronologies_complete": true,
+  "cost_denominator_completed_ofe_days": 415,
+  "cpu_us_per_completed_ofe_day_reconstructed": 176.49397590361446,
+  "cpu_us_per_completed_ofe_day_reported": 176.49397590361446,
+  "current_head": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "evidence_class": "Ran: independent stdlib-only reconstruction of retained outputs/custody; no model execution by reviewer",
+  "limits": [
+    "Warmup is excluded from 415-day denominator.",
+    "83-day selected one-OFE prefix only; not full trajectory, cold, scaling, campaign, or release qualification."
+  ],
+  "outputs": {
+    "run-0": {
+      "days_exact_1_to_83": true,
+      "jsonl_rows": 83,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_reconciled_liquid_carry_mm": 1.1368683772161603e-13,
+      "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      }
+    },
+    "run-1": {
+      "days_exact_1_to_83": true,
+      "jsonl_rows": 83,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_reconciled_liquid_carry_mm": 1.1368683772161603e-13,
+      "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      }
+    },
+    "run-2": {
+      "days_exact_1_to_83": true,
+      "jsonl_rows": 83,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_reconciled_liquid_carry_mm": 1.1368683772161603e-13,
+      "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      }
+    },
+    "run-3": {
+      "days_exact_1_to_83": true,
+      "jsonl_rows": 83,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_reconciled_liquid_carry_mm": 1.1368683772161603e-13,
+      "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      }
+    },
+    "run-4": {
+      "days_exact_1_to_83": true,
+      "jsonl_rows": 83,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_reconciled_liquid_carry_mm": 1.1368683772161603e-13,
+      "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      }
+    },
+    "warmup": {
+      "days_exact_1_to_83": true,
+      "jsonl_rows": 83,
+      "max_abs_frozen_storage_mm": 0.0,
+      "max_abs_interday_frozen_carry_mm": 0.0,
+      "max_abs_interday_reconciled_liquid_carry_mm": 1.1368683772161603e-13,
+      "max_abs_raw_closure_residual_mm": 1.1335377081422848e-13,
+      "ofe_ids": [
+        1
+      ],
+      "parquet_magic": {
+        "prefix.pass.parquet": true,
+        "prefix.wat.parquet": true
+      },
+      "sha256": {
+        "prefix.pass.parquet": "2b739e2787493e18523273adb17401935a27fa6960ea29f91d53afbb30f4ed3f",
+        "prefix.wat.parquet": "cc23ceaae7b0bd1ae41a805e865405966cee7362b5a1268336013fc628833b07",
+        "prefix.water-balance.jsonl": "202dbb7071b20ddb64e93b00859af05b2de7d36055a567563b528b362508b8b0"
+      }
+    }
+  },
+  "peak_child_rss_mib": [
+    35.78125
+  ],
+  "release_build_custody": {
+    "build_jsonl_digest_matches": true,
+    "exit_code_zero": true,
+    "retained_binary_digest_matches": true,
+    "source_matches": true
+  },
+  "schema": "openwepp-compat-final-prefix-cost-secondary-qa-v1",
+  "six_output_sets_byte_identical": true,
+  "source_commit": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "source_scope_clean_now": true,
+  "wall_us_per_completed_ofe_day_min_max": [
+    245.786720819502,
+    247.5471673421113
+  ]
+}

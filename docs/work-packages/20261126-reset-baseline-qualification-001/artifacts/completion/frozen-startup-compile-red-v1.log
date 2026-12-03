@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error[E0432]: unresolved imports `openwepp_hillslope_orchestrator::StartupSoilSourceLayer`, `openwepp_hillslope_orchestrator::StartupTillageGridError`, `openwepp_hillslope_orchestrator::StartupTillageGridInput`, `openwepp_hillslope_orchestrator::project_default_startup_tillage_grid`
+ --> tests/integration/frozen_startup_grid_contract.rs:2:5
+  |
+2 |     StartupSoilSourceLayer, StartupTillageGridError, StartupTillageGridInput,
+  |     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^ no `StartupTillageGridInput` in the root
+  |     |                       |
+  |     |                       no `StartupTillageGridError` in the root
+  |     no `StartupSoilSourceLayer` in the root
+3 |     project_default_startup_tillage_grid,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `project_default_startup_tillage_grid` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `openwepp` (test "frozen_startup_grid_contract") due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --test frozen_startup_grid_contract` exited with code 101

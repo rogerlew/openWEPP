@@ -1,0 +1,12 @@
+{
+  "base": "d2988ebf8210e3d0a78e4c1e0771306862122881",
+  "source_patch": "terminal-source.patch",
+  "patch_sha256": "7cc1b89e1f17197115c8d761f3dc78299cbc6bc7b6abbc7cffb64902180466a3",
+  "binary": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/corrected-diagnostic-unit-test",
+  "binary_sha256": "e9a9cfa692d75d44a3beef9845540e146e5de9731d073bcf0e90f74f2cca7e7f",
+  "focused_filter": "cqr_executor_tests",
+  "focused_result": "7 passed, 488 skipped",
+  "terminal_delta_from_corrected_cold_source": "test-only explicit skeleton pre-day frozen operand in03_executor",
+  "full_regression_on_terminal_source": "NOT RUN: two unsuccessful verification-cycle supervision stop after formatting check failed",
+  "quality_status": "fmt=1\nclippy=101\ndoctests=0\n"
+}

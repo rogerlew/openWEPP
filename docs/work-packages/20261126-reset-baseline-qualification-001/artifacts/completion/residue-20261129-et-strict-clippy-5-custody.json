@@ -1,0 +1,21 @@
+{
+  "kind": "parent-recorded tool invocation and completion",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source_base": "492b90ef0f0881f64baddb50102fb815ac10963a",
+  "code_patch": "residue-20261129-et-final-source.patch",
+  "code_patch_sha256": "0814967e22847b634ebfb4166b01b0323a782f729683a0b62bc5e034820e9d37",
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "bash",
+    "-c",
+    "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-hillslope-output --all-targets --locked -- -D warnings"
+  ],
+  "stdout_stderr": "residue-20261129-et-strict-clippy-5.log",
+  "exec_session_id": 48166,
+  "completion_tool": "write_stdin",
+  "reported_exit_code": 0,
+  "note": "Recorded from this session tool invocation/completion; not inferred from Finished lines. Attempt4 also exited0 but misspelled the added LD_LIBRARY_PATH entry; attempt5 used the exact retained path."
+}

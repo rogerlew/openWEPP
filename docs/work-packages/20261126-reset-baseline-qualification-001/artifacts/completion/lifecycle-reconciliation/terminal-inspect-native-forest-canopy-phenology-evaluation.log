@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "schema_version": 1,
+  "report_id": "native-forest-canopy-phenology-evaluation",
+  "generation_id": "d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f",
+  "lifecycle": "DRAFT",
+  "science_root": "5d9ec06e61dec40c7d788d75c9ca3d7231f23146fc582390ee91f31dce2492b7",
+  "communication_root": "d37985541aae6f25cf5b19f68ead845be984173a72a59de76a27360f4c96aa88",
+  "attribution_root": "e6357a5eff61f1e58fb37b505be958076c1d648df376d590a9b135e0d04d2133",
+  "review_governance_root": "636695b8c615ae13dab99720ff344c86ec0aaa51ab2b0bbef9d5455069d38c62",
+  "content_review_subject_root": "88849ca8770eb1543dd6ec1c8306c7d2431b213ca2486c22de4d2bfa7278504c",
+  "finding_ledger_root": null,
+  "approval_lock_root": null,
+  "active_event_ids": [],
+  "invalidated_event_ids": []
+}
+
+--- stderr ---

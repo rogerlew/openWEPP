@@ -1,0 +1,58 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:228:5
+    |
+227 | pub use evapotranspiration::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+228 |     DirectBaselineFin,
+    |     ^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+warning: `openwepp-hillslope-orchestrator` (lib test) generated 1 warning (run `cargo fix --lib -p openwepp-hillslope-orchestrator --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.97s
+────────────
+ Nextest run ID 308a3c4b-2001-4576-801a-f302354dcf01 with nextest profile: full
+    Starting 13 tests across 1 binary (519 tests skipped)
+        FAIL [   0.005s] (12/13) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 531 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed' (2686473) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2253:9:
+    assertion failed: (saturation[0] - 0.009964).abs() < 1e-12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.012s] 13 tests run: 12 passed, 1 failed, 519 skipped
+        FAIL [   0.005s] (12/13) openwepp-hillslope-orchestrator direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed
+  stdout ───
+
+    running 1 test
+    test direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 531 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::hourly_coupling_tests::hphys0321_single_ofe_hourly_saturation_is_source_timed' (2686473) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2253:9:
+    assertion failed: (saturation[0] - 0.009964).abs() < 1e-12
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

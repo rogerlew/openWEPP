@@ -1,0 +1,55 @@
+{
+  "compression": "lossless gzip; deterministic mtime=0; decompressed bytes verified before raw file removal",
+  "before_source": "748e72936 plus error-label and contract-test mechanical fixes",
+  "after_source": "physical raw-prior implementation in 8b079d2bf; before missing-layer error taxonomy refinement and test-only edits",
+  "traces": [
+    {
+      "raw_file": "hourly-p61-after-et.jsonl",
+      "raw_bytes": 9830936,
+      "raw_sha256": "bf4cd90e3f6bc00df1ca84da3dd6728ff84ba629d337adb59911e6738f0e11b4",
+      "lines": 4018,
+      "gzip_file": "hourly-p61-after-et.jsonl.gz",
+      "gzip_sha256": "06c9c302980866efe432a42e5e0ce370a8b6308a470a09862d47d5dad4732db5"
+    },
+    {
+      "raw_file": "hourly-p61-after-percolation.jsonl",
+      "raw_bytes": 6584392,
+      "raw_sha256": "835010cfc5168de1ac5986d1d4029f6631acfc3440f5af1d821c3f84a25111c3",
+      "lines": 4018,
+      "gzip_file": "hourly-p61-after-percolation.jsonl.gz",
+      "gzip_sha256": "41b21ac8d73750a8e3ac8fee6812a636d45074a51f2146d9caa083c6ccedc561"
+    },
+    {
+      "raw_file": "hourly-p61-after-storage.jsonl",
+      "raw_bytes": 7409727,
+      "raw_sha256": "151384f095fac3dd2b539a060e122678f8de466c7fafc703415243abaa97b3fb",
+      "lines": 4018,
+      "gzip_file": "hourly-p61-after-storage.jsonl.gz",
+      "gzip_sha256": "00fd3bba3eac071d558fb916b4471c4b40f0e568dacf5c0e77ced1cb53f37053"
+    },
+    {
+      "raw_file": "hourly-p61-before-et.jsonl",
+      "raw_bytes": 2485042,
+      "raw_sha256": "030a502f837984e7bf457166a450de2541e55542b996e759afa7710ffdf5f4f0",
+      "lines": 1016,
+      "gzip_file": "hourly-p61-before-et.jsonl.gz",
+      "gzip_sha256": "197566bc695a49a8747151196c039ddef39dc5b01a56c6d22ea484cbe89617c3"
+    },
+    {
+      "raw_file": "hourly-p61-before-percolation.jsonl",
+      "raw_bytes": 1664114,
+      "raw_sha256": "5101828e74778e7d5a36a57807a510ec2394198bb102ac6d8472401f63605a4d",
+      "lines": 1016,
+      "gzip_file": "hourly-p61-before-percolation.jsonl.gz",
+      "gzip_sha256": "7b64eb9981d51744a84e1ee409623f0759800fa18e994e367b518e65a5d4c26c"
+    },
+    {
+      "raw_file": "hourly-p61-before-storage.jsonl",
+      "raw_bytes": 1872801,
+      "raw_sha256": "760b4eea9c1d7dd7bd4c4ba1f61b981f2de46d02f4e45b3080013d54c91cd961",
+      "lines": 1016,
+      "gzip_file": "hourly-p61-before-storage.jsonl.gz",
+      "gzip_sha256": "500f0c5ab76a1e35c74d63d1982e496aebca57e489fc51ce81565fd9058f1b0a"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.47s
+────────────
+ Nextest run ID 73d8a45d-5473-4b6d-91aa-e4f03d20e282 with nextest profile: default
+    Starting 1 test across 1 binary (191 tests skipped)
+        FAIL [   0.021s] (1/1) openwepp-runner hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 191 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope' (3294509) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3161:9:
+    lane=Daily, discovery=runfile-sidecar-overrides, climate=1, paths=[("/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/../../tests/fixtures/disturbed_burn/forest_high_severity_loam/irrigation_depletion.txt", false), ("/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/../../tests/fixtures/disturbed_burn/forest_high_severity_loam/irrigation_fixeddate.ifd", false)], mode=2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.022s] 1 test run: 0 passed, 1 failed, 191 skipped
+        FAIL [   0.021s] (1/1) openwepp-runner hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 191 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::no_irs_p313_actual_intake_has_direct_hourly_pmet_scope' (3294509) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3161:9:
+    lane=Daily, discovery=runfile-sidecar-overrides, climate=1, paths=[("/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/../../tests/fixtures/disturbed_burn/forest_high_severity_loam/irrigation_depletion.txt", false), ("/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/../../tests/fixtures/disturbed_burn/forest_high_severity_loam/irrigation_fixeddate.ifd", false)], mode=2
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

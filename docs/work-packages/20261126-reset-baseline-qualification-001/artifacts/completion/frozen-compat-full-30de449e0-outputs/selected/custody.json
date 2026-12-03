@@ -1,0 +1,46 @@
+{
+  "source_commit": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "mode": "selected",
+  "original_run_dir": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185",
+  "retained_binary": "/workdir/.cache/openwepp/retained/frozen-compat-full-30de449e0f03/3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a-libtest",
+  "binary_sha256": "3b971039cdd27721d4d082c1fdd5e88768e69e5a136eef357953d15eb65bce1a",
+  "binary_bytes": 190527512,
+  "files": [
+    {
+      "original": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185/output/H313.hbp",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/output/H313.hbp",
+      "sha256": "82bd3577b807a810f7eefa6b2671634d2f2cec51448f0b3bf274074ad13b5611",
+      "bytes": 2142
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185/output/H313.loss.json",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/output/H313.loss.json",
+      "sha256": "b33c75641bac9ac9ecf6312816b43b50c297fc5a102201c7777d374c06980d5c",
+      "bytes": 361
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185/output/H313.wat.parquet",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/output/H313.wat.parquet",
+      "sha256": "6d2af3380911ab1d51e6da6d7f4fd986fa1b8b6e3dab7b52c1d4696683391805",
+      "bytes": 170937
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185/output/H313.water-balance-provenance.jsonl",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/output/H313.water-balance-provenance.jsonl",
+      "sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+      "bytes": 3470419
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185/baseline-idat-tlive-day74-output/openwepp_hillslope_run_manifest.json",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/baseline-idat-tlive-day74-output/openwepp_hillslope_run_manifest.json",
+      "sha256": "052b7e5b3c9f91c6643cb2c7fc224a9e4e051112523850cdb962717c5bbbfe2f",
+      "bytes": 8666
+    },
+    {
+      "original": "/workdir/.cache/ow-cold/baseline_idat_tlive_p313_day74_1796194227094896185/p313.run.toml",
+      "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/p313.run.toml",
+      "sha256": "1c31414d0882b69dcccbbb344f903c22348865080d96a5f525784bc643af37ac",
+      "bytes": 372
+    }
+  ]
+}

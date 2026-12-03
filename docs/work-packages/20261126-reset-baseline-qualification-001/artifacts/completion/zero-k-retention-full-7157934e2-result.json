@@ -1,0 +1,14 @@
+{
+  "head": "7157934e22eacdb3f992212bf86e165df96815a3",
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "bash",
+    "-c",
+    "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast"
+  ],
+  "exit": 100,
+  "elapsed_s": 794.5199594497681
+}

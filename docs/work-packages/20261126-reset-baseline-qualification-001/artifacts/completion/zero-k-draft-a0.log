@@ -1,0 +1,2 @@
+{"argv": ["bash", "tools/release/check_science_contract_admission.sh", "--base-ref", "b2af2783a522c8fcb2495a66bb4833f1b6d702b6", "--worktree"], "exit": 1}
+ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}

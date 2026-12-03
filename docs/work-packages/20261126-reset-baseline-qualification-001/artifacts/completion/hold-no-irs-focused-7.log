@@ -1,0 +1,47 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.00s
+────────────
+ Nextest run ID be0105ce-6d16-428b-8ae1-d0ba655a9c24 with nextest profile: default
+    Starting 34 tests across 2 binaries (710 tests skipped)
+        FAIL [   0.004s] (22/34) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 550 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence' (3322702) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:479:57:
+    called `Result::unwrap()` on an `Err` value: MissingDirectUpstream { upstream: "WB14 hourly source provenance" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.038s] 34 tests run: 33 passed, 1 failed, 710 skipped
+        FAIL [   0.004s] (22/34) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 550 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence' (3322702) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:479:57:
+    called `Result::unwrap()` on an `Err` value: MissingDirectUpstream { upstream: "WB14 hourly source provenance" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

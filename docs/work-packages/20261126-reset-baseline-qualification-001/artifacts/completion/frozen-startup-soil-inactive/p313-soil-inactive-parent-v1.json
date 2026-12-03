@@ -1,0 +1,85 @@
+{
+  "evidence": "Ran: fresh parent Python arithmetic replay; not original adviser payload, Fortran, model, or acceptance",
+  "utc": "2026-12-02T05:17:51.953174+00:00",
+  "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+  "fixture": "/workdir/openWEPP-ecohydrology-reset/tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man",
+  "fixture_sha256": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+  "normalized_operand_source": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-startup-qa/p313-startup-oracle.json",
+  "normalized_operand_sha256": "d7a16a66af8ec152bc52c5817b0c12c540ebf83ed25588aee4e9a033b0ca6fd2",
+  "source_limit": "Uses only independently reconstructed top-two bd/clay; v1 mixed conductivity and cumulative-coordinate discrepancies are unrelated and not reused.",
+  "baseline_citations": [
+    "infile.for:768-778,1357-1359,1429-1434",
+    "scon.for:182-195",
+    "soil.for:699-734",
+    "soil.for:464-584"
+  ],
+  "binary64": [
+    {
+      "bdcons_kg_m3": 1460.0,
+      "clay": 0.21500000000000002,
+      "bdtill_kg_m3": 1470.0,
+      "daycnt": 330.0,
+      "rfcum_m": 0.4,
+      "raw_ao_kg_m3": -187.22500000000014,
+      "ao_kg_m3": 0.0,
+      "bdirf_kg_m3": 0.0,
+      "bddiff_kg_m3": -10.0,
+      "bdiwt_kg_m3": -8.079500913792458,
+      "before_clamp_kg_m3": 1461.9204990862077,
+      "after_clamp_kg_m3": 1460.0,
+      "daily_consolidation_predicate": false
+    },
+    {
+      "bdcons_kg_m3": 1460.0,
+      "clay": 0.21500000000000002,
+      "bdtill_kg_m3": 1470.0,
+      "daycnt": 330.0,
+      "rfcum_m": 0.4,
+      "raw_ao_kg_m3": -187.22500000000014,
+      "ao_kg_m3": 0.0,
+      "bdirf_kg_m3": 0.0,
+      "bddiff_kg_m3": -10.0,
+      "bdiwt_kg_m3": -8.079500913792458,
+      "before_clamp_kg_m3": 1461.9204990862077,
+      "after_clamp_kg_m3": 1460.0,
+      "daily_consolidation_predicate": false
+    }
+  ],
+  "rounded_binary32": [
+    {
+      "bdcons_kg_m3": 1460.0,
+      "clay": 0.2150000035762787,
+      "bdtill_kg_m3": 1470.0,
+      "daycnt": 330.0,
+      "rfcum_m": 0.4000000059604645,
+      "raw_ao_kg_m3": -187.2249755859375,
+      "ao_kg_m3": 0.0,
+      "bdirf_kg_m3": 0.0,
+      "bddiff_kg_m3": -10.0,
+      "bdiwt_kg_m3": -8.079501152038574,
+      "before_clamp_kg_m3": 1461.9205322265625,
+      "after_clamp_kg_m3": 1460.0,
+      "daily_consolidation_predicate": false
+    },
+    {
+      "bdcons_kg_m3": 1460.0,
+      "clay": 0.2150000035762787,
+      "bdtill_kg_m3": 1470.0,
+      "daycnt": 330.0,
+      "rfcum_m": 0.4000000059604645,
+      "raw_ao_kg_m3": -187.2249755859375,
+      "ao_kg_m3": 0.0,
+      "bdirf_kg_m3": 0.0,
+      "bddiff_kg_m3": -10.0,
+      "bdiwt_kg_m3": -8.079501152038574,
+      "before_clamp_kg_m3": 1461.9205322265625,
+      "after_clamp_kg_m3": 1460.0,
+      "daily_consolidation_predicate": false
+    }
+  ],
+  "limitations": [
+    "No full binary32 INPUT/TILAGE execution",
+    "Zero surface-sequence and daily induction remain separately cited static adviser evidence; this script does not certify their runtime custody",
+    "Erosion consolidation carry rfcum=0 is not baseline initial rfcum=.4"
+  ]
+}

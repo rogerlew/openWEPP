@@ -1,0 +1,19 @@
+{
+  "previous_failures": 84,
+  "current_failures": 82,
+  "new_failures": [
+    "openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7h_followup_publication_layers_supersede_carried_layers"
+  ],
+  "resolved_failures": [
+    "openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption",
+    "openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace",
+    "openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer"
+  ],
+  "summary": [
+    "Summary [ 328.267s] 2446 tests run: 2364 passed (1 slow), 82 failed, 33 skipped"
+  ],
+  "nextest_run_ids": [
+    "468478ff-8bea-492e-b27e-a1b696b86537"
+  ],
+  "tested_head": "d5dd8097cfc176a77c3738a77caa96c17b920266"
+}

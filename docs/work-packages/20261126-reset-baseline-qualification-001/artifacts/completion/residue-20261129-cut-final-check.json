@@ -1,0 +1,12 @@
+{
+  "base": "fc8dd3f697bde678e7c91ca0a40da78f695f7e70",
+  "contract": "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md",
+  "sha256": "6a9a0219277836f423c566861e0bd433cdec7111eb230957cd397a3e3ec21958",
+  "argv": [
+    ".venv/bin/python",
+    "tools/release/check_sc_unit_compliance.py",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md"
+  ],
+  "exit": 0
+}

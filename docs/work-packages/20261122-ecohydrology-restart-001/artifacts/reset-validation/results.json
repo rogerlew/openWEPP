@@ -1,0 +1,183 @@
+[
+  {
+    "name": "host",
+    "argv": [
+      "tools/dev/check-host"
+    ],
+    "exit": 1,
+    "elapsed_seconds": 0.06303691864013672
+  },
+  {
+    "name": "nix-format",
+    "argv": [
+      "nixfmt",
+      "--check",
+      "tools/dev/nix-toolchain/flake.nix"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.045684099197387695
+  },
+  {
+    "name": "shellcheck",
+    "argv": [
+      "tools/dev/check-nix-tooling"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.3618800640106201
+  },
+  {
+    "name": "nix-lifecycle",
+    "argv": [
+      "tools/dev/tests/nix-lifecycle-test"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 8.623947143554688
+  },
+  {
+    "name": "target-claim",
+    "argv": [
+      "tools/dev/tests/target-claim-test"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.09574294090270996
+  },
+  {
+    "name": "cargo-target-retirement-test",
+    "argv": [
+      "python3.12",
+      "tools/dev/tests/cargo-target-retirement-test.py"
+    ],
+    "exit": 1,
+    "elapsed_seconds": 0.07928323745727539
+  },
+  {
+    "name": "development-cache-test",
+    "argv": [
+      "python3.12",
+      "tools/dev/tests/development-cache-test.py"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 2.791194200515747
+  },
+  {
+    "name": "legacy-target-inventory-test",
+    "argv": [
+      "python3.12",
+      "tools/dev/tests/legacy-target-inventory-test.py"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.14266180992126465
+  },
+  {
+    "name": "routine-scratch-test",
+    "argv": [
+      "python3.12",
+      "tools/dev/tests/routine-scratch-test.py"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.19969725608825684
+  },
+  {
+    "name": "storage-inventory-test",
+    "argv": [
+      "python3.12",
+      "tools/dev/tests/storage-inventory-test.py"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.04884624481201172
+  },
+  {
+    "name": "validation-target-test",
+    "argv": [
+      "python3.12",
+      "tools/dev/tests/validation-target-test.py"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 1.009822130203247
+  },
+  {
+    "name": "fmt",
+    "argv": [
+      "cargo",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 1.040532112121582
+  },
+  {
+    "name": "workspace-check",
+    "argv": [
+      "cargo",
+      "check",
+      "--workspace",
+      "--locked"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 15.228285789489746
+  },
+  {
+    "name": "clippy",
+    "argv": [
+      "cargo",
+      "clippy",
+      "--workspace",
+      "--all-targets",
+      "--all-features",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exit": 101,
+    "elapsed_seconds": 19.60238265991211
+  },
+  {
+    "name": "authority-antievasion",
+    "argv": [
+      "bash",
+      "tools/release/check_authority_suite_antievasion.sh"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 0.038102149963378906
+  },
+  {
+    "name": "full-correctness",
+    "argv": [
+      "cargo",
+      "nextest",
+      "run",
+      "--workspace",
+      "--profile",
+      "full",
+      "--no-fail-fast",
+      "--locked"
+    ],
+    "exit": 100,
+    "elapsed_seconds": 200.35622668266296
+  },
+  {
+    "name": "doctests",
+    "argv": [
+      "cargo",
+      "test",
+      "--workspace",
+      "--doc",
+      "--locked"
+    ],
+    "exit": 0,
+    "elapsed_seconds": 2.0967094898223877
+  },
+  {
+    "name": "deny",
+    "argv": [
+      "cargo",
+      "deny",
+      "check"
+    ],
+    "exit": 1,
+    "elapsed_seconds": 0.6988956928253174
+  }
+]

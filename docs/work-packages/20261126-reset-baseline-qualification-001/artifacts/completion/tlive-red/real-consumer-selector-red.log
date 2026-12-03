@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.93s
+────────────
+ Nextest run ID 2d78ccc5-f7d5-4665-9c1a-cb183a308d01 with nextest profile: default
+    Starting 1 test across 14 binaries (282 tests skipped)
+        FAIL [   0.006s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer' (3967091) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3199:58:
+    selected runfile must load: ParseFailure { surface: "run_file", detail: "invalid TOML in /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3/baseline_idat_tlive_p313_1796103230624322401/p313.run.toml: TOML parse error at line 5, column 1\n  |\n5 | interception_biomass_mode = \"baseline_idat_tlive\"\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^\nunknown field `interception_biomass_mode`, expected one of `schema`, `run_name`, `unit_system`, `inputs`, `outputs`\n" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.008s] 1 test run: 0 passed, 1 failed, 282 skipped
+        FAIL [   0.006s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 196 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer' (3967091) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3199:58:
+    selected runfile must load: ParseFailure { surface: "run_file", detail: "invalid TOML in /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3/baseline_idat_tlive_p313_1796103230624322401/p313.run.toml: TOML parse error at line 5, column 1\n  |\n5 | interception_biomass_mode = \"baseline_idat_tlive\"\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^\nunknown field `interception_biomass_mode`, expected one of `schema`, `run_name`, `unit_system`, `inputs`, `outputs`\n" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

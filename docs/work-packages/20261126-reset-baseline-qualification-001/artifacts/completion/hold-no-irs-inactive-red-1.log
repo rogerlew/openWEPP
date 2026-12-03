@@ -1,0 +1,51 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.06s
+────────────
+ Nextest run ID 3bce472e-3c95-4172-9369-15deac3fef11 with nextest profile: default
+    Starting 1 test across 1 binary (547 tests skipped)
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 547 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty' (3312504) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:243:13:
+    assertion `left == right` failed: 0.000000000001
+      left: None
+     right: Some(false)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 547 skipped
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 547 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_inactive_upper_bound_includes_tiny_melt_and_preserves_uncertainty' (3312504) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:243:13:
+    assertion `left == right` failed: 0.000000000001
+      left: None
+     right: Some(false)
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

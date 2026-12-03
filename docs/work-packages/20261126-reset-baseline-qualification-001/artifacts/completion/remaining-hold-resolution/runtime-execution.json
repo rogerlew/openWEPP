@@ -1,0 +1,52 @@
+[
+  {
+    "name": "orchestrator",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "-p",
+      "openwepp-hillslope-orchestrator",
+      "--lib",
+      "-E",
+      "(test(subhourly_generation) | test(hphys0321) | test(direct_runtime_r4n) | test(cqr_row9_pmet_compute_covers_nominal_storage_and_guard_paths) | test(cqr_row9_surface_et_span_covers_pmet_and_staged_manual_demands)) - test(hphys0321_fixed_release_cost)"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "4d370e3c7fb48b58302b3196bd17ff1a85e2e51d",
+    "exit": 0,
+    "seconds": 1.3586463928222656,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/orchestrator.log",
+    "runtime_diff": ""
+  },
+  {
+    "name": "publication-transaction",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "-p",
+      "openwepp-runner",
+      "--lib",
+      "-E",
+      "test(output_transaction::tests)"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "4d370e3c7fb48b58302b3196bd17ff1a85e2e51d",
+    "exit": 0,
+    "seconds": 1.3392655849456787,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/publication-transaction.log",
+    "runtime_diff": ""
+  }
+]

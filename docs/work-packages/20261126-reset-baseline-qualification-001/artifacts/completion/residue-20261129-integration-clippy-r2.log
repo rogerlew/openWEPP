@@ -1,0 +1,394 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: this function's return value is unnecessarily wrapped by `Result`
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:611:5
+    |
+611 | /     fn from_publication_row(
+612 | |         row: &DirectPublicationDayRow,
+613 | |         outlet_ofe_id: u32,
+614 | |     ) -> Result<Self, HillslopeCliError> {
+    | |________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_wraps
+    = note: `-D clippy::unnecessary-wraps` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_wraps)]`
+help: remove `Result` from the return type...
+    |
+614 -     ) -> Result<Self, HillslopeCliError> {
+614 +     ) -> hillslope::MofeMiDayOperands {
+    |
+help: ...and then remove the surrounding `Ok()` from returning expressions
+    |
+620 ~         Self {
+621 +             ofe_id: row.ofe_id,
+622 +             sim_day_index: row.sim_day_index,
+623 +             area_m2: row.area_m2,
+624 +             // RM is liquid input plus interception at this publication seam.
+625 +             local_liquid_input_mm: row.liquid_input.rm_mm,
+626 +             frost_net_liquid_delta_mm: evidence.frost_net_liquid_delta_m * 1_000.0,
+627 +             frozen_water_before_mm: evidence.frost_exchange_frozen_before_m * 1_000.0,
+628 +             frozen_water_after_mm: evidence.frost_exchange_frozen_after_m * 1_000.0,
+629 +             interception_mm: row.interception.interception_mm,
+630 +             ep_mm: row.evaporation.ep_mm,
+631 +             es_mm: row.evaporation.es_mm,
+632 +             er_mm: row.evaporation.er_mm,
+633 +             dp_mm: row.subsurface.dp_mm,
+634 +             tile_mm: row.subsurface.tile_mm,
+635 +             frost_upper_overflow_mm: evidence.watpdg_m * 1_000.0,
+636 +             frost_bottom_drainage_mm: evidence.watbtm_m * 1_000.0,
+637 +             evapotranspiration_storage_return_mm: evidence.evapotranspiration_storage_return_m * 1_000.0,
+638 +             outlet_surface_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_surface_export_m * 1_000.0 } else { 0.0 },
+639 +             outlet_lateral_export_mm: if row.ofe_id == outlet_ofe_id { evidence.local_lateral_export_m * 1_000.0 } else { 0.0 },
+640 +             storage_before_mm: (evidence.storage_pre_liquid_m + evidence.storage_pre_frozen_m) * 1_000.0,
+641 +             storage_after_mm: (evidence.storage_post_layers_m + evidence.storage_post_frozen_layers_m) * 1_000.0,
+642 +             upstream_surface_mm: incoming_surface_mm,
+643 +             upstream_lateral_mm: incoming_lateral_mm,
+644 +             downstream_surface_mm,
+645 +             downstream_lateral_mm,
+646 +             downstream_area_m2: evidence.recipient_area_m2,
+647 +             upstream_surface_hourly_mm: evidence.incoming_surface_hourly_m.map(|value| value * evidence.incoming_upstream_area_ratio * 1_000.0),
+648 +             upstream_lateral_hourly_mm: evidence.incoming_lateral_hourly_m.map(|value| value * evidence.incoming_upstream_area_ratio * 1_000.0),
+649 +             downstream_surface_hourly_mm: evidence.outgoing_surface_hourly_m.map(|value| value * 1_000.0),
+650 +             downstream_lateral_hourly_mm: evidence.outgoing_lateral_hourly_m.map(|value| value * 1_000.0),
+651 +         }
+    |
+
+error: this argument (968 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:744:37
+    |
+744 |     fn observe(&mut self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |                                     ^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&MofeMiDayOperands`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+    = note: `-D clippy::large-types-passed-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_types_passed_by_value)]`
+
+error: unused `self` argument
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:835:26
+    |
+835 |     fn validate_operands(&self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |                          ^^^^^
+    |
+    = help: consider refactoring to an associated function
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unused_self
+    = note: `-D clippy::unused-self` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unused_self)]`
+
+error: this argument (968 byte) is passed by value, but might be more efficient if passed by reference (limit: 256 byte)
+   --> crates/openwepp-runner/src/hillslope/04_direct_publication.rs:835:43
+    |
+835 |     fn validate_operands(&self, operands: MofeMiDayOperands) -> Result<(), HillslopeCliError> {
+    |                                           ^^^^^^^^^^^^^^^^^ help: consider passing by reference instead: `&MofeMiDayOperands`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_types_passed_by_value
+
+error: this function has too many lines (133/100)
+    --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs:1122:1
+     |
+1122 | / fn direct_production_typed_residue_cover_authority(
+1123 | |     management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
+1124 | | ) -> Result<DirectProductionResidueCoverAuthority, HillslopeCliError> {
+     | |_____________________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this function has too many lines (160/100)
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:137:5
+    |
+137 | /     fn project_day(
+138 | |         &self,
+139 | |         growth: &DirectProductionGrowthAuthority,
+140 | |         day: &ClimateDayProjection,
+...   |
+149 | |         _water_stress: f64,
+150 | |     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
+    | |__________________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: used underscore-prefixed binding
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:179:13
+    |
+179 |             _water_stress
+    |             ^^^^^^^^^^^^^
+    |
+note: binding is defined here
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:149:9
+    |
+149 |         _water_stress: f64,
+    |         ^^^^^^^^^^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#used_underscore_binding
+    = note: `-D clippy::used-underscore-binding` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::used_underscore_binding)]`
+
+error: the loop variable `index` is used to index `cropland_cover_factors`
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:207:26
+    |
+207 |             for index in 0..active_count {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+207 -             for index in 0..active_count {
+207 +             for (index, <item>) in cropland_cover_factors.iter_mut().enumerate().take(active_count) {
+    |
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:261:35
+    |
+261 |               cropland_ridge_kg_m2: cropland_update
+    |  ___________________________________^
+262 | |                 .map(|update| update.state.ridge_kg_m2)
+263 | |                 .unwrap_or(state_before.cropland_ridge_kg_m2),
+    | |_____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+    = note: `-D clippy::map-unwrap-or` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::map_unwrap_or)]`
+help: use `map_or(<a>, <f>)` instead
+    |
+262 -                 .map(|update| update.state.ridge_kg_m2)
+263 -                 .unwrap_or(state_before.cropland_ridge_kg_m2),
+262 +                 .map_or(state_before.cropland_ridge_kg_m2, |update| update.state.ridge_kg_m2),
+    |
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:264:34
+    |
+264 |               cropland_rill_kg_m2: cropland_update
+    |  __________________________________^
+265 | |                 .map(|update| update.state.rill_kg_m2)
+266 | |                 .unwrap_or(state_before.cropland_rill_kg_m2),
+    | |____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+help: use `map_or(<a>, <f>)` instead
+    |
+265 -                 .map(|update| update.state.rill_kg_m2)
+266 -                 .unwrap_or(state_before.cropland_rill_kg_m2),
+265 +                 .map_or(state_before.cropland_rill_kg_m2, |update| update.state.rill_kg_m2),
+    |
+
+error: casting `f64` to `u32` may truncate the value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:429:8
+    |
+429 |     Ok(value as u32)
+    |        ^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+
+error: casting `f64` to `u32` may lose the sign of the value
+   --> crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs:429:8
+    |
+429 |     Ok(value as u32)
+    |        ^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_sign_loss
+    = note: `-D clippy::cast-sign-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_sign_loss)]`
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+    --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:1016:26
+     |
+1016 |             .all(|value| value.map(|value| value == 0.0).unwrap_or(true))
+     |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+help: use `map_or(<a>, <f>)` instead
+     |
+1016 -             .all(|value| value.map(|value| value == 0.0).unwrap_or(true))
+1016 +             .all(|value| value.map_or(true, |value| value == 0.0))
+     |
+
+error: could not compile `openwepp-runner` (lib) due to 13 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: calling `DirectPublicationWaterBalanceOperands::default()` is more clear than this expression
+   --> crates/openwepp-runner/src/hillslope/laned_shadow.rs:692:28
+    |
+692 |             water_balance: Default::default(),
+    |                            ^^^^^^^^^^^^^^^^^^ help: try: `DirectPublicationWaterBalanceOperands::default()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#default_trait_access
+    = note: `-D clippy::default-trait-access` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::default_trait_access)]`
+
+error: called `map(<f>).unwrap_or(<a>)` on an `Option` value
+   --> crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs:957:30
+    |
+957 |                 .all(|value| value.map(|value| value == 0.0).unwrap_or(true))
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+help: use `map_or(<a>, <f>)` instead
+    |
+957 -                 .all(|value| value.map(|value| value == 0.0).unwrap_or(true))
+957 +                 .all(|value| value.map_or(true, |value| value == 0.0))
+    |
+
+error: this function has too many lines (113/100)
+  --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:96:1
+   |
+96 | fn runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days() {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:125:5
+    |
+125 |     assert_eq!(day0_update.state.ridge_kg_m2, [0.4, 0.1, 0.05]);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:126:5
+    |
+126 |     assert_eq!(day0_update.state.rill_kg_m2, [0.2, 0.2, 0.02]);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:148:5
+    |
+148 |     assert_eq!(day1_update.state.ridge_kg_m2, [0.45, 0.1, 0.05]);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:149:5
+    |
+149 |     assert_eq!(day1_update.state.rill_kg_m2, [0.25, 0.2, 0.02]);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:153:9
+    |
+153 |         assert_eq!(retained.cropland_ridge_kg_m2, [0.45, 0.1, 0.05]);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:154:9
+    |
+154 |         assert_eq!(retained.cropland_rill_kg_m2, [0.25, 0.2, 0.02]);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:243:5
+    |
+243 |     assert_eq!(update.floor_added_ridge_kg_m2, [1.0e-5; 3]);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:244:5
+    |
+244 |     assert_eq!(update.floor_added_rill_kg_m2, [1.0e-5; 3]);
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: manual implementation of `Option::is_none_or`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1025:13
+     |
+1025 | /             manifest_json
+1026 | |                 .pointer("/runtime_selection/fallback_reason")
+1027 | |                 .is_none()
+1028 | |                 || manifest_json
+1029 | |                     .pointer("/runtime_selection/fallback_reason")
+1030 | |                     .is_some_and(serde_json::Value::is_null),
+     | |____________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_is_variant_and
+     = note: `-D clippy::manual-is-variant-and` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::manual_is_variant_and)]`
+help: use
+     |
+1025 ~             manifest_json
+1026 ~                     .pointer("/runtime_selection/fallback_reason").is_none_or(serde_json::Value::is_null),
+     |
+
+error: manual implementation of `Option::is_none_or`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1075:13
+     |
+1075 | /             manifest_json
+1076 | |                 .pointer("/runtime_selection/fallback_reason")
+1077 | |                 .is_none()
+1078 | |                 || manifest_json
+1079 | |                     .pointer("/runtime_selection/fallback_reason")
+1080 | |                     .is_some_and(serde_json::Value::is_null),
+     | |____________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_is_variant_and
+help: use
+     |
+1075 ~             manifest_json
+1076 ~                     .pointer("/runtime_selection/fallback_reason").is_none_or(serde_json::Value::is_null),
+     |
+
+error: manual implementation of `Option::is_none_or`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1133:13
+     |
+1133 | /             manifest_json
+1134 | |                 .pointer("/runtime_selection/fallback_reason")
+1135 | |                 .is_none()
+1136 | |                 || manifest_json
+1137 | |                     .pointer("/runtime_selection/fallback_reason")
+1138 | |                     .is_some_and(serde_json::Value::is_null),
+     | |____________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#manual_is_variant_and
+help: use
+     |
+1133 ~             manifest_json
+1134 ~                     .pointer("/runtime_selection/fallback_reason").is_none_or(serde_json::Value::is_null),
+     |
+
+error: calling `DirectPublicationWaterBalanceOperands::default()` is more clear than this expression
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1663:28
+     |
+1663 |             water_balance: Default::default(),
+     |                            ^^^^^^^^^^^^^^^^^^ help: try: `DirectPublicationWaterBalanceOperands::default()`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#default_trait_access
+
+error: calling `DirectPublicationWaterBalanceOperands::default()` is more clear than this expression
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:1920:28
+     |
+1920 |             water_balance: Default::default(),
+     |                            ^^^^^^^^^^^^^^^^^^ help: try: `DirectPublicationWaterBalanceOperands::default()`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#default_trait_access
+
+error: calling `DirectPublicationWaterBalanceOperands::default()` is more clear than this expression
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:2074:28
+     |
+2074 |             water_balance: Default::default(),
+     |                            ^^^^^^^^^^^^^^^^^^ help: try: `DirectPublicationWaterBalanceOperands::default()`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#default_trait_access
+
+error: could not compile `openwepp-runner` (lib test) due to 30 previous errors

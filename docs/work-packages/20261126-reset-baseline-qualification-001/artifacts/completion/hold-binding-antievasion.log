@@ -1,0 +1,2 @@
+argv=['bash', 'tools/release/check_authority_suite_antievasion.sh']
+PASS: authority suite anti-evasion checks passed.

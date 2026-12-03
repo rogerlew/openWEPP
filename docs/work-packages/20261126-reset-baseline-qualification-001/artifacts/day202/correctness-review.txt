@@ -1,0 +1,8 @@
+Reviewer: /root/correctness. Static + diagnostic attribution; no model run by reviewer.
+
+High — root cause is established at evapotranspiration.rs:1578. After withdrawing modeled soil evaporation, the code zeroes any remaining positive layer theta < 1e-10 m without booking that water as a flux.
+Day 202 silently discards 5.626252768722606e-11 m; the runtime residual exactly replays as 5.6262533965067973e-8 mm.
+Capture, day-boundary transfer, and aggregation are excluded: day-201 final state to day-202 committed/seeded/input state is exact; independent five-layer binary64 fold equals producer aggregate bit-for-bit; guard replay matches reported residual bit-for-bit.
+Restoring the positive remainder arithmetically leaves 6.27784191355e-15 mm, below TOL-WATBAL-007. This is counterfactual arithmetic, not corrected-runtime evidence.
+
+Proposed correction only: preserve the positive post-withdrawal remainder; do not relabel it as ET and do not relax TOL-WATBAL-007. Because the pinned Fortran baseline contains the same cleanup, implementation requires explicit baseline-deviation adjudication against SC-EVAP-001 HPHYS0249 and conservation authority.

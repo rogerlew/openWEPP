@@ -1,0 +1,88 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+────────────
+ Nextest run ID 34f7a6ff-733e-4a8b-9e96-e46b31df04dd with nextest profile: full
+    Starting 2402 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.238s] ( 253/2402) openwepp::erod16_wave1_continuity_fixture_conservation erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing
+  stdout ───
+
+    running 1 test
+    test erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing ... FAILED
+
+    failures:
+
+    failures:
+        erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+  stderr ───
+
+    thread 'erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing' (3039121) panicked at tests/integration/erod16_wave1_continuity_fixture_conservation.rs:95:6:
+    clay-loam McKenzie fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=202 ofe=1 residual_mm=0.000000056262533965067973 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 dp_mm=0.017279407709826566 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=361.7933996263523 storage_after_mm=361.04896598123247" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 7 tests still running
+        FAIL [   7.713s] ( 255/2402) openwepp::dff_ws3_directional_burn_validation dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment
+  stdout ───
+
+    running 1 test
+    test dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 7.71s
+
+  stderr ───
+
+    thread 'dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment' (3039087) panicked at tests/integration/dff_ws3_directional_burn_validation.rs:189:9:
+    DFF-WS3 matrix cell p4 should run end-to-end: CLIHILL-E-011 runtime surface failure for r7c_direct_production_executor: HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=202 ofe=1 residual_mm=0.000000056262533965067973 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 dp_mm=0.017279407709826566 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=361.7933996263523 storage_after_mm=361.04896598123247
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 677.453s] 260/2402 tests run: 258 passed (3 slow), 2 failed, 33 skipped
+        FAIL [   0.238s] ( 253/2402) openwepp::erod16_wave1_continuity_fixture_conservation erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing
+  stdout ───
+
+    running 1 test
+    test erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing ... FAILED
+
+    failures:
+
+    failures:
+        erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+  stderr ───
+
+    thread 'erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing' (3039121) panicked at tests/integration/erod16_wave1_continuity_fixture_conservation.rs:95:6:
+    clay-loam McKenzie fixture should run end-to-end: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=202 ofe=1 residual_mm=0.000000056262533965067973 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 dp_mm=0.017279407709826566 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=361.7933996263523 storage_after_mm=361.04896598123247" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   7.713s] ( 255/2402) openwepp::dff_ws3_directional_burn_validation dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment
+  stdout ───
+
+    running 1 test
+    test dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment ... FAILED
+
+    failures:
+
+    failures:
+        dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 7.71s
+
+  stderr ───
+
+    thread 'dff_ws3_representative_clay_loam_documents_runoff_peak_and_directional_sediment' (3039087) panicked at tests/integration/dff_ws3_directional_burn_validation.rs:189:9:
+    DFF-WS3 matrix cell p4 should run end-to-end: CLIHILL-E-011 runtime surface failure for r7c_direct_production_executor: HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=202 ofe=1 residual_mm=0.000000056262533965067973 tolerance_mm=0.00000000001 gross_rm_mm=0 interception_mm=0 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 dp_mm=0.017279407709826566 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=361.7933996263523 storage_after_mm=361.04896598123247
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 2142/2402 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

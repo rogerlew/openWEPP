@@ -1,0 +1,51 @@
+--- a/docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+@@ -4,7 +4,7 @@
+ status: in_review
+ maturity: draft
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 179
++contract_version: 180
+ producer_scope:
+   - Daily root-zone water balance accounting surfaces
+   - Daily evapotranspiration distribution and percolation-routing accounting surfaces
+@@ -2814,3 +2814,19 @@
+ | `2026-05-25` | `35` | `Codex` | SIMIMPL21 amendment: added baseline WB11 ET/soil-water ordering authority (`INV-WATBAL-028`) and layer-to-aggregate publication-lineage authority (`INV-WATBAL-029`) with explicit legacy provenance anchors and SIMIMPL22/SIMIMPL23 gating obligations. |
+ | `2026-05-25` | `36` | `Codex` | MOFE04 amendment: added explicit multi-OFE WB13/H.wat canonicalized publication policy authority (`OFE=1` row id semantics), required publication provenance fields (`publication_ofe_policy`, `contributor_ofe_count`, `area_policy`, `publication_area_m2`), and aggregate OFE-geometry area closure obligations. |
+ | `2026-07-02` | `100` | `Claude Code` | MOFEFID-B02 reconciliation: `INV-WATBAL-098` anti-clone `QOFE == Q` rejection SUPERSEDED by MOFE04 canonicalized policy + `SC-RUNOFFPART-001#INV-RUNOFFPART-032` (QOFE == Q is the canonical published convention; per-OFE genuineness proven by hydrology-vector/raw-runoff/lineage evidence, not QOFE!=Q). |
++
++## BEI Follow-on P-033–P-040 (unpromoted)
++
++| ID | Explicit retained authority, guards, evidence, and owner inventory locator |
++|---|---|
++| P-033 H0208 | Requires `sat`, `por`, `cpm`, `thetfc`, `thetdr`, and `dg`; sequential five-seed equations with producer floor once; `st`/`soilw`/FC/UL and all aggregate aliases; typed guards forbid FC/WP surrogate seeds. Ownership: INV-WATBAL-041, SC-SOIL-001#INV-SOIL-015, SC-PERC-001 P-009. Evidence: five seed/guard vectors. |
++| P-034 ARCH22 | Covered interfaces retain all three typed-boundary requirements and three interface vectors only; no uncovered interface claim. |
++| P-035 IRRIG10 | `Irr` table is admitted exactly once in storage identity, the same Irr-inclusive forward closure is used, no hidden precipitation debit or invented runoff allocation; both guard families and four vectors remain required. |
++| P-036 H0209 | Direct WP projection retains typed guards; isolated stable near-closed residuals are diagnostic only and non-regressive, with HOLD/no process or lifecycle acceptance. |
++| P-037 H0203 | Three robustness families retain alias/order/domain/nonfinite guards, bounded perturbations, fixture/family and diagnostic parity. `SoilWaterTotal` is liquid alias `Total-Soil`, not `Total-Soil+frozwt`; frost storage audit and `frozwt` remain separate under INV-WATBAL-095/FDHP01. |
++| P-038 H0207 | FC is layer FC sum*1000 plus explicit normalized tail; old profile_fc_store is diagnostic/reconciliation only, WP direct remains unchanged; depth lineage, no tail truncation/parser fallback, and ordering remain binding. |
++| P-039 MOFE04 | All six aggregate-policy clauses and three vectors remain scoped to retained aggregate policy until INV-WATBAL-097 M-E0 implementation and explicit flip; no per-OFE-live/flip claim. |
++| P-040 CLIM06 | STANDARD `ksflag` only: file presence is provenance only; parsed missing-file defaults are valid; `wintRed=1` plus declared thermal/runtime trigger activates. Separate standard-ksflag/activation-provenance surfaces preserve other modes. Runtime/exchange/runoff/storage surfaces, active WB14 infcap consumption, bounds, full debit/credit/net-liquid/soil-water and WB11 equality, E-001/2/3 no-fallback and five vectors remain binding; no 0.20m reduction physics imported. |
++
++Producer inventory locator: `## Producer Obligations`, OBL-WATBAL-P-001..032; each P-033..040 is `unpromoted-binding` / `flagged-binding-addition`, with cross-contract references qualified only in Notes.
++
+--- a/docs/specifications/science-contracts/contracts/SC-SOIL-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-SOIL-001.md
+@@ -4,7 +4,7 @@
+ status: in_review
+ maturity: draft
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 23
++contract_version: 24
+ producer_scope:
+   - Soil-state evolution surfaces (roughness, ridge state, bulk density, porosity)
+   - Infiltration-facing conductivity parameter surfaces (effective and saturated conductivity)
+@@ -526,3 +526,8 @@
+ | `2026-05-30` | `10` | `Codex` | HPHYS0203 amendment: added soil-water robustness validation obligations for `Total-Soil`/`SoilWaterTotal` lineage, deterministic closure-preserving perturbation vectors, and explicit fail-closed non-finite/domain posture requirements. |
+ | `2026-05-30` | `11` | `Codex` | HPHYS0208 amendment: required soil runtime projection to publish coupled WB11 threshold-lineage symbols (`sat`, `por_####`, `cpm_####`, `thetfc_####`, `thetdr_####`, `dg_####`) from shared normalized corrected-layer authority with explicit fail-closed posture. |
+ | `2026-05-30` | `12` | `Codex` | HPHYS0209 amendment: codified near-closed `ProfileWPStore` adjudication posture as diagnostic-only expected process-correct evidence when isolated and stable, while preserving normalized corrected-layer authority and fail-closed guard posture. |
++
++## H0203 Companion Correction
++
++`SoilWaterTotal` is the liquid alias of `Total-Soil`; `frozwt` belongs to the separate frost-storage audit, not an additive alias. This is an authority correction only; guards, fixtures, tolerances and lifecycle are unchanged.
++

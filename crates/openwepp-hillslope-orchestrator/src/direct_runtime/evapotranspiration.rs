@@ -192,16 +192,7 @@ fn r7h_et_trace_allows(
 }
 
 fn r7h_append_trace_line(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
-    }
+    super::append_direct_trace(path, line);
 }
 
 impl DirectDayFrame {
@@ -262,6 +253,7 @@ impl DirectDayFrame {
             };
         self.evapotranspiration_surface_shadow_projection =
             Some(evapotranspiration_surface_shadow_projection.clone());
+        self.record_no_irs_pmet_cleanup();
         DIRECT_AUDIT.record_shadow_projection();
 
         Ok(DirectEvapotranspirationSurfaceSpanReport {
@@ -392,6 +384,11 @@ impl DirectDayFrame {
         let inputs = &self.evapotranspiration_compute_inputs;
         self.validate_required_growth_context_for_r4n(inputs)?;
         validate_surface_inputs(inputs)?;
+        if inputs.residue_mass_snapshot_day != Some(self.day_index) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "evapotranspiration.residue_mass_snapshot_day",
+            });
+        }
 
         let mut layers = percolation.layer_state_after.clone();
         validate_et_layers("evapotranspiration.layers", &layers)?;
@@ -433,10 +430,7 @@ impl DirectDayFrame {
 
         let (soil_evaporation_m, layer_soil_evaporation_withdrawal_m) =
             withdraw_soil_evaporation(&mut layers, soil_evaporation_extraction_demand_m)?;
-        apply_post_et_upper_limit_redistribution(
-            &mut layers,
-            inputs.outside_water_depth_m > 1.0e-6,
-        )?;
+        self.apply_cap_with_custody(&mut layers)?;
         validate_et_layers("evapotranspiration.layers_after_soil_evap", &layers)?;
         let soil_water_after_soil_evap_m = aggregate_soil_water(&layers)?;
         let evapotranspiration_seed_m = residue_evaporation_m + soil_evaporation_m;
@@ -541,9 +535,7 @@ impl DirectDayFrame {
         let evapotranspiration_m = surface.evapotranspiration_seed_m + uptake_actual_m;
         validate_nonnegative_direct_m("root_uptake.evapotranspiration_m", evapotranspiration_m)?;
         validate_surface_shadow_storage_return(surface)?;
-        let water_stress = if surface.transpiration_demand_m <= WB11_ZERO_THRESHOLD
-            || effective_root_depth_m <= WB11_ZERO_THRESHOLD
-        {
+        let water_stress = if surface.transpiration_demand_m <= WB11_ZERO_THRESHOLD {
             1.0
         } else {
             (uptake_actual_m / surface.transpiration_demand_m).min(1.0)
@@ -595,13 +587,6 @@ fn validate_surface_shadow_storage_return(
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectEvapotranspirationStageState {
     pub s1_m: f64,
     pub s2_m: f64,
@@ -610,13 +595,6 @@ pub struct DirectEvapotranspirationStageState {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectEvapotranspirationPmetInputs {
     pub soil_evaporation_m: f64,
     pub plant_transpiration_m: f64,
@@ -624,13 +602,6 @@ pub struct DirectEvapotranspirationPmetInputs {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectEvapotranspirationPmetComputeInputs {
     pub runtime_day_of_year: u16,
     pub radiation_ly: f64,
@@ -647,22 +618,36 @@ pub struct DirectEvapotranspirationPmetComputeInputs {
     pub solthk_m: Vec<Option<f64>>,
 }
 
+/// Signed baseline selector, distinct from current-law infiltration. Production
+/// construction is intentionally unavailable until the baseline producer exists.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DirectBaselineFin {
+    fin_m: f64,
+}
+impl DirectBaselineFin {
+    pub(super) const fn metres(self) -> f64 {
+        self.fin_m
+    }
+    #[cfg(test)]
+    pub(crate) const fn diagnostic(fin_m: f64) -> Self {
+        Self { fin_m }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectEvapotranspirationComputeInputs {
     pub et_demand_m: f64,
     pub leaf_area_index: f64,
     pub canopy_height_m: f64,
     pub canopy_cover_fraction: f64,
+    /// Baseline `cv=rmagt+sum(rmogt)` residue mass in kg m^-2.
+    pub residue_mass_kg_m2: f64,
+    /// Producer day of the immutable `cv` snapshot.  A missing stamp is not
+    /// equivalent to a physically zero residue mass.
+    pub residue_mass_snapshot_day: Option<usize>,
     pub residue_interception_m: f64,
     pub same_pass_infiltration_m: f64,
-    pub outside_water_depth_m: f64,
+    pub baseline_fin: Option<DirectBaselineFin>,
     pub root_depth_m: f64,
     pub plant_tolerance: f64,
     pub growth_context_required: bool,
@@ -679,9 +664,11 @@ impl DirectEvapotranspirationComputeInputs {
             leaf_area_index: 0.0,
             canopy_height_m: 0.0,
             canopy_cover_fraction: 0.0,
+            residue_mass_kg_m2: 0.0,
+            residue_mass_snapshot_day: None,
             residue_interception_m: 0.0,
             same_pass_infiltration_m: 0.0,
-            outside_water_depth_m: 0.0,
+            baseline_fin: None,
             root_depth_m: 0.0,
             plant_tolerance: 0.0,
             growth_context_required: false,
@@ -742,7 +729,7 @@ impl DirectEvapotranspirationPmetComputeInputs {
         validate_positive("pmet.pressure_base", pressure_base)?;
         let pb = 101.3 * pressure_base.powf(5.26);
         let gma = 0.000_665 * pb;
-        let denominator = dlt + gma * self.wind_m_s.mul_add(0.34, 1.0);
+        let denominator = dlt + gma * fwv_m_s.mul_add(0.34, 1.0);
         validate_positive("pmet.etorc_denominator", denominator)?;
         let etorc_mm = (0.408 * dlt * rn_mj_m2
             + gma * (900.0 / (tave + 273.0)) * (ee - ed) * fwv_m_s)
@@ -976,7 +963,7 @@ pub(super) fn pmet_raw_soil_evaporation_m(
 ) -> f64 {
     if potes_m > et.residue_interception_m {
         let bpotes_m = potes_m - et.residue_interception_m;
-        let eaj = (-0.5 * (et.canopy_cover_fraction + 0.1)).exp();
+        let eaj = (-0.5 * (et.residue_mass_kg_m2 + 0.1)).exp();
         let kcmax = 1.2 + (0.04 * (fwv_m_s - 2.0) - 0.004 * (rhd_pct - 45.0)) * height_factor;
         let kecon =
             (soil_evaporation_coefficient * evaporation_reduction_coefficient).min(eaj * kcmax);
@@ -1291,6 +1278,15 @@ fn validate_surface_inputs(
         WB15_CANCOV_MAX,
     )?;
     validate_nonnegative_direct_m(
+        "evapotranspiration.residue_mass_kg_m2",
+        inputs.residue_mass_kg_m2,
+    )?;
+    if inputs.residue_mass_snapshot_day.is_none() {
+        return Err(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "residue cv producer snapshot",
+        });
+    }
+    validate_nonnegative_direct_m(
         "evapotranspiration.residue_interception_m",
         inputs.residue_interception_m,
     )?;
@@ -1298,10 +1294,9 @@ fn validate_surface_inputs(
         "evapotranspiration.same_pass_infiltration_m",
         inputs.same_pass_infiltration_m,
     )?;
-    validate_nonnegative_direct_m(
-        "evapotranspiration.outside_water_depth_m",
-        inputs.outside_water_depth_m,
-    )?;
+    if let Some(fin) = inputs.baseline_fin {
+        validate_finite("evapotranspiration.baseline_fin", fin.metres())?;
+    }
     if let Some(stage) = inputs.stage_state {
         validate_stage_state(stage)?;
     }
@@ -1347,6 +1342,26 @@ fn validate_pmet_inputs(
         pmet.soil_evaporation_storage_return_m,
     )?;
     Ok(())
+}
+
+pub(crate) fn validate_direct_pmet_capture_inputs(
+    inputs: &DirectEvapotranspirationComputeInputs,
+) -> Result<(), DirectRuntimeError> {
+    validate_nonnegative_direct_m("evapotranspiration.et_demand_m", inputs.et_demand_m)?;
+    validate_nonnegative_direct_m(
+        "evapotranspiration.residue_mass_kg_m2",
+        inputs.residue_mass_kg_m2,
+    )?;
+    validate_nonnegative_direct_m(
+        "evapotranspiration.residue_interception_m",
+        inputs.residue_interception_m,
+    )?;
+    let Some(pmet) = inputs.pmet else {
+        return Err(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "actual PMET producer",
+        });
+    };
+    validate_pmet_inputs(pmet)
 }
 
 struct SurfaceEtDemandComponents {
@@ -1396,7 +1411,7 @@ fn compute_manual_surface_et_demand(
 ) -> Result<SurfaceEtDemandComponents, DirectRuntimeError> {
     let soil_evaporation_partition_potential_m = inputs.et_demand_m
         * (-WB17_CANOPY_EAJ_COEFFICIENT
-            * (inputs.canopy_cover_fraction + WB17_CANOPY_BARE_SOIL_OFFSET))
+            * (inputs.residue_mass_kg_m2 + WB17_CANOPY_BARE_SOIL_OFFSET))
             .exp();
     validate_nonnegative_direct_m(
         "evapotranspiration.soil_evaporation_partition_potential_m",
@@ -1608,9 +1623,9 @@ fn withdraw_soil_evaporation(
             layer.theta_m -= withdrawn_m;
             remaining_m -= withdrawn_m;
             layer_withdrawal_m[index] = withdrawn_m;
-            if layer.theta_m < 1.0e-10 {
-                layer.theta_m = 0.0;
-            }
+            // Owner-adopted baseline deviation (SC-EVAP-001 INV-EVAP-029):
+            // preserve every positive soil-evaporation remainder.  The legacy
+            // cleanup zeroed real storage and broke later WB13 closure.
         }
         if cumulative_depth_m > WB17_SOIL_EVAPORATION_DEPTH_M {
             break;
@@ -1624,7 +1639,42 @@ fn withdraw_soil_evaporation(
     Ok((soil_evaporation_actual_m, layer_withdrawal_m))
 }
 
-fn apply_post_et_upper_limit_redistribution(
+/// INV-EVAP-026 / INV-WATBAL-106: absence is not an inactive selector.
+/// Compare the complete cascade, not each layer's unredistributed state.
+pub(super) fn apply_upper_limit_with_selector(
+    layers: &mut [DirectSubsurfaceLayerState],
+    fin: Option<DirectBaselineFin>,
+) -> Result<(), DirectRuntimeError> {
+    if let Some(fin) = fin {
+        validate_finite("evapotranspiration.baseline_fin", fin.metres())?;
+        return apply_post_et_upper_limit_redistribution(layers, fin.metres() > 1.0e-6);
+    }
+    // Identical cap definitions need no candidate allocations.
+    if layers
+        .iter()
+        .skip(1)
+        .all(|layer| layer.frozen_water_m == 0.0)
+    {
+        return apply_post_et_upper_limit_redistribution(layers, false);
+    }
+    let mut unfrozen = layers.to_vec();
+    let mut frozen = layers.to_vec();
+    apply_post_et_upper_limit_redistribution(&mut unfrozen, false)?;
+    apply_post_et_upper_limit_redistribution(&mut frozen, true)?;
+    if unfrozen
+        .iter()
+        .zip(&frozen)
+        .any(|(a, b)| a.theta_m.to_bits() != b.theta_m.to_bits())
+    {
+        return Err(DirectRuntimeError::MissingDirectUpstream {
+            upstream: "baseline fin selector",
+        });
+    }
+    layers.clone_from_slice(&unfrozen);
+    Ok(())
+}
+
+pub(super) fn apply_post_et_upper_limit_redistribution(
     layers: &mut [DirectSubsurfaceLayerState],
     outside_water_active: bool,
 ) -> Result<(), DirectRuntimeError> {
@@ -1653,7 +1703,13 @@ fn apply_post_et_upper_limit_redistribution(
 }
 
 fn aggregate_soil_water(layers: &[DirectSubsurfaceLayerState]) -> Result<f64, DirectRuntimeError> {
-    super::aggregate_direct_soil_water(layers, "evapotranspiration.aggregate_soil_water_m")
+    let mut soil_water_m = 0.0;
+    for layer in layers {
+        let unfrozen_depth_m = (layer.depth_m - layer.frozen_depth_m).max(0.0);
+        soil_water_m += layer.theta_m + layer.residual_theta * unfrozen_depth_m;
+        validate_finite("evapotranspiration.aggregate_soil_water_m", soil_water_m)?;
+    }
+    Ok(soil_water_m.max(0.0))
 }
 
 fn effective_swu_plant_tolerance(raw_plant_tolerance: f64) -> f64 {
@@ -1662,22 +1718,6 @@ fn effective_swu_plant_tolerance(raw_plant_tolerance: f64) -> f64 {
     } else {
         raw_plant_tolerance.clamp(WB17_PLTOL_MIN, WB17_PLTOL_MAX)
     }
-}
-
-/// Production hydrology-owned exact layer-liquid debit used by both the
-/// native root-uptake span and the default-off real-owner shadow candidate.
-pub(crate) fn apply_direct_finalized_layer_liquid_debit(
-    layer: &mut DirectSubsurfaceLayerState,
-    debit_m: f64,
-) -> Result<(), DirectRuntimeError> {
-    validate_nonnegative_direct_m("root_uptake.finalized_layer_debit_m", debit_m)?;
-    if debit_m > layer.theta_m {
-        return Err(DirectRuntimeError::DirectDomainViolation {
-            field: "root_uptake.finalized_layer_debit_m",
-        });
-    }
-    layer.theta_m -= debit_m;
-    validate_nonnegative_direct_m("root_uptake.layer_theta_after_m", layer.theta_m)
 }
 
 fn run_swu_root_uptake(
@@ -1735,7 +1775,7 @@ fn run_swu_root_uptake(
             layer_uptake_m = 0.0;
         }
         layer_uptake_actual_m[index] = layer_uptake_m;
-        apply_direct_finalized_layer_liquid_debit(&mut layers[index], layer_uptake_m)?;
+        layers[index].theta_m -= layer_uptake_m;
         if layers[index].theta_m < 1.0e-10 {
             layers[index].theta_m = 0.0;
         }
@@ -1776,5 +1816,160 @@ fn normalize_within_zero_tolerance(value: f64) -> Result<f64, DirectRuntimeError
         Ok(0.0)
     } else {
         Ok(value)
+    }
+}
+
+#[cfg(test)]
+mod soil_evaporation_withdrawal_tests {
+    use super::*;
+
+    fn layer(theta_m: f64, depth_m: f64) -> DirectSubsurfaceLayerState {
+        let mut layer = DirectSubsurfaceLayerState::neutral();
+        layer.theta_m = theta_m;
+        layer.depth_m = depth_m;
+        layer.upper_limit_m = 1.0;
+        layer
+    }
+
+    #[test]
+    fn soil_evaporation_preserves_positive_remainder_in_partial_depth_vector() {
+        // Day-202 observed top-layer storage: only 0.10 m of this 0.20 m
+        // layer is in the soil-evaporation depth, so extraction is one half.
+        let observed_theta_m = 1.125_250_553_744_521_2e-10;
+        let mut layers = vec![layer(observed_theta_m, 0.20), layer(0.4, 0.20)];
+        let (actual_m, withdrawals) = withdraw_soil_evaporation(&mut layers, 1.0e-10)
+            .expect("finite partial-depth withdrawal");
+        let half_theta_m = observed_theta_m * 0.5;
+        assert_eq!(actual_m.to_bits(), half_theta_m.to_bits());
+        assert_eq!(withdrawals[0].to_bits(), half_theta_m.to_bits());
+        assert_eq!(layers[0].theta_m.to_bits(), half_theta_m.to_bits());
+        assert_eq!(layers[1].theta_m.to_bits(), 0.4_f64.to_bits());
+    }
+
+    #[test]
+    fn soil_evaporation_preserves_remainders_below_at_and_above_legacy_cleanup() {
+        for (remainder_m, label) in [(0.9e-10, "below"), (1.0e-10, "at"), (1.1e-10, "above")] {
+            let mut layers = vec![layer(4.0e-10, 0.05)];
+            withdraw_soil_evaporation(&mut layers, 4.0e-10 - remainder_m)
+                .unwrap_or_else(|error| panic!("{label} threshold withdrawal: {error}"));
+            assert!(
+                (layers[0].theta_m - remainder_m).abs() <= 1.0e-24,
+                "{label} threshold remainder changed: {:?}",
+                layers[0].theta_m
+            );
+        }
+
+        let mut exhausted = vec![layer(4.0e-10, 0.05)];
+        withdraw_soil_evaporation(&mut exhausted, 4.0e-10).expect("exact exhaustion");
+        assert_eq!(exhausted[0].theta_m.to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn soil_evaporation_rejects_invalid_demand_without_mutating_layers() {
+        for demand_m in [-1.0, f64::NAN] {
+            let mut layers = vec![layer(0.25, 0.05)];
+            let before = layers[0].theta_m.to_bits();
+            let error = withdraw_soil_evaporation(&mut layers, demand_m)
+                .expect_err("invalid demand must fail closed");
+            if demand_m.is_nan() {
+                assert!(matches!(
+                    error,
+                    DirectRuntimeError::NonFiniteDirectValue {
+                        field: "evapotranspiration.soil_evaporation_demand_m"
+                    }
+                ));
+            } else {
+                assert!(matches!(
+                    error,
+                    DirectRuntimeError::NegativeDirectValue {
+                        field: "evapotranspiration.soil_evaporation_demand_m"
+                    }
+                ));
+            }
+            assert_eq!(layers[0].theta_m.to_bits(), before);
+        }
+    }
+
+    #[test]
+    fn residue_mass_not_canopy_controls_manual_attenuation() {
+        let mut bare = DirectEvapotranspirationComputeInputs::zero();
+        bare.et_demand_m = 0.01;
+        bare.canopy_cover_fraction = 0.0;
+        let bare_demand = compute_manual_surface_et_demand(&bare)
+            .expect("bare demand is valid")
+            .soil_evaporation_with_residue_m;
+        let mut residue = bare.clone();
+        residue.residue_mass_kg_m2 = 2.0;
+        let residue_demand = compute_manual_surface_et_demand(&residue)
+            .expect("residue demand is valid")
+            .soil_evaporation_with_residue_m;
+        assert!(
+            residue_demand < bare_demand,
+            "residue mass must attenuate soil evaporation"
+        );
+    }
+
+    #[test]
+    fn residue_mass_snapshot_is_required_even_when_mass_is_zero() {
+        let inputs = DirectEvapotranspirationComputeInputs::zero();
+        assert!(matches!(
+            validate_surface_inputs(&inputs),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "residue cv producer snapshot"
+            })
+        ));
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::float_cmp)] // Exact selector output identity is the required predicate.
+mod hphys0321_selector_tests {
+    use super::*;
+    #[test]
+    fn hphys0321_signed_threshold_and_nonfinite_selector() {
+        let mut lower = DirectSubsurfaceLayerState::neutral();
+        lower.theta_m = 0.009;
+        lower.upper_limit_m = 0.01;
+        lower.frozen_water_m = 0.004;
+        let layers = vec![DirectSubsurfaceLayerState::neutral(), lower];
+        for fin in [-0.001, 0.0, 1e-6, f64::from_bits(1e-6_f64.to_bits() + 1)] {
+            let mut candidate = layers.clone();
+            apply_upper_limit_with_selector(
+                &mut candidate,
+                Some(DirectBaselineFin::diagnostic(fin)),
+            )
+            .unwrap();
+            assert_eq!(candidate[1].theta_m, if fin > 1e-6 { 0.006 } else { 0.009 });
+        }
+        for fin in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(
+                apply_upper_limit_with_selector(
+                    &mut layers.clone(),
+                    Some(DirectBaselineFin::diagnostic(fin))
+                )
+                .is_err()
+            );
+        }
+    }
+    #[test]
+    fn hphys0321_unknown_selector_compares_complete_cascade() {
+        let mut middle = DirectSubsurfaceLayerState::neutral();
+        middle.theta_m = 0.0055;
+        middle.upper_limit_m = 0.01;
+        middle.frozen_water_m = 0.004;
+        let mut bottom = middle.clone();
+        bottom.theta_m = 0.015;
+        bottom.frozen_water_m = 0.0;
+        // Middle is initially below both caps; bottom redistribution makes
+        // its choice observable. Checking only pre-cap layers would miss it.
+        let mut layers = vec![DirectSubsurfaceLayerState::neutral(), middle, bottom];
+        let before = layers.clone();
+        assert!(matches!(
+            apply_upper_limit_with_selector(&mut layers, None),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "baseline fin selector"
+            })
+        ));
+        assert_eq!(layers, before);
     }
 }

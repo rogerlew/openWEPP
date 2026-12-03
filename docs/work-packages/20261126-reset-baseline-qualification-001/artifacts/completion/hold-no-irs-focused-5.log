@@ -1,0 +1,85 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.57s
+────────────
+ Nextest run ID fc975da0-a6b1-42cf-b197-dc59853cc7b4 with nextest profile: default
+    Starting 13 tests across 2 binaries (730 tests skipped)
+        FAIL [   0.005s] ( 6/13) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 549 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup' (3318013) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:520:9:
+    Err(MissingDirectUpstream { upstream: "raw pre-builder snapshot for replacement layers" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (11/13) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 549 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence' (3318025) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:471:52:
+    called `Result::unwrap()` on an `Err` value: DirectDomainViolation { field: "layer.conductivity_m_s" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.028s] 13 tests run: 11 passed, 2 failed, 730 skipped
+        FAIL [   0.005s] ( 6/13) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 549 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_full_executor_later_publication_failure_does_not_commit_cleanup' (3318013) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:520:9:
+    Err(MissingDirectUpstream { upstream: "raw pre-builder snapshot for replacement layers" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (11/13) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 549 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::no_irs_real_daily_et_and_hourly_cap_paths_preserve_water_and_cadence' (3318025) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:471:52:
+    called `Result::unwrap()` on an `Err` value: DirectDomainViolation { field: "layer.conductivity_m_s" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

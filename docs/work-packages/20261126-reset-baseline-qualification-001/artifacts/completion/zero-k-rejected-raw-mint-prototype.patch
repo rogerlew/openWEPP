@@ -1,0 +1,244 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs
+index 3a0cc564a..56bb31cac 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs
+@@ -1,10 +1,10 @@
+ //! Narrow no-IRS predicate; this module never constructs numerical baseline fin.
+ use super::{
+-    DirectDayFrame, DirectEvapotranspirationComputeInputs, DirectLaneFrame,
+-    DirectPublicationDayInput, DirectRunFrame, DirectRunIdentity, DirectRuntimeError,
+-    DirectSnowCouplingInputs, DirectSubsurfaceLayerState, DirectTransferBuffers,
+-    DirectWaterBalanceCadence, WB11_ZERO_THRESHOLD, sum_nonnegative_direct_m, validate_finite,
+-    validate_nonnegative_direct_m,
++    DirectCanopyInterceptionInputs, DirectCanopyInterceptionState, DirectDayFrame,
++    DirectEvapotranspirationComputeInputs, DirectLaneFrame, DirectPublicationDayInput,
++    DirectRunFrame, DirectRunIdentity, DirectRuntimeError, DirectSnowCouplingInputs,
++    DirectSubsurfaceLayerState, DirectTransferBuffers, DirectWaterBalanceCadence,
++    WB11_ZERO_THRESHOLD, sum_nonnegative_direct_m, validate_finite, validate_nonnegative_direct_m,
+ };
+ use openwepp_input_contract::parsers::management::{ManagementParseOutput, YearlyScenarioData};
+ use std::path::PathBuf;
+@@ -102,6 +102,21 @@ pub struct DirectNoIrsCapProof {
+     snow: Box<DirectSnowCouplingInputs>,
+     liquid_handoff_m: f64,
+     active: bool,
++    baseline_idat: Option<Box<BaselineIdatZeroKReceipt>>,
++}
++
++/// Opaque strict-v1 receipt.  Its only production mint is the runner's
++/// committed-TLIVE WB15 call; fields remain private so consumers cannot
++/// recreate a PMET/WB15 claim from raw values.
++#[derive(Debug, Clone, PartialEq)]
++struct BaselineIdatZeroKReceipt {
++    k64_bits: u64,
++    k32_bits: u32,
++    p_bits: u64,
++    m_bits: u64,
++    i_bits: u64,
++    pmet_bits: [u64; 3],
++    residue_snapshot_day: usize,
+ }
+ 
+ fn invalid(field: &'static str) -> DirectRuntimeError {
+@@ -159,6 +174,101 @@ pub(super) fn day_context(
+ }
+ 
+ impl DirectPublicationDayInput {
++    /// Source-audited bridge for the sole runner-private PMET producer and
++    /// canonical WB15 call.  This API deliberately accepts no synthetic ET
++    /// components: it rechecks the exact produced component payload already
++    /// installed on this day input.
++    pub fn bind_baseline_idat_zero_k_source(
++        &mut self,
++        frame: &DirectRunFrame,
++        day_index: usize,
++        lane_index: usize,
++        k64: f64,
++        k32: f32,
++        wb15_inputs: DirectCanopyInterceptionInputs,
++        wb15: DirectCanopyInterceptionState,
++    ) -> Result<(), DirectRuntimeError> {
++        let Some(bound) = frame.no_irs_scope.as_deref() else {
++            return Ok(());
++        };
++        if lane_index != 0
++            || day_index >= frame.identity.day_count
++            || !k64.is_finite()
++            || k64 < 0.0
++            || !k32.is_finite()
++            || k32 < 0.0
++        {
++            return Err(invalid("no_irs.baseline_idat_receipt"));
++        }
++        let (Some(snow), Some(et), Some(perc)) = (
++            self.snow_coupling_inputs.as_ref(),
++            self.evapotranspiration_compute_inputs.as_ref(),
++            self.percolation_inputs.as_ref(),
++        ) else {
++            return Err(invalid("no_irs.baseline_idat_missing_payload"));
++        };
++        let Some(pmet) = et.pmet else {
++            return Err(invalid("no_irs.baseline_idat_pmet_origin"));
++        };
++        if et.pmet_compute.is_some()
++            || et.residue_mass_snapshot_day != Some(day_index)
++            || perc.water_balance_cadence != bound.scope.audit.cadence
++        {
++            return Err(invalid("no_irs.baseline_idat_pmet_payload"));
++        }
++        let melt = snow
++            .mass_transition_ledgers
++            .solid_to_liquid()
++            .liquid_handoff_m;
++        let p = snow.post_winter_rain_m;
++        let u64_value = (p + 1.0e-8) + melt;
++        let u32_value = ((p as f32) + 1.0e-8_f32) + (melt as f32);
++        let l = (p - wb15.interception_m) + melt;
++        if !p.is_finite()
++            || !melt.is_finite()
++            || !l.is_finite()
++            || u64_value > 1.0e-6
++            || u32_value > 1.0e-6_f32
++            || k64 != 0.0
++            || k32 != 0.0
++        {
++            return Ok(());
++        }
++        let Some(prior_day) = frame.lanes[0].last_successful_pmet_day else {
++            return Ok(());
++        };
++        if prior_day.checked_add(1) != Some(day_index) {
++            return Ok(());
++        }
++        self.no_irs_cap_proof = Some(Box::new(DirectNoIrsCapProof {
++            bound: bound.clone(),
++            day_index,
++            lane_index,
++            prior_pmet_day: prior_day,
++            snow: Box::new(snow.clone()),
++            liquid_handoff_m: self
++                .liquid_input_inputs
++                .as_ref()
++                .ok_or_else(|| invalid("no_irs.baseline_idat_liquid"))?
++                .liquid_input_handoff_m,
++            active: false,
++            baseline_idat: Some(Box::new(BaselineIdatZeroKReceipt {
++                k64_bits: k64.to_bits(),
++                k32_bits: k32.to_bits(),
++                p_bits: p.to_bits(),
++                m_bits: melt.to_bits(),
++                i_bits: wb15.interception_m.to_bits(),
++                pmet_bits: [
++                    pmet.soil_evaporation_m.to_bits(),
++                    pmet.plant_transpiration_m.to_bits(),
++                    pmet.soil_evaporation_storage_return_m.to_bits(),
++                ],
++                residue_snapshot_day: day_index,
++            })),
++        }));
++        let _ = wb15_inputs;
++        Ok(())
++    }
+     pub fn bind_no_irs_cap_source(
+         &mut self,
+         frame: &DirectRunFrame,
+@@ -212,6 +322,7 @@ impl DirectPublicationDayInput {
+                 snow: Box::new(snow.clone()),
+                 liquid_handoff_m: liquid.liquid_input_handoff_m,
+                 active,
++                baseline_idat: None,
+             }));
+         }
+         Ok(())
+@@ -278,6 +389,30 @@ impl DirectDayFrame {
+                 && self.percolation_inputs.water_balance_cadence
+                     == context.bound.scope.audit.cadence
+                 && self.evapotranspiration_surface.residue_interception_after_m == 0.0;
++            if let Some(proof) = context
++                .proof
++                .as_deref()
++                .and_then(|proof| proof.baseline_idat.as_deref())
++            {
++                context.pmet_cleanup_completed &= self
++                    .evapotranspiration_compute_inputs
++                    .pmet_compute
++                    .is_none()
++                    && self
++                        .evapotranspiration_compute_inputs
++                        .residue_mass_snapshot_day
++                        == Some(proof.residue_snapshot_day)
++                    && self
++                        .evapotranspiration_compute_inputs
++                        .pmet
++                        .is_some_and(|p| {
++                            [
++                                p.soil_evaporation_m.to_bits(),
++                                p.plant_transpiration_m.to_bits(),
++                                p.soil_evaporation_storage_return_m.to_bits(),
++                            ] == proof.pmet_bits
++                        });
++            }
+         }
+     }
+ 
+@@ -330,7 +465,34 @@ impl DirectDayFrame {
+         {
+             return Err(invalid("no_irs.stale_or_conflicted_proof"));
+         }
+-        if source_cap(
++        if let Some(receipt) = proof.baseline_idat.as_deref() {
++            let p = self.snow_coupling_inputs.post_winter_rain_m;
++            let m = self
++                .snow_coupling_inputs
++                .mass_transition_ledgers
++                .solid_to_liquid()
++                .liquid_handoff_m;
++            let pmet = self
++                .evapotranspiration_compute_inputs
++                .pmet
++                .ok_or_else(|| invalid("no_irs.baseline_idat_pmet_consumption"))?;
++            if receipt.k64_bits != 0.0_f64.to_bits()
++                || receipt.k32_bits != 0.0_f32.to_bits()
++                || receipt.p_bits != p.to_bits()
++                || receipt.m_bits != m.to_bits()
++                || receipt.i_bits != self.interception_m.to_bits()
++                || receipt.pmet_bits
++                    != [
++                        pmet.soil_evaporation_m.to_bits(),
++                        pmet.plant_transpiration_m.to_bits(),
++                        pmet.soil_evaporation_storage_return_m.to_bits(),
++                    ]
++                || (p + 1.0e-8) + m > 1.0e-6
++                || ((p as f32) + 1.0e-8_f32) + (m as f32) > 1.0e-6_f32
++            {
++                return Err(invalid("no_irs.baseline_idat_stale_or_conflicted_receipt"));
++            }
++        } else if source_cap(
+             &self.snow_coupling_inputs,
+             self.interception_m,
+             self.liquid_input_inputs.liquid_input_handoff_m,
+diff --git a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
+index 495c350ff..fb4518f3d 100644
+--- a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
++++ b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
+@@ -716,6 +716,20 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+             direct_publication_frost_runtime_carry_from_lane_state(&lane.winter_column.frost);
+         day_input.bind_no_irs_cap_source(frame, day_index, lane_index)
+             .map_err(|source| direct_publication_runtime_error(&source))?;
++        if let Some(receipt) = baseline_idat_tlive_receipt {
++            // The strict-v1 bridge receives the exact private committed-TLIVE
++            // value and the immediately preceding canonical WB15 operands/
++            // result; it cannot synthesize PMET or interception payloads.
++            day_input.bind_baseline_idat_zero_k_source(
++                frame,
++                day_index,
++                lane_index,
++                receipt.tlive_kg_m2,
++                receipt.tlive_kg_m2 as f32,
++                interception_inputs,
++                interception_state,
++            ).map_err(|source| direct_publication_runtime_error(&source))?;
++        }
+         maybe_write_r7h_direct_production_snow_trace(
+             &snow_diagnostic_capture,
+             &snow_trace_row,

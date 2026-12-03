@@ -1,0 +1,67 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: calls to `std::mem::drop` with a value that implements `Copy` does nothing
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:154:5
+    |
+154 |     drop(retained);
+    |     ^^^^^--------^
+    |          |
+    |          argument has type `hillslope::DirectProductionResidueCoverState`
+    |
+    = note: `#[warn(dropping_copy_types)]` on by default
+help: use `let _ = ...` to ignore the expression or result
+    |
+154 -     drop(retained);
+154 +     let _ = retained;
+    |
+
+warning: `openwepp-runner` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.40s
+────────────
+ Nextest run ID b2691774-2f20-42bc-9f93-70ff5e95a17b with nextest profile: default
+    Starting 2 tests across 14 binaries (260 tests skipped)
+        FAIL [   0.007s] (2/2) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 176 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days' (143739) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:179:10:
+    the runner must consume immutable residue day inputs: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime field hydrology_projection.aggregate_storage_delta_m exceeds declared closure tolerance; aggregate_storage_from_layers_m=0.11383588424924959; storage_reconciled_m=0.1068601510046536; aggregate_storage_delta_m=0.006975733244595994; frozen_layer_storage_m=0; projected_frozen_soil_water_m=0; tolerance_m=0.000000001; storage_initial_m=0.10477411146217382; precip_input_m=0.01; q_runoff_m=0.0000000000000000006505213034913027; evapotranspiration_m=0.0016738076624096048; deep_seepage_m=0.006237032455130834; subsurface_loss_m=0.000003120339979769631; frost_liquid_delta_m=0; liquid_input_m=0.010000000000000002; cumulative_infiltration_m=0.01; depression_storage_delta_m=0; surface_saturation_runoff_m=0" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.009s] 2 tests run: 1 passed, 1 failed, 260 skipped
+        FAIL [   0.007s] (2/2) openwepp-runner hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 176 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days' (143739) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:179:10:
+    the runner must consume immutable residue day inputs: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime field hydrology_projection.aggregate_storage_delta_m exceeds declared closure tolerance; aggregate_storage_from_layers_m=0.11383588424924959; storage_reconciled_m=0.1068601510046536; aggregate_storage_delta_m=0.006975733244595994; frozen_layer_storage_m=0; projected_frozen_soil_water_m=0; tolerance_m=0.000000001; storage_initial_m=0.10477411146217382; precip_input_m=0.01; q_runoff_m=0.0000000000000000006505213034913027; evapotranspiration_m=0.0016738076624096048; deep_seepage_m=0.006237032455130834; subsurface_loss_m=0.000003120339979769631; frost_liquid_delta_m=0; liquid_input_m=0.010000000000000002; cumulative_infiltration_m=0.01; depression_storage_delta_m=0; surface_saturation_runoff_m=0" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

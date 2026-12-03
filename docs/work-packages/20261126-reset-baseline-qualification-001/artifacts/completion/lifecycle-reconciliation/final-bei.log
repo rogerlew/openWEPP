@@ -1,0 +1,5 @@
+PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 12 binding exposure row(s) fully consolidated
+PASS docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 83 binding exposure row(s) fully consolidated
+PASS docs/specifications/science-contracts/contracts/SC-PERC-001.md: 11 binding exposure row(s) fully consolidated
+PASS docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md: 23 binding exposure row(s) fully consolidated
+FAIL docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md: missing Binding Exposure Index

@@ -1,0 +1,56 @@
+Independent authority QA review — Static
+
+Finding — HIGH (promotion boundary): Do not describe a future SC-EVAP-001
+approved/active metadata change as implementation, parity, qualification, or
+coupled-A0 closure. GAP-EVAP-005..011 remain explicitly non-promotable for their
+listed runtime/parity/ownership conditions. GAP-EVAP-003 may be narrowed only
+from the stale blanket claim that companions are unauthored to the accurate
+remaining statement: the named PERC/SUBHYD/RESIDUE interfaces are defined, while
+their lifecycle and coupled ownership closure remain unresolved. That wording
+must preserve PERC/SUBHYD A0 HOLD and all existing gap labels.
+
+Conditional authority conclusion: a defined-spec lifecycle promotion is
+procedurally compatible with remaining explicitly labelled non-promotable gaps.
+The contract procedure's promotion logic requires those gaps to remain in the
+gap register, every invariant to retain a guard/enforcement mapping, Binding
+Exposure Index conformance, dual independent reviews, complete finding
+disposition, and same-reviewer verification. It does not authorize increment
+closure while current-scope A0 is BLOCKED.
+
+BEI review: the nine listed active addenda map to existing INV/OBL IDs and cover
+the current addendum headings. Promotion amendment must retain the index rows,
+their canonical IDs, and the explicit statement that index completeness is not
+whole-contract approval or a gap closure. No binding deletion or metadata-only
+claim may imply otherwise.
+
+Gate accounting: A1 `hard-invariant-wat5-runtime-v1` is an existing executable
+gate for the impacted direct publication/executor/runoff paths under the impact
+map; reuse only its actual completed result, not its definition. It is a
+SC-OUTPUT-WAT5 A1 gate, not proof of every SC-EVAP invariant. No A3 constitutive
+suite was identified for this non-constitutive accounting/source-retention edit;
+record NOT_APPLICABLE with rationale, not PASS. A0 remains BLOCKED until the
+named PERC/SUBHYD coupled-boundary admission is genuinely resolved or scoped
+outside an increment that claims closure.
+
+Verdict: HOLD pending the full-regression result and dual independent normative
+completeness/review verification. No source or authority metadata was edited by
+this reviewer.
+
+Dependency clarification: procedure-level contract promotion can retain clearly
+labelled non-promotable implementation/future gaps; it does not turn those gaps
+into current increment A0 admission. For this terminal diff, the narrow
+cross-contract review set is SC-EVAP plus the actually referenced interface
+anchors in SC-WATBAL (positive source/coupled storage accounting),
+SC-RUNOFFPART (positive liquid/runoff timing), SC-SNOWFREEZE (cold/winter liquid
+source lineage), SC-PERC (layer-storage handoff), and SC-SUBHYD (post-ET lateral
+ordering). Review their interface bindings, guard/failure posture, units, and
+call-order compatibility only; this is not authorization for a whole-contract
+scientific re-review.
+
+SC-PERC explicitly retains a global promotion-readiness HOLD while GAP-PERC-003
+is open. Consequently EVAP metadata cannot be described as resolving PERC,
+SUBHYD, WATBAL, RUNOFFPART, or SNOWFREEZE A0. A truthful defined-spec promotion,
+if all its own procedure gates are independently met, is therefore compatible
+with those named contracts' retained non-promotable gaps, but the R0 increment
+remains globally HOLD until applicable cross-contract A0 admission is separately
+established.

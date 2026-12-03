@@ -1,0 +1,113 @@
+{
+  "schema": "openwepp-command-source-receipt-v1",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "environment": {
+    "launcher": "tools/dev/develop",
+    "target_dir": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3",
+    "scratch": "/tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3",
+    "custody_note": "Commands used the default tools/dev/develop environment shown in their banners, not the day202-correction retained target/scratch override."
+  },
+  "source_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs": "9c1499939a463a774c97f178cf9baf79cfd99be023d91ea9885d812a16cca93c",
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs": "597d9fb33d9a6a1643738c2eaecd8ecdc7481d053ab26d4831218110358c06c5",
+    "crates/openwepp-runner/src/hillslope/03_tests.rs": "ab81f5823115e08e1670fc651dce52eb1d7fc7dad370b276b74b7b13881c21a5"
+  },
+  "source_hash_custody": "These are final sampled hashes. No pre-run hash command was captured for the focused R4B run; the listed R4B test hash is reconstructed as unchanged after that passing run except for the later scoped Clippy allow, and must not be represented as a contemporaneous pre-run hash.",
+  "command_sequence": [
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "r4b_reconciles_explicit_pmet_storage_return_once_after_real_upstream_spans"
+      ],
+      "exit": 100,
+      "result": "First focused R4B attempt failed: NegativeDirectValue(storage_reconciliation.storage_reconciled_m) before R4B. The terminal tool returned raw output, but it was not redirected to a durable raw-log file.",
+      "raw_log": null,
+      "custody": "tool-only output; not reconstructed"
+    },
+    {
+      "action": "test-source correction",
+      "result": "Applied actual-surface-to-R4O layer mapping for the new PMET paths and the same interception setup used by the existing real R4B fixture to both paired cases. No production source changed."
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "fmt",
+        "--",
+        "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs"
+      ],
+      "exit": 0,
+      "result": "formatted touched R4B test source"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "direct_runtime_r3c_r4b::"
+      ],
+      "exit": 0,
+      "result": "8 passed, 0 failed, 562 skipped; Nextest run ID 1d28a883-6015-4e7b-b282-1ca116e8b776",
+      "raw_log": "r4b-consumer-final-20261203.log"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "clippy",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit": 0,
+      "result": "scoped orchestrator Clippy pass after retained first lint failure",
+      "raw_log": "orchestrator-clippy-pass-20261203.log",
+      "prior_raw_log": "orchestrator-clippy-final-20261203.log"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "clippy",
+        "-p",
+        "openwepp-runner",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit": 0,
+      "result": "scoped runner Clippy pass",
+      "raw_log": "runner-clippy-final-20261203.log"
+    },
+    {
+      "argv": [
+        "tools/dev/develop",
+        "cargo",
+        "fmt",
+        "--check",
+        "--",
+        "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs",
+        "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs"
+      ],
+      "exit": 0,
+      "result": "two touched orchestrator test files formatted"
+    },
+    {
+      "argv": ["git", "diff", "--check"],
+      "exit": 0,
+      "result": "no whitespace errors"
+    }
+  ]
+}

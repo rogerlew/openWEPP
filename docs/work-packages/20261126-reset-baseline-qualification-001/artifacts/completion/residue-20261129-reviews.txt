@@ -1,0 +1,744 @@
+Round 1, source fc8dd3f69 plus residue-20261129-authority-cut.patch.
+Independent correctness /root/correctness — original terminal response:
+
+Static: Authority cut not yet accepted for implementation.
+
+- High — SC-RESIDUE-001.md:113 lacks the exact `soilw` alias. Pinned authority requires
+  `soilw_i = theta_m_i + residual_theta_i × (depth_i − frozen_depth_i)`.
+  `theta_m` alone is incorrect; frozen water is not added.
+- High — Line 489’s “zero until modeled transfer” test contradicts the mandatory `1e-5 kg/m²` first-pass numerical floor in `decomp.for:579-581`.
+- High — Lines 78, 340, and 357 retain executable Chapter-5 `Cr` interface obligations. `Cr` must be reference-only; the selected production payload is `cv`.
+- High — The amended contract does not explicitly preserve native INV019/021/022 litter ownership while limiting baseline floor/FACT behavior to cropland.
+- Medium — The legacy-operation citation omits the actual burn, cut, removal, tillage, and residue-management bodies. It also fails to bind the baseline behavior where `oratea(iresd(1))` drives every flat cohort.
+- Medium — “Cropland starts `rmagt=0` unless a rangeland input supplies it” incorrectly conflates separate land-use branches.
+
+The owner-authorized authority selection itself is sound: pinned `cv/eaj` is the single production law, while Chapter 5 remains non-executable provenance rather than a co-applied or selectable regime.
+
+Residual risk: implementing from the present text could reproduce the prior soil-water lineage error, create incorrect first-day mass expectations, or overwrite native litter custody. No tests run; static primary-source review only.
+
+Independent QA /root/qa — original terminal response (file-link formatting reduced to path/line):
+
+Findings — Static:
+
+- Blocker — SC-EVAP-001.md:120, SC-RESIDUE-001.md:277: timing incorrectly generalizes `resup` as post-ET. `decomp.for:829` invokes it in the pre-ET decomposition path, while plant-growth/harvest calls after ET carry to tomorrow. Authority must distinguish caller phases.
+- Blocker — SC-RESIDUE-001.md:290: cropland custody/floors are specified, but native/rangeland ET disposition is not. Preserve native litter’s depth/cover/frost path without using `sumsrm`/surface litter as `cv` or injecting cropland floors. Add an explicit discriminator and test.
+- Moderate — SC-EVAP-001.md:392 still says “adjudication HOLD,” although the baseline law is now selected. SC-RESIDUE-001.md:357 still calls the ET payload `Cr`; it is now reference-only and the runtime payload is `cv`.
+
+Non-blocking follow-up:
+
+- Acceptance must cover initial p61/p102 inversion and zero standing; both ET branches; pre-ET management versus post-ET harvest; FACT, moisture, floors; proxy/malformed rejection; and native-litter preservation/no-floor injection.
+- No new production, campaign, or qualification run was reviewed. Reported unit/BEI outcomes are not independently rerun here.
+
+QA disposition: HOLD pending the two authority corrections above; the selected single `cv/eaj` law and explicit exclusion of canopy/interception/buried/root proxies are otherwise bounded and implementation-ready.
+
+Round 2 correctness /root/correctness — original terminal response:
+
+Static: Accepted for the bounded implementation edit loop.
+
+All six blockers are resolved:
+
+- Exact `soilw` alias and domains now match pinned/runtime storage lineage.
+- First-pass numerical-floor behavior replaces the contradictory zero assertion.
+- Chapter `Cr` is reference-only; production requires `cv`.
+- Native S/I/R custody remains floor-free and distinct from cropland FACT/floors.
+- Operation provenance and `oratea(iresd(1))` cohort behavior are explicit.
+- Cropland and rangeland initialization are separated.
+
+The caller-phase `resup` timing is source-faithful. Native `cv = wI + (1-w)R` is legitimate current inventory custody—not a fabricated zero—because no accepted native standing donor/state exists, while surface `S` is a parallel frost/depth representation and cannot be double-counted.
+
+Residual risk: implementation guards, ledger arithmetic, land-use dispatch, timing, and focused comparator evidence remain unverified. This is authority acceptance only, not lifecycle promotion.
+
+Round 2 QA /root/qa — original terminal response:
+
+Findings — Static:
+
+- None in the corrected authority cut.
+
+Non-blocking follow-up:
+
+- Preserve caller-phase and native-inventory vectors as implementation acceptance gates.
+- Round-one validator logs do not evidence round two; broader lifecycle/qualification holds remain.
+
+QA pass: bounded authority is approved for the authorized edit loop. `git diff --check` passes; no production or metadata promotion was reviewed.
+
+Core-helper review /root/correctness — original terminal response:
+
+Static: Core helper not yet accepted.
+
+- High — `advance` decays all three ridge/rill slots before applying `active_cohort_count`. Pinned `decomp.for` mutates only active cohorts; inactive sentinel values must remain unchanged.
+- High — The flat-WCF helper lacks per-layer finite/domain guards, allowing invalid frozen depth, porosity, or offsetting invalid inputs to yield a finite accepted factor.
+
+The remaining arithmetic matches authority, including the first-two-layer depth-weighted `avpor` formula from `infpar.for:237-265`.
+
+Missing tests should cover inactive nonzero sentinels, nonuniform first-two-layer weighting with a third layer excluded, both WCF branches, and independently reconstructed weighted floor-ledger closure. Runner persistence and consumer joins remain unreviewed.
+
+
+Depth-alias correctness /root/correctness — original terminal response:
+
+Static: Corrected mapping is supportable, with two textual blockers:
+
+- Header still says `contract_version: 19`, while the ledger declares v20.
+- Test obligation 16 still says “two-layer” WCF, contradicting the corrected single normalized 0.20 m cell.
+
+The scientific mapping is otherwise accepted: baseline’s two 0.10 m tillage cells map to the first complete normalized 0.20 m direct cell, using the SC-PERC liquid-storage identity. This is a static operand mapping, not a trajectory-parity claim.
+
+Depth-alias QA /root/qa — original terminal response (links normalized):
+
+Findings — Static:
+
+- Blocker — SC-RESIDUE-001.md:63: the asserted mandatory exact `.20 m` cell omits `input.for:948-952`, which clamps `tillay(2)` to shallow profile depth. Represent that valid baseline branch or obtain an explicit scope decision to exclude it.
+
+- Moderate — SC-RESIDUE-001.md:7: `contract_version: 19` conflicts with revision-history v20.
+
+Non-blocking:
+
+- For profiles with normalized depth at least `.20 m`, the source mapping and planned liquid/freeze/raw-depth/second-layer predicates are sound and consistent with SC-SOIL-015 and SC-PERC-013.
+
+QA disposition: HOLD pending shallow-profile coverage and version reconciliation.
+
+
+Depth-alias fix verification /root/correctness — original terminal response:
+
+Static: Accepted for bounded implementation.
+
+Both v20 text fixes are present. Shallow profiles cannot enter this path: baseline normalizes onto 0.20 m boundaries, and the direct runtime rejects profiles without at least one complete 200 mm cell. Thus every admitted consumer has the required first cell; no partial-cell fallback is implied.
+
+Implementation and trajectory evidence remain separately reviewable.
+
+Depth-alias QA clarification /root/qa — original message:
+
+Reconsidered: withdraw shallow-profile scope blocker. `input.for:688-718` first normalizes `solth1` to complete .20-m intervals and sets `nslorg=n`; with <.20, n=0. Current runtime independently rejects zero normalized cells (`legacy_normalized_layer_count`, 02_soil_slope.rs:1008-1023), so no admitted direct runtime profile reaches the later tillage clamp with a valid sub-.20 bottom. The exact-.20 implementation predicate is therefore bounded. Please add `input.for:688-718` (and ideally the existing runtime guard) to REF-RESIDUE-LEGACY-ET-CUSTODY wording/source anchor so the conclusion is traceable rather than appearing to ignore 948-952. That is a citation/clarity fix, not an owner-scope decision. Retain version reconciliation and explicit planned predicate listing.
+
+
+Depth-alias final QA /root/qa — original terminal response:
+
+Static QA: citation fix verified. `REF-RESIDUE-LEGACY-ET-CUSTODY` now cites baseline normalization (`input.for:688-718`) and the existing zero-cell runtime rejection, making the complete `.20 m` admission premise traceable. `git diff --check` passes.
+
+Bounded authority remains accepted for implementation.
+
+
+Cut scientific adviser /root/residue_projection_advice — original decisive message:
+
+Decisive Static finding: Chapter9 (not8) §9.2.1 p9.2 defines ten pools: ONE standing pool from last crop, three flat cohorts (last/previous/prior). §9.5.4 Eq9.5.9-10 debits standing and adds EXACT same decrease to flat once; §9.5.2 says conversion, no donor. Pinned decomp numres386-391 legitimately yields2/3; cut701-708 duplicates cut across them; no cancellation found. Source FACT645-661 and tillage754-766 already put the same standing donor into cohort1 ONLY. Thus existing chapter+source identity supports unique cohort1 cut transfer, no proportional/equal allocation choice needed. ADR0024 explicitly says nonconserving source must encode clear intended algorithm; amend SCRES024 exact-source clause prospectively to mark this loop defect non-authoritative, retain fraction/date/order. Final with acceptance follows.
+
+
+Cut adviser /root/residue_projection_advice — original final response (links normalized):
+
+Static: **The baseline cut loop creates mass for multiple active cohorts. Existing authority identifies a bounded correction: transfer the standing debit once into cohort 1.** This is adviser guidance, not independent acceptance.
+
+Inspected pinned baseline `dac3c950d8b16cc73774bf5ce2e7e11f80baac70`, current SC-RESIDUE, Chapters 8–9, and ADR-0024. No model or test execution.
+
+The evidence is decisive:
+
+- decomp.for:386 legitimately selects one, two, or three active cohorts. There is no cut-specific restriction to one.
+- decomp.for:695 debits standing once, then credits that entire debit to **each** active flat cohort. Ridge/rill area weighting does not cancel duplication across temporal cohorts.
+- Chapter 9, §9.2.1, printed page 9.2, defines one standing pool belonging to the last harvested crop and three separate flat cohorts: last, previous, and prior crops. Section 9.5.4, Eq. 9.5.9–9.5.10, transfers the standing decrease to flat residue exactly once.
+- The source already implements this ownership for standing flattening at decomp.for:645 and tillage conversion at decomp.for:754: credit **cohort 1**. resup.for:202 confirms the current/previous/prior cohort mapping.
+- Chapter 8’s senescence transfer also conserves donor/receiver mass, but Chapter 9 supplies the decisive cut law and cohort identity.
+
+For standing debit D, the existing loop changes total standing-plus-flat inventory by (N-1)D. For example, D=0.10 kg/m² and three cohorts create 0.20 kg/m².
+
+The supported correction is:
+
+D = standing_before - standing_before * (1 - frcut)
+standing_after = standing_before - D
+ridge[1] += D
+rill[1] += D
+ground[1] = w * ridge[1] + (1-w) * rill[1]
+
+Older cohorts remain unchanged by this cut transfer. Crediting both spatial pools is correct because their area weights sum to one. Equal or proportional redistribution across temporal cohorts would introduce an unnecessary new ownership policy.
+
+**Scope recommendation:** reconcile `INV-RESIDUE-024` prospectively, explicitly identifying the repeated cohort credit as non-authoritative and retaining baseline event selection, fraction, timing, and spatial weighting. `INV-RESIDUE-009` already adopts the Chapter 9 cut equations. ADR-0024 explicitly requires clear intended algorithms to replace nonconserving source behavior.
+
+I found no prior explicit adjudication of this temporal-cohort duplication. The older cut correction discussed addition to both **spatial** pools and a now-superseded surface donor; it does not authorize multiple temporal credits.
+
+Acceptance should independently reconstruct the isolated cut transfer for one, two, and three cohorts; use nonzero older pools and unequal ridge/rill masses; exercise `frcut=0`, interior values, and `1`; verify unchanged older cohorts, total inventory closure, cover recomputation, and same-day ET snapshot timing. Separate decay and numerical floors from the event ledger.
+
+No unsupported scientific choice remains for this transfer. Under the authorized mass-custody repair, the orchestrator can take this bounded amendment through the existing independent reviewers without requesting a new model decision. This advice does not authorize broader producer or successor work.
+
+
+Cut v21 correctness /root/correctness — original terminal response:
+
+Static: v21 is not yet accepted.
+
+Cohort-1-only cut credit is scientifically supported, but:
+
+- Chapter 9—not ADR-0024—must be the primary superseding authority.
+- `D` must explicitly use post-FACT, immediately-pre-cut standing mass, with a composition test.
+- v20 INV024 must be restored verbatim, then receive only the narrow cut addendum. Current compression loses the unique constitutive FACT-to-cohort-1 rule and weakens other custody details.
+
+No code or tests reviewed.
+
+
+Cut v21 correctness fix verification /root/correctness — original terminal response:
+
+Static: v21 authority accepted for bounded cut implementation.
+
+All three findings are resolved:
+
+- Chapter 9 is primary authority; ADR-0024 only records the source defect.
+- Cut mass uses post-decay, post-floor, post-FACT standing state, with a composition vector.
+- INV024 preserves v20 controls and adds only the narrow cut supersession.
+
+Conservation coverage is complete at the authority level. No implementation or tests reviewed.
+
+
+Cut v21 final QA /root/qa — original terminal response:
+
+Static QA: accepted for bounded deferred-cut implementation.
+
+Chapter 9 is primary; the repeated legacy cohort-loop credit is correctly defect evidence only. The authority preserves prior custody, native, timing, and normalized-depth controls. Obligation 19 has adequate cohort/fraction/closure/FACT coverage. `git diff --check` passes.
+
+
+Daily core /root/correctness — original final response (links/path formatting normalized):
+
+Static: source and primary-authority inspection only; no tests executed.
+
+Findings:
+
+- High — Actual PT and PMET consumers still use canopy instead of the new cv snapshot. In 00d_authority_runtime_impl.rs:894, PT computes eaj from canopy_cover_fraction before residue projection. Baseline evap.for:160-186 uses the same mass-based cv eaj for corrected albedo, so this is not separate albedo authority. PMET similarly precomputes soil evaporation with canopy at :1020; baseline evappm.for:438-448 uses cv there (PMET’s reference albedo remains separately fixed at 0.23). 00c_day_input_builder_impl.rs:418-452 assigns residue mass only after both calculations. PMET then publishes precomputed pmet with pmet_compute=None, bypassing the corrected runtime implementation in direct_runtime/evapotranspiration.rs:1353-1363. This duplicated runner/orchestrator physics has already diverged and blocks actual ET-path acceptance.
+
+- High — Cropland custody corrupts or freezes existing decomposition state and publishes false diagnostics. direct_runtime/decomposition.rs:692-695 constructs cropland output from DirectDecompositionState::inactive. Consequently root decay is skipped despite baseline decomp.for:633-636 and prior production behavior; environment factors are published as zero and decay factors as one although standing/ground decay occurred. Additionally, 00d_authority_runtime_impl.rs:338-350 aliases standing into surface_residue_seed, then :244-250 carries that value as the distinct surface/submerged state and residue depth. This loses the pre-existing surface pool and violates the accepted rule that standing and sumsrm/surface are not aliases. The bounded standing/ground migration does not authorize these out-of-scope regressions.
+
+- High — Multi-cohort cover is numerically wrong. The runner retains cropland_residue_cover_factors, but nothing consumes them. decomposition.rs:693-694 sums regional masses and :359-367 applies one residue_cover_factor, originating from the initial authority rather than each carried residue ID. Baseline covcal.for:153-158 computes sum(cf_i * mass_i) before exponentiation. This differs whenever cohort factors differ and can be stale even for cohort 1 after its ID changes. The new three-ID runner test supplies unequal factors but never asserts cover.
+
+- Medium — Active/inactive cohort guards are internally inconsistent. decomposition.rs:678-683 validates only a leading active prefix, while the runner’s ET snapshot at 00c_day_input_builder_impl.rs:439-448 sums all three slots. The core test explicitly permits negative/NaN/infinite inactive masses, so a hole or stale suffix can contaminate cv while being excluded from the decomposition aggregate. Require a coherent contiguous-prefix/inactive-slot invariant or active-only snapshot operands. Also, post-FACT additions and aggregate sums lack final finite guards; overflow can return success and be persisted before downstream ET rejects it.
+
+Residual risk and missing tests:
+
+- The new tests exercise the builder with manually injected state/plant tables; they do not prove parsed global-table lineage or an executed manual/PMET consumer.
+- Missing assertions include unequal-cf cover reconstruction, preservation/evolution of surface and root state, truthful decomposition diagnostics, malformed cohort topology, and a real two-day executor test proving identical cv use by manual and PMET branches.
+- Pending operations, harvest, and cut were not reviewed.
+
+Limited static acceptance: regional FACT transfer, weighted mass reconstruction, named floor ledger arithmetic, current-ID global ORATE/FACT lookup, normalized-cell WCF, day stamping, and the normal active native path are sound. The implemented daily core is not accepted until the blockers above are corrected.
+
+
+Full-executor test attribution /root/residue_runner_test — original final response:
+
+No evidence proves the full-executor hydrology failure was unrelated. It should be classified UNATTRIBUTED.
+
+The full-executor test changed residue/ET inputs and first-layer moisture/porosity before the run; either can influence hydrology. It failed at day 0 in hydrology_projection.aggregate_storage_delta_m closure (0.006975733244595994 > 1e-9) after reporting ET 0.0016738076624096048.
+
+Only the raw log is retained: artifacts/completion/residue-20261129-runner-custody-cover-nextest.log. No authentic pre-change source snapshot or patch was retained.
+
+
+ET ordering adviser /root/residue_projection_advice — original final response (links normalized):
+
+Static: There is no physical growth–ET cycle. Separate growth preview from its ET handoff, produce today’s residue snapshot, then evaluate the existing runner PT/PMET producers with that snapshot. PMET consolidation is optional and should not expand this repair.
+
+No tests or simulations ran. This advice does not satisfy independent acceptance.
+
+In growth.rs:719, growth computes its plant state from forcing, prior plant state, and carried water stress. et_demand_m, interception, and tolerance are validated and copied into downstream payloads; today’s ET demand does not enter the growth equations. The apparent cycle comes from requiring the complete downstream payload before computing that preview.
+
+The bounded evaluation plan is:
+
+1. Compute the growth preview without an ET-demand payload. Extract the existing state calculation and its consumed-input validation; represent the downstream handoff as deferred until seeding completes. Do not evaluate provisional ET or insert zero/dummy physical demand.
+2. Realize native canopy/litter once, then project residue. Preserve SC-RESIDUE INV-021/022: same-day native litter enters its parallel pools before decomposition. Cropland pre-ET decomposition/management enters today’s snapshot; post-ET harvest remains a separately queued transfer for tomorrow under INV-011/024. Previewing growth must not commit that harvest early.
+3. Freeze the producer-owned cv and day identity. Use the current cropland standing-plus-weighted-cohort sum, or the adopted native weighted ground inventory.
+4. Evaluate the existing runner ET producers with cv already supplied. Preserve their existing seed-stage inputs and plant-surface selection: saved pre-growth surface for the baseline branch, adopted same-day realization for native canopy. PT’s compute_demand must use cv in the albedo eaj; PMET’s compute_seed must use it in the residue-limited Es branch. Setting the field after these calls is ineffective.
+5. Bind that final ET seed into both the day input and active growth handoff. growth.rs:219 later copies demand back into ET inputs, so a stale preview value would overwrite the correction.
+
+The source anchors are evap.for:160 for PT’s residue-dependent eaj and albedo, and evappm.for:435 for PMET’s residue attenuation. PMET reference radiation retains its separate fixed albedo. Both are pinned at dac3c950d8b16cc73774bf5ce2e7e11f80baac70.
+
+Keep the existing runner PMET calculation for this repair. Supplying its corrected, already-computed pmet with pmet_compute=None is legitimate: the actual producer now consumed authoritative mass. Switching to the runtime helper is not required. That helper uses raw wind in a denominator where the runner and pinned evappm.for:263–265 use height-adjusted fwv; switching would introduce an additional numerical change. Record that discrepancy separately rather than silently absorbing it.
+
+Acceptance needs actual builder-consumer tests:
+
+- PT: nonzero LAI and salb != 0.23, independently reconstructing the mass-dependent albedo and demand.
+- PMET: a vector where residue attenuation limits kecon, independently reconstructing the changed Es.
+- Same-day native litter and next-day cropland harvest timing; final growth handoff cannot overwrite the corrected seed.
+- Missing/stale snapshot rejection and unchanged growth-preview results when only downstream ET handoff values differ.
+
+One existing limitation remains separate: growth currently overwrites runtime LAI, and manual partitioning subsequently reads it, whereas SC-EVAP INV-019 describes pre-growth transpiration seeding. This scoped mass repair must not claim full baseline growth/ET chronology closure or silently broaden into that correction.
+
+No new scientific method decision is needed for the bounded cv dependency repair. The orchestrator can proceed within existing authorization and retain the current independent reviewers.
+
+
+Cover oracle /root/correctness — original final response:
+
+Static + independent arithmetic reconstruction: oracle correction accepted.
+
+covcal.for:153-176 requires:
+
+1. Separate ridge/rill areas: sum(cf_i × mass_i)
+2. Separate regional covers: 1 - exp(-area)
+3. Spatial weighting of those cover fractions
+
+For the vector:
+
+- Ridge area: 0.1155; cover: 0.1090794277629219
+- Rill area: 0.0726; cover: 0.07002725526421383
+- Weighted cover: 0.07979029838889085
+
+The old 0.07994791830194214 incorrectly weighted areas before applying the nonlinear exponential. Updating the test oracle while preserving snapshot, tolerance, and separate regional assertions is source-backed—not an acceptance relaxation.
+
+
+Daily fixes /root/correctness — original final response:
+
+Static fix verification; supplied logs inspected, not independently rerun.
+
+No remaining findings in the three assigned corrections:
+
+- Surface/root recurrence and decomposition diagnostics are restored before cropland custody overlays only regional ground pools.
+- Per-cohort cf × mass is computed separately by region, exponentiated separately, then spatially blended per covcal.for.
+- Cohort topology, active-only snapshot consumption, and post-update finite/nonnegative guards are present. Inactive sentinels are excluded.
+- Floors remain ordered decay → floor ledger → FACT on every pass.
+
+Supplied evidence shows runner 3/3 and orchestrator 10/10 passing.
+
+Bounded approval: the three daily-custody fixes are accepted. The separate PT/PMET pre-snapshot canopy substitution remains open and still blocks actual ET/full daily acceptance. Operations, harvest, cut, and routing remain outside this verdict.
+
+Daily integration QA /root/qa — original final response (links normalized):
+
+Findings — Static:
+
+- High — 00d_authority_runtime_impl.rs:210: active cohort cover factors are only checked finite/nonnegative. They are not resolved from each active cropland_residue_ids[i] through the retained global plant table, nor checked against that plant’s cf. The new runner test injects arbitrary IDs/factors, proving the cover formula but not CF-ID authority. Fail closed on mismatch and add a differing-CF registry vector.
+- High — residue_runner_custody.rs:96: no native S/I/R same-day regression verifies preservation of surface/root/depth behavior through this refactor. All three focused runner tests exercise cropland custody only.
+- Moderate — decomposition.rs:71: kg m^-2 mass/rate values use validate_nonnegative_direct_m, producing misleading metre-oriented guard naming.
+
+Evidence:
+
+- Inspected supplied focused logs: runner 3/3 and orchestrator 10/10 passed. I did not rerun them.
+- The regional exp-then-blend cover correction is correctly represented, and active-only cohort iteration prevents inactive sentinels from contaminating current-day cv.
+
+QA verdict: HOLD for the daily integration subset pending CF-ID custody and native preservation coverage. No full-executor or ET consumer conformance claim is supported.
+
+
+/root/correctness — static full-regression triage (2026-11-29)
+12 snapshot failures: stale harness inputs. Actual runner binds mass/day; test
+zero/calendar_only inputs miss snapshot or helper hardcodesSome(0). Test-only
+explicit fixture mass/day helper, no production default. R5C stale oracle uses
+surface rather than weighted regional ground. R7B genuine4288>4160: centralize
+regional arrays in decomposition custody then optional payload out-of-line if
+needed. No heavy tests; no acceptance of PT/PMET or existing3routing failures.
+
+
+/root/residue_projection_advice — harvest donor/history final (parent transcription/summary; original response in conversation; Static; no edits/execution)
+The missing harvest fields can be supplied by bounded history and transfer
+bookkeeping, without changing growth equations. This supports source-faithful
+residue custody for retained donor histories; it does not establish full
+baseline growth fidelity.
+
+Minimal mapping: crop-keyed vdmx with validity = last biomass assigned by the
+non-senescence growth branch (grow.for469), not running maximum/current harvest
+biomass. First senescence invokes resup(-2) once (grow690), preserve crop identity
+and restart continuity. Emit actual senescence mass removed from intermediate
+vdmt_growth to post-decline biomass. Capture pre-reset donor biomass and harvest
+index before HarvestReset (ptgra257 calls resup before reset).
+B_after = B_before + actual_growth_increment - senescence_debit.
+max(B_before-B_after,0) loses gross decline masked by simultaneous growth.
+Expose existing subtraction, not another decline equation (INV-PLANT004/007/020).
+
+yield_export=pre_reset_hia*retained_vdmx (resup175);
+residue_donor=pre_reset_vdmt-yield_export;
+standing_credit=residue_donor*partcf; flat_credit=residue_donor*(1-partcf);
+partcf=cuthgt/hmax (infile547). Positivehmax, validfraction, finite nonnegative
+operands and yield<=available donor required. No clamp/excess-yield masking or
+hia*current_vdmt substitution.
+First senescence rotates oldcohorts once, establishes currentcohort; daily decline
+creditscohort1 (resup202,grow935). Harvest before senescence rotates at harvest;
+harvest after senescence adds to existingcohort without anotherrotation (resup354).
+Credit both ridge/rill areal representations and reconstructweighted ground;
+they are not two independent totalmasses. PostET transfers affect nextday
+decomposition, preserve native same-dayGSI rule; typed eventidentity prevents
+preview/execution/restart duplicateapplication.
+
+Unobserved midseason history cannot be reconstructed from currentbiomass. No
+baseline vdmx initialization found in inspected initialization routines. Track
+validity and failclosed when required; ordinary observedgrowth populates it.
+Existing growth applies growth plus multiplicative decline, while pinned annual
+senescence uses frozenvdmx, excludes harvestfraction and limitsduration. History
+bookkeeping does not reconcile thoseequations; reject impossibleharvestdonors.
+Demonstrated incompatibility requires separate growth-authoritydecision.
+Amend SC-PLANT/RESIDUE aliases, pre-resetcapture, rotationevents,yieldexport and
+temporalcustody beforecode. Acceptance: independentdaily/harvestbalances, both
+harvestorders, maskeddecline, one-timerotation, multipleseasons,restart,missing-
+historyguards. No newcalibratedparameter. No root-modelchange; rtm15 cannot be
+replaced by wholeprofilerootmass or claimcomplete root-residuemigration.
+
+
+/root/qa original final response — CF/native fix verification
+Static: two-finding fix verification accepted.
+
+No blocking findings in the repaired CF-ID or native-preservation areas. Focused logs report runner 4/4 and orchestrator 10/10 passing; `cargo check` passed. I did not run them. `git diff --check` is clean.
+
+Non-blocking: add a focused negative test for a Native ID inside an active cropland cohort. The helper’s `_m` name is preexisting naming debt only; it performs no unit conversion.
+
+Broader package hold remains: PT/PMET, operations/harvest, layout/fixture regressions, and routing are still unreviewed/unproven.
+
+
+/root/residue_projection_advice — original proposed canonical ET text
+The authoritative current-day `cv` snapshot must reach every residue-dependent ET calculation before that calculation executes. For Priestley–Taylor demand, pinned `evap.for:160–186` uses `eaj=exp(-0.5*(cv+0.1))` in `alb=0.23*(1-eaj)+salb*eaj` when `lai>0`, otherwise `alb=salb`. The subsequent manual soil-evaporation attenuation consumes the same snapshot. For PMET, pinned `evappm.for:435–448` uses that snapshot in the residue attenuation limiting soil evaporation; its reference-radiation albedo remains separate. Assigning `cv` after demand or PMET components have already been computed does not satisfy this invariant.
+
+Growth-state preview may precede residue production because current-day ET demand is a downstream handoff, not an operand of that preview. Preview must not fabricate or consume provisional ET demand. Native canopy realization and same-day litter transfer occur once under SC-PLANT INV-036 and SC-RESIDUE INV-021/022, followed by decomposition and the current-day `cv` snapshot. Baseline-compatible demand retains its saved pre-growth plant seed surface; native demand retains the adopted same-day realization. After ET seeding, any growth payload carrying ET demand must carry that same authoritative seed and must not overwrite it with an earlier value.
+
+Missing, invalid, stale, or inconsistent snapshot custody must fail before producer evaluation. A deferred ET demand must not reach an active published growth handoff.
+
+Original API recommendation excerpt:
+The smallest practical API separation is an explicit demand state such as `Deferred | Bound(f64)` in growth inputs, plus a state-only preview method. Other growth controls already available—interception and tolerance—need no dummy values. Preview validation checks all consumed growth operands; final active computation additionally requires a finite nonnegative bound demand. Keep the growth equations and branch selection in one shared state-calculation function.
+
+`pmet_compute=None` remains valid when the supplied `pmet` was produced with this snapshot. Switching to the divergent runtime helper is unnecessary.
+
+Add real builder-consumer vectors for PT albedo sensitivity (`LAI>0`, `salb≠0.23`), active PMET residue limitation, stale/missing snapshot rejection, deferred-handoff rejection, final-seed identity, and once-only native litter timing. Independent reconstruction must cover the actual produced demand/components, not merely the final stored mass field.
+
+This is bounded implementation preparation under existing authorization; no additional scientific choice is required for this amendment.
+
+
+/root/correctness — original layout/R5C review (links shortened to repository paths)
+Static review; supplied logs inspected, no tests run.
+
+Findings:
+
+- High — cohort-count custody is not single-owned. decomposition.rs:377 indexes producer-owned ridge/rill state using DirectResiduePartitionInputs.cropland_active_cohort_count, while decomposition independently owns its active count. No equality guard exists. A one-cohort decomposition plus partition count two can silently consume a finite stale inactive cohort and alter cover. Require a typed count-mismatch guard and mismatch test before bounded R5C acceptance.
+- Medium — the boxing fix meets layout bounds but introduces avoidable hot-path allocations, contradicting “same allocation moves.” Seeding allocates at 00_core_frames.rs:1394, publication replaces that allocation at 03_executor.rs:886, and every decomposition phase replaces it again with an identical validated copy at decomposition.rs:242. Constructor transfer alone moves the allocation. Reuse the boxed storage/remove the redundant replacement, or supply budget evidence.
+- Low/API — changing both public fields to Box<DirectDecompositionInputs> is source-breaking for struct literals and direct assignment. Workspace consumers were adapted, but this must be explicitly accepted as a public API change. The constructor comment claiming the frame retains the value inline is stale.
+
+The R5C oracle correction is legitimate: flat residue now uses the weighted evolved interrill/rill ground pools, and regional covers are exponentiated separately before blending. The newer supplied green logs show R7B 1/1, R6 4/4, R5C 2/2, and runner custody 4/4; the retained earlier R7B failure predates the green run.
+
+Targeted ownership check: current production topology calls the private builder once per day/lane, and any later failure aborts the run and drops the builder, so pre-execution RefCell mutation does not currently advance a continuing run twice. This remains an implicit call-topology invariant; any retry/preflight reuse would require transactional or idempotence protection.
+
+Verdict: HOLD bounded layout/R5C acceptance for the cohort-count guard and hot-path allocation issue. ET, operations, harvest, and routing remain unreviewed.
+
+
+/root/qa — original final daily-integration verification
+Static QA: accepted for the bounded daily-integration cut.
+
+- Verified the supplied SHA-256 matches the integration-review patch.
+- Boxed decomposition input moves constructor→frame and updates reuse the allocation.
+- Cohort-count mismatch hard-fails before indexing; focused test asserts it.
+- Synthetic fixtures now explicitly bind zero residue and correct snapshot days; original assertions remain.
+- No serialization derives/surface found for the changed frame types.
+
+Inspected evidence: 12/12 snapshot fixtures, 3/3 layout/cohort guards, and check all passed. I did not run them.
+
+Non-blocking: a future allocation-reuse/size-budget assertion could document the performance intent. Broader ET, operations, routing, historical assurance, and full qualification remain on hold.
+
+/root/correctness — original final daily-integration verification
+Static review; frozen patch SHA-256 verified as c4e621dae6beb6d3a16a39d40d83e781aeef2f316ac2c20a5e538d135de23776.
+
+Findings:
+- No blocking correctness findings remain in the assigned daily integration subset.
+- Low evidence caveat: layout-cohort-fmt-check.log is a failed format check. The later cargo-check log passes, while the available successful format log predates the cohort-guard edit. Current source reflects the formatter’s requested ordering, but the record should not claim a post-fix format-pass artifact without rerunning it.
+- The public Box<DirectDecompositionInputs> source-API break remains an explicit compatibility caveat, not a numerical blocker.
+
+Fix verification:
+- The cohort-count guard now derives the producer count from the decomposition custody regime and rejects mismatch before any cohort indexing. Native is constrained to zero and cropland to its exact producer count.
+- The new test uses finite positive inactive sentinels, proves the one-cohort producer ignores them, and proves a partition count of two fails with the typed mismatch field. This closes the prior silent-cover-divergence finding.
+- Publication input application and the decomposition phase now assign through the existing Box; neither replaces the allocation. Constructor transfer still moves its allocation into the frame. The stale inline-storage comment is corrected.
+- Snapshot fixture changes only bind explicit zero residue mass with the correct day stamp. The shared frame helper materializes zero constructor inputs only for empty synthetic skeleton lanes; those inputs match seeded defaults, while existing nonempty test inputs are preserved. The single-publication helper is used where no prior ET payload exists. I found no weakened assertion or changed physical oracle.
+- Supplied evidence shows cohort/R5C/layout 3/3, snapshot fixtures 12/12, and cargo check passing.
+
+Verdict: ACCEPT the bounded daily integration fix set. This does not accept actual PT/PMET ET execution, operations/harvest, or routing, which remain outside this review.
+
+
+/root/qa — original final-quality HOLD (subsequently withdrawn)
+Static QA — HOLD on gate/API evidence.
+Findings:
+- Medium — final-refactor-status.txt records clippy=101, contradicting the claimed strict three-package Clippy pass. The supplied Clippy log only shows a clean runner check. Successful strict clippy -D warnings evidence is still required.
+- Low — 01_publication.rs:320: the new WB helper is pub(crate), has no Default, and no re-export exists. Do not claim public re-export/named-default support.
+The refactor mechanics are acceptable: helpers borrow large values, exact assertions use bits, and no assertion weakening found. The patch checksum and git diff --check verify clean.
+Evidence wording: runner4/4; snapshot fixtures12 separate passes; focused orchestrator16 explicit passes. No generic layout-run claim. Full qualification remains held.
+
+/root/qa — original final corrected verdict
+Static QA: accepted for the frozen refactor cut.
+Prior Clippy and WB-API findings are withdrawn: the strict three-package Clippy artifact records exit0, and DirectPublicationWaterBalanceOperands is public, defaultable, and root re-exported.
+Evidence: runner4/4, snapshots12 separate passes, focused orchestrator16 passes. Full orchestrator:508 executed,506 pass,2 known routing failures, none unrun.
+Broader ET, operations, routing, and qualification holds remain.
+
+/root/correctness — final-quality response (markup simplified)
+Static review; frozen patch SHA-256 verified as65700dd4c4411d62a7981167d225cd50de972bc9d80b2b180b0d588d644cc6a3.
+No blocking findings.
+- Extracted decomposition helpers preserve validation precedence, custody update order, regional summation order, floor/FACT arithmetic, and typed failures. Exact-bit custody tests support semantic identity.
+- Runner project_day extraction preserves the original sequence: active-crop resolution → residue authority → litter → moisture factor → decomposition inputs/custody → compute_state → retained state/publication.
+- Management authority extraction retains the same validated operands and insertion values; BTreeMap representation makes helper insertion order immaterial.
+- Large operand consumers now borrow rather than copying through validation/accumulation. MofeMiDayOperands::frost_adjustment_mm(self) retains a by-value receiver, but it is a small accessor over a Copy value and is nonblocking; changing it to &self would make the borrowing claim literal.
+- Re-exporting DirectPublicationWaterBalanceOperands only makes the already-public row-field type nameable for explicit Default; representation and runtime arithmetic are unchanged.
+Supplied evidence is consistent: strict Clippy and format checks pass, runner custody4/4 passes, and all16 explicit focused orchestrator selectors pass. The broad run reached280 passes and only the two retained M-E4/M-I routing failures before fail-fast left226 unrun.
+Verdict: ACCEPT the bounded final quality refactor. Exact-head broad coverage remains pending the parent’s no-fail-fast run; PT/PMET ET, routing, operations, and harvest are not accepted by this review.
+
+
+SC-EVAP R3 final correctness /root/correctness:
+Static fix verification; R3 patch SHA-256 matches `108f7f96e9f9812897d7e76ed5d4cb984aa2ced9a4f9c44f7c3ec95d846f80d6`.
+
+No remaining findings.
+
+SC-EVAP v33 closes the prior non-vacuity defect:
+
+- Paired `cv` values must be finite, nonnegative, unequal, with all other operands fixed.
+- PT requires `LAI > 0`, `salb != 0.23`, positive radiation/demand, independent `eaj`, albedo, and demand reconstruction, plus an ET-depth difference exceeding `TOL-EVAP-001`.
+- PMET fixes `resint`, requires `potes > resint`, `etke > 0`, and the residue-limited inequality for both cases, with independent `kecon` and `es` reconstruction.
+- `TOL-EVAP-001` is applied only to daily ET-depth demand/`es` differences, not dimensionless intermediates or residue mass.
+
+Supplied unit, BEI, and diff checks pass. Verdict: ACCEPT SC-EVAP v33 for contract-derived test and implementation work. Prior SC-WATBAL v171 acceptance and all lifecycle/inherited holds remain unchanged.
+
+SC-EVAP R3 final QA /root/qa:
+Static scoped R3 verification: accepted.
+
+EVAP v33 now requires non-vacuous paired PT/PMET vectors, independently reconstructed values, and applies `TOL-EVAP-001` only to daily ET-depth outputs—not dimensionless or mass intermediates. R3 unit, BEI, and diff checks pass.
+
+No production, tests, lifecycle, or WATBAL changes are accepted by this review; broader holds remain.
+
+
+/root/qa ET RED final response:
+Static: the two retained red tests authentically expose the current canopy-based PT/PMET defect: 0/2 fail on intended numerical sensitivity assertions.
+
+They are incomplete. Before acceptance, EVAP33 still requires PT/PMET independent oracles and branch predicates, preview/non-provisional-demand coverage, native/crop producer timing, seed-custody overwrite rejection, and missing/stale/proxy/post-demand guards.
+
+No production or suite acceptance.
+
+Parent evidence correction to initial QA message: growth equality checks follow the failing sensitivity assertions and therefore were not executed in the RED run.
+
+
+/root/correctness observed ET draft review:
+Static review of observed draft patch SHA-256 `6e76eb431ab875c9b6b781c566a086a48b8b4c63e78e9ea3211c346cc6f2d427`.
+
+Finding:
+
+- High — PT/PMET consume an unstamped raw residue scalar, then the caller stamps it current-day after demand calculation. In 00d_authority_runtime_impl.rs:899, `inputs_with_residue_mass` calls PT/PMET with `residue_mass_kg_m2` while constructing `residue_mass_snapshot_day: None`. Only afterward does 00c_day_input_builder_impl.rs:452 assign `Some(day_index)`. Consequently a stale/post-demand mass can be consumed and relabeled as current, and missing/stale identity cannot fail before the consumers as EVAP33 requires. The consumer boundary also lacks its own finite/nonnegative guard before exponentiation; the caller checks finiteness but not negativity. Require mass domain and exact execution-day identity validation before either PT or PMET calculation, with the resulting typed payload already carrying that validated identity.
+
+Other inspected behavior appears directionally correct: the `DeferredEtDemand` preview contains no demand value, PT and PMET use mass-based `eaj`, baseline demand selects the saved pre-growth surface, native demand selects the same-day realization, final growth payloads receive the calculated demand, and runtime day-frame layout does not grow.
+
+Verdict: draft remains HOLD for the pre-consumer stamped-snapshot/domain guard. Tests are incomplete and this is not a final-source acceptance.
+
+
+/root/correctness seed-custody follow-up:
+Static — one high-severity finding.
+
+- `crates/openwepp-hillslope-orchestrator/src/direct_runtime/growth.rs:218-232` silently replaces the finalized `evapotranspiration_compute_inputs.et_demand_m` with the active growth operand. No equality/custody check occurs first.
+- The normal runner binds the same demand into both payloads at `00c_day_input_builder_impl.rs:452-466`, but this is only happy-path construction. `bind_et_demand` validates nonnegativity, not correspondence to the finalized ET seed.
+- `03_executor.rs:876-896` accepts ET and growth payloads independently. Constructor validation likewise checks each domain independently, while `evapotranspiration.rs:577-590` only requires that a growth shadow exists.
+
+Therefore an active publication payload with valid but unequal ET seed `A` and growth demand `B` passes intake; R5D silently overwrites `A` with `B`, and R4N consumes `B`. This violates SC-EVAP-001 INV-EVAP-004 and its seed-custody vector requiring rejection of earlier-seed overwrite.
+
+Verdict: HOLD until disagreement is a typed hard failure before mutation/ET execution, with an active mismatched-seed test.
+
+
+/root/correctness guard fix verification:
+Static + inspected supplied evidence — patch SHA matches `814671…`.
+
+Findings: none blocking for the two assigned fixes.
+
+- Snapshot guard fixed: `00d_authority_runtime_impl.rs:899-946` rejects non-finite, negative, or stale mass before selecting either PT or PMET. Both branches consume the same validated scalar, and the returned payload is already stamped. The sole production caller passes the current `day_index` as both snapshot and execution identity.
+- Seed overwrite fixed: `growth.rs:216-240` compares the bound growth demand bitwise with finalized ET demand before mutating ET context or operands, returning typed `DirectDomainViolation` on mismatch. Although growth diagnostics are computed earlier in the phase, executor paths operate on an uncommitted day frame and propagate the error before publication/commit; no persistent-state leak was found.
+
+The supplied focused log records both guards passing. The independent reconstruction correctly reproduces pinned PT demand and wet-PMET `eaj/kecon/es` values and material sensitivities. Its zero-residual wet vector intentionally does not validate nonzero-residual/drying storage math, broader PMET physics, or temporal custody.
+
+Verdict: both prior production findings are resolved in this guard cut. Temporal baseline/native vectors, final frozen-source verification, quality gates, and full regression remain open; no broader ET acceptance is implied.
+
+
+/root/qa numerical/guard review:
+Static QA/evidence review — ACCEPTED only for the completed ET guard + wet numerical slice; not temporal/full-quality acceptance. Source patch SHA-256 matches. The focused logs substantiate 2/2 guard/overwrite and 3/3 preview/wet-oracle passes. The independent reconstruction script is genuinely separate arithmetic over emitted fixture vectors: it recomputes PT eaj/albedo/demand and wet PMET radiation/reference ET, etke, wet etkr=1, strict residue-limited min branch, kecon and Es; JSON records matching values and sensitivities (PT 3.920280751679075e-05 m, PMET 0.001044987596748122 m). Its declared scope is correctly only PT demand and wet PMET attenuation—not drying/sunmap/general PMET.
+
+Guards are directly exercised for NaN/negative raw cv and stale day before branch demand, while the growth test rejects mismatch before mutation and leaves the final seed/context unchanged. Typed deferred preview/bind separation plus the preview test supports the narrow no-provisional-demand claim; it does not prove native/crop temporal sequencing. The reviewed source patch has no apparent persistent provisional ET payload from the earlier diagnostics, only builder-local work before the final bound input.
+
+Evidence custody limitation correctly remains explicit: `et-conformance-final.log` first held an earlier 4-pass/1-fail run and was overwritten by c7ae 5-pass output; the old raw failure is unavailable and is not claimed. Original e176931c numerical RED is retained separately. The conformance stale/overwrite build had an unused-variable warning, so no warning-clean/full-quality assertion should be made from it. Native realization/crop timing, temporal tests (writer still working), broader consumer/final quality, and full regression remain unaccepted.
+
+
+/root/correctness final ET quality drift:
+Static + inspected supplied evidence — final source SHA matches `0814967…`.
+
+Findings: none.
+
+- Delta from accepted `72dd69e…` cut is test-only; production guards and arithmetic are unchanged.
+- Native annual and perennial handoffs now assert bit-exact equality with the finalized same-day ET seed.
+- Extracted native PMET oracle preserves inputs, tuple outputs, wet-branch assertion, and demand arithmetic. `f64::midpoint` and the variable rename are test-only; focused execution confirms tolerance remains satisfied.
+- Corrected Clippy attempts pass, and the final focused/layout run is 12/12 PASS with `DirectDayConstructorInputs=3960` and `DirectDayFrame=15600`.
+
+Verdict: bounded quality-drift verification accepted for SHA `0814967…`. Full-workspace execution remains pending, so this is not full qualification.
+
+/root/qa final ET source/test review:
+Static QA — source/test review accepted, with one evidence gap.
+
+- No source-quality findings. Native annual and perennial handoff assertions now exact-bit match actual native ET demand in `03_tests.rs:571-580`; prior finding is resolved.
+- Focused run `b007fb3f` is authentic: 12/12 passed, including native handoff and layout assertions.
+- `et-final-source.patch` SHA matches `0814967…`; `git diff --check` passes.
+- Missing evidence: `residue-20261129-et-strict-clippy-5.log` lacks command, selected packages, `-D warnings`, and exit status. It cannot independently substantiate the claimed strict-Clippy pass. Capture exact argv and exit0.
+
+Non-blocking: full-workspace run remains in progress and is outside this focused review.
+
+
+/root/qa strict-Clippy evidence fix:
+Static fix verification: accepted. The new custody JSON records exact strict-Clippy argv, final patch SHA, session, and exit 0, closing the evidence gap. No full-suite acceptance.
+
+/root/correctness integration review:
+Static + inspected supplied focused runs — SHA matches `c0af8e9…`.
+
+Findings: none in the five integration fixes.
+
+- Negative ET test now exercises the same complete `f64` validation path used by growth computation; guard coverage is strengthened.
+- Three R5D fixtures now provide matching finalized ET seeds, reflecting the production invariant. The separate mismatch test preserves rejection coverage.
+- M-I binding now pins SC-WATBAL-001 v171’s raw storage/mesh/flux sources, terminal exports, positive clamp, internal operand comparison, mesh delta, and explicit prohibition on reconciled/residual-derived sourcing. This is stronger than the stale wording.
+- No production code changed.
+
+Focused evidence: growth 5/5, temporal 2/2, and strengthened MOFE 3/3 PASS.
+
+Quality status: the current four-package Clippy log fails on unrelated `land_surface_energy_balance_authority_contract.rs:238`; full-suite rerun remains pending. Thus the integration fixes are accepted, but full qualification remains open.
+
+/root/qa integration review:
+Static QA accepted for the five integration repairs only.
+
+Focused tests pass: growth 5/5, MOFE 3/3, temporal 2/2, strengthened MOFE 3/3. The negative-demand guard now exercises the production validation path; all three R5D fixtures align ET seeds with growth demand; M-I contract binding is strengthened.
+
+Pending: strict four-package Clippy and full-suite rerun.
+Parent clarification: four-package Clippy subsequently completed FAIL on the unchanged land-surface-energy test, as recorded above; narrow touched-target checks pass.
+
+
+/root/correctness — active-routing draft static review (original response)
+Static review of draft SHA `14d46a…`.
+
+High — M-I closure is not transactional at the day boundary. In `03_executor.rs::publish_laned_active_day`, each lane row is delivered to `consume_row` and its day frame committed before the outlet row exists. In `04_direct_publication.rs::MofeMiIdentityAccumulator::observe`, TOL-WATBAL-008 is evaluated only when the outlet row calls `finish_day`. Thus an upstream row and frame can be consumed/committed before a later hillslope-total failure. Runner output staging protects final files, but the executor callback and run frame still observe a partial day, contrary to the required pre-publication hillslope residual.
+
+No additional formula defect found beyond the parent’s open missing-evidence, lateral-return, and separated-residual findings:
+- `mm·m²` soil terms and `m³×1000` router terms share the correct numerator basis before division by total area.
+- Clamp is positive; mesh delta and terminal surface outflow are negative.
+- Only terminal solver outflow is external; adjacent solver outflow/inflow are compared as volumes.
+- Raw layer storage, not reconciled storage, feeds the identity.
+- Active surface routing remains protected by the existing DC01 double-feed guard.
+
+Required nonzero clamp/mesh/lateral, unequal geometry, perturbation, reset, and real-consumer vectors remain pending; no draft acceptance.
+
+
+/root/correctness — transactional draft follow-up (original response)
+Static findings:
+
+- High — the positive-source failure is a validator omission, not evidence of a producer imbalance. `01_publication.rs:622-633` computes `soil_balance_m` without adjacent lateral input/output or terminal lateral export. The runner’s canonical local residual includes those terms. The observed residual is exactly the missing terminal lateral volume: `3.438847e-7 m × 100 m² = 3.438847e-5 m³`. Units and timing otherwise align.
+- High — after adding `+Lin-Lout` to the local soil residual, `01_publication.rs:658-665` must not subtract terminal lateral again. A local residual containing terminal `Lout`, followed by the existing explicit terminal-lateral subtraction, would double-count `L_terminal`.
+- High — callback and `commit_day_frame` prefixes are now correctly deferred until validation, but the persistent frame is still mutated beforehand. `03_executor.rs:748-750` publishes erosion intake into downstream `frame.lanes`, and the earlier hydrology transfer publisher mutates downstream transfer state before validation. A closure failure can therefore leave persistent transfer/intake changes despite the transactional comment.
+- Medium — orchestrator and runner now contain separate production implementations of the same WATBAL171 residual. The first draft already diverged on lateral terms. If retained as an intentional independent audit, exact equivalence/perturbation evidence is required to prevent silent contract drift.
+
+Verdict: the original callback/commit portion is structurally repaired, but raw-soil arithmetic and persistent-frame transactionality remain open. No acceptance of unfinished routing vectors.
+
+
+/root/correctness — authority consistency (original response)
+Static — authority consistency review only; no tests run.
+
+- Medium: SC-WATBAL-001.md:84 and line 296 contain malformed OFEROUTE references. Only INV-OFEROUTE-001 through 013 exist. The fake suffixes match former/current source line coordinates:
+  - 280 → Branch and Guard Table row “Active day window and inter-day reset”; correct authority is that row under #branch-and-guard-table, mapped there to INV-OFEROUTE-006 and INV-OFEROUTE-012.
+  - 480 → text inside #tolerance-and-numeric-notes, Rev-27 items (b)–(d); use that named section for router-internal, independent seam-ledger, clamp, and mesh-storage booking. INV-OFEROUTE-006 separately anchors scheme-actual flux booking; INV-OFEROUTE-012 anchors active full-hillslope closure/wiring.
+  - 511 → #tolerance-and-numeric-notes, “Rev 27 mesh-basis conversion”; this is the exact authority for A_lane/(slplen×width) and latqcc booking. No existing invariant ID states that exact conversion, so it must remain a named-section citation rather than being replaced by an approximate invariant.
+
+- No tolerance contradiction found. SC-OFEROUTE-001.md:473 binds a 1e-9 relative router-internal/seam ledger guard. SC-WATBAL-001.md:875, INV-WATBAL-100, its guard map, and the M-I addendum retain the stricter absolute normalized internal-transfer check of <= 1e-11 mm. These are conjunctive checks with different normalization, not alternative regimes; OFEROUTE does not declare its relative threshold exclusive or authorize downstream acceptance to weaken it.
+
+Therefore a 1.09e-11 mm release/injection mismatch still fails the adopted WATBAL bound even if it passes OFEROUTE’s relative check. The malformed citations should be corrected, but they do not alter the accepted physics, signs, or tolerances.
+
+
+/root/qa — captured-step evidence review (original response)
+Static routing evidence review (no source acceptance): no mathematical/source-lineage blocker for the narrowly stated compensated accumulation proposal. CSV SHA f9251423… matches; it has 1,034 records (+ header), fixed width 10 m, and the retained expected-red log is an authentic one-test run/exit100 reaching `active_publication.soil_router_seam`. Source lineage is direct: `kinematic_wave.rs:1469` records scheme-actual `rainfall_excess_step_m2`; `laned_active.rs:807` converts each record by width to m³. Independent JSON uses those m² records in execution order: explicit sequential += exactly reproduces original ledger 24.999134567145344 m³, while `math.fsum` gives 24.999134567145774 m³, changing seam from -1.0906830993917538e-11 to -6.608047442568932e-12 mm under unchanged 1e-11 mm tolerance; endpoints documented contiguous 0..25200 s. The correction scope in package 3321-53 properly replaces (not falls back from) only the actual-source accumulator and resets per solve.
+
+Evidence limits/follow-ups: this proves accumulation sensitivity only for the one-lane positive-source captured path; no code, test green, independent implementation/oracle, reset proof, negative/zero source, multi-lane/width, or consumer/full-regression evidence yet. The raw-attribution note’s terminal-lateral correction is a distinct previously acknowledged accounting correction; do not use these records to claim it validates that law. Require final source to preserve source-m2×width lineage and use a run-local compensated state without altering routing physics/tolerance. ET remains unchanged/not reviewed.
+
+
+/root/correctness — frozen 4f97d3 source review (original response)
+Static — frozen patch hash `4f97d3…b7991cf5`; no tests run.
+
+Findings:
+- High — active multi-lane erosion handoff ordering regressed. 03_executor.rs:694 runs erosion for every lane using the preexisting persistent intake. Upstream erosion is not published until line 753, after all downstream erosion solves have completed. Thus lane N+1 cannot consume lane N’s same-day erosion output, contrary to the comment and prior lane-ordered behavior. The focused tests contain no active multi-lane same-day erosion-handoff assertion.
+- Medium — publication is validated before callbacks, but is not fully transactional across callback/commit failure. Callbacks run at lines 758–760, followed by fallible commits at lines 763–770. commit_day has post-mutation failure points, including storage validation and frost projection at 00_core_frames.rs:1105. Internal lanes/groundwater are restored, but successful callback effects cannot be recalled if a later callback or commit fails. Existing testing proves internal rollback only, not absence/cleanup of partial external publication.
+
+Verified fixes:
+- The original raw-validation HIGH is corrected: rows are staged and the soil/router/adjacent/hillslope checks execute before callbacks.
+- Local soil arithmetic now includes + lateral_in - lateral_out, with terminal lateral exported once; first-lane and adjacent router/lateral guards are present.
+- Raw evidence timing is sound: pre-day state precedes hydrology, lateral transfer is captured from the hydrology producer, and solver injection/inflow/outflow/storage/clamp are captured immediately from the route result.
+- The compensated source ledger accumulates the same per-step scratch.v × dx × dt source, resets per solver run, and changes no forcing, state update, timestep, or tolerance. The supplied independent reconstruction supports the numerical correction.
+- Day failure restores lane and groundwater state. Pre-day R3C ledger initialization and audit counters remain outside rollback, but I found no day-physics mutation outside the restored lane/groundwater surfaces.
+- The malformed WATBAL references are correctly replaced with INV-OFEROUTE-006, INV-OFEROUTE-012, and the named branch/tolerance sections at SC-WATBAL-001.md:84 and line 296.
+
+Residual risk: the new per-day full frame.lanes.clone() rollback snapshot has no runtime-cost evidence. Geometry/clamp/reset/JSONL vectors remain pending as declared.
+Verdict: arithmetic, provenance, ledger, raw-validation, rollback, and citation fixes are statically accepted in their bounded scope; daily routing integration remains blocked by the same-day multi-lane erosion regression.
+
+/root/qa — frozen 4f97d3 slice and custody fix (original final responses)
+Static QA: accepted for the frozen routing slice, with one low-severity custody wording fix.
+- routing-20261129-step-diagnostic-source.patch should describe the CSV as an extracted/reconstructed printed trace record set, not an “exact” captured solver artifact without extraction-script/hash linkage.
+- Kahan source lineage, run-local reset, raw pre-frozen rejection, callback rollback, groundwater preservation, and original-consumer coverage are adequately evidenced for this slice.
+- Focused 27/27 pass is valid; prior 26/27 failed guard log is retained.
+Broader geometry, mesh/clamp, two-day, JSONL, quality, and full-regression acceptance remain pending.
+
+Static custody-fix verification: resolved.
+The artifact now accurately calls the CSV an extracted printed trace and includes a reproducible checker tying both duplicate log blocks to the 1,034 CSV records with hashes and exit 0. Source patch remains unchanged.
+
+
+/root/correctness — callback guarantee clarification (original response)
+Static clarification: no adopted authority requires a generic transactional `FnMut` callback API.
+The bounded fix is sufficient if:
+- All conservation and fallible commit checks complete before any callback.
+- Internal lane/groundwater state rolls back on callback failure.
+- Generic callback side effects are explicitly caller-owned.
+- The production runner stages outputs and removes them on failure, with the cited transaction/cleanup tests retained.
+`INV-WATBAL-100` and OFEROUTE require fail-closed validation before public publication; they prescribe the outcome, not a generic callback transaction mechanism. The runner’s `HillslopeOutputTransaction`, delayed `publish_outputs`, rollback/`Drop` cleanup, and failure tests are the appropriate production guarantee. No new generic callback API is required.
+
+
+/root/correctness — structural fix verification (original response)
+Static — frozen hash `4ffbd5…74c04d`; structural verification only.
+No structural blocker found in the two fixes:
+- Same-day erosion ordering is restored. Each lane now completes erosion and publishes its downstream intake inside the lane-staging loop, before the next lane clones its intake and solves. Any later failure restores the day-start lane snapshot.
+- All fallible row validation and lane commits now precede callbacks. Commit failure invokes the enclosing lane/groundwater rollback with no callback exposure; callback failure likewise restores internal state. Arbitrary callback effects remain caller-owned, consistent with the clarified scope.
+- Supporting extraction/Copy usage introduces no arithmetic or custody change in the retained patch.
+Evidence hold remains: the required active two-lane same-day erosion regression is absent from this cut. The 27 focused passes therefore support surrounding behavior but do not yet close the original HIGH finding. Structural fix accepted pending the dedicated RED/GREEN regression.
+
+
+/root/correctness — dedicated erosion regression verification (original response)
+Static + inspected supplied execution evidence.
+The dedicated regression closes the original HIGH finding.
+- The callback inspects lane 2’s completed DirectDayFrame, not frame.lanes[1] persistent intake.
+- Before that callback, lane 2’s erosion assembly passes erosion_inflow_intake into build_wave1_hourly_plan; positive upstream water constructs hourly Wave1InflowOperands, including upstream sediment, and the resulting plan is solved.
+- Assertions require nonzero upstream solved water and sediment, so the fixture is not satisfied by an empty/default intake.
+- The controlled old-order build fails at the missing completed-day-frame intake; restored ordering passes 1/1, and the active suite passes 7/7.
+The unretained preliminary fixture errors do not weaken this evidence; the retained old-order RED exercises the final valid fixture against the isolated ordering defect.
+Verdict: same-day active two-lane erosion custody and consumption are accepted. Final quality acceptance still awaits the declared strict Clippy run; broader geometry/clamp/reset/JSONL holds remain unchanged.
+
+
+/root/qa — preliminary supported-event authority review (original final response)
+Static preliminary review: authority blockers remain before authoring.
+- Code-10 buried rotation is a new source-intent disposition; ADR-0024 does not already adopt it.
+- Herbicide/silage selectors and existing PL17 compatibility-pool modifiers need explicit non-overlap/disposition.
+- Bind every physical input, especially smrm1 initialization, ridge geometry, tillage factors, operation fields, and cohort identity.
+- Preserve root-update behavior as an explicit noninterference boundary.
+- Add non-tautological weighted/cohort/floor/event-collision/history/preview tests.
+No implementation or lifecycle acceptance.
+
+
+/root/correctness — nonzero clamp acceptance clarification (original response)
+Static: one evidence gap remains.
+- Medium — end-to-end clamp custody is still required. SC-WATBAL171 permits the required properties to be covered across multiple vectors; it does not require every real consumer, or one monolithic case, to have nonzero lateral, mesh, and clamp simultaneously. However, at least one of the three real-consumer reconstructions must carry an actual positive clamp from the solver ledger through the in-runner residual/publication seam. An isolated actual solver-step clamp vector plus synthetic raw-row guard tests and zero-clamp consumer reconstructions does not prove that seam.
+- Roundoff-scale clamp is sufficient. Rev-41 explicitly expects material clamp elimination and retained roundoff-scale clamp. The vector must assert clamp > 0, not merely clamp <= 1e-18, retain its actual value, and independently reconstruct its positive-input contribution under unchanged tolerances.
+- Synthetic positive-clamp rows remain useful only for sign, ownership, and rejection behavior. They must not be counted as actual producer/runtime or real-consumer clamp coverage.
+- The three real consumers may divide other coverage—unequal geometry, lateral export, mesh delta/reset—but all must independently reconstruct their actual operands. Any previously failing required vector remains a hold; a new roundoff-clamp vector cannot replace or erase it.
+Bounded verdict: the proposed combined evidence is acceptable only if the actual solver-step clamp case is carried through and reconstructed by at least one real consumer. Without that join, SC-WATBAL171’s nonzero-clamp requirement remains open. No execution performed.
+
+
+/root/correctness — preliminary supported-event authority review (original response)
+Static — preliminary authority review only; no edits or tests.
+Findings:
+- High — senescence donor wording currently conflates two different laws. Pinned grow.for makes growth and senescence mutually exclusive; it retains vdmx on nonsenescence updates and later subtracts fixed delvd = vdmx*(1-hi)*(1-dropfc)/spriod. Current Rust instead adds daily growth and multiplicatively declines the resulting biomass. Therefore “preserve current growth equations” and the proposed growth-plus-decline vector are not baseline authority. The residue handoff should consume the gross decrement selected by canonical SC-PLANT, but SC-PLANT must first state whether it is retaining the pinned/Chapter 8 law or explicitly superseding it. Existing implementation behavior cannot supply that authority.
+- High — silage has an explicit authority conflict. Chapter 8 §8.3.1.2 says the silage management option removes all above-ground biomass, while pinned ptgra.for:210-232 retains either 5% or the below-cut-height fraction as standing residue. Baseline migration direction supports adopting the later pinned algorithm, but the amendment must explicitly identify and supersede the Chapter text through an ADR-0024 source-intent adjudication. It is not already adopted. The cuthgt(nowcrp) lookup is a well-supported indexing defect: cuthgt is plant-ID indexed and the active plant is itype(nowcrp,iplane). That correction is routine canonical adjudication, not a new model. Zero-biomass silage must also state whether termination/reset occurs; the source warning branch does not terminate, while the proposal is ambiguous.
+- High — modern-10 conserves mass and identities only for ground/buried cohorts; standing parameter identity remains unspecified. Installing imported identity in cohort 1 while leaving standing mass unchanged can relabel the preexisting standing pool because current INV-RESIDUE-024 and baseline decomposition use iresd(1) for standing decay. Herbicide and silage similarly add current-crop biomass to standing without defining its residue identity. Canonical text must explicitly preserve/select standing identity or ratify a named shared-identity approximation. This is a real unresolved custody choice, unlike the uniquely supported ground/buried rotation.
+- Medium — buried decay must reconcile existing INV-RESIDUE-002/003. Chapter 9 names a buried environmental factor; baseline currently assigns benvin=fenvin and then happens to reuse the flat exponential for smrm. The amendment should retain a named buried-environment surface, even if the adopted baseline producer makes it numerically equal to flat, or explicitly amend the invariant to ratify the alias. “Reuse flat environment” alone silently weakens current authority.
+- Medium — root noninterference needs an executable boundary. ptgra transfers rtm15 and then zeros live-root state; harvest has a separate root rotation. An above-ground-only implementation must either leave all root fields untouched or invoke the existing root handler exactly once before reset. It cannot use “root qualification remains separate” to permit a generic termination reset that deletes live roots.
+- Medium — the compatibility surface pool needs consumer-level precedence, not only a statement that it is nonphysical. Once terminal_line[1] seeds physical buried B, the same value cannot independently seed/update cropland surface S, frost depth, cover, ET, or management transfers. Canonical text should make S derived/quarantined for this regime and require an initial-nonzero-smrm1 vector proving buried mass does not become surface inventory.
+- Medium — exact geometry binding remains incomplete. Current projection’s rspace<=0 → 1 and width<=rspace handling does not reproduce all pinned infile.for:1385-1423 branches, notably zero-width behavior by rill type/model. The contract must consume a baseline-normalized effective width or name the complete normalization; raw aliases plus the current shortened helper are insufficient.
+Supported portions:
+- Initial B=[smrm1,0,0], separate root seed, cohort identity, weighted G=wI+(1-w)R, ordinary-tillage burial closure, burn/cut/removal ordering, modern-11 removal, and numerical-floor ledgers are source-supported.
+- Harvest history as valid crop-instance vdmx—the last nonsenescence update, not a maximum—is supported. Y=hia·vdmx, D=V-Y, p=cuthgt/hmax, exact donor closure, pre/post-senescence rotation distinction, and post-ET visibility are supported, with missing history and impossible yield failing closed.
+- Herbicide’s full live-aboveground-to-standing transfer is supported by both Chapter 8 and pinned source.
+- Modern-10 ground/buried mass correction is a legitimate new ADR-0024 adjudication: rotate old G/B and identities first, preserve the merged-oldest convention, then add resad and separately ledger the explicit 1e-5 numerical seed. The baseline ordering otherwise loses/relabels old custody. This is not a new physical law, but it is not yet canonical authority.
+- Codes 12/13 remain the genuine unresolved algorithmic choices and should stay unsupported.
+
+
+2026-11-30 /root/correctness — final ee18 source review (Static)
+Disposition: approve the bounded routing/raw-storage/represented-interval repair. No source blocker remains in this cut.
+Frozen patch ee18cb62cf87cdaa54106ee8f609fed0e4cc0e5ee7d51ef0b203818689223ee5 against36c97783. Reviewed guarded IEEE predecessor, shared intervals, compensated actual source/outflow, raw pre-custody/guards, unequal raw-vs-reconciled bit discriminator, canonical status-only amendments. Full regression and A0/BEI holds not waived.
+
+2026-11-30 /root/qa — exact-cut custody fix verification (Static)
+Exact d5dd8097cfc176a77c3738a77caa96c17b920266 numerical-evidence custody is verified and accepted; all eight reconstruction artifacts pass.
+The test-only r7h snapshot fixture change is appropriate. Final package QA remains conditional on its focused checks and full rerun, since the completed exact-head full run contains that one newly exposed fixture failure.
+Parent count clarification: d5dd82 failures comprise81 previously recorded assurance failures plus1 new fixture failure, not82 inherited failures.
+
+2026-11-30 /root/correctness — R7H fixture fix verification (Static)
+No findings in the targeted fixture migration. It clones the same replacement_layer already supplied to percolation/subsurface, preserves0.123m and expected success, and adds a bit-exact raw-pre assertion. Focused1/1, strict Clippy and format PASS; all eight d5dd reconstructions and trace reconstruction PASS. Approve this test-only migration; exact-checkpoint full rerun remains required, inherited assurance/advisory holds separate.
+
+
+2026-11-30 /root/correctness — terminal exact-checkpoint condition (Static)
+No material findings. The remaining exact-checkpoint condition is closed for765a3f72078cd24fa4e5dc4c92aa9f8020325e9f. Inspected2446 run/2365 pass/81 fail/33 skipped in313.326s, zero new failures and three original consumers resolved; all nine final reconstruction artifacts pass (eight consumer vectors plus interval trace). Trace has eight cases/four positive clamps, max router4.61e-13mm/seam3.50e-12mm,3600s active/108000s terminal. Only source delta fromd5dd is accepted R7H fixture snapshot binding. Commands not rerun by reviewer. Approve bounded repair;81 assurance/A0 draft/BEI3/nine advisories/unadopted event-growth-root-identity scope remain broader holds.
+
+2026-11-30 /root/qa — terminal acceptance (Static)
+Final exact-head condition CLOSED at765a3f72078cd24fa4e5dc4c92aa9f8020325e9f. Verified clean-head full log,2446/2365PASS/81FAIL/33skipped,313.326s, exit100 correctly not called green; comparison proveszero new failures and targeted three resolutions. Final trace binds log SHAecc239be5e19b5352bb2803cb717fcf8ba5d9eb9816ea63425371eac2187db35 and script hash, all eight final reconstructions pass. Accept bounded routing interval and snapshot-fixture repair. No new QA finding; this is not broad package or release qualification. A0/BEI/assurance and event-growth-standing-identity holds unchanged.

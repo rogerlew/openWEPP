@@ -1,0 +1,54 @@
+[
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "cargo",
+      "run",
+      "-q",
+      "-p",
+      "openwepp-assurance",
+      "--",
+      "amend",
+      "adopt-report-source",
+      "--report",
+      "native-forest-canopy-phenology-evaluation",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-PLANT-001.md",
+      "--if-generation",
+      "d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f",
+      "--check"
+    ],
+    "exit": 0,
+    "seconds": 18.10932207107544,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-adopt-check.log"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "cargo",
+      "run",
+      "-q",
+      "-p",
+      "openwepp-assurance",
+      "--",
+      "amend",
+      "adopt-report-source",
+      "--report",
+      "native-forest-canopy-phenology-evaluation",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-PLANT-001.md",
+      "--if-generation",
+      "d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f",
+      "--apply"
+    ],
+    "exit": 0,
+    "seconds": 20.053959608078003,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-adopt-apply.log"
+  }
+]

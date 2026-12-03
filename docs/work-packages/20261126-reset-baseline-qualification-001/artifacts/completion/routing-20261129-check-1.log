@@ -1,0 +1,26 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:809:61
+    |
+809 |         let mut pre_day_water_balances = Vec::with_capacity(lane_count);
+    |                                                             ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:810:57
+    |
+810 |         let mut outgoing_transfers = Vec::with_capacity(lane_count);
+    |                                                         ^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find value `lane_count` in this scope
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:811:55
+    |
+811 |         let mut routing_evidence = Vec::with_capacity(lane_count);
+    |                                                       ^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors
+development-cache: allocated 474435584 after build, 474435584 after budget closeout bytes

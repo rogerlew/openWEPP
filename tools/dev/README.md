@@ -292,8 +292,14 @@ Create the ignored repository virtual environment with the pinned Nix Python:
 
 ```bash
 uv venv .venv --python "$(command -v python3.12)"
-uv pip sync tools/owcmp/requirements.lock.txt
+uv pip sync tools/dev/requirements-validation.lock.txt
 ```
+
+The Linux/Python 3.12 validation lock includes the pandas/NumPy imports used by
+historical diagnostic tests as well as comparator PyArrow. The narrower
+`tools/owcmp/requirements.lock.txt` is sufficient for comparator-only use, not
+the full workspace correctness profile. The validation pins were recovered from
+the existing development environment; this does not change Cargo dependencies.
 
 ## Optimization Experiments
 

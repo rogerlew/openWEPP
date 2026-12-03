@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/reset-python
+  scratch: /tmp/openwepp-roger-reset-python
+  cache:   /workdir/.cache/openwepp
+Resolved 1 package in 171ms
+Downloading pyarrow (45.5MiB)
+ Downloaded pyarrow
+Prepared 1 package in 645ms
+Installed 1 package in 8ms
+ + pyarrow==22.0.0

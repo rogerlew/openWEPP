@@ -1,0 +1,17 @@
+{
+  "diagnostic_case": "/workdir/.cache/ow-d202/erod16_wave1_p4_1795738463872083636",
+  "all_five_inputs_byte_identical_to_original_failure": true,
+  "input_comparison": {
+    "p4.man": true,
+    "p4.slp": true,
+    "p4.sol": true,
+    "p4.run.toml": true,
+    "p4.cli": true
+  },
+  "published_or_staged_output_files": [],
+  "test_exit_code": 101,
+  "executed_tests": 1,
+  "diagnostic_runtime_seconds": 0.13,
+  "unchanged_failure_residual_mm": 5.6262533965067973e-08,
+  "original_source_restored": true
+}

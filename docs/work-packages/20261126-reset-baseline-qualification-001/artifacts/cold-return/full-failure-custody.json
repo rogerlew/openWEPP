@@ -1,0 +1,11 @@
+{
+  "binary": "/workdir/.cache/openwepp/r0-cold-return-d2988ebf8/failed-diagnostic-unit-test",
+  "binary_sha256": "e9a9cfa692d75d44a3beef9845540e146e5de9731d073bcf0e90f74f2cca7e7f",
+  "source_base": "d2988ebf8210e3d0a78e4c1e0771306862122881",
+  "source_patch": "corrected-source.patch",
+  "input": "compiled calendar_input() and DirectRunFrame::skeleton in 03_executor.rs cqr_executor_tests",
+  "test": "direct_runtime::cqr_executor_tests::cqr_day_execution_failure_enriches_aggregate_storage_context",
+  "exit": 100,
+  "summary": "1301 passed, 1 failed, 1108 not run, 33 skipped",
+  "failure": "MissingDirectUpstream: runner frost pre-day authority"
+}

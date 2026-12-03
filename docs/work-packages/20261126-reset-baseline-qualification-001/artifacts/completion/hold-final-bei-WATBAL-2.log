@@ -1,0 +1,2 @@
+PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 82 binding exposure row(s), 18 science-review-follow-on row(s) not yet consolidated
+strict mode: deferred rows are not-consolidated; failing completion gate

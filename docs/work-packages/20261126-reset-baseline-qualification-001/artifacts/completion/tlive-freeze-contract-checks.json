@@ -1,0 +1,68 @@
+[
+  {
+    "domain": "PLANT",
+    "check": "units",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "domain": "PLANT",
+    "check": "bei",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+    ],
+    "exit_code": 1
+  },
+  {
+    "domain": "RUNOFFPART",
+    "check": "units",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "domain": "RUNOFFPART",
+    "check": "bei",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "domain": "WATBAL",
+    "check": "units",
+    "argv": [
+      ".venv/bin/python",
+      "tools/release/check_sc_unit_compliance.py",
+      "--path",
+      "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+    ],
+    "exit_code": 0
+  },
+  {
+    "domain": "WATBAL",
+    "check": "bei",
+    "argv": [
+      ".venv/bin/python",
+      "tools/check_sc_binding_exposure.py",
+      "--strict",
+      "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+    ],
+    "exit_code": 1
+  }
+]

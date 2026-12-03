@@ -1,0 +1,71 @@
+{
+  "build_environment": {
+    "cargo_Vv": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)\nrelease: 1.95.0\ncommit-hash: f2d3ce0bd7f24a49f8f72d9000448f8838c4e850\ncommit-date: 2026-03-21\nhost: x86_64-unknown-linux-gnu\nlibgit2: 1.9.2 (sys:0.20.4 vendored)\nlibcurl: 8.21.0 (sys:0.4.83+curl-8.15.0 system ssl:OpenSSL/3.6.3)\nos: Ubuntu 26.4.0 (resolute) [64-bit]\n",
+    "rustc_Vv": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+    "cargo_path": "/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo",
+    "rustc_path": "/nix/store/m4hrdkg9ypcw8y1banfc26q3f27kfqvb-rustc-wrapper-1.95.0/bin/rustc",
+    "nix": {
+      "OPENWEPP_NIX_TOOLCHAIN_ID": "8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49",
+      "OPENWEPP_NIX_STAGED_INPUT": "/workdir/.cache/openwepp/nix-toolchains/sources/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49",
+      "OPENWEPP_NIX_PROFILE": "/home/roger/.local/state/openwepp/nix/profiles/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49"
+    },
+    "input_sha256": {
+      "tools/dev/legacy-target-inventory.py": "478612a0662913b02c8bb14c6c416231b85a20dbbe607391bd74ba9c248926e0",
+      "tools/dev/develop": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a",
+      "tools/dev/check-contracts": "54a1ef1415ccd557ff4023717c991a5878daa0a663e6e05b5c635646cc301e0c",
+      "tools/dev/interactive-cargo.bash": "f78e5536182fbac42f0465ffed51a2a627815c723cd0fb792285340943dacb01",
+      "tools/dev/openwepp-env": "6e9b32bb421ccc332f13dfb4288b77c8c1286673fd05e6754783851747fe93cd",
+      "tools/dev/validation-target.py": "7d2927ed9b9d78bed9b7800cef4fbdee9096f72552bb7b08a349f98631898773",
+      "tools/dev/default-cargo.py": "ba37c457a59ea58e0bf28cdf39a64dfaf4214d6728d8f92a8840151a80cefb83",
+      "tools/dev/development-cache.py": "8b29cbca62ea7cb628ae753374ae5dae2cf17adcb3139c2ea0f8b96cbe00cddf",
+      "tools/dev/heavy": "a7f54c0f134dbc72195a4a61fa48980af14a43a800c97175bbdd8f305dafd1e7",
+      "tools/dev/requirements-validation.lock.txt": "7be14c1eec01ffcfe408b7eb87bb36e74434b069bbf619fe1d6cf1482f961a84",
+      "tools/dev/nix-lifecycle": "255e9026da444ebb2084470d30083da729cc04d35ad2efa4c88d8b01a4868664",
+      "tools/dev/check-nix-tooling": "9b092dd5ba989c5e613a5531fca8608859054f2567e5934478d0d7c86cff6ae1",
+      "tools/dev/storage-inventory.py": "29eef0c4d364e4c1a8f6c88a62964dc3570d4aeb6313fb14a17df1d9a845e84a",
+      "tools/dev/README.md": "8dab36f7dfd0a01170d400285e7cf886805e456aac78c56d4da6fa462a643835",
+      "tools/dev/check-host": "d82cd527427e7997a007161fc38e4c3f26b3d30300dac6ce060b409cc7dfe809",
+      "tools/dev/cargo-target-retirement.py": "27f0b5940d7df2677024e0e49af3123cc52595d0379bac0a5a410cabc48120ac",
+      "tools/dev/__pycache__/legacy-target-inventory.cpython-312.pyc": "617113a5b753e8c243387c6d55a24d406155b78f3ec7a35cadffb01f3300fc65",
+      "tools/dev/__pycache__/storage-inventory.cpython-312.pyc": "80f9bb317a64fbcd973d2ba87937e442a5488a8d3aa4500861ae9ce637b76b1c",
+      "tools/dev/__pycache__/validation-target.cpython-312.pyc": "7e30088c6aed0273bca357b982ca4c9d0c0943bc7170cace51094850ad834403",
+      "tools/dev/__pycache__/default-cargo.cpython-312.pyc": "c51dbeb8b095ca2adf7b08cd9de222b96c9393916fb789cb54054fbfd227d95b",
+      "tools/dev/tests/target-claim-test": "7d35c8437a138786bb3ff6ae588a2d3022f181121207e41d485e0e00422095dc",
+      "tools/dev/tests/cargo-target-retirement-test.py": "f9e4d530a1cd2e8ce992cfcc7332e50d0d3d2106ad7ad9a33090699bf94de0c6",
+      "tools/dev/tests/storage-inventory-test.py": "d809fed5393f70fd66a5e3549966574bdf561da8d3ff4c54c1ea03b54ce2d9e0",
+      "tools/dev/tests/development-cache-test.py": "31e140b846c37287b76e6424f44632491b56ce6db0e720f0919cf6e818c53821",
+      "tools/dev/tests/validation-target-test.py": "9130cdf7ea7df60d3d819a6b475777feb85a767f42bcd5e0a8c45b472e7a1f82",
+      "tools/dev/tests/nix-lifecycle-test": "a2c706c4dfde97651283556a3866ffb6efa93ce3f7f42eee98e6421cded8fdd0",
+      "tools/dev/tests/routine-scratch-test.py": "9286fe88d12cf18b207995fe2d98e5482994f0edb22bd8fa4756d3373e41c29a",
+      "tools/dev/tests/legacy-target-inventory-test.py": "251e1ef80f89b79a80ff8136eebe06a4706c8e6a2831e10db543304ae07d1126",
+      "tools/dev/nix-toolchain/flake.nix": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb",
+      "tools/dev/nix-toolchain/flake.lock": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6",
+      "tools/dev/systemd/openwepp-routine-prune.timer": "96dd5b3ea538e73165b38ff4dc4dfc63c45c323f7d6697cabc3d0b314f779dbe",
+      "tools/dev/systemd/openwepp-storage-inventory.service": "e2f4e3b5673f3c49299b6127d4d92982a5baeb8fa020028b3d96b272bdee3c4e",
+      "tools/dev/systemd/openwepp-nix-prune.timer": "962bf2c4cab1a59710a023b99c6480b92afbd40e9ae0ad79f66ebbdce7350174",
+      "tools/dev/systemd/openwepp-routine-prune.service": "2ab9aeb96dbcbc3978f49546a96f1e79f28689ecdad585892a1a463f40463252",
+      "tools/dev/systemd/openwepp-nix-prune.service": "06956f10b79e92622f4d9123b72c07464fd0f46b08679a59c69fb808b2b17fa9",
+      "tools/dev/systemd/openwepp-storage-inventory.timer": "eb4643a9adbe2621eb40fa77ab679c61d12aba9dbd34f73d3705b1fcd5aa7927"
+    }
+  },
+  "source_commit": "62dff1145aa6e59aa273617e2e3e608131f4899f",
+  "argv": [
+    "tools/dev/heavy",
+    "cargo",
+    "test",
+    "--release",
+    "--no-run",
+    "--lib",
+    "-p",
+    "openwepp-runner",
+    "--message-format=json"
+  ],
+  "exit_code": 0,
+  "jsonl_sha256": "1e700e19c2b332aa0bdd5c8639a632abf7a533af40c2b373adc420766590ff04",
+  "binary_sha256": {
+    "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_runner-815805874adf96cd": "e39f6c8988025b84c17b2985c9c56d5ac35a2e3ea7ed8b7d25c633b02326d331"
+  },
+  "cargo_target_dir": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+  "tmpdir": "/workdir/.cache/ow-cold",
+  "cargo_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+}

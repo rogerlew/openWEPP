@@ -1,0 +1,17 @@
+cwd: /workdir/openWEPP-ecohydrology-reset
+source: 0046f9c49bf6c5ea4abf3a1b94353dc3746e0b5d
+argv: tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239 TMPDIR=/workdir/.cache/ow-cold bash -c export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib; exec tools/dev/heavy cargo nextest run --locked -p openwepp-runner r0_unchanged_p61_and_p102_parser_admission_projects_full_available_spans
+start: 2026-11-30T18:16:33Z
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.00s
+────────────
+ Nextest run ID 98b9e98f-b8be-48e9-8d99-f42c6125d64a with nextest profile: default
+    Starting 1 test across 14 binaries (272 tests skipped)
+────────────
+     Summary [   0.039s] 1 test run: 1 passed, 272 skipped
+exit: 0
+end: 2026-11-30T18:16:37Z

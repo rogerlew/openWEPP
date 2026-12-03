@@ -1,0 +1,53 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.40s
+────────────
+ Nextest run ID b2608ff5-991d-4910-84d1-1f3aa377fd0e with nextest profile: default
+    Starting 1 test across 1 binary (553 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 553 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads' (562601) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:712:53:
+    called `Result::unwrap()` on an `Err` value: DirectDomainViolation { field: "no_irs.strict_v1_binding" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 553 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads
+  stdout ───
+
+    running 1 test
+    test direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 553 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::no_irs_cap::tests::strict_v1_callbacks_bind_only_audited_daily_producer_payloads' (562601) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:712:53:
+    called `Result::unwrap()` on an `Err` value: DirectDomainViolation { field: "no_irs.strict_v1_binding" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+
+EXIT=100

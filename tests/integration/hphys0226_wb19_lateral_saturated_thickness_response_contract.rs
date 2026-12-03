@@ -19,6 +19,7 @@ fn lateral_flow(theta_m: f64) -> f64 {
     let identity = DirectRunIdentity::new(1, 1, 1, 1).expect("valid identity");
     let mut day = DirectDayFrame::seed(identity, 0, 0).expect("valid day");
     day.percolation_shadow_projection = Some(DirectPercolationShadowProjection {
+        interleaved_ledger: None,
         lane_index: 0,
         day_index: 0,
         soil_water_before_m: 2.0,

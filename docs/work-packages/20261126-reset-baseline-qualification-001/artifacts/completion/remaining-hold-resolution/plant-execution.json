@@ -1,0 +1,45 @@
+[
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "--test",
+      "canopy_litter_external_boundary_contract"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "seconds": 1.3589065074920654,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-boundary.log",
+    "plant_sha256": "8920f20868fb62a633e83499eafd476914e6e2f77563d224538158a495c3cc2b"
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "-p",
+      "openwepp-runner",
+      "--lib",
+      "-E",
+      "test(native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed) | test(native_forest_runtime_authority_rejects_gaps_and_stays_active_across_years)"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "seconds": 1.3136427402496338,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-builder.log",
+    "plant_sha256": "8920f20868fb62a633e83499eafd476914e6e2f77563d224538158a495c3cc2b"
+  }
+]

@@ -1,0 +1,14 @@
+argv: ["tools/dev/develop", "env", "OPENWEPP_ROUTING_STEP_LEDGER_CAPTURE=1", "OPENWEPP_ROUTING_RAW_CAPTURE_DIR=/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-interval-capture-1afa2e180d7d46f7810dd52c7384cb95", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -E \"test(upstream_pulse_clamp_diagnostic) | test(kinematic_wave) | test(raw_pre_liquid_separates)\" --locked --no-fail-fast"]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.04s
+────────────
+ Nextest run ID 625c424d-d0af-4ec7-9f1d-1794a2d9ddab with nextest profile: default
+    Starting 35 tests across 1 binary (484 tests skipped)
+────────────
+     Summary [   0.581s] 35 tests run: 35 passed, 484 skipped
+
+exit: 0

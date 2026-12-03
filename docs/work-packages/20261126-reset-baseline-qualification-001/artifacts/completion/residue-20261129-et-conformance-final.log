@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.01s
+────────────
+ Nextest run ID c7ae3f1a-b134-4c4a-ac06-64320de335a1 with nextest profile: default
+    Starting 5 tests across 15 binaries (771 tests skipped)
+       START [         ] (1/5) openwepp-hillslope-orchestrator direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation
+
+running 1 test
+test direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (1/5) openwepp-hillslope-orchestrator direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_not_canopy_controls_manual_attenuation
+       START [         ] (2/5) openwepp-hillslope-orchestrator direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_snapshot_is_required_even_when_mass_is_zero
+
+running 1 test
+test direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_snapshot_is_required_even_when_mass_is_zero ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (2/5) openwepp-hillslope-orchestrator direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::residue_mass_snapshot_is_required_even_when_mass_is_zero
+       START [         ] (3/5) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed
+
+running 1 test
+test direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (3/5) openwepp-hillslope-orchestrator direct_runtime::growth::cqr_row6_growth_tests::active_growth_rejects_a_demand_that_would_overwrite_final_et_seed
+       START [         ] (4/5) openwepp-runner hillslope::tests::runner_builder_pmet_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+
+running 1 test
+PMET low: rad_ly=200 tmax_c=12 tmin_c=2 wind_m_s=3 cv=0.00002 finalcv=0.00002 eaj=0.9512199122540304 reference_albedo=.77 etorc=1.4663546803199459 etke=1.1471969781997198 etkr=1 kcmax=1.2 resint=0 kecon=1.1414638947048363 es=0.0016737909244166705
+PMET high: rad_ly=200 tmax_c=12 tmin_c=2 wind_m_s=3 cv=1.9580756284922163 finalcv=1.9580756284922163 eaj=0.3573506328924396 reference_albedo=.77 etorc=1.4663546803199459 etke=1.1471969781997198 etkr=1 kcmax=1.2 resint=0 kecon=0.4288207594709275 es=0.0006288033276685483
+test hillslope::tests::runner_builder_pmet_residue_mass_matches_independent_baseline_oracle_and_growth_handoff ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.01s
+
+        PASS [   0.011s] (4/5) openwepp-runner hillslope::tests::runner_builder_pmet_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+       START [         ] (5/5) openwepp-runner hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+
+running 1 test
+PT fixed rad_ly=200 tmax_c=12 tmin_c=2 lai=0.1 salb=.20; low cv=0 finalcv=0.00002 eaj=0.9512199122540304 albedo=0.2014634026323791 demand=0.0017571137627778097; high cv=2 finalcv=1.9580756284922163 eaj=0.3573506328924396 albedo=0.2192794810132268 demand=0.001717910955261019
+test hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.00s
+
+        PASS [   0.008s] (5/5) openwepp-runner hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+────────────
+     Summary [   0.034s] 5 tests run: 5 passed, 771 skipped

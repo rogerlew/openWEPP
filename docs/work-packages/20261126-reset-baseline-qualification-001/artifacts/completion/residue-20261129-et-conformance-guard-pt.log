@@ -1,0 +1,43 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: function `baseline_svp_kpa` is never used
+   --> crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:119:4
+    |
+119 | fn baseline_svp_kpa(temperature_c: f64) -> f64 {
+    |    ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.95s
+────────────
+ Nextest run ID 9b594a53-7429-4e05-9a84-016348dbf22d with nextest profile: default
+    Starting 2 tests across 14 binaries (265 tests skipped)
+       START [         ] (1/2) openwepp-runner hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+
+running 1 test
+PT fixed rad_ly=200 tmax_c=12 tmin_c=2 lai=2 salb=.20; low cv=0 finalcv=0.00002 eaj=0.951229424500714 albedo=0.2014631172649786 demand=0.0017571143907051815; high cv=2 finalcv=1.9580756284922163 eaj=0.3499377491111553 albedo=0.21950186752666537 demand=0.001717421612124202
+
+thread 'hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff' (467938) panicked at crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs:89:5:
+PT low independent demand: expected 1.757114390705181e-3, observed 1.757113762777810e-3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff ... FAILED
+
+failures:
+
+failures:
+    hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.00s
+
+        FAIL [   0.009s] (1/2) openwepp-runner hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.010s] 1/2 tests run: 0 passed, 1 failed, 265 skipped
+        FAIL [   0.009s] (1/2) openwepp-runner hillslope::tests::runner_builder_pt_residue_mass_matches_independent_baseline_oracle_and_growth_handoff
+warning: 1/2 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

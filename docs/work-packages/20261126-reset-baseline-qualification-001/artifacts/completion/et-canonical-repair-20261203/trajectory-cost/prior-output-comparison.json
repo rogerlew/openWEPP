@@ -1,0 +1,8 @@
+{
+  "prior": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/full-trajectory-cost-20261203/trajectory-cost-outputs/warmup/trajectory.water-balance.jsonl",
+  "current": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/trajectory-cost/trajectory-cost-outputs/warmup/trajectory.water-balance.jsonl",
+  "all_bytes_identical": true,
+  "prior_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+  "current_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd",
+  "rows": 2191
+}

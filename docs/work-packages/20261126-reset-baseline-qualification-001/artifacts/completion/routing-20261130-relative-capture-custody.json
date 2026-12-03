@@ -1,0 +1,92 @@
+[
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/positive-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/unequal-two-day-reset.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "700a5bc1ded57ef8acd9455a4708626aa8d5e001b2520e0075e6208eafefbc98"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/zero-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-30417c9c98a74d68804c45e4a3b31920/zero-source-publication.api-rows.jsonl",
+    "sha256": "b24fe7d806cb53a718558e79a468b59c99aff314deea4888f22a391b55d768a2"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-39cd7bbcbb544089850dc3b37f16d0a4/positive-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-39cd7bbcbb544089850dc3b37f16d0a4/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-39cd7bbcbb544089850dc3b37f16d0a4/unequal-two-day-reset.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-39cd7bbcbb544089850dc3b37f16d0a4/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "700a5bc1ded57ef8acd9455a4708626aa8d5e001b2520e0075e6208eafefbc98"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-39cd7bbcbb544089850dc3b37f16d0a4/zero-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-39cd7bbcbb544089850dc3b37f16d0a4/zero-source-publication.api-rows.jsonl",
+    "sha256": "b24fe7d806cb53a718558e79a468b59c99aff314deea4888f22a391b55d768a2"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-b8daf9248cbe49d1b246c5ff78b6e020/positive-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-b8daf9248cbe49d1b246c5ff78b6e020/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-b8daf9248cbe49d1b246c5ff78b6e020/unequal-two-day-reset.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-b8daf9248cbe49d1b246c5ff78b6e020/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "700a5bc1ded57ef8acd9455a4708626aa8d5e001b2520e0075e6208eafefbc98"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-b8daf9248cbe49d1b246c5ff78b6e020/zero-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-b8daf9248cbe49d1b246c5ff78b6e020/zero-source-publication.api-rows.jsonl",
+    "sha256": "b24fe7d806cb53a718558e79a468b59c99aff314deea4888f22a391b55d768a2"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-cargotest-8f27914a2fba4e3ea5c79dd3010a8f4b/positive-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-cargotest-8f27914a2fba4e3ea5c79dd3010a8f4b/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-cargotest-8f27914a2fba4e3ea5c79dd3010a8f4b/unequal-two-day-reset.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-cargotest-8f27914a2fba4e3ea5c79dd3010a8f4b/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "700a5bc1ded57ef8acd9455a4708626aa8d5e001b2520e0075e6208eafefbc98"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-cargotest-8f27914a2fba4e3ea5c79dd3010a8f4b/zero-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-cargotest-8f27914a2fba4e3ea5c79dd3010a8f4b/zero-source-publication.api-rows.jsonl",
+    "sha256": "b24fe7d806cb53a718558e79a468b59c99aff314deea4888f22a391b55d768a2"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-direct-52958cc80d0d4351a003b0899af1550b/positive-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-direct-52958cc80d0d4351a003b0899af1550b/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-direct-52958cc80d0d4351a003b0899af1550b/unequal-two-day-reset.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-direct-52958cc80d0d4351a003b0899af1550b/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "700a5bc1ded57ef8acd9455a4708626aa8d5e001b2520e0075e6208eafefbc98"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-direct-52958cc80d0d4351a003b0899af1550b/zero-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-direct-52958cc80d0d4351a003b0899af1550b/zero-source-publication.api-rows.jsonl",
+    "sha256": "b24fe7d806cb53a718558e79a468b59c99aff314deea4888f22a391b55d768a2"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-final-cdbc9b84460d446ba529a077e9860fb4/positive-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-final-cdbc9b84460d446ba529a077e9860fb4/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-final-cdbc9b84460d446ba529a077e9860fb4/unequal-two-day-reset.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-final-cdbc9b84460d446ba529a077e9860fb4/unequal-two-day-reset.api-rows.jsonl",
+    "sha256": "700a5bc1ded57ef8acd9455a4708626aa8d5e001b2520e0075e6208eafefbc98"
+  },
+  {
+    "original": "crates/openwepp-hillslope-orchestrator/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-raw-capture-final-cdbc9b84460d446ba529a077e9860fb4/zero-source-publication.api-rows.jsonl",
+    "retained": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/relative-capture-attempts/routing-raw-capture-final-cdbc9b84460d446ba529a077e9860fb4/zero-source-publication.api-rows.jsonl",
+    "sha256": "b24fe7d806cb53a718558e79a468b59c99aff314deea4888f22a391b55d768a2"
+  }
+]

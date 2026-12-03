@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=batch: runner selected startup/cold/compat/WCF/retry/sourceguard; orchestrator residue helpers; grid; five snow-contract targets
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 8d464046-f0c9-4310-8de7-c63926226280 with nextest profile: default
+    Starting 6 tests across 14 binaries (288 tests skipped)
+        FAIL [   0.007s] (1/6) openwepp-runner hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 207 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection' (2992301) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:314:5:
+    same-day direct snow projection must not insulate the same day's frost solve
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 5 tests still running
+────────────
+     Summary [   0.027s] 6 tests run: 5 passed, 1 failed, 288 skipped
+        FAIL [   0.007s] (1/6) openwepp-runner hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 207 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection' (2992301) panicked at crates/openwepp-runner/src/hillslope/tests03/direct_publication_source_guards.rs:314:5:
+    same-day direct snow projection must not insulate the same day's frost solve
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,11 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing_trace_extraction_check.py",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261129-step-records-24f9835dc5dd4c4698c4f3a6324aa9b6.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261129-positive-source-step-records-r2.csv"
+  ],
+  "exit": 0,
+  "stdout": "{\n  \"evidence\": \"CSV is an extracted printed trace, not a serialized solver artifact or complete source patch\",\n  \"log\": \"docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261129-step-records-24f9835dc5dd4c4698c4f3a6324aa9b6.log\",\n  \"log_sha256\": \"bef3ea7ca3b54c1cf1670e7f17cd17a20cbea0d49c7f9d8aed998786f914f1b6\",\n  \"csv\": \"docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261129-positive-source-step-records-r2.csv\",\n  \"csv_sha256\": \"f9251423866f3767afa2dbf207ac1a0e44686a80a5a5a5020d3de9fbca8b1050\",\n  \"printed_records\": 2068,\n  \"csv_records\": 1034,\n  \"both_printed_blocks_match_csv_field_strings\": true\n}\n",
+  "stderr": ""
+}

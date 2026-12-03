@@ -1,0 +1,22 @@
+{
+  "evidence": "independent Python explicit sequential += versus math.fsum of retained actual m2 step sources",
+  "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.2.0]",
+  "correction": "Earlier JSON mislabeled built-in sum as naive; modern Python sum has improved float summation. Explicit fold below replaces that interpretation. Earlier artifact retained.",
+  "input": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-20261129-positive-source-step-records-r2.csv",
+  "sha256": "f9251423866f3767afa2dbf207ac1a0e44686a80a5a5a5020d3de9fbca8b1050",
+  "steps": 1034,
+  "width_m": 10.0,
+  "area_m2": 100.0,
+  "observed_soil_release_m3": 24.999134567146434,
+  "observed_original_ledger_m3": 24.999134567145344,
+  "sequential_step_sum_m3": 24.999134567145344,
+  "fsum_step_sum_m3": 24.999134567145774,
+  "sequential_seam_mm": -1.0906830993917538e-11,
+  "fsum_seam_mm": -6.608047442568932e-12,
+  "duration_fsum_s": 25199.999999999905,
+  "window_start_s": 0.0,
+  "window_end_s": 25200.0,
+  "contiguous": true,
+  "tol007_mm": 1e-11,
+  "fsum_seam_pass": true
+}

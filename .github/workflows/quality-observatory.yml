@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: "Exact current main commit to observe"
+        description: "Exact current default-branch commit to observe"
         required: true
         type: string
 
@@ -47,7 +47,7 @@ jobs:
           [[ "${SOURCE_SHA}" =~ ^[0-9a-f]{40}$ ]]
           [[ "${WORKFLOW_SHA}" =~ ^[0-9a-f]{40}$ ]]
           test "${WORKFLOW_SHA}" = "${SOURCE_SHA}"
-          [[ "${WORKFLOW_REF}" == "${GITHUB_REPOSITORY}/.github/workflows/quality-observatory.yml@refs/heads/main" ]]
+          [[ "${WORKFLOW_REF}" == "${GITHUB_REPOSITORY}/.github/workflows/quality-observatory.yml@refs/heads/ecohydrology-reset" ]]
           test "$(git rev-parse HEAD)" = "${SOURCE_SHA}"
       - name: Run supervised observational collection
         id: observe

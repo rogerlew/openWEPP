@@ -1,0 +1,168 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 30.07s
+────────────
+ Nextest run ID b0acd78d-a747-45c2-9264-a79e1415edc7 with nextest profile: full
+    Starting 2410 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.007s] (1556/2410) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (3824869) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:192:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (1557/2410) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (3824866) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:236:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.032s] (2076/2410) openwepp-runner hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction' (3825955) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:198:28:
+    observe publication row: RuntimeSurfaceFailure { surface: "mofe_identity", detail: "per-element residual exceeds TOL-WATBAL-007: day=1 ofe=1 residual_mm=-9.000000000000002 tolerance_mm=0.00000000001 gross_rm_mm=9.35 interception_mm=1.85 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 et_storage_return_mm=0 dp_mm=2.6 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=0 storage_after_mm=0" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.057s] (2078/2410) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (3825951) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:479:10:
+    native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime upstream span M-E4/M-I raw pre-day and actual-transfer provenance for active publication must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 748.129s] 2410 tests run: 2406 passed (2 slow), 4 failed, 33 skipped
+        FAIL [   0.007s] (1556/2410) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_zero_source_publication_commits_summary_and_trace' (3824869) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:192:10:
+    zero-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (1557/2410) openwepp-hillslope-orchestrator tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 494 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'tests::tests_mod::cqr_laned_active_executor::cqr_laned_active_positive_source_publication_routes_before_consumption' (3824866) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs:236:10:
+    positive-source active stream: MissingDirectUpstream { upstream: "M-E4/M-I raw pre-day and actual-transfer provenance for active publication" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.032s] (2076/2410) openwepp-runner hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction' (3825955) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:198:28:
+    observe publication row: RuntimeSurfaceFailure { surface: "mofe_identity", detail: "per-element residual exceeds TOL-WATBAL-007: day=1 ofe=1 residual_mm=-9.000000000000002 tolerance_mm=0.00000000001 gross_rm_mm=9.35 interception_mm=1.85 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 et_storage_return_mm=0 dp_mm=2.6 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=0 storage_after_mm=0" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.057s] (2078/2410) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 174 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (3825951) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:479:10:
+    native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct runtime upstream span M-E4/M-I raw pre-day and actual-transfer provenance for active publication must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

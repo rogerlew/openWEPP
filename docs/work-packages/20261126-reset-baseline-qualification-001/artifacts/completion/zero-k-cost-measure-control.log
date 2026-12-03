@@ -1,0 +1,103 @@
+{"head": "79b4d80ea15633529ab4da9e8e3b8900b5199044", "argv": ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; .venv/bin/python docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-cost-measure.py 79b4d80ea15633529ab4da9e8e3b8900b5199044"]}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "probe": "warm-control",
+  "exit_code": 0,
+  "denominator": "completed_ofe_days",
+  "batches": [
+    {
+      "scenario": "warm-control",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 16428702,
+      "wall_us_per_unit": 8.214351
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 14939971,
+      "wall_us_per_unit": 7.4699855
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 14848543,
+      "wall_us_per_unit": 7.4242715
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 14534069,
+      "wall_us_per_unit": 7.267034499999999
+    },
+    {
+      "scenario": "warm-control",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 14580558,
+      "wall_us_per_unit": 7.290279000000001
+    }
+  ],
+  "process_wall_seconds": 0.08235665783286095,
+  "user_seconds": 0.07649199999999999,
+  "system_seconds": 0.0,
+  "process_cpu_us_per_measured_unit_upper_bound": 7.649199999999999,
+  "peak_child_rss_mib": 19.5859375,
+  "protocol_valid": true
+}
+{
+  "probe": "baseline-builder",
+  "exit_code": 0,
+  "denominator": "input_builds",
+  "batches": [
+    {
+      "scenario": "baseline-builder",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 80988952,
+      "wall_us_per_unit": 40.494476000000006
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 81332605,
+      "wall_us_per_unit": 40.6663025
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 80626779,
+      "wall_us_per_unit": 40.3133895
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 81126382,
+      "wall_us_per_unit": 40.563190999999996
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 80840273,
+      "wall_us_per_unit": 40.4201365
+    }
+  ],
+  "process_wall_seconds": 0.4098538625985384,
+  "user_seconds": 0.409697,
+  "system_seconds": 0.0,
+  "process_cpu_us_per_measured_unit_upper_bound": 40.9697,
+  "peak_child_rss_mib": 19.59765625,
+  "protocol_valid": true
+}
+
+EXIT=0 ELAPSED=1.6829547882080078

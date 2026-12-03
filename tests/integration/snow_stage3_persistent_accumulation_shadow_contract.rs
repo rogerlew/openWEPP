@@ -13,8 +13,7 @@ fn read(path: &str) -> String {
 fn v134_admits_exactly_one_mechanics_only_persistent_operator() {
     let contract = read(CONTRACT);
     for required in [
-        "contract_version: 140",
-        "| `2026-08-07` | `134` | `Codex` |",
+        "contract_version: 138",
         "INV-SNOWFREEZE-100",
         "OBL-SNOWFREEZE-P-072",
         "OBL-SNOWFREEZE-C-014",
@@ -29,10 +28,7 @@ fn v134_admits_exactly_one_mechanics_only_persistent_operator() {
     ] {
         assert!(contract.contains(required), "{CONTRACT} missing {required}");
     }
-    assert!(
-        read(INDEX)
-            .contains("v140 owner amendment selects an exact 60-second adaptive Stage-3 floor")
-    );
+    assert!(read(INDEX).contains("v135 admits a fingerprint-bound terminal-event extension"));
     assert!(read(PACKAGE).contains("Wind\nexposure"));
 }
 

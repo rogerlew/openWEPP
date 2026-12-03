@@ -1,0 +1,14 @@
+[
+  {
+    "check": "units",
+    "before_exit": 1,
+    "after_exit": 1,
+    "diagnostics_identical_except_path": true
+  },
+  {
+    "check": "bei",
+    "before_exit": 1,
+    "after_exit": 1,
+    "diagnostics_identical_except_path": true
+  }
+]

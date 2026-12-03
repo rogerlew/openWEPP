@@ -1,0 +1,6 @@
+Reviewer: /root/qa. Static/evidence QA review: no new blocking defect found.
+Scope is narrow: removal of only positive-small-remainder cleanup, targeted tests, and owner-adopted contract/index update.
+Tests cover partial-depth retention, below/at/above retired threshold, exact depletion, unchanged typed invalid-demand errors without mutation.
+Evidence records RED0/2, focused corrected3/3 PASS, original consumers3/3 PASS.
+A0 and Binding Exposure failures correctly retained as pre-existing authority blockers; no promotion workaround.
+Active-route/frost evidence and overall qualification remain HOLD; focused/consumer results do not establish broader acceptance.

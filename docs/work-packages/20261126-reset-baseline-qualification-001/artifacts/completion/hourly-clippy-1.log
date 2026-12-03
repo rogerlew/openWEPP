@@ -1,0 +1,400 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2090:53
+     |
+2090 |         assert!((early.percolation.deep_seepage_m - 0.000864).abs() < 1e-12);
+     |                                                     ^^^^^^^^ help: consider: `0.000_864`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+     = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2091:52
+     |
+2091 |         assert!((late.percolation.deep_seepage_m - 0.000036).abs() < 1e-12);
+     |                                                    ^^^^^^^^ help: consider: `0.000_036`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: long literal lacking separators
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2253:34
+     |
+2253 |         assert!((saturation[0] - 0.009964).abs() < 1e-12);
+     |                                  ^^^^^^^^ help: consider: `0.009_964`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:127:9
+    |
+127 | /         line.push_str(&format!(
+128 | |             ",\"completed_tail_hours\":{}",
+129 | |             ledger.completed_tail_hours
+130 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+    = note: `-D clippy::format-push-string` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::format_push_string)]`
+help: consider using `write!` to avoid the extra allocation
+    |
+127 ~         let _ = write!(line, ",\"completed_tail_hours\":{}",
+128 ~             ledger.completed_tail_hours);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:131:9
+    |
+131 | /         line.push_str(&format!(
+132 | |             ",\"infiltration_m\":{:.17}",
+133 | |             ledger.infiltration_m
+134 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+131 ~         let _ = write!(line, ",\"infiltration_m\":{:.17}",
+132 ~             ledger.infiltration_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:135:9
+    |
+135 | /         line.push_str(&format!(
+136 | |             ",\"depression_retention_m\":{:.17}",
+137 | |             ledger.depression_retention_m
+138 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+135 ~         let _ = write!(line, ",\"depression_retention_m\":{:.17}",
+136 ~             ledger.depression_retention_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:139:9
+    |
+139 | /         line.push_str(&format!(
+140 | |             ",\"soil_evaporation_m\":{:.17}",
+141 | |             ledger.soil_evaporation_m
+142 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+139 ~         let _ = write!(line, ",\"soil_evaporation_m\":{:.17}",
+140 ~             ledger.soil_evaporation_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:143:9
+    |
+143 | /         line.push_str(&format!(
+144 | |             ",\"surface_storage_return_m\":{:.17}",
+145 | |             ledger.surface_storage_return_m
+146 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+143 ~         let _ = write!(line, ",\"surface_storage_return_m\":{:.17}",
+144 ~             ledger.surface_storage_return_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:147:9
+    |
+147 | /         line.push_str(&format!(
+148 | |             ",\"frost_local_projection_m\":{:.17}",
+149 | |             ledger.frost_local_projection_m
+150 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+147 ~         let _ = write!(line, ",\"frost_local_projection_m\":{:.17}",
+148 ~             ledger.frost_local_projection_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:151:9
+    |
+151 | /         line.push_str(&format!(
+152 | |             ",\"tile_drainage_m\":{:.17}",
+153 | |             ledger.tile_drainage_m
+154 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+151 ~         let _ = write!(line, ",\"tile_drainage_m\":{:.17}",
+152 ~             ledger.tile_drainage_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:155:9
+    |
+155 | /         line.push_str(&format!(
+156 | |             ",\"lateral_flow_m\":{:.17}",
+157 | |             ledger.lateral_flow_m
+158 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+155 ~         let _ = write!(line, ",\"lateral_flow_m\":{:.17}",
+156 ~             ledger.lateral_flow_m);
+    |
+
+error: `format!(..)` appended to existing `String`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:159:9
+    |
+159 | /         line.push_str(&format!(
+160 | |             ",\"saturation_runoff_m\":{:.17}",
+161 | |             ledger.saturation_runoff_m
+162 | |         ));
+    | |__________^
+    |
+    = note: you may need to import the `std::fmt::Write` trait
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#format_push_string
+help: consider using `write!` to avoid the extra allocation
+    |
+159 ~         let _ = write!(line, ",\"saturation_runoff_m\":{:.17}",
+160 ~             ledger.saturation_runoff_m);
+    |
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:406:22
+    |
+406 |         percolation: DirectPercolationState,
+    |                      ^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+406 |         percolation: &DirectPercolationState,
+    |                      +
+
+error: this function's return value is unnecessarily wrapped by `Result`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:404:5
+    |
+404 | /     fn publish_r4m_percolation(
+405 | |         &mut self,
+406 | |         percolation: DirectPercolationState,
+407 | |     ) -> Result<DirectPercolationSpanReport, DirectRuntimeError> {
+    | |________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_wraps
+    = note: `-D clippy::unnecessary-wraps` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_wraps)]`
+help: remove `Result` from the return type...
+    |
+407 -     ) -> Result<DirectPercolationSpanReport, DirectRuntimeError> {
+407 +     ) -> direct_runtime::subsurface::DirectPercolationSpanReport {
+    |
+help: ...and then remove the surrounding `Ok()` from returning expressions
+    |
+462 ~         DirectPercolationSpanReport {
+463 +             phase_count,
+464 +             phase_entry_count,
+465 +             direct_compute_count: 1,
+466 +             state_mutation_count: 1,
+467 +             downstream_operand_count: 1,
+468 +             shadow_projection_count: 1,
+469 +             compatibility_edge_invocation_count: 0,
+470 +             percolation_shadow_projection,
+471 +         }
+    |
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:483:29
+    |
+483 |         subsurface_compute: DirectSubsurfaceComputeState,
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+help: consider taking a reference instead
+    |
+483 |         subsurface_compute: &DirectSubsurfaceComputeState,
+    |                             +
+
+error: this function's return value is unnecessarily wrapped by `Result`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:481:5
+    |
+481 | /     fn publish_r4o_subsurface(
+482 | |         &mut self,
+483 | |         subsurface_compute: DirectSubsurfaceComputeState,
+484 | |     ) -> Result<DirectSubsurfaceComputeSpanReport, DirectRuntimeError> {
+    | |______________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_wraps
+help: remove `Result` from the return type...
+    |
+484 -     ) -> Result<DirectSubsurfaceComputeSpanReport, DirectRuntimeError> {
+484 +     ) -> direct_runtime::subsurface::DirectSubsurfaceComputeSpanReport {
+    |
+help: ...and then remove the surrounding `Ok()` from returning expressions
+    |
+554 ~         DirectSubsurfaceComputeSpanReport {
+555 +             phase_count,
+556 +             phase_entry_count,
+557 +             direct_compute_count: 1,
+558 +             state_mutation_count: 1,
+559 +             downstream_operand_count: 1,
+560 +             shadow_projection_count: 1,
+561 +             compatibility_edge_invocation_count: 0,
+562 +             subsurface_compute_shadow_projection,
+563 +         }
+    |
+
+error: more than 3 bools in a struct
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/subsurface.rs:1049:1
+     |
+1049 | / pub struct DirectPercolationInputs {
+1050 | |     /// Explicit execution cadence; carry-bin count alone is not cadence.
+1051 | |     pub hourly_water_balance: bool,
+1052 | |     pub soil_water_initial_m: f64,
+...    |
+1061 | |     pub layers: Vec<DirectSubsurfaceLayerState>,
+1062 | | }
+     | |_^
+     |
+     = help: consider using a state machine or refactoring bools into two-variant enums
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_excessive_bools
+     = note: `-D clippy::struct-excessive-bools` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::struct_excessive_bools)]`
+
+error: unused `self` argument
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/04_audit_error_helpers.rs:24:15
+   |
+24 |     fn commit(self) {
+   |               ^^^^
+   |
+   = help: consider refactoring to an associated function
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unused_self
+   = note: `-D clippy::unused-self` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::unused_self)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 15 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:1922:13
+     |
+1922 |             assert_eq!(candidate[1].theta_m, if fin > 1e-6 { 0.006 } else { 0.009 });
+     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2116:9
+     |
+2116 |         assert_eq!(infiltration[23], 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2117:9
+     |
+2117 |         assert_eq!(retention[23], 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64` arrays
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2216:9
+     |
+2216 |         assert_eq!(whole.wb14_hourly_excess_m, split.wb14_hourly_excess_m);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2230:9
+     |
+2230 |         assert_eq!(early.percolation.deep_seepage_m, late.percolation.deep_seepage_m);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2231:9
+     |
+2231 |         assert_eq!(early.water.soil_water_m, late.water.soil_water_m);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2291:9
+     |
+2291 |         assert_eq!(before_et.soil_evaporation_m, 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2300:9
+     |
+2300 |         assert_eq!(after_tail.saturation_runoff_m, u.hourly_saturation_carry_m.iter().sum::<f64>());
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2301:9
+     |
+2301 |         assert_eq!(after_tail.lateral_flow_m, u.lateral_layer_withdrawal_m.iter().sum::<f64>());
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2302:9
+     |
+2302 |         assert_eq!(after_tail.deep_seepage_m, p.per_layer_flux_m[0]);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2304:9
+     |
+2304 |         assert_eq!(raw_final, u.soil_water_after_m);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: this assertion has a constant value
+    --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:2316:9
+     |
+2316 |         assert!(!cfg!(debug_assertions), "release build required");
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: consider moving this into a const block: `const { assert!(..) }`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#assertions_on_constants
+     = note: `-D clippy::assertions-on-constants` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::assertions_on_constants)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 30 previous errors

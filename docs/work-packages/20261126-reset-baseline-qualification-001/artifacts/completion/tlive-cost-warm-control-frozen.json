@@ -1,0 +1,25 @@
+{
+  "source_commit": "bc695fbaacdf29c3b62b9165e5e2d8fe18072bd4",
+  "built_binary": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_hillslope_orchestrator-5a2c5d02f38f87af",
+  "retained_binary": "/workdir/.cache/openwepp/retained/tlive-bc695fbaacdf/c735c7d795895ca415655bfba0e6d3e2db2043396488de35f3400916182b834c-libtest",
+  "binary_sha256": "c735c7d795895ca415655bfba0e6d3e2db2043396488de35f3400916182b834c",
+  "binary_bytes": 5541816,
+  "argv": [
+    "/workdir/.cache/openwepp/retained/tlive-bc695fbaacdf/c735c7d795895ca415655bfba0e6d3e2db2043396488de35f3400916182b834c-libtest",
+    "--ignored",
+    "--exact",
+    "direct_runtime::hourly_coupling_tests::hphys0321_fixed_release_cost",
+    "--nocapture",
+    "--test-threads=1"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "batches": 5,
+  "calls_per_batch": 2000,
+  "warmups": 1,
+  "denominator": "completed_ofe_days",
+  "cpu_definition": "wait4 child user+system including setup/startup/warmup; no subtraction",
+  "limits": "warm control pipeline or baseline-IDAT fresh builder/day0 including test-only capture overhead; no subtraction; not authentic/cold/scaling/whole-run qualification or new-mode completed-day measurement",
+  "cpu_affinity": [
+    0
+  ]
+}

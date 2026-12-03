@@ -1,0 +1,2517 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
+index 4bb4e85b4..a7f28fc07 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs
+@@ -170,12 +170,14 @@ mod subhourly_generation;
+ mod subsurface;
+ 
+ pub use decomposition::{
+-    DirectDecompositionAction, DirectDecompositionActiveContext,
+-    DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
+-    DirectDecompositionShadowProjection, DirectDecompositionSpanReport, DirectDecompositionState,
+-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
+-    DirectResiduePartitionShadowProjection, DirectResiduePartitionSpanReport,
+-    DirectResiduePartitionState, residue_ground_cover_fraction,
++    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DirectDecompositionAction,
++    DirectDecompositionActiveContext, DirectDecompositionDownstreamOperands,
++    DirectDecompositionInputs, DirectDecompositionShadowProjection, DirectDecompositionSpanReport,
++    DirectDecompositionState, DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
++    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
++    DirectResiduePartitionSpanReport, DirectResiduePartitionState,
++    cropland_flat_residue_water_factor, cropland_residue_environments,
++    residue_ground_cover_fraction,
+ };
+ pub use diagnostic_events::{
+     DirectEvapotranspirationTraceEvent, DirectPercolationTraceEvent,
+@@ -485,6 +487,8 @@ mod cqr_row9_direct_runtime_tests {
+             leaf_area_index: 2.5,
+             canopy_height_m: 0.30,
+             canopy_cover_fraction: 0.45,
++            residue_mass_kg_m2: 0.0,
++            residue_mass_snapshot_day: Some(0),
+             residue_interception_m: 0.0002,
+             same_pass_infiltration_m: 0.0,
+             outside_water_depth_m: 0.0,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+index c61d57fa0..df67c1e8e 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs
+@@ -318,13 +318,18 @@ impl Default for DirectPublicationWaterBalanceOperands {
+ 
+ #[derive(Debug, Clone, Copy)]
+ pub(crate) struct DirectPublicationPreDayWaterBalance {
+-    pub liquid_m: f64,
+-    pub frozen_m: f64,
+-    pub frost_net_liquid_delta_m: f64,
+-    pub frost_exchange_frozen_before_m: f64,
+-    pub frost_exchange_frozen_after_m: f64,
+-    pub watpdg_m: f64,
+-    pub watbtm_m: f64,
++    pub depths_m: DirectPublicationPreDayWaterDepths,
++}
++
++#[derive(Debug, Clone, Copy)]
++pub(crate) struct DirectPublicationPreDayWaterDepths {
++    pub liquid: f64,
++    pub frozen: f64,
++    pub frost_net_liquid_delta: f64,
++    pub frost_exchange_frozen_before: f64,
++    pub frost_exchange_frozen_after: f64,
++    pub watpdg: f64,
++    pub watbtm: f64,
+ }
+ 
+ #[derive(Debug, Clone, PartialEq)]
+@@ -522,17 +527,17 @@ fn direct_publication_water_balance_operands(
+         });
+     }
+     Ok(DirectPublicationWaterBalanceOperands {
+-        storage_pre_liquid_m: pre_day.liquid_m,
+-        storage_pre_frozen_m: pre_day.frozen_m,
++        storage_pre_liquid_m: pre_day.depths_m.liquid,
++        storage_pre_frozen_m: pre_day.depths_m.frozen,
+         storage_post_layers_m: day_frame.hydrology_projection.aggregate_storage_from_layers_m,
+         storage_post_reconciled_m: day_frame.hydrology_projection.storage_reconciled_m,
+         storage_post_frozen_m: day_frame.hydrology_projection.frozen_soil_water_m,
+         storage_post_frozen_layers_m,
+-        frost_net_liquid_delta_m: pre_day.frost_net_liquid_delta_m,
+-        frost_exchange_frozen_before_m: pre_day.frost_exchange_frozen_before_m,
+-        frost_exchange_frozen_after_m: pre_day.frost_exchange_frozen_after_m,
+-        watpdg_m: pre_day.watpdg_m,
+-        watbtm_m: pre_day.watbtm_m,
++        frost_net_liquid_delta_m: pre_day.depths_m.frost_net_liquid_delta,
++        frost_exchange_frozen_before_m: pre_day.depths_m.frost_exchange_frozen_before,
++        frost_exchange_frozen_after_m: pre_day.depths_m.frost_exchange_frozen_after,
++        watpdg_m: pre_day.depths_m.watpdg,
++        watbtm_m: pre_day.depths_m.watbtm,
+         evapotranspiration_storage_return_m: day_frame.storage_reconciliation.evapotranspiration_storage_return_m,
+         incoming_surface_hourly_m: day_frame.transfer.surface_carry_m,
+         incoming_lateral_hourly_m: day_frame.transfer.lateral_carry_m,
+@@ -1363,13 +1368,7 @@ mod cqr_publication_tests {
+                 |_, produced_day| {
+                     let mut day = cqr_row_reconstruction_produced_day(produced_day.clone());
+                     let pre_day = DirectPublicationPreDayWaterBalance {
+-                        liquid_m: pre_day_liquid_m,
+-                        frozen_m: pre_day_frozen_m,
+-                        frost_net_liquid_delta_m: 0.0,
+-                        frost_exchange_frozen_before_m: 0.0,
+-                        frost_exchange_frozen_after_m: 0.0,
+-                        watpdg_m: 0.0,
+-                        watbtm_m: 0.0,
++                        depths_m: DirectPublicationPreDayWaterDepths { liquid: pre_day_liquid_m, frozen: pre_day_frozen_m, frost_net_liquid_delta: 0.0, frost_exchange_frozen_before: 0.0, frost_exchange_frozen_after: 0.0, watpdg: 0.0, watbtm: 0.0 },
+                     };
+                     let error = DirectPublicationDayRow::from_day_frame_with_water_balance(&day, &input, &lane, pre_day, None)
+                         .expect_err("distinct WB13 storage aliases must be rejected");
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index b186c090d..cf9b9250b 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -348,15 +348,9 @@ impl DirectFrameExecutor {
+                 Self::apply_publication_day_input(&mut day_frame, &day_input)?;
+                 let raw_frost = day_frame.winter_frost_outcome.as_ref();
+                 let pre_day_water_balance = DirectPublicationPreDayWaterBalance {
+-                    liquid_m: day_frame.water.soil_water_m,
+-                    frozen_m: day_input.water_balance_pre_frozen_m.ok_or(
++                    depths_m: DirectPublicationPreDayWaterDepths { liquid: day_frame.water.soil_water_m, frozen: day_input.water_balance_pre_frozen_m.ok_or(
+                         DirectRuntimeError::MissingDirectUpstream { upstream: "runner frost pre-day authority" },
+-                    )?,
+-                    frost_net_liquid_delta_m: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
+-                    frost_exchange_frozen_before_m: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m),
+-                    frost_exchange_frozen_after_m: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m),
+-                    watpdg_m: raw_frost.map_or(0.0, |value| value.watpdg_m),
+-                    watbtm_m: raw_frost.map_or(0.0, |value| value.watbtm_m),
++                    )?, frost_net_liquid_delta: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m), frost_exchange_frozen_before: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m), frost_exchange_frozen_after: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m), watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m), watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m) },
+                 };
+                 Self::run_day_spans(
+                     &mut day_frame,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+index e2108558d..bd94175fd 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs
+@@ -1,13 +1,233 @@
+ use super::{
+     DIRECT_AUDIT, DIRECT_R5C_DECOMPOSITION_PHASE_SPAN_COUNT,
+     DIRECT_R5C_RESIDUE_PARTITION_PHASE_SPAN_COUNT, DirectDayFrame, DirectRuntimeError,
+-    validate_finite, validate_nonnegative_direct_m,
++    DirectSubsurfaceLayerState, validate_finite, validate_nonnegative_direct_m,
+ };
+ 
+ const DECOMPOSITION_TEMP_OFFSET_C: f64 = 6.1;
+ const DECOMPOSITION_TEMP_ACTIVE_UPPER_C: f64 = 49.2;
+ const DECOMPOSITION_TEMP_T2: f64 = 1528.81;
+ const STANDING_RAIN_SATURATION_M: f64 = 0.004;
++const CROPLAND_NUMERICAL_FLOOR_KG_M2: f64 = 1.0e-5;
++
++/// Persistent baseline cropland custody.  This intentionally is not used by
++/// the native litter recurrence, whose S/I/R ownership is separate.
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub struct CroplandResidueCustodyState {
++    pub standing_kg_m2: f64,
++    pub ridge_kg_m2: [f64; 3],
++    pub rill_kg_m2: [f64; 3],
++}
++
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub struct CroplandResidueCustodyUpdate {
++    pub state: CroplandResidueCustodyState,
++    pub floor_added_standing_kg_m2: f64,
++    pub floor_added_ridge_kg_m2: [f64; 3],
++    pub floor_added_rill_kg_m2: [f64; 3],
++    pub flat_mass_kg_m2: [f64; 3],
++}
++
++/// Explicit decomposition ownership. Native recurrence remains separate from
++/// baseline cropland custody; neither regime may infer the other.
++#[derive(Debug, Clone, Copy, PartialEq)]
++pub enum DirectResidueCustodyRegime {
++    Native,
++    Cropland {
++        state_before: CroplandResidueCustodyState,
++        residue_ids: [u32; 3],
++        oratea: [f64; 3],
++        fact: f64,
++        standing_environment: f64,
++        flat_environment: f64,
++        interrill_weight: f64,
++        active_cohort_count: u8,
++    },
++}
++
++impl CroplandResidueCustodyState {
++    /// Pinned `decomp.for:575-633,645-661`: decay, named numerical floors,
++    /// then FACT flattening into cohort one’s regional per-area pools.
++    pub fn advance(
++        self,
++        standing_environment: f64,
++        flat_environment: f64,
++        oratea: f64,
++        fact: f64,
++        interrill_weight: f64,
++        active_cohort_count: u8,
++    ) -> Result<CroplandResidueCustodyUpdate, DirectRuntimeError> {
++        for (field, value) in [
++            (
++                "cropland_residue.standing_environment",
++                standing_environment,
++            ),
++            ("cropland_residue.flat_environment", flat_environment),
++            ("cropland_residue.fact", fact),
++            ("cropland_residue.interrill_weight", interrill_weight),
++        ] {
++            validate_unit_fraction(field, value)?;
++        }
++        validate_nonnegative_direct_m("cropland_residue.oratea", oratea)?;
++        if !(1..=3).contains(&active_cohort_count) {
++            return Err(DirectRuntimeError::DirectDomainViolation {
++                field: "cropland_residue.active_cohort_count",
++            });
++        }
++        let active_count = usize::from(active_cohort_count);
++        validate_nonnegative_direct_m("cropland_residue.standing_kg_m2", self.standing_kg_m2)?;
++        for index in 0..active_count {
++            validate_nonnegative_direct_m("cropland_residue.ridge_kg_m2", self.ridge_kg_m2[index])?;
++            validate_nonnegative_direct_m("cropland_residue.rill_kg_m2", self.rill_kg_m2[index])?;
++        }
++        let standing_factor = (-standing_environment * oratea).exp();
++        let flat_factor = (-flat_environment * oratea).exp();
++        let mut state = Self {
++            standing_kg_m2: self.standing_kg_m2 * standing_factor,
++            ridge_kg_m2: std::array::from_fn(|index| {
++                if index < active_count {
++                    self.ridge_kg_m2[index] * flat_factor
++                } else {
++                    self.ridge_kg_m2[index]
++                }
++            }),
++            rill_kg_m2: std::array::from_fn(|index| {
++                if index < active_count {
++                    self.rill_kg_m2[index] * flat_factor
++                } else {
++                    self.rill_kg_m2[index]
++                }
++            }),
++        };
++        let floor = |mass: &mut f64| {
++            let addition = (CROPLAND_NUMERICAL_FLOOR_KG_M2 - *mass).max(0.0);
++            *mass += addition;
++            addition
++        };
++        let floor_added_standing_kg_m2 = floor(&mut state.standing_kg_m2);
++        let mut floor_added_ridge_kg_m2 = [0.0; 3];
++        let mut floor_added_rill_kg_m2 = [0.0; 3];
++        for index in 0..active_count {
++            floor_added_ridge_kg_m2[index] = floor(&mut state.ridge_kg_m2[index]);
++            floor_added_rill_kg_m2[index] = floor(&mut state.rill_kg_m2[index]);
++        }
++        let before_fact = state.standing_kg_m2;
++        state.standing_kg_m2 *= fact;
++        let transferred = before_fact - state.standing_kg_m2;
++        state.ridge_kg_m2[0] += transferred;
++        state.rill_kg_m2[0] += transferred;
++        validate_nonnegative_direct_m(
++            "cropland_residue.standing_after_fact_kg_m2",
++            state.standing_kg_m2,
++        )?;
++        for index in 0..active_count {
++            validate_nonnegative_direct_m(
++                "cropland_residue.ridge_after_fact_kg_m2",
++                state.ridge_kg_m2[index],
++            )?;
++            validate_nonnegative_direct_m(
++                "cropland_residue.rill_after_fact_kg_m2",
++                state.rill_kg_m2[index],
++            )?;
++        }
++        let flat_mass_kg_m2 = std::array::from_fn(|index| {
++            if index < active_count {
++                interrill_weight * state.ridge_kg_m2[index]
++                    + (1.0 - interrill_weight) * state.rill_kg_m2[index]
++            } else {
++                0.0
++            }
++        });
++        for mass in flat_mass_kg_m2.iter().take(active_count) {
++            validate_nonnegative_direct_m("cropland_residue.flat_mass_kg_m2", *mass)?;
++        }
++        Ok(CroplandResidueCustodyUpdate {
++            state,
++            floor_added_standing_kg_m2,
++            floor_added_ridge_kg_m2,
++            floor_added_rill_kg_m2,
++            flat_mass_kg_m2,
++        })
++    }
++}
++
++/// Pinned `infpar.for:237-265` and `decomp.for:470-484` first-two-layer
++/// liquid water and porosity calculation for cropland flat-residue WCF.
++/// Canonical baseline flat-residue WCF. The normalized direct grid's first
++/// `.20 m` cell is the complete legacy tillage cell; a second direct layer is
++/// never an operand.
++pub fn cropland_flat_residue_water_factor(
++    layers: &[DirectSubsurfaceLayerState],
++) -> Result<f64, DirectRuntimeError> {
++    let layer = layers
++        .first()
++        .ok_or(DirectRuntimeError::DirectDomainViolation {
++            field: "cropland_residue.first_complete_normalized_cell",
++        })?;
++    validate_nonnegative_direct_m("cropland_residue.layer.theta_m", layer.theta_m)?;
++    validate_nonnegative_direct_m(
++        "cropland_residue.layer.residual_theta",
++        layer.residual_theta,
++    )?;
++    validate_nonnegative_direct_m("cropland_residue.layer.depth_m", layer.depth_m)?;
++    validate_finite("cropland_residue.layer.porosity", layer.porosity)?;
++    validate_nonnegative_direct_m(
++        "cropland_residue.layer.frozen_depth_m",
++        layer.frozen_depth_m,
++    )?;
++    if layer.depth_m.to_bits() != 0.20_f64.to_bits()
++        || !(0.0 < layer.porosity && layer.porosity <= 1.0)
++        || layer.frozen_depth_m > layer.depth_m
++    {
++        return Err(DirectRuntimeError::DirectDomainViolation {
++            field: "cropland_residue.first_complete_normalized_cell_domain",
++        });
++    }
++    let avpor = layer.porosity * layer.depth_m / 0.20;
++    let optwat = 0.60 * avpor;
++    if !optwat.is_finite() || optwat <= 0.0 {
++        return Err(DirectRuntimeError::DirectDomainViolation {
++            field: "cropland_residue.optwat",
++        });
++    }
++    let sumwat =
++        (layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m)) / 0.20;
++    validate_nonnegative_direct_m("cropland_residue.sumwat", sumwat)?;
++    Ok(if sumwat <= optwat {
++        sumwat / optwat
++    } else {
++        optwat / sumwat
++    })
++}
++
++/// Baseline cropland environmental factors: rainfall for standing, canonical
++/// normalized-cell liquid water for flat residue.
++pub fn cropland_residue_environments(
++    temperature_max_c: f64,
++    temperature_min_c: f64,
++    precipitation_m: f64,
++    flat_water_factor: f64,
++) -> Result<(f64, f64), DirectRuntimeError> {
++    validate_finite("cropland_residue.temperature_max_c", temperature_max_c)?;
++    validate_finite("cropland_residue.temperature_min_c", temperature_min_c)?;
++    validate_nonnegative_direct_m("cropland_residue.precipitation_m", precipitation_m)?;
++    validate_unit_fraction("cropland_residue.flat_water_factor", flat_water_factor)?;
++    let temperature_factor = cropland_temperature_factor(temperature_max_c, temperature_min_c)?;
++    let tave = f64::midpoint(temperature_max_c, temperature_min_c);
++    let standing_water_factor = if tave <= 0.0 {
++        0.0
++    } else {
++        (precipitation_m / STANDING_RAIN_SATURATION_M).min(1.0)
++    };
++    validate_unit_fraction(
++        "cropland_residue.standing_water_factor",
++        standing_water_factor,
++    )?;
++    Ok((
++        temperature_factor.min(standing_water_factor),
++        temperature_factor.min(flat_water_factor),
++    ))
++}
+ 
+ impl DirectDayFrame {
+     pub fn run_r5c_decomposition_phase(
+@@ -127,8 +347,18 @@ impl DirectDayFrame {
+         }
+ 
+         let inputs = DirectResiduePartitionInputs::from_frame(self)?;
++        // `cv` custody is standing `rmagt` plus the area-weighted flat
++        // `rmogt` cohort.  The legacy surface/submerged seed is deliberately
++        // not an alias for either contributor.
+         let flat_residue_kg_m2 = inputs.flat_residue_offset_kg_m2
+-            + self.decomposition_downstream_operands.surface_residue_kg_m2;
++            + inputs.rescov_interrill_weight
++                * self
++                    .decomposition_downstream_operands
++                    .interrill_ground_residue_kg_m2
++            + (1.0 - inputs.rescov_interrill_weight)
++                * self
++                    .decomposition_downstream_operands
++                    .rill_ground_residue_kg_m2;
+         validate_nonnegative_direct_m("residue_partition.flat_residue_kg_m2", flat_residue_kg_m2)?;
+ 
+         let root_residue_kg_m2 = self.decomposition_downstream_operands.root_residue_kg_m2;
+@@ -144,14 +374,43 @@ impl DirectDayFrame {
+         )?;
+ 
+         let downstream = &self.decomposition_downstream_operands;
+-        let interrill_cover_fraction = residue_ground_cover_fraction(
+-            downstream.residue_cover_factor,
+-            downstream.interrill_ground_residue_kg_m2,
+-        )?;
+-        let rill_cover_fraction = residue_ground_cover_fraction(
+-            downstream.residue_cover_factor,
+-            downstream.rill_ground_residue_kg_m2,
+-        )?;
++        let (interrill_cover_fraction, rill_cover_fraction) =
++            if inputs.cropland_active_cohort_count == 0 {
++                (
++                    residue_ground_cover_fraction(
++                        downstream.residue_cover_factor,
++                        downstream.interrill_ground_residue_kg_m2,
++                    )?,
++                    residue_ground_cover_fraction(
++                        downstream.residue_cover_factor,
++                        downstream.rill_ground_residue_kg_m2,
++                    )?,
++                )
++            } else {
++                let active = usize::from(inputs.cropland_active_cohort_count);
++                let ridge_exponent = (0..active)
++                    .map(|index| {
++                        inputs.cropland_cover_factors[index] * inputs.cropland_ridge_kg_m2[index]
++                    })
++                    .sum::<f64>();
++                let rill_exponent = (0..active)
++                    .map(|index| {
++                        inputs.cropland_cover_factors[index] * inputs.cropland_rill_kg_m2[index]
++                    })
++                    .sum::<f64>();
++                validate_nonnegative_direct_m(
++                    "residue_partition.cropland_ridge_cover_exponent",
++                    ridge_exponent,
++                )?;
++                validate_nonnegative_direct_m(
++                    "residue_partition.cropland_rill_cover_exponent",
++                    rill_exponent,
++                )?;
++                (
++                    (1.0 - (-ridge_exponent).exp()).clamp(0.0, 0.999),
++                    (1.0 - (-rill_exponent).exp()).clamp(0.0, 0.999),
++                )
++            };
+ 
+         // `covcal.for:176`: the published composite is the legacy
+         // `rescov` area-weighted blend of the two covers. The weight is
+@@ -160,6 +419,10 @@ impl DirectDayFrame {
+         let weight = inputs.rescov_interrill_weight;
+         let composite_cover_fraction =
+             weight * interrill_cover_fraction + (1.0 - weight) * rill_cover_fraction;
++        validate_unit_fraction(
++            "residue_partition.composite_cover_fraction",
++            composite_cover_fraction,
++        )?;
+ 
+         Ok(DirectResiduePartitionState {
+             standing_residue_kg_m2: inputs.standing_residue_kg_m2,
+@@ -193,6 +456,17 @@ fn decomposition_temperature_factor(
+     Ok(tmpfac)
+ }
+ 
++fn cropland_temperature_factor(
++    temperature_max_c: f64,
++    temperature_min_c: f64,
++) -> Result<f64, DirectRuntimeError> {
++    decomposition_temperature_factor(DirectDecompositionInputs {
++        temperature_max_c,
++        temperature_min_c,
++        ..DirectDecompositionInputs::zero()
++    })
++}
++
+ fn standing_surface_water_factor(
+     inputs: DirectDecompositionInputs,
+ ) -> Result<f64, DirectRuntimeError> {
+@@ -395,6 +669,7 @@ pub struct DirectDecompositionInputs {
+     pub remove_surface_fraction: f64,
+     pub cut_transfer_fraction: f64,
+     pub grazing_digest_fraction: f64,
++    pub custody_regime: DirectResidueCustodyRegime,
+ }
+ 
+ impl DirectDecompositionInputs {
+@@ -421,6 +696,7 @@ impl DirectDecompositionInputs {
+             remove_surface_fraction: 0.0,
+             cut_transfer_fraction: 0.0,
+             grazing_digest_fraction: 0.0,
++            custody_regime: DirectResidueCustodyRegime::Native,
+         }
+     }
+ 
+@@ -439,6 +715,50 @@ impl DirectDecompositionInputs {
+         self.validate()?;
+ 
+         if self.active_context == DirectDecompositionActiveContext::Inactive {
++            if let DirectResidueCustodyRegime::Cropland {
++                state_before,
++                residue_ids,
++                oratea,
++                fact,
++                standing_environment,
++                flat_environment,
++                interrill_weight,
++                active_cohort_count,
++            } = self.custody_regime
++            {
++                let active = usize::from(active_cohort_count);
++                if active == 0
++                    || active > 3
++                    || residue_ids[..active].iter().any(|id| *id == 0)
++                    || residue_ids[active..].iter().any(|id| *id != 0)
++                {
++                    return Err(DirectRuntimeError::DirectDomainViolation {
++                        field: "cropland_residue.ids",
++                    });
++                }
++                let update = state_before.advance(
++                    standing_environment,
++                    flat_environment,
++                    oratea[0],
++                    fact,
++                    interrill_weight,
++                    active_cohort_count,
++                )?;
++                let mut state = DirectDecompositionState::inactive(self);
++                state.interrill_ground_residue_kg_m2 =
++                    update.state.ridge_kg_m2[..active].iter().sum();
++                state.rill_ground_residue_kg_m2 = update.state.rill_kg_m2[..active].iter().sum();
++                validate_nonnegative_direct_m(
++                    "cropland_residue.active_ridge_sum",
++                    state.interrill_ground_residue_kg_m2,
++                )?;
++                validate_nonnegative_direct_m(
++                    "cropland_residue.active_rill_sum",
++                    state.rill_ground_residue_kg_m2,
++                )?;
++                state.cropland_custody_update = Some(update);
++                return Ok(state);
++            }
+             return Ok(DirectDecompositionState::inactive(self));
+         }
+ 
+@@ -499,7 +819,7 @@ impl DirectDecompositionInputs {
+         validate_nonnegative_direct_m("decomposition.root_residue_kg_m2", root_residue_kg_m2)?;
+         validate_nonnegative_direct_m("decomposition.residue_depth_m", residue_depth_m)?;
+ 
+-        Ok(DirectDecompositionState {
++        let mut state = DirectDecompositionState {
+             active_context: self.active_context,
+             active_action: self.active_action,
+             residue_type_selector: self.residue_type_selector,
+@@ -519,7 +839,50 @@ impl DirectDecompositionInputs {
+             rill_ground_residue_kg_m2,
+             residue_cover_factor: self.residue_cover_factor,
+             residue_depth_m,
+-        })
++            cropland_custody_update: None,
++        };
++        if let DirectResidueCustodyRegime::Cropland {
++            state_before,
++            residue_ids,
++            oratea,
++            fact,
++            standing_environment,
++            flat_environment,
++            interrill_weight,
++            active_cohort_count,
++        } = self.custody_regime
++        {
++            let active = usize::from(active_cohort_count);
++            if active == 0
++                || active > 3
++                || residue_ids[..active].iter().any(|id| *id == 0)
++                || residue_ids[active..].iter().any(|id| *id != 0)
++            {
++                return Err(DirectRuntimeError::DirectDomainViolation {
++                    field: "cropland_residue.ids",
++                });
++            }
++            let update = state_before.advance(
++                standing_environment,
++                flat_environment,
++                oratea[0],
++                fact,
++                interrill_weight,
++                active_cohort_count,
++            )?;
++            state.interrill_ground_residue_kg_m2 = update.state.ridge_kg_m2[..active].iter().sum();
++            state.rill_ground_residue_kg_m2 = update.state.rill_kg_m2[..active].iter().sum();
++            validate_nonnegative_direct_m(
++                "cropland_residue.active_ridge_sum",
++                state.interrill_ground_residue_kg_m2,
++            )?;
++            validate_nonnegative_direct_m(
++                "cropland_residue.active_rill_sum",
++                state.rill_ground_residue_kg_m2,
++            )?;
++            state.cropland_custody_update = Some(update);
++        }
++        Ok(state)
+     }
+ 
+     fn validate_active_context(self) -> Result<(), DirectRuntimeError> {
+@@ -647,6 +1010,7 @@ pub struct DirectDecompositionState {
+     pub rill_ground_residue_kg_m2: f64,
+     pub residue_cover_factor: f64,
+     pub residue_depth_m: f64,
++    pub cropland_custody_update: Option<CroplandResidueCustodyUpdate>,
+ }
+ 
+ impl DirectDecompositionState {
+@@ -672,6 +1036,7 @@ impl DirectDecompositionState {
+             rill_ground_residue_kg_m2: 0.0,
+             residue_cover_factor: 0.0,
+             residue_depth_m: 0.0,
++            cropland_custody_update: None,
+         }
+     }
+ 
+@@ -698,6 +1063,7 @@ impl DirectDecompositionState {
+             residue_cover_factor: inputs.residue_cover_factor,
+             residue_depth_m: inputs.surface_residue_seed_kg_m2
+                 * inputs.residue_depth_conversion_m_per_kg_m2,
++            cropland_custody_update: None,
+         }
+     }
+ }
+@@ -806,6 +1172,12 @@ pub struct DirectResiduePartitionInputs {
+     /// `(rspace − width)/rspace`; the composite cover is
+     /// `w·inrcov + (1−w)·rilcov`.
+     pub rescov_interrill_weight: f64,
++    /// Cropland `covcal.for:153-158` operands.  These remain regional
++    /// cohorts through exponentiation; they are never collapsed to one CF.
++    pub cropland_ridge_kg_m2: [f64; 3],
++    pub cropland_rill_kg_m2: [f64; 3],
++    pub cropland_cover_factors: [f64; 3],
++    pub cropland_active_cohort_count: u8,
+ }
+ 
+ impl DirectResiduePartitionInputs {
+@@ -817,6 +1189,10 @@ impl DirectResiduePartitionInputs {
+             buried_residue_kg_m2: 0.0,
+             cover_fraction: 0.0,
+             rescov_interrill_weight: 0.0,
++            cropland_ridge_kg_m2: [0.0; 3],
++            cropland_rill_kg_m2: [0.0; 3],
++            cropland_cover_factors: [0.0; 3],
++            cropland_active_cohort_count: 0,
+         }
+     }
+ 
+@@ -842,7 +1218,28 @@ impl DirectResiduePartitionInputs {
+         validate_unit_fraction(
+             "residue_partition.rescov_interrill_weight",
+             self.rescov_interrill_weight,
+-        )
++        )?;
++        if self.cropland_active_cohort_count > 3 {
++            return Err(DirectRuntimeError::DirectDomainViolation {
++                field: "residue_partition.cropland_active_cohort_count",
++            });
++        }
++        let active = usize::from(self.cropland_active_cohort_count);
++        for index in 0..active {
++            validate_nonnegative_direct_m(
++                "residue_partition.cropland_ridge_kg_m2",
++                self.cropland_ridge_kg_m2[index],
++            )?;
++            validate_nonnegative_direct_m(
++                "residue_partition.cropland_rill_kg_m2",
++                self.cropland_rill_kg_m2[index],
++            )?;
++            validate_nonnegative_direct_m(
++                "residue_partition.cropland_cover_factor",
++                self.cropland_cover_factors[index],
++            )?;
++        }
++        Ok(())
+     }
+ }
+ 
+@@ -936,3 +1333,227 @@ pub struct DirectResiduePartitionSpanReport {
+     pub compatibility_edge_invocation_count: u64,
+     pub residue_partition_shadow_projection: DirectResiduePartitionShadowProjection,
+ }
++
++#[cfg(test)]
++mod cropland_custody_tests {
++    use super::*;
++
++    #[test]
++    fn floors_are_named_additions_and_fact_credits_only_cohort_one() {
++        let update = CroplandResidueCustodyState {
++            standing_kg_m2: 0.0,
++            ridge_kg_m2: [0.0; 3],
++            rill_kg_m2: [0.0; 3],
++        }
++        .advance(0.0, 0.0, 0.0, 0.5, 0.25, 3)
++        .expect("valid cropland custody");
++        assert_eq!(update.floor_added_standing_kg_m2, 1.0e-5);
++        assert_eq!(update.floor_added_ridge_kg_m2, [1.0e-5; 3]);
++        assert_eq!(update.floor_added_rill_kg_m2, [1.0e-5; 3]);
++        assert_eq!(update.state.standing_kg_m2, 5.0e-6);
++        assert!((update.state.ridge_kg_m2[0] - 1.5e-5).abs() < 1e-18);
++        assert!((update.state.rill_kg_m2[0] - 1.5e-5).abs() < 1e-18);
++        assert_eq!(update.state.ridge_kg_m2[1], 1.0e-5);
++        assert_eq!(update.state.rill_kg_m2[2], 1.0e-5);
++        assert!((update.flat_mass_kg_m2[0] - 1.5e-5).abs() < 1e-18);
++    }
++
++    #[test]
++    fn standing_and_all_ground_cohorts_use_separate_environment_factors() {
++        let update = CroplandResidueCustodyState {
++            standing_kg_m2: 4.0,
++            ridge_kg_m2: [1.0, 2.0, 3.0],
++            rill_kg_m2: [4.0, 5.0, 6.0],
++        }
++        .advance(0.5, 0.25, 2.0, 1.0, 0.25, 3)
++        .expect("valid cropland custody");
++        assert!((update.state.standing_kg_m2 - 4.0 * (-1.0_f64).exp()).abs() < 1e-12);
++        assert!((update.state.ridge_kg_m2[2] - 3.0 * (-0.5_f64).exp()).abs() < 1e-12);
++        assert!((update.state.rill_kg_m2[2] - 6.0 * (-0.5_f64).exp()).abs() < 1e-12);
++        assert!(
++            (update.flat_mass_kg_m2[2]
++                - (0.25 * update.state.ridge_kg_m2[2] + 0.75 * update.state.rill_kg_m2[2]))
++                .abs()
++                < 1e-12
++        );
++    }
++
++    #[test]
++    fn two_day_custody_carries_weighted_ground_and_named_floor_ledger() {
++        let first = CroplandResidueCustodyState {
++            standing_kg_m2: 0.0,
++            ridge_kg_m2: [0.0; 3],
++            rill_kg_m2: [0.0; 3],
++        }
++        .advance(0.0, 0.0, 0.0, 0.5, 0.25, 1)
++        .expect("first-day custody");
++        let second = first
++            .state
++            .advance(0.0, 0.0, 0.0, 1.0, 0.25, 1)
++            .expect("second-day custody");
++        assert_eq!(first.floor_added_standing_kg_m2, 1.0e-5);
++        assert_eq!(first.floor_added_ridge_kg_m2[0], 1.0e-5);
++        assert_eq!(first.floor_added_rill_kg_m2[0], 1.0e-5);
++        assert_eq!(second.floor_added_standing_kg_m2, 5.0e-6);
++        assert_eq!(second.floor_added_ridge_kg_m2[0], 0.0);
++        assert_eq!(second.floor_added_rill_kg_m2[0], 0.0);
++        assert!((second.flat_mass_kg_m2[0] - first.flat_mass_kg_m2[0]).abs() < 1e-18);
++    }
++
++    #[test]
++    fn flat_water_uses_frozen_depth_not_theta_alone() {
++        let mut layers = [
++            DirectSubsurfaceLayerState::neutral(),
++            DirectSubsurfaceLayerState::neutral(),
++        ];
++        for layer in &mut layers {
++            layer.depth_m = 0.20;
++            layer.porosity = 0.5;
++            layer.theta_m = 0.10;
++            layer.residual_theta = 0.20;
++            layer.frozen_depth_m = 0.10;
++        }
++        let factor = cropland_flat_residue_water_factor(&layers).expect("valid layers");
++        // W=.10+.20*(.20-.10)=.12; sumwat=.60; optwat=.30.
++        assert!((factor - 0.5).abs() < 1e-12);
++    }
++
++    #[test]
++    fn inactive_cohorts_receive_neither_floor_nor_flat_mass() {
++        let update = CroplandResidueCustodyState {
++            standing_kg_m2: 0.0,
++            ridge_kg_m2: [0.0; 3],
++            rill_kg_m2: [0.0; 3],
++        }
++        .advance(0.0, 0.0, 0.0, 1.0, 0.5, 1)
++        .expect("one active cohort");
++        assert_eq!(update.floor_added_ridge_kg_m2, [1.0e-5, 0.0, 0.0]);
++        assert_eq!(update.floor_added_rill_kg_m2, [1.0e-5, 0.0, 0.0]);
++        assert_eq!(update.flat_mass_kg_m2, [1.0e-5, 0.0, 0.0]);
++    }
++
++    #[test]
++    fn inactive_nonzero_cohorts_are_bitwise_unchanged() {
++        let update = CroplandResidueCustodyState {
++            standing_kg_m2: 1.0,
++            ridge_kg_m2: [2.0, -7.25, f64::NAN],
++            rill_kg_m2: [3.0, 9.5, f64::INFINITY],
++        }
++        .advance(0.5, 0.5, 1.0, 1.0, 0.5, 1)
++        .expect("inactive sentinels are not custody operands");
++        assert_eq!(update.state.ridge_kg_m2[1].to_bits(), (-7.25_f64).to_bits());
++        assert_eq!(update.state.rill_kg_m2[1].to_bits(), 9.5_f64.to_bits());
++        assert!(update.state.ridge_kg_m2[2].is_nan());
++        assert!(update.state.rill_kg_m2[2].is_infinite());
++    }
++
++    #[test]
++    fn cropland_keeps_distinct_surface_and_root_recurrence_with_truthful_decay() {
++        let inputs = DirectDecompositionInputs {
++            active_context: DirectDecompositionActiveContext::AnnualOrFallow {
++                active_slot_index: 1,
++                active_crop_slot_index: 1,
++                runtime_day_of_year: 120,
++            },
++            surface_residue_seed_kg_m2: 0.8,
++            root_residue_seed_kg_m2: 0.6,
++            surface_decomposition_rate: 0.4,
++            root_decomposition_rate: 0.3,
++            water_stress_fraction: 0.5,
++            temperature_max_c: 20.0,
++            temperature_min_c: 10.0,
++            custody_regime: DirectResidueCustodyRegime::Cropland {
++                state_before: CroplandResidueCustodyState {
++                    standing_kg_m2: 0.2,
++                    ridge_kg_m2: [0.1, 0.0, 0.0],
++                    rill_kg_m2: [0.1, 0.0, 0.0],
++                },
++                residue_ids: [1, 0, 0],
++                oratea: [0.2, 0.0, 0.0],
++                fact: 1.0,
++                standing_environment: 0.5,
++                flat_environment: 0.5,
++                interrill_weight: 0.5,
++                active_cohort_count: 1,
++            },
++            ..DirectDecompositionInputs::zero()
++        };
++        let state = inputs.compute_state().expect("cropland decomposition");
++        assert!(state.surface_residue_kg_m2 < inputs.surface_residue_seed_kg_m2);
++        assert!(state.root_residue_kg_m2 < inputs.root_residue_seed_kg_m2);
++        assert!(state.surface_decay_factor < 1.0);
++        assert!(state.root_decay_factor < 1.0);
++        assert!(state.environment_index > 0.0);
++        assert_eq!(
++            state
++                .cropland_custody_update
++                .expect("custody")
++                .state
++                .standing_kg_m2,
++            0.2 * (-0.1_f64).exp()
++        );
++    }
++
++    #[test]
++    fn cropland_rejects_holes_in_residue_identifier_prefix() {
++        let inputs = DirectDecompositionInputs {
++            active_context: DirectDecompositionActiveContext::AnnualOrFallow {
++                active_slot_index: 1,
++                active_crop_slot_index: 1,
++                runtime_day_of_year: 1,
++            },
++            custody_regime: DirectResidueCustodyRegime::Cropland {
++                state_before: CroplandResidueCustodyState {
++                    standing_kg_m2: 0.1,
++                    ridge_kg_m2: [0.1; 3],
++                    rill_kg_m2: [0.1; 3],
++                },
++                residue_ids: [1, 0, 2],
++                oratea: [0.0; 3],
++                fact: 1.0,
++                standing_environment: 0.0,
++                flat_environment: 0.0,
++                interrill_weight: 0.5,
++                active_cohort_count: 1,
++            },
++            ..DirectDecompositionInputs::zero()
++        };
++        assert_eq!(
++            inputs.compute_state(),
++            Err(DirectRuntimeError::DirectDomainViolation {
++                field: "cropland_residue.ids"
++            })
++        );
++    }
++
++    #[test]
++    fn cropland_rejects_post_fact_overflow_before_publication() {
++        let error = CroplandResidueCustodyState {
++            standing_kg_m2: f64::MAX,
++            ridge_kg_m2: [f64::MAX, 0.0, 0.0],
++            rill_kg_m2: [f64::MAX, 0.0, 0.0],
++        }
++        .advance(0.0, 0.0, 0.0, 0.5, 0.5, 1)
++        .expect_err("FACT credit overflow must fail before state publication");
++        assert_eq!(
++            error,
++            DirectRuntimeError::NonFiniteDirectValue {
++                field: "cropland_residue.ridge_after_fact_kg_m2"
++            }
++        );
++    }
++
++    #[test]
++    fn water_factor_rejects_invalid_component_before_aggregation() {
++        let mut layers = [
++            DirectSubsurfaceLayerState::neutral(),
++            DirectSubsurfaceLayerState::neutral(),
++        ];
++        layers[0].depth_m = 1.0;
++        layers[0].porosity = 0.4;
++        layers[1].depth_m = 1.0;
++        layers[1].porosity = 0.4;
++        layers[1].frozen_depth_m = 2.0;
++        assert!(cropland_flat_residue_water_factor(&layers).is_err());
++    }
++}
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
+index 4fc720880..62c794b6f 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs
+@@ -392,6 +392,11 @@ impl DirectDayFrame {
+         let inputs = &self.evapotranspiration_compute_inputs;
+         self.validate_required_growth_context_for_r4n(inputs)?;
+         validate_surface_inputs(inputs)?;
++        if inputs.residue_mass_snapshot_day != Some(self.day_index) {
++            return Err(DirectRuntimeError::DirectDomainViolation {
++                field: "evapotranspiration.residue_mass_snapshot_day",
++            });
++        }
+ 
+         let mut layers = percolation.layer_state_after.clone();
+         validate_et_layers("evapotranspiration.layers", &layers)?;
+@@ -632,6 +637,11 @@ pub struct DirectEvapotranspirationComputeInputs {
+     pub leaf_area_index: f64,
+     pub canopy_height_m: f64,
+     pub canopy_cover_fraction: f64,
++    /// Baseline `cv=rmagt+sum(rmogt)` residue mass in kg m^-2.
++    pub residue_mass_kg_m2: f64,
++    /// Producer day of the immutable `cv` snapshot.  A missing stamp is not
++    /// equivalent to a physically zero residue mass.
++    pub residue_mass_snapshot_day: Option<usize>,
+     pub residue_interception_m: f64,
+     pub same_pass_infiltration_m: f64,
+     pub outside_water_depth_m: f64,
+@@ -651,6 +661,8 @@ impl DirectEvapotranspirationComputeInputs {
+             leaf_area_index: 0.0,
+             canopy_height_m: 0.0,
+             canopy_cover_fraction: 0.0,
++            residue_mass_kg_m2: 0.0,
++            residue_mass_snapshot_day: None,
+             residue_interception_m: 0.0,
+             same_pass_infiltration_m: 0.0,
+             outside_water_depth_m: 0.0,
+@@ -948,7 +960,7 @@ pub(super) fn pmet_raw_soil_evaporation_m(
+ ) -> f64 {
+     if potes_m > et.residue_interception_m {
+         let bpotes_m = potes_m - et.residue_interception_m;
+-        let eaj = (-0.5 * (et.canopy_cover_fraction + 0.1)).exp();
++        let eaj = (-0.5 * (et.residue_mass_kg_m2 + 0.1)).exp();
+         let kcmax = 1.2 + (0.04 * (fwv_m_s - 2.0) - 0.004 * (rhd_pct - 45.0)) * height_factor;
+         let kecon =
+             (soil_evaporation_coefficient * evaporation_reduction_coefficient).min(eaj * kcmax);
+@@ -1262,6 +1274,15 @@ fn validate_surface_inputs(
+         0.0,
+         WB15_CANCOV_MAX,
+     )?;
++    validate_nonnegative_direct_m(
++        "evapotranspiration.residue_mass_kg_m2",
++        inputs.residue_mass_kg_m2,
++    )?;
++    if inputs.residue_mass_snapshot_day.is_none() {
++        return Err(DirectRuntimeError::MissingDirectUpstream {
++            upstream: "residue cv producer snapshot",
++        });
++    }
+     validate_nonnegative_direct_m(
+         "evapotranspiration.residue_interception_m",
+         inputs.residue_interception_m,
+@@ -1368,7 +1389,7 @@ fn compute_manual_surface_et_demand(
+ ) -> Result<SurfaceEtDemandComponents, DirectRuntimeError> {
+     let soil_evaporation_partition_potential_m = inputs.et_demand_m
+         * (-WB17_CANOPY_EAJ_COEFFICIENT
+-            * (inputs.canopy_cover_fraction + WB17_CANOPY_BARE_SOIL_OFFSET))
++            * (inputs.residue_mass_kg_m2 + WB17_CANOPY_BARE_SOIL_OFFSET))
+             .exp();
+     validate_nonnegative_direct_m(
+         "evapotranspiration.soil_evaporation_partition_potential_m",
+@@ -1811,4 +1832,34 @@ mod soil_evaporation_withdrawal_tests {
+             assert_eq!(layers[0].theta_m.to_bits(), before);
+         }
+     }
++
++    #[test]
++    fn residue_mass_not_canopy_controls_manual_attenuation() {
++        let mut bare = DirectEvapotranspirationComputeInputs::zero();
++        bare.et_demand_m = 0.01;
++        bare.canopy_cover_fraction = 0.0;
++        let bare_demand = compute_manual_surface_et_demand(&bare)
++            .expect("bare demand is valid")
++            .soil_evaporation_with_residue_m;
++        let mut residue = bare.clone();
++        residue.residue_mass_kg_m2 = 2.0;
++        let residue_demand = compute_manual_surface_et_demand(&residue)
++            .expect("residue demand is valid")
++            .soil_evaporation_with_residue_m;
++        assert!(
++            residue_demand < bare_demand,
++            "residue mass must attenuate soil evaporation"
++        );
++    }
++
++    #[test]
++    fn residue_mass_snapshot_is_required_even_when_mass_is_zero() {
++        let inputs = DirectEvapotranspirationComputeInputs::zero();
++        assert!(matches!(
++            validate_surface_inputs(&inputs),
++            Err(DirectRuntimeError::MissingDirectUpstream {
++                upstream: "residue cv producer snapshot"
++            })
++        ));
++    }
+ }
+diff --git a/crates/openwepp-hillslope-orchestrator/src/lib.rs b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+index 23084bc09..984071ce5 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -14,12 +14,13 @@ mod tests;
+ use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductionStateSymbol};
+ 
+ pub use direct_runtime::{
+-    DIRECT_PHASE_COUNT, DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT,
+-    DIRECT_R3B_PHASE_SPAN_COUNT, DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN,
+-    DIRECT_R3C_PHASE_SPAN_COUNT, DIRECT_R4A_PHASE_SPAN_COUNT, DIRECT_R4A_RUNOFF_PARTITION_SPAN,
+-    DIRECT_R4B_PHASE_SPAN_COUNT, DIRECT_R4B_STORAGE_RECONCILIATION_SPAN,
+-    DIRECT_R4C_PHASE_SPAN_COUNT, DIRECT_R4C_STORAGE_INPUT_SPAN, DIRECT_R4D_DEEP_SEEPAGE_SPAN,
+-    DIRECT_R4D_PHASE_SPAN_COUNT, DIRECT_R4E_PHASE_SPAN_COUNT, DIRECT_R4E_SUBSURFACE_LOSS_SPAN,
++    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, DIRECT_PHASE_COUNT,
++    DIRECT_R3A_INPUT_ACCOUNTING_SPAN, DIRECT_R3A_PHASE_SPAN_COUNT, DIRECT_R3B_PHASE_SPAN_COUNT,
++    DIRECT_R3B_WATER_LEDGER_SPAN, DIRECT_R3C_LANE_TRANSFER_SPAN, DIRECT_R3C_PHASE_SPAN_COUNT,
++    DIRECT_R4A_PHASE_SPAN_COUNT, DIRECT_R4A_RUNOFF_PARTITION_SPAN, DIRECT_R4B_PHASE_SPAN_COUNT,
++    DIRECT_R4B_STORAGE_RECONCILIATION_SPAN, DIRECT_R4C_PHASE_SPAN_COUNT,
++    DIRECT_R4C_STORAGE_INPUT_SPAN, DIRECT_R4D_DEEP_SEEPAGE_SPAN, DIRECT_R4D_PHASE_SPAN_COUNT,
++    DIRECT_R4E_PHASE_SPAN_COUNT, DIRECT_R4E_SUBSURFACE_LOSS_SPAN,
+     DIRECT_R4F_EVAPOTRANSPIRATION_SPAN, DIRECT_R4F_PHASE_SPAN_COUNT, DIRECT_R4G_PHASE_SPAN_COUNT,
+     DIRECT_R4G_SNOW_COUPLING_SPAN, DIRECT_R4I_LIQUID_INPUT_SPAN, DIRECT_R4I_PHASE_SPAN_COUNT,
+     DIRECT_R4J_PHASE_SPAN_COUNT, DIRECT_R4J_RUNON_CARRY_SPAN,
+@@ -90,30 +91,31 @@ pub use direct_runtime::{
+     DirectPublicationProfileOperands, DirectPublicationRunMetadata,
+     DirectPublicationRunoffOperands, DirectPublicationStorageOperands,
+     DirectPublicationSubsurfaceOperands, DirectPublicationTransferOperands,
+-    DirectPublicationWaterTemperatureOperands, DirectResiduePartitionDownstreamOperands,
+-    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
+-    DirectResiduePartitionSpanReport, DirectResiduePartitionState, DirectRunConstructorInputs,
+-    DirectRunFrame, DirectRunIdentity, DirectRunPublicationFrame,
+-    DirectRunTransferDownstreamOperands, DirectRunTransferShadowProjection,
+-    DirectRunTransferSpanReport, DirectRunoffDownstreamOperands, DirectRunoffPartitionInputs,
+-    DirectRunoffPartitionSpanReport, DirectRunoffPartitionState, DirectRunoffShadowProjection,
+-    DirectRunonCarryDownstreamOperands, DirectRunonCarryInputs, DirectRunonCarryShadowProjection,
+-    DirectRunonCarrySpanReport, DirectRunonCarryState, DirectRuntimeAuditSnapshot,
+-    DirectRuntimeError, DirectSaturationAddbackDownstreamOperands, DirectSaturationAddbackInputs,
+-    DirectSaturationAddbackShadowProjection, DirectSaturationAddbackSpanReport,
+-    DirectSaturationAddbackState, DirectShadowProjection, DirectSnowCouplingDownstreamOperands,
+-    DirectSnowCouplingInputs, DirectSnowCouplingShadowProjection, DirectSnowCouplingSpanReport,
+-    DirectSnowCouplingState, DirectSnowRuntimeCarry, DirectStorageBoundsDownstreamOperands,
+-    DirectStorageBoundsInputs, DirectStorageBoundsShadowProjection, DirectStorageBoundsSpanReport,
+-    DirectStorageBoundsState, DirectStorageDownstreamOperands,
+-    DirectStorageInputDownstreamOperands, DirectStorageInputInputs,
+-    DirectStorageInputShadowProjection, DirectStorageInputSpanReport, DirectStorageInputState,
+-    DirectStorageReconciliationInputs, DirectStorageReconciliationSpanReport,
+-    DirectStorageReconciliationState, DirectStorageShadowProjection,
+-    DirectStreamingPublicationExecution, DirectSubsurfaceComputeDownstreamOperands,
+-    DirectSubsurfaceComputeInputs, DirectSubsurfaceComputeShadowProjection,
+-    DirectSubsurfaceComputeSpanReport, DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs,
+-    DirectSubsurfaceLayerState, DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
++    DirectPublicationWaterTemperatureOperands, DirectResidueCustodyRegime,
++    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
++    DirectResiduePartitionShadowProjection, DirectResiduePartitionSpanReport,
++    DirectResiduePartitionState, DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity,
++    DirectRunPublicationFrame, DirectRunTransferDownstreamOperands,
++    DirectRunTransferShadowProjection, DirectRunTransferSpanReport, DirectRunoffDownstreamOperands,
++    DirectRunoffPartitionInputs, DirectRunoffPartitionSpanReport, DirectRunoffPartitionState,
++    DirectRunoffShadowProjection, DirectRunonCarryDownstreamOperands, DirectRunonCarryInputs,
++    DirectRunonCarryShadowProjection, DirectRunonCarrySpanReport, DirectRunonCarryState,
++    DirectRuntimeAuditSnapshot, DirectRuntimeError, DirectSaturationAddbackDownstreamOperands,
++    DirectSaturationAddbackInputs, DirectSaturationAddbackShadowProjection,
++    DirectSaturationAddbackSpanReport, DirectSaturationAddbackState, DirectShadowProjection,
++    DirectSnowCouplingDownstreamOperands, DirectSnowCouplingInputs,
++    DirectSnowCouplingShadowProjection, DirectSnowCouplingSpanReport, DirectSnowCouplingState,
++    DirectSnowRuntimeCarry, DirectStorageBoundsDownstreamOperands, DirectStorageBoundsInputs,
++    DirectStorageBoundsShadowProjection, DirectStorageBoundsSpanReport, DirectStorageBoundsState,
++    DirectStorageDownstreamOperands, DirectStorageInputDownstreamOperands,
++    DirectStorageInputInputs, DirectStorageInputShadowProjection, DirectStorageInputSpanReport,
++    DirectStorageInputState, DirectStorageReconciliationInputs,
++    DirectStorageReconciliationSpanReport, DirectStorageReconciliationState,
++    DirectStorageShadowProjection, DirectStreamingPublicationExecution,
++    DirectSubsurfaceComputeDownstreamOperands, DirectSubsurfaceComputeInputs,
++    DirectSubsurfaceComputeShadowProjection, DirectSubsurfaceComputeSpanReport,
++    DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
++    DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
+     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
+     DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent, DirectTransferBuffers,
+     DirectWaterLedgerState, DirectWaterState, DirectWave1ContinuityInputs,
+@@ -121,8 +123,9 @@ pub use direct_runtime::{
+     DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S, Wave1InterOfeContinuity,
+     Wave1ShearClassification, Wave1ShearRegime, compute_direct_canopy_interception,
+     compute_direct_wave1_continuity, compute_direct_wave1_continuity_quantum,
+-    derive_wave1_slope_segments, direct_native_canopy_height_m, direct_runtime_audit_snapshot,
+-    erosion_sheart, record_direct_runtime_compatibility_edge_invocation,
++    cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
++    direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
++    record_direct_runtime_compatibility_edge_invocation,
+     record_direct_runtime_ksatadj_effective_conductivity_evaluation,
+     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+     validate_direct_native_canopy_height_parameters, wave1_classifier_shear,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs b/crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs
+index 875647539..7779de755 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs
+@@ -92,6 +92,7 @@ struct InitialSeedProjection {
+     /// residue plant) — the `covcal.for`/`init1.for` covers↔mass operand
+     /// (GAP-SED-009 closure).
+     residue_cover_factor: f64,
++    residue_flattening_factor: f64,
+     routing: Option<ManagementRoutingCoefficientExtension>,
+ }
+ 
+@@ -111,12 +112,45 @@ pub fn build_hillslope_pl_runtime_surfaces_from_management(
+     seed_schedule_metadata(&mut surfaces.schedule, management)?;
+     seed_growth_defaults(&mut surfaces.growth);
+     project_initial_seed_surfaces(&mut surfaces, management)?;
++    project_residue_plant_registry(&mut surfaces.decomp, management)?;
+     project_schedule_slot_surfaces(&mut surfaces, management)?;
+     apply_primary_initial_live_canopy_assimilation(&mut surfaces.growth)?;
+ 
+     Ok(surfaces.into_runtime_surfaces())
+ }
+ 
++fn project_residue_plant_registry(
++    surface: &mut BTreeMap<BoundarySymbol, BoundaryValue>,
++    management: &ManagementParseOutput,
++) -> Result<(), HillslopeRuntimeInputError> {
++    surface.insert(
++        BoundarySymbol::from("pl_residue_plant_count"),
++        BoundaryValue::scalar(usize_to_f64(
++            "pl_residue_plant_count",
++            management.registries.plants.len(),
++        )?),
++    );
++    for (index, scenario) in management.registries.plants.iter().enumerate() {
++        let identifier = index + 1;
++        let root = format!("pl_residue_plant_{identifier:04}_kind");
++        let openwepp_input_contract::parsers::management::PlantScenarioData::Cropland(plant) = &scenario.data else {
++            surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(2.0));
++            continue;
++        };
++        surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(1.0));
++        let oratea = validate_projection_non_negative("oratea", 0, identifier, plant.residue_line[0])?;
++        let fact = validate_projection_fraction("fact", 0, identifier, plant.growth_line[3])?;
++        let cf = validate_projection_non_negative("residue_cover_factor_cf", 0, identifier, plant.canopy_line[4])?;
++        for (root, value) in [("oratea", oratea), ("fact", fact), ("cf", cf)] {
++            surface.insert(
++                BoundarySymbol::from(format!("pl_residue_plant_{identifier:04}_{root}")),
++                BoundaryValue::scalar(value),
++            );
++        }
++    }
++    Ok(())
++}
++
+ fn validate_management_schedule_shape(
+     management: &ManagementParseOutput,
+ ) -> Result<(), HillslopeRuntimeInputError> {
+@@ -333,6 +367,12 @@ fn build_initial_seed_projection(
+         0,
+         residue_plant_cropland.canopy_line[4],
+     )?;
++    let residue_flattening_factor = validate_projection_fraction(
++        "residue_flattening_factor_fact",
++        0,
++        0,
++        residue_plant_cropland.growth_line[3],
++    )?;
+ 
+     Ok(InitialSeedProjection {
+         imngmt: initial_data.imngmt,
+@@ -354,6 +394,7 @@ fn build_initial_seed_projection(
+         sumrtm,
+         sumsrm,
+         residue_cover_factor,
++        residue_flattening_factor,
+         routing: residue_plant_cropland.routing,
+     })
+ }
+@@ -426,6 +467,8 @@ fn build_initial_seed_projection_forest(
+         sumrtm,
+         sumsrm,
+         residue_cover_factor,
++        // Native litter does not enter cropland FACT custody.
++        residue_flattening_factor: 1.0,
+         routing: residue_plant.routing,
+ })
+ }
+@@ -599,6 +642,7 @@ fn insert_initial_decomp_seed_symbols(
+         ),
+         (pl_decomp_ofe_symbol("sumrtm_seed", ofe_index), seed.sumrtm),
+         (pl_decomp_ofe_symbol("sumsrm_seed", ofe_index), seed.sumsrm),
++        (pl_decomp_ofe_symbol("fact", ofe_index), seed.residue_flattening_factor),
+         (
+             pl_decomp_ofe_symbol("residue_depth_m_seed", ofe_index),
+             seed.residue_depth_m,
+@@ -705,6 +749,7 @@ fn insert_primary_initial_decomp_aliases(
+         ("iresd_seed", usize_to_f64("iresd_seed", seed.iresd)?),
+         ("sumrtm_seed", seed.sumrtm),
+         ("sumsrm_seed", seed.sumsrm),
++        ("fact", seed.residue_flattening_factor),
+         ("frost.runtime_residue_depth_m", seed.residue_depth_m),
+         ("resdep", seed.residue_depth_m),
+     ] {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+index e1112d463..6dea4ab06 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/cqr_laned_active_executor.rs
+@@ -91,6 +91,8 @@ fn publication_day(theta_m: f64, wet: bool) -> DirectPublicationDayInput {
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs
+index 918b9bda1..a93865b1f 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs
+@@ -1042,6 +1042,8 @@ fn r6h_typed_evapotranspiration_inputs(
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+@@ -1618,6 +1620,8 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
+         leaf_area_index: 1.2,
+         canopy_height_m: 0.35,
+         canopy_cover_fraction: 0.45,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0002,
+         same_pass_infiltration_m: 0.006,
+         outside_water_depth_m: 0.0,
+@@ -1638,6 +1642,7 @@ fn r7b_breakpoint_management_pmet_day() -> DirectDayConstructorInputs {
+         flat_residue_offset_kg_m2: 0.01,
+         buried_residue_kg_m2: 0.005,
+         cover_fraction: 0.35,
++        ..crate::DirectResiduePartitionInputs::zero()
+     };
+     day.snow_coupling_inputs = DirectSnowCouplingInputs {
+         snow_coupling_handoff_m: 0.002,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs
+index 0ae57f7fb..05476626f 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r3c_r4b.rs
+@@ -590,6 +590,8 @@ fn r4b_evapotranspiration_compute_inputs() -> DirectEvapotranspirationComputeInp
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0625,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs
+index dc51a533c..40c14a6b8 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs
+@@ -30,6 +30,8 @@ fn r4n_surface_et_matches_wb17_soil_evaporation_layer_mutation_fixture() {
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+@@ -105,6 +107,8 @@ fn r4n_root_uptake_matches_swu_fixture_and_finalizes_aggregate_et() {
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+@@ -190,6 +194,8 @@ fn r4o_consumes_r4n_surface_et_mutated_layer_state_when_present() {
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.0,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+@@ -249,6 +255,8 @@ fn r4n_feeds_r4b_final_et_not_handoff_or_publication_aliases() {
+         leaf_area_index: 0.0,
+         canopy_height_m: 0.0,
+         canopy_cover_fraction: 0.0,
++        residue_mass_kg_m2: 0.0,
++        residue_mass_snapshot_day: Some(0),
+         residue_interception_m: 0.01,
+         same_pass_infiltration_m: 0.0,
+         outside_water_depth_m: 0.0,
+@@ -355,6 +363,8 @@ fn r4n_fails_closed_on_missing_upstream_and_invalid_domain() {
+             leaf_area_index: 0.0,
+             canopy_height_m: 0.0,
+             canopy_cover_fraction: 0.0,
++            residue_mass_kg_m2: 0.0,
++            residue_mass_snapshot_day: Some(0),
+             residue_interception_m: 0.0,
+             same_pass_infiltration_m: 0.0,
+             outside_water_depth_m: 0.0,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs
+index 68a306561..7b82c98d7 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs
+@@ -5,9 +5,10 @@ use crate::{
+     DirectDayFrame, DirectDecompositionAction, DirectDecompositionActiveContext,
+     DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
+     DirectDecompositionShadowProjection, DirectDecompositionState, DirectPhaseKind,
+-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
+-    DirectResiduePartitionShadowProjection, DirectResiduePartitionState, DirectRunIdentity,
+-    DirectRuntimeError, reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
++    DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
++    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
++    DirectResiduePartitionState, DirectRunIdentity, DirectRuntimeError,
++    reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+ };
+ 
+ const EPS: f64 = 1.0e-12;
+@@ -120,6 +121,7 @@ fn r5c_decomposition_phase_supports_perennial_grazing_and_zero_decay() {
+         remove_surface_fraction: 0.0,
+         cut_transfer_fraction: 0.0,
+         grazing_digest_fraction: 0.4,
++        custody_regime: DirectResidueCustodyRegime::Native,
+     };
+     day.decomposition_inputs = inputs;
+ 
+@@ -258,6 +260,7 @@ fn r5c_residue_partition_consumes_decomposition_and_shadow_projects() {
+         flat_residue_offset_kg_m2: 0.07,
+         buried_residue_kg_m2: 0.03,
+         cover_fraction: 0.41,
++        ..DirectResiduePartitionInputs::zero()
+     };
+ 
+     let report = day
+@@ -342,6 +345,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
+         flat_residue_offset_kg_m2: 0.0,
+         buried_residue_kg_m2: 0.0,
+         cover_fraction: 0.0,
++        ..DirectResiduePartitionInputs::zero()
+     };
+     assert_eq!(
+         negative_standing_day
+@@ -359,6 +363,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
+         flat_residue_offset_kg_m2: 0.0,
+         buried_residue_kg_m2: 0.0,
+         cover_fraction: 1.25,
++        ..DirectResiduePartitionInputs::zero()
+     };
+     assert_eq!(
+         invalid_cover_day
+@@ -399,6 +404,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
+             flat_residue_offset_kg_m2: 0.0,
+             buried_residue_kg_m2: 0.0,
+             cover_fraction: 0.0,
++            ..DirectResiduePartitionInputs::zero()
+         };
+         assert_eq!(
+             invalid_weight_day
+@@ -458,6 +464,7 @@ fn annual_cut_inputs() -> DirectDecompositionInputs {
+         remove_surface_fraction: 0.2,
+         cut_transfer_fraction: 0.25,
+         grazing_digest_fraction: 0.3,
++        custody_regime: DirectResidueCustodyRegime::Native,
+     }
+ }
+ 
+@@ -494,6 +501,7 @@ fn expected_annual_cut_state(inputs: DirectDecompositionInputs) -> DirectDecompo
+         root_residue_kg_m2: root_after_decay + cut_transfer,
+         residue_depth_m: (surface_after_decay - cut_transfer)
+             * inputs.residue_depth_conversion_m_per_kg_m2,
++        cropland_custody_update: None,
+     }
+ }
+ 
+@@ -766,6 +774,7 @@ fn ground_pools_hold_constant_without_decay_or_litter() {
+         remove_surface_fraction: 0.0,
+         cut_transfer_fraction: 0.0,
+         grazing_digest_fraction: 0.0,
++        custody_regime: DirectResidueCustodyRegime::Native,
+     };
+     let state = inputs.compute_state().expect("no-decay state");
+     assert!(
+diff --git a/crates/openwepp-hillslope-output/src/hillslope_wat.rs b/crates/openwepp-hillslope-output/src/hillslope_wat.rs
+index f29ed1f4c..aae9517be 100644
+--- a/crates/openwepp-hillslope-output/src/hillslope_wat.rs
++++ b/crates/openwepp-hillslope-output/src/hillslope_wat.rs
+@@ -63,7 +63,7 @@ fn stable_metadata_to_fb<'a>(
+     metadata: &HashMap<String, String>,
+ ) -> WIPOffset<Vector<'a, ForwardsUOffset<arrow_ipc::KeyValue<'a>>>> {
+     let mut metadata_pairs = metadata.iter().collect::<Vec<_>>();
+-    metadata_pairs.sort_unstable_by(|(left_key, _), (right_key, _)| left_key.cmp(right_key));
++    metadata_pairs.sort_unstable_by_key(|(key, _)| *key);
+     let custom_metadata = metadata_pairs
+         .into_iter()
+         .map(|(key, value)| {
+diff --git a/crates/openwepp-runner/src/hillslope/03_tests.rs b/crates/openwepp-runner/src/hillslope/03_tests.rs
+index f15b1a5b3..e53fd6f3f 100644
+--- a/crates/openwepp-runner/src/hillslope/03_tests.rs
++++ b/crates/openwepp-runner/src/hillslope/03_tests.rs
+@@ -46,6 +46,7 @@ mod tests {
+     include!("tests03/stage3_evaluation_publication_parity.rs");
+     include!("tests03/wat5_output_transaction.rs");
+     include!("tests03/mofe_mi_provenance.rs");
++    include!("tests03/residue_runner_custody.rs");
+ 
+     #[test]
+     fn wat5_named_unit_conversions_validate_known_vectors_and_domains() {
+@@ -2482,6 +2483,11 @@ mod tests {
+         assert!(direct_production_typed_growth_crop_authority(&missing_scalar, 1, 1).is_err());
+ 
+         let residue = DirectProductionResidueCoverState {
++            standing_residue_kg_m2: 0.0,
++            cropland_residue_ids: [1, 0, 0],
++            cropland_residue_cover_factors: [0.0; 3],
++            cropland_ridge_kg_m2: [0.0; 3],
++            cropland_rill_kg_m2: [0.0; 3],
+             interrill_ground_residue_kg_m2: 0.0,
+             rill_ground_residue_kg_m2: 0.0,
+             surface_residue_kg_m2: 0.0,
+diff --git a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
+index 0fdf6699c..ade3a2f33 100644
+--- a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
++++ b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs
+@@ -316,7 +316,7 @@ struct DirectProductionForestPhenologyAuthority {
+ 
+ include!("00e_native_canopy_trace.rs");
+ 
+-#[derive(Clone, Copy)]
++#[derive(Clone)]
+ struct DirectProductionResidueCoverAuthority {
+     initial_surface_residue_kg_m2: f64,
+     initial_interrill_ground_kg_m2: f64,
+@@ -325,11 +325,24 @@ struct DirectProductionResidueCoverAuthority {
+     rescov_interrill_weight: f64,
+     initial_root_residue_kg_m2: f64,
+     residue_type_selector: f64,
++    residue_plants: Vec<DirectProductionResiduePlantAuthority>,
+     residue_depth_conversion_m_per_kg_m2: f64,
+ }
+ 
++#[derive(Clone, Copy)]
++enum DirectProductionResiduePlantAuthority {
++    Cropland { oratea: f64, fact: f64, cf: f64 },
++    Native,
++}
++
+ #[derive(Clone, Copy)]
+ struct DirectProductionResidueCoverState {
++    /// Cropland `rmagt`; never initialized from submerged `sumsrm`.
++    standing_residue_kg_m2: f64,
++    cropland_residue_ids: [u32; 3],
++    cropland_residue_cover_factors: [f64; 3],
++    cropland_ridge_kg_m2: [f64; 3],
++    cropland_rill_kg_m2: [f64; 3],
+     surface_residue_kg_m2: f64,
+     root_residue_kg_m2: f64,
+     /// GAP-SED-009 closure: the covcal ground pools (day-0 back-derived
+@@ -356,6 +369,7 @@ struct DirectProductionResidueCoverProjection {
+     fine_woody_litter_status: &'static str,
+     fine_woody_litter_source_mode: &'static str,
+     pending_surface_litter_after_kg_m2: f64,
++    native_without_standing_donor: bool,
+ }
+ 
+ #[derive(Clone, Copy)]
+@@ -1125,6 +1139,46 @@ fn direct_production_typed_residue_cover_authority(
+         "iresd_seed",
+     )?
+     .unwrap_or(0.0);
++    let residue_plant_count = direct_growth_projection_required_integral_usize(
++        management_projection,
++        "pl_residue_plant_count",
++        1,
++        usize::MAX,
++    )?;
++    let mut residue_plants = Vec::with_capacity(residue_plant_count);
++    for identifier in 1..=residue_plant_count {
++        let root = format!("pl_residue_plant_{identifier:04}");
++        let kind = direct_growth_projection_required_integral_u8(
++            management_projection,
++            &format!("{root}_kind"),
++            1,
++            2,
++        )?;
++        let authority = if kind == 2 {
++            DirectProductionResiduePlantAuthority::Native
++        } else {
++            let oratea = direct_growth_projection_required_scalar(
++                management_projection,
++                &format!("{root}_oratea"),
++            )?;
++            let fact = direct_growth_projection_required_scalar(
++                management_projection,
++                &format!("{root}_fact"),
++            )?;
++            let cf = direct_growth_projection_required_scalar(
++                management_projection,
++                &format!("{root}_cf"),
++            )?;
++            if oratea < 0.0 || !(0.0..=1.0).contains(&fact) || cf < 0.0 {
++                return Err(HillslopeCliError::RuntimeSurfaceFailure {
++                    surface: "direct_production_typed_seed",
++                    detail: format!("{SIMOUT_GUARD_ID} cropland residue plant {identifier} has invalid ORATEA, FACT, or cf"),
++                });
++            }
++            DirectProductionResiduePlantAuthority::Cropland { oratea, fact, cf }
++        };
++        residue_plants.push(authority);
++    }
+     let initial_residue_depth_m = direct_production_pl_projection_optional_nonnegative_scalar(
+         management_projection,
+         "frost.runtime_residue_depth_m",
+@@ -1208,6 +1262,7 @@ fn direct_production_typed_residue_cover_authority(
+         rescov_interrill_weight,
+         initial_root_residue_kg_m2,
+         residue_type_selector,
++        residue_plants,
+         residue_depth_conversion_m_per_kg_m2,
+     })
+ }
+diff --git a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
+index d7a2fc793..0607b032a 100644
+--- a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
++++ b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00c_day_input_builder_impl.rs
+@@ -136,7 +136,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+         let residue_cover_state = lane_authority
+             .iter()
+             .map(|authority| authority.residue_cover.initial_state())
+-            .collect::<Vec<_>>();
++            .collect::<Result<Vec<_>, _>>()?;
+         let forest_canopy_state = vec![None; lane_authority.len()];
+         let canopy_research_pending = vec![None; lane_authority.len()];
+         let persistent_enabled = lane_authority.iter().any(|authority| {
+@@ -194,6 +194,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+             simulation_year,
+             lane_index,
+             &forcing,
++            &lane.subsurface_layers,
+             growth_state_before,
+             growth_state_for_publication,
+             native_canopy.map(|canopy| canopy.leaf_off_litter_kg_m2),
+@@ -414,7 +415,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+             Some(authority.percolation_inputs(lane_index, lane, hydrology_layers)?);
+         day_input.subsurface_compute_inputs =
+             Some(authority.subsurface_inputs(lane_index, hydrology_layers)?);
+-        let evapotranspiration_compute_inputs = if native_canopy.is_some() {
++        let mut evapotranspiration_compute_inputs = if native_canopy.is_some() {
+             authority.evapotranspiration.inputs_with_growth_surface(
+                 &day,
+                 &forcing,
+@@ -426,6 +427,35 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+         } else {
+             pre_growth_evapotranspiration_compute_inputs
+         };
++        // The producer has already completed the pre-ET decomposition pass.
++        // Capture one immutable day snapshot for both manual and PMET paths.
++        let residue = residue_cover_projection.residue_partition_inputs;
++        let ground_mass_kg_m2 = if residue_cover_projection.native_without_standing_donor {
++            residue.rescov_interrill_weight
++                * residue_cover_projection.state_after.interrill_ground_residue_kg_m2
++                + (1.0 - residue.rescov_interrill_weight)
++                    * residue_cover_projection.state_after.rill_ground_residue_kg_m2
++        } else {
++            residue_cover_projection
++                .state_after
++                .cropland_ridge_kg_m2
++                .iter()
++                .zip(residue_cover_projection.state_after.cropland_rill_kg_m2)
++                .take(usize::from(residue.cropland_active_cohort_count))
++                .map(|(ridge, rill)| {
++                    residue.rescov_interrill_weight * ridge
++                        + (1.0 - residue.rescov_interrill_weight) * rill
++                })
++                .sum()
++        };
++        let residue_mass_kg_m2 = residue.standing_residue_kg_m2 + ground_mass_kg_m2;
++        if !ground_mass_kg_m2.is_finite() || !residue_mass_kg_m2.is_finite() {
++            return Err(direct_growth_failure(
++                "cropland active residue snapshot mass must be finite",
++            ));
++        }
++        evapotranspiration_compute_inputs.residue_mass_kg_m2 = residue_mass_kg_m2;
++        evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(day_index);
+         day_input.evapotranspiration_compute_inputs = Some(evapotranspiration_compute_inputs);
+         day_input.decomposition_inputs = Some(residue_cover_projection.decomposition_inputs);
+         day_input.residue_partition_inputs =
+@@ -576,6 +606,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+         simulation_year: i32,
+         lane_index: usize,
+         forcing: &HillslopeDirectClimateDayForcing,
++        layers: &[DirectSubsurfaceLayerState],
+         growth_state_before: DirectGrowthStateSurface,
+         growth_state_for_publication: DirectGrowthStateSurface,
+         native_leaf_off_litter_kg_m2: Option<f64>,
+@@ -583,7 +614,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
+         let mut states = self.residue_cover_state.borrow_mut();
+         if lane_index >= states.len() {
+-            states.resize(lane_index + 1, authority.residue_cover.initial_state());
++            states.resize(lane_index + 1, authority.residue_cover.initial_state()?);
+         }
+         let projection = authority.residue_cover.project_day(
+             &authority.growth,
+@@ -591,6 +622,7 @@ impl<'a> DirectProductionDayInputBuilder<'a> {
+             simulation_year,
+             lane_index + 1,
+             forcing,
++            layers,
+             states[lane_index],
+             growth_state_before,
+             growth_state_for_publication,
+diff --git a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs
+index f34b73e75..7ee60d551 100644
+--- a/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs
++++ b/crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs
+@@ -115,8 +115,18 @@ impl DirectProductionLaneDayInputAuthority {
+ }
+ 
+ impl DirectProductionResidueCoverAuthority {
+-    fn initial_state(self) -> DirectProductionResidueCoverState {
+-        DirectProductionResidueCoverState {
++    fn initial_state(&self) -> Result<DirectProductionResidueCoverState, HillslopeCliError> {
++        let residue_id = direct_production_residue_id(self.residue_type_selector)?;
++        let residue_cf = match self.residue_plant(residue_id)? {
++            DirectProductionResiduePlantAuthority::Cropland { cf, .. } => cf,
++            DirectProductionResiduePlantAuthority::Native => 0.0,
++        };
++        Ok(DirectProductionResidueCoverState {
++            standing_residue_kg_m2: 0.0,
++            cropland_residue_ids: [residue_id, 0, 0],
++            cropland_residue_cover_factors: [residue_cf, 0.0, 0.0],
++            cropland_ridge_kg_m2: [self.initial_interrill_ground_kg_m2, 0.0, 0.0],
++            cropland_rill_kg_m2: [self.initial_rill_ground_kg_m2, 0.0, 0.0],
+             surface_residue_kg_m2: self.initial_surface_residue_kg_m2,
+             root_residue_kg_m2: self.initial_root_residue_kg_m2,
+             interrill_ground_residue_kg_m2: self.initial_interrill_ground_kg_m2,
+@@ -124,22 +134,23 @@ impl DirectProductionResidueCoverAuthority {
+             pending_surface_litter_kg_m2: 0.0,
+             residue_depth_m: self.initial_surface_residue_kg_m2
+                 * self.residue_depth_conversion_m_per_kg_m2,
+-        }
++        })
+     }
+ 
+     #[allow(clippy::too_many_arguments)]
+     fn project_day(
+-        self,
++        &self,
+         growth: &DirectProductionGrowthAuthority,
+         day: &ClimateDayProjection,
+         simulation_year: i32,
+         ofe_index: usize,
+         forcing: &HillslopeDirectClimateDayForcing,
++        layers: &[DirectSubsurfaceLayerState],
+         state_before: DirectProductionResidueCoverState,
+         plant_state_before: DirectGrowthStateSurface,
+         plant_state_after: DirectGrowthStateSurface,
+         native_leaf_off_litter_kg_m2: Option<f64>,
+-        water_stress: f64,
++        _water_stress: f64,
+     ) -> Result<DirectProductionResidueCoverProjection, HillslopeCliError> {
+         let runtime_year =
+             direct_growth_i32_to_usize("simulation_year", simulation_year, 1, usize::MAX)?;
+@@ -152,6 +163,8 @@ impl DirectProductionResidueCoverAuthority {
+         } else {
+             None
+         };
++        let residue_id = state_before.cropland_residue_ids[0];
++        let residue_plant = self.residue_plant(residue_id)?;
+         let surface_litter_projection = direct_production_surface_litter_projection(
+             active_crop,
+             day,
+@@ -162,7 +175,18 @@ impl DirectProductionResidueCoverAuthority {
+             plant_state_after,
+             native_leaf_off_litter_kg_m2,
+         )?;
+-        let decomposition_inputs = self.decomposition_inputs(
++        let native_without_standing_donor =
++            matches!(residue_plant, DirectProductionResiduePlantAuthority::Native);
++        // Native S/I/R recurrence keeps its existing moisture pathway; only
++        // cropland takes the baseline normalized-cell WCF operand.
++        let flat_water_factor = if native_without_standing_donor {
++            _water_stress
++        } else {
++            openwepp_hillslope_orchestrator::cropland_flat_residue_water_factor(layers)
++                .map_err(|source| direct_publication_runtime_error(&source))?
++        };
++        let water_stress = flat_water_factor;
++        let mut decomposition_inputs = self.decomposition_inputs(
+             growth,
+             day,
+             simulation_year,
+@@ -172,10 +196,69 @@ impl DirectProductionResidueCoverAuthority {
+             surface_litter_projection.surface_litter_input_kg_m2,
+             water_stress,
+         )?;
++        let mut cropland_active_cohort_count = 0_u8;
++        if !native_without_standing_donor {
++            let DirectProductionResiduePlantAuthority::Cropland { oratea, fact, .. } = residue_plant else {
++                return Err(direct_growth_failure("cropland residue custody selected a native residue plant"));
++            };
++            let active_count = state_before.cropland_residue_ids.iter().take_while(|&&id| id != 0).count();
++            if active_count == 0
++                || state_before.cropland_residue_ids[active_count..].iter().any(|&id| id != 0)
++            {
++                return Err(direct_growth_failure("cropland residue identifiers must form a nonempty contiguous prefix"));
++            }
++            for index in 0..active_count {
++                let factor = state_before.cropland_residue_cover_factors[index];
++                if !factor.is_finite() || factor < 0.0
++                    || !state_before.cropland_ridge_kg_m2[index].is_finite()
++                    || state_before.cropland_ridge_kg_m2[index] < 0.0
++                    || !state_before.cropland_rill_kg_m2[index].is_finite()
++                    || state_before.cropland_rill_kg_m2[index] < 0.0
++                {
++                    return Err(direct_growth_failure("active cropland residue cohort operands must be finite and nonnegative"));
++                }
++            }
++            cropland_active_cohort_count = u8::try_from(active_count)
++                .map_err(|_| direct_growth_failure("cropland residue cohort count cannot be represented"))?;
++            let (standing_environment, flat_environment) = openwepp_hillslope_orchestrator::cropland_residue_environments(
++                forcing.tmax_c, forcing.tmin_c, forcing.prcp_m, flat_water_factor,
++            ).map_err(|source| direct_publication_runtime_error(&source))?;
++            decomposition_inputs.custody_regime = openwepp_hillslope_orchestrator::DirectResidueCustodyRegime::Cropland {
++                state_before: openwepp_hillslope_orchestrator::CroplandResidueCustodyState {
++                    standing_kg_m2: state_before.standing_residue_kg_m2,
++                    ridge_kg_m2: state_before.cropland_ridge_kg_m2,
++                    rill_kg_m2: state_before.cropland_rill_kg_m2,
++                },
++                residue_ids: state_before.cropland_residue_ids,
++                oratea: [oratea, 0.0, 0.0], fact, standing_environment,
++                flat_environment, interrill_weight: self.rescov_interrill_weight,
++                active_cohort_count: cropland_active_cohort_count,
++            };
++        }
+         let decomposition_state = decomposition_inputs
+             .compute_state()
+             .map_err(|source| direct_publication_runtime_error(&source))?;
++        let cropland_update = if native_without_standing_donor { None } else {
++            decomposition_state.cropland_custody_update
++        };
+         let state_after = DirectProductionResidueCoverState {
++            standing_residue_kg_m2: if native_without_standing_donor {
++                0.0
++            } else {
++                cropland_update
++                    .as_ref()
++                    .ok_or_else(|| direct_growth_failure("cropland custody update is absent"))?
++                    .state
++                    .standing_kg_m2
++            },
++            cropland_residue_ids: state_before.cropland_residue_ids,
++            cropland_residue_cover_factors: state_before.cropland_residue_cover_factors,
++            cropland_ridge_kg_m2: cropland_update
++                .map(|update| update.state.ridge_kg_m2)
++                .unwrap_or(state_before.cropland_ridge_kg_m2),
++            cropland_rill_kg_m2: cropland_update
++                .map(|update| update.state.rill_kg_m2)
++                .unwrap_or(state_before.cropland_rill_kg_m2),
+             surface_residue_kg_m2: decomposition_state.surface_residue_kg_m2,
+             root_residue_kg_m2: decomposition_state.root_residue_kg_m2,
+             interrill_ground_residue_kg_m2: decomposition_state.interrill_ground_residue_kg_m2,
+@@ -187,7 +270,11 @@ impl DirectProductionResidueCoverAuthority {
+         Ok(DirectProductionResidueCoverProjection {
+             decomposition_inputs,
+             residue_partition_inputs: DirectResiduePartitionInputs {
+-                standing_residue_kg_m2: 0.0,
++                standing_residue_kg_m2: if native_without_standing_donor {
++                    0.0
++                } else {
++                    state_after.standing_residue_kg_m2
++                },
+                 flat_residue_offset_kg_m2: 0.0,
+                 buried_residue_kg_m2: 0.0,
+                 // Superseded input: the partition computes its covers
+@@ -195,6 +282,22 @@ impl DirectProductionResidueCoverAuthority {
+                 // the `rescov` blend on the weight below.
+                 cover_fraction: 0.0,
+                 rescov_interrill_weight: self.rescov_interrill_weight,
++                cropland_ridge_kg_m2: cropland_update
++                    .map(|update| update.state.ridge_kg_m2)
++                    .unwrap_or([0.0; 3]),
++                cropland_rill_kg_m2: cropland_update
++                    .map(|update| update.state.rill_kg_m2)
++                    .unwrap_or([0.0; 3]),
++                cropland_cover_factors: if native_without_standing_donor {
++                    [0.0; 3]
++                } else {
++                    state_after.cropland_residue_cover_factors
++                },
++                cropland_active_cohort_count: if native_without_standing_donor {
++                    0
++                } else {
++                    cropland_active_cohort_count
++                },
+             },
+             state_before,
+             state_after,
+@@ -209,12 +312,13 @@ impl DirectProductionResidueCoverAuthority {
+             fine_woody_litter_source_mode: surface_litter_projection.fine_woody_litter_source_mode,
+             pending_surface_litter_after_kg_m2: surface_litter_projection
+                 .pending_surface_litter_after_kg_m2,
++            native_without_standing_donor,
+         })
+     }
+ 
+     #[allow(clippy::too_many_arguments)]
+     fn decomposition_inputs(
+-        self,
++        &self,
+         growth: &DirectProductionGrowthAuthority,
+         day: &ClimateDayProjection,
+         simulation_year: i32,
+@@ -265,11 +369,15 @@ impl DirectProductionResidueCoverAuthority {
+                 )));
+             }
+         };
++        // `sumsrm`/surface and cropland standing are separate custody pools.
++        // Cropland custody evolves standing regionally; the ordinary surface
++        // recurrence below retains its own seed, root decay, and depth path.
++        let surface_residue_seed_kg_m2 = state_before.surface_residue_kg_m2;
+         Ok(DirectDecompositionInputs {
+             active_context,
+             active_action: DirectDecompositionAction::None,
+             residue_type_selector: self.residue_type_selector,
+-            surface_residue_seed_kg_m2: state_before.surface_residue_kg_m2,
++            surface_residue_seed_kg_m2,
+             root_residue_seed_kg_m2: state_before.root_residue_kg_m2,
+             interrill_ground_seed_kg_m2: state_before.interrill_ground_residue_kg_m2,
+             rill_ground_seed_kg_m2: state_before.rill_ground_residue_kg_m2,
+@@ -286,10 +394,42 @@ impl DirectProductionResidueCoverAuthority {
+             remove_surface_fraction: 0.0,
+             cut_transfer_fraction: 0.0,
+             grazing_digest_fraction: 0.0,
++            custody_regime: openwepp_hillslope_orchestrator::DirectResidueCustodyRegime::Native,
+         })
+     }
+ }
+ 
++impl DirectProductionResidueCoverAuthority {
++    fn residue_plant(
++        &self,
++        residue_id: u32,
++    ) -> Result<DirectProductionResiduePlantAuthority, HillslopeCliError> {
++        if residue_id == 0 {
++            return Err(direct_growth_failure("cropland residue identifier 1 is absent"));
++        }
++        let index = usize::try_from(residue_id - 1).map_err(|_| {
++            direct_growth_failure("cropland residue identifier cannot index retained residue registry")
++        })?;
++        self.residue_plants.get(index).copied().ok_or_else(|| {
++            direct_growth_failure(format!(
++                "cropland residue identifier {residue_id} has no retained residue plant authority"
++            ))
++        })
++    }
++}
++
++fn direct_production_residue_id(value: f64) -> Result<u32, HillslopeCliError> {
++    if !value.is_finite() || value < 1.0 || value.fract() != 0.0 || value > f64::from(u32::MAX) {
++        return Err(HillslopeCliError::RuntimeSurfaceFailure {
++            surface: "direct_production_residue_id",
++            detail: format!(
++                "{SIMOUT_GUARD_ID} iresd_seed must be a positive exact u32 residue identifier, observed {value}"
++            ),
++        });
++    }
++    Ok(value as u32)
++}
++
+ #[allow(clippy::too_many_arguments)]
+ fn direct_production_surface_litter_projection(
+     active_crop: Option<&DirectProductionGrowthCropAuthority>,
+@@ -720,6 +860,8 @@ impl DirectProductionEvapotranspirationAuthority {
+             leaf_area_index: self.leaf_area_index,
+             canopy_height_m: self.canopy_height_m.unwrap_or(0.0),
+             canopy_cover_fraction: self.canopy_cover_fraction,
++            residue_mass_kg_m2: 0.0,
++            residue_mass_snapshot_day: None,
+             residue_interception_m: self.residue_interception_m,
+             same_pass_infiltration_m: 0.0,
+             outside_water_depth_m: 0.0,
+@@ -1223,6 +1365,7 @@ impl DirectProductionGrowthAuthority {
+             crop,
+         }))
+     }
++
+     #[allow(clippy::too_many_arguments)]
+     fn crop_inputs(
+         &self,
+diff --git a/docs/specifications/science-contracts/contracts/SC-EVAP-001.md b/docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+index f166ba948..aa40e51fb 100644
+--- a/docs/specifications/science-contracts/contracts/SC-EVAP-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
+ status: in_review
+ maturity: draft
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 30
++contract_version: 31
+ producer_scope:
+   - Potential and actual evapotranspiration partition surfaces
+   - Evaporation/transpiration stress and availability-limited ET surfaces
+@@ -68,7 +68,7 @@ Out of scope:
+ | REF-EVAP-LEGACY-PMET | `/workdir/wepp-forest_260430_baseline/src/evappm.for:181-297` and `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:557-559` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline Penman-Monteith ET-demand branch authority (`evappm`) selected by `iflget != 1`, including `kcb`/`rawp` crop coefficients and final-hour hourly call-order. | `[DIRECT][Static]` |
+ | REF-EVAP-LEGACY-PMET-DEMAND | `/workdir/wepp-forest_260430_baseline/src/evappm.for:181-388` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline-authoritative PMET demand subset: FAO-56 reference ET (`etorc`), basal crop coefficient adjustment (`kcbadj`/`kcbcon`), evaporation-reduction coefficient (`etkr`), water-stress coefficient (`etks`), potential soil evaporation (`potes`), residue-intercepted soil evaporation (`es`), and plant transpiration (`ep`) before post-ET soil redistribution. | `[DIRECT][Static]` |
+ | REF-EVAP-LEGACY-PMET-SEAM | `/workdir/wepp-forest_260430_baseline/src/evappm.for:430-523`, `/workdir/wepp-forest_260430_baseline/src/swu.for:122-191`, and `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:978-981` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline PMET seam authority: `evappm` computes non-negative soil/residue evaporation `es`, transpiration demand `ep`, and `et = es + ep`; when `es - resint < 0`, `evappm` returns `-xx` to top-layer storage rather than publishing a material negative `es`; later `swu` consumes positive `ep` for root-zone uptake and publishes final `ep = Σu(k)`. PMET-mode WB17 must not re-run Priestley-Taylor/LAI partition on `pmet.ep_m`. | `[DIRECT][Static]` |
+-| REF-EVAP-LEGACY-RESIDUE-MASS | `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:531-537`, `watbal.for:477-483`, `ccrpvr1.inc:18-22`, `evap.for:160-162`, and `evappm.for:438-448`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline `cv = rmagt + sum(rmogt)` is standing plus surface residue mass in `kg m^-2`, consumed by `eaj = exp(-0.5*(cv+0.1))`; it is not canopy-cover fraction or intercepted-water depth. Chapter-versus-baseline attenuation authority remains subject to GAP-EVAP-012. | `[DIRECT][Static]` |
++| REF-EVAP-LEGACY-RESIDUE-MASS | `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:531-537`, `watbal.for:477-483`, `ccrpvr1.inc:18-22`, `evap.for:160-162`, and `evappm.for:438-448`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline `cv = rmagt + sum(rmogt)` is standing plus surface residue mass in `kg m^-2`, consumed by `eaj = exp(-0.5*(cv+0.1))`; it is not canopy-cover fraction or intercepted-water depth. The owner-adopted baseline migration target selects this expression; Chapter-5 Eq. [5.2.13] is not co-applied. | `[DIRECT][Static]` |
+ | REF-EVAP-LEGACY-POST-ET-UL | `/workdir/wepp-forest_260430_baseline/src/watbal_hourly.for:557-590`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline-authoritative WB17/WB18 seam: after final-hour `evap`/`evappm`, lower layers above upper limit are redistributed upward before drainage/lateral and `swu`; with outside water (`fin > 1.0e-6`), the active cap is `max(ul(i)-frzw(i),0)`, otherwise it is `ul(i)`. | `[DIRECT][Static]` |
+ | REF-EVAP-LEGACY-SUNMAP-RADPOT | `/workdir/wepp-forest_260430_baseline/src/sunmap.for:181-234` (`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`) | Baseline horizontal-surface potential radiation (`radpot`) used by `evappm` to derive `rso` when runtime climate projection does not provide `radpot` directly. | `[DIRECT][Static]` |
+ | REF-EVAP-INFILE-PMET | `SC-INFILE-PMETPARA-001` | Canonical sidecar discoverability, `iflget`, crop-key lookup, `kcb`, `rawp`, and fallback-observability authority. | `[DIRECT][Static]` |
+@@ -88,7 +88,8 @@ Out of scope:
+ | `Esb` | `m d^-1` | Bare-soil and residue-adjusted process-rate lineage for actual soil evaporation (Eq. [5.2.12], [5.2.13]); final published `Es` depth is declared separately. | soil-evaporation stage logic | root-zone ET withdrawal |
+ | `Tr`, `d2` | `mm d^-0.5`, `d` | Soil transmissivity and stage-two day counter driving Eq. [5.2.11]-[5.2.12]. | soil parameterization + stage state | stage-two evaporation computation |
+ | `s1`, `s2`, `tu`, `tv` | `m`, `m`, `m`, `d` | Baseline stage-memory state surfaces controlling stage-one/stage-two soil-evaporation transition dynamics. | ET stage-memory pathway | stage-transition and `Es` branch logic |
+-| `Cr` | `kg ha^-1` | Plant residue mass for evaporation attenuation (Eq. [5.2.13]). | residue/crop state | soil-evaporation attenuation |
++| `Cr` | `kg ha^-1` | Chapter-5 plant-residue quantity for the printed Eq. [5.2.13]. It is not the legacy-compatible runtime input below. | residue/crop state | Chapter-5 reference relation |
++| `cv` | `kg m^-2` | Legacy-compatible ET attenuation mass: daily snapshot `rmagt + sum(rmogt)` of standing plus all flat-on-ground residue cohorts. | residue boundary publisher | manual `evap` and PMET `evappm` attenuation |
+ | `L` | `m^2 m^-2` | Leaf area index for ET partition and transpiration adjustment. | crop-growth state | ET partition and LAI adjustment |
+ | `dx`, `ds` | `m` | Maximum and realized soil-evaporation depth (Eq. [5.3.1]-[5.3.2]). | ET root-zone pathway | soil-layer water updates |
+ | `UPi`, `Ui` | `m d^-1` | Potential and actual layer `i` plant water-use rates (Eq. [5.3.3]-[5.3.4]). | ET root-zone pathway | stress-factor and layer-water updates |
+@@ -116,7 +117,7 @@ Out of scope:
+ |---|---|
+ | Scheduler phase metadata | `phase_name`, `phase_class`, `consumer_adapter` |
+ | ET consumer-boundary state family | `nsl`, `solthk`, `thetdr`, `thetfc`, `ssc` |
+-| Current WB17 ET implementation inputs (not residue-lineage conformance) | `wb11_soil_water`, `wb11_et_demand`, `lai`, `cancov`, `wb17_residue_interception`; required mass-based attenuation custody is missing under GAP-EVAP-012 |
++| Legacy-compatible residue attenuation boundary | finite non-negative `cv_kg_m2 = rmagt_kg_m2 + Σ rmogt_kg_m2`, captured after the pre-ET decomposition pass and before final-hour ET; post-ET harvest reaches the next day's snapshot; `cancov` and intercepted-water remain distinct consumers |
+ | WB11 ET-demand branch lineage | `pmetpara.mode.sidecar_present`, `pmetpara.mode.iflget`, selected `kcb`, selected `rawp`, selected PMET crop row, actual ET seed branch, `etorc`, `kcbadj`, `kcbcon`, `etke`, `etkr`, `etks`, `TEW`, `REW`, `wfevp`, `TAW`, `RAW`, `wftrp`, `pmet.es_m`, `pmet.ep_m`, optional `pmet.es_storage_return_m` |
+ | Same-pass infiltration cadence lineage | `wb12_infiltration` or WB14-derived same-pass infiltration lineage before ET execution |
+ | Baseline-authoritative ET stage-memory/state family | `s1`, `s2`, `tu`, `tv`, `wb18_perc_theta_####`, `wb18_perc_ul_####`, optional `wb18_perc_frzw_####`, `dg_####`, `thetdr_####`, `frozen_depth_####` |
+@@ -133,11 +134,11 @@ Out of scope:
+ ### Mutated State Surfaces
+ 
+ WB17 mutates ET boundary surfaces deterministically:
+-- current nonconforming bare-soil partition uses
+-  `Esp = wb11_et_demand * exp(-0.5 * (cancov + 0.1))`. This describes the
+-  implementation defect, not baseline authority: baseline `eaj` consumes
+-  residue mass `cv`. GAP-EVAP-012 blocks production conformance pending
+-  mass custody and Chapter/baseline regime adjudication.
++- legacy-compatible bare-soil attenuation is `eaj = exp(-0.5 * (cv + 0.1))`.
++  The baseline migration target selects this pinned routine expression, with
++  `cv` in `kg m^-2`; `cancov` and residue-intercepted water are not aliases for
++  `cv`. Chapter-5 Eq. [5.2.13] remains cited provenance for residue attenuation,
++  but its printed `Cr` relation is not an additional runtime law on this path.
+ - residue-adjusted soil demand: `Esp_soil = max(Esp - wb17_residue_interception, 0)`.
+ - stage-memory reduction: optional `s1`, `s2`, `tu`, `tv` state transitions
+   reduce `Esp_soil` before layer extraction when the full stage family is
+@@ -174,15 +175,14 @@ WB17 mutates ET boundary surfaces deterministically:
+ 
+ ## Algorithm Specification (WB17 ET Production Execution)
+ 
+-1. Require finite ET inputs and enforce non-negative domains. The current
+-   implementation validates `wb11_soil_water`, `wb11_et_demand`, `lai`,
+-   `cancov` and `wb17_residue_interception`; those inputs do not supply the
+-   missing residue-mass custody required for attenuation (GAP-EVAP-012).
++1. Require finite ET inputs and enforce non-negative domains, including the
++   published finite non-negative `cv` custody payload. `cancov` and
++   `wb17_residue_interception` remain distinct inputs and cannot satisfy it.
+ 2. The pinned uncovered-soil reference expression is
+    `eaj = exp(-0.5 * (cv + 0.1))` with mass-based `cv`, not `cancov`.
+-   Its relationship to Chapter-5 attenuation must be adjudicated before claiming
+-   a conforming production attenuation branch; substituting canopy fraction
+-   or applying both laws is forbidden. LAI-adjusted plant transpiration demand
++   This owner-selected baseline migration law is the sole production attenuation
++   law; substituting canopy fraction or applying Chapter-5 Eq. [5.2.13] in
++   addition is forbidden. LAI-adjusted plant transpiration demand
+    remains derived from `lai` and `wb11_et_demand`.
+ 3. Compute explicit residue evaporation partition (`Er`) and remaining
+    soil-evaporation demand (`Es`) before soil-water extraction.
+@@ -219,7 +219,7 @@ WB17 mutates ET boundary surfaces deterministically:
+ | INV-EVAP-001 | Potential ET partition invariant: partition equations (Eq. [5.2.8]-[5.2.9]) must be applied so that emitted potential components satisfy `Eu = Esp + Etp` within declared tolerance in ET-depth units. | hard-fail | REF-EVAP-CH5-PART, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-002 | Potential ET input-domain invariant: selected potential ET pathway (Eq. [5.2.1] or [5.2.2]) requires finite climate inputs and explicit pathway declaration; negative or undefined `Eu` is invalid. | hard-fail | REF-EVAP-CH5-POT, REF-EVAP-CH2-FORCING, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-003 | Bare-soil stage invariant: stage-one/stage-two evaporation transitions and transmissivity dependence must follow Eq. [5.2.10]-[5.2.12], including explicit restart to stage one when precipitation satisfies accumulated stage-two evaporation condition. | hard-fail | REF-EVAP-CH5-STAGE | `[DIRECT][Static]` |
+-| INV-EVAP-004 | Residue attenuation invariant: actual soil evaporation must follow Eq. [5.2.13], `Es = Esb * exp(-0.000064 * Cr)`, with finite non-negative `Cr` in `kg ha^-1` and `Esb` in `m d^-1`; the coefficient has reciprocal residue-mass units. The attenuation follows bare-soil stage calculation and precedes soil-layer extraction. At `Cr = 0`, `Es = Esb`; increasing residue mass cannot increase `Es`, and `0 <= Es <= Esb`. The distinct pinned-baseline mass-based expression is not an interchangeable implementation of this equation; GAP-EVAP-012 blocks a conformance claim until their regime/precedence is adjudicated. | hard-fail | REF-EVAP-CH5-STAGE, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
++| INV-EVAP-004 | Legacy-compatible residue attenuation invariant: manual `evap` and PMET `evappm` must consume the same finite non-negative daily `cv = rmagt + Σrmogt` in `kg m^-2`, captured once after the pre-ET decomposition pass and before final-hour ET; post-ET harvest appears in the next day's snapshot. Attenuation is `eaj = exp(-0.5*(cv+0.1))`, monotone non-increasing in `cv`; at `cv=0`, `eaj=exp(-0.05)`. `cancov`, `resint`, buried residue, roots, and a lone surface-litter pool are not aliases for `cv`. Chapter-5 Eq. [5.2.13] and `Cr` remain a cited scientific reference but are not co-applied or unit-converted into this baseline-authoritative migration expression. Missing, non-finite, negative, stale, or branch-divergent `cv` is a typed hard failure. | hard-fail | REF-EVAP-CH5-STAGE, REF-EVAP-LEGACY-RESIDUE-MASS, REF-EVAP-LEGACY-HOURLY-ORDER, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-005 | Soil-evaporation depth invariant: Eq. [5.3.1]-[5.3.2] constraints hold with `0 <= ds <= dx`; if snowpack water satisfies `Es`, soil-water extraction branch remains zero. | hard-fail | REF-EVAP-CH5-DIST, REF-EVAP-CH5-SNOW, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-006 | Root-zone uptake distribution invariant: layer-wise potential uptake distribution (Eq. [5.3.3]) must preserve declared root-depth weighting and emit non-negative `UPi` values with finite layer sums. | hard-fail | REF-EVAP-CH5-DIST, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-EVAP-007 | Water-deficit adjustment invariant: actual layer uptake branch (Eq. [5.3.4]) must enforce threshold behavior at `Θi` vs `Θc ULi`, with `0 <= Ui <= UPi` and explicit scaling in deficit branch. | hard-fail | REF-EVAP-CH5-DIST, REF-EVAP-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+@@ -253,7 +253,7 @@ WB17 mutates ET boundary surfaces deterministically:
+ | `INV-EVAP-001` | runtime | ET partition assembler | Typed hard error on partition residual above tolerance | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-002` | runtime | Potential ET pathway selector/validator | Typed hard error on missing forcing inputs, undefined pathway, or negative/non-finite `Eu` | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-003` | runtime | Soil-evaporation stage state machine | Typed hard error on invalid stage transition or transmissivity branch misuse | Tier-A/B gate | `[DIRECT][Static]` |
+-| `INV-EVAP-004` | runtime | Required residue attenuation calculator; current enforcement is not established (GAP-EVAP-012) | Typed hard error when `Es` violates Eq. [5.2.13] or non-negative/bounded domain | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
++| `INV-EVAP-004` | runtime | Baseline `cv` attenuation calculator and branch-custody validator | Typed hard error on missing/stale/branch-divergent `cv`, use of a proxy, or violation of `eaj=exp(-0.5*(cv+0.1))` monotonic/domain requirements | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-005` | runtime | Root-zone soil-evaporation depth updater | Typed hard error on invalid `ds`/`dx` bounds or snow-first precedence violation | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-006` | runtime | Layer-wise potential uptake distributor | Typed hard error on negative/non-finite `UPi` or invalid root-depth weighting output | Tier-A/B gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-EVAP-007` | runtime | Layer-wise actual uptake branch evaluator | Typed hard error on threshold-branch mismatch or invalid `Ui` bounds | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+@@ -291,7 +291,7 @@ equation vectors.
+ | `L` | `lai` | LAI-driven partition surface | `m^2 m^-2` -> `m^2 m^-2` | `[DIRECT][Static]` |
+ | `cv` | No conforming typed ET mass input currently bound | Baseline standing plus surface residue mass `rmagt + sum(rmogt)` consumed by `eaj = exp(-0.5*(cv+0.1))`; current `canopy_cover_fraction` substitution is nonconforming (GAP-EVAP-012). | `kg m^-2`; not a fraction or water depth | `[DIRECT][Static]` |
+ | `cancov` | `DirectEvapotranspirationComputeInputs.canopy_cover_fraction` | Canopy cover only; cannot supply baseline `cv` or Chapter-5 `C`/`Cr` mass | fraction in `[0,1]` | `[DIRECT][Static]` |
+-| `Cr` | No conforming typed ET mass input currently bound | Chapter-5 residue-on-soil mass for Eq. [5.2.13]; not `residue_interception_m` | `kg ha^-1`; not `m` intercepted water | `[DIRECT][Static]` |
++| `Cr` | no migrated runtime alias | Chapter-5 reference quantity only; it is neither a `cv` alias nor a required production input on the owner-selected baseline path. | `kg ha^-1`; not `m` intercepted water | `[DIRECT][Static]` |
+ | `Er` | `wb17_residue_interception` (input) + `Er` (flux output) | residue evaporation partition surface | `m d^-1` -> `m` daily flux output -> `mm` WAT publication depth | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `Esp`, `Etp`, `Es`, `Ep` | `Esp`, `Etp` (derived runtime), `Es`, `Ep` (flux outputs) | ET partition and component output surfaces | `m d^-1` potential -> `m` daily component flux outputs -> `mm` WAT publication depths for `Es`/`Ep` | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `Ep` | `hillslope_wat.Ep`, `hillslope_wat.Ep:mm` | WAT output and explicit publication-unit aliases for daily plant transpiration depth | runtime `m` daily flux converted to registry `mm` WAT depth | `[DIRECT][Static] + [INFERENCE][Static]` |
+@@ -389,8 +389,8 @@ equation vectors.
+ | `WB11_ET_GUARD_NONFINITE` | status message id | `HKERNEL-WB11-ET-E-002` | Typed non-finite guard code | REF-EVAP-PHYS-BOUNDS |
+ | `WB11_ET_GUARD_DOMAIN` | status message id | `HKERNEL-WB11-ET-E-003` | Typed domain guard code | REF-EVAP-PHYS-BOUNDS |
+ | `WB17_ETP_ZERO_THRESHOLD` | `m d^-1` | `1e-12` | Explicit zero-demand denominator guard for `Ws` | REF-EVAP-CH5-LINK |
+-| `WB17_CANOPY_BARE_SOIL_OFFSET` | `kg m^-2` | `0.1` | Historical identifier: baseline residue-mass offset, not canopy cover, in `eaj = exp(-0.5*(cv+0.1))`; implementation/adjudication HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
+-| `WB17_CANOPY_EAJ_COEFF` | `m^2 kg^-1` | `0.5` | Historical identifier: coefficient applied to baseline residue mass, not canopy fraction; implementation/adjudication HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
++| `WB17_CANOPY_BARE_SOIL_OFFSET` | `kg m^-2` | `0.1` | Historical identifier: baseline residue-mass offset, not canopy cover, in `eaj = exp(-0.5*(cv+0.1))`; implementation/custody HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
++| `WB17_CANOPY_EAJ_COEFF` | `m^2 kg^-1` | `0.5` | Historical identifier: coefficient applied to baseline residue mass, not canopy fraction; implementation/custody HOLD under GAP-EVAP-012 | REF-EVAP-LEGACY-RESIDUE-MASS |
+ | `WB17_SOIL_EVAP_DEPTH_M` | `m` | `0.10` | Baseline upper-zone soil evaporation depth limit for layer extraction | REF-EVAP-LEGACY-SOILX |
+ | `WB17_TRANSPIRATION_LAI_FULL_COVER` | `m^2 m^-2` | `3.0` | Baseline LAI cap for potential transpiration branch | REF-EVAP-LEGACY-ETP |
+ | `WB17_SWU_UB` | coefficient | `3.065` | Baseline root-uptake exponential distribution coefficient | REF-EVAP-LEGACY-SWU |
+@@ -443,6 +443,11 @@ Minimum WB17 ET production-kernel conformance vectors:
+ 11. HPHYS0286 post-ET retention vector proves lower-layer excess above `UL`
+     moves upward before aggregate writeback, and a positive same-pass
+     outside-water vector proves `UL-frzw` cap behavior without storage discard.
++12. Baseline residue-custody vectors prove that manual and PMET branches consume
++    the identical post-update `cv` value; changing standing mass or one flat
++    cohort changes attenuation, while changing only canopy fraction,
++    interception water, buried mass, or root mass does not. A missing/stale or
++    branch-divergent `cv` must fail closed.
+ 
+ ## Binding Exposure Index
+ 
+@@ -553,7 +558,8 @@ remains `draft`; index completeness is not whole-contract approval.
+ 2. The baseline `evap.for` expression is `eaj = exp(-0.5*(cv+0.1))`,
+    where `cv` is residue mass. Earlier versions incorrectly called `cancov`
+    its baseline alias. Current canopy-based implementation is nonconforming;
+-   GAP-EVAP-012 governs the unresolved Chapter/baseline regime and mass custody.
++   GAP-EVAP-012 governs the unimplemented producer custody, not selection of a
++   second attenuation regime.
+    Residue interception remains a separate water-depth partition: it is removed
+    before stage evaluation and split back out, and remaining soil demand is
+    withdrawn from the upper `0.10 m` of layer storage.
+@@ -666,7 +672,7 @@ those artifacts support the decision but do not replace this authority.
+ |---|---|---|---|---|
+ | GAP-EVAP-001 | Per-invariant comparator vectors for all ET invariant families are not yet curated in this package. | Limits immediate automation depth for invariant-specific acceptance checks. | promotable-with-risk | `[DIRECT][Static]` |
+ | GAP-EVAP-002 | WB17 now fixes executed runtime aliases for `Eu`, `L`, and residue-partition ET symbols, but cross-domain alias harmonization for full Chapter-5 ET variable family remains incomplete. | Partial alias closure still leaves downstream harmonization risk. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
+-| GAP-EVAP-003 | ET-facing liquid-state ownership, units and ET→upper-limit redistribution→WB19→SWU order are defined by INV-EVAP-015/026, INV-PERC-012/018 and INV-SUBHYD-021/023. The typed handoff is percolation `layer_state_after` → ET `layer_state_after_soil_evap` → post-WB19 `layer_state_after` → root uptake. RESIDUE defines its mass producer and cadence, but ET consumption has the explicit GAP-EVAP-012 conflict. | This interface reconciliation neither promotes companion contracts nor establishes complete coupled implementation conformance. Broader PERC/SUBHYD lifecycle holds and GAP-EVAP-005..011 remain unchanged. | non-promotable for full coupled implementation closure; defined interface authority only | `[DIRECT][Static]` |
++| GAP-EVAP-003 | ET-facing liquid-state ownership, units and ET→upper-limit redistribution→WB19→SWU order are defined by INV-EVAP-015/026, INV-PERC-012/018 and INV-SUBHYD-021/023. The typed handoff is percolation `layer_state_after` → ET `layer_state_after_soil_evap` → post-WB19 `layer_state_after` → root uptake. RESIDUE defines the selected baseline `cv` producer/cadence; GAP-EVAP-012 records its unimplemented custody. | This interface reconciliation neither promotes companion contracts nor establishes complete coupled implementation conformance. Broader PERC/SUBHYD lifecycle holds and GAP-EVAP-005..011 remain unchanged. | non-promotable for full coupled implementation closure; defined interface authority only | `[DIRECT][Static]` |
+ | GAP-EVAP-004 | Chapter-5 validation emphasizes total ET and water-balance behavior; component-level partition validation (`Esp` vs `Etp` vs stage transitions) is not fully separated in available cited evidence. | Partition-subcomponent confidence is lower than aggregate ET confidence until dedicated evidence is added. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | GAP-EVAP-005 | Canonical authority now explicitly defines legacy stage-memory/state-transition, layer `st(i)` extraction, and `swu` uptake lineage (`s1`, `s2`, `tu`, `tv`, `UPi`, `Ui`), but full production WB17 runtime parity remains pending until HPHYS0249 implementation/test evidence closes layer-storage extraction and remaining snow/runtime coupling residuals are dispositioned. | Contract authority is closed for WB17 layer-first migration; implementation promotability remains blocked until HPHYS0249 evidence lands and residual families are not in known violation. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | GAP-EVAP-006 | HPHYS0251 adds explicit authority for management-derived `pltol(itype)`, legacy normalization, and layer `UPi_####`/`Ui_####` publication, but implementation promotability remains blocked until package evidence shows material `Ep`/`Ws` and aggregate-storage residual reduction without heuristic tuning. | Root-uptake deficit scaling authority is complete, but runtime parity confidence remains tied to HPHYS0251 implementation and full-suite metrics. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+@@ -675,12 +681,13 @@ those artifacts support the decision but do not replace this authority.
+ | GAP-EVAP-009 | HPHYS0263 intentionally scopes to the WB11 demand seed subset of `evappm.for`; post-ET soil redistribution in `evappm.for:460-523` remains separately governed if later diagnostics assign residual ownership there. | Full routine migration includes state mutation after `es`/`ep`; this package only promotes the demand seam needed to remove PT seeding under PMET mode. | promotable-with-risk for WB11 demand, non-promotable for full `evappm` state-redistribution closure | `[DIRECT][Static]` |
+ | GAP-EVAP-010 | HPHYS0264 corrects the WB11/WB17 PMET component seam but does not complete `evappm.for:460-523` post-ET soil redistribution parity beyond existing openWEPP layer-extraction behavior. | PMET component wiring can close double-partition risk, but full EVAPPM storage redistribution remains separately non-promotable until baseline-authoritative migration evidence lands. | non-promotable for full `evappm` state-redistribution closure | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | GAP-EVAP-011 | HPHYS0265 first-divergence localization is an ownership gate, not itself a proof that WB17/SWU math is wrong. | If trace identities close at the first large `Ep` divergence, the package must keep disposition in `HOLD` and hand off narrowed upstream/storage/snow-runoff ownership instead of patching WB17 heuristically. | non-promotable for production correction without baseline-authoritative defect proof | `[INFERENCE][Static]` |
+-| GAP-EVAP-012 | Chapter-5 Eq. [5.2.13] uses residue-on-soil `Cr` in `kg ha^-1`; the pinned baseline uses standing-plus-surface residue `cv` in `kg m^-2` and a distinct offset exponential. Neither is equivalent to canopy cover. Both current typed ET branches instead consume `canopy_cover_fraction`, and no corresponding mass input is exposed. No adopted regime/precedence adjudication or scientific deviation was found. | Authority promotion and production-conformance/qualification remain HOLD until regime and residue-pool authority are reconciled, typed mass custody is implemented under separate authorized scope, and independent enforcement/conformance evidence exists. The existing INV-EVAP-004 runtime guard obligation remains unsatisfied; this governance HOLD does not substitute for that guard. Do not apply both laws, silently choose a new law, or relabel canopy/intercepted water as mass. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
++| GAP-EVAP-012 | Baseline-compatible attenuation authority is now selected by the owner-adopted baseline migration target: `cv=rmagt+Σrmogt` and `eaj=exp(-0.5*(cv+0.1))`. Current direct production still substitutes canopy fraction and zeroes the standing/flat producer payload, so it does not meet INV-EVAP-004. | Production conformance remains HOLD until typed producer custody, both branch consumers, fail-closed guards, and independent conformance evidence land and pass review. Do not apply Eq. [5.2.13] in addition, or relabel canopy/intercepted water as mass. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+ 
+ ## Revision History
+ 
+ | Date UTC | Version | Author | Change |
+ |---|---|---|---|
++| `2026-11-29` | `31` | `Codex` | Owner-authorized baseline residue-custody amendment: selects the pinned legacy `cv=rmagt+Σrmogt` expression for the compatibility migration path, retains Chapter-5 Eq. [5.2.13] as non-coapplied provenance, and adds custody/branch vectors. In-review pending dual independent review and implementation evidence. |
+ | `2026-11-27` | `30` | `Codex` | Corrected false baseline cv/cancov alias, made the existing Chapter-5 residue attenuation equation/units explicit, reconciled typed liquid-storage interfaces, and recorded non-promotable GAP-EVAP-012 for conflicting attenuation authority and current mass-input substitution. No production equation, lifecycle promotion or gap waiver. |
+ | `2026-11-27` | `29` | `Codex` | Added Binding Exposure Index for retained historical addenda; no binding removal, metadata promotion or gap closure. |
+ | `2026-11-27` | `28` | `Codex` | Owner-adopted conservation correction: added INV-EVAP-029 and explicit narrow baseline deviation retaining positive post-soil-evaporation remainders; no flux compensation or tolerance change. |
+diff --git a/docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md b/docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md
+index 43bdead70..e863895e6 100644
+--- a/docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md
+@@ -4,7 +4,7 @@ title: Residue Management Process Contract
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + hydrology reviewer
+-contract_version: 17
++contract_version: 21
+ producer_scope:
+   - Cropland residue and root decomposition state/flux surfaces (standing, flat, buried, root)
+   - Cropland management-operation residue transitions (tillage, cutting/shredding, burning, removal)
+@@ -63,6 +63,8 @@ Out of scope:
+ | REF-RESIDUE-CH11-EROSION | `references/50201000/chap11.pdf` §11.3 Eq. [11.3.7]-[11.3.10], §11.6 | Erosion adjustments include residue effects via soil-parameter adjustments and surface-cover semantics from plant/residue routines. | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | REF-RESIDUE-CH7-RIDGE-SOIL | `references/50201000/chap7.pdf` §7.6, §7.10, §7.11 | Ridge/furrow criteria and soil erodibility pathways coupled to residue placement/cover conditions. | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | REF-RESIDUE-LEGACY-ORATE-DOMAIN | `/workdir/wepp-forest_260430_baseline/src/infile.for:539-541`, `/workdir/wepp-forest_260430_baseline/src/decomp.for:575-633` | Legacy decomposition-rate domain authority: `oratea/orater` are consumed directly by exponential decay equations; zero-valued constants yield no-decay factors (`exp(0)=1`). | `[DIRECT][Static]` |
++| REF-RESIDUE-LEGACY-ET-CUSTODY | `/workdir/wepp-forest_260430_baseline/src/input.for:688-718,946-952`, `tilage.for:610-621`, `infpar.for:237-265`, `decomp.for:408-414,470-484,538-605,645-661,664-680,698-707,714-724,730-815,819+`, `resup.for:202-264,285-365`, `watbal_hourly.for:531-559,944-947,1021`; openWEPP `crates/openwepp-hillslope-orchestrator/src/runtime_inputs/02_soil_slope.rs:1008-1023`; SC-SOIL-001#INV-SOIL-015 and SC-PERC-001#INV-PERC-013; commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Baseline normalization precedes the `.10/.20 m` overwrite; admitted normalized profiles contain at least one complete `.20 m` cell, while the direct runtime rejects zero-cell profiles. Thus baseline’s first-two-layer `tillay(2)=.20 m` operand is exactly the first complete normalized direct `.20 m` cell, not the first two direct cells/.40 m and not a raw declared depth. With `T=.20`, `W=theta_m+residual_theta*(depth_m-frozen_depth_m)`, `sumwat=W/T`, `avpor=porosity*depth_m/T`, `optwat=.60*avpor`, then the existing lower/upper WCF ratio branch applies. No partial frozen-cell model, zero fallback, profile mean, theta-only, frozen-water, or plant-stress alias is authorized. | `[DIRECT][Static]` |
++| REF-RESIDUE-LEGACY-CUT-DEFECT | `/workdir/wepp-forest_260430_baseline/src/decomp.for:693-708`, `references/50201000/chap9.pdf` §9.2.1 p.9.2 and §9.5.4 Eq. [9.5.9]-[9.5.10], ADR-0024, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Chapter 9 is the physical selection authority: one last-crop standing pool and one cut event require one debit and cohort-1 placement. The baseline temporal-cohort loop repeats that credit and is non-authoritative source defect evidence; ADR-0024 records the source-intent disposition. The chapter-governed algorithm is `D=rmagt_post_fact*frcut`: debit standing once and credit `D` once to both ridge and rill cohort 1; older cohorts are unchanged. Preserve the source event, fraction, and timing semantics. | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | REF-RESIDUE-LEGACY-RESDEP-CONVERSION | `/workdir/wepp-forest_260430_baseline/src/winter.for:247-249`, `/workdir/wepp-forest_260430_baseline/src/res_dp.for:81-126`, commit `dac3c950d8b16cc73774bf5ce2e7e11f80baac70` | Legacy residue-depth conversion authority for frost surface resistance: current ground residue mass and residue type are converted to `resdep` before frost consumes residue thickness. | `[DIRECT][Static]` |
+ | REF-RESIDUE-FOREST-LITTER-DECAY | Olson first-order litter decay model and forest-litter decomposition evidence (`research.fs.usda.gov/download/treesearch/55092.pdf`, long-term temperate deciduous forest-floor persistence; broadleaf forest syntheses report roughly `43%` first-year turnover, corresponding to `k≈0.56 yr^-1`) | Forest-litter fallback decay-rate class when a seasonal litter crop has recurring senescence input but zero crop-straw `oratea`; authorizes a moderate `k=0.5 yr^-1` first-order surface-litter fallback, not fixture tuning. | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | REF-RESIDUE-FROST-COVER-20260629 | `docs/work-packages/20260629-frost-residue-cover-implementation-001/` | FROST RESIDUE-COVER IMPLEMENTATION package: Phase-0 evidence showed seasonal `Dec_*` residue mass is flat under current inputs (`sumsrm_seed=0.5 kg m^-2`, `oratea=0`, no recurring leaf-drop input), requiring both senescence deposition into surface residue and dynamic mass-to-depth frost coupling. | `[DIRECT][Ran] + [INFERENCE][Static]` |
+@@ -74,7 +76,8 @@ Out of scope:
+ |---|---|---|---|---|
+ | `Mrt` | `kg m^-2` | Total above-ground residue mass at harvest (source for partitioning). | plant/residue handoff | cropland residue partitioner |
+ | `Ms`, `Mf`, `Mb`, `Mr` | `kg m^-2` | Standing, flat, buried, and dead-root residue masses for cropland pools. | residue state updater | ET attenuation + erosion cover coupling |
+-| `Cr` | `kg ha^-1` | Plant residue mass input for ET attenuation relation (Eq. [5.2.13]). | residue boundary publisher | ET soil-evaporation attenuation |
++| `Cr` | `kg ha^-1` | Chapter-5 reference quantity only; it is not a required producer or ET runtime input on the owner-selected baseline `cv` path. | Chapter-5 reference relation | no migrated runtime consumer |
++| `rmagt`, `rmogt[i]`, `cv` | `kg m^-2` | Baseline-compatible standing mass, up to three flat-on-ground cohorts, and ET snapshot `cv=rmagt+Σrmogt`. Buried and root pools are excluded. | residue update/management boundary | ET manual and PMET attenuation |
+ | `Fpc` | `fraction` | Harvest partition control for standing vs flat residue allocation. | plant+management inputs | residue partition updater |
+ | `Hcut`, `Hcm` | `m` | Harvest and canopy height controls used in partition factor Eq. [9.2.3]. | plant+management inputs | residue partition updater |
+ | `ORATEA`, `ORATER` | `kg m^-2 d^-1` | Optimum decomposition-rate constants for above-ground residues and roots. | residue parameter surface | daily decomposition updater |
+@@ -108,6 +111,7 @@ Out of scope:
+ | Annual transition controls | `resmgt`, `jdherb`, `jdburn`, `jdslge`, `jdcut`, `jdmove`, `fbrnag`, `fbrnog`, `frcut`, `frmove` |
+ | Perennial transition controls | `mgtopt`, `ncut`, `ncycle`, `cutday[*]`, `gday[*]`, `gend[*]`, `animal[*]`, `bodywt[*]`, `area[*]`, `digest[*]` |
+ | Decomposition equation controls | `tmax`, `tmin`, `prcp`, `Ws`, `oratea`, `orater`, optional `surface_litter_input_kg_m2`, `residue_depth_conversion_m_per_kg_m2` |
++| Baseline ET-custody decomposition controls | pre-decomposition first complete normalized direct `.20 m` cell only: `W=theta_m+residual_theta*(depth_m-frozen_depth_m)`, `T=.20 m`, `sumwat=W/T`, `avpor=porosity*depth_m/T`, `optwat=.60*avpor`, plus `rspace`, `width`, `fact`, `oratea`, and explicit `ferind=pszind=1`. Complete `.20 m` coverage and finite positive depth/porosity (`<=1`), non-negative `theta_m`/`residual_theta`, and `0<=frozen_depth_m<=depth_m` are mandatory; the second direct layer and raw declared management depths are irrelevant. |
+ | Growth transition controls | `jdplt`, `jdharv`, `jdstop`, `rw`, `mgtopt`, runtime day-window checks |
+ | Growth transition state surface | `sumgdd`, `vdmt`, `cancov`, `lai`, `rtmass`, `rtd`, `hia` |
+ | Ordering constraints | `pl_order_decomp_before_soil`, `pl_order_growth_after_decomp`, `pl_order_watbal_after_growth` |
+@@ -269,9 +273,9 @@ delegated to kernel handlers consuming the typed contexts.
+ | INV-RESIDUE-006 | Cover-mapping invariant: residue-cover computations for flat/standing/total/ridge/rill/ground cover must follow Eq. [9.3.1]-[9.3.11], preserving explicit area-weighted composition and bounded fraction semantics. | hard-fail | REF-RESIDUE-CH9-COVER, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-007 | Ridge-furrow transfer invariant: wind/tillage repositioning between ridges and furrows must preserve signed residue-transfer bookkeeping (`ΔMw`, `Mrr`, `Mrl`) and use Eq. [9.3.5]-[9.3.10] / Eq. [9.5.1]-[9.5.5] branch semantics explicitly. | hard-fail | REF-RESIDUE-CH9-COVER, REF-RESIDUE-CH9-MGMT, REF-RESIDUE-CH7-RIDGE-SOIL | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-008 | Tillage-management invariant: tillage-intensity updates (`Ti`, `Rmf`) and standing/flat/buried transitions must follow Eq. [9.5.1]-[9.5.5], including explicit handling of residue burial increments and no undeclared clamping of event effects. | hard-fail | REF-RESIDUE-CH9-MGMT | `[DIRECT][Static] + [INFERENCE][Static]` |
+-| INV-RESIDUE-009 | Event-management invariant: shredding/cutting, burning, and residue-removal operations must follow Eq. [9.5.6]-[9.5.11] with valid fraction domains and deterministic event-date application. | hard-fail | REF-RESIDUE-CH9-MGMT, REF-RESIDUE-CH9-CROP-SUMMARY | `[DIRECT][Static] + [INFERENCE][Static]` |
++| INV-RESIDUE-009 | Event-management invariant: shredding/cutting, burning, and residue-removal operations must follow Eq. [9.5.6]-[9.5.11] with valid fraction domains and deterministic event-date application. Chapter 9 selects one last-crop standing pool: after the day's decay, floors, and FACT transition, `D=rmagt_post_fact*frcut` debits `rmagt` once and credits `D` once to both ridge and rill cohort 1; older cohorts remain unchanged and the weighted ground gain is `D`. This replaces only the non-authoritative repeated temporal-cohort credit in `decomp.for:695-708`; source event/fraction/timing semantics remain unchanged. | hard-fail | REF-RESIDUE-CH9-MGMT, REF-RESIDUE-CH9-CROP-DECOMP, REF-RESIDUE-LEGACY-CUT-DEFECT | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-010 | Rangeland decomposition invariant: litter/root update relations (Eq. [9.7.1]-[9.7.7]) must preserve documented antecedent-moisture behavior (including cap handling) and non-negative emitted state values. | hard-fail | REF-RESIDUE-CH9-RANGE, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+-| INV-RESIDUE-011 | Coupling payload invariant: residue mass/cover outputs required by ET (`Cr` attenuation in Eq. [5.2.13]) and erosion-adjustment pathways must be present, unit-consistent, and temporally aligned with daily update sequencing. | hard-fail | REF-RESIDUE-CH5-ET, REF-RESIDUE-CH11-EROSION, REF-RESIDUE-CH9-CROP-SUMMARY | `[DIRECT][Static] + [INFERENCE][Static]` |
++| INV-RESIDUE-011 | Coupling payload invariant: ET and erosion payloads must be unit-consistent and temporally aligned with caller phase. For the baseline-compatible ET path, the residue publisher emits one finite non-negative `cv_kg_m2 = rmagt_kg_m2 + Σ_i rmogt_i_kg_m2` after the pre-ET `decomp` pass, including that caller's management/`resup` branch, and before ET. Only transfers from the post-ET `ptgrp`/`ptgra`/growth harvest caller first appear in the next day's snapshot; no blanket `resup` timing rule is permitted. `rmogt` is the current area-weighted rill/interrill ground mass for every active cohort; `sumsrm`, buried, root, cover fraction, canopy fraction, and intercepted water are not substitutions. The same snapshot serves manual and PMET ET branches; missing/stale/partial payloads hard-fail. | hard-fail | REF-RESIDUE-CH5-ET, REF-RESIDUE-CH9-CROP-SUMMARY, REF-RESIDUE-LEGACY-ET-CUSTODY, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-012 | Update-order invariant: daily residue updates must preserve explicit sequence from §9.4 (decomposition, standing-to-flat conversion, cover update, management-day branch, and harvest repartition) without silent reordering. | hard-fail | REF-RESIDUE-CH9-CROP-SUMMARY | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-013 | Governance-range invariant: when crop/operation parameters are applied outside chapter-declared tables or documented limits/assumptions, outputs are non-promotable unless labeled and dispositioned with explicit risk rationale. | governance-fail | REF-RESIDUE-CH9-CROP-DECOMP, REF-RESIDUE-CH9-MGMT | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-014 | Growth transition state-domain invariant: scheduler growth transition payload assembly requires finite/non-negative growth state surfaces with bounded canopy and harvest-index domains (`cancov in [0,0.999]`, `hia in [0,1]`). | hard-fail | REF-RESIDUE-CH8-COUPLING, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+@@ -280,10 +284,11 @@ delegated to kernel handlers consuming the typed contexts.
+ | INV-RESIDUE-017 | PL17 decomposition equation-update invariant: active decomposition payload assembly updates tracked seed residue/root pools (`sumsrm_seed`, `sumrtm_seed`) using explicit equation-driven exponential decay factors derived from environmental indices and decomposition-rate constants; pass-through/no-op fallback is prohibited for covered branches. | hard-fail | REF-RESIDUE-CH9-CROP-DECOMP, REF-RESIDUE-CH9-MGMT, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-018 | PL17 decomposition required-symbol guard invariant: decomposition equation and event-transfer inputs (`tmax`, `tmin`, `prcp`, `Ws`, `oratea`, `orater`, event fractions/payloads) must be present, finite, and domain-valid or runtime must hard-fail as typed boundary error; `oratea/orater` are non-negative with zero-valued no-decay constants allowed, while negative values are invalid. Silent defaults/clamps are prohibited. | hard-fail | REF-RESIDUE-CH9-CROP-DECOMP, REF-RESIDUE-CH9-MGMT, REF-RESIDUE-LEGACY-ORATE-DOMAIN, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-019 | Dynamic frost-residue boundary invariant: when residue state is consumed by snow/freeze frost surface resistance, the published residue depth must be derived from the current surface-residue mass after same-day senescence/litter input and decomposition, using an authority-backed mass-to-depth conversion. Live above-ground biomass lost through deciduous/perennial senescence must be transferred to the surface-residue pool before the frost boundary is published; decomposition/removal/grazing are the only authorized losses. Compatibility perennial inputs without CP-GSI02 authority may retain the management-date pending bucket, but native `generalized_gsi_v1` forest litter is deposited on the physical GSI decline day and must never enter the `jdharv` window. The t0 `resdep` seed is conversion provenance, not a static later boundary. Zero `oratea` remains valid for inert/no-senescence residue; active recurring forest litter with zero `oratea` uses the authority-backed `k=0.5 yr^-1` fallback. | hard-fail | REF-RESIDUE-CH8-COUPLING, REF-RESIDUE-LEGACY-RESDEP-CONVERSION, REF-RESIDUE-FOREST-LITTER-DECAY, REF-RESIDUE-FROST-COVER-20260629, REF-RESIDUE-PHYS-BOUNDS, SC-PLANT-001#INV-PLANT-035 | `[DIRECT][Ran] + [INFERENCE][Static]` |
+-| INV-RESIDUE-020 | Ground-cover authority invariant (GAP-SED-009 closure, 2026-07-05): the interrill and rill ground-residue pools are runtime state — seeded at day 0 by the `init1.for:295-297` inverse from the management IC's DECLARED `inrcov`/`rilcov` and the residue plant's cover factor `cf` (`canopy_line[4]`; zero declared cover or zero `cf` seeds zero pools), evolved daily by the SAME decay factor as the surface pool with surface-litter input added to both (`decomp.for` applies the identical law to `rigrm`/`rilrm`; Burn/Remove/Grazing fractions apply to the ground pools; **Cut ADDS the cut material to both ground pools** (`decomp.for:689-693` — the cut standing-mat mass joins `rilrm`/`rigrm`/`rmogt`; our pool topology has no standing mat, so the cut-mass basis is the surface-pool transfer `surface·cut_transfer_fraction`, a labeled mapping with the source-true addition rule)). The erosion interrill/rill covers are RE-DERIVED from the pools each day by the `covcal.for:160-176` forward form `1 − exp(−cf·mass)` clamped `[0, 0.999]` — the seed/derive round trip reproduces the declared covers exactly. The standing-mat `strcov` term is 0 (the standing pool is not modeled; the term is additive-only, so its absence is conservative in the fail-direction of the closed defect — a labeled limitation). A no-decay, no-litter scenario holds the pools and covers constant (the forest no-decomp IC behavior legacy exhibits). The ground-pool seeds and `cf` fail closed at the decomposition input boundary (nonnegative-finite). The published composite `cover_fraction` is the `covcal.for:176` `rescov` area-weighted blend (`w·inrcov + (1−w)·rilcov`, `w = (rspace − width)/rspace`). | hard-fail | REF-RESIDUE-CH8-COUPLING, INV-RESIDUE-019, SC-SED-001#INV-SED-017 | `[DIRECT][Ran] + [INFERENCE][Static]` |
++| INV-RESIDUE-020 | Ground-cover authority invariant (GAP-SED-009 closure, amended 2026-11-29): cropland interrill and rill ground-residue pools are runtime state. At day 0 only, `init1.for:295-297` may invert declared `inrcov`/`rilcov` and residue-plant `cf` to seed cropland ground pools; this canonical initialization is not a daily cover-to-mass proxy. Cropland standing flattening and cut debit persistent `rmagt` and credit ground cohorts, then `rmogt` is their area-weighted blend; burn/remove/grazing apply their source-owned fractions. Covers are re-derived daily by `covcal.for:160-176` (`1-exp(-cf*mass)`, bounded `[0,0.999]`); `cover_fraction` is its `rescov` blend. This cropland FACT/floor law does not apply to native litter: INV-RESIDUE-019/021/022 retain the authorized `k=0.5 yr^-1` native branch and exact-once parallel `S/I/R` recurrences. Native ET ground mass is exactly `G=w*I+(1-w)*R`, never surface `S`/`sumsrm`; current adopted native variants have no accepted standing donor/state under INV-RESIDUE-021/022/023, so their modeled-inventory `cv` contribution is exactly `G`. This supported absence is not a fallback for missing cropland/rangeland standing custody. A future native standing contribution requires a named retained state or accepted donor transfer—never canopy conversion or an implicit proxy. Neither path may use the superseded surface-pool cut proxy. | hard-fail | REF-RESIDUE-CH8-COUPLING, REF-RESIDUE-LEGACY-ET-CUSTODY, INV-RESIDUE-019, INV-RESIDUE-021, INV-RESIDUE-022, INV-RESIDUE-023, SC-SED-001#INV-SED-017 | `[DIRECT][Ran] + [INFERENCE][Static]` |
+ | INV-RESIDUE-021 | CP-GSI02 native leaf-off closure: after the no-transfer first realization, the residue-domain litter input for a native GSI forest equals the same day's `L_leaf` from `SC-PLANT-001#INV-PLANT-035`; it is added once to surface and ground litter pools before decomposition, residue-cover derivation, residue-depth conversion, and frost consumption. Cold-start aggregate-live-biomass loss, pending-date accumulation, duplicate transfer, and delayed publication are invalid. | hard-fail | REF-RESIDUE-CH8-COUPLING, REF-RESIDUE-PHYS-BOUNDS, SC-PLANT-001#INV-PLANT-035 | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-022 | Authenticated external forest-litter closure: same-day `Q=L_leaf+N_ext+W_ext` is projected exactly once into each parallel surface/interrill/rill areal recurrence before common decay and actions; the states are never summed as independent global masses. Surface drives depth/frost, interrill/rill drive cover/erosion, and external `N_ext+W_ext` remains labeled open-system influx without canopy debit. | hard-fail | REF-RESIDUE-CH8-COUPLING, REF-RESIDUE-PHYS-BOUNDS, SC-PLANT-001#INV-PLANT-039 | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | INV-RESIDUE-023 | Future vegetation retains live and standing-dead pools until one immutable accepted transfer crosses to residue/biogeochemistry. Donor and receiver independently reconstruct distinct interval-integrated dry-matter, carbon, and nitrogen operands exactly once; current CP-GSI02 and authenticated external litter authority remains active until atomic real-consumer cutover. | governance-hold | INV-RESIDUE-021, INV-RESIDUE-022, SC-VEGETATION-001#INV-VEGETATION-030, SC-VEGETATION-001#INV-VEGETATION-031 | `[DIRECT][Static] + [INFERENCE][Static]` |
++| INV-RESIDUE-024 | Baseline cropland residue-custody invariant: persistent `rmagt`, `rigrm`, and `rilrm` are finite/non-negative. Cropland initializes `rmagt=0`; explicit rangeland initialization remains separate. At each active decomposition pass, after decay and before FACT, the baseline `1e-5 kg m^-2` standing/ridge/rill floors are applied and every resulting addition is recorded as numerical mass, never a physical transfer. Standing decay uses rainfall WCF; flat decay uses the first complete normalized direct `.20 m` cell exactly as `sumwat=W/.20`, `avpor=porosity*depth/.20`, `optwat=.60*avpor`, then the lower/upper ratio branch. The second direct layer, raw declared depths, theta-only, frozen water, and plant `Ws` are invalid substitutions. Complete-cell liquid identity and no partial frozen-cell model are mandatory. `ferind=pszind=1` are baseline-owned constants. The current residue's `oratea(iresd(1))` applies across all active flat cohorts. FACT debits post-decay/floor standing and credits cohort 1's rill and ridge per-unit-area pools; its weighted `rmogt[1]` is reconstructed before the pre-ET snapshot. Pre-ET decomposition/management affects current-day `cv`; post-ET harvest first affects the next day's snapshot. For the deferred cut implementation, INV-RESIDUE-009's post-FACT single-debit/cohort-1 credit rule is the only exception to `decomp.for:695-708`; no other source operation ownership changes. | hard-fail | REF-RESIDUE-LEGACY-ET-CUSTODY, REF-RESIDUE-LEGACY-ORATE-DOMAIN, REF-RESIDUE-LEGACY-CUT-DEFECT, REF-RESIDUE-PHYS-BOUNDS | `[DIRECT][Static] + [INFERENCE][Static]` |
+ 
+ ## Invariant Guard Map
+ 
+@@ -311,6 +316,7 @@ delegated to kernel handlers consuming the typed contexts.
+ | `INV-RESIDUE-021` | runtime | Native phenology-to-litter handoff before decomposition | Typed hard error on non-finite/negative/duplicate/delayed transfer; package `HOLD` if the fixed-date bridge carries native litter | CP-GSI02 conservation/consumer gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-RESIDUE-022` | runtime + integration | External needle/fine-wood source ledger and parallel residue recurrences | Typed hard error on missing/duplicate source projection, downstream re-addition, external/internal mislabeling, parallel-state summation, or stale depth/cover/frost/erosion consumer | CANOPY-LITTER-SOURCE-AUTHORITY-01 conservation gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ | `INV-RESIDUE-023` | governance + future integration | Vegetation donor/residue receiver dual-reconstruction and cutover gate | Explicit `HOLD` on missing/duplicate transfer, dry-matter/C/N aliasing, receiver mutation before accepted receipt, duplicate old/new source, or cutover without real-consumer proof | VEGETATION-BOUNDARY-AUTHORITY gate | `[DIRECT][Static] + [INFERENCE][Static]` |
++| `INV-RESIDUE-024` | runtime | Baseline standing/ground custody, moisture-source, floor ledger, and ET-snapshot timing validator | Typed hard error on absent/invalid producer state, proxy-pool use, plant-stress moisture substitution, invalid baseline factors/floor ledger, or violation of post-ET harvest lag | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+ 
+ ## Symbol Alias Map
+ 
+@@ -332,7 +338,7 @@ field names remain provisional and must preserve these mappings.
+ | `Ti`, `Rmf`, `Fcut`, `Fbs`, `Fbf`, `Frm` | `MFO`, `RMF`, `FRCUT`, `FBRNAG`, `FBRNOG`, `FRMOVE` | management-event controls | fraction semantics preserved | `[DIRECT][Static]` |
+ | `Rg`, `Brt`, `Ra`, `Nd`, `Wn` | `RMOG`, `RTMASS`, `RMAG`, `WOOD`, `DECOMP` | rangeland residue/woody/root state | chapter-declared units preserved | `[DIRECT][Static]` |
+ | `Smi`, `Sr`, `Cn`, `αf`, `αr`, `ωL`, `χ`, `τ`, `ν` | `AMC`, `AMC2`, `CN`, `ACA`, `AR`, `SMRATI`, `RPATIO`, `TAU`, `TAU2` | rangeland decomposition drivers/factors | chapter-declared units preserved | `[DIRECT][Static]` |
+-| `Cr` | `Cr` (ET coupling symbol) | ET attenuation coupling residue mass (Eq. [5.2.13]) | `kg ha^-1` preserved at ET interface | `[DIRECT][Static]` |
++| `Cr` | no migrated runtime alias | Chapter-5 reference quantity only; the required ET coupling symbol on this path is `cv=rmagt+Σrmogt`. | `kg ha^-1`; not a `cv` conversion | `[DIRECT][Static]` |
+ 
+ ## Allowed Degenerate States
+ 
+@@ -349,7 +355,7 @@ field names remain provisional and must preserve these mappings.
+ - Negative or non-finite residue pool masses (`Ms`, `Mf`, `Mb`, `Mr`, `Rg`, `Brt`) beyond tolerance. `[DIRECT][Static] + [INFERENCE][Static]`
+ - Invalid fraction domains for management parameters (`Fpc`, `Fcut`, `Fbs`, `Fbf`, `Frm`) or cover outputs outside bounded semantics. `[DIRECT][Static] + [INFERENCE][Static]`
+ - Silent residue mass creation/loss during standing-flat-buried transfers not explainable by declared equations/events. `[DIRECT][Static] + [INFERENCE][Static]`
+-- Missing residue coupling payloads required for ET attenuation (`Cr`) or erosion/cover adjustment pathways. `[DIRECT][Static] + [INFERENCE][Static]`
++- Missing/invalid `cv` residue custody required for ET attenuation, or missing erosion/cover adjustment payloads. `[DIRECT][Static] + [INFERENCE][Static]`
+ - Silent reordering of daily residue update stages relative to the §9.4 sequence. `[DIRECT][Static] + [INFERENCE][Static]`
+ - Negative decomposition-rate constants (`oratea`, `orater`) in decomposition payload surfaces. `[DIRECT][Static] + [INFERENCE][Static]`
+ - Static reuse of the initial frost residue depth after the tracked surface-residue mass or senescence/litter input has changed. `[DIRECT][Ran] + [INFERENCE][Static]`
+@@ -360,12 +366,12 @@ field names remain provisional and must preserve these mappings.
+ - OBL-RESIDUE-P-001: Emit cropland and rangeland residue state surfaces using canonical symbols and declared units. `[DIRECT][Static] + [INFERENCE][Static]`
+ - OBL-RESIDUE-P-002: Apply Chapter-9 equation branches explicitly for decomposition, cover, and management operations; no implicit fallbacks. `[DIRECT][Static] + [INFERENCE][Static]`
+ - OBL-RESIDUE-P-003: Propagate invariant failures as typed errors; do not silently clamp materially invalid mass/cover states. `[INFERENCE][Static]`
+-- OBL-RESIDUE-P-004: Publish ET/erosion-consumable residue payloads (`Cr`, cover fractions, residue placement context) with explicit units and timing semantics. `[DIRECT][Static] + [INFERENCE][Static]`
++- OBL-RESIDUE-P-004: Publish ET/erosion-consumable residue payloads with explicit units and timing semantics. The baseline-compatible ET payload is `cv_kg_m2` from persistent standing plus all current flat cohorts; it is captured after the pre-ET decomposition pass and before ET, while post-ET harvest is visible next day. It must not be synthesized from cover, interception water, `sumsrm`, buried/root pools, or a zero default. `[DIRECT][Static] + [INFERENCE][Static]`
+ - OBL-RESIDUE-P-005: Publish frost-consumable dynamic `residue_depth_m` from current surface-residue mass, including same-day senescence/litter input where active, and preserve a residue mass/depth ledger showing deposition, decomposition, and removal terms. `[DIRECT][Ran] + [INFERENCE][Static]`
+ 
+ ## Consumer Obligations
+ 
+-- OBL-RESIDUE-C-001: ET consumers must apply residue attenuation using declared residue mass/cover semantics (Eq. [5.2.13]) and reject malformed residue payloads. `[DIRECT][Static] + [INFERENCE][Static]`
++- OBL-RESIDUE-C-001: Baseline-compatible ET consumers must apply the declared `cv_kg_m2` payload identically in manual and PMET branches and reject malformed or branch-divergent custody; Chapter-5 `Cr` must not be co-applied. `[DIRECT][Static] + [INFERENCE][Static]`
+ - OBL-RESIDUE-C-002: Soil/erosion consumers must preserve residue cover and placement semantics that drive erodibility/shear adjustments and interrill/rill behavior. `[DIRECT][Static] + [INFERENCE][Static]`
+ - OBL-RESIDUE-C-003: Plant-management consumers must provide deterministic handoff of biomass-to-residue transfers and event controls used by Chapter-9 branches. `[DIRECT][Static] + [INFERENCE][Static]`
+ - OBL-RESIDUE-C-004: Snow/freeze and hydrology consumers must preserve residue boundary fields needed for coupled thermal/evaporation and cover pathways. `[DIRECT][Static] + [INFERENCE][Static]`
+@@ -480,6 +486,41 @@ Minimum required scenario families for contract conformance:
+      residue-depth seed;
+    - frost thermal inputs consume the dynamic `residue_depth_m` on the real
+      downstream path, not a producer-only shadow counter.
++15. Baseline ET-custody obligations:
++   - a zero-standing cropland initialization receives the first-decomposition
++     `1e-5 kg m^-2` numerical floor addition with a named ledger entry, then
++     remains unchanged absent a floor or modeled transfer;
++   - a standing-flattening/cut vector debits standing and credits the owned
++     ground cohorts without using the surface-litter proxy;
++   - manual and PMET consume the same pre-ET `cv`; a post-ET harvest changes
++     the following day's, not the current day's, `cv`;
++   - missing/non-finite producer mass, a negative pool, or use of `sumsrm`,
++     buried/root mass, cover, or canopy as `cv` fails closed.
++16. Baseline factor and floor-ledger obligations:
++   - standing rain WCF and flat WCF from the first complete normalized direct
++     `.20 m` cell independently select their temperature-limited environmental
++     factors; direct layer 2 is rejected as an operand, and varying `Ws` alone
++     does not change either factor;
++   - the `1e-5 kg m^-2` standing/ridge/rill floors are independently exercised
++     and every positive numerical addition is exposed as an added-mass ledger
++     term, not relabeled as physical deposition;
++   - `FACT` transfers its standing debit into cohort 1's rill and ridge
++     per-unit-area pools, after which the weighted `rmogt[1]` is reconstructed.
++17. Annual caller-phase discriminator: a `decomp`-phase management `resup`
++    changes current-day `cv`, while a harvest `resup` reached through the
++    post-ET `ptgrp`/`ptgra`/growth caller changes only next-day `cv`.
++18. Native-inventory discriminator: an adopted native `S/I/R` producer vector
++    publishes `cv=G=w*I+(1-w)*R` with no standing term; the same absent-standing
++    treatment is rejected for cropland/rangeland when their required standing
++    state/custody is missing.
++19. Deferred cut custody discriminator: with floors and decay isolated, cut
++    vectors for active cohort counts 1, 2, and 3 (including nonzero older and
++    unequal spatial cohorts) verify `frcut=0`, an interior fraction, and `1`;
++    standing is debited once, only cohort 1 receives the equal ridge/rill
++    credits, weighted ground gain is exactly `D`, mass closes, and the same-day
++    `cv` reflects the single transfer. A nonidentity FACT plus interior `frcut`
++    vector proves sequential composition: `D` uses post-decay/floor,
++    post-FACT standing while older cohorts remain unchanged.
+ 
+ ## ARCH22 Typed Production-Surface Addendum
+ 
+@@ -545,6 +586,10 @@ generated canopy mass hard-fails.
+ 
+ | Date UTC | Version | Author | Change |
+ |---|---|---|---|
++| `2026-11-29` | `21` | `Codex` | Deferred-cut amendment: Chapter 9 §9.2.1/§9.5.4 physically selects one post-FACT standing debit and cohort-1-only ridge/rill credit; ADR-0024 records `decomp.for:695-708`'s repeated temporal-cohort credit as a non-authoritative source defect. |
++| `2026-11-29` | `19` | `Codex` | Corrective authority cut: binds liquid `soilw` alias and two-layer WCF, records numerical floors, separates pre-ET management from post-ET harvest callers, reconciles `Cr` as reference-only, and preserves native `S/I/R` ownership without importing cropland FACT/floor behavior. |
++| `2026-11-29` | `20` | `Codex` | Corrects the direct operand mapping: baseline raw `.10/.20 m` depth overwrite/tillage makes the flat-WCF integral exactly the first complete normalized direct `.20 m` cell; records complete-cell/frozen-domain guards and excludes a second direct layer, raw management depths, and partial-cell substitutes. |
++| `2026-11-29` | `18` | `Codex` | Owner-authorized baseline ET-custody amendment: binds `rmagt`, all area-weighted `rmogt` cohorts, and post-update/pre-ET `cv` timing; excludes submerged/buried/root/cover proxies. In-review pending dual independent review and implementation evidence. |
+ | `2026-08-08` | `17` | `Codex` | VEGETATION-BOUNDARY-AUTHORITY amendment: established exact-once future vegetation dead-material custody with distinct dry-matter/C/N operands while retaining current litter owners until cutover. |
+ | `2026-07-20` | `15` | `Codex` | CP-GSI02 review amendment: the first native realization has no fabricated litter and aggregate PL live biomass cannot seed a cold-start leaf-off transfer. |
+ | `2026-07-28` | `16` | `Codex` | CANOPY-LITTER-SOURCE-AUTHORITY-01 amendment: added `INV-RESIDUE-022` for authenticated external needle/fine-wood influx, exact source-before-decay surface/interrill/rill parallel recurrences, open-system closure, and real depth/frost/cover/erosion consumers. |
+diff --git a/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs b/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs
+new file mode 100644
+index 000000000..19b68e684
+--- /dev/null
++++ b/crates/openwepp-runner/src/hillslope/tests03/residue_runner_custody.rs
+@@ -0,0 +1,291 @@
++fn residue_custody_builder_fixture(
++) -> (
++    std::path::PathBuf,
++    DirectRunFrame,
++    DirectProductionDayInputBuilder<'static>,
++) {
++    let source_fixture_dir = fixture_path("hillslope_run_dir");
++    let temp_run_dir = copy_fixture_to_temp(&source_fixture_dir, "residue_runner_custody");
++    let request = HillslopeRunRequest {
++        run_dir: temp_run_dir.clone(),
++        run_file: PathBuf::from("case.run"),
++        output_dir: temp_run_dir.join("output"),
++        sidecar_policy: SidecarPolicy::Compat,
++        legacy_sidecar_discovery: false,
++        manifest_path: None,
++    };
++    let inputs = Box::leak(Box::new(
++        load_hillslope_run_inputs(&request).expect("authoritative fixture inputs"),
++    ));
++    let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("output targets");
++    let sidecars = Box::leak(Box::new(
++        resolve_hillslope_sidecars(&request, inputs, &targets).expect("sidecars"),
++    ));
++    let setup = build_static_hillslope_runtime_setup(
++        &request,
++        inputs,
++        sidecars,
++        HillslopeRuntimeSelection::DirectProductionExecutor,
++    )
++    .expect("static runtime setup");
++    let HillslopeClimateExecutionState {
++        per_ofe_lane_areas_m2,
++        per_ofe_runoff_publication_geometries,
++        lane_context,
++        climate_span,
++    } = setup.execution_state;
++    let climate_request = Box::leak(Box::new(
++        build_hillslope_climate_runtime_request(&inputs.climate).expect("climate request"),
++    ));
++    let climate_span = Box::leak(Box::new(climate_span));
++    let mut seed_authority = DirectProductionSeedAuthority::from_typed_inputs(
++        climate_request,
++        inputs,
++        sidecars,
++        per_ofe_lane_areas_m2.len(),
++        lane_context.lane,
++    )
++    .expect("production seed authority");
++    let residue = &mut seed_authority.lanes[0].day_input.residue_cover;
++    residue.rescov_interrill_weight = 0.25;
++    residue.residue_plants = vec![
++        DirectProductionResiduePlantAuthority::Cropland {
++            oratea: 0.1,
++            fact: 0.9,
++            cf: 0.11,
++        },
++        DirectProductionResiduePlantAuthority::Cropland {
++            oratea: 0.0,
++            fact: 0.5,
++            cf: 0.22,
++        },
++        DirectProductionResiduePlantAuthority::Cropland {
++            oratea: 0.2,
++            fact: 0.5,
++            cf: 0.33,
++        },
++    ];
++    let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
++        output_hillslope_id: targets.output_hillslope_id,
++        lane_areas_m2: &per_ofe_lane_areas_m2,
++        runoff_publication_geometries: &per_ofe_runoff_publication_geometries,
++        day_count: 2,
++        seed_authority: &seed_authority,
++    })
++    .expect("production frame");
++    let layer = &mut frame.lanes[0].subsurface_layers[0];
++    layer.depth_m = 0.20;
++    layer.theta_m = 0.06;
++    layer.residual_theta = 0.0;
++    layer.frozen_depth_m = 0.0;
++    layer.porosity = 0.50;
++    let builder = DirectProductionDayInputBuilder::new(climate_request, climate_span, &seed_authority)
++        .expect("day input builder");
++    (temp_run_dir, frame, builder)
++}
++
++fn assert_residue_close(actual: f64, expected: f64, label: &str) {
++    assert!(
++        (actual - expected).abs() <= 1.0e-12,
++        "{label}: expected {expected:.15e}, observed {actual:.15e}"
++    );
++}
++
++#[test]
++fn runner_builder_carries_global_residue_ids_and_regional_custody_for_two_days() {
++    let (temp_run_dir, frame, builder) = residue_custody_builder_fixture();
++    *builder.residue_cover_state.borrow_mut() = vec![DirectProductionResidueCoverState {
++        standing_residue_kg_m2: 0.2,
++        cropland_residue_ids: [2, 1, 3],
++        cropland_residue_cover_factors: [0.22, 0.11, 0.33],
++        cropland_ridge_kg_m2: [0.3, 0.1, 0.05],
++        cropland_rill_kg_m2: [0.1, 0.2, 0.02],
++        surface_residue_kg_m2: 0.0,
++        root_residue_kg_m2: 0.0,
++        interrill_ground_residue_kg_m2: 0.0,
++        rill_ground_residue_kg_m2: 0.0,
++        pending_surface_litter_kg_m2: 0.0,
++        residue_depth_m: 0.0,
++    }];
++
++    let day0 = builder.build(&frame, 0, 0).expect("first runner day input");
++    let day0_for_direct_phase = day0.clone();
++    let et0 = day0
++        .evapotranspiration_compute_inputs
++        .expect("first ET snapshot");
++    assert_eq!(et0.residue_mass_snapshot_day, Some(0));
++    assert_residue_close(et0.residue_mass_kg_m2, 0.5525, "day one cv");
++    let day0_decomposition = day0.decomposition_inputs.expect("first decomposition input");
++    let day0_update = day0_decomposition
++        .compute_state()
++        .expect("immutable day-one decomposition input")
++        .cropland_custody_update
++        .expect("cropland custody update");
++    assert_residue_close(day0_update.state.standing_kg_m2, 0.1, "day one standing");
++    assert_eq!(day0_update.state.ridge_kg_m2, [0.4, 0.1, 0.05]);
++    assert_eq!(day0_update.state.rill_kg_m2, [0.2, 0.2, 0.02]);
++    assert_eq!(
++        day0_decomposition.compute_state().expect("reconsumed immutable input").cropland_custody_update,
++        Some(day0_update),
++        "the direct phase must not advance the retained runner state a second time"
++    );
++
++    let day1 = builder.build(&frame, 1, 0).expect("second runner day input");
++    let day1_for_direct_phase = day1.clone();
++    let et1 = day1
++        .evapotranspiration_compute_inputs
++        .expect("second ET snapshot");
++    assert_eq!(et1.residue_mass_snapshot_day, Some(1));
++    assert_residue_close(et1.residue_mass_kg_m2, 0.5525, "day two cv");
++    let day1_update = day1
++        .decomposition_inputs
++        .expect("second decomposition input")
++        .compute_state()
++        .expect("immutable day-two decomposition input")
++        .cropland_custody_update
++        .expect("cropland custody update");
++    assert_residue_close(day1_update.state.standing_kg_m2, 0.05, "day two standing");
++    assert_eq!(day1_update.state.ridge_kg_m2, [0.45, 0.1, 0.05]);
++    assert_eq!(day1_update.state.rill_kg_m2, [0.25, 0.2, 0.02]);
++    {
++        let retained = builder.residue_cover_state.borrow()[0];
++        assert_eq!(retained.cropland_residue_ids, [2, 1, 3]);
++        assert_eq!(retained.cropland_ridge_kg_m2, [0.45, 0.1, 0.05]);
++        assert_eq!(retained.cropland_rill_kg_m2, [0.25, 0.2, 0.02]);
++    }
++
++    let identity = openwepp_hillslope_orchestrator::DirectRunIdentity::new(7, 2637, 1, 2)
++        .expect("two-day direct identity");
++    let mut observed_cover = Vec::new();
++    for (day_index, day_input) in [day0_for_direct_phase, day1_for_direct_phase]
++        .into_iter()
++        .enumerate()
++    {
++        let mut direct_day = openwepp_hillslope_orchestrator::DirectDayFrame::seed(
++            identity, 0, day_index,
++        )
++        .expect("direct day frame");
++        direct_day.decomposition_inputs = day_input
++            .decomposition_inputs
++            .expect("immutable runner decomposition input");
++        direct_day.residue_partition_inputs = day_input
++            .residue_partition_inputs
++            .expect("immutable runner residue partition input");
++        direct_day
++            .run_r5b_normalization_phase()
++            .expect("runner normalization before residue consumer");
++        direct_day
++            .run_r5b_storage_bounds_phase()
++            .expect("runner storage bounds before residue consumer");
++        direct_day
++            .run_r5c_decomposition_phase()
++            .expect("runner decomposition must consume immutable input");
++        direct_day
++            .run_r5c_residue_partition_phase()
++            .expect("runner residue partition consumer");
++        observed_cover.push((
++            direct_day.residue_partition.interrill_cover_fraction,
++            direct_day.residue_partition.rill_cover_fraction,
++            direct_day.residue_partition.cover_fraction,
++        ));
++    }
++    // `covcal.for:153-176`: sum each regional `cf_i * mass_i`, exponentiate
++    // each regional cover, then form the `rescov` area-weighted blend.  Do
++    // not exponentiate a weighted area: Jensen nonlinearity makes it distinct.
++    let expected = [
++        (
++            1.0 - (-0.115_5_f64).exp(),
++            1.0 - (-0.072_6_f64).exp(),
++            0.079_790_298_388_890_85_f64,
++        ),
++        (
++            1.0 - (-0.126_5_f64).exp(),
++            1.0 - (-0.083_6_f64).exp(),
++            0.089_857_135_992_717_55_f64,
++        ),
++    ];
++    assert_eq!(observed_cover.len(), 2);
++    for (day_index, ((ridge, rill, blend), (expected_ridge, expected_rill, expected_blend))) in
++        observed_cover.into_iter().zip(expected).enumerate()
++    {
++        assert_residue_close(ridge, expected_ridge, &format!("day {day_index} ridge CF cover"));
++        assert_residue_close(rill, expected_rill, &format!("day {day_index} rill CF cover"));
++        assert_residue_close(blend, expected_blend, &format!("day {day_index} regional CF blend"));
++    }
++    let _ = std::fs::remove_dir_all(temp_run_dir);
++}
++
++#[test]
++fn runner_builder_cropland_floor_ledger_weights_regional_additions_once() {
++    let (temp_run_dir, frame, builder) = residue_custody_builder_fixture();
++    *builder.residue_cover_state.borrow_mut() = vec![DirectProductionResidueCoverState {
++        standing_residue_kg_m2: 0.0,
++        cropland_residue_ids: [2, 1, 3],
++        cropland_residue_cover_factors: [0.22, 0.11, 0.33],
++        cropland_ridge_kg_m2: [0.0; 3],
++        cropland_rill_kg_m2: [0.0; 3],
++        surface_residue_kg_m2: 0.0,
++        root_residue_kg_m2: 0.0,
++        interrill_ground_residue_kg_m2: 0.0,
++        rill_ground_residue_kg_m2: 0.0,
++        pending_surface_litter_kg_m2: 0.0,
++        residue_depth_m: 0.0,
++    }];
++
++    let day = builder.build(&frame, 0, 0).expect("floor runner day input");
++    let update = day
++        .decomposition_inputs
++        .expect("floor decomposition input")
++        .compute_state()
++        .expect("floor decomposition")
++        .cropland_custody_update
++        .expect("cropland floor ledger");
++    assert_residue_close(update.floor_added_standing_kg_m2, 1.0e-5, "standing floor");
++    assert_eq!(update.floor_added_ridge_kg_m2, [1.0e-5; 3]);
++    assert_eq!(update.floor_added_rill_kg_m2, [1.0e-5; 3]);
++    let regional_floor = update
++        .floor_added_ridge_kg_m2
++        .iter()
++        .zip(update.floor_added_rill_kg_m2)
++        .map(|(ridge, rill)| 0.25 * ridge + 0.75 * rill)
++        .sum::<f64>();
++    assert_residue_close(
++        update.floor_added_standing_kg_m2 + regional_floor,
++        4.0e-5,
++        "global floor addition",
++    );
++    assert_residue_close(update.state.standing_kg_m2, 0.5e-5, "FACT standing");
++    assert_residue_close(
++        update.flat_mass_kg_m2.iter().sum(),
++        3.5e-5,
++        "FACT ground transfer",
++    );
++    let _ = std::fs::remove_dir_all(temp_run_dir);
++}
++
++#[test]
++fn runner_builder_ignores_inactive_cohort_sentinels_in_cv_snapshot() {
++    let (temp_run_dir, frame, builder) = residue_custody_builder_fixture();
++    *builder.residue_cover_state.borrow_mut() = vec![DirectProductionResidueCoverState {
++        standing_residue_kg_m2: 0.2,
++        cropland_residue_ids: [2, 0, 0],
++        cropland_residue_cover_factors: [0.22, f64::NAN, f64::INFINITY],
++        cropland_ridge_kg_m2: [0.3, f64::NAN, f64::INFINITY],
++        cropland_rill_kg_m2: [0.1, f64::INFINITY, f64::NAN],
++        surface_residue_kg_m2: 0.4,
++        root_residue_kg_m2: 0.3,
++        interrill_ground_residue_kg_m2: 0.0,
++        rill_ground_residue_kg_m2: 0.0,
++        pending_surface_litter_kg_m2: 0.0,
++        residue_depth_m: 0.0,
++    }];
++    let day = builder.build(&frame, 0, 0).expect("active prefix only");
++    let et = day
++        .evapotranspiration_compute_inputs
++        .expect("finite active-only ET snapshot");
++    assert_residue_close(et.residue_mass_kg_m2, 0.35, "active-only cv");
++    let retained = builder.residue_cover_state.borrow()[0];
++    assert!(retained.cropland_ridge_kg_m2[1].is_nan());
++    assert!(retained.cropland_rill_kg_m2[1].is_infinite());
++    let _ = std::fs::remove_dir_all(temp_run_dir);
++}

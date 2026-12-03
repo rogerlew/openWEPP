@@ -1,3 +1,0 @@
-# Active prompts
-
-Status: executing.

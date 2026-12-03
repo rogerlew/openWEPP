@@ -36,7 +36,7 @@ the cache. A package-wide hold requires a
 named consumer or obligation for the whole target, with an owner and release
 condition.
 
-The [2026-10-14 TMP loss summary](../work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-20261014-tmp-loss-summary.json) records the relevant OS temporary-file policy and Native11 loss context; it does not prove individual causation. Do not disable host cleanup implicitly; durable evidence must be outside `/tmp` before relying on it.
+The [2026-10-14 TMP loss summary](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-20261014-tmp-loss-summary.json) records the relevant OS temporary-file policy and Native11 loss context; it does not prove individual causation. Do not disable host cleanup implicitly; durable evidence must be outside `/tmp` before relying on it.
 
 ## Inventory and proposal
 
@@ -109,7 +109,7 @@ For older generic executables, a newest binary per target/family is a convenienc
 
 No step may overwrite an archive member, a restore destination, or a prior journal. If interruption occurs during retirement, stop; preserve archive and journals, reconcile verified and deleted statuses against actual paths, and resume only the exact remaining journal entries without overwrite. The next cohort uses a new archive directory and fresh capacity observation; it does not silently broaden the manifest or release condition.
 
-The 2026-10-14 executable helper and receipts are a historical reviewed example, not generic automation: see the [implementation audit](../work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-executables-20261014-implementation.json) and [independent verification](../work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-executables-20261014-independent-verification.json). That verification passed the archive cohort checks but recorded a TMP protected-snapshot failure; it is not a blanket preservation success. Reuse its implementation only after adapting its hard-coded roots and manifest schema to the new approved scope.
+The 2026-10-14 executable helper and receipts are a historical reviewed example, not generic automation: see the [implementation audit](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-executables-20261014-implementation.json) and [independent verification](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-executables-20261014-independent-verification.json). That verification passed the archive cohort checks but recorded a TMP protected-snapshot failure; it is not a blanket preservation success. Reuse its implementation only after adapting its hard-coded roots and manifest schema to the new approved scope.
 
 Use `tools/dev/develop` for the pinned development environment.
 Use `tools/dev/nix-lifecycle` only for its documented Nix lifecycle operations.

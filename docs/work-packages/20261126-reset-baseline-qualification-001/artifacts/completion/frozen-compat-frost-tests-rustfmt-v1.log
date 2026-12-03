@@ -1,0 +1,2049 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:227:
+             ForestCanopyParameters, ForestCanopyState, GsiDailyForcing, GsiDate, GsiParameters,
+         };
+ 
+-        let parameters = |evergreen_fraction: f64, structural_biomass_kg_m2: f64| {
+-            ForestCanopyParameters {
++        let parameters =
++            |evergreen_fraction: f64, structural_biomass_kg_m2: f64| ForestCanopyParameters {
+                 gsi: GsiParameters {
+                     minimum_temperature_inactive_c: 0.0,
+                     minimum_temperature_unconstrained_c: 10.0,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:243:
+                 structural_canopy_cover_fraction: 0.0,
+                 structural_biomass_kg_m2,
+                 canopy_cover_coefficient_m2_kg: 2.0,
+-            }
+-        };
++            };
+         let forcing = |ordinal_day: u16, minimum_temperature_c: f64| GsiDailyForcing {
+             minimum_temperature_c,
+             vapor_pressure_deficit_pa: 500.0,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:254:
+                 ordinal_day,
+             },
+         };
+-        let independent_height = |foliar: f64, structural: f64| {
+-            (1.0 - (-3.0_f64 * (foliar + structural)).exp()) * 0.2
+-        };
++        let independent_height =
++            |foliar: f64, structural: f64| (1.0 - (-3.0_f64 * (foliar + structural)).exp()) * 0.2;
+ 
+         let mut deciduous = ForestCanopyState::new_uninitialized();
+         let off = deciduous
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:478:
+         // height is still carried by the ET input but is not this equation's
+         // height coefficient.
+         let tave = 0.5 * (forcing.tmax_c + forcing.tmin_c);
+-        let svp = |temperature_c: f64| {
+-            0.6108 * ((17.27 * temperature_c) / (temperature_c + 237.3)).exp()
+-        };
++        let svp =
++            |temperature_c: f64| 0.6108 * ((17.27 * temperature_c) / (temperature_c + 237.3)).exp();
+         let ed = svp(forcing.tdpt_c);
+         let emaxt = svp(forcing.tmax_c);
+         let ee = 0.5 * (emaxt + svp(forcing.tmin_c));
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:487:
+         let ra = forcing.rad_ly / 23.9;
+-        let radpot = pmet.radpot_ly.unwrap_or_else(|| legacy_sunmap_horizontal_radpot_ly(
+-            direct_builder.climate_request.direct_latitude_degrees(), f64::from(calendar.julian_day),
+-        ));
+-        let rbo = (0.34 - 0.14 * ed.sqrt()) * 4.9e-9
+-            * f64::midpoint((forcing.tmax_c + 273.2).powi(4), (forcing.tmin_c + 273.2).powi(4))
++        let radpot = pmet.radpot_ly.unwrap_or_else(|| {
++            legacy_sunmap_horizontal_radpot_ly(
++                direct_builder.climate_request.direct_latitude_degrees(),
++                f64::from(calendar.julian_day),
++            )
++        });
++        let rbo = (0.34 - 0.14 * ed.sqrt())
++            * 4.9e-9
++            * f64::midpoint(
++                (forcing.tmax_c + 273.2).powi(4),
++                (forcing.tmin_c + 273.2).powi(4),
++            )
+             * (1.35 * (ra / (radpot / 23.9)) - 0.35);
+         let dlt = 4098.0 * svp(tave) / (tave + 237.3).powi(2);
+-        let pb = 101.3 * (1.0 - 0.0065 * direct_builder.climate_request.direct_elevation_m() / 293.0).powf(5.26);
++        let pb = 101.3
++            * (1.0 - 0.0065 * direct_builder.climate_request.direct_elevation_m() / 293.0)
++                .powf(5.26);
+         let gma = 0.000_665 * pb;
+         let fwv = forcing.vwind_m_s * 4.87 / (67.8_f64.mul_add(10.0, -5.42)).ln();
+         let etorc = (0.408 * dlt * (ra * 0.77 - rbo)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:502:
+         let rhd = ed / emaxt * 100.0;
+         let kcbadj = if lai > 0.0 && root_depth_m > 0.0 {
+             pmet.kcb + (0.04 * (fwv - 2.0) - 0.004 * (rhd - 45.0)) * height_factor
+-        } else { 0.0 };
+-        let profile_depth_m = direct_frame.lanes[0].subsurface_layers.iter().map(|layer| layer.depth_m).sum::<f64>();
++        } else {
++            0.0
++        };
++        let profile_depth_m = direct_frame.lanes[0]
++            .subsurface_layers
++            .iter()
++            .map(|layer| layer.depth_m)
++            .sum::<f64>();
+         let mut wfevp_mm = residue_interception_m * 1_000.0;
+         let mut cumulative_m = 0.0;
+         for layer in &direct_frame.lanes[0].subsurface_layers {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:510:
+             let upper_m = cumulative_m + layer.depth_m;
+-            let fraction = if upper_m <= 0.1 { 1.0 } else if cumulative_m < 0.1 { (0.1 - cumulative_m) / layer.depth_m } else { 0.0 };
++            let fraction = if upper_m <= 0.1 {
++                1.0
++            } else if cumulative_m < 0.1 {
++                (0.1 - cumulative_m) / layer.depth_m
++            } else {
++                0.0
++            };
+             let overlap_depth_m = layer.depth_m * fraction;
+             // `theta_m` is a water depth, unlike `residual_theta`.
+             // This is the pinned EVAPPM `wfevp` water-depth expression.
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:515:
+-            wfevp_mm += 1_000.0
+-                * (layer.theta_m * fraction + 0.7 * layer.residual_theta * overlap_depth_m);
++            wfevp_mm +=
++                1_000.0 * (layer.theta_m * fraction + 0.7 * layer.residual_theta * overlap_depth_m);
+             cumulative_m = upper_m;
+-            if cumulative_m >= 0.1 { break; }
++            if cumulative_m >= 0.1 {
++                break;
++            }
+         }
+         let mut taw_mm = 0.0;
+         let mut wftrp_mm = wfevp_mm;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:523:
+         let tpdp_m = root_depth_m.min(profile_depth_m);
+         for layer in &direct_frame.lanes[0].subsurface_layers {
+             let upper_m = cumulative_m + layer.depth_m;
+-            let fraction = if upper_m <= tpdp_m { 1.0 } else if cumulative_m < tpdp_m { (tpdp_m - cumulative_m) / layer.depth_m } else { 0.0 };
+-            taw_mm += (layer.field_capacity_theta - layer.residual_theta) * layer.depth_m * 1_000.0 * fraction;
++            let fraction = if upper_m <= tpdp_m {
++                1.0
++            } else if cumulative_m < tpdp_m {
++                (tpdp_m - cumulative_m) / layer.depth_m
++            } else {
++                0.0
++            };
++            taw_mm += (layer.field_capacity_theta - layer.residual_theta)
++                * layer.depth_m
++                * 1_000.0
++                * fraction;
+             wftrp_mm += layer.theta_m * 1_000.0 * fraction;
+             cumulative_m = upper_m;
+-            if cumulative_m >= tpdp_m { break; }
++            if cumulative_m >= tpdp_m {
++                break;
++            }
+         }
+         let raw_mm = (pmet.rawp + 0.04 * (5.0 - kcbadj * etorc)) * taw_mm;
+         let etks_unity_branch = taw_mm - raw_mm <= 0.0 || taw_mm - wftrp_mm <= raw_mm;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:534:
+-        let etks = if etks_unity_branch { 1.0 } else { wftrp_mm / (taw_mm - raw_mm) };
++        let etks = if etks_unity_branch {
++            1.0
++        } else {
++            wftrp_mm / (taw_mm - raw_mm)
++        };
+         (
+             (etorc * etks * kcbadj * (1.0 - (-0.45 * lai).exp()) * 0.001).max(0.0),
+             etks,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:547:
+         let temp_run_dir = native_forest_builder_fixture_dir();
+ 
+         let direct_request = HillslopeRunRequest {
+-            run_dir: temp_run_dir.clone(), run_file: PathBuf::from("case.run"),
+-            output_dir: temp_run_dir.join("builder-output"), sidecar_policy: SidecarPolicy::Compat,
+-            legacy_sidecar_discovery: false, manifest_path: None,
++            run_dir: temp_run_dir.clone(),
++            run_file: PathBuf::from("case.run"),
++            output_dir: temp_run_dir.join("builder-output"),
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+-        let direct_inputs = Box::leak(Box::new(load_hillslope_run_inputs(&direct_request).expect("native inputs")));
+-        let direct_targets = resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
+-        let direct_sidecars = Box::leak(Box::new(resolve_hillslope_sidecars(&direct_request, direct_inputs, &direct_targets).expect("native sidecars")));
+-        let direct_setup = build_static_hillslope_runtime_setup(&direct_request, direct_inputs, direct_sidecars, HillslopeRuntimeSelection::DirectProductionExecutor).expect("native setup");
+-        let HillslopeClimateExecutionState { per_ofe_lane_areas_m2, per_ofe_runoff_publication_geometries, lane_context, climate_span } = direct_setup.execution_state;
+-        let direct_climate = Box::leak(Box::new(build_hillslope_climate_runtime_request(&direct_inputs.climate).expect("native climate")));
++        let direct_inputs = Box::leak(Box::new(
++            load_hillslope_run_inputs(&direct_request).expect("native inputs"),
++        ));
++        let direct_targets =
++            resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
++        let direct_sidecars = Box::leak(Box::new(
++            resolve_hillslope_sidecars(&direct_request, direct_inputs, &direct_targets)
++                .expect("native sidecars"),
++        ));
++        let direct_setup = build_static_hillslope_runtime_setup(
++            &direct_request,
++            direct_inputs,
++            direct_sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .expect("native setup");
++        let HillslopeClimateExecutionState {
++            per_ofe_lane_areas_m2,
++            per_ofe_runoff_publication_geometries,
++            lane_context,
++            climate_span,
++        } = direct_setup.execution_state;
++        let direct_climate = Box::leak(Box::new(
++            build_hillslope_climate_runtime_request(&direct_inputs.climate)
++                .expect("native climate"),
++        ));
+         let direct_span = Box::leak(Box::new(climate_span));
+-        let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(direct_climate, direct_inputs, direct_sidecars, per_ofe_lane_areas_m2.len(), lane_context.lane).expect("native seed");
+-        let mut direct_frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs { output_hillslope_id: direct_targets.output_hillslope_id, lane_areas_m2: &per_ofe_lane_areas_m2, runoff_publication_geometries: &per_ofe_runoff_publication_geometries, day_count: 2, seed_authority: &direct_seed }).expect("native frame");
+-        let mut direct_builder = DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed).expect("native builder");
++        let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(
++            direct_climate,
++            direct_inputs,
++            direct_sidecars,
++            per_ofe_lane_areas_m2.len(),
++            lane_context.lane,
++        )
++        .expect("native seed");
++        let mut direct_frame =
++            build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
++                output_hillslope_id: direct_targets.output_hillslope_id,
++                lane_areas_m2: &per_ofe_lane_areas_m2,
++                runoff_publication_geometries: &per_ofe_runoff_publication_geometries,
++                day_count: 2,
++                seed_authority: &direct_seed,
++            })
++            .expect("native frame");
++        let mut direct_builder =
++            DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed)
++                .expect("native builder");
+ 
+         direct_builder.lane_authority[0].snow_frost.frost_active = true;
+         let raw_layers = direct_frame.lanes[0].subsurface_layers.clone();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:567:
+-        let raw_liquid_m: f64 = raw_layers.iter().map(|layer| {
+-            layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
+-        }).sum();
++        let raw_liquid_m: f64 = raw_layers
++            .iter()
++            .map(|layer| {
++                layer.theta_m
++                    + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
++            })
++            .sum();
+         // A material scalar/raw discrepancy remains a typed input failure.
+         direct_frame.lanes[0].water.soil_water_m = raw_liquid_m + 1.0e-5;
+         assert!(direct_production_lane_soil_water(&direct_frame.lanes[0], 0).is_err());
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:573:
+         // A small reconciled-scalar offset must not become physical water.
+         direct_frame.lanes[0].water.soil_water_m = raw_liquid_m + 1.0e-12;
+-        let day = direct_builder.build(&direct_frame, 0, 0).expect("wet native builder");
++        let day = direct_builder
++            .build(&direct_frame, 0, 0)
++            .expect("wet native builder");
+         assert!(day.precipitation_m > 0.0);
+         assert_eq!(day.pre_builder_raw_layers.as_ref(), Some(&raw_layers));
+         let derived = day.percolation_inputs.as_ref().expect("derived hydrology");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:579:
+-        let derived_liquid_m: f64 = derived.layers.iter().map(|layer| {
+-            layer.theta_m + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
+-        }).sum();
+-        assert!((derived_liquid_m - raw_liquid_m).abs() <= 1.0e-14,
+-            "builder must preserve the raw physical inventory");
+-        assert!(derived.layers.iter().all(|layer| layer.frozen_depth_m == 0.0 && layer.frozen_water_m == 0.0));
++        let derived_liquid_m: f64 = derived
++            .layers
++            .iter()
++            .map(|layer| {
++                layer.theta_m
++                    + layer.residual_theta * (layer.depth_m - layer.frozen_depth_m).max(0.0)
++            })
++            .sum();
++        assert!(
++            (derived_liquid_m - raw_liquid_m).abs() <= 1.0e-14,
++            "builder must preserve the raw physical inventory"
++        );
++        assert!(
++            derived
++                .layers
++                .iter()
++                .all(|layer| layer.frozen_depth_m == 0.0 && layer.frozen_water_m == 0.0)
++        );
+         fs::remove_dir_all(temp_run_dir).expect("remove owned fixture copy");
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:593:
+         let temp_run_dir = native_forest_builder_fixture_dir();
+ 
+         let direct_request = HillslopeRunRequest {
+-            run_dir: temp_run_dir.clone(), run_file: PathBuf::from("case.run"),
+-            output_dir: temp_run_dir.join("builder-output"), sidecar_policy: SidecarPolicy::Compat,
+-            legacy_sidecar_discovery: false, manifest_path: None,
++            run_dir: temp_run_dir.clone(),
++            run_file: PathBuf::from("case.run"),
++            output_dir: temp_run_dir.join("builder-output"),
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+-        let direct_inputs = Box::leak(Box::new(load_hillslope_run_inputs(&direct_request).expect("native inputs")));
+-        let direct_targets = resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
+-        let direct_sidecars = Box::leak(Box::new(resolve_hillslope_sidecars(&direct_request, direct_inputs, &direct_targets).expect("native sidecars")));
+-        let direct_setup = build_static_hillslope_runtime_setup(&direct_request, direct_inputs, direct_sidecars, HillslopeRuntimeSelection::DirectProductionExecutor).expect("native setup");
+-        let HillslopeClimateExecutionState { per_ofe_lane_areas_m2, per_ofe_runoff_publication_geometries, lane_context, climate_span } = direct_setup.execution_state;
+-        let direct_climate = Box::leak(Box::new(build_hillslope_climate_runtime_request(&direct_inputs.climate).expect("native climate")));
++        let direct_inputs = Box::leak(Box::new(
++            load_hillslope_run_inputs(&direct_request).expect("native inputs"),
++        ));
++        let direct_targets =
++            resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
++        let direct_sidecars = Box::leak(Box::new(
++            resolve_hillslope_sidecars(&direct_request, direct_inputs, &direct_targets)
++                .expect("native sidecars"),
++        ));
++        let direct_setup = build_static_hillslope_runtime_setup(
++            &direct_request,
++            direct_inputs,
++            direct_sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .expect("native setup");
++        let HillslopeClimateExecutionState {
++            per_ofe_lane_areas_m2,
++            per_ofe_runoff_publication_geometries,
++            lane_context,
++            climate_span,
++        } = direct_setup.execution_state;
++        let direct_climate = Box::leak(Box::new(
++            build_hillslope_climate_runtime_request(&direct_inputs.climate)
++                .expect("native climate"),
++        ));
+         let direct_span = Box::leak(Box::new(climate_span));
+-        let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(direct_climate, direct_inputs, direct_sidecars, per_ofe_lane_areas_m2.len(), lane_context.lane).expect("native seed");
+-        let direct_frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs { output_hillslope_id: direct_targets.output_hillslope_id, lane_areas_m2: &per_ofe_lane_areas_m2, runoff_publication_geometries: &per_ofe_runoff_publication_geometries, day_count: 2, seed_authority: &direct_seed }).expect("native frame");
++        let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(
++            direct_climate,
++            direct_inputs,
++            direct_sidecars,
++            per_ofe_lane_areas_m2.len(),
++            lane_context.lane,
++        )
++        .expect("native seed");
++        let direct_frame =
++            build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
++                output_hillslope_id: direct_targets.output_hillslope_id,
++                lane_areas_m2: &per_ofe_lane_areas_m2,
++                runoff_publication_geometries: &per_ofe_runoff_publication_geometries,
++                day_count: 2,
++                seed_authority: &direct_seed,
++            })
++            .expect("native frame");
+         let pre_growth_surface = *direct_frame.lanes[0].plant_growth_state;
+-        let direct_builder = DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed).expect("native builder");
++        let direct_builder =
++            DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed)
++                .expect("native builder");
+ 
+         reset_native_canopy_runtime_traces();
+-        let direct_day = direct_builder.build(&direct_frame, 0, 0).expect("native builder day");
++        let direct_day = direct_builder
++            .build(&direct_frame, 0, 0)
++            .expect("native builder day");
+         let traces = native_canopy_builder_traces()
+             .lock()
+             .unwrap_or_else(std::sync::PoisonError::into_inner)
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:617:
+             .clone();
+         assert_eq!(traces.len(), 1, "one native realization per builder day");
+         let trace = traces[0];
+-        let direct_et = direct_day.evapotranspiration_compute_inputs.expect("native ET");
++        let direct_et = direct_day
++            .evapotranspiration_compute_inputs
++            .expect("native ET");
+         assert_eq!(
+-            direct_day.annual_growth_inputs.expect("native annual handoff").et_demand_m.to_bits(),
++            direct_day
++                .annual_growth_inputs
++                .expect("native annual handoff")
++                .et_demand_m
++                .to_bits(),
+             direct_et.et_demand_m.to_bits(),
+             "native annual handoff must retain the finalized same-day seed",
+         );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:626:
+         assert_eq!(
+-            direct_day.perennial_growth_inputs.expect("native perennial handoff").et_demand_m.to_bits(),
++            direct_day
++                .perennial_growth_inputs
++                .expect("native perennial handoff")
++                .et_demand_m
++                .to_bits(),
+             direct_et.et_demand_m.to_bits(),
+             "native perennial handoff must retain the finalized same-day seed",
+         );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:631:
+-        let decomposition = direct_day.decomposition_inputs.expect("native decomposition");
+-        let residue_partition = direct_day.residue_partition_inputs.expect("native residue partition");
+-        let decomposed = decomposition.compute_state().expect("native decomposition state");
++        let decomposition = direct_day
++            .decomposition_inputs
++            .expect("native decomposition");
++        let residue_partition = direct_day
++            .residue_partition_inputs
++            .expect("native residue partition");
++        let decomposed = decomposition
++            .compute_state()
++            .expect("native decomposition state");
+ 
+         let expected_litter = trace.canopy.leaf_off_litter_kg_m2
+-            + trace.needle_litter_input_kg_m2.expect("complete needle litter")
+-            + trace.fine_woody_litter_input_kg_m2.expect("complete fine woody litter");
+-        assert_eq!(decomposition.surface_litter_input_kg_m2.to_bits(), expected_litter.to_bits());
++            + trace
++                .needle_litter_input_kg_m2
++                .expect("complete needle litter")
++            + trace
++                .fine_woody_litter_input_kg_m2
++                .expect("complete fine woody litter");
++        assert_eq!(
++            decomposition.surface_litter_input_kg_m2.to_bits(),
++            expected_litter.to_bits()
++        );
+         let final_cv = residue_partition.standing_residue_kg_m2
+             + residue_partition.rescov_interrill_weight * decomposed.interrill_ground_residue_kg_m2
+-            + (1.0 - residue_partition.rescov_interrill_weight) * decomposed.rill_ground_residue_kg_m2;
++            + (1.0 - residue_partition.rescov_interrill_weight)
++                * decomposed.rill_ground_residue_kg_m2;
+         assert!((direct_et.residue_mass_kg_m2 - final_cv).abs() <= 1.0e-12);
+ 
+-        let (calendar, _year, forcing) = direct_builder.climate_day_for_build(0).expect("native forcing");
++        let (calendar, _year, forcing) = direct_builder
++            .climate_day_for_build(0)
++            .expect("native forcing");
+ 
+-        let (expected_same_day, same_day_etks, same_day_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
+-            &direct_builder, &direct_frame, &forcing, &calendar,
+-            direct_et.residue_interception_m,
+-            (trace.canopy.leaf_area_index, direct_et.root_depth_m),
+-        );
++        let (expected_same_day, same_day_etks, same_day_etks_unity_branch) =
++            reconstruct_native_pmet_plant_demand(
++                &direct_builder,
++                &direct_frame,
++                &forcing,
++                &calendar,
++                direct_et.residue_interception_m,
++                (trace.canopy.leaf_area_index, direct_et.root_depth_m),
++            );
+         assert!(same_day_etks_unity_branch);
+         assert_eq!(same_day_etks.to_bits(), 1.0_f64.to_bits());
+-        let (prior_surface_seed, _prior_etks, _prior_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
+-            &direct_builder, &direct_frame, &forcing, &calendar,
+-            direct_et.residue_interception_m,
+-            (pre_growth_surface.leaf_area_index, pre_growth_surface.root_depth_m),
+-        );
++        let (prior_surface_seed, _prior_etks, _prior_etks_unity_branch) =
++            reconstruct_native_pmet_plant_demand(
++                &direct_builder,
++                &direct_frame,
++                &forcing,
++                &calendar,
++                direct_et.residue_interception_m,
++                (
++                    pre_growth_surface.leaf_area_index,
++                    pre_growth_surface.root_depth_m,
++                ),
++            );
+         assert!(
+             (direct_et.et_demand_m - expected_same_day).abs() <= 1.0e-12,
+             "native actual={} expected={} cv={} same_day_lai={} pmet={:?}",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:665:
+             direct_et.pmet
+         );
+         assert!((direct_et.et_demand_m - prior_surface_seed).abs() > 1.0e-9);
+-        assert!((trace.canopy.leaf_area_index - pre_growth_surface.leaf_area_index).abs() > 1.0e-12);
++        assert!(
++            (trace.canopy.leaf_area_index - pre_growth_surface.leaf_area_index).abs() > 1.0e-12
++        );
+         let _ = fs::remove_dir_all(temp_run_dir);
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:702:
+ 
+         assert!(report.output_pass.is_file());
+         if let Ok(directory) = std::env::var("OPENWEPP_ROUTING_RAW_CAPTURE_DIR")
+-            .or_else(|_| std::env::var("NEXTEST_OPENWEPP_ROUTING_RAW_CAPTURE_DIR")) {
++            .or_else(|_| std::env::var("NEXTEST_OPENWEPP_ROUTING_RAW_CAPTURE_DIR"))
++        {
+             let output_dir = temp_run_dir.join("output");
+             let provenance = fs::read_dir(&output_dir)
+                 .expect("read native production output")
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:709:
+                 .map(|entry| entry.expect("native output entry").path())
+-                .find(|path| path.to_string_lossy().ends_with(".water-balance-provenance.jsonl"))
++                .find(|path| {
++                    path.to_string_lossy()
++                        .ends_with(".water-balance-provenance.jsonl")
++                })
+                 .expect("native production water-balance provenance");
+             let bytes = fs::read(provenance).expect("read native production provenance bytes");
+             fs::create_dir_all(&directory).expect("create opt-in routing capture directory");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:714:
+-            let mut capture = OpenOptions::new().write(true).create_new(true)
+-                .open(Path::new(&directory).join("native-forest-production.water-balance-provenance.jsonl"))
++            let mut capture = OpenOptions::new()
++                .write(true)
++                .create_new(true)
++                .open(
++                    Path::new(&directory)
++                        .join("native-forest-production.water-balance-provenance.jsonl"),
++                )
+                 .expect("exclusive native provenance capture");
+-            capture.write_all(&bytes).expect("copy native provenance bytes");
++            capture
++                .write_all(&bytes)
++                .expect("copy native provenance bytes");
+         }
+         let research_text = fs::read_to_string(&research_trace_path)
+             .expect("enabled research trace must exercise the actual JSONL writer");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:726:
+         )
+         .expect("research trace must be valid JSON");
+         assert_eq!(
+-            first_research.pointer("/schema").and_then(serde_json::Value::as_str),
++            first_research
++                .pointer("/schema")
++                .and_then(serde_json::Value::as_str),
+             Some("openwepp-canopy-research-daily-v1")
+         );
+         assert_eq!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:733:
+-            first_research.pointer("/site_id").and_then(serde_json::Value::as_str),
++            first_research
++                .pointer("/site_id")
++                .and_then(serde_json::Value::as_str),
+             Some("test_site")
+         );
+         assert_eq!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:737:
+-            first_research.pointer("/arm_id").and_then(serde_json::Value::as_str),
++            first_research
++                .pointer("/arm_id")
++                .and_then(serde_json::Value::as_str),
+             Some("native_forest")
+         );
+         assert_eq!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:794:
+                 "{after} must consume the same independently reconstructed daily source"
+             );
+         }
+-        let interrill_mass =
+-            research_number("/residue/interrill_ground_residue_after_kg_m2");
++        let interrill_mass = research_number("/residue/interrill_ground_residue_after_kg_m2");
+         let rill_mass = research_number("/residue/rill_ground_residue_after_kg_m2");
+         let weight = research_number("/residue/rescov_interrill_weight");
+         let cover_factor = research_number("/residue/residue_cover_factor_m2_kg");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:874:
+         };
+         let first = traces[0];
+         assert_eq!(first.builder.needle_litter_status, "complete");
+-        assert_eq!(first.builder.needle_litter_source_mode, "prescribed_scenario");
++        assert_eq!(
++            first.builder.needle_litter_source_mode,
++            "prescribed_scenario"
++        );
+         assert_eq!(first.builder.fine_woody_litter_status, "complete");
+         assert_eq!(
+             first.builder.fine_woody_litter_source_mode,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:1173:
+             HillslopeRuntimeSelectionPolicy::default(),
+         )
+         .expect_err("runtime access outside authenticated support must fail");
+-        assert!(outside_error.to_string().contains("outside authenticated support"));
++        assert!(
++            outside_error
++                .to_string()
++                .contains("outside authenticated support")
++        );
+     }
+ 
+     fn r5c_day_span_run_count() -> u64 {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:1892:
+                 interception_storage_mm: None,
+             },
+             erosion: DirectPublicationErosionOperands::absent_authority(),
+-            water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
++            water_balance:
++                openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+         };
+ 
+         assert!(direct_publication_has_only_zero_or_absent_operands(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:2149:
+                 hourly_sediment_mass_kg: None,
+                 enrichment_ratio: None,
+             },
+-            water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
++            water_balance:
++                openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+         };
+         DirectRunPublicationFrame {
+             identity,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:2303:
+                 hourly_sediment_mass_kg: None,
+                 enrichment_ratio: None,
+             },
+-            water_balance: openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
++            water_balance:
++                openwepp_hillslope_orchestrator::DirectPublicationWaterBalanceOperands::default(),
+         }
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:2716:
+         assert!(direct_production_typed_growth_crop_authority(&missing_scalar, 1, 1).is_err());
+ 
+         let mut missing_itype = cqr_row7_growth_projection();
+-        missing_itype.pl_growth_surface.remove(&BoundarySymbol::from(
+-            direct_growth_slot_crop_symbol(1, 1, "itype"),
+-        ));
++        missing_itype
++            .pl_growth_surface
++            .remove(&BoundarySymbol::from(direct_growth_slot_crop_symbol(
++                1, 1, "itype",
++            )));
+         assert!(direct_production_typed_growth_crop_authority(&missing_itype, 1, 1).is_err());
+         let mut fractional_itype = cqr_row7_growth_projection();
+         cqr_row7_insert_projection_scalar(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3173:
+             );
+         fs::write(&run_path, runfile).expect("write selected startup runfile");
+         let request = HillslopeRunRequest {
+-            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
++            run_dir: run_dir.clone(),
++            run_file: PathBuf::from("p313.run.toml"),
+             output_dir: std::env::temp_dir().join("no-irs-p313-intake-only"),
+-            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+         let inputs = load_hillslope_run_inputs(&request).unwrap();
+         let targets = resolve_hillslope_output_targets(&inputs.runfile).unwrap();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3182:
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).unwrap();
+-        let setup = build_static_hillslope_runtime_setup(&request, &inputs, &sidecars,
+-            HillslopeRuntimeSelection::DirectProductionExecutor).unwrap();
++        let setup = build_static_hillslope_runtime_setup(
++            &request,
++            &inputs,
++            &sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .unwrap();
+         let climate = build_hillslope_climate_runtime_request(&inputs.climate).unwrap();
+         let lane = setup.execution_state.lane_context.lane;
+-        let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, lane).unwrap();
++        let seed =
++            DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, lane)
++                .unwrap();
+         assert_eq!(lane, ExecutionLane::Daily);
+         assert_eq!(sidecars.pmetpara.iflget, 2);
+-        assert!(seed.no_irs_scope.is_some(), "lane={lane:?}, discovery={}, climate={}, paths={:?}, mode={:?}",
+-            sidecars.discovery_mode, inputs.climate.mode.itemp, sidecars.irrigation_paths, sidecars.pmetpara.iflget);
++        assert!(
++            seed.no_irs_scope.is_some(),
++            "lane={lane:?}, discovery={}, climate={}, paths={:?}, mode={:?}",
++            sidecars.discovery_mode,
++            inputs.climate.mode.itemp,
++            sidecars.irrigation_paths,
++            sidecars.pmetpara.iflget
++        );
+         let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: targets.output_hillslope_id,
+             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3195:
+-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+-            day_count: 2, seed_authority: &seed,
+-        }).unwrap();
+-        let builder = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
+-        let control = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
+-        let mut wrong_run = frame.clone(); wrong_run.identity.run_id += 1;
+-        let error = builder.build(&wrong_run, 0, 0).expect_err("late run custody rejection");
++            runoff_publication_geometries: &setup
++                .execution_state
++                .per_ofe_runoff_publication_geometries,
++            day_count: 2,
++            seed_authority: &seed,
++        })
++        .unwrap();
++        let builder = DirectProductionDayInputBuilder::new(
++            &climate,
++            &setup.execution_state.climate_span,
++            &seed,
++        )
++        .unwrap();
++        let control = DirectProductionDayInputBuilder::new(
++            &climate,
++            &setup.execution_state.climate_span,
++            &seed,
++        )
++        .unwrap();
++        let mut wrong_run = frame.clone();
++        wrong_run.identity.run_id += 1;
++        let error = builder
++            .build(&wrong_run, 0, 0)
++            .expect_err("late run custody rejection");
+         assert!(
+             error
+                 .to_string()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3205:
+                 .contains("no_irs.strict_v1_binding_identity"),
+             "{error}"
+         );
+-        assert_eq!(builder.build(&frame, 0, 0).unwrap(), control.build(&frame, 0, 0).unwrap(),
+-            "failed late proof binding must not advance residue/canopy/snow input state");
+-
++        assert_eq!(
++            builder.build(&frame, 0, 0).unwrap(),
++            control.build(&frame, 0, 0).unwrap(),
++            "failed late proof binding must not advance residue/canopy/snow input state"
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3254:
+         .expect("actual p313 startup seed");
+         let lane = &seed.lanes[0];
+         assert_eq!(lane.constructor.subsurface_layers.len(), 7);
+-        assert_eq!(lane.constructor.subsurface_layers.len(), lane.day_input.subsurface.layers.len());
+         assert_eq!(
++            lane.constructor.subsurface_layers.len(),
++            lane.day_input.subsurface.layers.len()
++        );
++        assert_eq!(
+             lane.constructor
+                 .subsurface_layers
+                 .iter()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3288:
+             openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime(
+                 &inputs.soil,
+             )
+-                .expect("canonical p313 normalized source projection");
++            .expect("canonical p313 normalized source projection");
+         assert_eq!(canonical_source.layers.len(), 6);
+-        let canonical_compatibility_seed = super::direct_production_typed_layer_seed(
+-            &canonical_source,
+-            ExecutionLane::Daily,
+-        )
+-        .expect("canonical compatibility seed projection");
++        let canonical_compatibility_seed =
++            super::direct_production_typed_layer_seed(&canonical_source, ExecutionLane::Daily)
++                .expect("canonical compatibility seed projection");
+         assert_eq!(
+             seed.lanes[0].constructor.soil_water_m.to_bits(),
+             canonical_compatibility_seed.soil_water_m.to_bits(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3314:
+         {
+             for (field, actual, expected) in [
+                 ("theta_m", actual.theta_m, expected.theta_m),
+-                ("field_capacity_m", actual.field_capacity_m, expected.field_capacity_m),
+-                ("upper_limit_m", actual.upper_limit_m, expected.upper_limit_m),
+-                ("conductivity_m_s", actual.conductivity_m_s, expected.conductivity_m_s),
++                (
++                    "field_capacity_m",
++                    actual.field_capacity_m,
++                    expected.field_capacity_m,
++                ),
++                (
++                    "upper_limit_m",
++                    actual.upper_limit_m,
++                    expected.upper_limit_m,
++                ),
++                (
++                    "conductivity_m_s",
++                    actual.conductivity_m_s,
++                    expected.conductivity_m_s,
++                ),
+                 ("depth_m", actual.depth_m, expected.depth_m),
+-                ("residual_theta", actual.residual_theta, expected.residual_theta),
+-                ("frozen_depth_m", actual.frozen_depth_m, expected.frozen_depth_m),
+-                ("frozen_water_m", actual.frozen_water_m, expected.frozen_water_m),
++                (
++                    "residual_theta",
++                    actual.residual_theta,
++                    expected.residual_theta,
++                ),
++                (
++                    "frozen_depth_m",
++                    actual.frozen_depth_m,
++                    expected.frozen_depth_m,
++                ),
++                (
++                    "frozen_water_m",
++                    actual.frozen_water_m,
++                    expected.frozen_water_m,
++                ),
+                 ("porosity", actual.porosity, expected.porosity),
+-                ("field_capacity_theta", actual.field_capacity_theta, expected.field_capacity_theta),
++                (
++                    "field_capacity_theta",
++                    actual.field_capacity_theta,
++                    expected.field_capacity_theta,
++                ),
+                 ("coca", actual.coca, expected.coca),
+-                ("lateral_conductivity_m_s", actual.lateral_conductivity_m_s, expected.lateral_conductivity_m_s),
++                (
++                    "lateral_conductivity_m_s",
++                    actual.lateral_conductivity_m_s,
++                    expected.lateral_conductivity_m_s,
++                ),
+             ] {
+                 assert_eq!(
+                     actual.to_bits(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3342:
+             };
+             for selected_index in selected_indices {
+                 let selected = &lane.constructor.subsurface_layers[*selected_index];
+-                assert_eq!(selected.conductivity_m_s.to_bits(), source_layer.ssc_m_s.to_bits());
+                 assert_eq!(
++                    selected.conductivity_m_s.to_bits(),
++                    source_layer.ssc_m_s.to_bits()
++                );
++                assert_eq!(
+                     selected.lateral_conductivity_m_s.to_bits(),
+                     source_layer.lateral_ssh_m_s.to_bits(),
+                     "selected layer {} must retain canonical source {} lateral SSH",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3352:
+                 );
+             }
+         }
+-        assert_eq!(lane.day_input.snow_frost.startup_frost_dispatch_enabled, Some(false));
++        assert_eq!(
++            lane.day_input.snow_frost.startup_frost_dispatch_enabled,
++            Some(false)
++        );
+         assert!(!lane.day_input.snow_frost.frost_active);
+         let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: targets.output_hillslope_id,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3377:
+             .snow_coupling_inputs
+             .as_ref()
+             .expect("actual selected cold day publishes snow coupling output");
+-        assert!(snow.active_snow_coupling, "the fixture's cold precipitation executes snow");
+-        assert!(snow.runtime_swe_after_m > 0.0, "cold snow execution retains runtime SWE");
+         assert!(
++            snow.active_snow_coupling,
++            "the fixture's cold precipitation executes snow"
++        );
++        assert!(
++            snow.runtime_swe_after_m > 0.0,
++            "cold snow execution retains runtime SWE"
++        );
++        assert!(
+             actual_cold_day.winter_frost_compute_inputs.is_none()
+                 && actual_cold_day.winter_frost_outcome.is_none(),
+             "ksflag=0 skips only FROSTN while retaining the selected cold snow execution"
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3395:
+             timem_s: Vec::new(),
+             intsty_m_s: Vec::new(),
+         };
+-        assert!(DirectProductionSnowFrostAuthority::active_forcing(0.0, 0.01)
+-            .expect("snowpack is an outer WINTER trigger"));
+-        assert!(!lane
+-            .day_input
+-            .snow_frost
+-            .active_frost_forcing(&cold, 0.0, 0.0)
+-            .expect("selected ksflag=0 blocks inner FROSTN even when cold"));
++        assert!(
++            DirectProductionSnowFrostAuthority::active_forcing(0.0, 0.01)
++                .expect("snowpack is an outer WINTER trigger")
++        );
++        assert!(
++            !lane
++                .day_input
++                .snow_frost
++                .active_frost_forcing(&cold, 0.0, 0.0)
++                .expect("selected ksflag=0 blocks inner FROSTN even when cold")
++        );
+         fs::remove_dir_all(run_dir).expect("remove owned fixture copy");
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3473:
+         .expect("compatibility seed");
+         assert_eq!(seed.lanes[0].constructor.subsurface_layers.len(), 6);
+         assert_eq!(
+-            seed.lanes[0].day_input.snow_frost.startup_frost_dispatch_enabled,
++            seed.lanes[0]
++                .day_input
++                .snow_frost
++                .startup_frost_dispatch_enabled,
+             Some(false),
+             "the proven V9002/default/no-operation/zero-frost compatibility conjunction must suppress only FROSTN"
+         );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3487:
+         let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: targets.output_hillslope_id,
+             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
++            runoff_publication_geometries: &setup
++                .execution_state
++                .per_ofe_runoff_publication_geometries,
+             day_count: 2,
+             seed_authority: &seed,
+         })
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3534:
+                     let day = builder
+                         .build(frame, day_index, lane_index)
+                         .map_err(|error| direct_publication_day_input_build_error(&error))?;
+-                    let snow = day.snow_coupling_inputs.as_ref().expect(
+-                        "each compatibility day retains the outer WINTER/snow input",
+-                    );
++                    let snow = day
++                        .snow_coupling_inputs
++                        .as_ref()
++                        .expect("each compatibility day retains the outer WINTER/snow input");
+                     if day_index == 0 {
+                         assert!(
+                             snow.active_snow_coupling && snow.runtime_swe_after_m > 0.0,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3566:
+         assert_eq!(snow_before_day_input.len(), 2);
+         assert_eq!(committed_frames.len(), 2);
+         assert_eq!(
+-            snow_before_day_input[1].1,
+-            committed_frames[0].1.snow,
++            snow_before_day_input[1].1, committed_frames[0].1.snow,
+             "day 1 must build from day 0's committed snow carry rather than a fresh seed"
+         );
+         assert!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3581:
+                     && winter_column.frost.fine_layers.is_empty(),
+                 "committed day {day_index} has no FROSTN state"
+             );
+-            assert!(subsurface_layers.iter().all(|layer| {
+-                layer.frozen_depth_m.is_finite()
+-                    && layer.frozen_water_m.is_finite()
+-                    && layer.frozen_depth_m.to_bits() == 0.0_f64.to_bits()
+-                    && layer.frozen_water_m.to_bits() == 0.0_f64.to_bits()
+-            }), "committed day {day_index} retains exact zero per-layer frozen stores");
++            assert!(
++                subsurface_layers.iter().all(|layer| {
++                    layer.frozen_depth_m.is_finite()
++                        && layer.frozen_water_m.is_finite()
++                        && layer.frozen_depth_m.to_bits() == 0.0_f64.to_bits()
++                        && layer.frozen_water_m.to_bits() == 0.0_f64.to_bits()
++                }),
++                "committed day {day_index} retains exact zero per-layer frozen stores"
++            );
+         }
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3594:
+     fn compatibility_frost_dispatch_exception_rejects_every_near_miss() {
+         let run_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+-        let request = HillslopeRunRequest { run_dir, run_file: PathBuf::from("p313.run.toml"), output_dir: std::env::temp_dir().join("p313-compatibility-frost-near-misses"), sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None };
++        let request = HillslopeRunRequest {
++            run_dir,
++            run_file: PathBuf::from("p313.run.toml"),
++            output_dir: std::env::temp_dir().join("p313-compatibility-frost-near-misses"),
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
++        };
+         let inputs = load_hillslope_run_inputs(&request).expect("p313 inputs");
+         let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3601:
+-        let frost = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_frost_runtime(&sidecars.frost).expect("frost projection");
+-        let projection = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime(&inputs.soil).expect("soil projection");
++        let frost = openwepp_hillslope_orchestrator::runtime_inputs::project_typed_frost_runtime(
++            &sidecars.frost,
++        )
++        .expect("frost projection");
++        let projection =
++            openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime(
++                &inputs.soil,
++            )
++            .expect("soil projection");
+         let eligible = |soil: &openwepp_input_contract::parsers::soil::SoilProfile, management: &openwepp_input_contract::parsers::management::ManagementParseOutput, projection: &openwepp_hillslope_orchestrator::runtime_inputs::TypedSoilWb11RuntimeProjection, frost, lane, cadence| {
+             let seed = super::direct_production_typed_layer_seed(projection, cadence).expect("layer seed");
+             super::direct_production_compatibility_frost_dispatch_is_disabled(&super::DirectProductionCompatibilityFrostDispatchInputs {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3607:
+                 execution_lane: cadence, contributor_ofe_count: lane, startup_selected: false,
+             })
+         };
+-        assert!(eligible(&inputs.soil, &inputs.management, &projection, frost, 1, ExecutionLane::Daily));
+-        let mut ksflag = inputs.soil.clone(); ksflag.ksflag = true;
+-        assert!(!eligible(&ksflag, &inputs.management, &projection, frost, 1, ExecutionLane::Daily));
+-        let mut version = inputs.soil.clone(); version.datver = openwepp_input_contract::parsers::soil::SoilDatver::V9003;
+-        assert!(!eligible(&version, &inputs.management, &projection, frost, 1, ExecutionLane::Daily));
+-        assert!(!eligible(&inputs.soil, &inputs.management, &projection, frost, 2, ExecutionLane::Daily));
+-        assert!(!eligible(&inputs.soil, &inputs.management, &projection, frost, 1, ExecutionLane::Hourly));
+-        let cutoff = openwepp_hillslope_orchestrator::STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H / 3.6e6;
+-        for value in [cutoff, cutoff * 0.5, f64::NAN] { let mut candidate = projection.clone(); candidate.layers[0].ssc_m_s = value; assert!(!eligible(&inputs.soil, &inputs.management, &candidate, frost, 1, ExecutionLane::Daily)); }
+-        let mut operation = inputs.management.clone(); operation.section_counts.nop = 1;
+-        assert!(!eligible(&inputs.soil, &operation, &projection, frost, 1, ExecutionLane::Daily));
+-        let mut surface = inputs.management.clone(); surface.section_counts.nseq = 1;
+-        assert!(!eligible(&inputs.soil, &surface, &projection, frost, 1, ExecutionLane::Daily));
+-        let mut aggregate = frost; aggregate.ws_frz_m = f64::from_bits(1);
+-        assert!(!eligible(&inputs.soil, &inputs.management, &projection, aggregate, 1, ExecutionLane::Daily));
++        assert!(eligible(
++            &inputs.soil,
++            &inputs.management,
++            &projection,
++            frost,
++            1,
++            ExecutionLane::Daily
++        ));
++        let mut ksflag = inputs.soil.clone();
++        ksflag.ksflag = true;
++        assert!(!eligible(
++            &ksflag,
++            &inputs.management,
++            &projection,
++            frost,
++            1,
++            ExecutionLane::Daily
++        ));
++        let mut version = inputs.soil.clone();
++        version.datver = openwepp_input_contract::parsers::soil::SoilDatver::V9003;
++        assert!(!eligible(
++            &version,
++            &inputs.management,
++            &projection,
++            frost,
++            1,
++            ExecutionLane::Daily
++        ));
++        assert!(!eligible(
++            &inputs.soil,
++            &inputs.management,
++            &projection,
++            frost,
++            2,
++            ExecutionLane::Daily
++        ));
++        assert!(!eligible(
++            &inputs.soil,
++            &inputs.management,
++            &projection,
++            frost,
++            1,
++            ExecutionLane::Hourly
++        ));
++        let cutoff =
++            openwepp_hillslope_orchestrator::STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H
++                / 3.6e6;
++        for value in [cutoff, cutoff * 0.5, f64::NAN] {
++            let mut candidate = projection.clone();
++            candidate.layers[0].ssc_m_s = value;
++            assert!(!eligible(
++                &inputs.soil,
++                &inputs.management,
++                &candidate,
++                frost,
++                1,
++                ExecutionLane::Daily
++            ));
++        }
++        let mut operation = inputs.management.clone();
++        operation.section_counts.nop = 1;
++        assert!(!eligible(
++            &inputs.soil,
++            &operation,
++            &projection,
++            frost,
++            1,
++            ExecutionLane::Daily
++        ));
++        let mut surface = inputs.management.clone();
++        surface.section_counts.nseq = 1;
++        assert!(!eligible(
++            &inputs.soil,
++            &surface,
++            &projection,
++            frost,
++            1,
++            ExecutionLane::Daily
++        ));
++        let mut aggregate = frost;
++        aggregate.ws_frz_m = f64::from_bits(1);
++        assert!(!eligible(
++            &inputs.soil,
++            &inputs.management,
++            &projection,
++            aggregate,
++            1,
++            ExecutionLane::Daily
++        ));
+         let mut frozen_projection = projection.clone();
+-        let mut frozen_seed = super::direct_production_typed_layer_seed(&frozen_projection, ExecutionLane::Daily).expect("layer seed");
++        let mut frozen_seed =
++            super::direct_production_typed_layer_seed(&frozen_projection, ExecutionLane::Daily)
++                .expect("layer seed");
+         frozen_seed.layers[0].frozen_water_m = f64::from_bits(1);
+-        assert!(!super::direct_production_compatibility_frost_dispatch_is_disabled(&super::DirectProductionCompatibilityFrostDispatchInputs {
+-            soil: &inputs.soil, management: &inputs.management, soil_projection: &frozen_projection,
+-            layer_seed: &frozen_seed, frost_projection: &frost, execution_lane: ExecutionLane::Daily,
+-            contributor_ofe_count: 1, startup_selected: false,
+-        }));
++        assert!(
++            !super::direct_production_compatibility_frost_dispatch_is_disabled(
++                &super::DirectProductionCompatibilityFrostDispatchInputs {
++                    soil: &inputs.soil,
++                    management: &inputs.management,
++                    soil_projection: &frozen_projection,
++                    layer_seed: &frozen_seed,
++                    frost_projection: &frost,
++                    execution_lane: ExecutionLane::Daily,
++                    contributor_ofe_count: 1,
++                    startup_selected: false,
++                }
++            )
++        );
+         frozen_projection.layers.clear();
+-        let empty_seed = super::direct_production_typed_layer_seed(&projection, ExecutionLane::Daily).expect("nonempty comparison seed");
+-        assert!(!super::direct_production_compatibility_frost_dispatch_is_disabled(&super::DirectProductionCompatibilityFrostDispatchInputs {
+-            soil: &inputs.soil, management: &inputs.management, soil_projection: &frozen_projection,
+-            layer_seed: &empty_seed, frost_projection: &frost, execution_lane: ExecutionLane::Daily,
+-            contributor_ofe_count: 1, startup_selected: false,
+-        }));
+-        assert!(!openwepp_hillslope_orchestrator::startup_scon_conductivity_estimation_is_absent(f64::NAN, 1.0e-6));
++        let empty_seed =
++            super::direct_production_typed_layer_seed(&projection, ExecutionLane::Daily)
++                .expect("nonempty comparison seed");
++        assert!(
++            !super::direct_production_compatibility_frost_dispatch_is_disabled(
++                &super::DirectProductionCompatibilityFrostDispatchInputs {
++                    soil: &inputs.soil,
++                    management: &inputs.management,
++                    soil_projection: &frozen_projection,
++                    layer_seed: &empty_seed,
++                    frost_projection: &frost,
++                    execution_lane: ExecutionLane::Daily,
++                    contributor_ofe_count: 1,
++                    startup_selected: false,
++                }
++            )
++        );
++        assert!(
++            !openwepp_hillslope_orchestrator::startup_scon_conductivity_estimation_is_absent(
++                f64::NAN,
++                1.0e-6
++            )
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3656:
+         fs::write(&run_path, runfile).expect("write temporary baseline-IDAT selector");
+ 
+         let request = HillslopeRunRequest {
+-            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
++            run_dir: run_dir.clone(),
++            run_file: PathBuf::from("p313.run.toml"),
+             output_dir: run_dir.join("baseline-idat-tlive-output"),
+-            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+         let inputs = load_hillslope_run_inputs(&request).expect("selected runfile must load");
+         let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3665:
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+         let setup = build_static_hillslope_runtime_setup(
+-            &request, &inputs, &sidecars, HillslopeRuntimeSelection::DirectProductionExecutor,
+-        ).expect("direct setup");
++            &request,
++            &inputs,
++            &sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .expect("direct setup");
+         let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+         let seed = DirectProductionSeedAuthority::from_typed_inputs(
+-            &climate, &inputs, &sidecars, 1, setup.execution_state.lane_context.lane,
+-        ).expect("baseline-IDAT seed authority");
++            &climate,
++            &inputs,
++            &sidecars,
++            1,
++            setup.execution_state.lane_context.lane,
++        )
++        .expect("baseline-IDAT seed authority");
+         let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: targets.output_hillslope_id,
+             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3676:
+-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+-            day_count: 2, seed_authority: &seed,
+-        }).expect("frame");
++            runoff_publication_geometries: &setup
++                .execution_state
++                .per_ofe_runoff_publication_geometries,
++            day_count: 2,
++            seed_authority: &seed,
++        })
++        .expect("frame");
+         let builder = DirectProductionDayInputBuilder::new(
+-            &climate, &setup.execution_state.climate_span, &seed,
+-        ).expect("builder");
++            &climate,
++            &setup.execution_state.climate_span,
++            &seed,
++        )
++        .expect("builder");
+         let mut wrong_run = frame.clone();
+         wrong_run.identity.run_id += 1;
+-        let error = builder.build(&wrong_run, 0, 0).expect_err("late receipt rollback");
++        let error = builder
++            .build(&wrong_run, 0, 0)
++            .expect_err("late receipt rollback");
+         assert!(
+             error
+                 .to_string()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3694:
+             "a post-consumption custody failure must not advance TLIVE history"
+         );
+         let day = builder.build(&frame, 0, 0).expect("day zero WB15 input");
+-        assert!(builder.stage_baseline_idat_tlive_candidate(0, 0).is_err(),
+-            "a pending day cannot be replayed");
+-        assert!(builder.reconcile_baseline_idat_tlive_receipts(1).is_err(),
+-            "terminal reconciliation rejects a pending candidate");
++        assert!(
++            builder.stage_baseline_idat_tlive_candidate(0, 0).is_err(),
++            "a pending day cannot be replayed"
++        );
++        assert!(
++            builder.reconcile_baseline_idat_tlive_receipts(1).is_err(),
++            "terminal reconciliation rejects a pending candidate"
++        );
+         assert_eq!(
+-            builder.baseline_idat_tlive_receipts.borrow()[0].committed_tlive_kg_m2.to_bits(),
++            builder.baseline_idat_tlive_receipts.borrow()[0]
++                .committed_tlive_kg_m2
++                .to_bits(),
+             0.0_f64.to_bits(),
+             "the prior committed baseline TLIVE, not vdmt, feeds WB15"
+         );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3706:
+-        assert_eq!(day.interception_m.to_bits(), 0.0_f64.to_bits(),
+-            "zero-increment baseline-IDAT tlive must reach the actual WB15 consumer without vdmt fallback");
++        assert_eq!(
++            day.interception_m.to_bits(),
++            0.0_f64.to_bits(),
++            "zero-increment baseline-IDAT tlive must reach the actual WB15 consumer without vdmt fallback"
++        );
+         let mut receipts = take_baseline_idat_tlive_test_receipts();
+-        assert_eq!(receipts.len(), 2, "the failed late build and successful retry each reach the actual pre-growth consumer");
+-        let mut receipt = receipts.pop().expect("actual pre-growth arithmetic receipt");
++        assert_eq!(
++            receipts.len(),
++            2,
++            "the failed late build and successful retry each reach the actual pre-growth consumer"
++        );
++        let mut receipt = receipts
++            .pop()
++            .expect("actual pre-growth arithmetic receipt");
+         receipt["wb15"] = serde_json::json!({
+             "interception_m": day.interception_m,
+             "interception_bits": day.interception_m.to_bits(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3715:
+             "receipt_count_after_build": builder.baseline_idat_tlive_receipts.borrow()[0].committed_day_count,
+         });
+         if let Some(path) = std::env::var_os("NEXTEST_OPENWEPP_TLIVE_RECEIPT_CAPTURE_PATH") {
+-            fs::write(&path, format!("{}\n", serde_json::to_string_pretty(&receipt).expect("serialize TLIVE receipt")))
+-                .expect("write requested TLIVE receipt capture");
++            fs::write(
++                &path,
++                format!(
++                    "{}\n",
++                    serde_json::to_string_pretty(&receipt).expect("serialize TLIVE receipt")
++                ),
++            )
++            .expect("write requested TLIVE receipt capture");
+         }
+-        eprintln!("TLIVE_RECEIPT={}", serde_json::to_string(&receipt).expect("serialize TLIVE receipt"));
++        eprintln!(
++            "TLIVE_RECEIPT={}",
++            serde_json::to_string(&receipt).expect("serialize TLIVE receipt")
++        );
+         builder.commit_baseline_idat_tlive_after_day(0, 0);
+-        assert!(builder.stage_baseline_idat_tlive_candidate(2, 0).is_err(),
+-            "a committed day count cannot skip a calendar day");
+-        assert!(builder.reconcile_baseline_idat_tlive_receipts(2).is_err(),
+-            "terminal reconciliation rejects a missing final committed day");
++        assert!(
++            builder.stage_baseline_idat_tlive_candidate(2, 0).is_err(),
++            "a committed day count cannot skip a calendar day"
++        );
++        assert!(
++            builder.reconcile_baseline_idat_tlive_receipts(2).is_err(),
++            "terminal reconciliation rejects a missing final committed day"
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3798:
+             &seed,
+         )
+         .expect("selected builder");
+-        let day = builder.build(&frame, 0, 0).expect("selected residue consumer input");
++        let day = builder
++            .build(&frame, 0, 0)
++            .expect("selected residue consumer input");
+         let observed = day
+             .decomposition_inputs
+             .as_ref()
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3839:
+                 HillslopeRuntimeSelection::DirectProductionExecutor,
+                 HillslopeDefaultRuntimeActivation::default(),
+             ),
+-        )
+-        ;
++        );
+         let default_report = default_result.unwrap_or_else(|error| {
+             panic!("actual compatibility p313 execution must complete the full trajectory: {error}")
+         });
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3847:
+         let default_manifest = read_manifest_json(&default_report);
+-        assert_json_i64(&default_manifest, "/execution_provenance/executed_day_count", 2191);
++        assert_json_i64(
++            &default_manifest,
++            "/execution_provenance/executed_day_count",
++            2191,
++        );
+         assert_json_i64(&default_manifest, "/wb13_publication/row_count", 2191);
+-        assert_eq!(default_manifest.pointer("/wb13_publication/sim_day_index_monotonic").and_then(serde_json::Value::as_bool), Some(true));
++        assert_eq!(
++            default_manifest
++                .pointer("/wb13_publication/sim_day_index_monotonic")
++                .and_then(serde_json::Value::as_bool),
++            Some(true)
++        );
+         let compatibility_operands = take_mofe_mi_test_operand_captures();
+         MofeMiTestOperandCaptureGuard::capture_through_day(83);
+         let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_p313_day74");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3875:
+                 HillslopeDefaultRuntimeActivation::default(),
+             ),
+         )
+-        .unwrap_or_else(|error| panic!("actual opt-in p313 execution must complete the full trajectory: {error}"));
++        .unwrap_or_else(|error| {
++            panic!("actual opt-in p313 execution must complete the full trajectory: {error}")
++        });
+         let optin_operands = take_mofe_mi_test_operand_captures();
+         let optin_zero_k_sources = take_zero_k_source_test_captures();
+         let optin_tlive_receipts = take_baseline_idat_tlive_test_receipts();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3884:
+         assert_json_i64(&manifest, "/execution_provenance/executed_day_count", 2191);
+         assert_json_i64(&manifest, "/wb13_publication/row_count", 2191);
+         assert_eq!(
+-            manifest.pointer("/wb13_publication/sim_day_index_monotonic").and_then(serde_json::Value::as_bool),
++            manifest
++                .pointer("/wb13_publication/sim_day_index_monotonic")
++                .and_then(serde_json::Value::as_bool),
+             Some(true),
+             "completed full chronology must retain monotonic publication keys"
+         );
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3893:
+             .parent()
+             .expect("published PASS parent")
+             .join("H313.water-balance-provenance.jsonl");
+-        let provenance = fs::read_to_string(&provenance_path)
+-            .unwrap_or_else(|error| panic!("actual full-run water-balance provenance at {}: {error}", provenance_path.display()));
+-        let rows = provenance.lines().map(|line| serde_json::from_str::<serde_json::Value>(line).expect("provenance row JSON")).collect::<Vec<_>>();
++        let provenance = fs::read_to_string(&provenance_path).unwrap_or_else(|error| {
++            panic!(
++                "actual full-run water-balance provenance at {}: {error}",
++                provenance_path.display()
++            )
++        });
++        let rows = provenance
++            .lines()
++            .map(|line| {
++                serde_json::from_str::<serde_json::Value>(line).expect("provenance row JSON")
++            })
++            .collect::<Vec<_>>();
+         assert_eq!(rows.len(), 2191, "full chronology provenance rows");
+         for (offset, row) in rows.iter().enumerate() {
+             assert_eq!(row["sim_day_index"].as_u64(), Some((offset + 1) as u64));
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3910:
+             "optin_actual_tlive_receipts": optin_tlive_receipts,
+         });
+         if let Some(path) = std::env::var_os("NEXTEST_OPENWEPP_ZERO_K_MI_CAPTURE_PATH") {
+-            fs::write(&path, format!("{}\n", serde_json::to_string_pretty(&capture).expect("serialize M-I RED capture")))
+-                .expect("write requested M-I RED capture");
++            fs::write(
++                &path,
++                format!(
++                    "{}\n",
++                    serde_json::to_string_pretty(&capture).expect("serialize M-I RED capture")
++                ),
++            )
++            .expect("write requested M-I RED capture");
+         }
+-        eprintln!("ZERO_K_MI_COMPLETION_CAPTURE={}", serde_json::to_string(&capture).expect("serialize M-I completion capture"));
++        eprintln!(
++            "ZERO_K_MI_COMPLETION_CAPTURE={}",
++            serde_json::to_string(&capture).expect("serialize M-I completion capture")
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3920:
+-    fn interception_biomass_mode_absent_and_explicit_compatibility_are_identical_and_unknown_fails() {
++    fn interception_biomass_mode_absent_and_explicit_compatibility_are_identical_and_unknown_fails()
++    {
+         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml");
+         let absent = fs::read_to_string(&source).expect("p313 runfile");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3925:
+             "[inputs]",
+             "interception_biomass_mode = \"compatibility_vdmt\"\n[inputs]",
+         );
+-        let absent_document: HillslopeRunfileDocument = toml::from_str(&absent).expect("absent selector");
+-        let explicit_document: HillslopeRunfileDocument = toml::from_str(&explicit).expect("explicit compatibility selector");
+-        assert_eq!(absent_document.interception_biomass_mode, InterceptionBiomassMode::CompatibilityVdmt);
+-        assert_eq!(explicit_document.interception_biomass_mode, InterceptionBiomassMode::CompatibilityVdmt);
++        let absent_document: HillslopeRunfileDocument =
++            toml::from_str(&absent).expect("absent selector");
++        let explicit_document: HillslopeRunfileDocument =
++            toml::from_str(&explicit).expect("explicit compatibility selector");
++        assert_eq!(
++            absent_document.interception_biomass_mode,
++            InterceptionBiomassMode::CompatibilityVdmt
++        );
++        assert_eq!(
++            explicit_document.interception_biomass_mode,
++            InterceptionBiomassMode::CompatibilityVdmt
++        );
+         let invalid = absent.replace(
+             "[inputs]",
+             "interception_biomass_mode = \"not_a_lane\"\n[inputs]",
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3935:
+         );
+-        assert!(toml::from_str::<HillslopeRunfileDocument>(&invalid).is_err(),
+-            "only contract selector spellings are admitted");
++        assert!(
++            toml::from_str::<HillslopeRunfileDocument>(&invalid).is_err(),
++            "only contract selector spellings are admitted"
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3945:
+             let run_dir = copy_fixture_to_temp(&source, "compatibility_vdmt_runtime");
+             let run_path = run_dir.join("p313.run.toml");
+             if explicit {
+-                let runfile = fs::read_to_string(&run_path).expect("p313 runfile").replace(
+-                    "[inputs]",
+-                    "interception_biomass_mode = \"compatibility_vdmt\"\n[inputs]",
+-                );
++                let runfile = fs::read_to_string(&run_path)
++                    .expect("p313 runfile")
++                    .replace(
++                        "[inputs]",
++                        "interception_biomass_mode = \"compatibility_vdmt\"\n[inputs]",
++                    );
+                 fs::write(&run_path, runfile).expect("explicit compatibility selector");
+             }
+-            let request = HillslopeRunRequest { run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"), output_dir: run_dir.join("output"), sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None };
++            let request = HillslopeRunRequest {
++                run_dir: run_dir.clone(),
++                run_file: PathBuf::from("p313.run.toml"),
++                output_dir: run_dir.join("output"),
++                sidecar_policy: SidecarPolicy::Compat,
++                legacy_sidecar_discovery: false,
++                manifest_path: None,
++            };
+             let inputs = load_hillslope_run_inputs(&request).expect("compatibility inputs");
+             let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+-            let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+-            let setup = build_static_hillslope_runtime_setup(&request, &inputs, &sidecars, HillslopeRuntimeSelection::DirectProductionExecutor).expect("setup");
+-            let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+-            let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, setup.execution_state.lane_context.lane).expect("seed");
+-            let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs { output_hillslope_id: targets.output_hillslope_id, lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2, runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries, day_count: 1, seed_authority: &seed }).expect("frame");
+-            let builder = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).expect("builder");
++            let sidecars =
++                resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
++            let setup = build_static_hillslope_runtime_setup(
++                &request,
++                &inputs,
++                &sidecars,
++                HillslopeRuntimeSelection::DirectProductionExecutor,
++            )
++            .expect("setup");
++            let climate =
++                build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
++            let seed = DirectProductionSeedAuthority::from_typed_inputs(
++                &climate,
++                &inputs,
++                &sidecars,
++                1,
++                setup.execution_state.lane_context.lane,
++            )
++            .expect("seed");
++            let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
++                output_hillslope_id: targets.output_hillslope_id,
++                lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
++                runoff_publication_geometries: &setup
++                    .execution_state
++                    .per_ofe_runoff_publication_geometries,
++                day_count: 1,
++                seed_authority: &seed,
++            })
++            .expect("frame");
++            let builder = DirectProductionDayInputBuilder::new(
++                &climate,
++                &setup.execution_state.climate_span,
++                &seed,
++            )
++            .expect("builder");
+             let day = builder.build(&frame, 0, 0).expect("day input");
+             let perennial = day.perennial_growth_inputs.expect("perennial input");
+-            (day.interception_m.to_bits(), day.canopy_cover_fraction.expect("canopy").to_bits(), perennial.state_before.live_biomass_kg_m2.to_bits(), perennial.state_before.interception_live_biomass_kg_m2.to_bits())
++            (
++                day.interception_m.to_bits(),
++                day.canopy_cover_fraction.expect("canopy").to_bits(),
++                perennial.state_before.live_biomass_kg_m2.to_bits(),
++                perennial
++                    .state_before
++                    .interception_live_biomass_kg_m2
++                    .to_bits(),
++            )
+         };
+         assert_eq!(build(false), build(true));
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3974:
+             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+         let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_admission_matrix");
+         let run_path = run_dir.join("p313.run.toml");
+-        let runfile = fs::read_to_string(&run_path).expect("p313 runfile").replace(
+-            "[inputs]",
+-            "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
+-        );
++        let runfile = fs::read_to_string(&run_path)
++            .expect("p313 runfile")
++            .replace(
++                "[inputs]",
++                "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
++            );
+         fs::write(&run_path, runfile).expect("baseline selector");
+-        let request = HillslopeRunRequest { run_dir, run_file: PathBuf::from("p313.run.toml"), output_dir: std::env::temp_dir().join("tlive-admission"), sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None };
++        let request = HillslopeRunRequest {
++            run_dir,
++            run_file: PathBuf::from("p313.run.toml"),
++            output_dir: std::env::temp_dir().join("tlive-admission"),
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
++        };
+         let inputs = load_hillslope_run_inputs(&request).expect("p313 inputs");
+         let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:3986:
+         let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+-        let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, ExecutionLane::Daily).expect("p313 seed");
+-        direct_production_validate_baseline_idat_tlive_scope(&inputs, ExecutionLane::Daily, 1, &seed.lanes).expect("unmutated p313 admits");
++        let seed = DirectProductionSeedAuthority::from_typed_inputs(
++            &climate,
++            &inputs,
++            &sidecars,
++            1,
++            ExecutionLane::Daily,
++        )
++        .expect("p313 seed");
++        direct_production_validate_baseline_idat_tlive_scope(
++            &inputs,
++            ExecutionLane::Daily,
++            1,
++            &seed.lanes,
++        )
++        .expect("unmutated p313 admits");
+         let reject = |lanes: Vec<DirectProductionLaneSeedAuthority>, lane, count| {
+-            assert!(direct_production_validate_baseline_idat_tlive_scope(&inputs, lane, count, &lanes).is_err());
++            assert!(
++                direct_production_validate_baseline_idat_tlive_scope(&inputs, lane, count, &lanes)
++                    .is_err()
++            );
+         };
+         for mutate in [
+             |crop: &mut DirectProductionGrowthCropAuthority| crop.beinp = 1.0,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4017:
+         let mut repeated = same_itype[0].day_input.growth.slots[0].clone();
+         repeated.year_in_rotation += 1;
+         same_itype[0].day_input.growth.slots.push(repeated);
+-        direct_production_validate_baseline_idat_tlive_scope(&inputs, ExecutionLane::Daily, 1, &same_itype)
+-            .expect("identical repeated itype schedule remains admitted");
++        direct_production_validate_baseline_idat_tlive_scope(
++            &inputs,
++            ExecutionLane::Daily,
++            1,
++            &same_itype,
++        )
++        .expect("identical repeated itype schedule remains admitted");
+         let mut native = seed.lanes.clone();
+-        native[0].day_input.growth.slots[0].crops[0].forest_phenology = Some(
+-            DirectProductionForestPhenologyAuthority {
++        native[0].day_input.growth.slots[0].crops[0].forest_phenology =
++            Some(DirectProductionForestPhenologyAuthority {
+                 summer_foliar_biomass_kg_m2: 1.0,
+                 evergreen_fraction: 0.0,
+                 structural_canopy_cover_fraction: 0.0,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4032:
+                 vapor_pressure_deficit_inactive_pa: 1.0,
+                 photoperiod_inactive_hours: 0.0,
+                 photoperiod_unconstrained_hours: 1.0,
+-            },
+-        );
++            });
+         reject(native, ExecutionLane::Daily, 1);
+     }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4052:
+             );
+         fs::write(&run_path, runfile).expect("write temporary baseline-IDAT selector");
+         let request = HillslopeRunRequest {
+-            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
++            run_dir: run_dir.clone(),
++            run_file: PathBuf::from("p313.run.toml"),
+             output_dir: run_dir.join("baseline-idat-tlive-output"),
+-            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+         let inputs = load_hillslope_run_inputs(&request).expect("inputs");
+         let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("targets");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4061:
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("sidecars");
+         let setup = build_static_hillslope_runtime_setup(
+-            &request, &inputs, &sidecars, HillslopeRuntimeSelection::DirectProductionExecutor,
+-        ).expect("setup");
++            &request,
++            &inputs,
++            &sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .expect("setup");
+         let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("climate");
+         let seed = DirectProductionSeedAuthority::from_typed_inputs(
+-            &climate, &inputs, &sidecars, 1, setup.execution_state.lane_context.lane,
+-        ).expect("seed");
++            &climate,
++            &inputs,
++            &sidecars,
++            1,
++            setup.execution_state.lane_context.lane,
++        )
++        .expect("seed");
+         let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: targets.output_hillslope_id,
+             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4072:
+-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+-            day_count: 1, seed_authority: &seed,
+-        }).expect("one-day frame");
++            runoff_publication_geometries: &setup
++                .execution_state
++                .per_ofe_runoff_publication_geometries,
++            day_count: 1,
++            seed_authority: &seed,
++        })
++        .expect("one-day frame");
+         let frame_before_failure = frame.clone();
+         let startup_layers_before_failure = frame_before_failure.lanes[0].subsurface_layers.clone();
+         let groundwater_before_failure = frame_before_failure.groundwater;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4081:
+             "selected startup transaction begins with the admitted seven-layer grid"
+         );
+         let builder = DirectProductionDayInputBuilder::new(
+-            &climate, &setup.execution_state.climate_span, &seed,
+-        ).expect("builder");
+-        assert!(reject_baseline_idat_tlive_laned_active(true, &builder).is_err(),
+-            "the direct production Lane-D guard rejects the strict TLIVE receipt lane");
++            &climate,
++            &setup.execution_state.climate_span,
++            &seed,
++        )
++        .expect("builder");
++        assert!(
++            reject_baseline_idat_tlive_laned_active(true, &builder).is_err(),
++            "the direct production Lane-D guard rejects the strict TLIVE receipt lane"
++        );
+         let metadata = DirectPublicationRunMetadata {
+             run_name: "baseline-idat-tlive-transaction".to_string(),
+             runtime_selection: "direct-production-executor".to_string(),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4092:
+         };
+         let failed = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+             .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+-                &mut frame, metadata.clone(),
+-                |frame, day_index, lane_index| builder.build(frame, day_index, lane_index)
+-                    .map_err(|error| direct_publication_day_input_build_error(&error)),
+-                |_row, _day_frame| Err(DirectRuntimeError::PublicationSinkFailure {
+-                    detail: "intentional late consumer failure".to_string(),
+-                }),
+-                |_frame, day_index, lane_index| builder.commit_baseline_idat_tlive_after_day(day_index, lane_index),
++                &mut frame,
++                metadata.clone(),
++                |frame, day_index, lane_index| {
++                    builder
++                        .build(frame, day_index, lane_index)
++                        .map_err(|error| direct_publication_day_input_build_error(&error))
++                },
++                |_row, _day_frame| {
++                    Err(DirectRuntimeError::PublicationSinkFailure {
++                        detail: "intentional late consumer failure".to_string(),
++                    })
++                },
++                |_frame, day_index, lane_index| {
++                    builder.commit_baseline_idat_tlive_after_day(day_index, lane_index)
++                },
+             );
+         assert!(failed.is_err(), "late consumer must reject the whole day");
+         assert_eq!(
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4105:
+             frame.lanes[0].subsurface_layers, startup_layers_before_failure,
+             "late sink failure must retain every selected startup-grid layer and store"
+         );
+-        assert_eq!(frame.groundwater, groundwater_before_failure,
+-            "late sink failure must not advance carried groundwater state");
+-        assert_eq!(frame.lanes[0].subsurface_layers.len(), 7,
+-            "late sink failure retains selected seven-grid custody");
++        assert_eq!(
++            frame.groundwater, groundwater_before_failure,
++            "late sink failure must not advance carried groundwater state"
++        );
++        assert_eq!(
++            frame.lanes[0].subsurface_layers.len(),
++            7,
++            "late sink failure retains selected seven-grid custody"
++        );
+         let pending_before_rollback = builder.baseline_idat_tlive_receipts.borrow()[0];
+         builder.rollback_baseline_idat_tlive_pending_candidates();
+         let after_rollback = builder.baseline_idat_tlive_receipts.borrow()[0];
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4115:
+         assert_eq!(after_rollback, BaselineIdatTliveReceipt::COLD_START);
+         let succeeded = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+             .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+-                &mut frame, metadata.clone(),
+-                |frame, day_index, lane_index| builder.build(frame, day_index, lane_index)
+-                    .map_err(|error| direct_publication_day_input_build_error(&error)),
++                &mut frame,
++                metadata.clone(),
++                |frame, day_index, lane_index| {
++                    builder
++                        .build(frame, day_index, lane_index)
++                        .map_err(|error| direct_publication_day_input_build_error(&error))
++                },
+                 |_row, _day_frame| Ok(()),
+-                |_frame, day_index, lane_index| builder.commit_baseline_idat_tlive_after_day(day_index, lane_index),
++                |_frame, day_index, lane_index| {
++                    builder.commit_baseline_idat_tlive_after_day(day_index, lane_index)
++                },
+             );
+-        assert!(succeeded.is_ok(), "retry after failed consumer must commit the day");
++        assert!(
++            succeeded.is_ok(),
++            "retry after failed consumer must commit the day"
++        );
+         let retry_frame = frame.clone();
+         let uninterrupted_builder = DirectProductionDayInputBuilder::new(
+             &climate,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4134:
+             .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                 &mut uninterrupted_frame,
+                 metadata.clone(),
+-                |frame, day_index, lane_index| uninterrupted_builder
+-                    .build(frame, day_index, lane_index)
+-                    .map_err(|error| direct_publication_day_input_build_error(&error)),
++                |frame, day_index, lane_index| {
++                    uninterrupted_builder
++                        .build(frame, day_index, lane_index)
++                        .map_err(|error| direct_publication_day_input_build_error(&error))
++                },
+                 |_row, _day_frame| Ok(()),
+                 |_frame, day_index, lane_index| {
+-                    uninterrupted_builder.commit_baseline_idat_tlive_after_day(day_index, lane_index);
++                    uninterrupted_builder
++                        .commit_baseline_idat_tlive_after_day(day_index, lane_index);
+                 },
+             )
+             .expect("uninterrupted selected frame commits");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4159:
+             "retry_after_successful_executor_commit": {"pending": receipt.pending_day_index, "count": receipt.committed_day_count}
+         });
+         if let Some(path) = std::env::var_os("NEXTEST_OPENWEPP_TLIVE_TRANSACTION_CAPTURE_PATH") {
+-            fs::write(&path, format!("{}\n", serde_json::to_string_pretty(&transaction).expect("serialize TLIVE transaction")))
+-                .expect("write requested TLIVE transaction capture");
++            fs::write(
++                &path,
++                format!(
++                    "{}\n",
++                    serde_json::to_string_pretty(&transaction)
++                        .expect("serialize TLIVE transaction")
++                ),
++            )
++            .expect("write requested TLIVE transaction capture");
+         }
+-        eprintln!("TLIVE_TRANSACTION={}", serde_json::to_string(&transaction).expect("serialize TLIVE transaction"));
++        eprintln!(
++            "TLIVE_TRANSACTION={}",
++            serde_json::to_string(&transaction).expect("serialize TLIVE transaction")
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4190:
+         assert_eq!(f64_receipt.ddm.to_bits(), 0.0_f64.to_bits());
+         assert_eq!(f32_receipt.ddm.to_bits(), 0.0_f32.to_bits());
+         inputs.radiation_mj_m2 = f64::MAX;
+-        assert!(baseline_idat_tlive_zero_increment_receipt_f32(before, &inputs).is_err(),
+-            "a finite f64 operand that overflows default REAL*4 must not be hidden by BEINP=0");
++        assert!(
++            baseline_idat_tlive_zero_increment_receipt_f32(before, &inputs).is_err(),
++            "a finite f64 operand that overflows default REAL*4 must not be hidden by BEINP=0"
++        );
+     }
+ 
+     /// Fixed diagnostic protocol; denominator is input builds, not completed OFE-days.
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4204:
+             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
+         let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_fixed_cost");
+         let run_path = run_dir.join("p313.run.toml");
+-        let runfile = fs::read_to_string(&run_path).unwrap()
+-            .replace("[inputs]", "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]");
++        let runfile = fs::read_to_string(&run_path).unwrap().replace(
++            "[inputs]",
++            "interception_biomass_mode = \"baseline_idat_tlive\"\n[inputs]",
++        );
+         fs::write(run_path, runfile).unwrap();
+         let request = HillslopeRunRequest {
+-            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
++            run_dir: run_dir.clone(),
++            run_file: PathBuf::from("p313.run.toml"),
+             output_dir: std::env::temp_dir().join("no-irs-p313-intake-only"),
+-            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+         let inputs = load_hillslope_run_inputs(&request).unwrap();
+         let targets = resolve_hillslope_output_targets(&inputs.runfile).unwrap();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4217:
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).unwrap();
+-        let setup = build_static_hillslope_runtime_setup(&request, &inputs, &sidecars,
+-            HillslopeRuntimeSelection::DirectProductionExecutor).unwrap();
++        let setup = build_static_hillslope_runtime_setup(
++            &request,
++            &inputs,
++            &sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .unwrap();
+         let climate = build_hillslope_climate_runtime_request(&inputs.climate).unwrap();
+         let lane = setup.execution_state.lane_context.lane;
+-        let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, lane).unwrap();
++        let seed =
++            DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 1, lane)
++                .unwrap();
+         assert_eq!(lane, ExecutionLane::Daily);
+         assert_eq!(sidecars.pmetpara.iflget, 2);
+-        assert!(seed.no_irs_scope.is_some(), "lane={lane:?}, discovery={}, climate={}, paths={:?}, mode={:?}",
+-            sidecars.discovery_mode, inputs.climate.mode.itemp, sidecars.irrigation_paths, sidecars.pmetpara.iflget);
++        assert!(
++            seed.no_irs_scope.is_some(),
++            "lane={lane:?}, discovery={}, climate={}, paths={:?}, mode={:?}",
++            sidecars.discovery_mode,
++            inputs.climate.mode.itemp,
++            sidecars.irrigation_paths,
++            sidecars.pmetpara.iflget
++        );
+         let frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: targets.output_hillslope_id,
+             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4230:
+-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+-            day_count: 2, seed_authority: &seed,
+-        }).unwrap();
++            runoff_publication_geometries: &setup
++                .execution_state
++                .per_ofe_runoff_publication_geometries,
++            day_count: 2,
++            seed_authority: &seed,
++        })
++        .unwrap();
+         reset_baseline_idat_tlive_test_receipts();
+-        assert_eq!(baseline_idat_tlive_test_receipt_count(), 0, "cost protocol starts with capture disabled");
++        assert_eq!(
++            baseline_idat_tlive_test_receipt_count(),
++            0,
++            "cost protocol starts with capture disabled"
++        );
+         let run = || {
+-            let builder = DirectProductionDayInputBuilder::new(&climate, &setup.execution_state.climate_span, &seed).unwrap();
++            let builder = DirectProductionDayInputBuilder::new(
++                &climate,
++                &setup.execution_state.climate_span,
++                &seed,
++            )
++            .unwrap();
+             std::hint::black_box(builder.build(&frame, 0, 0).unwrap());
+         };
+         run();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4240:
+         for batch in 0..5 {
+             let start = std::time::Instant::now();
+-            for _ in 0..2000 { run(); }
+-            println!("batch={batch} input_builds=2000 wall_ns={}", start.elapsed().as_nanos());
++            for _ in 0..2000 {
++                run();
++            }
++            println!(
++                "batch={batch} input_builds=2000 wall_ns={}",
++                start.elapsed().as_nanos()
++            );
+         }
+-        assert_eq!(baseline_idat_tlive_test_receipt_count(), 0, "cost protocol must not allocate test receipt JSON");
++        assert_eq!(
++            baseline_idat_tlive_test_receipt_count(),
++            0,
++            "cost protocol must not allocate test receipt JSON"
++        );
+     }
+ 
+     /// Fixed release-cost unit: one successful real p313 prefix through day
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4264:
+         );
+         fs::write(&run_path, runfile).unwrap();
+         let request = HillslopeRunRequest {
+-            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
++            run_dir: run_dir.clone(),
++            run_file: PathBuf::from("p313.run.toml"),
+             output_dir: run_dir.join("unused-cli-output"),
+-            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
++            sidecar_policy: SidecarPolicy::Compat,
++            legacy_sidecar_discovery: false,
++            manifest_path: None,
+         };
+         let inputs = load_hillslope_run_inputs(&request).unwrap();
+         let output = resolve_hillslope_output_targets(&inputs.runfile).unwrap();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4273:
+         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &output).unwrap();
+         let setup = build_static_hillslope_runtime_setup(
+-            &request, &inputs, &sidecars, HillslopeRuntimeSelection::DirectProductionExecutor,
+-        ).unwrap();
++            &request,
++            &inputs,
++            &sidecars,
++            HillslopeRuntimeSelection::DirectProductionExecutor,
++        )
++        .unwrap();
+         let climate = build_hillslope_climate_runtime_request(&inputs.climate).unwrap();
+         let seed = DirectProductionSeedAuthority::from_typed_inputs(
+-            &climate, &inputs, &sidecars, 1, setup.execution_state.lane_context.lane,
+-        ).unwrap();
++            &climate,
++            &inputs,
++            &sidecars,
++            1,
++            setup.execution_state.lane_context.lane,
++        )
++        .unwrap();
+         let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+             output_hillslope_id: output.output_hillslope_id,
+             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4284:
+-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
+-            day_count: PREFIX_DAYS, seed_authority: &seed,
+-        }).unwrap();
+-        frame.configure_groundwater(
+-            direct_groundwater_authority_from_gwcoeff(&sidecars.gwcoeff).unwrap(),
+-        ).unwrap();
++            runoff_publication_geometries: &setup
++                .execution_state
++                .per_ofe_runoff_publication_geometries,
++            day_count: PREFIX_DAYS,
++            seed_authority: &seed,
++        })
++        .unwrap();
++        frame
++            .configure_groundwater(
++                direct_groundwater_authority_from_gwcoeff(&sidecars.gwcoeff).unwrap(),
++            )
++            .unwrap();
+         let builder = DirectProductionDayInputBuilder::new(
+-            &climate, &setup.execution_state.climate_span, &seed,
+-        ).unwrap();
++            &climate,
++            &setup.execution_state.climate_span,
++            &seed,
++        )
++        .unwrap();
+         reset_baseline_idat_tlive_test_receipts();
+         let targets = DirectPublicationStreamingTargets {
+             wat: Some(run_dir.join("prefix.wat.parquet")),
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4306:
+             },
+             &builder,
+             &targets,
+-        ).unwrap();
++        )
++        .unwrap();
+         let coupling_vectors = build_direct_production_coupling_vector_provenance(
+-            &seed, &frame, &retained.stream.summary,
+-        ).unwrap();
++            &seed,
++            &frame,
++            &retained.stream.summary,
++        )
++        .unwrap();
+         assert_eq!(retained.stream.summary.row_count, PREFIX_DAYS);
+         assert_eq!(retained.stream.wat_rows_written, Some(PREFIX_DAYS));
+-        assert_eq!(retained.stream.pass_projection_rows_written, Some(PREFIX_DAYS));
++        assert_eq!(
++            retained.stream.pass_projection_rows_written,
++            Some(PREFIX_DAYS)
++        );
+         assert!(coupling_vectors.hydout_equivalent.closure_within_tolerance);
+         assert_eq!(
+-            fs::read_to_string(targets.water_balance_provenance_jsonl.unwrap()).unwrap().lines().count(),
++            fs::read_to_string(targets.water_balance_provenance_jsonl.unwrap())
++                .unwrap()
++                .lines()
++                .count(),
+             PREFIX_DAYS,
+         );
+         let receipt = builder.baseline_idat_tlive_receipts.borrow()[0];
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/03_tests.rs:4329:
+ 
+     #[test]
+     fn no_irs_intake_audits_both_canonical_irrigation_paths() {
+-        let root = std::env::temp_dir().join(format!("openwepp-no-irs-path-audit-{}", std::process::id()));
++        let root =
++            std::env::temp_dir().join(format!("openwepp-no-irs-path-audit-{}", std::process::id()));
+         fs::create_dir_all(&root).unwrap();
+-        assert!(audit_no_irs_paths(&root).unwrap().iter().all(|(_, present)| !present));
+-        for (index, name) in ["irrigation_depletion.txt", "irrigation_fixeddate.ifd"].iter().enumerate() {
++        assert!(
++            audit_no_irs_paths(&root)
++                .unwrap()
++                .iter()
++                .all(|(_, present)| !present)
++        );
++        for (index, name) in ["irrigation_depletion.txt", "irrigation_fixeddate.ifd"]
++            .iter()
++            .enumerate()
++        {
+             fs::write(root.join(name), "present").unwrap();
+             assert!(audit_no_irs_paths(&root).unwrap()[index].1);
+             fs::remove_file(root.join(name)).unwrap();

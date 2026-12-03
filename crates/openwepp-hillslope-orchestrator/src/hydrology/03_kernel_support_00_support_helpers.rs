@@ -354,22 +354,6 @@ pub struct DirectSnowStage3PersistentState {
     pub cumulative_terminal_unallocated_energy_j_m2: f64,
 }
 
-/// Canonical Marks/SNOBAL surface projection for one persistent Stage-3 lane.
-///
-/// The projection is derived from the complete represented upper thermal
-/// volume, never from a depositional-layer temperature.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Stage3SurfaceStateV1 {
-    pub active_mass_kg_m2: f64,
-    pub active_depth_m: f64,
-    pub active_cold_content_j_m2: f64,
-    pub surface_temperature_k: f64,
-    pub latent_heat_j_kg: f64,
-    pub selected_substep_seconds: f64,
-    pub active_lower_partition_sha256: openwepp_coupled_time::Digest32,
-    pub beginning_stage3_state_sha256: openwepp_coupled_time::Digest32,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectSnowStage3PersistentDayResult {
     pub start_state: Box<DirectSnowStage3PersistentState>,
@@ -396,36 +380,6 @@ pub struct DirectSnowStage3PersistentDayResult {
     pub terminal_unallocated_energy_j_m2: f64,
     pub terminal_event: Option<DirectSnowTerminalEventResult>,
     pub terminal_intervals: Vec<DirectSnowTerminalEventResult>,
-    pub(crate) covered_terminal_ending_joint: Option<CoveredTerminalJointTrialStateV1>,
-    pub(crate) covered_terminal_accepted_microsteps: Vec<CoveredTerminalAcceptedMicrostepV1>,
-}
-
-#[derive(Debug, Clone, PartialEq)]
-pub(crate) struct CoveredTerminalAcceptedMicrostepV1 {
-    pub support: openwepp_coupled_time::TimeSupport,
-    pub beginning_ice_kg_m2: f64,
-    pub beginning_liquid_kg_m2: f64,
-    pub beginning_cold_content_j_m2: f64,
-    pub ending_ice_kg_m2: f64,
-    pub ending_liquid_kg_m2: f64,
-    pub ending_cold_content_j_m2: f64,
-    pub complete_energy_j_m2: f64,
-    pub shortwave_energy_j_m2: f64,
-    pub longwave_energy_j_m2: f64,
-    pub sensible_energy_j_m2: f64,
-    pub latent_energy_j_m2: f64,
-    pub advected_energy_j_m2: f64,
-    pub snow_soil_heat_energy_j_m2: f64,
-    pub cold_energy_change_j_m2: f64,
-    pub refrozen_kg_m2: f64,
-    pub deposition_kg_m2: f64,
-    pub sublimation_kg_m2: f64,
-    pub melt_kg_m2: f64,
-    pub unallocated_energy_j_m2: f64,
-    pub external_liquid_kg_m2: f64,
-    pub carrier_ending_joint: CoveredTerminalJointTrialStateV1,
-    pub hydrology_ending_joint: CoveredTerminalJointTrialStateV1,
-    pub ending_state: DirectSnowStage3PersistentState,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -453,7 +407,7 @@ impl DirectSnowTerminalEventRequest {
     };
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, serde::Deserialize, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, serde::Serialize)]
 pub struct DirectSnowTerminalEventResult {
     pub model: DirectSnowTerminalEventModel,
     pub event_occurred: bool,
@@ -476,9 +430,6 @@ pub struct DirectSnowTerminalEventResult {
     pub sensible_energy_j_m2: f64,
     pub latent_energy_j_m2: f64,
     pub advected_energy_j_m2: f64,
-    /// Exact event-integrated lower-boundary energy supplied by the covered
-    /// trial carrier; zero only when the raw legacy carrier has no such term.
-    pub snow_soil_heat_energy_j_m2: f64,
     pub external_liquid_kg_m2: f64,
     pub cold_energy_change_j_m2: f64,
     pub refrozen_kg_m2: f64,
@@ -751,7 +702,6 @@ pub struct DirectSnowStage3EvaluationDiagnostics {
     pub complete_arm_sensible_j_m2: f64,
     pub complete_arm_latent_j_m2: f64,
     pub complete_arm_advected_j_m2: f64,
-    pub complete_arm_snow_soil_heat_j_m2: f64,
     pub complete_arm_internal_active_lower_conduction_j_m2: f64,
     pub complete_arm_applicable: bool,
     pub complete_arm_internal_conduction_applicable: bool,
@@ -869,12 +819,6 @@ pub struct DirectSnowStage3ReconciliationTuple {
     pub active_density_after_kg_m3: Option<f64>,
     pub active_cold_before_j_m2: f64,
     pub active_cold_after_j_m2: Option<f64>,
-    /// Immutable lower-control-volume material state immediately before the
-    /// internal active/lower conduction operation.
-    pub lower_cold_before_conduction_j_m2: Option<f64>,
-    /// Immutable lower-control-volume material state immediately after the
-    /// internal active/lower conduction operation.
-    pub lower_cold_after_conduction_j_m2: Option<f64>,
     pub total_cold_before_j_m2: f64,
     pub total_cold_after_j_m2: f64,
     pub surface_temperature_before_c: f64,
@@ -943,13 +887,11 @@ pub struct DirectSnowStage3ReconciliationTuple {
     pub sensible_flux_w_m2: f64,
     pub latent_flux_w_m2: f64,
     pub precipitation_advected_flux_w_m2: f64,
-    pub snow_soil_heat_flux_w_m2: f64,
     pub complete_external_flux_w_m2: f64,
     pub vapor_mass_exchange_kg_m2: f64,
     pub sublimation_kg_m2: Option<f64>,
     pub deposition_kg_m2: Option<f64>,
     pub melt_kg_m2: Option<f64>,
-    pub refrozen_kg_m2: Option<f64>,
     pub active_cold_energy_change_j_m2: Option<f64>,
     pub lower_cold_energy_change_j_m2: Option<f64>,
     pub cold_content_export_j_m2: Option<f64>,
@@ -1056,14 +998,6 @@ impl DirectSnowHourlyForcing {
     }
 }
 
-/// One admitted coupled-time support for the Stage-3 constitutive transition.
-/// The forcing totals are for this support, not a duplicated daily row.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct DirectSnowStage3SupportInput {
-    pub forcing: DirectSnowHourlyForcing,
-    pub duration_seconds: f64,
-}
-
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectActiveSnowPartitionInputs {
     pub hyetograph_rainfall_m: f64,
@@ -1097,13 +1031,6 @@ pub struct DirectActiveSnowPartitionInputs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostHourlyForcing {
     pub radiation_mj_m2: f64,
     pub air_temperature_c: f64,
@@ -1122,13 +1049,6 @@ impl DirectFrostHourlyForcing {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostControlInputs {
     pub frost_file_present: bool,
     pub wint_red_enabled: bool,
@@ -1144,13 +1064,6 @@ pub struct DirectFrostControlInputs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostThermalInputs {
     pub snow_depth_m: f64,
     pub snow_density_kg_m3: f64,
@@ -1168,13 +1081,6 @@ pub struct DirectFrostThermalInputs {
 // via `Wb11HydrologyKernel::fit_seasonal_temperature_curve`, and carried as
 // the single authority so the kernel never re-fits per solve.
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct FrostSeasonalTemperatureCurve {
     pub annual_mean_c: f64,
     pub amplitude_c: f64,
@@ -1191,6 +1097,54 @@ pub struct DirectFrostLayerInput {
     pub bulk_density_kg_m3: f64,
     pub frozen_depth_m: f64,
     pub frozen_water_m: f64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FrozenHydraulicFineLayer {
+    pub fine_index: usize,
+    pub fgfrst: f64,
+    pub slfsd_m: f64,
+    pub slsic_m: f64,
+    pub slsw_theta: f64,
+    pub sltime_s: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FrozenHydraulicKfactorSelector {
+    Crop {
+        stem_diameter_m: f64,
+        perennial_root_mass_max: f64,
+        kfactor1: f64,
+        kfactor2: f64,
+        kfactor3: f64,
+    },
+    Range {
+        grass_height_m: f64,
+        shrub_height_m: f64,
+        tree_height_m: f64,
+        kfactor1: f64,
+        kfactor2: f64,
+        kfactor3: f64,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FrozenHydraulicLayerInput {
+    pub layer_index: usize,
+    pub frozen_bottom_layer_index: usize,
+    pub sand_fraction: f64,
+    pub clay_fraction: f64,
+    pub orgmat_fraction: f64,
+    pub thickness_m: f64,
+    pub unfrozen_ssc_m_s: f64,
+    pub kfactor_selector: FrozenHydraulicKfactorSelector,
+    pub fine_layers: Vec<FrozenHydraulicFineLayer>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FrozenHydraulicLayerOutput {
+    pub ssc_m_s: f64,
+    pub sscv_m_s: f64,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1280,13 +1234,6 @@ pub struct DirectActiveFrostPartitionInputs {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectWinterFrostComputeInputs {
     pub controls: DirectFrostControlInputs,
     pub thermal: DirectFrostThermalInputs,
@@ -1298,13 +1245,6 @@ pub struct DirectWinterFrostComputeInputs {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostLayerProjection {
     pub layer_index: usize,
     pub theta_after_m: f64,
@@ -1313,13 +1253,6 @@ pub struct DirectFrostLayerProjection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostLayerShadowProjection {
     pub layer_index: usize,
     pub st_m: f64,
@@ -1332,13 +1265,6 @@ pub struct DirectFrostLayerShadowProjection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectFrostFineLayerProjection {
     pub layer_index: usize,
     pub fine_index: usize,
@@ -1350,13 +1276,6 @@ pub struct DirectFrostFineLayerProjection {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectWinterFrostPartitionOutcome {
     pub active_frost_coupling: bool,
     pub dthaw_after_m: f64,
@@ -1536,25 +1455,10 @@ const SIMIMPL29_MIN_CONDUCTIVE_SNOW_DEPTH_M: f64 = 0.001;
 
 mod support_helpers_mod;
 pub(crate) use support_helpers_mod::DirectSnowStage3Resolution;
-#[cfg(test)]
-pub(crate) use support_helpers_mod::{
-    CaptureEvidence, CaptureState, CapturedProviderOutcome, TerminalCouplingSelectionReason,
-    TerminalFloorDecision, TerminalPairPosition,
-};
-pub(crate) use support_helpers_mod::{
-    CoveredProbeChildIdentityV1, CoveredTerminalBatchCarrierCandidatesV2,
-    CoveredTerminalBatchTrialRequestV2, CoveredTerminalBatchTrialResultV2,
-    CoveredTerminalExecutionMode, CoveredTerminalJointTrialStateV1,
-    CoveredTerminalLaneTrialStateV2, CoveredTerminalTrialRoleV1,
-    CoveredTerminalTrialTransitionV1, CoveredTerminalTrialRequestV1, JointTrialAuthorityV1,
-    NoEvidence, ProbeChildAuthorityV1,
-    STAGE3_DEFAULT_SNOW_ALBEDO, STAGE3_LATENT_HEAT_FUSION_J_KG, TerminalEvidenceMode,
-    stage3_has_represented_ice, stage3_is_resolved_thermal_domain, stage3_is_terminal_event_domain,
-    stage3_total_represented_ice_swe_m,
-};
 pub use support_helpers_mod::{
     DirectKsatadjEffectiveConductivityInputs, DirectKsatadjEffectiveConductivityOutcome,
     DirectKsatadjLayerInputs, DirectSnowDiagnosticCapture, DirectSnowLiquidDispositionLedger,
     DirectSnowMassTransitionLedgerError, DirectSnowMassTransitionLedgers,
     DirectSnowSolidToLiquidLedger, DirectSnowStage3Outcome, DirectSnowVerboseDiagnostics,
+    compute_frozen_layer_conductivities,
 };

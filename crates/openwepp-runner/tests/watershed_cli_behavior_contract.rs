@@ -20,11 +20,6 @@ use openwepp_input_contract::parsers::hbp::{
     HbpLatestEventState, HbpNoEventKind, HbpParseOptions,
     parse_hbp_from_path_with_latest_event_payload, parse_hbp_from_path_with_latest_event_state,
 };
-#[cfg(feature = "test-fixture-authority")]
-use openwepp_runner::{
-    HillslopeRunRequest, SidecarPolicy, Stage3TestFixtureSeedBinding, Stage3TestFixtureSeedProfile,
-    author_stage3_v11_owner_seed_fixture,
-};
 use parquet::file::reader::{FileReader, SerializedFileReader};
 use parquet::record::{Row, RowAccessor};
 
@@ -205,6 +200,55 @@ fn wshedw2_watershed_cli_rejects_zero_negative_and_invalid_jobs_values() {
 }
 
 #[test]
+fn watershed_cli_rejects_legacy_totalwatsed3_output_binding() {
+    let _execution_guard = watershed_execution_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+
+    let run_dir = build_watershed_fixture_dir("ws_cli_legacy_totalwatsed3_output");
+    write_hbp_fixture(
+        run_dir.join("H1.hbp"),
+        1,
+        0.25,
+        1.0,
+        5.0,
+        4.0,
+        1_800.0,
+        1_200.0,
+    );
+    write_watershed_runfile(&run_dir, &[1]);
+    prepare_output_guard_fixture(&run_dir);
+    let runfile_path = run_dir.join("case.run");
+    let runfile = fs::read_to_string(&runfile_path).expect("runfile should be readable");
+    let legacy_runfile = runfile.replace(
+        "soil_pw0 = \"interchange/soil_pw0.parquet\"\n",
+        "soil_pw0 = \"interchange/soil_pw0.parquet\"\ntotalwatsed3 = \"interchange/totalwatsed3.parquet\"\n",
+    );
+    fs::write(&runfile_path, legacy_runfile).expect("legacy runfile should be writable");
+
+    fs::create_dir_all(run_dir.join("interchange")).expect("old output directory");
+    fs::write(
+        run_dir.join("interchange/totalwatsed3.parquet"),
+        b"old output",
+    )
+    .expect("old output file");
+    for legacy_discovery in [false, true] {
+        let output = run_watershed_cli(
+            &run_dir,
+            &run_dir.join("out"),
+            Some("compat"),
+            legacy_discovery,
+        );
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains("CLIWAT-E-049"),
+            "expected dedicated output-binding error before discovery: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[test]
 fn wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes() {
     let _execution_guard = watershed_execution_lock()
         .lock()
@@ -358,6 +402,10 @@ fn wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_ide
             String::from_utf8_lossy(&output.stderr)
         );
         assert_all_watershed_outputs_exist(output_dir);
+        assert!(
+            !output_dir.join("interchange/totalwatsed3.parquet").exists(),
+            "watershed CLI must not publish the dedicated totalwatsed3 aggregation output"
+        );
     }
 
     assert_watershed_outputs_row_equivalent(&jobs1_output_dir, &jobs4_output_dir);
@@ -397,37 +445,9 @@ fn wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_ide
         "HBP hourly sediment export",
     );
 
-    let totalwatsed3_row =
-        read_first_parquet_row(&jobs1_output_dir.join("interchange/totalwatsed3.parquet"));
     let ebe_row = read_first_parquet_row(&jobs1_output_dir.join("interchange/ebe_pw0.parquet"));
-    assert_relative_close(
-        row_f64_value(&totalwatsed3_row, "tdet"),
-        payload.total_detachment_kg,
-        1.0e-9,
-        1.0e-6,
-        "totalwatsed3 tdet",
-    );
-    assert_relative_close(
-        row_f64_value(&totalwatsed3_row, "tdep"),
-        payload.total_deposition_kg,
-        1.0e-9,
-        1.0e-6,
-        "totalwatsed3 tdep",
-    );
-
     let sediment_yield_kg = row_f64_value(&ebe_row, "sediment_yield");
     assert!(sediment_yield_kg > 0.0);
-    assert_relative_close(
-        row_f64_value(&totalwatsed3_row, "sed_del"),
-        sediment_yield_kg,
-        1.0e-9,
-        1.0e-12,
-        "totalwatsed3 sed_del",
-    );
-    assert!(
-        (sediment_yield_kg - exported_sediment_kg).abs() > 1.0e-6,
-        "sed_del should be routed sediment yield, not a detachment-minus-deposition alias"
-    );
 }
 
 #[test]
@@ -645,18 +665,6 @@ fn wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff() {
         1.0e-12,
         "no-event EBE runoff_volume",
     );
-
-    let totalwatsed3_row =
-        read_first_parquet_row(&output_dir.join("interchange/totalwatsed3.parquet"));
-    for column in ["runvol", "tdet", "tdep", "sed_del"] {
-        assert_relative_close(
-            row_f64_value(&totalwatsed3_row, column),
-            0.0,
-            0.0,
-            1.0e-12,
-            column,
-        );
-    }
 }
 
 #[test]
@@ -705,18 +713,6 @@ fn wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload() {
         String::from_utf8_lossy(&output.stderr)
     );
     assert_all_watershed_outputs_exist(&output_dir);
-
-    let totalwatsed3_row =
-        read_first_parquet_row(&output_dir.join("interchange/totalwatsed3.parquet"));
-    for column in ["runvol", "tdet", "tdep", "sed_del"] {
-        assert_relative_close(
-            row_f64_value(&totalwatsed3_row, column),
-            0.0,
-            0.0,
-            1.0e-12,
-            column,
-        );
-    }
 }
 
 #[test]
@@ -1587,12 +1583,6 @@ fn run_watershed_cli_with_current_dir(
     hillslope_binary: Option<&Path>,
     current_dir: &Path,
 ) -> std::process::Output {
-    let seed_run_dir = if run_dir.is_absolute() {
-        run_dir.to_path_buf()
-    } else {
-        current_dir.join(run_dir)
-    };
-    bind_generated_hillslope_stage3_seeds(&seed_run_dir);
     let mut command = Command::new(env!("CARGO_BIN_EXE_openwepp-cli-watershed"));
     command.current_dir(current_dir);
     command
@@ -1618,66 +1608,6 @@ fn run_watershed_cli_with_current_dir(
         .output()
         .expect("watershed CLI process should execute")
 }
-
-#[cfg(feature = "test-fixture-authority")]
-fn bind_generated_hillslope_stage3_seeds(run_dir: &Path) {
-    for entry in fs::read_dir(run_dir).expect("watershed fixture directory should be readable") {
-        let path = entry.expect("watershed fixture entry should read").path();
-        let Some(file_name) = path.file_name().and_then(std::ffi::OsStr::to_str) else {
-            continue;
-        };
-        if !file_name.starts_with('H') || !file_name.ends_with(".source.run") {
-            continue;
-        }
-        let runfile_source =
-            fs::read_to_string(&path).expect("hillslope source runfile should read");
-        let runfile: toml::Value =
-            toml::from_str(&runfile_source).expect("hillslope source runfile should parse");
-        if let Some(seed_file) = runfile
-            .get("inputs")
-            .and_then(|inputs| inputs.get("snow_stage3_v11_owner_seed"))
-            .and_then(toml::Value::as_str)
-        {
-            let seed_path = run_dir.join(seed_file);
-            let seed_bytes = fs::read(&seed_path).unwrap_or_else(|error| {
-                panic!(
-                    "explicit Stage-3 owner seed '{}' should read: {error}",
-                    seed_path.display()
-                )
-            });
-            let seed: serde_json::Value = serde_json::from_slice(&seed_bytes)
-                .expect("explicit Stage-3 owner seed should be valid JSON");
-            assert_eq!(
-                seed.get("schema").and_then(serde_json::Value::as_str),
-                Some("OPENWEPP_SNOW_STAGE3_V11_PRODUCTION_SEED_V1"),
-                "explicit Stage-3 owner seed should retain its production schema"
-            );
-            assert_eq!(
-                seed.get("version").and_then(serde_json::Value::as_u64),
-                Some(1),
-                "explicit Stage-3 owner seed should retain its production version"
-            );
-            continue;
-        }
-        let request = HillslopeRunRequest {
-            run_dir: run_dir.to_path_buf(),
-            run_file: PathBuf::from(file_name),
-            output_dir: run_dir.join("stage3-fixture-output"),
-            sidecar_policy: SidecarPolicy::Compat,
-            legacy_sidecar_discovery: false,
-            manifest_path: None,
-        };
-        author_stage3_v11_owner_seed_fixture(
-            &request,
-            Stage3TestFixtureSeedProfile::AdaptiveNoStrataOwner,
-            Stage3TestFixtureSeedBinding::ExplicitRunfile,
-        )
-        .expect("watershed fixture should bind an exact explicit Stage-3 owner seed");
-    }
-}
-
-#[cfg(not(feature = "test-fixture-authority"))]
-fn bind_generated_hillslope_stage3_seeds(_run_dir: &Path) {}
 
 fn assert_all_watershed_outputs_exist(output_dir: &Path) {
     for output_name in watershed_output_relative_paths() {
@@ -1739,7 +1669,6 @@ fn watershed_output_relative_paths() -> &'static [&'static str] {
         "chanwb.parquet",
         "chnwb.parquet",
         "soil_pw0.parquet",
-        "totalwatsed3.parquet",
         "loss_pw0.hill.parquet",
         "loss_pw0.chn.parquet",
         "loss_pw0.out.parquet",
@@ -1985,22 +1914,6 @@ fn watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs() {
         "valid contributor metadata should not trigger MOFE05 intake guard codes, observed: {stderr}"
     );
     assert_all_watershed_outputs_exist(&output_dir);
-
-    let totalwatsed3_row =
-        read_first_parquet_row(&output_dir.join("interchange/totalwatsed3.parquet"));
-    let area = row_f64_value(&totalwatsed3_row, "Area");
-    let runoff = row_f64_value(&totalwatsed3_row, "Runoff");
-    let q = row_f64_value(&totalwatsed3_row, "Q");
-    let runvol = row_f64_value(&totalwatsed3_row, "runvol");
-    assert_relative_close(area, 3_600.0, 0.0, 1.0e-12, "manifest publication area");
-    assert_relative_close(q, runvol, 0.0, 1.0e-12, "manifest-area totalwatsed3 Q");
-    assert_relative_close(
-        runoff,
-        runvol / 3_600.0 * 1_000.0,
-        1.0e-12,
-        1.0e-18,
-        "manifest-area totalwatsed3 Runoff",
-    );
 }
 
 #[test]
@@ -2224,7 +2137,6 @@ chan_out = "interchange/chan.out.parquet"
 chanwb = "interchange/chanwb.parquet"
 chnwb = "interchange/chnwb.parquet"
 soil_pw0 = "interchange/soil_pw0.parquet"
-totalwatsed3 = "interchange/totalwatsed3.parquet"
 loss_hill = "interchange/loss_pw0.hill.parquet"
 loss_chn = "interchange/loss_pw0.chn.parquet"
 loss_out = "interchange/loss_pw0.out.parquet"
@@ -2293,7 +2205,6 @@ chan_out = "interchange/chan.out.parquet"
 chanwb = "interchange/chanwb.parquet"
 chnwb = "interchange/chnwb.parquet"
 soil_pw0 = "interchange/soil_pw0.parquet"
-totalwatsed3 = "interchange/totalwatsed3.parquet"
 loss_hill = "interchange/loss_pw0.hill.parquet"
 loss_chn = "interchange/loss_pw0.chn.parquet"
 loss_out = "interchange/loss_pw0.out.parquet"
@@ -2950,4 +2861,118 @@ fn build_schema1_no_event_fixture_with_groundwater(
     file
 }
 
-include!("watershed_cli_behavior_contract_tail.inc");
+fn build_schema1_event_then_no_event_fixture(hillslope_id: u32, nofe: u16) -> Vec<u8> {
+    let mut file = append_common_prefix(SUPPORTED_MAJOR_V1, 0, hillslope_id, nofe, 1, 2004, 1, 2);
+    let event_payload =
+        build_event_payload(nofe, 1, 2004, 1, 0.25, 1.0, 5.0, 4.0, 1_800.0, 1_200.0);
+    let no_event_payload = build_no_event_payload(nofe, 1, 2004, 2);
+    let event_crc = crc32c(&event_payload);
+    let no_event_crc = crc32c(&no_event_payload);
+
+    let directory_start = file.len();
+    let directory_len = 4 + 2 * 27;
+    let event_payload_offset = directory_start + directory_len;
+    let no_event_payload_offset = event_payload_offset + event_payload.len();
+    let mut directory = Vec::new();
+    put_u32(&mut directory, 2);
+    put_u32(&mut directory, 1);
+    put_i32(&mut directory, 2004);
+    put_u16(&mut directory, 1);
+    put_u8(&mut directory, 2);
+    put_u64(&mut directory, event_payload_offset as u64);
+    put_u32(&mut directory, event_payload.len() as u32);
+    put_u32(&mut directory, event_crc);
+    put_u32(&mut directory, 1);
+    put_i32(&mut directory, 2004);
+    put_u16(&mut directory, 2);
+    put_u8(&mut directory, 0);
+    put_u64(&mut directory, no_event_payload_offset as u64);
+    put_u32(&mut directory, no_event_payload.len() as u32);
+    put_u32(&mut directory, no_event_crc);
+
+    file.extend_from_slice(&directory);
+    file.extend_from_slice(&event_payload);
+    file.extend_from_slice(&no_event_payload);
+
+    let directory_crc = crc32c(&directory);
+    put_u32(&mut file, directory_crc);
+    let file_crc_pos = file.len();
+    put_u32(&mut file, 0);
+    put_u32(&mut file, 2);
+    file.extend_from_slice(FOOTER_MAGIC);
+    let file_crc = crc32c(&file);
+    put_u32_at(&mut file, file_crc_pos, file_crc);
+    file
+}
+
+fn write_hbp_fixture(
+    path: PathBuf,
+    hillslope_id: u32,
+    concentration: f64,
+    fraction: f64,
+    peak_runoff_m3_s: f64,
+    duration_seconds: f64,
+    total_detachment_kg: f64,
+    total_deposition_kg: f64,
+) {
+    write_hbp_fixture_with_nofe(
+        path,
+        hillslope_id,
+        1,
+        concentration,
+        fraction,
+        peak_runoff_m3_s,
+        duration_seconds,
+        total_detachment_kg,
+        total_deposition_kg,
+    );
+}
+
+fn write_hbp_fixture_with_nofe(
+    path: PathBuf,
+    hillslope_id: u32,
+    nofe: u16,
+    concentration: f64,
+    fraction: f64,
+    peak_runoff_m3_s: f64,
+    duration_seconds: f64,
+    total_detachment_kg: f64,
+    total_deposition_kg: f64,
+) {
+    let bytes = build_schema1_event_fixture(
+        hillslope_id,
+        nofe,
+        concentration,
+        fraction,
+        peak_runoff_m3_s,
+        duration_seconds,
+        total_detachment_kg,
+        total_deposition_kg,
+    );
+    fs::write(path, bytes).expect("HBP fixture should be writable");
+}
+
+fn write_hbp_no_event_fixture(path: PathBuf, hillslope_id: u32) {
+    let bytes = build_schema1_no_event_fixture(hillslope_id, 1);
+    fs::write(path, bytes).expect("HBP no-event fixture should be writable");
+}
+
+fn write_hbp_no_event_fixture_with_groundwater(
+    path: PathBuf,
+    hillslope_id: u32,
+    baseflow_volume_m3: f64,
+    deep_seepage_volume_m3: f64,
+) {
+    let bytes = build_schema1_no_event_fixture_with_groundwater(
+        hillslope_id,
+        1,
+        baseflow_volume_m3,
+        deep_seepage_volume_m3,
+    );
+    fs::write(path, bytes).expect("HBP no-event fixture should be writable");
+}
+
+fn write_hbp_event_then_no_event_fixture(path: PathBuf, hillslope_id: u32) {
+    let bytes = build_schema1_event_then_no_event_fixture(hillslope_id, 1);
+    fs::write(path, bytes).expect("HBP event-then-no-event fixture should be writable");
+}

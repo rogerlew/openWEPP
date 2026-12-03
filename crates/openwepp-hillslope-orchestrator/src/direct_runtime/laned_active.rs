@@ -11,7 +11,6 @@
 //! notes), and the run-level evidence summary. Default/off takes none of
 //! these paths (`INV-OFEROUTE-010`).
 
-use super::runoff::closing_hourly_runoff_depths_m;
 use super::{
     DirectDayFrame, DirectErosionHydrographShapeAuthority, DirectRuntimeError, validate_finite,
     validate_nonnegative_direct_m,
@@ -45,8 +44,6 @@ pub(crate) const LANED_ACTIVE_SOURCE_WINDOW_S: f64 = 24.0 * 3600.0;
 pub(crate) const LANED_ACTIVE_DRAIN_TAIL_S: f64 = 6.0 * 3600.0;
 /// Rev-27 tolerance: per-lane-day supply reconstruction (relative).
 pub(crate) const LANED_ACTIVE_SUPPLY_REL_TOL: f64 = 1.0e-9;
-/// INV-OFEROUTE-014 accepted Stage-3 24-bin source/daily-depth closure.
-pub(crate) const LANED_ACTIVE_ACCEPTED_SOURCE_ABS_TOL_M: f64 = 1.0e-12;
 /// Rev-27 tolerance: per-day clamp-adjusted cascade residual (relative).
 pub(crate) const LANED_ACTIVE_CASCADE_REL_TOL: f64 = 1.0e-9;
 /// Rev-40 active publication guard: positivity-clamp injection may close the
@@ -407,6 +404,12 @@ pub struct DirectLanedActiveDayRouting {
     /// Exact post-growth canopy height consumed by active Lane D.
     pub canopy_height_m_consumed: Option<f64>,
     pub source_m3: f64,
+    /// Soil-side release, retained independently from solver injection.
+    pub soil_release_m3: f64,
+    /// Scheme-actual local source injection (not upstream routed inflow).
+    pub solver_injected_m3: f64,
+    /// Scheme-actual upstream routed inflow.
+    pub solver_inflow_m3: f64,
     pub outlet_m3: f64,
     pub mesh_end_storage_m3: f64,
     pub clamp_m3: f64,
@@ -618,9 +621,11 @@ pub(crate) struct LanedActiveLaneSource {
     pub supply_reconstruction_rel: f64,
 }
 
-/// Build the lane-day routed source series from the exact accepted Stage-3
-/// WB14 24-bin owner. INV-OFEROUTE-014 forbids reconstructing, normalizing,
-/// or retiming this series after the accepted day frame is committed.
+/// Build the lane-day routed source series: the ADR-0036 weights-times-total
+/// form over the three D12 limbs (`wb14_hourly_excess` + `ui_SCrunf`-lineage
+/// carry + routed melt), consumed from the LIVE day frame. Fails closed on
+/// the hourly-lane precondition (missing R4O projection) and on supply
+/// non-reconstruction (rev-27 tolerance (a)).
 pub(crate) fn laned_active_lane_source(
     day_frame: &DirectDayFrame,
 ) -> Result<LanedActiveLaneSource, DirectRuntimeError> {
@@ -629,27 +634,32 @@ pub(crate) fn laned_active_lane_source(
             upstream: "laned_active R4A runoff partition producer",
         },
     )?;
-    let q_runoff_m = runoff.q_runoff_m;
-    validate_finite("laned_active.q_runoff_m", q_runoff_m)?;
-    validate_nonnegative_direct_m("laned_active.q_runoff_m", q_runoff_m)?;
-    let hourly_saturation_carry_m = day_frame
+    let subsurface = day_frame
         .subsurface_compute_shadow_projection
         .as_ref()
         .ok_or(DirectRuntimeError::MissingDirectUpstream {
             upstream: "laned_active R4O hourly carries (hourly lane required)",
-        })?
-        .hourly_saturation_carry_m;
-    let (depths_m, total) = closing_hourly_runoff_depths_m(
+        })?;
+    let q_runoff_m = runoff.q_runoff_m;
+    validate_finite("laned_active.q_runoff_m", q_runoff_m)?;
+    validate_nonnegative_direct_m("laned_active.q_runoff_m", q_runoff_m)?;
+    let weights = super::runoff::dc01_surface_runoff_hourly_weights(
+        q_runoff_m,
         &day_frame.wb14_hourly_excess_m,
-        &hourly_saturation_carry_m,
+        &subsurface.hourly_saturation_carry_m,
     )?;
-    let accepted_source_tolerance_m = LANED_ACTIVE_ACCEPTED_SOURCE_ABS_TOL_M
-        + LANED_ACTIVE_SUPPLY_REL_TOL * total.abs().max(q_runoff_m.abs());
-    if (total - q_runoff_m).abs() > accepted_source_tolerance_m {
-        return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
-            field: "laned_active.accepted_wb14_source",
-        });
+    let mut depths_m = [0.0_f64; SEAM_HOUR_BINS];
+    let mut uniform_shape = false;
+    if q_runoff_m > 0.0 {
+        let uniform = 1.0 / 24.0;
+        uniform_shape = weights
+            .iter()
+            .all(|weight| (weight - uniform).abs() < 1.0e-12);
+        for (depth, weight) in depths_m.iter_mut().zip(weights.iter()) {
+            *depth = weight * q_runoff_m;
+        }
     }
+    let total: f64 = depths_m.iter().sum();
     let supply_reconstruction_rel = if q_runoff_m > WB11_ZERO_THRESHOLD {
         (total - q_runoff_m).abs() / q_runoff_m
     } else {
@@ -660,14 +670,6 @@ pub(crate) fn laned_active_lane_source(
             field: "laned_active.supply_reconstruction",
         });
     }
-    let uniform_shape = if q_runoff_m > WB11_ZERO_THRESHOLD {
-        let uniform_depth_m = q_runoff_m / SEAM_HOUR_BINS as f64;
-        depths_m
-            .iter()
-            .all(|depth| (*depth - uniform_depth_m).abs() <= LANED_ACTIVE_ACCEPTED_SOURCE_ABS_TOL_M)
-    } else {
-        false
-    };
     Ok(LanedActiveLaneSource {
         depths_m,
         q_runoff_m,
@@ -1018,7 +1020,30 @@ pub(crate) fn laned_active_route_lane(
     let source_m3 = source.depths_m.iter().sum::<f64>() * area_m2;
     let soil_release_m3 = source.q_runoff_m * area_m2;
     let injected_m3 = result.mass_balance.rainfall_excess_m2 * width;
+    let solver_inflow_m3 = result.mass_balance.inflow_m2 * width;
     let outlet_m3 = result.mass_balance.outflow_m2 * width;
+    #[cfg(test)]
+    if std::env::var_os("OPENWEPP_ROUTING_STEP_LEDGER_CAPTURE").is_some() {
+        eprintln!(
+            "raw_solver_ledger width={width:.17e} area={area_m2:.17e} mass={:?}",
+            result.mass_balance
+        );
+        if let Some(records) = &result.step_trace {
+            for record in records {
+                eprintln!(
+                    "raw_solver_step,{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e}",
+                    record.t_start_s,
+                    record.dt_s,
+                    record.source_m2,
+                    record.upstream_inflow_m2,
+                    record.outflow_m2,
+                    record.clamp_injected_m2,
+                    record.storage_before_m2,
+                    record.storage_after_m2
+                );
+            }
+        }
+    }
     let mesh_storage_m3 = result.mass_balance.storage_change_m2 * width;
     let clamp_m3 = result.mass_balance.positivity_clamp_m2 * width;
     let step_trace = result.step_trace.as_ref().map(|records| {
@@ -1099,6 +1124,9 @@ pub(crate) fn laned_active_route_lane(
     day_frame.laned_active_routing = Some(Box::new(DirectLanedActiveDayRouting {
         canopy_height_m_consumed: Some(dynamic_operands.canopy_height_m),
         source_m3,
+        soil_release_m3,
+        solver_injected_m3: injected_m3,
+        solver_inflow_m3,
         outlet_m3,
         mesh_end_storage_m3: mesh_storage_m3,
         clamp_m3,
@@ -1310,8 +1338,9 @@ mod tests {
             q_runoff_m,
             closure_residual_m: 0.0,
         });
-        day.subsurface_compute_shadow_projection =
-            Some(super::super::DirectSubsurfaceComputeShadowProjection {
+        day.subsurface_compute_shadow_projection = Some(Box::new(
+            super::super::DirectSubsurfaceComputeShadowProjection {
+                interleaved_ledger: None,
                 lane_index: 0,
                 day_index: 0,
                 soil_water_before_m: 0.0,
@@ -1326,7 +1355,8 @@ mod tests {
                 hourly_saturation_carry_m: [0.0; SEAM_HOUR_BINS],
                 layer_state_after: Vec::new(),
                 lateral_layer_withdrawal_m: Vec::new(),
-            });
+            },
+        ));
         day
     }
 
@@ -1385,72 +1415,20 @@ mod tests {
             })
         ));
 
-        let mut missing_hourly_custody = day_with_lane_source(0.0);
-        missing_hourly_custody.subsurface_compute_shadow_projection = None;
-        assert!(matches!(
-            laned_active_lane_source(&missing_hourly_custody),
-            Err(DirectRuntimeError::MissingDirectUpstream {
-                upstream: "laned_active R4O hourly carries (hourly lane required)"
-            })
-        ));
-
         let mut day = day_with_lane_source(0.024);
         day.wb14_hourly_excess_m[3] = 0.024;
-        let source = laned_active_lane_source(&day).expect("partition-only weighted source");
+        let source = laned_active_lane_source(&day).expect("weighted source");
         assert_eq!(source.depths_m[3].to_bits(), 0.024_f64.to_bits());
-        assert_eq!(source.depths_m[4].to_bits(), 0.0_f64.to_bits());
         assert!(!source.uniform_shape);
         assert_eq!(
             source.supply_reconstruction_rel.to_bits(),
             0.0_f64.to_bits()
         );
 
-        let mut saturation_only = day_with_lane_source(0.012);
-        {
-            let runoff = saturation_only
-                .runoff_shadow_projection
-                .as_mut()
-                .expect("saturation-only runoff projection");
-            runoff.partition_runoff_m = 0.0;
-            runoff.surface_saturation_runoff_m = 0.012;
-        }
-        saturation_only
-            .subsurface_compute_shadow_projection
-            .as_mut()
-            .expect("saturation-only timing projection")
-            .hourly_saturation_carry_m[4] = 0.012;
-        let source = laned_active_lane_source(&saturation_only)
-            .expect("saturation-only modeled-hour source");
-        assert_eq!(source.depths_m[4].to_bits(), 0.012_f64.to_bits());
-        assert_eq!(
-            source.depths_m.iter().sum::<f64>().to_bits(),
-            0.012_f64.to_bits()
-        );
-
-        let mut mixed = day_with_lane_source(0.036);
-        mixed.wb14_hourly_excess_m[3] = 0.024;
-        {
-            let runoff = mixed
-                .runoff_shadow_projection
-                .as_mut()
-                .expect("mixed runoff projection");
-            runoff.partition_runoff_m = 0.024;
-            runoff.surface_saturation_runoff_m = 0.012;
-        }
-        mixed
-            .subsurface_compute_shadow_projection
-            .as_mut()
-            .expect("mixed timing projection")
-            .hourly_saturation_carry_m[4] = 0.012;
-        let source = laned_active_lane_source(&mixed).expect("mixed modeled-hour source");
-        assert_eq!(source.depths_m[3].to_bits(), 0.024_f64.to_bits());
-        assert_eq!(source.depths_m[4].to_bits(), 0.012_f64.to_bits());
-        assert!((source.depths_m.iter().sum::<f64>() - 0.036).abs() <= 1.0e-15);
-
         assert!(matches!(
             laned_active_lane_source(&day_with_lane_source(0.024)),
-            Err(DirectRuntimeError::DirectClosureToleranceExceeded {
-                field: "laned_active.accepted_wb14_source"
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "post-partition hourly runoff timing for positive runoff"
             })
         ));
     }

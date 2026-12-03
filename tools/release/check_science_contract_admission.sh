@@ -38,9 +38,6 @@ import sys
 import tomllib
 from pathlib import Path
 
-sys.path.insert(0, str(Path("tools").absolute()))
-from sc_contract_directory import ContractError, ContractSet
-
 base_ref, head_ref, worktree_text = sys.argv[1:]
 worktree = worktree_text == "true"
 index_path = Path("docs/specifications/science-contracts/index.md")
@@ -167,8 +164,8 @@ for contract_id in input_ids:
     checked += 1
 
 science_tokens = (
-    "biogeochemistry", "climate", "hillslope", "input-contract", "kernel", "landuse", "legacy",
-    "management", "meteorology", "phenology", "runner", "sim-contract", "vegetation",
+    "climate", "hillslope", "input-contract", "kernel", "landuse", "legacy",
+    "management", "meteorology", "phenology", "runner", "sim-contract",
     "summary", "topology", "unit-boundary", "watershed",
 )
 impact = json.loads(Path("tools/release/authority-policy/impact-map.json").read_text())
@@ -212,23 +209,9 @@ else:
         ["git", "diff", "--name-only", "--diff-filter=ACDMRT", base_ref, head_ref],
         text=True,
     ).splitlines()
-directory_owners = {}
-directory_members = set()
-for entry_path in sorted(active_paths):
-    try:
-        contract = ContractSet(Path(entry_path))
-    except ContractError as error:
-        raise SystemExit(f"ERROR: {error}") from error
-    if contract.directory:
-        directory_owners[str(Path(entry_path).with_suffix("")) + "/"] = Path(entry_path).stem
-        directory_members.update(str(path.relative_to(Path.cwd())) for path in contract.documents)
-
 for changed_path in changed:
     if changed_path.startswith("docs/specifications/science-contracts/contracts/SC-"):
-        contract_id = next(
-            (owner for prefix, owner in directory_owners.items() if changed_path.startswith(prefix)),
-            Path(changed_path).stem,
-        )
+        contract_id = Path(changed_path).stem
         metadata = active_metadata.get(contract_id)
         if metadata != {"status": "approved", "maturity": "active"}:
             raise SystemExit(
@@ -349,7 +332,7 @@ for changed_path in science_paths:
 base = subprocess.check_output(["git", "rev-parse", f"{base_ref}^{{commit}}"], text=True).strip()
 if worktree:
     digest = hashlib.sha256()
-    authority_paths = set(science_paths) | active_paths | directory_members | {
+    authority_paths = set(science_paths) | active_paths | {
         str(path) for path in input_contract_files.values()
     } | {
         str(input_registry),
@@ -358,7 +341,6 @@ if worktree:
         "tools/release/authority-policy/impact-map.json",
         "tools/release/authority-policy/gate-definitions.json",
         "tools/release/check_science_contract_admission.sh",
-        "tools/sc_contract_directory.py",
     }
     for authority_path in sorted(authority_paths):
         digest.update(authority_path.encode("utf-8"))

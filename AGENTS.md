@@ -118,7 +118,7 @@ openWEPP is the Rust simulation engine. openWEPP owns its architecture and scien
 ## Documentation Map
 - Work packages: `docs/work-packages/AGENTS.md`, `docs/work-packages/README.md`, `docs/codex_exec_plans.md`, `docs/defect_closure_execplans.md`.
 - Agent instruction discovery: `docs/agent-guidance-map.md`, `tools/agents/find-agents`.
-- Array-native burn-down ExecPlans: R4 hydrology direct paths in `docs/work-packages/r4-burndown-execplan.md`; R5 full OFE-day direct path in `docs/work-packages/r5-burndown-execplan.md`.
+- Reset delivery: `docs/specifications/ecohydrology-incremental-delivery.md` and `docs/work-packages/20261122-ecohydrology-restart-001/package.md`. The reset baseline is not authorization to restore later ecohydrology implementation; archived main is evidence only.
 - Science contracts: `docs/specifications/science-contracts/AGENTS.md`, `docs/specifications/science-contract-authoring-procedure.md`, `docs/specifications/science-contracts/kernel-process-contract-profile.md`, `docs/specifications/science-contracts/index.md`.
 - Standards: `docs/standards/AGENTS.md`, `docs/standards/numerical-solver-architecture.md`, `docs/standards/kernel-work-package-preparation.md`, `docs/standards/prompt-wording-guidance.md`.
 - Canonical gate lifecycle: `docs/standards/testing-and-gate-strategy.md`.
@@ -143,3 +143,10 @@ Keep root a concise invariant/router. Procedures belong in their task-owning
 guides. Find nearest instructions, then targeted module/contract/package evidence
 when blocked. Record confirmed tooling friction concisely. Never turn reading
 targets into permission to omit authority or stop authorized work.
+
+## Worktree lifecycle
+- One mutable writer owns each worktree. Keep required source, inputs, raw
+  evidence and Nix pins durable outside `/tmp`, with owner and release condition.
+- Retention/recovery review precedes worktree or cache removal. Do not use
+  blanket `git worktree prune`; preserve per-worktree isolation and host-heavy
+  locks, including the `ow-dev-01` policy in its retained host baseline record.

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/tools/dev/tests/cargo-target-retirement-test.py", line 50, in <module>
+    result = invoke('prepare')
+             ^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/tools/dev/tests/cargo-target-retirement-test.py", line 45, in invoke
+    assert result.returncode == expected, (result.stdout, result.stderr)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('', 'cargo-target-retirement: root read access is required for complete legacy process inspection\n')

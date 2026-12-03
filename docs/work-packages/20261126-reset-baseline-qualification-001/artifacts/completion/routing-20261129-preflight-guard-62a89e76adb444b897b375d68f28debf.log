@@ -1,0 +1,57 @@
+COMMAND_ARGV=['tools/dev/develop', 'bash', '-c', 'export CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239; export TMPDIR=/workdir/.cache/ow-cold; export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run --locked -p openwepp-hillslope-orchestrator cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch cqr_laned_active_ -p openwepp-runner mofe_mi --no-fail-fast']
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.74s
+────────────
+ Nextest run ID 811fa1a3-751a-4812-b5da-4f401723e3d1 with nextest profile: default
+    Starting 27 tests across 15 binaries (757 tests skipped)
+        FAIL [   0.006s] ( 6/27) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (862779) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1609:9:
+    assertion failed: matches!(validate_active_publication_day_rows(std::slice::from_ref(&first_lane)),
+        Err(DirectRuntimeError::DirectClosureToleranceExceeded
+        { field: "active_publication.first_lane_lateral_in" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   4.758s] 27 tests run: 26 passed, 1 failed, 757 skipped
+        FAIL [   0.006s] ( 6/27) openwepp-hillslope-orchestrator direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 512 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_publication_tests::cqr_day_row_reconstructs_distinct_operands_and_rejects_storage_alias_mismatch' (862779) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:1609:9:
+    assertion failed: matches!(validate_active_publication_day_rows(std::slice::from_ref(&first_lane)),
+        Err(DirectRuntimeError::DirectClosureToleranceExceeded
+        { field: "active_publication.first_lane_lateral_in" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
+COMMAND_EXIT=100

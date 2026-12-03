@@ -1,0 +1,5 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.50s
+  Executable tests/integration/erod16_wave1_continuity_fixture_conservation.rs (/workdir/.cache/openwepp/targets/day202-diagnostic-60969e992/debug/deps/erod16_wave1_continuity_fixture_conservation-8cd4eb3cb636ed2d)

@@ -1,0 +1,47 @@
+{
+  "exit_code": 0,
+  "denominator": "input_builds",
+  "batches": [
+    {
+      "scenario": "baseline-builder",
+      "batch": 0,
+      "count": 2000,
+      "wall_ns": 98501690,
+      "wall_us_per_unit": 49.250845
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 1,
+      "count": 2000,
+      "wall_ns": 98589565,
+      "wall_us_per_unit": 49.294782500000004
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 2,
+      "count": 2000,
+      "wall_ns": 106213482,
+      "wall_us_per_unit": 53.106741
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 3,
+      "count": 2000,
+      "wall_ns": 97896277,
+      "wall_us_per_unit": 48.9481385
+    },
+    {
+      "scenario": "baseline-builder",
+      "batch": 4,
+      "count": 2000,
+      "wall_ns": 98363262,
+      "wall_us_per_unit": 49.181631
+    }
+  ],
+  "process_wall_seconds": 0.5469197863712907,
+  "user_seconds": 0.468767,
+  "system_seconds": 0.077961,
+  "process_cpu_us_per_measured_unit_upper_bound": 54.6728,
+  "peak_child_rss_mib": 161.91796875,
+  "protocol_valid": true
+}

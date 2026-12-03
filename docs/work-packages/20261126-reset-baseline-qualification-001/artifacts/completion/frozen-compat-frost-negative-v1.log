@@ -1,0 +1,68 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0599]: no method named `clone` found for struct `hillslope::ParsedHillslopeRunInputs` in the current scope
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3499:33
+     |
+3499 |         let mut ksflag = inputs.clone(); ksflag.soil.ksflag = true;
+     |                                 ^^^^^ method not found in `hillslope::ParsedHillslopeRunInputs`
+     |
+    ::: crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:622:1
+     |
+ 622 | struct ParsedHillslopeRunInputs {
+     | ------------------------------- method `clone` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `clone`, perhaps you need to implement it:
+             candidate #1: `Clone`
+
+error[E0599]: no method named `clone` found for struct `hillslope::ParsedHillslopeRunInputs` in the current scope
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3501:34
+     |
+3501 |         let mut version = inputs.clone(); version.soil.datver = openwepp_input_contract::parsers::soil::SoilDatver::V9003;
+     |                                  ^^^^^ method not found in `hillslope::ParsedHillslopeRunInputs`
+     |
+    ::: crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:622:1
+     |
+ 622 | struct ParsedHillslopeRunInputs {
+     | ------------------------------- method `clone` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `clone`, perhaps you need to implement it:
+             candidate #1: `Clone`
+
+error[E0599]: no method named `clone` found for struct `hillslope::ParsedHillslopeRunInputs` in the current scope
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3507:36
+     |
+3507 |         let mut operation = inputs.clone(); operation.management.section_counts.nop = 1;
+     |                                    ^^^^^ method not found in `hillslope::ParsedHillslopeRunInputs`
+     |
+    ::: crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:622:1
+     |
+ 622 | struct ParsedHillslopeRunInputs {
+     | ------------------------------- method `clone` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `clone`, perhaps you need to implement it:
+             candidate #1: `Clone`
+
+error[E0599]: no method named `clone` found for struct `hillslope::ParsedHillslopeRunInputs` in the current scope
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3509:34
+     |
+3509 |         let mut surface = inputs.clone(); surface.management.section_counts.nseq = 1;
+     |                                  ^^^^^ method not found in `hillslope::ParsedHillslopeRunInputs`
+     |
+    ::: crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:622:1
+     |
+ 622 | struct ParsedHillslopeRunInputs {
+     | ------------------------------- method `clone` not found for this struct
+     |
+     = help: items from traits can only be used if the trait is implemented and in scope
+     = note: the following trait defines an item `clone`, perhaps you need to implement it:
+             candidate #1: `Clone`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --lib` exited with code 101

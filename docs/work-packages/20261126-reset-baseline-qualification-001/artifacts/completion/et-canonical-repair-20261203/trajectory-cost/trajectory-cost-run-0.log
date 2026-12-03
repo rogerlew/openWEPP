@@ -1,0 +1,8 @@
+
+running 1 test
+test hillslope::tests::baseline_idat_tlive_fixed_release_p313_trajectory_cost ... completed_ofe_days=2191
+trajectory_output_dir=/workdir/.cache/ow-cold/baseline_idat_tlive_trajectory_cost_1796316287677950356
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.08s
+

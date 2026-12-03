@@ -1,0 +1,64 @@
+{
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "utc": "2026-11-30T17:39:43.912221+00:00",
+  "source": "f9ed6ff6b9904d00d477547d89f96b2fa83c77cc",
+  "dirty": " M assurance/v2/identity.lock.json\n M assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json\n M docs/specifications/science-contracts/contracts/SC-WATBAL-001.md\n M docs/work-packages/20261126-reset-baseline-qualification-001/package.md\n M tests/integration/erod14_contract_authority_closure_contract.rs\n?? assurance/v2/transactions/cdf1b928d289ffc0b086ecd1cc8bc8299f78f0349fca6731a89139e2f8364acb.json\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-20261130-adoption-apply-bc9f4b18966c41719e4cdf5308ed420c.json\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-20261130-adoption-check-8dd3cef428e24df0b36c5893b16ca58e.json\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-20261130-assurance-focused-4ca792ca86c440a18074bbfbe1108604.log\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification-20261130-direct-checks-2d3648ebc55443fcad3b72a3f0186cfe.json\n?? docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/qualification_direct_checks.py\n",
+  "results": [
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 10 binding exposure row(s) fully consolidated\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "exit": 1,
+      "stdout": "PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 81 binding exposure row(s), 30 science-review-follow-on row(s) not yet consolidated\nstrict mode: deferred rows are not-consolidated; failing completion gate\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "36c97783ae7186bed2bce225f790242627b5e374",
+        "--worktree"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}\n"
+    }
+  ]
+}

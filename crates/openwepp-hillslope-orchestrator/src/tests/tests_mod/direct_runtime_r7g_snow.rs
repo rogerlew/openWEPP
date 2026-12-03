@@ -1,4 +1,4 @@
-use super::direct_runtime_test_lock;
+use super::{bind_fixture_residue_snapshots, direct_runtime_test_lock};
 use crate::{
     DirectDayFrame, DirectExecutorMode, DirectFrameExecutor, DirectLaneConstructorInputs,
     DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity, DirectSnowCouplingInputs,
@@ -173,6 +173,7 @@ fn r7g_executor_commits_r4g_winter_column_snow_state_to_lane() {
         vec![lane],
     ))
     .expect("typed direct frame should construct");
+    bind_fixture_residue_snapshots(&mut frame);
 
     DirectFrameExecutor::new(DirectExecutorMode::ShadowOnly)
         .run_skeleton(&mut frame)

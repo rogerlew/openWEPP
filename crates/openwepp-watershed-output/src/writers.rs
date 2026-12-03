@@ -735,11 +735,6 @@ where
     write_schema_output(&outputs.chnwb, watershed_chnwb_schema(), records)?;
     write_schema_output(&outputs.soil_pw0, watershed_soil_schema(), records)?;
     write_schema_output(
-        &outputs.totalwatsed3,
-        watershed_totalwatsed3_schema(),
-        records,
-    )?;
-    write_schema_output(
         &outputs.loss_hill,
         watershed_loss_average_hill_schema(),
         records,
@@ -2422,7 +2417,6 @@ mod tests {
             chanwb: base.join("chanwb.parquet"),
             chnwb: base.join("chnwb.parquet"),
             soil_pw0: base.join("soil_pw0.parquet"),
-            totalwatsed3: base.join("totalwatsed3.parquet"),
             loss_hill: base.join("loss_pw0.hill.parquet"),
             loss_chn: base.join("loss_pw0.chn.parquet"),
             loss_out: base.join("loss_pw0.out.parquet"),
@@ -2571,18 +2565,6 @@ mod tests {
             assert!(output.exists(), "expected output file {}", output.display());
         }
 
-        let batch = first_batch(&config.totalwatsed3, "totalwatsed3");
-        assert_int32_values(&batch, "sim_day_index", &[77]);
-        assert_float64_values(&batch, "runvol", &[25.0]);
-        assert_float64_values(&batch, "Runoff", &[5.0]);
-        assert_float64_values(&batch, "P", &[50.0]);
-        assert_float64_values(&batch, "Q", &[25.0]);
-        assert_float64_values(&batch, "Dp", &[10.0]);
-        assert_float64_values(&batch, "latqcc", &[5.0]);
-        assert_float64_values(&batch, "tdet", &[9.0]);
-        assert_float64_values(&batch, "tdep", &[3.0]);
-        assert_float64_values(&batch, "sed_del", &[6.0]);
-
         let batch = first_batch(&config.ebe_pw0, "ebe_pw0");
         assert_float64_values(&batch, "precip", &[10.0]);
 
@@ -2611,9 +2593,6 @@ mod tests {
         write_typed_publication_parquet_outputs(&config, &[WatershedPublicationFrame::default()])
             .expect("typed publication writer should emit watershed parquet outputs");
 
-        let batch = first_batch(&config.totalwatsed3, "totalwatsed3");
-        assert_float64_nulls(&batch, &["sbrunv", "seddep_1", "sed_vol_conc", "Q", "Area"]);
-
         let batch = first_batch(&config.chanwb, "chanwb");
         assert_float64_nulls(
             &batch,
@@ -2632,14 +2611,13 @@ mod tests {
         }
     }
 
-    fn required_paths(config: &WatershedOutputConfig) -> [PathBuf; 14] {
+    fn required_paths(config: &WatershedOutputConfig) -> [PathBuf; 13] {
         [
             config.ebe_pw0.clone(),
             config.chan_out.clone(),
             config.chanwb.clone(),
             config.chnwb.clone(),
             config.soil_pw0.clone(),
-            config.totalwatsed3.clone(),
             config.loss_hill.clone(),
             config.loss_chn.clone(),
             config.loss_out.clone(),
@@ -2747,7 +2725,10 @@ mod tests {
         write_interchange_parquet_outputs_from_rows(&config, &[row_1, row_2])
             .expect("multi-row writer should emit watershed parquet outputs");
 
-        let file = File::open(&config.totalwatsed3).expect("totalwatsed3 should be readable");
+        let totalwatsed3 = base.join("totalwatsed3.parquet");
+        write_totalwatsed3_parquet(&totalwatsed3, &[row_1, row_2])
+            .expect("dedicated totalwatsed3 writer should emit its parquet output");
+        let file = File::open(&totalwatsed3).expect("totalwatsed3 should be readable");
         let builder = ParquetRecordBatchReaderBuilder::try_new(file)
             .expect("totalwatsed3 should include readable parquet footer");
         let mut reader = builder

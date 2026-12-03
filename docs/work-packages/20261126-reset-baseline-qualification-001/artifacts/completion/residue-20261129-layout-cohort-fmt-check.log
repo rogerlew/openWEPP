@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r5c.rs:1:
+ use super::direct_runtime_test_lock;
+ use crate::{
+-    DIRECT_R5C_DECOMPOSITION_PHASE_SPAN_COUNT, DIRECT_R5C_DECOMPOSITION_SPAN,
+-    DIRECT_R5C_RESIDUE_PARTITION_PHASE_SPAN_COUNT, DIRECT_R5C_RESIDUE_PARTITION_SPAN,
+-    DirectDayFrame, DirectDecompositionAction, DirectDecompositionActiveContext,
+-    DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
+-    DirectDecompositionShadowProjection, DirectDecompositionState, DirectPhaseKind,
+-    CroplandResidueCustodyState, DirectResidueCustodyRegime,
+-    DirectResiduePartitionDownstreamOperands,
++    CroplandResidueCustodyState, DIRECT_R5C_DECOMPOSITION_PHASE_SPAN_COUNT,
++    DIRECT_R5C_DECOMPOSITION_SPAN, DIRECT_R5C_RESIDUE_PARTITION_PHASE_SPAN_COUNT,
++    DIRECT_R5C_RESIDUE_PARTITION_SPAN, DirectDayFrame, DirectDecompositionAction,
++    DirectDecompositionActiveContext, DirectDecompositionDownstreamOperands,
++    DirectDecompositionInputs, DirectDecompositionShadowProjection, DirectDecompositionState,
++    DirectPhaseKind, DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
+     DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
+     DirectResiduePartitionState, DirectRunIdentity, DirectRuntimeError,
+     reset_direct_runtime_audit_counters, residue_ground_cover_fraction,

@@ -1,0 +1,12 @@
+PASS  /tmp is ext4 on /dev/mapper/tmp_crypt
+PASS  /workdir is ext4 on /dev/mapper/workdir_crypt
+PASS  /tmp permissions are 1777 root:root
+PASS  /workdir permissions are 755 roger:roger
+PASS  systemd-tmpfiles-clean.timer is active
+FAIL  /tmp retention policy is not 3d
+PASS  nix-daemon.service is active
+Filesystem                         Size  Used Avail Use% Mounted on
+/dev/mapper/tmp_crypt              503G  4.9M  503G   1% /tmp
+/dev/mapper/workdir_crypt          1.3T  388G  942G  30% /workdir
+/dev/mapper/ubuntu--vg-ubuntu--lv  466G  300G  142G  68% /
+1 host baseline check(s) failed

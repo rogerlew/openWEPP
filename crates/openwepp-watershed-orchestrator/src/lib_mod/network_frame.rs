@@ -1421,7 +1421,7 @@ NODE IMPOUNDMENT 1 H 2 0 0 C 1 0 0 I 0 0 0
     }
 
     #[test]
-    fn wshedw11d_terminal_selector_and_extensive_sediment_sum_exclude_internal_channel() {
+    fn wshedw11d_terminal_selector_uses_egress_not_hillslope_sediment_alias() {
         let steps = vec![
             channel_step(1, Vec::new(), vec![1]),
             channel_step(
@@ -1453,8 +1453,11 @@ NODE IMPOUNDMENT 1 H 2 0 0 C 1 0 0 I 0 0 0
         ]);
         let routed_channels = BTreeMap::from([
             (1, direct_channel_state(1, 240.0 / 3_600.0)),
-            (2, direct_channel_state(2, 240.0 / 3_600.0)),
-            (3, direct_channel_state(3, 120.0 / 7_200.0)),
+            // Deliberately distinct from the 360 kg hillslope input: the public
+            // watershed sediment yield is terminal channel egress, not a
+            // hillslope-aggregate alias.
+            (2, direct_channel_state(2, 180.0 / 3_600.0)),
+            (3, direct_channel_state(3, 90.0 / 7_200.0)),
         ]);
         let mass_kg = terminal_sediment_yield_kg(
             &routed_channels,
@@ -1465,7 +1468,13 @@ NODE IMPOUNDMENT 1 H 2 0 0 C 1 0 0 I 0 0 0
             600.0,
         )
         .expect("terminal extensive sediment reduction should close");
-        assert!((mass_kg - 360.0).abs() <= 1.0e-12);
+        let hillslope_input_kg = contributions
+            .values()
+            .flat_map(|contribution| contribution.hourly_sediment_mass_kg.iter())
+            .sum::<f64>();
+        assert!((hillslope_input_kg - 360.0).abs() <= 1.0e-12);
+        assert!((mass_kg - 270.0).abs() <= 1.0e-12);
+        assert!((mass_kg - hillslope_input_kg).abs() > 1.0e-6);
     }
 
     #[test]

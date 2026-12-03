@@ -1,0 +1,92 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.35s
+────────────
+ Nextest run ID b7c20b2e-7733-481f-ba9f-db564d3dd82a with nextest profile: default
+    Starting 13 tests across 1 binary (556 tests skipped)
+        FAIL [   0.006s] ( 8/13) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression' (1822909) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:1211:5:
+    expected 0.005657838965272052 to equal 0.006032837161405105
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (11/13) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression' (1822919) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:451:5:
+    assertion `left == right` failed: SC-EVAP-001 P006: positive Etp with rtd=0 has Ep=0 and Ws=Ep/Etp=0
+      left: 4607182418800017408
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.011s] 13 tests run: 11 passed, 2 failed, 556 skipped
+        FAIL [   0.006s] ( 8/13) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression' (1822909) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:1211:5:
+    expected 0.005657838965272052 to equal 0.006032837161405105
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.004s] (11/13) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 568 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime_r4n::r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression' (1822919) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs:451:5:
+    assertion `left == right` failed: SC-EVAP-001 P006: positive Etp with rtd=0 has Ep=0 and Ws=Ep/Etp=0
+      left: 4607182418800017408
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

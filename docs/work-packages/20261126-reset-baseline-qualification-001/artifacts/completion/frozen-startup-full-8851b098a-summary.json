@@ -1,0 +1,487 @@
+{
+  "source": "8851b098aabec2d39c8b1a5555edb8614510c866",
+  "raw_log": "frozen-startup-full-8851b098a.log",
+  "executed": 2520,
+  "passed": 2425,
+  "failed": 95,
+  "skipped": 37,
+  "seconds": 332.369,
+  "exit": 100,
+  "failures": [
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "attribution_check_is_read_only_and_apply_is_layer_proportional",
+      "seconds": 0.039
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "implementation_rebind_adopts_only_the_finite_contract_surface",
+      "seconds": 0.04
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "inspect_exposes_layered_identity_without_mutation",
+      "seconds": 0.04
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "manifest_adoption_accepts_complete_owned_internal_source_set",
+      "seconds": 0.041
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "manifest_adoption_admits_new_declared_external_local_content",
+      "seconds": 0.041
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "manifest_adoption_rejects_drift_owned_by_another_report",
+      "seconds": 0.04
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "new_report_admission_checks_applies_and_repeats_as_no_op",
+      "seconds": 0.058
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "manifest_adoption_rejects_invalid_new_external_sources_without_mutation",
+      "seconds": 0.063
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "production_generation_chain_and_recovery_inspection_are_current",
+      "seconds": 0.041
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "report_source_adoption_rejects_noncanonical_unchanged_reset_repair",
+      "seconds": 0.044
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "role_assignment_is_typed_receipted_and_idempotent",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_amendment_contract",
+      "test": "stale_optional_generation_rejects_check_and_apply_without_writes",
+      "seconds": 0.041
+    },
+    {
+      "binary": "openwepp::assurance_dossier_build_contract",
+      "test": "public_builder_stays_zero_report_while_validation_admits_internal_v2",
+      "seconds": 2.092
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "canopy_named_and_all_builds_are_byte_equivalent_and_complete",
+      "seconds": 11.32
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "malformed_duplicate_unsafe_link_and_inaccessible_figure_fail_closed",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "manifest_markdown_metadata_is_escaped_without_creating_external_links",
+      "seconds": 0.061
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "mtime_changes_do_not_affect_assembly_bytes",
+      "seconds": 0.06
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "real_cli_selects_v2_staging_without_weakening_zero_public_operations",
+      "seconds": 2.419
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "real_named_and_all_builds_are_deterministic_equivalent_and_checkable",
+      "seconds": 2.051
+    },
+    {
+      "binary": "openwepp::assurance_v2_assembly_contract",
+      "test": "stale_missing_unit_precision_orphan_and_figure_drift_fail_closed",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_normalization_contract",
+      "test": "apply_rebinds_complete_graph_builds_and_is_idempotent",
+      "seconds": 0.063
+    },
+    {
+      "binary": "openwepp::assurance_v2_normalization_contract",
+      "test": "check_detects_converter_diff_without_writing",
+      "seconds": 0.061
+    },
+    {
+      "binary": "openwepp::assurance_v2_normalization_contract",
+      "test": "equivalent_inputs_emit_identical_receipts",
+      "seconds": 0.04
+    },
+    {
+      "binary": "openwepp::assurance_v2_normalization_contract",
+      "test": "lifecycle_review_and_packet_boundaries_fail_before_writing",
+      "seconds": 0.049
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "content_changes_select_expected_transitive_consumers",
+      "seconds": 0.063
+    },
+    {
+      "binary": "openwepp::assurance_v2_normalization_contract",
+      "test": "current_report_is_american_english_and_check_is_read_only",
+      "seconds": 2.339
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "malformed_authority_remains_an_explicit_blocker",
+      "seconds": 0.058
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "manifest_method_figure_review_and_software_changes_select_the_report",
+      "seconds": 0.037
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "mtime_only_change_does_not_change_plan_bytes",
+      "seconds": 0.036
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "named_selection_isolated_and_all_plan_does_not_select_unrelated_report",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "stale_consumer_cannot_mask_a_blocked_prerequisite",
+      "seconds": 0.058
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "current_one_and_all_plans_are_equivalent_stable_and_cli_consumed",
+      "seconds": 1.83
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "unavailable_declared_content_blocks_consumers_with_relative_reasons",
+      "seconds": 0.06
+    },
+    {
+      "binary": "openwepp::assurance_v2_planner_contract",
+      "test": "unavailable_or_unparseable_selected_manifest_produces_a_bounded_blocked_plan",
+      "seconds": 0.037
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "aliased_usersum_root_fails_closed",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "all_mode_extra_staging_and_overlapping_roots_fail_without_public_mutation",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "approval_conflicts_and_release_mismatch_fail_before_publication",
+      "seconds": 0.042
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "authority_bound_byte_negative_matrix_is_fail_closed",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "bootstrap_empty_directory_fails_closed",
+      "seconds": 0.058
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "bootstrap_unowned_readme_fails_closed",
+      "seconds": 0.055
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "canonical_public_path_and_real_markdown_narrative_link_are_mandatory",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "concurrent_reader_observes_only_complete_old_or_new_report_bytes",
+      "seconds": 0.055
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "every_precommit_fault_boundary_preserves_the_prior_public_generation",
+      "seconds": 0.064
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "in_review_source_cannot_publish",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "missing_competence_fails_closed",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "missing_independence_fails_closed",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "missing_release_transfer_fails_closed",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "multi_report_production_snapshot_replays_complete_authority",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "multiply_linked_staging_bytes_fail_before_publication",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "named_publication_preserves_receipted_peer_and_all_mode_converges",
+      "seconds": 0.058
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "named_publication_rejects_unreceipted_prior_catalog_entries",
+      "seconds": 0.044
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "narrative_drift_fails_closed",
+      "seconds": 0.063
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "receipt_preparation_is_reused_only_when_bytes_match",
+      "seconds": 0.046
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "reconstructed_production_snapshot_passes_and_forged_roots_fail",
+      "seconds": 0.045
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "release_driver_persists_verified_v2_artifacts_and_discovery_sidecar",
+      "seconds": 0.04
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "simultaneous_publishers_serialize_and_converge_on_one_generation",
+      "seconds": 0.042
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "special_files_on_public_and_immutable_surfaces_fail_closed",
+      "seconds": 0.039
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "staging_fifo_fails_closed",
+      "seconds": 0.058
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "staging_symlink_fails_closed",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "stale_roots_open_findings_conflicts_and_release_mismatch_fail_before_publication",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "superseded_report_fails_closed",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "synthetic_approved_fixture_publishes_idempotently_and_release_rejects_it",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "withdrawn_report_fails_closed",
+      "seconds": 0.057
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "wrong_principal_kind_fails_closed",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "wrong_principal_role_fails_closed",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_publication_contract",
+      "test": "wrong_principal_trust_domain_fails_closed",
+      "seconds": 0.056
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "content_schema_contract_and_report_versions_are_enforced",
+      "seconds": 0.061
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "every_record_family_has_executable_field_consumption",
+      "seconds": 0.061
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "named_validation_isolated_from_an_unselected_broken_report",
+      "seconds": 0.061
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "paths_symlinks_and_special_entries_fail_closed",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "restricted_evidence_and_draft_lifecycle_contradictions_fail_closed",
+      "seconds": 0.059
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "schema_required_nullable_fields_cannot_be_omitted",
+      "seconds": 0.039
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "unknown_missing_duplicate_unresolved_and_unused_fields_fail_closed",
+      "seconds": 0.053
+    },
+    {
+      "binary": "openwepp::assurance_v2_source_contract",
+      "test": "real_source_and_cli_validate_named_and_all_deterministically",
+      "seconds": 2.424
+    },
+    {
+      "binary": "openwepp::dff_ws2_ksatadj_direct_runtime",
+      "test": "dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect",
+      "seconds": 0.136
+    },
+    {
+      "binary": "openwepp::hphys0298_paired_lineage_partition_contract",
+      "test": "hphys0298_harness_rejects_historical_hrsnow_water_equiv_pairing",
+      "seconds": 0.076
+    },
+    {
+      "binary": "openwepp::owcmp_cli_contract",
+      "test": "owcmp_env_checks_temp_manifest_and_rejects_inventory_run",
+      "seconds": 0.095
+    },
+    {
+      "binary": "openwepp::snow_stage3_legacy_predecessor_bridge_contract",
+      "test": "v130_binds_forcing_matched_predecessor_reproduction",
+      "seconds": 0.008
+    },
+    {
+      "binary": "openwepp::snow_stage3_persistent_accumulation_shadow_contract",
+      "test": "v134_admits_exactly_one_mechanics_only_persistent_operator",
+      "seconds": 0.008
+    },
+    {
+      "binary": "openwepp::snow_stage3_turbulent_operator_reconciliation_contract",
+      "test": "v130_retains_additive_default_off_operator_reconciliation",
+      "seconds": 0.008
+    },
+    {
+      "binary": "openwepp::snow_stage3_turbulent_operator_reconciliation_contract",
+      "test": "v131_binds_raw_opportunity_separately_from_bounded_transfer",
+      "seconds": 0.015
+    },
+    {
+      "binary": "openwepp::snow_stage3_wind_source_custody_contract",
+      "test": "v11_v134_separate_source_adjusted_and_virtual_wind",
+      "seconds": 0.01
+    },
+    {
+      "binary": "openwepp::snow_terminal_enthalpy_event_numerics_contract",
+      "test": "contracts_admit_only_event_local_terminal_snow_numerics",
+      "seconds": 0.012
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "cli::tests::amendment_recovery_command_reaches_typed_backend",
+      "seconds": 0.032
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "cli::tests::inspect_and_lifecycle_commands_cover_human_json_and_request_paths",
+      "seconds": 0.034
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "v2::assembly::tests::post_install_source_drift_restores_prior_bytes_without_timing",
+      "seconds": 0.035
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "v2::transaction::tests::committed_cleanup_fault_leaves_new_generation_and_typed_recovery_state",
+      "seconds": 0.034
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "v2::transaction::tests::every_precommit_fault_preserves_the_active_generation",
+      "seconds": 0.034
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "v2::transaction::tests::adoption_selected_source_race_preserves_the_active_generation",
+      "seconds": 0.039
+    },
+    {
+      "binary": "openwepp-assurance",
+      "test": "v2::transaction::tests::recovery_tree_verifier_checks_the_selected_generation_members",
+      "seconds": 0.035
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries",
+      "seconds": 0.025
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer",
+      "seconds": 0.036
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes",
+      "seconds": 0.158
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::no_irs_p313_actual_intake_has_direct_daily_pmet_scope",
+      "seconds": 0.022
+    },
+    {
+      "binary": "openwepp-runner",
+      "test": "hillslope::tests::r7g_direct_production_frost_uses_prior_snowpack_not_same_day_projection",
+      "seconds": 0.009
+    }
+  ]
+}

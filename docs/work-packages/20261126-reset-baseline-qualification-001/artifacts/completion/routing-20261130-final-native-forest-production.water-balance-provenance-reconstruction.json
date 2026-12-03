@@ -1,0 +1,54 @@
+{
+  "tested_head": "765a3f72078cd24fa4e5dc4c92aa9f8020325e9f",
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing_raw_reconstruction.py",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/native-forest-production.water-balance-provenance.jsonl"
+  ],
+  "exit": 0,
+  "script_sha256": "cfce5987cd947e13d429e66c0c6907a26a1d8a38292e4e8ba607bce9a9abee3a",
+  "result": {
+    "source": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-final-head-capture-910941a304214d7b95391ae7f858fe5b/native-forest-production.water-balance-provenance.jsonl",
+    "sha256": "69229d84c886fbaff953377bdaaf79c874a1233b521bc32dd511c771444c37a3",
+    "days": [
+      {
+        "day": 1,
+        "lanes": [
+          {
+            "ofe_id": 1,
+            "residuals_mm": {
+              "soil": 8.881784197001252e-15,
+              "release_injection": 0.0,
+              "router": 0.0,
+              "surface_seam": 0.0,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          }
+        ],
+        "combined_mm": 8.881784197001252e-15,
+        "pass": true
+      },
+      {
+        "day": 2,
+        "lanes": [
+          {
+            "ofe_id": 1,
+            "residuals_mm": {
+              "soil": 1.5210055437364645e-14,
+              "release_injection": 0.0,
+              "router": 0.0,
+              "surface_seam": 0.0,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          }
+        ],
+        "combined_mm": 1.5210055437364645e-14,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "stderr": ""
+}

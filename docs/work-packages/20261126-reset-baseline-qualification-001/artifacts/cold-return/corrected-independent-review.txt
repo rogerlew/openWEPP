@@ -1,0 +1,74 @@
+Independent correctness review — corrected cold consumer
+2026-11-27
+
+Evidence class
+
+Static: reviewed the frozen PMET-return publication/accounting diff, the two
+positive-source cutoff edits, their focused tests, retained manifest, and recorded
+test logs. Ran (reviewer): strict v2 Decimal reconstruction and Python reader
+self-check only. No model, Rust build, or Rust test command was run by this reviewer.
+
+Findings
+
+No correction-scope blocker found.
+
+1. The PMET condensation return retains canonical ownership. Publication captures
+   `storage_reconciliation.evapotranspiration_storage_return_m`, converts m to mm
+   once, validates it as finite/nonnegative, serializes it only in mandatory v2,
+   and adds it exactly once to both per-element and area-weighted hillslope input.
+   It is not relabeled as RM, ET output, or a storage correction. The omission,
+   negative, nonfinite, and exact-once tests cover the critical identity behavior.
+
+2. Both cutoff edits match existing SC-WATBAL-001 INV-WATBAL-102/103 and
+   TOL-WATBAL-006 source-custody authority. Canopy timing is zeroed only for an
+   exact-zero hyetograph; every positive finite source retains its scale. Deferred
+   winter liquid is validated before an exact-zero early return, so negatives fail
+   typed validation and every positive value reaches the established layer/shadow
+   projection path. The tests exercise below/at/above the former canopy threshold
+   and a positive deferred value below it. No alternate algorithm or tolerance
+   change was introduced.
+
+Independent corrected output
+
+- Strict schema: `openwepp-hillslope-water-balance-provenance-v2`; 2 complete
+  days, 1 OFE. The reader has no v1 or missing-return fallback. Its negative
+  self-check rejects both cases.
+- Reconstruction PASS: maximum per-element and one-OFE hillslope residual
+  `1.72e-14 mm`, below TOL-WATBAL-007 (`1e-11 mm`); zero transfer/cancellation,
+  liquid carry, frozen carry, and frozen-layer-lineage maxima.
+- Layer versus reconciled storage difference is `0 mm` on day 1 and `1e-14 mm`
+  on day 2 (observational; no new tolerance assigned).
+- Exactly one row has a positive return: day 1,
+  `0.5754190202482031 mm`.
+- Day-1 tiny positive source fate is explicit: gross liquid
+  `8.662176878559968e-10 mm` becomes outlet surface export
+  `8.66217687855997e-10 mm`; it is no longer lost or silently added to layers.
+  Day-1 layer/reconciled storage agrees exactly in serialized operands, while the
+  PMET return accounts for the soil-storage increase.
+- Provenance JSONL SHA-256
+  `15c97d776e8d006ddebe5fc3c4454eeb8e2b310896aa1daf5d8ed187379c9cae`
+  matches the retained manifest. The manifest reports base
+  `d2988ebf8210e3d0a78e4c1e0771306862122881`; frozen corrected-source.patch is
+  SHA-256 `f6db6abd25f84ebab2284939b1d31ff2f6f3e73e7692edf35cea70c332526d27`.
+
+Recorded execution evidence
+
+- Focused correction tests: 9/9 PASS.
+- Original cold consumer: 1/1 PASS.
+- These logs were inspected, not rerun by this reviewer.
+
+Residual risk and disposition
+
+- This two-day, single-OFE fixture does not exercise adjacent transfer behavior;
+  the reader retains the general area/transfer reconstruction for later evidence.
+- Routing the sub-threshold positive source to the outlet establishes custody and
+  arithmetic closure, not empirical validation of its process allocation.
+- Full workspace regression was still running at review time. SC-EVAP-001 remains
+  draft/in_review with non-promotable gaps; this scoped acceptance does not satisfy
+  A0 or whole-package qualification.
+
+Verdict
+
+The cold-return conservation correction is accepted for this scoped consumer and
+source-custody obligation. Whole qualification remains pending its independent
+authority and campaign gates.

@@ -405,6 +405,7 @@ fn projectable_day_at(lane_index: usize, day_index: usize) -> DirectDayFrame {
         closure_residual_m: 0.0,
     });
     day.percolation_shadow_projection = Some(DirectPercolationShadowProjection {
+        interleaved_ledger: None,
         lane_index,
         day_index,
         soil_water_before_m: 0.875,
@@ -414,22 +415,24 @@ fn projectable_day_at(lane_index: usize, day_index: usize) -> DirectDayFrame {
         per_layer_flux_m: vec![0.0625, 0.0],
         layer_state_after: vec![layer(0.5, 0.0625), layer(0.3125, 0.03125)],
     });
-    day.subsurface_compute_shadow_projection = Some(DirectSubsurfaceComputeShadowProjection {
-        lane_index,
-        day_index,
-        soil_water_before_m: 0.8125,
-        soil_water_after_m: 0.765_625,
-        lateral_flow_m: 0.03125,
-        tile_drainage_m: 0.015_625,
-        subsurface_loss_m: 0.046_875,
-        lateral_target_m: 0.03125,
-        drainage_target_m: 0.015_625,
-        lateral_capacity_m: 0.5,
-        hourly_lateral_carry_m: [0.0; 24],
-        hourly_saturation_carry_m: [0.0; 24],
-        layer_state_after: vec![layer(0.484_375, 0.0625), layer(0.28125, 0.03125)],
-        lateral_layer_withdrawal_m: vec![0.015_625, 0.03125],
-    });
+    day.subsurface_compute_shadow_projection =
+        Some(Box::new(DirectSubsurfaceComputeShadowProjection {
+            interleaved_ledger: None,
+            lane_index,
+            day_index,
+            soil_water_before_m: 0.8125,
+            soil_water_after_m: 0.765_625,
+            lateral_flow_m: 0.03125,
+            tile_drainage_m: 0.015_625,
+            subsurface_loss_m: 0.046_875,
+            lateral_target_m: 0.03125,
+            drainage_target_m: 0.015_625,
+            lateral_capacity_m: 0.5,
+            hourly_lateral_carry_m: [0.0; 24],
+            hourly_saturation_carry_m: [0.0; 24],
+            layer_state_after: vec![layer(0.484_375, 0.0625), layer(0.28125, 0.03125)],
+            lateral_layer_withdrawal_m: vec![0.015_625, 0.03125],
+        }));
     apply_projectable_terminal_shadows(&mut day, lane_index, day_index);
     day
 }

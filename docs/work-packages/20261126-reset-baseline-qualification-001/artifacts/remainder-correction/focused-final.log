@@ -1,0 +1,49 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.59s
+────────────
+ Nextest run ID 25589d3f-bd55-4da7-8644-f9bf0c2c037d with nextest profile: default
+    Starting 3 tests across 1 binary (490 tests skipped)
+        FAIL [   0.003s] (1/3) openwepp-hillslope-orchestrator direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers
+  stdout ───
+
+    running 1 test
+    test direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 492 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers' (3145391) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:1796:13:
+    assertion failed: matches!(error, DirectRuntimeError::DirectDomainViolation
+        { field: "evapotranspiration.soil_evaporation_demand_m" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 2 tests still running
+────────────
+     Summary [   0.006s] 3 tests run: 2 passed, 1 failed, 490 skipped
+        FAIL [   0.003s] (1/3) openwepp-hillslope-orchestrator direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers
+  stdout ───
+
+    running 1 test
+    test direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 492 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'direct_runtime::evapotranspiration::soil_evaporation_withdrawal_tests::soil_evaporation_rejects_invalid_demand_without_mutating_layers' (3145391) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs:1796:13:
+    assertion failed: matches!(error, DirectRuntimeError::DirectDomainViolation
+        { field: "evapotranspiration.soil_evaporation_demand_m" })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,26 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+ERROR: unknown or duplicate adopt-report-source argument '--help'
+Usage:
+  openwepp-assurance validate (--all | --report <id>)
+  openwepp-assurance inspect --report <id> [--format human|json]
+  openwepp-assurance amend admit-report --report <id> --path <path> [--if-generation <id>] (--check | --apply)
+  openwepp-assurance amend adopt-report-source --report <id> --path <path> [--if-generation <id>] (--check | --apply)
+  openwepp-assurance amend attribution --principal <id> [--display-name <name>] [--affiliation <text>]... [--if-generation <id>] (--check | --apply)
+  openwepp-assurance amend principal --request <yaml> [--if-generation <id>] (--check | --apply)
+  openwepp-assurance amend role --report <id> --request <yaml> [--if-generation <id>] (--check | --apply)
+  openwepp-assurance amend normalize --report <id> --language en-US [--if-generation <id>] (--check | --apply)
+  openwepp-assurance amend recover (--inspect | --finish-cleanup | --restore-old)
+  openwepp-assurance amend rebind-implementation --all (--check | --apply)
+  openwepp-assurance lifecycle --report <id> --request <yaml> [--if-generation <id>] (--check | --apply)
+  openwepp-assurance verify-generation --base-ref <commit>
+  openwepp-assurance normalize --report <id> --language en-US (--check | --apply)
+  openwepp-assurance plan (--all | --report <id>) [--format human|json]
+  openwepp-assurance build (--all | --report <id>) --staging-root <path>
+  openwepp-assurance check (--all | --report <id>) --staging-root <path>
+  openwepp-assurance publish (--all | --report <id>) --staging-root <path> --usersum-root <path> --publication-snapshot-root <path> --release-commit <sha> --release-configuration <id>
+  openwepp-assurance publish-test-fixture (--all | --report <id>) --staging-root <path> --usersum-root <path> --publication-snapshot-root <path> --release-commit <sha> --release-configuration <id>
+  openwepp-assurance verify-release --all --snapshot-dir <path> --receipt <path> --release-commit <sha> --release-configuration <id>
+

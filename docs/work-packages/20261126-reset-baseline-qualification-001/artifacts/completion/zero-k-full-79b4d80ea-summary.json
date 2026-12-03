@@ -1,0 +1,19 @@
+{
+  "source": "79b4d80ea15633529ab4da9e8e3b8900b5199044",
+  "test_seconds": 760.764,
+  "executed": 2504,
+  "passed": 2502,
+  "failed": 2,
+  "skipped": 36,
+  "failures": [
+    {
+      "suite": "openwepp::dff_ws2_ksatadj_direct_runtime",
+      "test": "dff_ws2_forest_high_severity_loam_runs_with_live_direct_ksatadj_effect"
+    },
+    {
+      "suite": "openwepp-runner",
+      "test": "hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes"
+    }
+  ],
+  "classification": "Only retained compatibility day74 and scoped opt-in day84 full-trajectory failures. No qualification PASS."
+}

@@ -1,0 +1,89 @@
+{"argv": ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; tools/dev/heavy bash -c 'cargo fmt --all -- --check && cargo clippy -p openwepp-runner -p openwepp-hillslope-orchestrator --tests -- -D warnings'"], "base": "b18ae649551fb729c6460b738ea8708490628267", "source": "plus frozen current diff"}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: casting `f64` to `f32` may truncate the value
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:262:10
+    |
+262 |         ((inputs.interception_live_biomass_kg_m2 as f32) * 10_000.0_f32).min(8_000.0_f32);
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+
+error: casting `f64` to `f32` may truncate the value
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:263:30
+    |
+263 |     let plant_capacity_k32 = (inputs.canopy_cover_fraction as f32)
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:316:15
+    |
+316 |         wb15: DirectStrictV1Wb15Computation,
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+316 |         wb15: &DirectStrictV1Wb15Computation,
+    |               +
+
+error: casting `f64` to `f32` may truncate the value
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:590:16
+    |
+590 |     let u32 = ((rain as f32) + 1.0e-8_f32) + (melt as f32);
+    |                ^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: casting `f64` to `f32` may truncate the value
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:590:46
+    |
+590 |     let u32 = ((rain as f32) + 1.0e-8_f32) + (melt as f32);
+    |                                              ^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 5 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: creating a new box
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/no_irs_cap.rs:867:9
+    |
+867 | /         snow.mass_transition_ledgers = Box::new(
+868 | |             DirectSnowMassTransitionLedgers::try_from_parts(
+869 | |                 DirectSnowSolidToLiquidLedger::default(),
+870 | |                 DirectSnowLiquidDispositionLedger::default(),
+...   |
+873 | |             .unwrap(),
+874 | |         );
+    | |_________^
+    |
+    = note: this creates a needless allocation
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#replace_box
+    = note: `-D clippy::replace-box` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::replace_box)]`
+help: replace existing content with inner value instead
+    |
+867 ~         *snow.mass_transition_ledgers = DirectSnowMassTransitionLedgers::try_from_parts(
+868 +                 DirectSnowSolidToLiquidLedger::default(),
+869 +                 DirectSnowLiquidDispositionLedger::default(),
+870 +                 DirectSnowStage3Outcome::default(),
+871 +             )
+872 ~             .unwrap();
+    |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 6 previous errors
+
+EXIT=101 ELAPSED=7.9574573040008545

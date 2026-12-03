@@ -1,0 +1,35 @@
+SOURCE_BASE=36c97783ae7186bed2bce225f790242627b5e374
+SOURCE_PATCH_SHA256=4f97d3ebc128100e666f903cded263170b54749b311b45cde75f65c8b7991cf5
+COMMAND_ARGV=["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo clippy --locked -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-hillslope-output --all-targets -- -D warnings"]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (131/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:589:1
+    |
+589 | / pub(crate) fn validate_active_publication_day_rows(
+590 | |     rows: &[DirectPublicationDayRow],
+591 | | ) -> Result<(), DirectRuntimeError> {
+    | |___________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: using `clone` on type `DirectGroundwaterRunState` which implements the `Copy` trait
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:844:42
+    |
+844 |             let groundwater_before_day = frame.groundwater.clone();
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `frame.groundwater`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#clone_on_copy
+    = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors
+
+COMMAND_EXIT=101

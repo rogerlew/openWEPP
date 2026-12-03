@@ -21,6 +21,7 @@ fn run_case(field_capacity_theta: f64, residual_theta: f64) -> DirectSubsurfaceC
     let identity = DirectRunIdentity::new(1, 1, 1, 1).expect("valid identity");
     let mut day = DirectDayFrame::seed(identity, 0, 0).expect("valid day");
     day.percolation_shadow_projection = Some(DirectPercolationShadowProjection {
+        interleaved_ledger: None,
         lane_index: 0,
         day_index: 0,
         soil_water_before_m: 2.0,

@@ -1,0 +1,53 @@
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.39s
+────────────
+ Nextest run ID b5e2e1e0-4987-4c21-8b39-8a23b480c0f0 with nextest profile: full
+    Starting 2405 tests across 214 binaries (33 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.053s] ( 884/2405) openwepp::pl14s_tier_a_candidate_emission_and_replay_contract simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage
+  stdout ───
+
+    running 1 test
+    test simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage ... FAILED
+
+    failures:
+
+    failures:
+        simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage' (3265674) panicked at tests/integration/pl14s_tier_a_candidate_emission_and_replay_contract.rs:372:6:
+    simimpl18 fixture run should execute: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=1 ofe=1 residual_mm=-0.5754190193819732 tolerance_mm=0.00000000001 gross_rm_mm=0.0000000008662176878559968 interception_mm=0 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 dp_mm=0 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=104.77411146217382 storage_after_mm=105.34953048242201" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 6 tests still running
+────────────
+     Summary [ 687.190s] 890/2405 tests run: 889 passed (3 slow), 1 failed, 33 skipped
+        FAIL [   0.053s] ( 884/2405) openwepp::pl14s_tier_a_candidate_emission_and_replay_contract simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage
+  stdout ───
+
+    running 1 test
+    test simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage ... FAILED
+
+    failures:
+
+    failures:
+        simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'simimpl18_contract_requires_cold_day_partition_zero_rm_and_runtime_snow_storage' (3265674) panicked at tests/integration/pl14s_tier_a_candidate_emission_and_replay_contract.rs:372:6:
+    simimpl18 fixture run should execute: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct publication sink failed: CLIHILL-E-011 runtime surface failure for mofe_identity: per-element residual exceeds TOL-WATBAL-007: day=1 ofe=1 residual_mm=-0.5754190193819732 tolerance_mm=0.00000000001 gross_rm_mm=0.0000000008662176878559968 interception_mm=0 frost_net_mm=0 frozen_before_mm=0 frozen_after_mm=0 watpdg_mm=0 dp_mm=0 incoming_surface_mm=0 incoming_lateral_mm=0 outgoing_surface_mm=0 outgoing_lateral_mm=0 storage_before_mm=104.77411146217382 storage_after_mm=105.34953048242201" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 1515/2405 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

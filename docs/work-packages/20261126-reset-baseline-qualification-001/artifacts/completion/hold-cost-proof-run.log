@@ -1,0 +1,16 @@
+
+running 1 test
+test direct_runtime::no_irs_cap::tests::no_irs_fixed_release_proof_cost ... scenario=daily_proof_cap batch=0 transactions=2000 wall_ns=4294676
+scenario=daily_proof_cap batch=1 transactions=2000 wall_ns=4261694
+scenario=daily_proof_cap batch=2 transactions=2000 wall_ns=4251456
+scenario=daily_proof_cap batch=3 transactions=2000 wall_ns=4259316
+scenario=daily_proof_cap batch=4 transactions=2000 wall_ns=4248129
+scenario=hourly_24_cap batch=0 transactions=2000 wall_ns=10163973
+scenario=hourly_24_cap batch=1 transactions=2000 wall_ns=10166113
+scenario=hourly_24_cap batch=2 transactions=2000 wall_ns=10288619
+scenario=hourly_24_cap batch=3 transactions=2000 wall_ns=10175576
+scenario=hourly_24_cap batch=4 transactions=2000 wall_ns=10225170
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 551 filtered out; finished in 0.07s
+

@@ -1,5 +1,8 @@
 use super::*;
-use crate::{DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs};
+use crate::{
+    DirectEvapotranspirationPmetInputs, DirectWb14HyetographInterval,
+    DirectWb14InfiltrationProducerInputs,
+};
 
 #[test]
 fn r4b_storage_reconciliation_consumes_r4a_q_and_shadow_projects() {
@@ -55,6 +58,77 @@ fn r4b_storage_reconciliation_consumes_r4a_q_and_shadow_projects() {
     assert_eq!(audit.downstream_operand_productions, 13);
     assert_eq!(audit.shadow_projections, 13);
     assert_eq!(audit.compatibility_edge_invocations, 0);
+}
+
+#[test]
+fn r4b_reconciles_explicit_pmet_storage_return_once_after_real_upstream_spans() {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let identity =
+        DirectRunIdentity::new(7, 2637, 1, 1).expect("valid direct span identity should construct");
+    let mut return_off = r4b_valid_day_with_explicit_pmet_return(identity, 0.0);
+    let mut return_on = r4b_valid_day_with_explicit_pmet_return(identity, 0.003);
+    for day in [&mut return_off, &mut return_on] {
+        day.interception_m = 0.002;
+        day.storage_reconciliation_inputs.interception_m = day.interception_m;
+    }
+
+    let off_layers_m = return_off
+        .evapotranspiration_compute
+        .layer_state_after_root_uptake
+        .iter()
+        .map(|layer| layer.theta_m)
+        .sum::<f64>();
+    let on_layers_m = return_on
+        .evapotranspiration_compute
+        .layer_state_after_root_uptake
+        .iter()
+        .map(|layer| layer.theta_m)
+        .sum::<f64>();
+    assert!(
+        ((on_layers_m - off_layers_m) - 0.003).abs() <= 1.0e-12,
+        "physical post-root storage delta must contain one explicit return"
+    );
+    assert_eq!(
+        return_off
+            .storage_reconciliation_inputs
+            .evapotranspiration_storage_return_m
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        return_on
+            .storage_reconciliation_inputs
+            .evapotranspiration_storage_return_m
+            .to_bits(),
+        0.003_f64.to_bits()
+    );
+    assert_eq!(
+        return_on.runoff_downstream_operands,
+        return_off.runoff_downstream_operands
+    );
+    let mut expected_return_on_inputs = return_off.storage_reconciliation_inputs;
+    expected_return_on_inputs.evapotranspiration_storage_return_m = 0.003;
+    assert_eq!(
+        return_on.storage_reconciliation_inputs, expected_return_on_inputs,
+        "only the explicitly produced return may differ before R4B"
+    );
+
+    return_off
+        .run_r4b_storage_reconciliation_span()
+        .expect("return-off R4B");
+    return_on
+        .run_r4b_storage_reconciliation_span()
+        .expect("return-on R4B");
+    assert!(
+        ((return_on.storage_reconciliation.storage_reconciled_m
+            - return_off.storage_reconciliation.storage_reconciled_m)
+            - 0.003)
+            .abs()
+            <= 1.0e-12,
+        "R4B reconciled-store delta must apply the return once"
+    );
 }
 
 fn assert_r4b_storage_result(
@@ -495,6 +569,7 @@ fn r4b_day_after_r4g(identity: DirectRunIdentity) -> DirectDayFrame {
 
 fn r4b_percolation_inputs() -> DirectPercolationInputs {
     DirectPercolationInputs {
+        water_balance_cadence: crate::DirectWaterBalanceCadence::Daily,
         soil_water_initial_m: 0.046_875,
         reconcile_legacy_soil_water_from_layers: false,
         same_pass_infiltration_m: 0.0,
@@ -590,9 +665,11 @@ fn r4b_evapotranspiration_compute_inputs() -> DirectEvapotranspirationComputeInp
         leaf_area_index: 0.0,
         canopy_height_m: 0.0,
         canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
         residue_interception_m: 0.0625,
         same_pass_infiltration_m: 0.0,
-        outside_water_depth_m: 0.0,
+        baseline_fin: None,
         root_depth_m: 0.0,
         plant_tolerance: 0.25,
         growth_context_required: false,
@@ -603,6 +680,21 @@ fn r4b_evapotranspiration_compute_inputs() -> DirectEvapotranspirationComputeInp
 }
 
 fn r4b_valid_day(identity: DirectRunIdentity) -> DirectDayFrame {
+    r4b_valid_day_with_pmet_storage_return(identity, None)
+}
+
+fn r4b_valid_day_with_explicit_pmet_return(
+    identity: DirectRunIdentity,
+    storage_return_m: f64,
+) -> DirectDayFrame {
+    r4b_valid_day_with_pmet_storage_return(identity, Some(storage_return_m))
+}
+
+#[allow(clippy::too_many_lines)]
+fn r4b_valid_day_with_pmet_storage_return(
+    identity: DirectRunIdentity,
+    storage_return_m: Option<f64>,
+) -> DirectDayFrame {
     let mut day =
         DirectDayFrame::seed(identity, 0, 0).expect("valid direct day frame should construct");
     day.forcing.precipitation_m = 0.25;
@@ -656,7 +748,14 @@ fn r4b_valid_day(identity: DirectRunIdentity) -> DirectDayFrame {
     day.evapotranspiration_inputs = DirectEvapotranspirationInputs {
         evapotranspiration_handoff_m: 0.0625,
     };
-    day.evapotranspiration_compute_inputs = r4b_evapotranspiration_compute_inputs();
+    let mut evapotranspiration = r4b_evapotranspiration_compute_inputs();
+    evapotranspiration.pmet =
+        storage_return_m.map(|storage_return_m| DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.0,
+            plant_transpiration_m: 0.0,
+            soil_evaporation_storage_return_m: storage_return_m,
+        });
+    day.evapotranspiration_compute_inputs = evapotranspiration;
     day.snow_coupling_inputs = DirectSnowCouplingInputs {
         snow_coupling_handoff_m: 0.125,
         ..DirectSnowCouplingInputs::zero()
@@ -682,6 +781,27 @@ fn r4b_valid_day(identity: DirectRunIdentity) -> DirectDayFrame {
         .expect("R4M upstream span should pass before R4B");
     day.run_r4n_surface_et_span()
         .expect("R4N surface upstream span should pass before R4O");
+    if storage_return_m.is_some() {
+        day.subsurface_compute_inputs.layers = day
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap
+            .iter()
+            .map(|layer| DirectSubsurfaceLayerInputs {
+                theta_m: layer.theta_m,
+                field_capacity_m: layer.field_capacity_m,
+                upper_limit_m: layer.upper_limit_m,
+                conductivity_m_s: layer.conductivity_m_s,
+                depth_m: layer.depth_m,
+                residual_theta: layer.residual_theta,
+                frozen_depth_m: layer.frozen_depth_m,
+                frozen_water_m: layer.frozen_water_m,
+                porosity: layer.porosity,
+                field_capacity_theta: layer.field_capacity_theta,
+                coca: layer.coca,
+                lateral_conductivity_m_s: layer.lateral_conductivity_m_s,
+            })
+            .collect();
+    }
     day.run_r4o_subsurface_compute_span()
         .expect("R4O upstream span should pass before R4N root uptake");
     day.run_r4n_root_uptake_span()

@@ -1,0 +1,54 @@
+[
+  {
+    "name": "final-focused",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "--test",
+      "infile_soil_parser_contract",
+      "--test",
+      "soilauth02_soil_producer_reconciliation_contract",
+      "--test",
+      "soilauth03_soil_producer_contract_drift_guards_contract",
+      "--test",
+      "auth07_fc_authority_cohort_contract",
+      "--test",
+      "auth11_required_suite_obligation_guards_contract"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+    "test_source_sha256": "50c72b01b80987942b1b76efc5ca99cf922e7946eee4dd981a95bd01b78c3ff9",
+    "source_unchanged": true,
+    "exit": 0,
+    "seconds": 2.085648536682129,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/final-focused.log"
+  },
+  {
+    "name": "rustfmt",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "rustfmt",
+      "--check",
+      "--edition",
+      "2024",
+      "tests/integration/infile_soil_parser_contract.rs"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+    "test_source_sha256": "50c72b01b80987942b1b76efc5ca99cf922e7946eee4dd981a95bd01b78c3ff9",
+    "source_unchanged": true,
+    "exit": 1,
+    "seconds": 1.1512985229492188,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/rustfmt.log"
+  }
+]

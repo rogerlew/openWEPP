@@ -1,0 +1,41 @@
+{
+  "source_commit": "8b079d2bf09a10ffa7caf3ee5ebc574e23e8129e",
+  "source_changes_after_freeze": false,
+  "checks": [
+    {
+      "argv": "cargo nextest run --workspace --profile full --no-fail-fast",
+      "log": "hourly-workspace-full-8b079d2bf.log",
+      "exit": 100,
+      "passed": 2464,
+      "failed": 2,
+      "skipped": 34,
+      "seconds": 758.672,
+      "run_id": "47d50daf-45f0-4009-8795-50d1f66ffc30"
+    },
+    {
+      "argv": "cargo nextest run -p openwepp-runner -p openwepp-hillslope-orchestrator --lib --profile full --no-fail-fast",
+      "log": "hourly-raw-prior-libs-final.log",
+      "exit": 0,
+      "passed": 706,
+      "skipped": 21
+    },
+    {
+      "argv": "cargo fmt --all --check",
+      "log": "hourly-raw-prior-fmt.log",
+      "exit": 0
+    },
+    {
+      "argv": "cargo clippy -p openwepp-runner -p openwepp-hillslope-orchestrator --all-targets -- -D warnings",
+      "log": "hourly-raw-prior-clippy.log",
+      "exit": 0
+    }
+  ],
+  "environment": {
+    "entry": "tools/dev/develop",
+    "heavy_guard": "tools/dev/heavy",
+    "CARGO_TARGET_DIR": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR": "/workdir/.cache/ow-cold",
+    "LD_LIBRARY_PATH_prefix": "/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib"
+  },
+  "qualification": "FAIL/HOLD; two unwaived regression blockers and inherited science admission failures; campaign 0/12"
+}

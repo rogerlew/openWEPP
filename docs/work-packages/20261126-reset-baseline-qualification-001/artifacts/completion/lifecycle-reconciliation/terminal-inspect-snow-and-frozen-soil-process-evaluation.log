@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "schema_version": 1,
+  "report_id": "snow-and-frozen-soil-process-evaluation",
+  "generation_id": "d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f",
+  "lifecycle": "DRAFT",
+  "science_root": "392a207213224c15af34dd4922321dfd3294acd65c6aa3db24aa2f5a8387bfee",
+  "communication_root": "165b881c884bb540a8de13f946fed33bcbed866548344a8e2a809cd7758af02f",
+  "attribution_root": "c05a07cb2f45d19fa7044e88206cc0c8a9ab5b54397de56e8de3ed101ebaf6a3",
+  "review_governance_root": "d1975e59596517ecb0268d6415aa5c18bc16ef40e5acc61b697d3ffd2026133c",
+  "content_review_subject_root": "ec211410a3d00d77d7e14db84ea74e38095fe2dfd7b2f50bcbfe4547bc20e5dd",
+  "finding_ledger_root": null,
+  "approval_lock_root": null,
+  "active_event_ids": [],
+  "invalidated_event_ids": [
+    "276e8109b84c04c321d945131e82eed6a8a126e923a71d156aace17ae2eb919d",
+    "280abe0783b37e691aa96f060b8b53b47152031c6fa8f4410727816a7f783e7d",
+    "54496bee31fb1120e7e7fbf93e6f878718333a6df2b0e9b7086f0af95d665ef8",
+    "57c395cf9cdfb90dbb17323dc97d2c8b1c337544abd67592d050d77b64dcdf09",
+    "721e38ad215b1ff748c7f2b837d104769ecae845f3560285638eb039d1d19eb6",
+    "abfccb371574165fee289a551520a562cbb70123eb2ef3d2a83a0be84a8a5e9a",
+    "adaebc9577f04440dbfde53998e057ecb7ca3ee10b3d92cfcb003e6569c2e780",
+    "cb3aaf08a4d55c975897cace5cf9a02893e31ed9b10b11d1c5d885b44836bcff",
+    "d9f97e92ce13481bfc2190ddf2e370d8c84e0abec1b7717305615a15017c55c2",
+    "e62c4ff396367a530dec5bf24a5d07dd48928d6e7bbde1f2de94e1b46b93a6f4",
+    "f7ab1b863de353e1c67d9e0485f0c48e6137f5fb0f0bc2045295f04629fce893",
+    "f857b6f266838d72f6059278e3d9591dd1c07e40871b9c57f2ffa3b03cae8116"
+  ]
+}
+
+--- stderr ---

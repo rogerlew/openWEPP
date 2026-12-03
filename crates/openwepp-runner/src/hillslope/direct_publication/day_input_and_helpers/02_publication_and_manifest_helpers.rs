@@ -145,10 +145,12 @@ fn build_streamed_direct_publication_manifest_provenance(
     HillslopeCliError,
 > {
     let facts = streamed_direct_publication_manifest_facts(summary)?;
-    Ok((
-        build_direct_publication_wb13_manifest_provenance(&facts)?,
-        build_direct_publication_mofe_hourly_carry_provenance(&facts),
-    ))
+    let mut wb13 = build_direct_publication_wb13_manifest_provenance(&facts)?;
+    wb13.transfer_identity_max_abs_mm = summary.transfer_identity_max_abs_mm;
+    wb13.per_element_identity_max_abs_mm = summary.per_element_identity_max_abs_mm;
+    wb13.aggregate_transfer_cancellation_max_abs_mm = summary.aggregate_transfer_cancellation_max_abs_mm;
+    wb13.hillslope_total_identity_max_abs_mm = summary.hillslope_total_identity_max_abs_mm;
+    Ok((wb13, build_direct_publication_mofe_hourly_carry_provenance(&facts)))
 }
 
 struct DirectPublicationManifestFacts<'a> {

@@ -1,7 +1,7 @@
 # Agent Guidance Map
 
 Status: Active
-Last updated: 2026-07-09
+Last updated: 2026-11-26
 
 This map makes repository instruction discovery cheap and explicit. Before
 editing, run:
@@ -76,6 +76,9 @@ The tool reports paths from root to nearest local instruction file.
 ## Current task first
 
 Start at docs/work-packages/active.md and the named package.md.
+For reset-era ecohydrology work, also read
+`docs/specifications/ecohydrology-incremental-delivery.md`; it distinguishes
+R0 baseline qualification from held successor stages and archived evidence.
 The common package guide routes each role; no blanket full-catalog bootstrap.
 Search exact scope, then expand explicitly when needed:
 

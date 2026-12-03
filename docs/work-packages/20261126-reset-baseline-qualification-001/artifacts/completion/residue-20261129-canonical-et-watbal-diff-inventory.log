@@ -1,0 +1,5 @@
+ .../science-contracts/contracts/SC-EVAP-001.md     | 57 +++++++++++++++-----
+ .../science-contracts/contracts/SC-WATBAL-001.md   | 60 ++++++++++++++--------
+ 2 files changed, 83 insertions(+), 34 deletions(-)
+docs/specifications/science-contracts/contracts/SC-EVAP-001.md
+docs/specifications/science-contracts/contracts/SC-WATBAL-001.md

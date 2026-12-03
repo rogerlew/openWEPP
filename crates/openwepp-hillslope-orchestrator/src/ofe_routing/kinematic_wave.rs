@@ -656,6 +656,59 @@ impl MassBalance {
     }
 }
 
+/// Accumulate an already evaluated source or boundary-flux contribution without changing its
+/// forcing sample or any solver state. The correction is run-local and is not
+/// a physical ledger term.
+fn accumulate_actual_flux_m2(sum_m2: &mut f64, compensation_m2: &mut f64, contribution_m2: f64) {
+    let adjusted_m2 = contribution_m2 - *compensation_m2;
+    let updated_m2 = *sum_m2 + adjusted_m2;
+    *compensation_m2 = (updated_m2 - *sum_m2) - adjusted_m2;
+    *sum_m2 = updated_m2;
+}
+
+/// Select one representable interval without exceeding the already selected
+/// CFL/window cap. Its duration is shared by physics, ledgers and clock users.
+fn represented_step_interval(
+    start_s: f64,
+    duration_limit_s: f64,
+    end_time_s: f64,
+    forcing_breakpoints_s: &[f64],
+) -> Result<(f64, f64), RoutingError> {
+    if !start_s.is_finite()
+        || start_s < 0.0
+        || !duration_limit_s.is_finite()
+        || duration_limit_s <= 0.0
+        || !end_time_s.is_finite()
+    {
+        return Err(RoutingError::CflViolation);
+    }
+    let mut end_s = start_s + duration_limit_s;
+    if !end_s.is_finite() || end_s <= start_s {
+        return Err(RoutingError::CflViolation);
+    }
+    if end_s - start_s > duration_limit_s {
+        // Positive finite endpoints have monotonically ordered IEEE-754 bit
+        // patterns. The predecessor respects the cap without an MSRV change.
+        end_s = f64::from_bits(end_s.to_bits() - 1);
+    }
+    let duration_s = end_s - start_s;
+    if !start_s.is_finite()
+        || !end_s.is_finite()
+        || !duration_s.is_finite()
+        || !duration_limit_s.is_finite()
+        || duration_s <= 0.0
+        || duration_s > duration_limit_s
+        || end_s > end_time_s
+        || (start_s + duration_s).to_bits() != end_s.to_bits()
+        || forcing_breakpoints_s
+            .iter()
+            .any(|boundary| *boundary > start_s && *boundary < end_s)
+    {
+        return Err(RoutingError::CflViolation);
+    }
+    Ok((end_s, duration_s))
+}
+
 /// Result of a solver run.
 #[derive(Debug, Clone)]
 pub struct RoutingResult {
@@ -1324,6 +1377,9 @@ impl KinematicWaveSolver {
         q_up: f64,
         forcing: &Forcing<'_>,
         mass: &mut MassBalance,
+        rainfall_excess_compensation_m2: &mut f64,
+        outflow_compensation_m2: &mut f64,
+        scheme_outflow_compensation_m2: &mut f64,
         trace_enabled: bool,
     ) -> Result<(f64, f64, f64, Option<KinematicWaveStepTraceRecord>), RoutingError> {
         let n = self.mesh.cell_count();
@@ -1422,14 +1478,27 @@ impl KinematicWaveSolver {
         // discharges their mean.
         let outflow_actual_m2 = 0.5 * (stages.pred_out_face + stages.corr_out_face) * dt;
         mass.inflow_m2 += q_up * dt;
-        mass.rainfall_excess_m2 += self.scratch.v.iter().sum::<f64>() * dx * dt;
-        mass.outflow_m2 += outflow_actual_m2;
+        let rainfall_excess_step_m2 = self.scratch.v.iter().sum::<f64>() * dx * dt;
+        accumulate_actual_flux_m2(
+            &mut mass.rainfall_excess_m2,
+            rainfall_excess_compensation_m2,
+            rainfall_excess_step_m2,
+        );
+        accumulate_actual_flux_m2(
+            &mut mass.outflow_m2,
+            outflow_compensation_m2,
+            outflow_actual_m2,
+        );
         mass.positivity_clamp_m2 += clamp_injected_m2;
         // Scheme-actual diagnostics coincide with the booked ledger by
         // construction post-rev-24; kept as the booked-equals-actual
         // identity surface (`INV-OFEROUTE-006` rev 24 tests).
         mass.scheme_inflow_m2 += q_up * dt;
-        mass.scheme_outflow_m2 += outflow_actual_m2;
+        accumulate_actual_flux_m2(
+            &mut mass.scheme_outflow_m2,
+            scheme_outflow_compensation_m2,
+            outflow_actual_m2,
+        );
         mass.tvd_boundary_leak_m2 += tvd_leak_m2;
 
         let step_trace = trace_enabled.then(|| KinematicWaveStepTraceRecord {
@@ -1446,7 +1515,7 @@ impl KinematicWaveSolver {
                 }
             },
             q_up_m2_s: q_up,
-            source_m2: self.scratch.v.iter().sum::<f64>() * dx * dt,
+            source_m2: rainfall_excess_step_m2,
             upstream_inflow_m2: q_up * dt,
             outflow_m2: outflow_actual_m2,
             storage_before_m2,
@@ -1601,6 +1670,9 @@ impl KinematicWaveSolver {
         let storage_initial = self.total_storage_m2();
         self.max_tv_increase_m = 0.0;
         let mut mass = MassBalance::default();
+        let mut rainfall_excess_compensation_m2 = 0.0_f64;
+        let mut outflow_compensation_m2 = 0.0_f64;
+        let mut scheme_outflow_compensation_m2 = 0.0_f64;
         let mut recorder = BinRecorder::new(sample_dt_s, end_time_s);
         let mut t = 0.0_f64;
         let mut peak = 0.0_f64;
@@ -1659,7 +1731,9 @@ impl KinematicWaveSolver {
                 profile::end_solver_cfl(cfl_span);
                 return Err(RoutingError::CflViolation);
             }
-            // CFL evidence at the chosen dt (true celerity, rev 24).
+            let (step_end_s, dt) =
+                represented_step_interval(t, dt, end_time_s, forcing_breakpoints_s)?;
+            // CFL evidence at the represented physical dt (true celerity, rev 24).
             let step_max_courant = if max_celerity <= 0.0 {
                 0.0
             } else {
@@ -1694,11 +1768,14 @@ impl KinematicWaveSolver {
                 q_up,
                 forcing,
                 &mut mass,
+                &mut rainfall_excess_compensation_m2,
+                &mut outflow_compensation_m2,
+                &mut scheme_outflow_compensation_m2,
                 trace_steps,
             )?;
             profile::end_solver_step(step_span);
             profile::count_solver_steps(1);
-            t += dt;
+            t = step_end_s;
             if let (Some(records), Some(record)) = (&mut step_trace, trace_record) {
                 records.push(record);
             }
@@ -1979,6 +2056,107 @@ mod tests {
         };
         assert_eq!(mass.residual_m2().to_bits(), 0.25_f64.to_bits());
         assert_eq!(mass.conservation_residual_m2().to_bits(), 0.5_f64.to_bits());
+    }
+
+    #[test]
+    fn represented_interval_preserves_caps_and_rejects_unrepresentable_progress() {
+        let start = 10_000.1;
+        let cap = 0.1;
+        let (end, dt) =
+            represented_step_interval(start, cap, 10_001.0, &[]).expect("represented interval");
+        assert!(dt > 0.0 && dt <= cap);
+        assert_eq!((end - start).to_bits(), dt.to_bits());
+        assert_eq!((start + dt).to_bits(), end.to_bits());
+        assert!(
+            represented_step_interval(9_007_199_254_740_992.0, 0.25, 9_007_199_254_740_994.0, &[])
+                .is_err()
+        );
+        assert!(represented_step_interval(0.0, 1.0, 0.5, &[]).is_err());
+        assert!(
+            represented_step_interval(0.0, 0.1, 1.0, &[1.0e-13]).is_err(),
+            "a close future breakpoint cannot be straddled"
+        );
+        let (end, dt) = represented_step_interval(0.25, 0.75, 1.0, &[1.0]).expect("exact cutoff");
+        assert_eq!(end.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(dt.to_bits(), 0.75_f64.to_bits());
+    }
+
+    #[test]
+    fn represented_intervals_share_physics_trace_and_partial_bin_boundaries() {
+        let mesh = KinematicWaveMesh::uniform(10.0, 10, CellParameters::bare(0.5, 500.0));
+        let excess = |_cell: usize, time: f64| if time < 1.3 { 1.0e-4 } else { 0.0 };
+        let inflow = |_time: f64| 0.0;
+        let intensity = |_time: f64| 1.0e-4;
+        let forcing = Forcing {
+            rainfall_excess_m_s: &excess,
+            upstream_inflow_m2_s: &inflow,
+            rainfall_intensity_m_s: &intensity,
+        };
+        let run = |trace| {
+            KinematicWaveSolver::new(mesh.clone())
+                .run_with_options_and_step_trace(&forcing, None, &[1.3], 12.25, 1.3, 0.17, trace)
+                .expect("bounded noninteger intervals and partial final bin")
+        };
+        let traced = run(true);
+        let plain = run(false);
+        assert_eq!(
+            traced.mass_balance.outflow_m2.to_bits(),
+            traced.mass_balance.scheme_outflow_m2.to_bits()
+        );
+        assert_eq!(
+            traced.mass_balance.outflow_m2.to_bits(),
+            plain.mass_balance.outflow_m2.to_bits()
+        );
+        assert_eq!(
+            traced.mass_balance.rainfall_excess_m2.to_bits(),
+            plain.mass_balance.rainfall_excess_m2.to_bits()
+        );
+        assert_eq!(
+            traced.mass_balance.storage_change_m2.to_bits(),
+            plain.mass_balance.storage_change_m2.to_bits()
+        );
+        assert_eq!(traced.outlet_bin_outflow_m2, plain.outlet_bin_outflow_m2);
+        assert!(
+            (traced.outlet_bin_outflow_m2.iter().sum::<f64>() - traced.mass_balance.outflow_m2)
+                .abs()
+                < 1.0e-14
+        );
+        assert!((traced.mass_balance.rainfall_excess_m2 - 1.3e-3).abs() < 1.0e-15);
+        let mut prior_end: f64 = 0.0;
+        for step in traced.step_trace.as_ref().expect("trace") {
+            assert_eq!(step.t_start_s.to_bits(), prior_end.to_bits());
+            assert_eq!(
+                step.dt_s.to_bits(),
+                (step.t_end_s - step.t_start_s).to_bits()
+            );
+            assert!(step.dt_s > 0.0 && step.dt_s <= 0.17);
+            assert!(!(step.t_start_s < 1.3 && step.t_end_s > 1.3));
+            prior_end = step.t_end_s;
+        }
+        assert_eq!(prior_end.to_bits(), 12.25_f64.to_bits());
+    }
+
+    #[test]
+    fn actual_flux_ledger_compensation_retains_small_contributions_and_resets() {
+        let contributions = [1.0_f64, f64::EPSILON / 2.0, f64::EPSILON / 2.0];
+        let sequential = contributions.iter().copied().sum::<f64>();
+        assert_eq!(sequential.to_bits(), 1.0_f64.to_bits());
+
+        let mut total_m2 = 0.0;
+        let mut compensation_m2 = 0.0;
+        for contribution_m2 in contributions {
+            accumulate_actual_flux_m2(&mut total_m2, &mut compensation_m2, contribution_m2);
+        }
+        assert_eq!(total_m2.to_bits(), (1.0_f64 + f64::EPSILON).to_bits());
+
+        let mut next_run_total_m2 = 0.0;
+        let mut next_run_compensation_m2 = 0.0;
+        accumulate_actual_flux_m2(
+            &mut next_run_total_m2,
+            &mut next_run_compensation_m2,
+            contributions[0],
+        );
+        assert_eq!(next_run_total_m2.to_bits(), contributions[0].to_bits());
     }
 
     #[test]
@@ -2389,12 +2567,29 @@ mod tests {
             rainfall_intensity_m_s: &intensity,
         };
         let mut mass = MassBalance::default();
+        let mut rainfall_excess_compensation_m2 = 0.0;
+        let mut outflow_compensation_m2 = 0.0;
+        let mut scheme_outflow_compensation_m2 = 0.0;
         let storage_initial = solver.total_storage_m2();
 
         solver
-            .step(0, 0.0, 1.0, 0.0, 0, 0.0, &forcing, &mut mass, false)
+            .step(
+                0,
+                0.0,
+                1.0,
+                0.0,
+                0,
+                0.0,
+                &forcing,
+                &mut mass,
+                &mut rainfall_excess_compensation_m2,
+                &mut outflow_compensation_m2,
+                &mut scheme_outflow_compensation_m2,
+                false,
+            )
             .expect("limited step");
         mass.storage_change_m2 = solver.total_storage_m2() - storage_initial;
+        assert_eq!(mass.outflow_m2.to_bits(), mass.scheme_outflow_m2.to_bits());
 
         assert!(
             mass.positivity_clamp_m2 <= 1.0e-18,

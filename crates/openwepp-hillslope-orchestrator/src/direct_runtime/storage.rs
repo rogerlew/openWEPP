@@ -339,16 +339,7 @@ fn r7h_storage_trace_allows(config: &R7hStorageTraceConfig, day_frame: &DirectDa
 }
 
 fn r7h_storage_append_trace_line(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
-    }
+    super::append_direct_trace(path, line);
 }
 
 impl DirectDayFrame {
@@ -1083,13 +1074,6 @@ impl DirectDayFrame {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectStorageInputInputs {
     pub precip_input_handoff_m: Option<f64>,
 }
@@ -1153,13 +1137,6 @@ pub struct DirectStorageInputShadowProjection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectDeepSeepageInputs {
     pub deep_seepage_handoff_m: f64,
 }
@@ -1217,13 +1194,6 @@ pub struct DirectDeepSeepageShadowProjection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectSubsurfaceLossInputs {
     pub subsurface_loss_handoff_m: f64,
 }
@@ -1281,13 +1251,6 @@ pub struct DirectSubsurfaceLossShadowProjection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectEvapotranspirationInputs {
     pub evapotranspiration_handoff_m: f64,
 }
@@ -1345,13 +1308,6 @@ pub struct DirectEvapotranspirationShadowProjection {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectSnowCouplingInputs {
     pub snow_coupling_handoff_m: f64,
     pub snow_state_projected: bool,
@@ -1592,13 +1548,6 @@ impl DirectSnowCouplingShadowProjection {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectStorageReconciliationInputs {
     pub storage_initial_m: f64,
     pub precip_input_m: f64,

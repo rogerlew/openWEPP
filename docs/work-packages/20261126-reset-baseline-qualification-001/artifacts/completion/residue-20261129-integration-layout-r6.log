@@ -1,0 +1,88 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+────────────
+ Nextest run ID 7bc5c47c-4388-4b94-ad5f-a9092e102ee7 with nextest profile: default
+    Starting 4 tests across 1 binary (503 tests skipped)
+        FAIL [   0.004s] (2/4) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers' (326361) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:311:10:
+    typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 2 tests still running
+        FAIL [   0.005s] (4/4) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias' (326363) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:271:10:
+    direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 4 tests run: 2 passed, 2 failed, 503 skipped
+        FAIL [   0.004s] (2/4) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6f_publication_capture_accepts_typed_process_inputs_and_carries_layers' (326361) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:311:10:
+    typed direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 1, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (4/4) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+  stdout ───
+
+    running 1 test
+    test tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias ... FAILED
+
+    failures:
+
+    failures:
+        tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 506 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::tests_mod::direct_runtime::r6a_publication_capture_records_run_bound_rows_without_publication_alias' (326363) panicked at crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime.rs:271:10:
+    direct publication capture should execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime upstream span residue cv producer snapshot must execute before this span" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

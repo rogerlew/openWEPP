@@ -1,0 +1,12 @@
+{"cwd": "/workdir/openWEPP-ecohydrology-reset", "base": "b6a3f1d14", "argv": ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "tools/dev/heavy", "cargo", "nextest", "run", "--test", "auth05_level4_constitutive_authority_hardening_contract", "--test", "auth06_fixture_provenance_hash_enforcement_contract", "--test", "auth07_fc_authority_cohort_contract", "--test", "auth11_required_suite_obligation_guards_contract", "--test", "soilauth03_soil_producer_contract_drift_guards_contract"]}
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+────────────
+ Nextest run ID c76cc063-166d-4ff2-9e8c-3c106d7784bb with nextest profile: default
+    Starting 15 tests across 5 binaries
+────────────
+     Summary [   0.025s] 15 tests run: 15 passed, 0 skipped

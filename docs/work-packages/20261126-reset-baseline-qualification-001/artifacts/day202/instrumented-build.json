@@ -1,0 +1,11 @@
+{
+  "base": "60969e992aaacb52ffff1db206d14e96babb2674",
+  "patch_sha256": "bf45d839096d6289ef84829f058d11a01b928a5b37991dc4b33c7472ed6ece23",
+  "executable_sha256": "0d0076a4d6297c6445c7caeb2cb0e52879332c5a4c312664491266616f615433",
+  "executable": "/workdir/.cache/openwepp/r0-day202-diagnostic-60969e992/instrumented-erod16-test",
+  "target": "/workdir/.cache/openwepp/targets/day202-diagnostic-60969e992",
+  "test": "erod16_wave1_continuity_conserves_on_mckenzie_clay_loam_storm_forcing",
+  "invocations_allowed": 1,
+  "diagnostic_channel": "stderr",
+  "publication_behavior": "unchanged"
+}

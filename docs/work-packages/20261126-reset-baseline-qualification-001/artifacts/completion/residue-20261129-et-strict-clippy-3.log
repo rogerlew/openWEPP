@@ -1,0 +1,46 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/03_tests.rs:531:9
+    |
+465 |       ) -> f64 {
+    |            --- expected `f64` because of return type
+...
+531 | /         (
+532 | |             (etorc * etks * kcbadj * (1.0 - (-0.45 * lai).exp()) * 0.001).max(0.0),
+533 | |             etks,
+534 | |             etks_unity_branch,
+535 | |         )
+    | |_________^ expected `f64`, found `(f64, f64, bool)`
+    |
+    = note: expected type `f64`
+              found tuple `(f64, f64, bool)`
+
+error[E0425]: cannot find function `independently_reconstruct_pmet_ep` in this scope
+   --> crates/openwepp-runner/src/hillslope/03_tests.rs:596:78
+    |
+596 |         let (expected_same_day, same_day_etks, same_day_etks_unity_branch) = independently_reconstruct_pmet_ep(
+    |                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/03_tests.rs:602:13
+    |
+602 |           let (prior_surface_seed, _prior_etks, _prior_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
+    |  _____________^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^___-
+    | |             |
+    | |             expected `f64`, found `(_, _, _)`
+603 | |             &direct_builder, &direct_frame, &forcing, &calendar,
+604 | |             direct_et.residue_interception_m,
+605 | |             (pre_growth_surface.leaf_area_index, pre_growth_surface.root_depth_m),
+606 | |         );
+    | |_________- this expression has type `f64`
+    |
+    = note: expected type `f64`
+              found tuple `(_, _, _)`
+
+Some errors have detailed explanations: E0308, E0425.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `openwepp-runner` (lib test) due to 3 previous errors

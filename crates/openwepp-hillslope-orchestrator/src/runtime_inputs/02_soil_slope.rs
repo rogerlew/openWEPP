@@ -83,6 +83,9 @@ pub struct TypedSoilWb11RuntimeProjection {
     pub profile_fc_store_mm: Option<f64>,
     pub profile_wp_store_mm: Option<f64>,
     pub profile_fc_tail_mm: Option<f64>,
+    /// `Some` only for the admitted startup TILAGE route; this preserves the
+    /// parsed/SCON-selected FROSTN dispatch control separately from WINTER.
+    pub startup_frost_dispatch_enabled: Option<bool>,
     pub layers: Vec<TypedSoilWb11LayerRuntimeProjection>,
 }
 
@@ -161,6 +164,281 @@ enum FcWpRockMultiplierPolicy {
 const WB13_PROFILE_LAYER_THICKNESS_M: f64 = 0.2;
 const LEGACY_INPUT_DELTA_EPS_M: f64 = 0.001;
 const PROFILE_FC_TAIL_TOLERANCE_MM: f64 = 1.0e-9;
+/// `scon.for` conductivity-estimation cutoff for `solwpv >= 2006`.
+pub const STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H: f64 = 0.000_000_108_01;
+
+/// Whether the normalized conductivity proves the legacy SCON estimation
+/// override is absent for the given soil-version lineage.
+#[must_use]
+pub fn startup_scon_conductivity_estimation_is_absent(solwpv: f64, ssc_m_s: f64) -> bool {
+    if !solwpv.is_finite() {
+        return false;
+    }
+    let ssc_mm_h = ssc_m_s * 3.6e6;
+    ssc_mm_h.is_finite()
+        && if solwpv >= 2006.0 {
+            ssc_mm_h > STARTUP_SCON_CONDUCTIVITY_ESTIMATION_CUTOFF_MM_H
+        } else {
+            ssc_mm_h >= 0.0701
+        }
+}
+
+/// Immutable INPUT-normalized source layer retained for default-startup TILAGE.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StartupSoilSourceLayer {
+    pub bottom_depth_m: f64,
+    pub thickness_m: f64,
+    pub sand_fraction: f64,
+    pub clay_fraction: f64,
+    pub orgmat_fraction: f64,
+    pub theta_field_capacity: f64,
+    pub theta_residual: f64,
+    pub rock_fraction: f64,
+    pub cec_meq_100g: f64,
+    pub bulk_density_kg_m3: f64,
+    pub unfrozen_ssc_m_s: f64,
+    /// INPUT-normalized horizontal conductivity (`ui_ssh`), retained apart
+    /// from vertical SCON/INFPAR conductivity through default TILAGE.
+    pub lateral_ssh_m_s: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct StartupTillageGridInput {
+    pub normalized_source_layers: Vec<StartupSoilSourceLayer>,
+    pub parsed_ksflag: i32,
+    pub solwpv: i32,
+    pub startup_tillage_depths_m: Option<(f64, f64)>,
+    pub single_ofe: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StartupSimulationLayer {
+    pub source_layer_index: usize,
+    pub bottom_depth_m: f64,
+    pub thickness_m: f64,
+    pub sand_fraction: f64,
+    pub clay_fraction: f64,
+    pub orgmat_fraction: f64,
+    pub theta_field_capacity: f64,
+    pub theta_residual: f64,
+    pub rock_fraction: f64,
+    pub cec_meq_100g: f64,
+    pub bulk_density_kg_m3: f64,
+    pub unfrozen_ssc_m_s: f64,
+    pub lateral_ssh_m_s: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct StartupSimulationGrid {
+    pub layers: Vec<StartupSimulationLayer>,
+}
+#[derive(Clone, Debug, PartialEq)]
+pub struct StartupSourceGrid {
+    pub layers: Vec<StartupSoilSourceLayer>,
+}
+#[derive(Clone, Debug, PartialEq)]
+pub struct StartupTillageGridOutput {
+    pub source_grid: StartupSourceGrid,
+    pub pre_scon_simulation_grid: StartupSimulationGrid,
+    pub effective_ksflag: i32,
+    pub frost_dispatch_enabled: bool,
+    pub snow_dispatch_remains_independent: bool,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum StartupTillageGridError {
+    UnsupportedSelectedStartupMode,
+    InvalidKsflag { value: i32 },
+    InvalidNormalizedSourceGrid { layer_index: usize },
+    InvalidLateralConductivity { layer_index: usize },
+    UnsupportedStartupTillage { depths_m: Option<(f64, f64)> },
+    UnsupportedSconConductivityEstimation { layer_index: usize },
+    UnsupportedMultiOfe,
+    InvalidSconCorrection { layer_index: usize },
+}
+
+/// Project the admitted single-OFE default INPUT -> TILAGE -> SCON startup subset.
+#[allow(clippy::too_many_lines)]
+pub fn project_default_startup_tillage_grid(
+    input: StartupTillageGridInput,
+) -> Result<StartupTillageGridOutput, StartupTillageGridError> {
+    if !matches!(input.parsed_ksflag, 0 | 1) {
+        return Err(StartupTillageGridError::InvalidKsflag {
+            value: input.parsed_ksflag,
+        });
+    }
+    if !input.single_ofe {
+        return Err(StartupTillageGridError::UnsupportedMultiOfe);
+    }
+    if input.startup_tillage_depths_m != Some((0.1, 0.2)) {
+        return Err(StartupTillageGridError::UnsupportedStartupTillage {
+            depths_m: input.startup_tillage_depths_m,
+        });
+    }
+    let mut prior_bottom = 0.0_f64;
+    for (position, layer) in input.normalized_source_layers.iter().enumerate() {
+        let index = position + 1;
+        let finite = [
+            layer.bottom_depth_m,
+            layer.thickness_m,
+            layer.sand_fraction,
+            layer.clay_fraction,
+            layer.orgmat_fraction,
+            layer.theta_field_capacity,
+            layer.theta_residual,
+            layer.rock_fraction,
+            layer.cec_meq_100g,
+            layer.bulk_density_kg_m3,
+            layer.unfrozen_ssc_m_s,
+        ]
+        .into_iter()
+        .all(f64::is_finite);
+        let scale = layer
+            .bottom_depth_m
+            .abs()
+            .max(prior_bottom.abs())
+            .max(layer.thickness_m.abs());
+        let accumulation = prior_bottom + layer.thickness_m;
+        let cumulative_ok = accumulation.is_finite()
+            && 16.0_f64
+                .mul_add(startup_binary64_ulp_m(scale), 0.0)
+                .is_finite()
+            && (layer.bottom_depth_m - accumulation).abs() <= 16.0 * startup_binary64_ulp_m(scale);
+        if !finite
+            || layer.thickness_m.to_bits() != 0.2_f64.to_bits()
+            || !cumulative_ok
+            || layer.bottom_depth_m <= prior_bottom
+        {
+            return Err(StartupTillageGridError::InvalidNormalizedSourceGrid {
+                layer_index: index,
+            });
+        }
+        if !layer.lateral_ssh_m_s.is_finite() || layer.lateral_ssh_m_s <= 0.0 {
+            return Err(StartupTillageGridError::InvalidLateralConductivity { layer_index: index });
+        }
+        if !startup_scon_conductivity_estimation_is_absent(
+            f64::from(input.solwpv),
+            layer.unfrozen_ssc_m_s,
+        ) {
+            return Err(
+                StartupTillageGridError::UnsupportedSconConductivityEstimation {
+                    layer_index: index,
+                },
+            );
+        }
+        prior_bottom = layer.bottom_depth_m;
+    }
+    if input.normalized_source_layers.is_empty() {
+        return Err(StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 });
+    }
+    let mut simulation = Vec::with_capacity(input.normalized_source_layers.len() + 1);
+    for (thickness_m, bottom_depth_m) in [
+        (0.1, 0.1),
+        (0.1, input.normalized_source_layers[0].bottom_depth_m),
+    ] {
+        simulation.push(startup_simulation_layer(
+            1,
+            input.normalized_source_layers[0],
+            thickness_m,
+            bottom_depth_m,
+        ));
+    }
+    for (position, source) in input
+        .normalized_source_layers
+        .iter()
+        .copied()
+        .enumerate()
+        .skip(1)
+    {
+        simulation.push(startup_simulation_layer(
+            position + 1,
+            source,
+            source.thickness_m,
+            source.bottom_depth_m,
+        ));
+    }
+    // Validate that SCON can correct every simulation interval here.  Storage
+    // remains exclusively owned by the runner's WB11 seed projector.
+    let _ = startup_corrected_simulation_layers(&simulation)?;
+    Ok(StartupTillageGridOutput {
+        source_grid: StartupSourceGrid {
+            layers: input.normalized_source_layers,
+        },
+        pre_scon_simulation_grid: StartupSimulationGrid { layers: simulation },
+        effective_ksflag: input.parsed_ksflag,
+        frost_dispatch_enabled: input.parsed_ksflag == 1,
+        snow_dispatch_remains_independent: true,
+    })
+}
+
+fn startup_binary64_ulp_m(magnitude: f64) -> f64 {
+    debug_assert!(magnitude.is_finite() && magnitude >= 0.0);
+    if magnitude == 0.0 || magnitude < f64::MIN_POSITIVE {
+        f64::from_bits(1)
+    } else {
+        let exponent = ((magnitude.to_bits() >> 52) & 0x7ff) as i32 - 1023;
+        2.0_f64.powi(exponent - 52)
+    }
+}
+
+fn startup_simulation_layer(
+    source_layer_index: usize,
+    source: StartupSoilSourceLayer,
+    thickness_m: f64,
+    bottom_depth_m: f64,
+) -> StartupSimulationLayer {
+    StartupSimulationLayer {
+        source_layer_index,
+        bottom_depth_m,
+        thickness_m,
+        sand_fraction: source.sand_fraction,
+        clay_fraction: source.clay_fraction,
+        orgmat_fraction: source.orgmat_fraction,
+        theta_field_capacity: source.theta_field_capacity,
+        theta_residual: source.theta_residual,
+        rock_fraction: source.rock_fraction,
+        cec_meq_100g: source.cec_meq_100g,
+        bulk_density_kg_m3: source.bulk_density_kg_m3,
+        unfrozen_ssc_m_s: source.unfrozen_ssc_m_s,
+        lateral_ssh_m_s: source.lateral_ssh_m_s,
+    }
+}
+
+fn startup_corrected_simulation_layers(
+    simulation: &[StartupSimulationLayer],
+) -> Result<Vec<PrimaryWb11LayerRuntimeSymbols>, StartupTillageGridError> {
+    let mut layers = Vec::with_capacity(simulation.len());
+    for (position, layer) in simulation.iter().copied().enumerate() {
+        let corrected = legacy_correct_layer_moisture(LegacySoilLayerExpanded {
+            thickness_m: layer.thickness_m,
+            bulk_density_kg_m3: layer.bulk_density_kg_m3,
+            thetfc: layer.theta_field_capacity,
+            thetdr: layer.theta_residual,
+            sand: layer.sand_fraction,
+            clay: layer.clay_fraction,
+            orgmat: layer.orgmat_fraction,
+            cec: layer.cec_meq_100g,
+            rfg: layer.rock_fraction,
+            fc_wp_rock_multiplier_policy: FcWpRockMultiplierPolicy::ApplyToMeasuredFcWp,
+        })
+        .ok_or(StartupTillageGridError::InvalidSconCorrection {
+            layer_index: position + 1,
+        })?;
+        layers.push(PrimaryWb11LayerRuntimeSymbols {
+            solthk_m: layer.bottom_depth_m,
+            dg_m: layer.thickness_m,
+            porosity: corrected.porosity,
+            cpm: corrected.cpm,
+            coca: corrected.coca,
+            bulk_density_kg_m3: corrected.bulk_density_kg_m3,
+            thetfc: corrected.thetfc,
+            thetdr: corrected.thetdr,
+            ssc_m_s: layer.unfrozen_ssc_m_s,
+            lateral_ssh_m_s: layer.lateral_ssh_m_s,
+        });
+    }
+    Ok(layers)
+}
 
 /// Project typed static WB11/WB18/WB19 soil seed values from parsed soil input.
 ///
@@ -216,24 +494,27 @@ pub fn project_typed_soil_wb11_runtime(
     let primary_wb11_layers =
         compute_normalized_wb11_primary_layer_runtime_symbols(primary_ofe, 1, soil.datver)?;
     let profile_fc_tail_mm = if let Some(profile_symbols) = profile_symbols {
-        let layer_fc_store_mm = aggregate_profile_fc_store_mm_from_primary_wb11_layers(
-            &primary_wb11_layers,
-        );
+        let layer_fc_store_mm =
+            aggregate_profile_fc_store_mm_from_primary_wb11_layers(&primary_wb11_layers);
         let mut tail_mm = profile_symbols.fc_store - layer_fc_store_mm;
         if !tail_mm.is_finite() {
-            return Err(HillslopeRuntimeInputError::NonFiniteProfileFcTailContribution {
-                ofe_index: 1,
-                value_mm: tail_mm,
-            });
+            return Err(
+                HillslopeRuntimeInputError::NonFiniteProfileFcTailContribution {
+                    ofe_index: 1,
+                    value_mm: tail_mm,
+                },
+            );
         }
         if tail_mm < 0.0 {
             if tail_mm >= -PROFILE_FC_TAIL_TOLERANCE_MM {
                 tail_mm = 0.0;
             } else {
-                return Err(HillslopeRuntimeInputError::NegativeProfileFcTailContribution {
-                    ofe_index: 1,
-                    value_mm: tail_mm,
-                });
+                return Err(
+                    HillslopeRuntimeInputError::NegativeProfileFcTailContribution {
+                        ofe_index: 1,
+                        value_mm: tail_mm,
+                    },
+                );
             }
         }
         Some(tail_mm)
@@ -301,8 +582,95 @@ pub fn project_typed_soil_wb11_runtime(
         profile_fc_store_mm: profile_symbols.map(|profile| profile.fc_store),
         profile_wp_store_mm: profile_symbols.map(|profile| profile.wp_store),
         profile_fc_tail_mm,
+        startup_frost_dispatch_enabled: None,
         layers,
     })
+}
+
+/// Construct the admitted post-TILAGE simulation grid and correct it through
+/// the same SCON correction helper used by the normalized compatibility path.
+/// The returned projection deliberately contains no storage: WB11's existing
+/// initial-storage projector is the sole owner of `st(i)`/`soilw(i)` seeding.
+pub fn project_default_startup_tillage_soil_wb11_runtime(
+    soil: &SoilProfile,
+    startup_tillage_depths_m: Option<(f64, f64)>,
+) -> Result<TypedSoilWb11RuntimeProjection, StartupTillageGridError> {
+    if !matches!(soil.datver, SoilDatver::V9002) {
+        return Err(StartupTillageGridError::UnsupportedSelectedStartupMode);
+    }
+    let primary_ofe = soil
+        .ofes
+        .first()
+        .ok_or(StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 })?;
+    let seeds = collect_legacy_soil_layer_seeds(primary_ofe, 1, soil.datver)
+        .map_err(|_| StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 })?;
+    let raw_layers = legacy_expand_soil_layers_to_200mm(&seeds)
+        .ok_or(StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 })?;
+    let conductivities = compute_normalized_conductivity_runtime_symbols(primary_ofe, &seeds, 1)
+        .map_err(|_| StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 })?;
+    if raw_layers.len() != conductivities.len() {
+        return Err(StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 });
+    }
+    let mut bottom_depth_m = 0.0;
+    let normalized_source_layers = raw_layers
+        .into_iter()
+        .zip(conductivities)
+        .map(|(raw, conductivity)| {
+            bottom_depth_m += raw.thickness_m;
+            StartupSoilSourceLayer {
+                bottom_depth_m,
+                thickness_m: raw.thickness_m,
+                sand_fraction: raw.sand,
+                clay_fraction: raw.clay,
+                orgmat_fraction: raw.orgmat,
+                theta_field_capacity: raw.thetfc,
+                theta_residual: raw.thetdr,
+                rock_fraction: raw.rfg,
+                cec_meq_100g: raw.cec,
+                bulk_density_kg_m3: raw.bulk_density_kg_m3,
+                unfrozen_ssc_m_s: conductivity.ssc_m_s,
+                lateral_ssh_m_s: conductivity.lateral_ssh_m_s,
+            }
+        })
+        .collect();
+    let startup = project_default_startup_tillage_grid(StartupTillageGridInput {
+        normalized_source_layers,
+        parsed_ksflag: i32::from(soil.ksflag),
+        solwpv: 9002,
+        startup_tillage_depths_m,
+        single_ofe: soil.ntemp == 1 && soil.ofes.len() == 1,
+    })?;
+    let corrected = startup_corrected_simulation_layers(&startup.pre_scon_simulation_grid.layers)?;
+    let mut projection = project_typed_soil_wb11_runtime(soil)
+        .map_err(|_| StartupTillageGridError::InvalidNormalizedSourceGrid { layer_index: 1 })?;
+    projection.layers = corrected.into_iter().map(Into::into).collect();
+    projection.nsl = projection.layers.len();
+    projection.solthk_m = projection.layers.last().map_or(0.0, |layer| layer.solthk_m);
+    projection.profile_depth_mm = Some(projection.solthk_m * 1_000.0);
+    projection.profile_porosity_cap_mm = Some(
+        projection
+            .layers
+            .iter()
+            .map(|layer| layer.porosity * layer.dg_m * 1_000.0)
+            .sum(),
+    );
+    projection.profile_fc_store_mm = Some(
+        projection
+            .layers
+            .iter()
+            .map(|layer| layer.thetfc * layer.dg_m * 1_000.0)
+            .sum(),
+    );
+    projection.profile_wp_store_mm = Some(
+        projection
+            .layers
+            .iter()
+            .map(|layer| layer.thetdr * layer.dg_m * 1_000.0)
+            .sum(),
+    );
+    projection.profile_fc_tail_mm = Some(0.0);
+    projection.startup_frost_dispatch_enabled = Some(startup.frost_dispatch_enabled);
+    Ok(projection)
 }
 
 /// Project typed parser-layer WB13/profile publication lineage from parsed soil.
@@ -331,9 +699,9 @@ pub fn project_typed_soil_profile_publication(
     }
     let corrected_layers = compute_corrected_layer_runtime_symbols(primary_ofe, 1, soil.datver)?;
     if corrected_layers.len() != primary_ofe.layers.len() {
-        return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-            ofe_index: 1,
-        });
+        return Err(
+            HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index: 1 },
+        );
     }
 
     let mut previous_depth_mm = 0.0_f64;
@@ -470,7 +838,6 @@ fn compute_wb13_profile_symbols_from_legacy_seed(
     })
 }
 
-
 fn compute_normalized_wb11_primary_layer_runtime_symbols(
     ofe: &openwepp_input_contract::parsers::soil::SoilOfe,
     ofe_index: usize,
@@ -484,9 +851,9 @@ fn compute_normalized_wb11_primary_layer_runtime_symbols(
     let normalized_conductivity_values =
         compute_normalized_conductivity_runtime_symbols(ofe, &seeds, ofe_index)?;
     if normalized_corrected_layers.len() != normalized_conductivity_values.len() {
-        return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-            ofe_index,
-        });
+        return Err(
+            HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+        );
     }
 
     let mut layers = Vec::with_capacity(normalized_corrected_layers.len());
@@ -507,9 +874,9 @@ fn compute_normalized_wb11_primary_layer_runtime_symbols(
         });
     }
     if layers.is_empty() {
-        return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-            ofe_index,
-        });
+        return Err(
+            HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+        );
     }
     Ok(layers)
 }
@@ -519,23 +886,17 @@ fn compute_normalized_conductivity_runtime_symbols(
     seeds: &[LegacySoilLayerSeed],
     ofe_index: usize,
 ) -> Result<Vec<NormalizedConductivityRuntimeSymbols>, HillslopeRuntimeInputError> {
-    let cumulative_depths_mm = legacy_cumulative_depths_mm(seeds).ok_or(
-        HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
-    )?;
+    let cumulative_depths_mm = legacy_cumulative_depths_mm(seeds)
+        .ok_or(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index })?;
     let source_layers =
         legacy_conductivity_source_layers_from_seed_depths(ofe, &cumulative_depths_mm, ofe_index)?;
     let total_depth_m = source_layers
         .iter()
         .map(|layer| layer.thickness_m)
         .sum::<f64>();
-    let normalized_layer_count = legacy_normalized_layer_count(total_depth_m).ok_or(
-        HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
-    )?;
-    legacy_normalize_conductivity_layers_to_200mm(
-        &source_layers,
-        normalized_layer_count,
-        ofe_index,
-    )
+    let normalized_layer_count = legacy_normalized_layer_count(total_depth_m)
+        .ok_or(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index })?;
+    legacy_normalize_conductivity_layers_to_200mm(&source_layers, normalized_layer_count, ofe_index)
 }
 
 fn aggregate_profile_fc_store_mm_from_primary_wb11_layers(
@@ -547,7 +908,6 @@ fn aggregate_profile_fc_store_mm_from_primary_wb11_layers(
         .sum()
 }
 
-
 fn collect_legacy_soil_layer_seeds(
     ofe: &openwepp_input_contract::parsers::soil::SoilOfe,
     ofe_index: usize,
@@ -557,30 +917,27 @@ fn collect_legacy_soil_layer_seeds(
     let mut seeds = Vec::with_capacity(ofe.layers.len());
     for (layer_position, layer) in ofe.layers.iter().enumerate() {
         let layer_index = layer_position + 1;
-        let bulk_density =
-            layer
-                .bulk_density_g_cm3
-                .ok_or(HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
-                    ofe_index,
-                    layer_index,
-                    field: "bulk_density_g_cm3",
-                })?;
-        let fc_measured =
-            layer
-                .fc_measured
-                .ok_or(HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
-                    ofe_index,
-                    layer_index,
-                    field: "fc_measured",
-                })?;
-        let wp_measured =
-            layer
-                .wp_measured
-                .ok_or(HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
-                    ofe_index,
-                    layer_index,
-                    field: "wp_measured",
-                })?;
+        let bulk_density = layer.bulk_density_g_cm3.ok_or(
+            HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
+                ofe_index,
+                layer_index,
+                field: "bulk_density_g_cm3",
+            },
+        )?;
+        let fc_measured = layer.fc_measured.ok_or(
+            HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
+                ofe_index,
+                layer_index,
+                field: "fc_measured",
+            },
+        )?;
+        let wp_measured = layer.wp_measured.ok_or(
+            HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
+                ofe_index,
+                layer_index,
+                field: "wp_measured",
+            },
+        )?;
         let seed = LegacySoilLayerSeed {
             depth_mm: layer.depth_mm,
             bulk_density_g_cm3: bulk_density,
@@ -594,9 +951,9 @@ fn collect_legacy_soil_layer_seeds(
             fc_wp_rock_multiplier_policy: fc_wp_policy,
         };
         if !legacy_seed_is_finite(seed) {
-            return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-                ofe_index,
-            });
+            return Err(
+                HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+            );
         }
         seeds.push(seed);
     }
@@ -651,17 +1008,14 @@ fn map_corrected_layer_runtime_symbols_to_parser_layers(
     ofe_index: usize,
 ) -> Result<Vec<CorrectedLayerRuntimeSymbols>, HillslopeRuntimeInputError> {
     if normalized_corrected_layers.is_empty() {
-        return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-            ofe_index,
-        });
+        return Err(
+            HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+        );
     }
 
     let mut normalized_intervals = Vec::with_capacity(normalized_corrected_layers.len());
     let mut normalized_top_mm = 0.0_f64;
-    let parser_profile_depth_mm = ofe
-        .layers
-        .last()
-        .map_or(0.0_f64, |layer| layer.depth_mm);
+    let parser_profile_depth_mm = ofe.layers.last().map_or(0.0_f64, |layer| layer.depth_mm);
     for (layer_position, corrected_layer) in normalized_corrected_layers.iter().enumerate() {
         let normalized_bottom_mm = normalized_top_mm + WB13_PROFILE_LAYER_THICKNESS_M * 1_000.0;
         let mapped_bottom_mm = if layer_position + 1 == normalized_corrected_layers.len()
@@ -683,13 +1037,15 @@ fn map_corrected_layer_runtime_symbols_to_parser_layers(
         let layer_bottom_depth_mm = layer.depth_mm;
         let layer_thickness_mm = layer_bottom_depth_mm - layer_top_depth_mm;
         if !layer_thickness_mm.is_finite() || layer_thickness_mm <= 0.0 {
-            return Err(HillslopeRuntimeInputError::CorrectedLayerMappingIncomplete {
-                ofe_index,
-                layer_index,
-                layer_top_depth_mm,
-                layer_bottom_depth_mm,
-                covered_depth_mm: 0.0,
-            });
+            return Err(
+                HillslopeRuntimeInputError::CorrectedLayerMappingIncomplete {
+                    ofe_index,
+                    layer_index,
+                    layer_top_depth_mm,
+                    layer_bottom_depth_mm,
+                    covered_depth_mm: 0.0,
+                },
+            );
         }
 
         let mut weighted_thetfc = 0.0_f64;
@@ -717,13 +1073,15 @@ fn map_corrected_layer_runtime_symbols_to_parser_layers(
         }
 
         if covered_depth_mm <= 0.0 || (covered_depth_mm - layer_thickness_mm).abs() > 1.0e-9 {
-            return Err(HillslopeRuntimeInputError::CorrectedLayerMappingIncomplete {
-                ofe_index,
-                layer_index,
-                layer_top_depth_mm,
-                layer_bottom_depth_mm,
-                covered_depth_mm,
-            });
+            return Err(
+                HillslopeRuntimeInputError::CorrectedLayerMappingIncomplete {
+                    ofe_index,
+                    layer_index,
+                    layer_top_depth_mm,
+                    layer_bottom_depth_mm,
+                    covered_depth_mm,
+                },
+            );
         }
 
         mapped_layers.push(CorrectedLayerRuntimeSymbols {
@@ -758,9 +1116,7 @@ fn legacy_correct_layer_moisture(
         return None;
     }
     let solcon = legacy_solcon(layer.clay, layer.cec, layer.orgmat, dg);
-    let oca = 3.80
-        + 1.9 * layer.clay.powi(2)
-        - (3.365 * layer.sand)
+    let oca = 3.80 + 1.9 * layer.clay.powi(2) - (3.365 * layer.sand)
         + (12.6 * solcon * layer.clay)
         + (100.0 * layer.orgmat * (layer.sand / 2.0).powi(2));
     let coca = 1.0 - (oca / 100.0);
@@ -860,7 +1216,10 @@ fn legacy_expand_soil_layers_to_200mm(
 ) -> Option<Vec<LegacySoilLayerExpanded>> {
     let cumulative_depths_mm = legacy_cumulative_depths_mm(seeds)?;
     let source_layers = legacy_source_layers_from_seed_depths(seeds, &cumulative_depths_mm)?;
-    let total_depth_m = source_layers.iter().map(|layer| layer.thickness_m).sum::<f64>();
+    let total_depth_m = source_layers
+        .iter()
+        .map(|layer| layer.thickness_m)
+        .sum::<f64>();
     let normalized_layer_count = legacy_normalized_layer_count(total_depth_m)?;
     Some(legacy_normalize_layers_to_200mm(
         &source_layers,
@@ -872,10 +1231,7 @@ fn legacy_cumulative_depths_mm(seeds: &[LegacySoilLayerSeed]) -> Option<Vec<f64>
     if seeds.is_empty() {
         return None;
     }
-    let mut cumulative_depths_mm = seeds
-        .iter()
-        .map(|seed| seed.depth_mm)
-        .collect::<Vec<f64>>();
+    let mut cumulative_depths_mm = seeds.iter().map(|seed| seed.depth_mm).collect::<Vec<f64>>();
     let total_thickness_mm = *cumulative_depths_mm.last()?;
     if total_thickness_mm < 200.0 {
         let deficit = 200.0 - total_thickness_mm;
@@ -958,12 +1314,13 @@ fn legacy_conductivity_source_layers_from_seed_depths(
         .enumerate()
     {
         let layer_index = layer_position + 1;
-        let layer_ksat_mm_h = layer.ksat_mm_h.ok_or(
-            HillslopeRuntimeInputError::MissingSaturatedConductivity {
-                ofe_index,
-                layer_index,
-            },
-        )?;
+        let layer_ksat_mm_h =
+            layer
+                .ksat_mm_h
+                .ok_or(HillslopeRuntimeInputError::MissingSaturatedConductivity {
+                    ofe_index,
+                    layer_index,
+                })?;
         if !layer_ksat_mm_h.is_finite() {
             return Err(HillslopeRuntimeInputError::NonFiniteSaturatedConductivity {
                 ofe_index,
@@ -972,17 +1329,19 @@ fn legacy_conductivity_source_layers_from_seed_depths(
             });
         }
         if layer_ksat_mm_h <= 0.0 {
-            return Err(HillslopeRuntimeInputError::NonPositiveSaturatedConductivity {
-                ofe_index,
-                layer_index,
-                value_mm_h: layer_ksat_mm_h,
-            });
+            return Err(
+                HillslopeRuntimeInputError::NonPositiveSaturatedConductivity {
+                    ofe_index,
+                    layer_index,
+                    value_mm_h: layer_ksat_mm_h,
+                },
+            );
         }
         let layer_lateral_anisotropy_ratio = layer.anisotropy_ratio.unwrap_or(1.0);
         if !layer_lateral_anisotropy_ratio.is_finite() || layer_lateral_anisotropy_ratio <= 0.0 {
-            return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-                ofe_index,
-            });
+            return Err(
+                HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+            );
         }
 
         let depth_m = depth_mm * 0.001;
@@ -998,9 +1357,9 @@ fn legacy_conductivity_source_layers_from_seed_depths(
         });
     }
     if source_layers.is_empty() {
-        return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-            ofe_index,
-        });
+        return Err(
+            HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+        );
     }
     Ok(source_layers)
 }
@@ -1115,8 +1474,7 @@ fn legacy_normalize_conductivity_layers_to_200mm(
                 };
                 let source_anisotropy_ratio = source.lateral_ksat_mm_h / source.ksat_mm_h;
                 inverse_weighted_ksat_h_per_mm += source_thickness / source_ksat_mm_h;
-                weighted_lateral_ksat_mm_h +=
-                    source_ksat_mm_h * source_anisotropy_ratio * fraction;
+                weighted_lateral_ksat_mm_h += source_ksat_mm_h * source_anisotropy_ratio * fraction;
                 remaining -= source_thickness;
                 source_index += 1;
                 if remaining.abs() <= LEGACY_INPUT_DELTA_EPS_M {
@@ -1132,8 +1490,7 @@ fn legacy_normalize_conductivity_layers_to_200mm(
                 };
                 let source_anisotropy_ratio = source.lateral_ksat_mm_h / source.ksat_mm_h;
                 inverse_weighted_ksat_h_per_mm += remaining / source_ksat_mm_h;
-                weighted_lateral_ksat_mm_h +=
-                    source_ksat_mm_h * source_anisotropy_ratio * fraction;
+                weighted_lateral_ksat_mm_h += source_ksat_mm_h * source_anisotropy_ratio * fraction;
                 remaining_thicknesses[source_index] -= remaining;
                 if remaining_thicknesses[source_index].abs() <= LEGACY_INPUT_DELTA_EPS_M {
                     source_index += 1;
@@ -1142,9 +1499,9 @@ fn legacy_normalize_conductivity_layers_to_200mm(
             }
         }
         if inverse_weighted_ksat_h_per_mm <= 0.0 {
-            return Err(HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable {
-                ofe_index,
-            });
+            return Err(
+                HillslopeRuntimeInputError::CorrectedLayerNormalizationUnavailable { ofe_index },
+            );
         }
         let vertical_ksat_mm_h = WB13_PROFILE_LAYER_THICKNESS_M / inverse_weighted_ksat_h_per_mm;
         normalized_conductivity_values.push(NormalizedConductivityRuntimeSymbols {
@@ -1222,11 +1579,7 @@ mod fq1_soil_corrected_layer_coverage_tests {
             shcrit: 0.0,
             avke: 0.0,
             policy: None,
-            layers: depths_mm
-                .iter()
-                .copied()
-                .map(test_soil_layer)
-                .collect(),
+            layers: depths_mm.iter().copied().map(test_soil_layer).collect(),
         }
     }
 
@@ -1284,10 +1637,7 @@ mod fq1_soil_corrected_layer_coverage_tests {
 
         assert!(matches!(
             error,
-            HillslopeRuntimeInputError::CorrectedLayerMappingIncomplete {
-                layer_index: 2,
-                ..
-            }
+            HillslopeRuntimeInputError::CorrectedLayerMappingIncomplete { layer_index: 2, .. }
         ));
     }
 }
@@ -1363,12 +1713,11 @@ pub fn project_typed_slope_runtime_with_options(
 ) -> Result<TypedSlopeRuntimeProjection, HillslopeRuntimeInputError> {
     validate_slope_profile_shape(slope)?;
 
-    let _ofe_count =
-        u32::try_from(slope.ofe_count).map_err(|_| {
-            HillslopeRuntimeInputError::SlopeOfeCountOutOfRange {
-                value: slope.ofe_count,
-            }
-        })?;
+    let _ofe_count = u32::try_from(slope.ofe_count).map_err(|_| {
+        HillslopeRuntimeInputError::SlopeOfeCountOutOfRange {
+            value: slope.ofe_count,
+        }
+    })?;
     let mut ofes = Vec::with_capacity(slope.ofe_count);
     for (ofe_position, ofe) in slope.ofes.iter().enumerate() {
         let ofe_index = ofe_position + 1;

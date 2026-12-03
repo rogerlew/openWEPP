@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.09s
+────────────
+ Nextest run ID 95da4ea4-2d83-431d-8592-d9385934755d with nextest profile: default
+    Starting 1 test across 14 binaries (284 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_real4_receipt_rejects_cast_overflow_before_zero_multiply
+
+running 1 test
+test hillslope::tests::baseline_idat_tlive_real4_receipt_rejects_cast_overflow_before_zero_multiply ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.00s
+
+        PASS [   0.006s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_real4_receipt_rejects_cast_overflow_before_zero_multiply
+────────────
+     Summary [   0.008s] 1 test run: 1 passed, 284 skipped

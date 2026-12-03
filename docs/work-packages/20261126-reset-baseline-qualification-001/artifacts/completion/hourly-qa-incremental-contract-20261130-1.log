@@ -1,0 +1,23 @@
+cwd: /workdir/openWEPP-ecohydrology-reset
+HEAD: 748e72936ff3a0e764610e9099f9a5cea7870c5d
+worktree_WATBAL_sha256:
+a05b2b2096028ae2b33d53666ed44477515cb7ae418db88903e3118f3bc3696a  docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+argv: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+PASS-DEFERRED docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 82 binding exposure row(s), 23 science-review-follow-on row(s) not yet consolidated
+strict mode: deferred rows are not-consolidated; failing completion gate
+exit: 1
+argv: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-WATBAL-001.md
+PASS: SC unit compliance lint found no findings
+exit: 0
+static_A0_EVAP_metadata:
+---
+contract_id: SC-EVAP-001
+title: Evapotranspiration Stress Process Contract
+status: in_review
+maturity: draft
+owner: openWEPP maintainers + hydrology reviewer
+contract_version: 36
+producer_scope:
+  - Potential and actual evapotranspiration partition surfaces
+argv: bash tools/release/check_science_contract_admission.sh --base-ref b9094465d --head-ref HEAD (committed-only; current WATBAL remains dirty)
+exit: 1

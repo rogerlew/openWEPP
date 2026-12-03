@@ -1,16 +1,51 @@
 use super::direct_runtime_test_lock;
 use crate::{
-    DIRECT_R5C_DECOMPOSITION_PHASE_SPAN_COUNT, DIRECT_R5C_DECOMPOSITION_SPAN,
-    DIRECT_R5C_RESIDUE_PARTITION_PHASE_SPAN_COUNT, DIRECT_R5C_RESIDUE_PARTITION_SPAN,
-    DirectDayFrame, DirectDecompositionAction, DirectDecompositionActiveContext,
-    DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
-    DirectDecompositionShadowProjection, DirectDecompositionState, DirectPhaseKind,
-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
-    DirectResiduePartitionShadowProjection, DirectResiduePartitionState, DirectRunIdentity,
-    DirectRuntimeError, reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
+    CroplandResidueCustodyState, DIRECT_R5C_DECOMPOSITION_PHASE_SPAN_COUNT,
+    DIRECT_R5C_DECOMPOSITION_SPAN, DIRECT_R5C_RESIDUE_PARTITION_PHASE_SPAN_COUNT,
+    DIRECT_R5C_RESIDUE_PARTITION_SPAN, DirectDayFrame, DirectDecompositionAction,
+    DirectDecompositionActiveContext, DirectDecompositionDownstreamOperands,
+    DirectDecompositionInputs, DirectDecompositionShadowProjection, DirectDecompositionState,
+    DirectPhaseKind, DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
+    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
+    DirectResiduePartitionState, DirectRunIdentity, DirectRuntimeError,
+    reset_direct_runtime_audit_counters, residue_ground_cover_fraction,
 };
 
 const EPS: f64 = 1.0e-12;
+
+#[test]
+fn r5c_partition_rejects_cropland_cohort_count_mismatch_before_cover_indexing() {
+    let mut day = r5c_day_after_storage_bounds();
+    *day.decomposition_inputs = DirectDecompositionInputs {
+        custody_regime: DirectResidueCustodyRegime::Cropland {
+            state_before: CroplandResidueCustodyState {
+                standing_kg_m2: 0.1,
+                ridge_kg_m2: [0.2, 7.0, 0.0],
+                rill_kg_m2: [0.3, 11.0, 0.0],
+            },
+            residue_ids: [1, 0, 0],
+            oratea: [0.2, 0.0, 0.0],
+            fact: 0.0,
+            standing_environment: 0.0,
+            flat_environment: 0.0,
+            interrill_weight: 0.5,
+            active_cohort_count: 1,
+        },
+        ..DirectDecompositionInputs::zero()
+    };
+    day.residue_partition_inputs.cropland_active_cohort_count = 2;
+    day.residue_partition_inputs.cropland_cover_factors = [1.0, 1.0, 0.0];
+
+    day.run_r5c_decomposition_phase()
+        .expect("one-cohort cropland producer should ignore finite inactive sentinels");
+    assert_eq!(
+        day.run_r5c_residue_partition_phase()
+            .expect_err("partition must not index a second cohort absent from its producer"),
+        DirectRuntimeError::DirectDomainViolation {
+            field: "residue_partition.cropland_active_cohort_count_mismatch",
+        }
+    );
+}
 
 #[test]
 fn r5c_decomposition_phase_computes_mutates_downstream_and_shadow_projects_annual_cut() {
@@ -34,12 +69,12 @@ fn r5c_decomposition_phase_computes_mutates_downstream_and_shadow_projects_annua
 
     let mut day = r5c_day_after_storage_bounds();
     let inputs = annual_cut_inputs();
-    day.decomposition_inputs = inputs;
+    *day.decomposition_inputs = inputs;
 
     let report = day
         .run_r5c_decomposition_phase()
         .expect("valid annual/fallow R5C decomposition should execute");
-    let expected_state = expected_annual_cut_state(inputs);
+    let expected_state = expected_annual_cut_state(&inputs);
     let expected_operands = DirectDecompositionDownstreamOperands::from(expected_state);
     let expected_shadow = DirectDecompositionShadowProjection {
         lane_index: 0,
@@ -55,8 +90,8 @@ fn r5c_decomposition_phase_computes_mutates_downstream_and_shadow_projects_annua
         root_decay_factor: expected_state.root_decay_factor,
     };
 
-    assert_eq!(day.decomposition_inputs, inputs);
-    assert_decomposition_state_close(day.decomposition, expected_state);
+    assert_eq!(*day.decomposition_inputs, inputs);
+    assert_decomposition_state_close(&day.decomposition, &expected_state);
     assert_decomposition_operands_close(day.decomposition_downstream_operands, expected_operands);
     assert_decomposition_shadow_close(day.decomposition_shadow_projection, expected_shadow);
     assert_eq!(
@@ -74,7 +109,7 @@ fn r5c_decomposition_phase_computes_mutates_downstream_and_shadow_projects_annua
         expected_shadow,
     );
 
-    assert_r5c_decomposition_anti_aliases(expected_state, &day);
+    assert_r5c_decomposition_anti_aliases(&expected_state, &day);
 
     let audit = crate::direct_runtime_audit_snapshot();
     assert_eq!(audit.day_frame_constructions, 1);
@@ -120,8 +155,9 @@ fn r5c_decomposition_phase_supports_perennial_grazing_and_zero_decay() {
         remove_surface_fraction: 0.0,
         cut_transfer_fraction: 0.0,
         grazing_digest_fraction: 0.4,
+        custody_regime: DirectResidueCustodyRegime::Native,
     };
-    day.decomposition_inputs = inputs;
+    *day.decomposition_inputs = inputs;
 
     day.run_r5c_decomposition_phase()
         .expect("valid perennial grazing decomposition should execute");
@@ -149,7 +185,7 @@ fn r5c_decomposition_phase_rejects_missing_upstream_context_and_invalid_domains(
         DirectRunIdentity::new(7, 2637, 1, 1).expect("valid direct span identity should construct");
     let mut missing_upstream_day =
         DirectDayFrame::seed(identity, 0, 0).expect("valid direct day frame should construct");
-    missing_upstream_day.decomposition_inputs = annual_cut_inputs();
+    *missing_upstream_day.decomposition_inputs = annual_cut_inputs();
     assert_eq!(
         missing_upstream_day
             .run_r5c_decomposition_phase()
@@ -160,7 +196,7 @@ fn r5c_decomposition_phase_rejects_missing_upstream_context_and_invalid_domains(
     );
 
     let mut missing_context_day = r5c_day_after_storage_bounds();
-    missing_context_day.decomposition_inputs = DirectDecompositionInputs {
+    *missing_context_day.decomposition_inputs = DirectDecompositionInputs {
         active_context: DirectDecompositionActiveContext::Missing,
         ..annual_cut_inputs()
     };
@@ -174,7 +210,7 @@ fn r5c_decomposition_phase_rejects_missing_upstream_context_and_invalid_domains(
     );
 
     let mut ambiguous_context_day = r5c_day_after_storage_bounds();
-    ambiguous_context_day.decomposition_inputs = DirectDecompositionInputs {
+    *ambiguous_context_day.decomposition_inputs = DirectDecompositionInputs {
         active_context: DirectDecompositionActiveContext::Ambiguous,
         ..annual_cut_inputs()
     };
@@ -188,7 +224,7 @@ fn r5c_decomposition_phase_rejects_missing_upstream_context_and_invalid_domains(
     );
 
     let mut invalid_action_day = r5c_day_after_storage_bounds();
-    invalid_action_day.decomposition_inputs = DirectDecompositionInputs {
+    *invalid_action_day.decomposition_inputs = DirectDecompositionInputs {
         active_action: DirectDecompositionAction::Grazing,
         ..annual_cut_inputs()
     };
@@ -202,7 +238,7 @@ fn r5c_decomposition_phase_rejects_missing_upstream_context_and_invalid_domains(
     );
 
     let mut negative_pool_day = r5c_day_after_storage_bounds();
-    negative_pool_day.decomposition_inputs = DirectDecompositionInputs {
+    *negative_pool_day.decomposition_inputs = DirectDecompositionInputs {
         surface_residue_seed_kg_m2: -0.1,
         ..annual_cut_inputs()
     };
@@ -216,7 +252,7 @@ fn r5c_decomposition_phase_rejects_missing_upstream_context_and_invalid_domains(
     );
 
     let mut invalid_fraction_day = r5c_day_after_storage_bounds();
-    invalid_fraction_day.decomposition_inputs = DirectDecompositionInputs {
+    *invalid_fraction_day.decomposition_inputs = DirectDecompositionInputs {
         cut_transfer_fraction: 1.25,
         ..annual_cut_inputs()
     };
@@ -249,7 +285,7 @@ fn r5c_residue_partition_consumes_decomposition_and_shadow_projects() {
     inputs.interrill_ground_seed_kg_m2 = 0.2;
     inputs.rill_ground_seed_kg_m2 = 0.1;
     inputs.residue_cover_factor = 3.5;
-    day.decomposition_inputs = inputs;
+    *day.decomposition_inputs = inputs;
     day.run_r5c_decomposition_phase()
         .expect("decomposition should execute before residue partition");
     day.residue_partition_inputs = DirectResiduePartitionInputs {
@@ -258,13 +294,17 @@ fn r5c_residue_partition_consumes_decomposition_and_shadow_projects() {
         flat_residue_offset_kg_m2: 0.07,
         buried_residue_kg_m2: 0.03,
         cover_fraction: 0.41,
+        ..DirectResiduePartitionInputs::zero()
     };
 
     let report = day
         .run_r5c_residue_partition_phase()
         .expect("valid residue partition should execute");
-    let flat_residue_kg_m2 = 0.07 + expected_annual_cut_state(inputs).surface_residue_kg_m2;
-    let root_residue_kg_m2 = expected_annual_cut_state(inputs).root_residue_kg_m2;
+    let expected_decomposition = expected_annual_cut_state(&inputs);
+    let flat_residue_kg_m2 = 0.07
+        + 0.4 * expected_decomposition.interrill_ground_residue_kg_m2
+        + 0.6 * expected_decomposition.rill_ground_residue_kg_m2;
+    let root_residue_kg_m2 = expected_annual_cut_state(&inputs).root_residue_kg_m2;
     let total_residue_kg_m2 = 0.12 + flat_residue_kg_m2 + 0.03 + root_residue_kg_m2;
     // INV-RESIDUE-020: the partition covers derive from the evolved
     // ground pools (the decomposition phase above owns their evolution;
@@ -342,6 +382,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
         flat_residue_offset_kg_m2: 0.0,
         buried_residue_kg_m2: 0.0,
         cover_fraction: 0.0,
+        ..DirectResiduePartitionInputs::zero()
     };
     assert_eq!(
         negative_standing_day
@@ -359,6 +400,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
         flat_residue_offset_kg_m2: 0.0,
         buried_residue_kg_m2: 0.0,
         cover_fraction: 1.25,
+        ..DirectResiduePartitionInputs::zero()
     };
     assert_eq!(
         invalid_cover_day
@@ -399,6 +441,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
             flat_residue_offset_kg_m2: 0.0,
             buried_residue_kg_m2: 0.0,
             cover_fraction: 0.0,
+            ..DirectResiduePartitionInputs::zero()
         };
         assert_eq!(
             invalid_weight_day
@@ -411,7 +454,7 @@ fn r5c_residue_partition_rejects_missing_decomposition_and_invalid_inputs() {
 
 fn r5c_day_after_decomposition() -> DirectDayFrame {
     let mut day = r5c_day_after_storage_bounds();
-    day.decomposition_inputs = annual_cut_inputs();
+    *day.decomposition_inputs = annual_cut_inputs();
     day.run_r5c_decomposition_phase()
         .expect("R5C decomposition should execute for residue partition fixture");
     day
@@ -458,10 +501,11 @@ fn annual_cut_inputs() -> DirectDecompositionInputs {
         remove_surface_fraction: 0.2,
         cut_transfer_fraction: 0.25,
         grazing_digest_fraction: 0.3,
+        custody_regime: DirectResidueCustodyRegime::Native,
     }
 }
 
-fn expected_annual_cut_state(inputs: DirectDecompositionInputs) -> DirectDecompositionState {
+fn expected_annual_cut_state(inputs: &DirectDecompositionInputs) -> DirectDecompositionState {
     let tave = f64::midpoint(inputs.temperature_max_c, inputs.temperature_min_c);
     let t1 = (tave + 6.1).powi(2);
     let temperature_factor = t1 * (2.0 * 1528.81 - t1) / 1528.81_f64.powi(2);
@@ -473,10 +517,17 @@ fn expected_annual_cut_state(inputs: DirectDecompositionInputs) -> DirectDecompo
     let surface_after_decay = inputs.surface_residue_seed_kg_m2 * surface_decay_factor;
     let root_after_decay = inputs.root_residue_seed_kg_m2 * root_decay_factor;
     let cut_transfer = surface_after_decay * inputs.cut_transfer_fraction;
+    let interrill_ground_residue_kg_m2 = (inputs.interrill_ground_seed_kg_m2
+        + inputs.surface_litter_input_kg_m2)
+        * surface_decay_factor
+        + cut_transfer;
+    let rill_ground_residue_kg_m2 =
+        (inputs.rill_ground_seed_kg_m2 + inputs.surface_litter_input_kg_m2) * surface_decay_factor
+            + cut_transfer;
     DirectDecompositionState {
-        interrill_ground_residue_kg_m2: 0.0,
-        rill_ground_residue_kg_m2: 0.0,
-        residue_cover_factor: 0.0,
+        interrill_ground_residue_kg_m2,
+        rill_ground_residue_kg_m2,
+        residue_cover_factor: inputs.residue_cover_factor,
         active_context: inputs.active_context,
         active_action: inputs.active_action,
         residue_type_selector: inputs.residue_type_selector,
@@ -494,11 +545,12 @@ fn expected_annual_cut_state(inputs: DirectDecompositionInputs) -> DirectDecompo
         root_residue_kg_m2: root_after_decay + cut_transfer,
         residue_depth_m: (surface_after_decay - cut_transfer)
             * inputs.residue_depth_conversion_m_per_kg_m2,
+        cropland_custody_update: None,
     }
 }
 
 fn assert_r5c_decomposition_anti_aliases(
-    expected_state: DirectDecompositionState,
+    expected_state: &DirectDecompositionState,
     day: &DirectDayFrame,
 ) {
     assert_ne!(
@@ -550,8 +602,8 @@ fn assert_r5c_residue_partition_anti_aliases(
 }
 
 fn assert_decomposition_state_close(
-    observed: DirectDecompositionState,
-    expected: DirectDecompositionState,
+    observed: &DirectDecompositionState,
+    expected: &DirectDecompositionState,
 ) {
     assert_eq!(observed.active_context, expected.active_context);
     assert_eq!(observed.active_action, expected.active_action);
@@ -766,6 +818,7 @@ fn ground_pools_hold_constant_without_decay_or_litter() {
         remove_surface_fraction: 0.0,
         cut_transfer_fraction: 0.0,
         grazing_digest_fraction: 0.0,
+        custody_regime: DirectResidueCustodyRegime::Native,
     };
     let state = inputs.compute_state().expect("no-decay state");
     assert!(

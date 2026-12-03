@@ -1,0 +1,20 @@
+{
+  "base": "1221200f181157bd8930b7fa97199b0d4683f68e",
+  "head": "93ea75375201721488cb9b7c78afdd91fa6c68a2",
+  "source_diff_check_argv": [
+    "git",
+    "diff",
+    "--check",
+    "1221200f181157bd8930b7fa97199b0d4683f68e",
+    "93ea75375201721488cb9b7c78afdd91fa6c68a2",
+    "--",
+    "crates",
+    "tests",
+    "docs/contracts",
+    "docs/specifications"
+  ],
+  "source_diff_check_exit": 0,
+  "source_diff_check_output": "",
+  "new_placeholder_markers": [],
+  "interpretation": "New Rust additions only; no whole-repository absence claim. Raw historical failure log whitespace preserved."
+}

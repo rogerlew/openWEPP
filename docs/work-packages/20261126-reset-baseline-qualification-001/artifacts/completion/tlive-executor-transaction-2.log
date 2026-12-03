@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.53s
+────────────
+ Nextest run ID e1394bb1-454d-4975-be12-3920e5e2abf6 with nextest profile: default
+    Starting 1 test across 14 binaries (283 tests skipped)
+       START [         ] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries
+
+running 1 test
+test hillslope::tests::baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 197 filtered out; finished in 0.02s
+
+        PASS [   0.027s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_commits_only_after_executor_frame_commit_and_retries
+────────────
+     Summary [   0.029s] 1 test run: 1 passed, 283 skipped

@@ -1,0 +1,57 @@
+[
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "rustfmt",
+      "--check",
+      "--edition",
+      "2024",
+      "tests/integration/snow_stage3_legacy_predecessor_bridge_contract.rs",
+      "tests/integration/snow_stage3_persistent_accumulation_shadow_contract.rs",
+      "tests/integration/snow_stage3_turbulent_operator_reconciliation_contract.rs",
+      "tests/integration/snow_stage3_wind_source_custody_contract.rs",
+      "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "started": 1796258089.307459,
+    "finished": 1796258090.4171166,
+    "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "clippy",
+      "-p",
+      "openwepp",
+      "--test",
+      "snow_stage3_legacy_predecessor_bridge_contract",
+      "--test",
+      "snow_stage3_persistent_accumulation_shadow_contract",
+      "--test",
+      "snow_stage3_turbulent_operator_reconciliation_contract",
+      "--test",
+      "snow_stage3_wind_source_custody_contract",
+      "--test",
+      "snow_terminal_enthalpy_event_numerics_contract",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "started": 1796258090.4173098,
+    "finished": 1796258100.015041,
+    "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\n",
+    "stderr": "    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)\n    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)\n    Checking openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)\n    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)\n    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)\n    Checking openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)\n    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)\n    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)\n    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)\n    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)\n    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.39s\n"
+  }
+]

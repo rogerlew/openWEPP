@@ -1,0 +1,68 @@
+Independent correctness review — cold PMET return diagnostic
+2026-11-27
+
+Evidence
+
+Static source review plus reviewer-run 100-digit Decimal reconstruction of the
+retained stderr operands. No model, Rust build, or Rust test was run by this
+reviewer. Diagnostic custody identifies base d2988ebf8210e3d0a78e4c1e0771306862122881
+plus a stderr-only patch; this review does not treat the current worktree's
+in-progress repair as diagnostic evidence.
+
+Findings
+
+1. HIGH — the original M-E4 consumer omitted an authoritative positive input.
+   SC-EVAP-001 INV-EVAP-025 makes PMET condensation return a positive storage
+   input, and production applies it both to top-layer storage
+   (evapotranspiration.rs) and storage reconciliation (storage.rs). The retained
+   diagnostic gives identical PMET/surface return
+   0.0005754190202482032 m. The independent layer aggregation reproduces the
+   reported pre/post storage within serialized precision. Replaying the original
+   consumer without the return gives -0.5754190193819853121440032 mm, matching
+   the reported -0.5754190193819732 mm within 1e-12 mm. Missing-return ownership
+   is therefore established, not merely inferred.
+
+2. HIGH — adding that return alone still fails TOL-WATBAL-007. The independently
+   reconstructed remainder is +8.662178878559968e-10 mm, versus the 1e-11 mm
+   tolerance. This is the same scale as the positive liquid remainder
+   8.662176878559968e-13 m produced by 0.0044 m precipitation plus
+   -0.004399999999133783 m snow coupling. Storage reconciliation retains it;
+   independent final layers do not.
+
+3. The static loss chain is localized. `compute_direct_canopy_interception`
+   preserves the positive `liquid_after_interception_m` but sets
+   `rainfall_scale=0` whenever `hyetograph_rainfall_m <= WB11_ZERO_THRESHOLD`
+   (1e-12 m), so WB14 receives an all-zero scaled rainfall ledger. The runoff
+   partition then canonicalizes a sub-threshold partition value to zero when
+   that hourly ledger is zero. The winter-local layer projection also returns
+   without mutation for a deferred value at or below the same threshold. Thus
+   this positive amount is counted by reconciliation but becomes neither layer
+   storage nor runoff. This is an internally inconsistent threshold ownership
+   path; it is not evidence for flux compensation or tolerance relaxation.
+
+4. Binding-conservation review: SC-EVAP-001 v29's Binding Exposure Index maps
+   POSITIVE-REMAINDER to INV-EVAP-029 and HPHYS0251-SWU to INV-EVAP-017 plus
+   INV-EVAP-010. Its text expressly preserves historical promotion conditions,
+   and GAP-EVAP-006 remains `non-promotable`; no HPHYS0251 comparative condition
+   is waived. This index addition does not promote the contract or close its
+   gaps.
+
+Residual risk and disposition
+
+- The diagnostic establishes two distinct conservation defects: missing PMET
+  storage-return publication and inconsistent handling of a positive
+  sub-threshold liquid remainder. A repair must close both independently; adding
+  the large return term alone is insufficient.
+- The diagnostic is one cold fixture and is not campaign or empirical-physics
+  validation. No repair was reviewed here.
+- SC-EVAP-001 remains `in_review` / `draft`; full non-promotable gaps and the
+  separately reported missing split-file impact binding continue to block A0
+  authority promotion.
+- The previously accepted day-202 positive-remainder correction remains scoped
+  PASS; this cold diagnostic does not reverse that finding.
+
+Verdict
+
+Cold-day qualification remains HOLD. Attribution is sufficient for bounded
+repair design, but neither conservation closure nor authority promotion is
+established.

@@ -1,0 +1,51 @@
+Independent static census — pinned baseline only
+baseline: /workdir/wepp-forest_260430_baseline @ dac3c950d8b16cc73774bf5ce2e7e11f80baac70
+scope: direct-Daily, one-OFE cropland zero-BE candidate; this is not a trajectory result.
+
+ACTIVE INITIALIZATION / CONSUMPTION
+- src/inidat.for:464: `tlive(i) = 0.0` is an active cold-start writer.
+- src/idat.for:278-281 reads `tlive(iplane)` for both lanuse branches and
+  multiplies it by 10000 into `livems`; 290-291 consumes that in plant
+  interception.  The nearby prose at 272-276 is a comment, not authority for
+  a different active branch.
+- src/contin.for:960-964 reaches `irs` only on rain, qualifying irrigation,
+  or melt.  src/irs.for:261-285 calls `idat` only under its event predicate;
+  therefore IDAT is event-day
+  reachable, not an unconditional daily call.
+
+ACTIVE TLIVE WRITERS RELEVANT TO THE PROPOSED EXCLUSION SET
+- src/grow.for:458 computes `ddm=0.0001*be*par`; 464-468 writes
+  `tlive=tlive+ddm*reg` in active growth.  This is the sole positive-add
+  writer in the selected cropland branch.
+- src/grow.for:751-801 is the cropland-perennial senescence branch and changes
+  `vdmt`/cancov/LAI without assigning `tlive`. The active `tlive` senescence
+  assignment at 867 is inside the separate else entered after the exact pair
+  `lanuse=1` and `imngmt=2` fails (804-867). It is unreachable only when both
+  of those admitted predicates hold. The commented 849 expression is inactive.
+- src/ptgrp.for:417,505,553 and src/ptgra.for:172,298 are active reset
+  writers.  They are only outside the candidate through exact schedule/event
+  admission, not because their assignments are comments.
+- src/range.for, rgrcur.for, rgraze.for, rburn.for, rherb.for and rngint.for
+  contain active TLIVE writers for rangeland/management paths.  They are not
+  evidence of cropland preservation and must remain typed-unsupported for this
+  lane.
+
+SHARED BE / YIELD CUSTODY
+- src/infile.for:524-545 reads BEINP and YLD from the crop block.
+- src/yldopt.for:271-285 is the perennial branch: `yld<=0` writes
+  `be=beinp`.  The same no-yield assignment exists in annual branches at
+  144-146 and 209-210, but those are not used to justify the perennial lane.
+- With finite BEINP=0 and YLD=0, the shared perennial writer yields BE=0;
+  grow.for:458 then gives DDM=0 provided the independently required PAR is
+  finite, and grow.for:468 preserves TLIVE exactly in the real arithmetic
+  expression.  This census does not infer PAR, REG, or branch execution from
+  the result.
+
+REACHABILITY LIMIT
+- Exact zero preservation requires a runtime receipt proving every reachable
+  cropland path is an identity, an explicit reset to zero, or the active
+  `ddm*reg` add-zero path. Scheduled plant/stop/cut/grazing/rotation are
+  inadmissible; cropland perennial senescence is an identity specifically by
+  the `lanuse=1 && imngmt=2` source branch, while freeze reset writes zero.
+  The receipt must prove finite inputs at the active-growth calculation in both
+  f64 and f32. Static source/fixture evidence alone cannot supply it.

@@ -1,0 +1,127 @@
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.74s
+────────────
+ Nextest run ID 256c1f61-79c9-409a-8c9c-3693e1abb717 with nextest profile: default
+    Starting 4 tests across 14 binaries (273 tests skipped)
+        FAIL [   0.004s] (1/4) openwepp-runner hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface' (3261911) panicked at crates/openwepp-runner/src/hillslope/intake_lane_setup/runfile_helpers.rs:353:24:
+    unknown input key: HillslopeRunfileDocument { schema: "openwepp-hillslope-runfile-v1", run_name: "fixture", unit_system: "metric", inputs: HillslopeRunfileInputs { soil: "soil.sol", management: "management.man", slope: "slope.slp", climate: "climate.cli", wepp_ui: false, pmetpara: None, snow: None, frost: None }, outputs: HillslopeRunfileOutputs { pass: "pass.out", loss: "loss.out", pass_parquet: None, wat: None, wat_subhourly: None, soil: None, plot: None, ebe: None, element: None } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (3/4) openwepp-runner hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface' (3261914) panicked at crates/openwepp-runner/src/hillslope/intake_lane_setup/runfile_helpers.rs:346:24:
+    unknown top key: HillslopeRunfileDocument { schema: "openwepp-hillslope-runfile-v1", run_name: "fixture", unit_system: "metric", inputs: HillslopeRunfileInputs { soil: "soil.sol", management: "management.man", slope: "slope.slp", climate: "climate.cli", wepp_ui: false, pmetpara: None, snow: None, frost: None }, outputs: HillslopeRunfileOutputs { pass: "pass.out", loss: "loss.out", pass_parquet: None, wat: None, wat_subhourly: None, soil: None, plot: None, ebe: None, element: None } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (4/4) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_legacy_totalwatsed3_output_binding
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_legacy_totalwatsed3_output_binding ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_legacy_totalwatsed3_output_binding
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_legacy_totalwatsed3_output_binding' (3261913) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:235:9:
+    expected dedicated output-binding error before discovery: CLIWAT-E-001 invalid --policy value: unsupported sidecar policy 'strict' (expected compat)
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.008s] 4 tests run: 1 passed, 3 failed, 273 skipped
+        FAIL [   0.004s] (1/4) openwepp-runner hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_input_control_surface' (3261911) panicked at crates/openwepp-runner/src/hillslope/intake_lane_setup/runfile_helpers.rs:353:24:
+    unknown input key: HillslopeRunfileDocument { schema: "openwepp-hillslope-runfile-v1", run_name: "fixture", unit_system: "metric", inputs: HillslopeRunfileInputs { soil: "soil.sol", management: "management.man", slope: "slope.slp", climate: "climate.cli", wepp_ui: false, pmetpara: None, snow: None, frost: None }, outputs: HillslopeRunfileOutputs { pass: "pass.out", loss: "loss.out", pass_parquet: None, wat: None, wat_subhourly: None, soil: None, plot: None, ebe: None, element: None } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.005s] (3/4) openwepp-runner hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface
+  stdout ───
+
+    running 1 test
+    test hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::intake_lane_setup::runfile_helpers::tests::runfile_v1_rejects_unknown_top_level_control_surface' (3261914) panicked at crates/openwepp-runner/src/hillslope/intake_lane_setup/runfile_helpers.rs:346:24:
+    unknown top key: HillslopeRunfileDocument { schema: "openwepp-hillslope-runfile-v1", run_name: "fixture", unit_system: "metric", inputs: HillslopeRunfileInputs { soil: "soil.sol", management: "management.man", slope: "slope.slp", climate: "climate.cli", wepp_ui: false, pmetpara: None, snow: None, frost: None }, outputs: HillslopeRunfileOutputs { pass: "pass.out", loss: "loss.out", pass_parquet: None, wat: None, wat_subhourly: None, soil: None, plot: None, ebe: None, element: None } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (4/4) openwepp-runner::watershed_cli_behavior_contract watershed_cli_rejects_legacy_totalwatsed3_output_binding
+  stdout ───
+
+    running 1 test
+    test watershed_cli_rejects_legacy_totalwatsed3_output_binding ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_rejects_legacy_totalwatsed3_output_binding
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'watershed_cli_rejects_legacy_totalwatsed3_output_binding' (3261913) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:235:9:
+    expected dedicated output-binding error before discovery: CLIWAT-E-001 invalid --policy value: unsupported sidecar policy 'strict' (expected compat)
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

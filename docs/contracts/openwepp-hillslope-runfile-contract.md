@@ -37,6 +37,12 @@ Versioning rules:
 Legacy line-oriented WEPP stdin `.run` recipes are out of contract for this
 surface.
 
+Unknown top-level and `[inputs]` keys are rejected. This closes the documented
+control surface; it does not claim closure of nested output, snow or frost keys.
+This schema rule does not declare all v1 runs non-irrigated: legacy discovery
+recognizes irrigation sidecars. A no-irrigation selector proof requires its own
+audit of direct mode, request bindings and recognized irrigation paths.
+
 ## Execution Modes
 
 `openwepp-cli-hill` supports two sidecar modes:
@@ -57,6 +63,18 @@ Top-level required keys:
 - `schema` (exactly `openwepp-hillslope-runfile-v1`)
 - `run_name` (human-readable run label)
 - `unit_system` (exactly `metric`)
+
+Top-level optional keys:
+
+- `interception_biomass_mode` (`string`, default `compatibility_vdmt`).
+  The only accepted values are `compatibility_vdmt` and `baseline_idat_tlive`;
+  unknown values are rejected. Absence and explicit compatibility preserve the
+  existing interception producer. The baseline selection admits only the
+  Daily, single-OFE, established-perennial zero-increment regime in
+  [SC-PLANT-001 INV-PLANT-041](../specifications/science-contracts/contracts/SC-PLANT-001.md).
+  It consumes valid-zero TLIVE and canopy inputs from the prior committed
+  pre-growth state; unsupported regimes and native or Lane-D-active conflicts
+  fail explicitly. This option does not select a general legacy crop model.
 
 `[inputs]` required keys:
 

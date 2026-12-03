@@ -1,0 +1,55 @@
+UNADOPTED ADVISER EVIDENCE — /root/residue_projection_advice
+
+**Static follow-up; proposal remains unadopted.** Herbicide and silage have recoverable baseline authority. Their omission from the first draft should be corrected.
+
+Herbicide and silage are **post-ET `ptgra` events**, distinct from annual harvest’s `hia*vdmx` calculation. `watbal.for:887` / `watbal_hourly.for:947` call `ptgra` after ET. Within `ptgra`, source priority is silage → herbicide → harvest → burn, subject to the preceding post-event exclusion guards (`:188–205`). Preserve those guards and priority.
+
+Proposed additional wording:
+
+> **Annual herbicide.** For `resmgt=1`, on nonzero `jdherb`, capture pre-reset aboveground live biomass \(V\). Debit \(V\) from live biomass and credit \(V\) to persistent standing residue. Physical aboveground export is zero. Do not use harvest index, partition this donor into flat residue, or call the harvest cohort rotation. Perform the source-owned termination/reset after capturing the transfer.
+>
+> **Annual silage.** For `resmgt=3`, on `jdslge`, capture live biomass \(V\), current canopy height \(H\), and cutting height \(c\). For \(V>0,H>0\), export
+> \[
+> Y_{\rm silage}=\begin{cases}0.95V,&H\le c,\\((H-c)/H)V,&H>c,\end{cases}
+> \]
+> and credit \(V-Y_{\rm silage}\) to standing residue before terminating live biomass. The 5% retained-height branch is the explicitly documented source algorithm, not an inferred normalization. No `hia*vdmx`, flat credit or RESUP rotation applies. Validate finite, nonnegative operands and donor closure. Zero biomass requires zero aboveground transfer/export; positive biomass with nonpositive canopy height fails closed rather than reproducing the source’s warning-and-inconsistent-state path.
+>
+> These transfers first affect the following pre-ET `cv` snapshot. Selector presence in the decomposition context does not authorize executing the live donor transfer during pre-ET decomposition or treating the current no-op selector implementation as complete behavior.
+
+Evidence: Chapter 8 §8.3.1.1 explicitly transfers all aboveground live biomass to standing dead residue on herbicide application. Pinned `ptgra.for:210` supplies the 1998 silage algorithm; `:245–252` supplies herbicide; `:280–297` supplies reset behavior. `tilage.for:281–319` binds `resmgt=1/3` to these dates. SC-PLANT’s annual-extension and precedence requirements already require retaining these selectors.
+
+**One silage lookup needs explicit disposition:** `ptgra:218–224` uses `cuthgt(nowcrp)`, although `infile:525` stores cutting height by plant ID and `tilage:231` separately maps crop slot through `itype`. The proposed canonical producer should explicitly select the active plant’s cutting height, recording the slot-index lookup as a source indexing defect. This is a source-intent correction proposal, not already adopted authority. Until reviewed, a case where the two lookups differ must not silently select either. The herbicide transfer has no corresponding operand ambiguity.
+
+Actual Rust bindings are below. Paths are abbreviated:
+
+- **P:** `crates/openwepp-input-contract/src/parsers/management.rs`
+- **I:** `crates/openwepp-hillslope-orchestrator/src/runtime_inputs/01_management.rs`
+- **H:** `crates/openwepp-hillslope-orchestrator/src/runtime_inputs/05_projection_helpers.rs`
+- **B:** `crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00_builders_and_authority.rs`
+- **D:** `crates/openwepp-runner/src/hillslope/direct_publication/day_input_and_helpers/00d_authority_runtime_impl.rs`
+
+| Operand | Existing parsed producer and current binding |
+|---|---|
+| Initial `smrm1` | `P::InitialCroplandData.terminal_line[1]`; I:363 names it `sumsrm`, emits per-OFE `sumsrm_seed` and primary alias. Baseline `infile:787,1349` proves its buried meaning. New typed `initial_buried_residue_kg_m2` must bind this exact input. B:1125 currently loads it into `initial_surface_residue_kg_m2`; that compatibility alias is not buried authority. |
+| Initial cohort identity | `InitialCroplandData.iresd`, selected through `ManagementSchedule.ofe_initial_refs`; emitted `iresd_seed`. |
+| `rspace`, `width` | `InitialCroplandData.residue_line[4]`, `thaw_line[4]`; I:311–317; aliases `rspace`, `width`. B:1187–1205 currently produces `rescov_interrill_weight`, including existing normalization. Preserve declared-source provenance; do not substitute routing width. |
+| `mfo`, `rmfo` | `OperationCroplandData.mfo1/mfo2`; `effect_line[2]/[3]` are `rmfo1/rmfo2`. Select through `PlantCroplandData.mfocod` as `input.for:248–304` specifies. No typed per-cohort disturbance producer exists in the inspected custody registry. |
+| `cf`, FACT | `PlantCroplandData.canopy_line[4]`, `growth_line[3]`. I:141–149 emits `pl_residue_plant_{id:04}_cf/fact`; B’s `DirectProductionResiduePlantAuthority::Cropland { oratea, fact, cf }` retains them. |
+| `iresad`, `resad` | `OperationCroplandData.extension_lines`, with 10/12 parsing one combined or two separate records. They are preserved raw strings, **not existing typed numeric fields**. Add validated typed projection, preserving 1-based plant identity and `kg m^-2`. |
+| Operation `frmove` | Code 11/13 `extension_lines`; separate from annual `YearlyAnnualExtension::Remove { jdmove, frmove }`. |
+| Operation date/code | `SurfaceOperation.mdate`, `op_ref`; `OperationCroplandData.pcode`. Resolve via active `YearlyCroplandData.tilseq` and `registries.surfaces/operations`. |
+| `manver` | `ManagementParseOutput.datver: String`; no existing numeric `manver` field. Preserve declared format-family/version semantics; do not default native datver strings into a legacy version. |
+| `fenvin` | Computed, not parsed. D:452 calls `cropland_residue_environments`; typed `DirectResidueCustodyRegime::Cropland.flat_environment` carries `min(TFC,flat_WCF)`. Pinned `decomp:548–553` assigns this common value to active `fenvin` cohorts. Reuse this producer for buried decay. |
+| Herbicide/silage | `YearlyAnnualExtension::Herbicide { jdherb }` / `Silage { jdslge }`; H:717 has `AnnualExtensionProjection`, with per-slot and primary date aliases. |
+| Cutting/current height | Parsed cutting height is `PlantCroplandData.canopy_line[7]`; `hmax=growth_line[7]`. Current height is `DirectGrowthStateSurface.canopy_height_m`; silage requires current height, not `hmax`. |
+| History snapshot | `DirectGrowthStateSurface` (`direct_runtime/growth.rs:336`) has live biomass, canopy height and harvest index, but no `vdmx`, senescence-rotation latch or gross-decline transfer. These require explicit retained fields/event payloads. D:703 currently computes net biomass loss; it is not the proposed gross donor. |
+
+Three corrections to the draft should be explicit:
+
+> **Modern 10 disposition:** this amendment newly adjudicates the ID-before-rotation and omitted-buried-rotation defects using Chapter 9 cohort ownership and standard `resup:207–230` rotation. ADR-0024 permits this adjudication route; it does not itself adopt this correction. Preserve the explicit new-cohort `1e-5` numerical seed and ledger it separately.
+>
+> **Cross-surface limit:** physical buried B uses the exact initial `smrm1` binding and pinned flat-environment daily decay/floor. Neither compatibility S nor its root recurrence substitutes for B. Do not sum S and B as independent inventory from the same initial input.
+>
+> **Root noninterference:** aboveground custody changes must neither delete nor duplicate existing root transitions. Baseline herbicide/silage also transfer `rtm15` into dead-root pools (`ptgra:235–251`), while harvest has separate root rotation (`resup:373–389`). This amendment does not replace either with whole-root mass, S or B. Preserve existing root processing and explicitly retain its separate qualification status; aboveground closure does not establish complete root/frost migration.
+
+Modern 12/13 remain unselected. Independent review must settle the new modern-10 disposition and silage lookup correction before implementation.

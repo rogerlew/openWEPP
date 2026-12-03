@@ -19,20 +19,15 @@ members = [
     "crates/openwepp-input-contract",
     "crates/openwepp-sim-contract",
     "crates/openwepp-kernel-contract",
-    "crates/openwepp-land-surface-energy",
-    "crates/openwepp-vegetation",
-    "crates/openwepp-biogeochemistry",
     "crates/openwepp-topology",
     "crates/openwepp-hillslope-orchestrator",
     "crates/openwepp-watershed-orchestrator",
     "crates/openwepp-legacy-bridge",
     "crates/openwepp-meteorology",
     "crates/openwepp-plant-phenology",
-    "crates/openwepp-persisted-restart-v1",
     "crates/openwepp-unit-boundary",
     "crates/openwepp-summary-accumulator",
     "crates/openwepp-comparator-metadata",
-    "crates/openwepp-coupled-time",
     "crates/openwepp-runner",
 ]
 
@@ -81,7 +76,6 @@ openwepp-legacy-bridge = { path = "crates/openwepp-legacy-bridge", version = "0.
 openwepp-unit-boundary = { path = "crates/openwepp-unit-boundary", version = "0.1.0" }
 openwepp-summary-accumulator = { path = "crates/openwepp-summary-accumulator", version = "0.1.0" }
 openwepp-comparator-metadata = { path = "crates/openwepp-comparator-metadata", version = "0.1.0" }
-openwepp-coupled-time = { path = "crates/openwepp-coupled-time", version = "0.1.0" }
 openwepp-runner = { path = "crates/openwepp-runner", version = "0.1.0" }
 
 [dev-dependencies]
@@ -94,37 +88,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
 sha2 = "0.10"
-libm = "=0.2.16"
 openwepp-hillslope-output = { path = "crates/openwepp-hillslope-output", version = "0.1.0" }
 openwepp-landuse-migrate = { path = "crates/openwepp-landuse-migrate", version = "0.1.0" }
 openwepp-assurance = { path = "crates/openwepp-assurance", version = "0.1.0" }
-openwepp-vegetation = { path = "crates/openwepp-vegetation", version = "0.1.0" }
-openwepp-biogeochemistry = { path = "crates/openwepp-biogeochemistry", version = "0.1.0" }
-openwepp-meteorology = { path = "crates/openwepp-meteorology", version = "0.1.0" }
-openwepp-plant-phenology = { path = "crates/openwepp-plant-phenology", version = "0.1.0" }
-openwepp-persisted-restart-v1 = { path = "crates/openwepp-persisted-restart-v1", version = "0.1.0" }
-openwepp-unit-boundary = { path = "crates/openwepp-unit-boundary", version = "0.1.0" }
-openwepp-runner = { path = "crates/openwepp-runner", version = "0.1.0", features = ["test-fixture-authority"] }
 
 [[test]]
 name = "infile_slope_parser_contract"
 path = "tests/integration/infile_slope_parser_contract.rs"
-
-[[test]]
-name = "coupled_time_authority_contract"
-path = "tests/integration/coupled_time_authority_contract.rs"
-
-[[test]]
-name = "c3_woody_v11_authority_contract"
-path = "tests/integration/c3_woody_v11_authority_contract.rs"
-
-[[test]]
-name = "direct_hydrology_persisted_restart_implementation_contract"
-path = "tests/integration/direct_hydrology_persisted_restart_implementation_contract.rs"
-
-[[test]]
-name = "direct_v10_real_consumer_checkpoint_v1_contract"
-path = "tests/integration/direct_v10_real_consumer_checkpoint_v1_contract.rs"
 
 [[test]]
 name = "infile_soil_parser_contract"
@@ -161,6 +131,14 @@ path = "tests/integration/landuse_migration_cli_contract.rs"
 [[test]]
 name = "infile_frost_parser_contract"
 path = "tests/integration/infile_frost_parser_contract.rs"
+
+[[test]]
+name = "frozen_hydraulic_producer_contract"
+path = "tests/integration/frozen_hydraulic_producer_contract.rs"
+
+[[test]]
+name = "frozen_startup_grid_contract"
+path = "tests/integration/frozen_startup_grid_contract.rs"
 
 [[test]]
 name = "infile_irrigation_depletion_parser_contract"
@@ -503,14 +481,6 @@ name = "advisory_linter_authority_contract"
 path = "tests/integration/advisory_linter_authority_contract.rs"
 
 [[test]]
-name = "solver_architecture_authority_contract"
-path = "tests/integration/solver_architecture_authority_contract.rs"
-
-[[test]]
-name = "stage3_native_vegetation_laned_throughput_recovery"
-path = "tests/integration/stage3_native_vegetation_laned_throughput_recovery.rs"
-
-[[test]]
 name = "quality_observatory_merged_coverage_contract"
 path = "tests/integration/quality_observatory_merged_coverage_contract.rs"
 
@@ -807,14 +777,6 @@ name = "snow_terminal_enthalpy_event_numerics_contract"
 path = "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs"
 
 [[test]]
-name = "snow_stage3_adaptive_compositional_contract"
-path = "tests/integration/snow_stage3_adaptive_compositional_contract.rs"
-
-[[test]]
-name = "snow_stage3_terminal_receiver_authority_contract"
-path = "tests/integration/snow_stage3_terminal_receiver_authority_contract.rs"
-
-[[test]]
 name = "snow_stage3_shadow_observability_contract"
 path = "tests/integration/snow_stage3_shadow_observability_contract.rs"
 
@@ -839,72 +801,12 @@ name = "vegetation_boundary_authority_contract"
 path = "tests/integration/vegetation_boundary_authority_contract.rs"
 
 [[test]]
-name = "c3_vegetation_implementation_contract"
-path = "tests/integration/c3_vegetation_implementation_contract.rs"
-
-[[test]]
-name = "vegetation_real_hydrology_shadow_contract"
-path = "tests/integration/vegetation_real_hydrology_shadow_contract.rs"
-
-[[test]]
-name = "land_surface_energy_real_hydrology_shadow_contract"
-path = "tests/integration/land_surface_energy_strict_v8_public_contract.rs"
-
-[[test]]
-name = "surface_liquid_hydrology_custody_authority_contract"
-path = "tests/integration/surface_liquid_hydrology_custody_authority_contract.rs"
-
-[[test]]
 name = "peak_hourly_authority_contract"
 path = "tests/integration/peak_hourly_authority_contract.rs"
 
 [[test]]
 name = "snow_wet_compaction_operand_authority"
 path = "tests/integration/snow_wet_compaction_operand_authority.rs"
-
-[[test]]
-name = "snow_free_half_hour_forcing_authority_contract"
-path = "tests/integration/snow_free_half_hour_forcing_authority_contract.rs"
-
-[[test]]
-name = "v10_nighttime_authority_contract"
-path = "tests/integration/v10_nighttime_authority_contract.rs"
-
-[[test]]
-name = "snow_free_half_hour_forcing_adapter_contract"
-path = "tests/integration/snow_free_half_hour_forcing_adapter_contract.rs"
-
-[[test]]
-name = "direct_hydrology_restart_authority_contract"
-path = "tests/integration/direct_hydrology_restart_authority_contract.rs"
-
-[[test]]
-name = "root_zone_hydraulic_authority_contract"
-path = "tests/integration/root_zone_hydraulic_authority_contract.rs"
-
-[[test]]
-name = "snow_stage3_shared_carrier_authority_contract"
-path = "tests/integration/snow_stage3_shared_carrier_authority_contract.rs"
-
-[[test]]
-name = "snow_stage3_terminal_chronology_v19_contract"
-path = "tests/integration/snow_stage3_terminal_chronology_v19_contract.rs"
-
-[[test]]
-name = "snow_stage3_terminal_batch_temporal_v20_contract"
-path = "tests/integration/snow_stage3_terminal_batch_temporal_v20_contract.rs"
-
-[[test]]
-name = "snow_stage3_terminal_batch_temporal_v21_contract"
-path = "tests/integration/snow_stage3_terminal_batch_temporal_v21_contract.rs"
-
-[[test]]
-name = "snow_stage3_shared_carrier_terminal_handoff_implementation"
-path = "tests/integration/snow_stage3_shared_carrier_terminal_handoff_implementation.rs"
-
-[[test]]
-name = "snow_stage3_v11_constitutive_boundary_contract"
-path = "tests/integration/snow_stage3_v11_constitutive_boundary_contract.rs"
 
 [profile.release]
 lto = "thin"

@@ -1,0 +1,11 @@
+Reviewer: /root/correctness; terminal bounded static attribution, 2026-11-26.
+Static attribution only; no runs or edits.
+
+- High — blame remains unresolved. Both failures reproduce the same day-202/OFE1 ledger.
+- The M-E4 check combines pre-day scalar storage with post-day layer-aggregate storage and fluxes.
+- Existing projection permits layer-versus-reconciled storage disagreement up to 1e-9 m; TOL-WATBAL-007 permits only 1e-14 m.
+- The observed 5.6262534e-11 m residual is within the projection allowance but 5,626 times TOL-WATBAL-007.
+
+This establishes a storage-lineage/tolerance-resolution incompatibility, not a physics defect. Available diagnostics cannot distinguish pre-state carry, final-layer aggregation, flux accumulation, or true kernel closure. No tolerance relaxation or compensating term is justified. Repair remains HOLD.
+
+Primary source references from reviewer: 00_builders_and_authority.rs:2417 sets aggregate_storage_tolerance_m = 1e-9 m; direct_runtime/projection.rs:191-203 applies the layer-versus-reconciled comparison. Failure diagnostics omit layer-versus-reconciled and individual ET terms.

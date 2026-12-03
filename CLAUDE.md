@@ -14,6 +14,14 @@ over duplicated orientation below. Start at docs/work-packages/active.md and
 the named package.md, the single maintained record; historical reading is targeted.
 User authorization and actual tool permissions govern delegation and writes.
 
+The current reset-era entrypoint is
+`docs/work-packages/20261122-ecohydrology-restart-001/package.md`; its R0
+baseline qualification and `docs/specifications/ecohydrology-incremental-delivery.md`
+override archived prospective C3 ecohydrology queue text. Archived main is
+evidence, not authority to restore later physics. One writer owns each
+worktree; retain required source/evidence outside `/tmp` and review recovery
+before removal rather than using blanket worktree pruning.
+
 **Codex** owns code authoring: implementation, refactoring, test writing, AGENTS.md maintenance.
 
 **Claude Code** owns:

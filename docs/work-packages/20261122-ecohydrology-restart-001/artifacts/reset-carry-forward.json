@@ -1,0 +1,635 @@
+{
+  "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+  "baseline": "06f7d8041f7d957a803a52db87fb5957461f84df",
+  "copied_paths": [
+    {
+      "path": ".codex/agents/comparator_suite_runner.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "d0a320ae07e677e2e556cead3847fdf0a620cd362950aec1584941c92e35c249"
+    },
+    {
+      "path": ".codex/agents/explorer.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "94e7c5396ac2d5127636ecd4f20ee272dd11a723467a3ffb14cce832f93162c4"
+    },
+    {
+      "path": ".codex/agents/implementer.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "245860853cd4cb254353e2083f1462480abb15c302c1b0d56165873c34c253e3"
+    },
+    {
+      "path": ".codex/agents/package_verifier.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "5e70d1da94212f0c7e8df042952df2adf332df938bc08f79f61cf57c5a3aa133"
+    },
+    {
+      "path": ".codex/agents/rust_code_reviewer.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "ccce42ccc73e762668adbf2e82dd7a83b2305fb4fb99572bd9bf3fd004b1e6ad"
+    },
+    {
+      "path": ".codex/agents/rust_qa_reviewer.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "91a89c730fdc7a7bc0a8c114be3dd0586d6c666abb2d4084e92cc3961cd3aede"
+    },
+    {
+      "path": ".codex/agents/science_advisor.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9c255b2f1069f27d4e675b072e2a4b859dae73cfed06f336b8cfe391553971b1"
+    },
+    {
+      "path": ".codex/agents/worker.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "649984db110893b3dfc1b6d46eaac3c0b59679c95beb2e906ad23ca231eef520"
+    },
+    {
+      "path": ".codex/config.toml",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "6290782ccfdb82615079ec6674d91b8ebaa30d46494b309301b977b9c38d9058"
+    },
+    {
+      "path": "AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "0e0286a265ab20d3a5002aecd3f1d2341c0b988a5fd56353e1c49dabf4531e75"
+    },
+    {
+      "path": "CLAUDE.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "f6c264239c0b9aa5291e20338ad64f3b2bcf9095c0fcd20400ff4397a13a0499"
+    },
+    {
+      "path": "crates/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "140f6c5b858aa85826cc4db105ca8f434ed89ae8480d2a8d2f9cd33f17bad4b0"
+    },
+    {
+      "path": "docs/agent-guidance-map.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "aef2df13dd7d442baea085c16f93b92ffe8d48752ba4352a297743205d8060ed"
+    },
+    {
+      "path": "docs/codex_exec_plans.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "4ca7c60c8b49e87af758aec92aa532ab525ec82883f4ddd75362884fbe6957a7"
+    },
+    {
+      "path": "docs/decisions/0044-prohibit-accretive-production-solver-dispatch.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a597aaf802917e1ed9c21db1f4453c571dde09ad48684c0f7d0ff9062b6645e6"
+    },
+    {
+      "path": "docs/defect_closure_execplans.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "c059a13f3060bdc1e0ec7545be284448c151ea12c7236f6bc538b3a66e8dfc62"
+    },
+    {
+      "path": "docs/specifications/science-contracts/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "87030167d4dffeeac9de5790018a678fec790c3f949d0afab51afe92127c8b1c"
+    },
+    {
+      "path": "docs/standards/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "b75a17c00a59c48dcd64bb1a8bd983b8496a85e2976cd65af8cd1df566563f74"
+    },
+    {
+      "path": "docs/standards/README.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "6a3f27839b7baf10c727f42f861981b9653b285b79f716435f4f05dbc66fcd21"
+    },
+    {
+      "path": "docs/standards/bounded-agent-execution.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a436b3014c3a2286f942568d0423539a8af88cc459770571675b39fb21a92cb1"
+    },
+    {
+      "path": "docs/standards/chatgpt-pro-role.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "7629342e002df9b325eeebea038c61e7c9b771b20600e3534f00fb84656f7165"
+    },
+    {
+      "path": "docs/standards/code-quality-refactor-authoring-guide.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "fccbf9584102551eb6a02cee37ca1c34b7fe06e3bcc6073ab49fcaefe31aa72b"
+    },
+    {
+      "path": "docs/standards/kernel-work-package-preparation.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "7d5dbb78ff57e388c2ce4b21083ac4491e8faf313710470c551a34488ec863e6"
+    },
+    {
+      "path": "docs/standards/local-ci-gate-selection.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9b2cd01f06d433f99b9dc9ae3d596c4a348c23b9260ef4ecbe197efa84f60e8e"
+    },
+    {
+      "path": "docs/standards/mechanical-refactor-authoring-guide.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "0a9a4587fd513c32caf97f84bc0912b9e0b73b720312f0a58732351b6535ff57"
+    },
+    {
+      "path": "docs/standards/module-test-enhancement-authoring-guide.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "8e65cf6cd0025f89a1adcca177de199f6db55cef43cadf74516cc32d6859abdd"
+    },
+    {
+      "path": "docs/standards/numerical-solver-architecture.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "46089ca55bb565b7dc67ea1b2075bbcc16db6902eeba1952572b072abadd0738"
+    },
+    {
+      "path": "docs/standards/prompt-wording-guidance.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "782df08d0edd2c6607795c339255a679ddc47988aea77d43dfa6d32fc6f3cce9"
+    },
+    {
+      "path": "docs/standards/rust-scientific-coding-standard.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "7c2cc986bf263b0f1f75f787e4807c3cd917c7e68eebdae421e23ed51a47ecb9"
+    },
+    {
+      "path": "docs/standards/scientific-assurance-dossier.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "ac0655e449a857fa28f70c53a8cc79d61e36a68586f097b49e4eb4ae5d620790"
+    },
+    {
+      "path": "docs/standards/scientific-model-evaluation-report.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "308dc6d5a7a13c3fb407765fa950450a874fd2d6ba5433251ce94ffe4311c222"
+    },
+    {
+      "path": "docs/standards/storage-cleanup.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9dd2e78c1bbca36da856c2860944e207ef9236ff2849559adf3e3fb340f3a51e"
+    },
+    {
+      "path": "docs/standards/testing-and-gate-strategy.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "b487b9a4648fb5226d76cac2aaad8067ed736c2ff2bf11a3d4e9f3b6a61ecbe9"
+    },
+    {
+      "path": "docs/standards/usersum-authoring-style-guide.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a52711971e7d5f4ed6b5cb783705bcd01961e0895aad3ebbff6361d18f123a10"
+    },
+    {
+      "path": "docs/work-packages/20260814-nix-agent-devbox-feasibility-001/artifacts/ow-dev-01-host-baseline.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "6eed7e2ab2299912effcddb17821b790c0fa5b72aa1bba3b579faabdb709ba50"
+    },
+    {
+      "path": "docs/work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/cleanup-executables-20261014.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9428322aaad0071b948c3cda44f853d44163348cda3fbbba5baa5c28e3180f5e"
+    },
+    {
+      "path": "docs/work-packages/20261005-cold-canopy-capture-readiness-001/artifacts/storage-cleanup-20261120/prepare.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "615b252c05ab06168950e7a1a129ae33c10dd59c8db088e9d53cc7c58ccd71f9"
+    },
+    {
+      "path": "docs/work-packages/20261121-storage-lifecycle-pilot-001/artifacts/august-baseline/archive-baseline.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "4c3c58c0e2395dfa4e93476e56581acaa9054bb92eed48ed183c7b893a3e5fc7"
+    },
+    {
+      "path": "docs/work-packages/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "fa746429c29778f52e034a98c0a4ea77c5817f9cbd6a8eaf46d6317545c770ce"
+    },
+    {
+      "path": "docs/work-packages/README.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "65b1cabc5ace11f84eb43c880dc398461519f74faea08fda2b49ce6e072275d4"
+    },
+    {
+      "path": "docs/work-packages/active.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "089887e3b5f9f48dc947566278a013a4eeb0d4d83c1668500b6fda479f88aee5"
+    },
+    {
+      "path": "docs/work-packages/role-authoring.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "3b7f6a06dba62182b759df689fce88b1f5552657c57e6284fd2002302d3007df"
+    },
+    {
+      "path": "docs/work-packages/role-implementation.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "c3f4a0b83a3727c80faefcab5b2e3827c5af4d8ef5f0de20de0c375d3e9a5f2f"
+    },
+    {
+      "path": "docs/work-packages/role-orchestration.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "c4bdeab56672dfdeb095696a11e171f6df728140f35803afab0656398a283eca"
+    },
+    {
+      "path": "docs/work-packages/role-review.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "76fd92675985b522ad09128feb3ec88aa7efa808d0547192c5b86d8bd395eeac"
+    },
+    {
+      "path": "docs/work-packages/role-runner.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a725a1b86649fd23c832a6110db8c11d4e08b7b583a5c4d1dfabbe3cec7eaa0a"
+    },
+    {
+      "path": "docs/work-packages/role-verification.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "2bf754c6f39f4a6108482be59964d3c88dd3c06fdaa6bf6f0357347d1545a4af"
+    },
+    {
+      "path": "docs/work-packages/science-obligations.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "8f7e53a9604d7541011e7a610c7b66f5503cd5e8d9a3f4c10f4d220ea82c4555"
+    },
+    {
+      "path": "docs/work-packages/specialized-workflows.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "755480e623be47f4d11b0ba4ff44a3e1c58f4a32836b3b672259e2100f551a8b"
+    },
+    {
+      "path": "docs/work-packages/templates/chatgpt-pro-kickoff.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "c945e67748edeb3b233c93dc59a9b6b0822ccf09a0a05e2299b95a62546603a0"
+    },
+    {
+      "path": "docs/work-packages/templates/cqr-nightly-kickoff-prompt.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "3d7eef30edcd22a261ef0d7fe4c681425ede883c1333373ff62e01914ac64bf2"
+    },
+    {
+      "path": "docs/work-packages/templates/cqr-nightly-package.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "c9ecdc0bf9c263887376b2e1303d24764a5aec76044c3ef37d7262e729c60eea"
+    },
+    {
+      "path": "docs/work-packages/templates/package.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "004d6b53ef79372c0049a80593247aeac152111d5eb6d278e700818c07079f8a"
+    },
+    {
+      "path": "tests/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a611de77a1e0f892a7f10736aff40e9d8fa408d4caf8b360907166d4eabc6fe4"
+    },
+    {
+      "path": "tests/fixtures/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a813ee47f2210bdd13dd245c805d7d26c442a325ca202b4f7fe50616ec477536"
+    },
+    {
+      "path": "tools/agents/README.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "017eb1c30dccb94fa2ca07026206ec6e3fd858d962c64bacdcc1e0e61d1527cb"
+    },
+    {
+      "path": "tools/agents/context_report.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "2aa217325da4b279926aa0780d1aa9427fb21d1e80a533314cbe277474d2bbde"
+    },
+    {
+      "path": "tools/agents/evidence_bundle.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "346c7fa8541501212d410123f8ec21de278becb01177a43126a43d5b43538da5"
+    },
+    {
+      "path": "tools/agents/find-agents",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a81ca556f560999ff4bb44f233ae1c0d281a9b7248b17735cfb18f815277dd89"
+    },
+    {
+      "path": "tools/agents/review_packet.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a377c836d8ce0c854f5bbc3a9ccfc1d90c9346cfed9da3d9fb0af6e71041d4ab"
+    },
+    {
+      "path": "tools/agents/test_agent_tools.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "ca179163e660654626f82ea0cc0412d02cb121a329444a92d47ee7c2bce97e52"
+    },
+    {
+      "path": "tools/agents/test_review_packet.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "26326aed835f41f5e55c274791ad5b410afcf25699da93adcd75ca44b5465773"
+    },
+    {
+      "path": "tools/dev/README.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "4046ee9b754134cd108d0b2f56fc1a010df2e6bad7db239bf70da685698fb3d2"
+    },
+    {
+      "path": "tools/dev/cargo-target-retirement.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "27f0b5940d7df2677024e0e49af3123cc52595d0379bac0a5a410cabc48120ac"
+    },
+    {
+      "path": "tools/dev/check-contracts",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "54a1ef1415ccd557ff4023717c991a5878daa0a663e6e05b5c635646cc301e0c"
+    },
+    {
+      "path": "tools/dev/check-host",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "2da75e0de49fe76c826d8f11252a0a4653051e36e8e2e2f4bacc500b2c4c51e7"
+    },
+    {
+      "path": "tools/dev/check-nix-tooling",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9b092dd5ba989c5e613a5531fca8608859054f2567e5934478d0d7c86cff6ae1"
+    },
+    {
+      "path": "tools/dev/default-cargo.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "ba37c457a59ea58e0bf28cdf39a64dfaf4214d6728d8f92a8840151a80cefb83"
+    },
+    {
+      "path": "tools/dev/develop",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a"
+    },
+    {
+      "path": "tools/dev/development-cache.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "8b29cbca62ea7cb628ae753374ae5dae2cf17adcb3139c2ea0f8b96cbe00cddf"
+    },
+    {
+      "path": "tools/dev/heavy",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a7f54c0f134dbc72195a4a61fa48980af14a43a800c97175bbdd8f305dafd1e7"
+    },
+    {
+      "path": "tools/dev/interactive-cargo.bash",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "f78e5536182fbac42f0465ffed51a2a627815c723cd0fb792285340943dacb01"
+    },
+    {
+      "path": "tools/dev/legacy-target-inventory.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "478612a0662913b02c8bb14c6c416231b85a20dbbe607391bd74ba9c248926e0"
+    },
+    {
+      "path": "tools/dev/nix-lifecycle",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "255e9026da444ebb2084470d30083da729cc04d35ad2efa4c88d8b01a4868664"
+    },
+    {
+      "path": "tools/dev/nix-toolchain/flake.lock",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6"
+    },
+    {
+      "path": "tools/dev/nix-toolchain/flake.nix",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+    },
+    {
+      "path": "tools/dev/openwepp-env",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "6e9b32bb421ccc332f13dfb4288b77c8c1286673fd05e6754783851747fe93cd"
+    },
+    {
+      "path": "tools/dev/storage-inventory.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "29eef0c4d364e4c1a8f6c88a62964dc3570d4aeb6313fb14a17df1d9a845e84a"
+    },
+    {
+      "path": "tools/dev/systemd/openwepp-nix-prune.service",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "06956f10b79e92622f4d9123b72c07464fd0f46b08679a59c69fb808b2b17fa9"
+    },
+    {
+      "path": "tools/dev/systemd/openwepp-nix-prune.timer",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "962bf2c4cab1a59710a023b99c6480b92afbd40e9ae0ad79f66ebbdce7350174"
+    },
+    {
+      "path": "tools/dev/systemd/openwepp-routine-prune.service",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "2ab9aeb96dbcbc3978f49546a96f1e79f28689ecdad585892a1a463f40463252"
+    },
+    {
+      "path": "tools/dev/systemd/openwepp-routine-prune.timer",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "96dd5b3ea538e73165b38ff4dc4dfc63c45c323f7d6697cabc3d0b314f779dbe"
+    },
+    {
+      "path": "tools/dev/systemd/openwepp-storage-inventory.service",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "e2f4e3b5673f3c49299b6127d4d92982a5baeb8fa020028b3d96b272bdee3c4e"
+    },
+    {
+      "path": "tools/dev/systemd/openwepp-storage-inventory.timer",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "eb4643a9adbe2621eb40fa77ab679c61d12aba9dbd34f73d3705b1fcd5aa7927"
+    },
+    {
+      "path": "tools/dev/tests/cargo-target-retirement-test.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "f9e4d530a1cd2e8ce992cfcc7332e50d0d3d2106ad7ad9a33090699bf94de0c6"
+    },
+    {
+      "path": "tools/dev/tests/development-cache-test.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "31e140b846c37287b76e6424f44632491b56ce6db0e720f0919cf6e818c53821"
+    },
+    {
+      "path": "tools/dev/tests/legacy-target-inventory-test.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "251e1ef80f89b79a80ff8136eebe06a4706c8e6a2831e10db543304ae07d1126"
+    },
+    {
+      "path": "tools/dev/tests/nix-lifecycle-test",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "a2c706c4dfde97651283556a3866ffb6efa93ce3f7f42eee98e6421cded8fdd0"
+    },
+    {
+      "path": "tools/dev/tests/routine-scratch-test.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9286fe88d12cf18b207995fe2d98e5482994f0edb22bd8fa4756d3373e41c29a"
+    },
+    {
+      "path": "tools/dev/tests/storage-inventory-test.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "d809fed5393f70fd66a5e3549966574bdf561da8d3ff4c54c1ea03b54ce2d9e0"
+    },
+    {
+      "path": "tools/dev/tests/target-claim-test",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "7d35c8437a138786bb3ff6ae588a2d3022f181121207e41d485e0e00422095dc"
+    },
+    {
+      "path": "tools/dev/tests/validation-target-test.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9130cdf7ea7df60d3d819a6b475777feb85a767f42bcd5e0a8c45b472e7a1f82"
+    },
+    {
+      "path": "tools/dev/validation-target.py",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "7d2927ed9b9d78bed9b7800cef4fbdee9096f72552bb7b08a349f98631898773"
+    },
+    {
+      "path": "tools/owcmp/AGENTS.md",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "9c8cc234ebcb54395723ea31bdacc47c81e5c9439dbe4a7359466a880b6bf480"
+    }
+  ],
+  "diagnostic_source": "/workdir/openWEPP-ecohydrology-restart/docs/work-packages/20261122-ecohydrology-restart-001",
+  "diagnostic_files": [
+    {
+      "path": "build-final.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "build-final.stderr",
+      "sha256": "3379ef6446e43650d1a874b1ef0f0a344228c7cfb9c66bf6385507e6b3190f12"
+    },
+    {
+      "path": "build-final.stdout",
+      "sha256": "2e5ad4cdeaaef1db51ef3c67a41204c1100dcb6318a9b39b54ad3d2c4a8ea7c6"
+    },
+    {
+      "path": "build.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "build.sh",
+      "sha256": "9031752b8b67c142bc77f65edf132e79168eb6a0a55e57b424d6f33aa540257c"
+    },
+    {
+      "path": "build.stderr",
+      "sha256": "25ef33e2cd6d4161689ba2ee581af0662703aa21e36504f1f4000d674a8a7bf8"
+    },
+    {
+      "path": "build.stdout",
+      "sha256": "2e5ad4cdeaaef1db51ef3c67a41204c1100dcb6318a9b39b54ad3d2c4a8ea7c6"
+    },
+    {
+      "path": "clippy.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "clippy.log",
+      "sha256": "a37808a45449d9ed47d5566f5f2f33325294918170f1ea69d7efcbd679f7c22a"
+    },
+    {
+      "path": "deny-final.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "deny-final.log",
+      "sha256": "178cd966fdac3241cebda719b53ed08407c2b5c28467f4f8007ed6e2924c8e6a"
+    },
+    {
+      "path": "deny.exit",
+      "sha256": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7"
+    },
+    {
+      "path": "deny.log",
+      "sha256": "110ebcc2664f140407234931893e25b5904c160698208d02724b10b6900f61ad"
+    },
+    {
+      "path": "driver/Cargo.executed.toml",
+      "sha256": "27f3db2ac15b5e28554d1d1d164a11b49e169f261dca18315ca6d26700392fb7"
+    },
+    {
+      "path": "driver/Cargo.lock",
+      "sha256": "b7a72a8bc6f6126f174fc0c33bca69638bb6b1d4c867e4f2f67140dbf794d549"
+    },
+    {
+      "path": "driver/Cargo.toml",
+      "sha256": "d41ce811c23beee0b35f72ef7ad9e83f1786756cd9fdcc42ca5e2bf25d51c5d3"
+    },
+    {
+      "path": "driver/src/main.rs",
+      "sha256": "04e51cc1ac42a5d9886cee09e04f24228fd7c4abab222d930f019ea203924104"
+    },
+    {
+      "path": "format-final.log",
+      "sha256": "2e5ad4cdeaaef1db51ef3c67a41204c1100dcb6318a9b39b54ad3d2c4a8ea7c6"
+    },
+    {
+      "path": "format.log",
+      "sha256": "91d5566c8fcaedc8ba9d75cc93c2c9e54023109778f07aeb867f3fdb02513ba2"
+    },
+    {
+      "path": "input-inspection.txt",
+      "sha256": "7e9b2b52773d9dc5b80b4a2b1b655f24cea64a7216476b093ebd7ac780333166"
+    },
+    {
+      "path": "launch-path-error.exit",
+      "sha256": "743c7850cccfba5e53a9002663ec1ddd1079315a98bdbfdde10e6044f56abefe"
+    },
+    {
+      "path": "launch-path-error.finished",
+      "sha256": "918d87b04b99bcf7fa910066db9e814a12790d19f1429a1461bfe2433fbb3900"
+    },
+    {
+      "path": "launch-path-error.started",
+      "sha256": "918d87b04b99bcf7fa910066db9e814a12790d19f1429a1461bfe2433fbb3900"
+    },
+    {
+      "path": "launch-path-error.stderr",
+      "sha256": "5d90523ecd294de1adcfe6d70e8cd6903fb216a7aa5762862222f933071856de"
+    },
+    {
+      "path": "launch-path-error.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "package.md",
+      "sha256": "898c9b9465ec18afeb462bead2b561f11a4f44a332ae1fe6ebd808325d800a94"
+    },
+    {
+      "path": "replay.sh",
+      "sha256": "6f42efc2bbbbc1adb657100e7de2076a03e7ab004afe7454f108684c148d4c6a"
+    },
+    {
+      "path": "run-inputs.sha256",
+      "sha256": "fab942dc2f9856a5806184809905986616d171e1242622205f1d3ea4710fe866"
+    },
+    {
+      "path": "run.exit",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "run.finished",
+      "sha256": "4a2ad1bd3d8b4d0619bc12f5dc110d790f4ab03024b206dd46cc558b8ceb6d85"
+    },
+    {
+      "path": "run.started",
+      "sha256": "5f6da729e24fc1ec315ad29d30c99333fe90825117cec5fb3a64f656f74d7fa6"
+    },
+    {
+      "path": "run.stderr",
+      "sha256": "3325fbaa7c5efac432a91bcbb59d5bab3aefedcd7fae9f11b559925268590cd0"
+    },
+    {
+      "path": "run.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source-check-after.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source-check-before.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source-inputs.sha256",
+      "sha256": "e2a91400b7abd5091a4f50f550dcefd5f1eacfc2797543ca333a8998762c3795"
+    },
+    {
+      "path": "toolchain.log",
+      "sha256": "86d75d8ee2b201391c893a644c9bd77810838ca81b485e1d565bca763a3743b5"
+    }
+  ],
+  "additional_test_dependencies": [
+    {
+      "path": "docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/artifacts/owned-files.json",
+      "source_commit": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+      "sha256": "c98a3224bcbe1686bc5fe86fca7ca2edd38cfaf0c542cf2f2d72dda5e882b2e0",
+      "reason": "Existing carried agent-tools link regression fixture"
+    }
+  ]
+}

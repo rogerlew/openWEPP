@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-restart-d1406a8cb26b
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-restart-d1406a8cb26b
+  cache:   /workdir/.cache/openwepp

@@ -1,0 +1,66 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cwd=/workdir/openWEPP-ecohydrology-reset
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239
+TMPDIR=/workdir/.cache/ow-cold
+argv=tools/dev/heavy cargo nextest run -p openwepp-runner baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: variable does not need to be mutable
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:3191:13
+     |
+3191 |         let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+     |             ----^^^^^
+     |             |
+     |             help: remove this `mut`
+     |
+     = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib test) generated 1 warning (run `cargo fix --lib -p openwepp-runner --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.08s
+────────────
+ Nextest run ID 9685a6f8-7f39-4982-b21c-29811d94c48a with nextest profile: default
+    Starting 1 test across 14 binaries (293 tests skipped)
+        FAIL [   0.023s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 207 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer' (2985972) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3479:47:
+    day zero WB15 input: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.025s] 1 test run: 0 passed, 1 failed, 293 skipped
+        FAIL [   0.023s] (1/1) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 207 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_temp_runfile_reaches_actual_wb15_consumer' (2985972) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3479:47:
+    day zero WB15 input: RuntimeSurfaceFailure { surface: "r7c_direct_production_executor", detail: "HS-SIMPIPE-E-001 direct production lane 1 raw/scalar soil-water consistency failed" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

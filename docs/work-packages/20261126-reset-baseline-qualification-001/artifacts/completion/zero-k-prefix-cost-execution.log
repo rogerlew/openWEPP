@@ -1,0 +1,191 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+{
+  "freeze": {
+    "source_commit": "54150518611d078a8b58501cd157973dcd9b4cb1",
+    "fixture_sha256": {
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/gwcoeff.txt": "cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/manifest.md": "150188d26a8787a2c0de0004e3a4c28389dfcc91948afa654e3edd7dcca29dad",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.cli": "0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.man": "da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.run.toml": "e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.slp": "62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/p313.sol": "1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/pmetpara.txt": "dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f",
+      "tests/fixtures/disturbed_burn/forest_high_severity_loam/snow.txt": "85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba"
+    },
+    "built_binary": "/workdir/.cache/openwepp/targets/day202-correction-d7df00239/release/deps/openwepp_runner-815805874adf96cd",
+    "retained_binary": "/workdir/.cache/openwepp/retained/zero-k-prefix-54150518611d/807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5-libtest",
+    "binary_sha256": "807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5",
+    "binary_bytes": 16928120,
+    "argv": [
+      "/workdir/.cache/openwepp/retained/zero-k-prefix-54150518611d/807b058045dbabdb49c9dd6cb26c7a094069301d9969bbb71a4043563560a2d5-libtest",
+      "--ignored",
+      "--exact",
+      "hillslope::tests::baseline_idat_tlive_fixed_release_p313_prefix_cost",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "correctness_warmups": 1,
+    "independent_repetitions": 5,
+    "completed_ofe_days_per_process": 83,
+    "cpu_affinity": [
+      0
+    ],
+    "cpu_definition": "wait4 child user+system per measured process; process startup and test setup included; no subtraction",
+    "limits": "actual one-OFE p313 opt-in prefix through day index 82 only; not day84, authentic campaign, cold, scaling, or whole-trajectory qualification"
+  },
+  "warmup": {
+    "label": "warmup",
+    "exit_code": 0,
+    "timed_out": false,
+    "marker_count": 1,
+    "output_dir_marker_count": 1,
+    "output_sha256": {
+      "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+      "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+      "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+    },
+    "retained_outputs": {
+      "prefix.wat.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/warmup/prefix.wat.parquet",
+      "prefix.pass.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/warmup/prefix.pass.parquet",
+      "prefix.water-balance.jsonl": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/warmup/prefix.water-balance.jsonl"
+    },
+    "wall_seconds": 0.031056306324899197,
+    "user_seconds": 0.018723,
+    "system_seconds": 0.00197,
+    "cpu_us_per_completed_ofe_day": 249.3132530120482,
+    "wall_us_per_completed_ofe_day": 374.1723653602313,
+    "peak_child_rss_mib": 35.84375,
+    "log": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-warmup.log"
+  },
+  "runs": [
+    {
+      "label": "run-0",
+      "exit_code": 0,
+      "timed_out": false,
+      "marker_count": 1,
+      "output_dir_marker_count": 1,
+      "output_sha256": {
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "retained_outputs": {
+        "prefix.wat.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-0/prefix.wat.parquet",
+        "prefix.pass.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-0/prefix.pass.parquet",
+        "prefix.water-balance.jsonl": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-0/prefix.water-balance.jsonl"
+      },
+      "wall_seconds": 0.02031879499554634,
+      "user_seconds": 0.018009999999999998,
+      "system_seconds": 0.0020009999999999997,
+      "cpu_us_per_completed_ofe_day": 241.09638554216863,
+      "wall_us_per_completed_ofe_day": 244.80475898248605,
+      "peak_child_rss_mib": 35.84375,
+      "log": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-run-0.log"
+    },
+    {
+      "label": "run-1",
+      "exit_code": 0,
+      "timed_out": false,
+      "marker_count": 1,
+      "output_dir_marker_count": 1,
+      "output_sha256": {
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "retained_outputs": {
+        "prefix.wat.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-1/prefix.wat.parquet",
+        "prefix.pass.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-1/prefix.pass.parquet",
+        "prefix.water-balance.jsonl": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-1/prefix.water-balance.jsonl"
+      },
+      "wall_seconds": 0.02053051069378853,
+      "user_seconds": 0.016942,
+      "system_seconds": 0.001993,
+      "cpu_us_per_completed_ofe_day": 228.13253012048193,
+      "wall_us_per_completed_ofe_day": 247.35555052757263,
+      "peak_child_rss_mib": 35.84375,
+      "log": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-run-1.log"
+    },
+    {
+      "label": "run-2",
+      "exit_code": 0,
+      "timed_out": false,
+      "marker_count": 1,
+      "output_dir_marker_count": 1,
+      "output_sha256": {
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "retained_outputs": {
+        "prefix.wat.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-2/prefix.wat.parquet",
+        "prefix.pass.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-2/prefix.pass.parquet",
+        "prefix.water-balance.jsonl": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-2/prefix.water-balance.jsonl"
+      },
+      "wall_seconds": 0.020556887611746788,
+      "user_seconds": 0.015837,
+      "system_seconds": 0.001979,
+      "cpu_us_per_completed_ofe_day": 214.65060240963857,
+      "wall_us_per_completed_ofe_day": 247.67334471984083,
+      "peak_child_rss_mib": 35.84375,
+      "log": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-run-2.log"
+    },
+    {
+      "label": "run-3",
+      "exit_code": 0,
+      "timed_out": false,
+      "marker_count": 1,
+      "output_dir_marker_count": 1,
+      "output_sha256": {
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "retained_outputs": {
+        "prefix.wat.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-3/prefix.wat.parquet",
+        "prefix.pass.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-3/prefix.pass.parquet",
+        "prefix.water-balance.jsonl": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-3/prefix.water-balance.jsonl"
+      },
+      "wall_seconds": 0.02041996829211712,
+      "user_seconds": 0.016094999999999998,
+      "system_seconds": 0.0030169999999999997,
+      "cpu_us_per_completed_ofe_day": 230.2650602409638,
+      "wall_us_per_completed_ofe_day": 246.02371436285685,
+      "peak_child_rss_mib": 35.84375,
+      "log": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-run-3.log"
+    },
+    {
+      "label": "run-4",
+      "exit_code": 0,
+      "timed_out": false,
+      "marker_count": 1,
+      "output_dir_marker_count": 1,
+      "output_sha256": {
+        "prefix.wat.parquet": "e6bf59b893ff44e0fde885666890b77d30dbe1984a0a97e707af73787c646ca2",
+        "prefix.pass.parquet": "61206dc0be56159fa894db43ee51231a80b2a46cd19c10845e3ba0cbd83d3113",
+        "prefix.water-balance.jsonl": "e05cdbb08fbcdd20513959b895238fcc8f069c7d879e50bf6b08440f4ceb3807"
+      },
+      "retained_outputs": {
+        "prefix.wat.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-4/prefix.wat.parquet",
+        "prefix.pass.parquet": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-4/prefix.pass.parquet",
+        "prefix.water-balance.jsonl": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-outputs/run-4/prefix.water-balance.jsonl"
+      },
+      "wall_seconds": 0.020524341613054276,
+      "user_seconds": 0.017995,
+      "system_seconds": 0.0,
+      "cpu_us_per_completed_ofe_day": 216.80722891566265,
+      "wall_us_per_completed_ofe_day": 247.28122425366598,
+      "peak_child_rss_mib": 35.84375,
+      "log": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/zero-k-prefix-cost-run-4.log"
+    }
+  ],
+  "protocol_valid": true,
+  "cpu_us_per_completed_ofe_day_upper_bound": 226.19036144578314,
+  "outputs_identical": true,
+  "source_and_fixture_unchanged_after_runs": true
+}

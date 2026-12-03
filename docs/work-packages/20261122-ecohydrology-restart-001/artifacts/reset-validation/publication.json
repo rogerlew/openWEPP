@@ -1,0 +1,10 @@
+{
+  "repository": "rogerlew/openWEPP",
+  "verified_default_branch": "ecohydrology-reset",
+  "source_reset_commit": "149cd8da9a1ec19561138d6da508870733b238e4",
+  "baseline_commit": "06f7d8041f7d957a803a52db87fb5957461f84df",
+  "retained_remote_main": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+  "worktree": "/workdir/openWEPP-ecohydrology-reset",
+  "original_worktrees_preserved": true,
+  "qualification": "source-reset delivery only; R0 runtime and release HOLD"
+}

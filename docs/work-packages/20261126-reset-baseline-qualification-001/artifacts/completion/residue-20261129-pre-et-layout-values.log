@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 6033c761-1c52-4953-84eb-c9378b280185 with nextest profile: default
+    Starting 1 test across 1 binary (507 tests skipped)
+────────────
+     Summary [   0.006s] 1 test run: 1 passed, 507 skipped
+        PASS [   0.005s] (1/1) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded
+  stdout ───
+
+    running 1 test
+    R7B type sizes: DirectRunConstructorInputs=72; DirectLaneConstructorInputs=1216; DirectDayConstructorInputs=3960; DirectRunFrame=352; DirectLaneFrame=1736; DirectDayFrame=15600
+    test tests::tests_mod::direct_runtime::r7b_constructor_type_size_layout_is_bounded ... ok
+
+    test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 507 filtered out; finished in 0.00s
+
+

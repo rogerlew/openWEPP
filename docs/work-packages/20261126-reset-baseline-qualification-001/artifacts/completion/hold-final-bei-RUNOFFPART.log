@@ -1,0 +1,2 @@
+argv=['.venv/bin/python', 'tools/check_sc_binding_exposure.py', '--strict', 'docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md']
+PASS docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md: 19 binding exposure row(s) fully consolidated

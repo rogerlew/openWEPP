@@ -162,6 +162,10 @@ fn trace_artifacts(identity: DirectRunIdentity) -> DirectPublicationArtifacts {
             sim_day_index_monotonic: true,
             previous_sim_day_index: None,
             upstream_carry_total_mm: 0.0,
+            transfer_identity_max_abs_mm: 0.0,
+            per_element_identity_max_abs_mm: 0.0,
+            aggregate_transfer_cancellation_max_abs_mm: 0.0,
+            hillslope_total_identity_max_abs_mm: 0.0,
         },
         hbp_bytes: Vec::new(),
         wat_rows_written: None,
@@ -437,471 +441,13 @@ fn cqr_laned_active_trace_writer_rejects_invalid_numeric_values_before_output() 
 
 #[test]
 fn cqr_execute_direct_publication_stream_runs_real_fixture_consumer() {
-    let _fixed_point_audit_guard = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_covered_fixed_point_iteration_audit_v1();
-    let (report, output_dir) = execute_explicit_stage3_fixture_run("cqr_ha08_execute_stream");
-    let fixed_point_audit = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_covered_fixed_point_iteration_audit_v1();
-    assert!(fixed_point_audit.iter().any(|entry| {
-        entry.converged
-            && entry.support.duration_ns() == 60_000_000_000
-            && (1..=96).contains(&entry.completed_iterations)
-    }));
-    assert!(fixed_point_audit.iter().any(|entry| {
-        entry.converged
-            && entry.support.duration_ns() > 60_000_000_000
-            && (1..=96).contains(&entry.completed_iterations)
-    }));
+    let (report, output_dir) = execute_fixture_run("cqr_ha08_execute_stream");
     assert!(report.output_pass.is_file());
     assert!(report.output_loss.is_file());
     assert!(report.manifest_path.is_file());
     let manifest = std::fs::read_to_string(&report.manifest_path).expect("run manifest");
     assert!(manifest.contains("R7C-DIRECT-PRODUCTION-EXECUTOR"));
     let _ = std::fs::remove_dir_all(output_dir);
-}
-
-#[test]
-#[ignore = "diagnostic-only one-day qualification telemetry"]
-#[allow(clippy::too_many_lines)]
-fn cqr_stage3_one_day_qualification_with_telemetry() {
-    let _execution_guard = runner_execution_lock()
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    reset_direct_runtime_audit_counters();
-
-    crate::hillslope::snow_stage3_v11_qualification_audit::begin();
-    let _fixed_point_audit_guard = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_covered_fixed_point_iteration_audit_v1();
-    openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_adaptive_comparison_test_audit();
-    openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_stage3_physical_outcome_closure_audit_v1();
-    let run_dir = prepare_explicit_stage3_fixture_dir("cqr_stage3_one_day_telemetry", true);
-    let output_dir = run_dir.join("output");
-    let _telemetry_guard = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_adaptive_parent_telemetry_v1(
-        49,
-        std::time::Duration::from_secs(3_600),
-    )
-    .expect("valid telemetry bound");
-    let result =
-        crate::hillslope::snow_stage3_v11_production_seed::with_explicit_test_owner_seed(|| {
-            execute_hillslope_run_with_runtime_policy(
-                &HillslopeRunRequest {
-                    run_dir: run_dir.clone(),
-                    run_file: PathBuf::from("case.run"),
-                    output_dir,
-                    sidecar_policy: SidecarPolicy::Compat,
-                    legacy_sidecar_discovery: false,
-                    manifest_path: None,
-                },
-                &["openwepp-cli-hill".to_string()],
-                HillslopeRuntimeSelectionPolicy::new(
-                    HillslopeRuntimeSelection::DirectProductionExecutor,
-                    HillslopeDefaultRuntimeActivation::default(),
-                ),
-            )
-        });
-    let rows = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_adaptive_parent_telemetry_v1();
-    for row in &rows {
-        let profile = &row.profile_detail;
-        eprintln!(
-            "STAGE3_PARENT_TELEMETRY ordinal={} support={}..{} direct={} split={} accepted={} rejected={} owner_joins={} event_groups={} terminal_parcels={} publication_supports={} publication_events={} adaptive_bytes={:?} coupled_inline_bytes={} owner_bytes={:?} parent_ms={} cumulative_ms={}",
-            row.parent_ordinal,
-            row.support.start_ns().get(),
-            row.support.end_ns().get(),
-            row.direct_trial_count,
-            row.split_child_trial_count,
-            row.accepted_microstep_count,
-            row.rejected_candidate_count,
-            row.owner_join_count,
-            row.event_group_count,
-            row.terminal_parcel_count,
-            row.publication_support_count,
-            row.publication_event_count,
-            row.adaptive_receipt_bytes,
-            row.coupled_receipt_inline_bytes,
-            row.retained_complete_owner_bytes,
-            row.parent_elapsed.as_millis(),
-            row.cumulative_elapsed.as_millis(),
-        );
-        eprintln!(
-            "STAGE3_PARENT_PHASES ordinal={} accepted_widths={:?} rejection_phase={} rejection_event={} rejection_both={} rejection_other={} covered_direct={}/{}ms covered_composed={}/{}ms terminal_direct={}/{}ms terminal_composed={}/{}ms fixed_point={}/{}iter/max{} fixed_point_phases=operands{}ms/envelope{}ms/stage3{}ms/soil{}ms/finalization{}ms envelope_subphases=projection{}ms/solver_ready{}ms/physical{}ms/receipts{}ms/owner{}ms publication_append={}/{}ms/cow{} publication_full_validation={}/{}ms reuse_validation={}/{}ms/hit{}/fallback{} child_memo=hit{}/direct{}/composed{}/fallback{}",
-            row.parent_ordinal,
-            row.accepted_width_histogram,
-            row.phase_rejection_count,
-            row.event_rejection_count,
-            row.phase_and_event_rejection_count,
-            row.other_rejection_count,
-            row.covered_direct_trial_phase_count,
-            row.covered_direct_trial_phase_elapsed.as_millis(),
-            row.covered_composed_trial_phase_count,
-            row.covered_composed_trial_phase_elapsed.as_millis(),
-            row.terminal_direct_trial_phase_count,
-            row.terminal_direct_trial_phase_elapsed.as_millis(),
-            row.terminal_composed_trial_phase_count,
-            row.terminal_composed_trial_phase_elapsed.as_millis(),
-            row.fixed_point_evaluation_count,
-            row.fixed_point_iteration_total,
-            row.fixed_point_iteration_maximum,
-            row.fixed_point_operand_elapsed.as_millis(),
-            row.fixed_point_envelope_elapsed.as_millis(),
-            row.fixed_point_stage3_elapsed.as_millis(),
-            row.fixed_point_soil_elapsed.as_millis(),
-            row.fixed_point_finalization_elapsed.as_millis(),
-            row.provisional_envelope_projection_elapsed.as_millis(),
-            row.provisional_envelope_solver_ready_elapsed.as_millis(),
-            row.provisional_envelope_physical_elapsed.as_millis(),
-            row.provisional_envelope_receipts_elapsed.as_millis(),
-            row.provisional_envelope_owner_elapsed.as_millis(),
-            row.publication_append_count,
-            row.publication_append_elapsed.as_millis(),
-            row.publication_cow_count,
-            row.publication_full_validation_count,
-            row.publication_full_validation_elapsed.as_millis(),
-            row.reuse_validation_count,
-            row.reuse_validation_elapsed.as_millis(),
-            row.reuse_hit_count,
-            row.reuse_fallback_count,
-            row.covered_child_memo_hit_count,
-            row.covered_child_memo_direct_hit_count,
-            row.covered_child_memo_composed_hit_count,
-            row.covered_child_memo_fallback_count,
-        );
-        eprintln!(
-            "STAGE3_PROFILE_DETAIL ordinal={} physical=topology{}ms/potential{}ms/request{}ms/unified{}ms/final_tile{}ms/protocol{}ms/ingress{}ms/post{}ms unified_detail=preflight{}ms/authorization{}ms/entry_validation{}ms/protocol_validation{}ms/candidate{}ms candidate_detail=soil{}ms/surface_resource{}ms/surface_ingress{}ms/receivers{}ms/validation{}ms finalization=candidate{}ms/sealed_source{}ms/install{}ms/identity_replay{}ms",
-            row.parent_ordinal,
-            profile.physical_topology_elapsed.as_millis(),
-            profile.physical_potential_elapsed.as_millis(),
-            profile.physical_request_elapsed.as_millis(),
-            profile.physical_unified_elapsed.as_millis(),
-            profile.physical_final_tile_elapsed.as_millis(),
-            profile.physical_protocol_elapsed.as_millis(),
-            profile.physical_ingress_elapsed.as_millis(),
-            profile.physical_post_elapsed.as_millis(),
-            profile.unified_preflight_elapsed.as_millis(),
-            profile.unified_authorization_elapsed.as_millis(),
-            profile.unified_entry_validation_elapsed.as_millis(),
-            profile.unified_protocol_validation_elapsed.as_millis(),
-            profile.unified_candidate_elapsed.as_millis(),
-            profile.candidate_soil_elapsed.as_millis(),
-            profile.candidate_surface_resource_elapsed.as_millis(),
-            profile.candidate_surface_ingress_elapsed.as_millis(),
-            profile.candidate_receivers_elapsed.as_millis(),
-            profile.candidate_validation_elapsed.as_millis(),
-            profile.finalization_candidate_elapsed.as_millis(),
-            profile.finalization_sealed_source_elapsed.as_millis(),
-            profile.finalization_install_elapsed.as_millis(),
-            profile.finalization_identity_replay_elapsed.as_millis(),
-        );
-    }
-    let fixed_point_audit = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_covered_fixed_point_iteration_audit_v1();
-    let comparison_audit = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_adaptive_comparison_test_audit();
-    let closure_audit = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_stage3_physical_outcome_closure_audit_v1();
-    let comparison_rejections = comparison_audit
-        .iter()
-        .filter(|entry| {
-            entry.maximum_scaled_error > 1.0 || entry.first_discrete_surface_kind.is_some()
-        })
-        .count();
-    let comparison_scaled_rejections = comparison_audit
-        .iter()
-        .filter(|entry| entry.maximum_scaled_error > 1.0)
-        .count();
-    let comparison_discrete_rejections = comparison_audit
-        .iter()
-        .filter(|entry| entry.first_discrete_surface_kind.is_some())
-        .count();
-    let mut comparison_rejections_by_owner_path = BTreeMap::<(String, String), u64>::new();
-    for entry in comparison_audit.iter().filter(|entry| {
-        entry.maximum_scaled_error > 1.0 || entry.first_discrete_surface_kind.is_some()
-    }) {
-        *comparison_rejections_by_owner_path
-            .entry((
-                entry
-                    .maximum_owner_id
-                    .clone()
-                    .unwrap_or_else(|| "none".to_owned()),
-                entry
-                    .maximum_path
-                    .clone()
-                    .unwrap_or_else(|| "none".to_owned()),
-            ))
-            .or_default() += 1;
-    }
-    let fixed_point_nonconverged = fixed_point_audit
-        .iter()
-        .filter(|entry| !entry.converged)
-        .count();
-    let mut fixed_point_caps_by_signature = BTreeMap::<String, u64>::new();
-    let mut fixed_point_cap_max_abs_delta_by_field = BTreeMap::<String, f64>::new();
-    for entry in fixed_point_audit.iter().filter(|entry| !entry.converged) {
-        let signature = match entry.limit_detail {
-            Some(detail) => {
-                if let Some((_, field, left_bits, right_bits, _, _)) =
-                    detail.stage3_first_difference
-                {
-                    if field.starts_with("layer.") || field.starts_with("cumulative_") {
-                        let delta = (f64::from_bits(left_bits) - f64::from_bits(right_bits)).abs();
-                        fixed_point_cap_max_abs_delta_by_field
-                            .entry(field.to_owned())
-                            .and_modify(|maximum| *maximum = maximum.max(delta))
-                            .or_insert(delta);
-                    }
-                }
-                format!(
-                    "width={} stage={:?} lse={} stage3={} soil={} boundary={} field={}",
-                    entry.support.duration_ns(),
-                    detail.stage,
-                    detail.lse_converged,
-                    detail.stage3_converged,
-                    detail.soil_converged,
-                    detail.boundary_converged,
-                    detail
-                        .stage3_first_difference
-                        .map_or("none", |difference| difference.1),
-                )
-            }
-            None => format!(
-                "width={} stage=unrecorded lse=unknown stage3=unknown soil=unknown boundary=unknown field=none",
-                entry.support.duration_ns(),
-            ),
-        };
-        *fixed_point_caps_by_signature.entry(signature).or_default() += 1;
-    }
-    let receipt_reseal_max_abs_residual_j_m2 = fixed_point_audit
-        .iter()
-        .map(|entry| f64::from_bits(entry.receipt_reseal_max_abs_residual_bits))
-        .fold(0.0_f64, f64::max);
-    let receipt_reseal_max_abs_temperature_residual_k = fixed_point_audit
-        .iter()
-        .map(|entry| f64::from_bits(entry.receipt_reseal_max_abs_temperature_residual_bits))
-        .fold(0.0_f64, f64::max);
-    eprintln!(
-        "STAGE3_LIMITING_REJECTIONS fixed_point_nonconverged={fixed_point_nonconverged} comparison_rejections={comparison_rejections} comparison_scaled={comparison_scaled_rejections} comparison_discrete={comparison_discrete_rejections} comparison_by_owner_path={comparison_rejections_by_owner_path:?}",
-    );
-    eprintln!("STAGE3_FIXED_POINT_CAP_SIGNATURES {fixed_point_caps_by_signature:?}");
-    eprintln!(
-        "STAGE3_FIXED_POINT_CAP_MAX_ABS_DELTA_BY_FIELD {fixed_point_cap_max_abs_delta_by_field:?}"
-    );
-    eprintln!(
-        "STAGE3_LEDGER_CLOSURE validated={} maximum_abs_mass_residual_kg_m2={:.17e} mass_tolerance_kg_m2=1.0e-9 maximum_abs_energy_residual_j_m2={:.17e} energy_tolerance_j_m2=1.0e-6",
-        closure_audit.validated_ledger_count,
-        closure_audit.maximum_abs_mass_residual_kg_m2,
-        closure_audit.maximum_abs_energy_residual_j_m2,
-    );
-    eprintln!(
-        "STAGE3_RECEIPT_RESEAL maximum_abs_energy_residual_j_m2={:.17e} roundoff_bound_j_m2={:.17e} maximum_abs_temperature_residual_k={:.17e} temperature_bound_k={:.17e}",
-        receipt_reseal_max_abs_residual_j_m2,
-        openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::STAGE3_V11_SNOW_SOIL_RECEIPT_RESEAL_ROUNDOFF_J_M2,
-        receipt_reseal_max_abs_temperature_residual_k,
-        openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::STAGE3_V11_SNOW_SOIL_RECEIPT_RESEAL_ROUNDOFF_TEMPERATURE_K,
-    );
-    assert!(
-        receipt_reseal_max_abs_residual_j_m2
-            <= openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::STAGE3_V11_SNOW_SOIL_RECEIPT_RESEAL_ROUNDOFF_J_M2
-    );
-    assert!(
-        receipt_reseal_max_abs_temperature_residual_k
-            <= openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::STAGE3_V11_SNOW_SOIL_RECEIPT_RESEAL_ROUNDOFF_TEMPERATURE_K
-    );
-    let report = result.expect("one-day telemetry qualification must complete");
-    let qualification = crate::hillslope::snow_stage3_v11_qualification_audit::take();
-    let snapshot = qualification
-        .committed_snapshot
-        .as_ref()
-        .expect("sealed one-day qualification snapshot");
-    snapshot
-        .validate()
-        .expect("valid one-day qualification snapshot");
-
-    assert_eq!(rows.len(), 48);
-    assert_eq!(qualification.support_chronology_by_day.len(), 1);
-    assert_eq!(qualification.support_chronology_by_day[&0].len(), 48);
-    assert_eq!(snapshot.next_day_index, 1);
-    assert_eq!(snapshot.committed_day_count, 1);
-    assert_eq!(snapshot.total_parent_support_count, 48);
-    assert_eq!(snapshot.adaptive_support_receipt_count, 48);
-    assert_eq!(snapshot.snow_free_successor_receipt_count, 0);
-    assert_eq!(snapshot.snow_free_parent_support_count, 0);
-    let rejected_candidate_count = rows
-        .iter()
-        .map(|row| row.rejected_candidate_count)
-        .sum::<u64>();
-    let reconciled_rejection_count = rows
-        .iter()
-        .map(|row| {
-            row.phase_rejection_count + row.event_rejection_count
-                - row.phase_and_event_rejection_count
-                + row.other_rejection_count
-        })
-        .sum::<u64>();
-    assert_eq!(reconciled_rejection_count, rejected_candidate_count);
-    assert!(closure_audit.validated_ledger_count > 0);
-    assert!(closure_audit.maximum_abs_mass_residual_kg_m2 <= 1.0e-9);
-    assert!(closure_audit.maximum_abs_energy_residual_j_m2 <= 1.0e-6);
-    assert!(fixed_point_audit.iter().any(|entry| {
-        entry.converged
-            && entry.support.duration_ns() == 60_000_000_000
-            && (1..=96).contains(&entry.completed_iterations)
-    }));
-    assert!(fixed_point_audit.iter().any(|entry| {
-        entry.converged
-            && entry.support.duration_ns() > 60_000_000_000
-            && (1..=96).contains(&entry.completed_iterations)
-    }));
-    assert!(report.output_pass.is_file());
-    assert!(report.output_loss.is_file());
-    assert!(report.manifest_path.is_file());
-    let _ = std::fs::remove_dir_all(run_dir);
-}
-
-#[test]
-#[ignore = "diagnostic-only first covered-parent fixed-point attribution"]
-fn cqr_stage3_first_covered_parent_fixed_point_diagnostic() {
-    let _execution_guard = runner_execution_lock()
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    reset_direct_runtime_audit_counters();
-
-    let _fixed_point_audit_guard = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_covered_fixed_point_iteration_audit_v1();
-    openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_adaptive_comparison_test_audit();
-    let run_dir = prepare_explicit_stage3_fixture_dir("cqr_stage3_first_covered_parent", true);
-    let output_dir = run_dir.join("output");
-    let _telemetry_guard = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_adaptive_parent_telemetry_v1(
-        5,
-        std::time::Duration::from_secs(590),
-    )
-    .expect("valid telemetry bound");
-    let result =
-        crate::hillslope::snow_stage3_v11_production_seed::with_explicit_test_owner_seed(|| {
-            execute_hillslope_run_with_runtime_policy(
-                &HillslopeRunRequest {
-                    run_dir: run_dir.clone(),
-                    run_file: PathBuf::from("case.run"),
-                    output_dir,
-                    sidecar_policy: SidecarPolicy::Compat,
-                    legacy_sidecar_discovery: false,
-                    manifest_path: None,
-                },
-                &["openwepp-cli-hill".to_string()],
-                HillslopeRuntimeSelectionPolicy::new(
-                    HillslopeRuntimeSelection::DirectProductionExecutor,
-                    HillslopeDefaultRuntimeActivation::default(),
-                ),
-            )
-        });
-    let rows = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_adaptive_parent_telemetry_v1();
-    for row in &rows {
-        let profile = &row.profile_detail;
-        eprintln!(
-            "STAGE3_PROFILE_DETAIL ordinal={} physical=topology{}ms/potential{}ms/request{}ms/unified{}ms/final_tile{}ms/protocol{}ms/ingress{}ms/post{}ms unified_detail=preflight{}ms/authorization{}ms/entry_validation{}ms/protocol_validation{}ms/candidate{}ms candidate_detail=soil{}ms/surface_resource{}ms/surface_ingress{}ms/receivers{}ms/validation{}ms finalization=candidate{}ms/sealed_source{}ms/install{}ms/identity_replay{}ms",
-            row.parent_ordinal,
-            profile.physical_topology_elapsed.as_millis(),
-            profile.physical_potential_elapsed.as_millis(),
-            profile.physical_request_elapsed.as_millis(),
-            profile.physical_unified_elapsed.as_millis(),
-            profile.physical_final_tile_elapsed.as_millis(),
-            profile.physical_protocol_elapsed.as_millis(),
-            profile.physical_ingress_elapsed.as_millis(),
-            profile.physical_post_elapsed.as_millis(),
-            profile.unified_preflight_elapsed.as_millis(),
-            profile.unified_authorization_elapsed.as_millis(),
-            profile.unified_entry_validation_elapsed.as_millis(),
-            profile.unified_protocol_validation_elapsed.as_millis(),
-            profile.unified_candidate_elapsed.as_millis(),
-            profile.candidate_soil_elapsed.as_millis(),
-            profile.candidate_surface_resource_elapsed.as_millis(),
-            profile.candidate_surface_ingress_elapsed.as_millis(),
-            profile.candidate_receivers_elapsed.as_millis(),
-            profile.candidate_validation_elapsed.as_millis(),
-            profile.finalization_candidate_elapsed.as_millis(),
-            profile.finalization_sealed_source_elapsed.as_millis(),
-            profile.finalization_install_elapsed.as_millis(),
-            profile.finalization_identity_replay_elapsed.as_millis(),
-        );
-    }
-    let fixed_point_audit = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_covered_fixed_point_iteration_audit_v1();
-    let comparison_audit = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_adaptive_comparison_test_audit();
-    for entry in &comparison_audit {
-        eprintln!("ADAPTIVE_ERROR_DIAGNOSTIC {entry:?}");
-    }
-    for entry in &fixed_point_audit {
-        eprintln!(
-            "COVERED_FP_DIAGNOSTIC support={}..{} width={} iterations={} converged={} receipt_reseal_max_abs_residual_j_m2={:.17e} receipt_reseal_max_abs_temperature_residual_k={:.17e} limit_detail={:?}",
-            entry.support.start_ns().get(),
-            entry.support.end_ns().get(),
-            entry.support.end_ns().get() - entry.support.start_ns().get(),
-            entry.completed_iterations,
-            entry.converged,
-            f64::from_bits(entry.receipt_reseal_max_abs_residual_bits),
-            f64::from_bits(entry.receipt_reseal_max_abs_temperature_residual_bits),
-            entry.limit_detail,
-        );
-    }
-    let error = result.expect_err("five-parent gate must stop at its result-blind bound");
-    assert!(
-        format!("{error:?}").contains("diagnostic completed-parent telemetry stop"),
-        "unexpected stop: {error:?}",
-    );
-    assert_eq!(rows.len(), 5);
-    assert!(fixed_point_audit.iter().any(|entry| {
-        entry.support.duration_ns() == 120_000_000_000
-            && entry.converged
-            && entry.completed_iterations <= 64
-    }));
-    assert!(fixed_point_audit.iter().any(|entry| {
-        entry.support.duration_ns() > 120_000_000_000
-            && !entry.converged
-            && entry.completed_iterations == 96
-    }));
-    let _ = std::fs::remove_dir_all(run_dir);
-}
-
-#[test]
-#[ignore = "focused real parent-0 adaptive publication cross-join"]
-fn cqr_stage3_parent0_adaptive_publication_crossjoin() {
-    let _execution_guard = runner_execution_lock()
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    reset_direct_runtime_audit_counters();
-
-    let run_dir = prepare_explicit_stage3_fixture_dir("cqr_stage3_parent0_crossjoin", true);
-    let output_dir = run_dir.join("output");
-    let _telemetry_guard = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::begin_adaptive_parent_telemetry_v1(
-        1,
-        std::time::Duration::from_secs(30),
-    )
-    .expect("valid telemetry bound");
-    let result =
-        crate::hillslope::snow_stage3_v11_production_seed::with_explicit_test_owner_seed(|| {
-            execute_hillslope_run_with_runtime_policy(
-                &HillslopeRunRequest {
-                    run_dir: run_dir.clone(),
-                    run_file: PathBuf::from("case.run"),
-                    output_dir,
-                    sidecar_policy: SidecarPolicy::Compat,
-                    legacy_sidecar_discovery: false,
-                    manifest_path: None,
-                },
-                &["openwepp-cli-hill".to_string()],
-                HillslopeRuntimeSelectionPolicy::new(
-                    HillslopeRuntimeSelection::DirectProductionExecutor,
-                    HillslopeDefaultRuntimeActivation::default(),
-                ),
-            )
-        });
-    let rows = openwepp_hillslope_orchestrator::snow_stage3_v11_attachment::take_adaptive_parent_telemetry_v1();
-    let error = result.expect_err("one-parent gate must stop at its result-blind bound");
-    let detail = format!("{error:?}");
-    assert!(
-        detail.contains("diagnostic completed-parent telemetry stop"),
-        "unexpected stop: {detail}",
-    );
-    assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].parent_ordinal, 0);
-    assert_eq!(rows[0].accepted_microstep_count, 24);
-    assert_eq!(rows[0].owner_join_count, 25);
-    assert_eq!(rows[0].publication_support_count, 25);
-    assert_eq!(
-        rows[0].accepted_width_histogram,
-        vec![(60_000_000_000, 23), (420_000_000_000, 1)],
-    );
-    let _ = std::fs::remove_dir_all(run_dir);
 }
 
 #[test]
@@ -916,13 +462,19 @@ fn cqr_laned_active_pure_selector_decisions_cover_priority_and_configuration() {
         (
             true,
             false,
-            DirectLanedActiveDefaultEligibility::Complete,
+            DirectLanedActiveDefaultEligibility::Mixed {
+                present: 1,
+                absent: 1,
+            },
             true,
         ),
         (
             false,
             true,
-            DirectLanedActiveDefaultEligibility::Complete,
+            DirectLanedActiveDefaultEligibility::Mixed {
+                present: 1,
+                absent: 1,
+            },
             false,
         ),
         (
@@ -955,31 +507,6 @@ fn cqr_laned_active_pure_selector_decisions_cover_priority_and_configuration() {
     .expect_err("mixed default authority must fail closed");
     assert!(mixed.to_string().contains("2 lane(s) with coefficients"));
     assert!(mixed.to_string().contains("3 lane(s) without coefficients"));
-    for (active, disabled, eligibility) in [
-        (true, false, DirectLanedActiveDefaultEligibility::Absent),
-        (false, true, DirectLanedActiveDefaultEligibility::Absent),
-        (
-            true,
-            false,
-            DirectLanedActiveDefaultEligibility::Mixed {
-                present: 1,
-                absent: 1,
-            },
-        ),
-        (
-            false,
-            true,
-            DirectLanedActiveDefaultEligibility::Mixed {
-                present: 1,
-                absent: 1,
-            },
-        ),
-    ] {
-        assert!(
-            resolve_laned_active_decision(active, disabled, eligibility).is_err(),
-            "explicit active/disable must not bypass native coefficient authority"
-        );
-    }
 
     assert!(
         resolve_laned_active_configuration(true, true, false)
@@ -1079,7 +606,6 @@ fn cqr_laned_active_configure_subprocess_probe() {
     if std::env::var("CQR_HA08_CONFIGURE_PROBE").as_deref() != Ok("1") {
         return;
     }
-    let case = std::env::var("CQR_HA08_CONFIGURE_CASE").unwrap_or_else(|_| "default".into());
     let source =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/laned_shadow_h2637");
     let run_dir = copy_fixture_to_temp(&source, "cqr_ha08_configure_active");
@@ -1126,41 +652,14 @@ fn cqr_laned_active_configure_subprocess_probe() {
         seed_authority: &seed_authority,
     })
     .expect("production frame");
-    let unconfigured_frame = frame.clone();
     let builder =
         DirectProductionDayInputBuilder::new(&climate_request, &climate_span, &seed_authority)
             .expect("day input builder");
-    match case.as_str() {
-        "default" | "active" => {
-            assert_eq!(
-                configure_laned_active_execution(&mut frame, &builder)
-                    .expect("active configuration"),
-                (true, false)
-            );
-            assert!(frame.laned_active.is_some());
-        }
-        "disable" => {
-            assert_eq!(
-                configure_laned_active_execution(&mut frame, &builder)
-                    .expect("coefficient-complete rollback configuration"),
-                (false, false)
-            );
-            assert_eq!(
-                frame, unconfigured_frame,
-                "active-disable rollback must leave every protected run-frame owner byte-equivalent before execution"
-            );
-        }
-        "conflict" => {
-            let error = configure_laned_active_execution(&mut frame, &builder)
-                .expect_err("active and active-disable must conflict");
-            assert!(error.to_string().contains("mutually exclusive"));
-            assert_eq!(
-                frame, unconfigured_frame,
-                "selector conflict must not mutate the protected run frame"
-            );
-        }
-        other => panic!("unknown configure selector case {other}"),
-    }
+    assert_eq!(
+        configure_laned_active_execution(&mut frame, &builder).expect("active configuration"),
+        (true, false)
+    );
+    assert!(frame.laned_active.is_some());
     let _ = std::fs::remove_dir_all(run_dir);
 }
 
@@ -1168,35 +667,16 @@ fn cqr_laned_active_configure_subprocess_probe() {
 fn cqr_laned_active_configure_wrapper_builds_authoritative_active_config_without_routing() {
     let test_name =
         "hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_configure_subprocess_probe";
-    for case in ["default", "active", "disable", "conflict"] {
-        let mut command =
-            std::process::Command::new(std::env::current_exe().expect("test executable"));
-        command
-            .args(["--exact", test_name, "--nocapture"])
-            .env("CQR_HA08_CONFIGURE_PROBE", "1")
-            .env("CQR_HA08_CONFIGURE_CASE", case)
-            .env_remove("OPENWEPP_LANED_ACTIVE")
-            .env_remove("OPENWEPP_LANED_ACTIVE_DISABLE")
-            .env_remove("OPENWEPP_LANED_SHADOW")
-            .env_remove("OPENWEPP_LANED_SHADOW_PROFILE");
-        match case {
-            "active" => {
-                command.env("OPENWEPP_LANED_ACTIVE", "1");
-            }
-            "disable" => {
-                command.env("OPENWEPP_LANED_ACTIVE_DISABLE", "1");
-            }
-            "conflict" => {
-                command
-                    .env("OPENWEPP_LANED_ACTIVE", "1")
-                    .env("OPENWEPP_LANED_ACTIVE_DISABLE", "1");
-            }
-            "default" => {}
-            _ => unreachable!(),
-        }
-        let status = command.status().expect("configure probe process");
-        assert!(status.success(), "configure subprocess {case} failed");
-    }
+    let status = std::process::Command::new(std::env::current_exe().expect("test executable"))
+        .args(["--exact", test_name, "--nocapture"])
+        .env("CQR_HA08_CONFIGURE_PROBE", "1")
+        .env("OPENWEPP_LANED_ACTIVE", "1")
+        .env_remove("OPENWEPP_LANED_ACTIVE_DISABLE")
+        .env_remove("OPENWEPP_LANED_SHADOW")
+        .env_remove("OPENWEPP_LANED_SHADOW_PROFILE")
+        .status()
+        .expect("configure probe process");
+    assert!(status.success(), "configure subprocess failed");
 }
 
 fn execute_scoped_selector_fixture(
@@ -1263,22 +743,36 @@ fn cqr_selector_subprocess_probe() {
         return;
     };
     let (result, temp) = execute_scoped_selector_fixture(&format!("cqr_ha08_{case}"));
-    assert!(
-        matches!(case.as_str(), "shadow" | "shadow_only" | "profile"),
-        "unknown selector probe {case}"
-    );
-    let error = result.expect_err("retired Lane-D selector must fail closed at the V11 owner");
-    let detail = error.to_string();
-    for required in [
-        "stage3_v11_owner",
-        "constitutive Stage-3/V11 owner is the sole production hydrology/routing path",
-        "retired Lane-D selector",
-        "is not admitted",
-    ] {
-        assert!(
-            detail.contains(required),
-            "selector case {case} missing fail-closed detail {required}: {detail}"
-        );
+    match case.as_str() {
+        "conflict" => assert!(
+            result
+                .expect_err("active and disable selectors must conflict")
+                .to_string()
+                .contains("mutually exclusive")
+        ),
+        "disable" => assert!(
+            result
+                .expect("explicit disable must run legacy/off")
+                .output_pass
+                .is_file()
+        ),
+        "shadow" => assert!(
+            result
+                .expect_err("active owner and shadow must conflict")
+                .to_string()
+                .contains("mutually exclusive")
+        ),
+        "shadow_only" => {
+            let report = result.expect("shadow fixture must complete");
+            let manifest = std::fs::read_to_string(report.manifest_path).expect("shadow manifest");
+            assert!(manifest.contains("laned_shadow"));
+        }
+        "profile" => {
+            let report = result.expect("active profile fixture must complete");
+            let manifest = std::fs::read_to_string(report.manifest_path).expect("active manifest");
+            assert!(manifest.contains("laned_active"));
+        }
+        _ => panic!("unknown selector probe {case}"),
     }
     let _ = std::fs::remove_dir_all(temp);
 }
@@ -1286,7 +780,7 @@ fn cqr_selector_subprocess_probe() {
 #[test]
 fn cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths() {
     let test_name = "hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe";
-    for case in ["shadow", "shadow_only", "profile"] {
+    for case in ["conflict", "disable", "shadow"] {
         let status = std::process::Command::new(std::env::current_exe().expect("test executable"))
             .args(["--exact", test_name, "--nocapture"])
             .env("CQR_HA08_SELECTOR_CASE", case)
@@ -1295,6 +789,11 @@ fn cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths() 
             .env_remove("OPENWEPP_LANED_SHADOW")
             .env_remove("OPENWEPP_LANED_SHADOW_PROFILE")
             .envs(match case {
+                "conflict" => vec![
+                    ("OPENWEPP_LANED_ACTIVE", "1"),
+                    ("OPENWEPP_LANED_ACTIVE_DISABLE", "1"),
+                ],
+                "disable" => vec![("OPENWEPP_LANED_ACTIVE_DISABLE", "1")],
                 "shadow" => vec![
                     ("OPENWEPP_LANED_ACTIVE", "1"),
                     ("OPENWEPP_LANED_SHADOW", "1"),

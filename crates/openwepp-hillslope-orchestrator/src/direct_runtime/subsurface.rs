@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use crate::constants::{
     MOFE_HOURLY_CARRY_ARRAY_COUNT, WB11_ZERO_THRESHOLD, WB18_DEEP_PERCOLATION_ROUNDOFF_TOLERANCE_M,
     WB18_PERC_BI_COEFFICIENT, WB18_PERC_MIN_FX, WB18_PERC_SATURATION_THRESHOLD,
@@ -122,7 +124,44 @@ fn maybe_write_r7h_percolation_trace(event: &DirectPercolationTraceEvent) {
 fn r7h_percolation_trace_line(event: &DirectPercolationTraceEvent) -> String {
     let mut line = String::new();
     line.push('{');
-    line.push_str("\"schema\":\"openwepp-r7h-percolation-trace-v1\"");
+    if let Some(ledger) = event.interleaved_ledger {
+        line.push_str("\"schema\":\"openwepp-r7h-percolation-trace-v2\",\"storage_basis\":\"cumulative-shared-hourly\",\"hydrology_commit_scope\":true");
+        let _ = write!(
+            line,
+            ",\"completed_tail_hours\":{}",
+            ledger.completed_tail_hours
+        );
+        let _ = write!(line, ",\"infiltration_m\":{:.17}", ledger.infiltration_m);
+        let _ = write!(
+            line,
+            ",\"depression_retention_m\":{:.17}",
+            ledger.depression_retention_m
+        );
+        let _ = write!(
+            line,
+            ",\"soil_evaporation_m\":{:.17}",
+            ledger.soil_evaporation_m
+        );
+        let _ = write!(
+            line,
+            ",\"surface_storage_return_m\":{:.17}",
+            ledger.surface_storage_return_m
+        );
+        let _ = write!(
+            line,
+            ",\"frost_local_projection_m\":{:.17}",
+            ledger.frost_local_projection_m
+        );
+        let _ = write!(line, ",\"tile_drainage_m\":{:.17}", ledger.tile_drainage_m);
+        let _ = write!(line, ",\"lateral_flow_m\":{:.17}", ledger.lateral_flow_m);
+        let _ = write!(
+            line,
+            ",\"saturation_runoff_m\":{:.17}",
+            ledger.saturation_runoff_m
+        );
+    } else {
+        line.push_str("\"schema\":\"openwepp-r7h-percolation-trace-v1\"");
+    }
     line.push_str(",\"day_index\":");
     line.push_str(&event.day_index.to_string());
     line.push_str(",\"lane_index\":");
@@ -252,16 +291,7 @@ fn r7h_subsurface_trace_matches_filter(
 }
 
 fn r7h_append_trace_line(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    if let Ok(mut file) = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-    {
-        let _ = std::io::Write::write_all(&mut file, line.as_bytes());
-    }
+    super::append_direct_trace(path, line);
 }
 
 #[cfg(test)]
@@ -294,6 +324,7 @@ mod cqr_row8_trace_tests {
     #[test]
     fn cqr_row8_percolation_trace_line_serializes_vectors_and_null_numbers() {
         let event = DirectPercolationTraceEvent {
+            interleaved_ledger: None,
             day_index: 2,
             lane_index: 3,
             lane_substeps: 24,
@@ -315,6 +346,22 @@ mod cqr_row8_trace_tests {
 
         assert!(line.ends_with('\n'));
         assert!(line.contains("\"schema\":\"openwepp-r7h-percolation-trace-v1\""));
+        let mut interleaved = event.clone();
+        interleaved.interleaved_ledger = Some(DirectInterleavedHydrologyLedger {
+            completed_tail_hours: 23,
+            infiltration_m: 0.02,
+            depression_retention_m: 0.003,
+            saturation_runoff_m: 0.004,
+            ..DirectInterleavedHydrologyLedger::default()
+        });
+        let v2 = r7h_percolation_trace_line(&interleaved);
+        assert!(v2.contains("\"schema\":\"openwepp-r7h-percolation-trace-v2\""));
+        assert!(v2.contains("\"storage_basis\":\"cumulative-shared-hourly\""));
+        assert!(v2.contains("\"completed_tail_hours\":23"));
+        assert!(v2.contains("\"infiltration_m\":0.02000000000000000"));
+        assert!(v2.contains("\"depression_retention_m\":0.00300000000000000"));
+        assert!(v2.contains("\"saturation_runoff_m\":0.00400000000000000"));
+
         assert!(line.contains("\"day_index\":2"));
         assert!(line.contains("\"lane_index\":3"));
         assert!(line.contains("\"same_pass_infiltration_m\":null"));
@@ -365,20 +412,27 @@ impl DirectDayFrame {
     pub fn run_r4m_percolation_span(
         &mut self,
     ) -> Result<DirectPercolationSpanReport, DirectRuntimeError> {
+        let percolation = self.compute_r4m_percolation()?;
+        Ok(self.publish_r4m_percolation(&percolation))
+    }
+
+    fn publish_r4m_percolation(
+        &mut self,
+        percolation: &DirectPercolationState,
+    ) -> DirectPercolationSpanReport {
         DIRECT_AUDIT.record_phase_span_run();
         let phase_count = DIRECT_R4M_PHASE_SPAN_COUNT;
         let mut phase_entry_count = 0_u64;
 
         DIRECT_AUDIT.record_direct_phase_entry();
         phase_entry_count += 1;
-        let percolation = self.compute_r4m_percolation()?;
         // Event construction clones two layer Vecs; build it only when the
         // trace sink is configured.
         if r7h_percolation_trace_config().is_some() {
             maybe_write_r7h_percolation_trace(&DirectPercolationTraceEvent::from_state(
                 self.day_index,
                 self.lane_index,
-                &percolation,
+                percolation,
                 &self.percolation_inputs,
             ));
         }
@@ -401,6 +455,7 @@ impl DirectDayFrame {
         DIRECT_AUDIT.record_downstream_operand_production();
 
         let percolation_shadow_projection = DirectPercolationShadowProjection {
+            interleaved_ledger: percolation.interleaved_ledger,
             lane_index: self.lane_index,
             day_index: self.day_index,
             soil_water_before_m: self.percolation_downstream_operands.soil_water_before_m,
@@ -419,7 +474,7 @@ impl DirectDayFrame {
         self.percolation_shadow_projection = Some(percolation_shadow_projection.clone());
         DIRECT_AUDIT.record_shadow_projection();
 
-        Ok(DirectPercolationSpanReport {
+        DirectPercolationSpanReport {
             phase_count,
             phase_entry_count,
             direct_compute_count: 1,
@@ -428,19 +483,26 @@ impl DirectDayFrame {
             shadow_projection_count: 1,
             compatibility_edge_invocation_count: 0,
             percolation_shadow_projection,
-        })
+        }
     }
 
     pub fn run_r4o_subsurface_compute_span(
         &mut self,
     ) -> Result<DirectSubsurfaceComputeSpanReport, DirectRuntimeError> {
+        let subsurface = self.compute_r4o_subsurface()?;
+        Ok(self.publish_r4o_subsurface(&subsurface))
+    }
+
+    fn publish_r4o_subsurface(
+        &mut self,
+        subsurface_compute: &DirectSubsurfaceComputeState,
+    ) -> DirectSubsurfaceComputeSpanReport {
         DIRECT_AUDIT.record_phase_span_run();
         let phase_count = DIRECT_R4O_PHASE_SPAN_COUNT;
         let mut phase_entry_count = 0_u64;
 
         DIRECT_AUDIT.record_direct_phase_entry();
         phase_entry_count += 1;
-        let subsurface_compute = self.compute_r4o_subsurface()?;
         DIRECT_AUDIT.record_direct_compute_operation();
 
         DIRECT_AUDIT.record_direct_phase_entry();
@@ -464,6 +526,7 @@ impl DirectDayFrame {
         DIRECT_AUDIT.record_downstream_operand_production();
 
         let subsurface_compute_shadow_projection = DirectSubsurfaceComputeShadowProjection {
+            interleaved_ledger: subsurface_compute.interleaved_ledger,
             lane_index: self.lane_index,
             day_index: self.day_index,
             soil_water_before_m: self
@@ -500,10 +563,10 @@ impl DirectDayFrame {
                 .clone(),
         };
         self.subsurface_compute_shadow_projection =
-            Some(subsurface_compute_shadow_projection.clone());
+            Some(Box::new(subsurface_compute_shadow_projection.clone()));
         DIRECT_AUDIT.record_shadow_projection();
 
-        Ok(DirectSubsurfaceComputeSpanReport {
+        DirectSubsurfaceComputeSpanReport {
             phase_count,
             phase_entry_count,
             direct_compute_count: 1,
@@ -512,7 +575,240 @@ impl DirectDayFrame {
             shadow_projection_count: 1,
             compatibility_edge_invocation_count: 0,
             subsurface_compute_shadow_projection,
-        })
+        }
+    }
+
+    /// INV-WATBAL-106: one shared hourly trajectory; existing daily kernels
+    /// retain their single-pass schedule. Reports are published only once.
+    #[allow(clippy::too_many_lines)]
+    pub(super) fn run_hourly_hydrology_span(
+        &mut self,
+        winter: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
+    ) -> Result<
+        (
+            DirectPercolationSpanReport,
+            super::DirectEvapotranspirationSurfaceSpanReport,
+            DirectSubsurfaceComputeSpanReport,
+        ),
+        DirectRuntimeError,
+    > {
+        validate_percolation_inputs(&self.percolation_inputs)?;
+        validate_subsurface_inputs(&self.subsurface_compute_inputs)?;
+        if self.percolation_inputs.lane_substeps != 24
+            || self.subsurface_compute_inputs.lane_substeps != 24
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "hourly_hydrology.lane_substeps",
+            });
+        }
+        let ingress = self.current_hourly_ingress()?;
+        let mut layers = self.percolation_inputs.layers.clone();
+        validate_layers("hourly_hydrology.layers", &layers)?;
+        if layers.len() != self.subsurface_compute_inputs.layers.len() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "subsurface.layer_count",
+            });
+        }
+        for (layer, parameters) in layers.iter().zip(&self.subsurface_compute_inputs.layers) {
+            let mut expected = DirectSubsurfaceLayerState::from(parameters.clone());
+            expected.theta_m = layer.theta_m;
+            if *layer != expected {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "hourly_hydrology.layer_parameter_identity",
+                });
+            }
+        }
+        let initial_m = aggregate_soil_water(&layers)?;
+        let mut deep_m = 0.0;
+        let mut per_layer_flux_m = vec![0.0; layers.len()];
+        let mut drainage = DrainageRun::default();
+        let mut lateral = LateralRun {
+            layer_withdrawal_m: vec![0.0; layers.len()],
+            ..LateralRun::default()
+        };
+        let mut reports = None;
+        let mut ledger = DirectInterleavedHydrologyLedger {
+            infiltration_m: self.infiltration_depression.cumulative_infiltration_m,
+            depression_retention_m: self.infiltration_depression.depression_storage_delta_m,
+            ..DirectInterleavedHydrologyLedger::default()
+        };
+        for (hour, ingress_m) in ingress.into_iter().enumerate() {
+            apply_same_pass_infiltration(
+                &mut layers,
+                ingress_m,
+                self.percolation_inputs.tillage_depth_m,
+            )?;
+            deep_m += run_percolation_substep(
+                &mut layers,
+                &self.percolation_inputs,
+                &mut per_layer_flux_m,
+                24.0,
+            )?;
+            validate_nonnegative_direct_m("hourly_hydrology.deep_seepage_m", deep_m)?;
+            if hour == 23 {
+                canonicalize_deep_percolation_roundoff(
+                    &mut layers,
+                    &mut per_layer_flux_m,
+                    &mut deep_m,
+                );
+                ledger.deep_seepage_m = deep_m;
+                ledger.validate(initial_m, aggregate_soil_water(&layers)?)?;
+                let percolation = DirectPercolationState {
+                    interleaved_ledger: Some(ledger),
+                    soil_water_before_m: initial_m,
+                    computed_soil_water_before_m: initial_m,
+                    soil_water_after_m: aggregate_soil_water(&layers)?,
+                    deep_seepage_m: deep_m,
+                    recharge_m: deep_m,
+                    per_layer_flux_m: per_layer_flux_m.clone(),
+                    layer_state_after: layers.clone(),
+                };
+                let percolation_report = self.publish_r4m_percolation(&percolation);
+                let et_report = self.run_r4n_surface_et_span()?;
+                ledger.soil_evaporation_m = self.evapotranspiration_surface.soil_evaporation_m;
+                ledger.surface_storage_return_m = self
+                    .evapotranspiration_surface
+                    .soil_evaporation_storage_return_m
+                    + self
+                        .evapotranspiration_compute_inputs
+                        .residue_interception_m
+                    - self.evapotranspiration_surface.residue_evaporation_m;
+                self.project_r4x_winter_local_liquid_before_saturation(winter)?;
+                ledger.frost_local_projection_m = self
+                    .runoff_partition_inputs
+                    .frost_preprojected_local_liquid_m;
+                layers.clone_from(&self.evapotranspiration_surface.layer_state_after_soil_evap);
+                reports = Some((percolation_report, et_report));
+            } else {
+                self.apply_cap_with_custody(&mut layers)?;
+            }
+            run_drainage_substep(
+                &mut layers,
+                &self.subsurface_compute_inputs,
+                24.0,
+                &mut drainage,
+            )?;
+            run_lateral_substep(
+                &mut layers,
+                &self.subsurface_compute_inputs,
+                24.0,
+                self.day_index,
+                self.lane_index,
+                hour,
+                &mut lateral,
+            )?;
+            if !self
+                .subsurface_compute_inputs
+                .mofe_hourly_carry_arrays_enabled
+            {
+                record_surface_saturation_carry(
+                    &mut layers,
+                    &self.subsurface_compute_inputs,
+                    hour,
+                    &mut lateral,
+                    self.day_index,
+                    self.lane_index,
+                )?;
+            }
+            ledger.completed_tail_hours = hour + 1;
+            ledger.tile_drainage_m = drainage.tile_drainage_m;
+            ledger.lateral_flow_m = lateral.flow_m;
+            ledger.saturation_runoff_m = lateral.hourly_saturation_carry.iter().sum();
+            validate_layers("hourly_hydrology.layers_after_tail", &layers)?;
+        }
+        let soil_water_after_m = aggregate_soil_water(&layers)?;
+        ledger.validate(initial_m, soil_water_after_m)?;
+        let subsurface_compute = DirectSubsurfaceComputeState {
+            interleaved_ledger: Some(ledger),
+            soil_water_before_m: initial_m,
+            soil_water_after_m,
+            lateral_flow_m: lateral.flow_m,
+            tile_drainage_m: drainage.tile_drainage_m,
+            subsurface_loss_m: lateral.flow_m + drainage.tile_drainage_m,
+            lateral_potential_m: lateral.potential_m,
+            lateral_target_m: lateral.target_m,
+            drainage_target_m: drainage.drainage_target_m,
+            lateral_capacity_m: lateral.capacity_m,
+            water_yield_m: lateral.water_yield_m,
+            saturated_depth_m: lateral.saturated_depth_m,
+            unsaturated_depth_m: lateral.unsaturated_depth_m,
+            hourly_lateral_carry_m: lateral.hourly_lateral_carry,
+            hourly_saturation_carry_m: lateral.hourly_saturation_carry,
+            lateral_layer_withdrawal_m: lateral.layer_withdrawal_m,
+            layer_state_after: layers,
+        };
+        let subsurface_report = self.publish_r4o_subsurface(&subsurface_compute);
+        let (percolation_report, et_report) =
+            reports.ok_or(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "hour24 hydrology reports",
+            })?;
+        Ok((percolation_report, et_report, subsurface_report))
+    }
+
+    fn current_hourly_ingress(&self) -> Result<[f64; 24], DirectRuntimeError> {
+        let (infiltration, retention) = match (
+            self.wb14_hourly_infiltration_m.as_deref().copied(),
+            self.wb14_hourly_depression_retention_m.as_deref().copied(),
+        ) {
+            (Some(i), Some(d)) => (i, d),
+            (None, None)
+                if self.infiltration_depression.cumulative_infiltration_m == 0.0
+                    && self.infiltration_depression.depression_storage_delta_m == 0.0
+                    && self.percolation_inputs.same_pass_infiltration_m == 0.0 =>
+            {
+                return Ok([0.0; 24]);
+            }
+            _ => {
+                return Err(DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "WB14 hourly soil ingress",
+                });
+            }
+        };
+        let producer = self
+            .infiltration_depression_inputs
+            .producer_inputs
+            .as_ref()
+            .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "WB14 hourly source provenance",
+            })?;
+        let rainfall = super::runoff::wb14_hourly_local_rainfall_m(&producer.hyetograph);
+        let mut ingress = [0.0; 24];
+        for hour in 0..24 {
+            validate_nonnegative_direct_m("hourly_hydrology.infiltration_m", infiltration[hour])?;
+            validate_nonnegative_direct_m("hourly_hydrology.retention_m", retention[hour])?;
+            let source_m = rainfall[hour] + producer.hourly_additional_supply_m[hour];
+            if (source_m - infiltration[hour] - retention[hour] - self.wb14_hourly_excess_m[hour])
+                .abs()
+                > WB18_STORAGE_ROUNDOFF_TOLERANCE_M
+            {
+                return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                    field: "hourly_hydrology.source_closure_m",
+                });
+            }
+            ingress[hour] = infiltration[hour] + retention[hour];
+            validate_nonnegative_direct_m("hourly_hydrology.ingress_m", ingress[hour])?;
+        }
+        for (actual, expected) in [
+            (
+                infiltration.iter().sum::<f64>(),
+                self.infiltration_depression.cumulative_infiltration_m,
+            ),
+            (
+                retention.iter().sum::<f64>(),
+                self.infiltration_depression.depression_storage_delta_m,
+            ),
+            (
+                ingress.iter().sum::<f64>(),
+                self.percolation_inputs.same_pass_infiltration_m,
+            ),
+        ] {
+            if (actual - expected).abs() > WB18_STORAGE_ROUNDOFF_TOLERANCE_M {
+                return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                    field: "hourly_hydrology.ingress_closure_m",
+                });
+            }
+        }
+        Ok(ingress)
     }
 
     fn compute_r4m_percolation(&self) -> Result<DirectPercolationState, DirectRuntimeError> {
@@ -529,7 +825,7 @@ impl DirectDayFrame {
         )?;
 
         for _ in 0..self.percolation_inputs.lane_substeps {
-            apply_direct_same_pass_infiltration(
+            apply_same_pass_infiltration(
                 &mut layers,
                 self.percolation_inputs.same_pass_infiltration_m / lane_substeps_f64,
                 self.percolation_inputs.tillage_depth_m,
@@ -558,6 +854,7 @@ impl DirectDayFrame {
         )?;
 
         Ok(DirectPercolationState {
+            interleaved_ledger: None,
             soil_water_before_m: self.percolation_inputs.soil_water_initial_m,
             computed_soil_water_before_m: computed_soil_water_before,
             soil_water_after_m,
@@ -620,6 +917,7 @@ impl DirectDayFrame {
             apply_soil_water_withdrawal(soil_water_after_drainage, lateral.flow_m)?;
 
         Ok(DirectSubsurfaceComputeState {
+            interleaved_ledger: None,
             soil_water_before_m,
             soil_water_after_m,
             lateral_flow_m: lateral.flow_m,
@@ -641,13 +939,6 @@ impl DirectDayFrame {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectSubsurfaceLayerInputs {
     pub theta_m: f64,
     pub field_capacity_m: f64,
@@ -703,13 +994,6 @@ impl From<DirectSubsurfaceLayerState> for DirectSubsurfaceLayerInputs {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectSubsurfaceLayerState {
     pub theta_m: f64,
     pub field_capacity_m: f64,
@@ -773,15 +1057,17 @@ impl From<DirectSubsurfaceLayerInputs> for DirectSubsurfaceLayerState {
     }
 }
 
+/// Execution cadence is independent of multi-OFE carry-bin cardinality.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DirectWaterBalanceCadence {
+    Daily,
+    Hourly,
+}
+
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectPercolationInputs {
+    /// Explicit execution cadence; carry-bin count alone is not cadence.
+    pub water_balance_cadence: DirectWaterBalanceCadence,
     pub soil_water_initial_m: f64,
     pub reconcile_legacy_soil_water_from_layers: bool,
     pub same_pass_infiltration_m: f64,
@@ -798,6 +1084,7 @@ impl DirectPercolationInputs {
     #[must_use]
     pub fn neutral() -> Self {
         Self {
+            water_balance_cadence: DirectWaterBalanceCadence::Daily,
             soil_water_initial_m: 0.0,
             reconcile_legacy_soil_water_from_layers: false,
             same_pass_infiltration_m: 0.0,
@@ -812,8 +1099,47 @@ impl DirectPercolationInputs {
     }
 }
 
+/// Cumulative fluxes from the actual day initial layer storage to this snapshot.
+/// R4M has 23 completed tails and no final-hour ET; R4O has all 24 tails.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct DirectInterleavedHydrologyLedger {
+    pub completed_tail_hours: usize,
+    pub infiltration_m: f64,
+    pub depression_retention_m: f64,
+    pub deep_seepage_m: f64,
+    pub soil_evaporation_m: f64,
+    pub surface_storage_return_m: f64,
+    pub frost_local_projection_m: f64,
+    pub tile_drainage_m: f64,
+    pub lateral_flow_m: f64,
+    pub saturation_runoff_m: f64,
+}
+impl DirectInterleavedHydrologyLedger {
+    fn validate(self, before_m: f64, after_m: f64) -> Result<(), DirectRuntimeError> {
+        let expected_m = before_m
+            + self.infiltration_m
+            + self.depression_retention_m
+            + self.surface_storage_return_m
+            + self.frost_local_projection_m
+            - self.deep_seepage_m
+            - self.soil_evaporation_m
+            - self.tile_drainage_m
+            - self.lateral_flow_m
+            - self.saturation_runoff_m;
+        validate_finite("hourly_hydrology.ledger_expected_m", expected_m)?;
+        if (expected_m - after_m).abs() > WB18_STORAGE_ROUNDOFF_TOLERANCE_M {
+            return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "hourly_hydrology.interleaved_ledger_m",
+            });
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPercolationState {
+    /// Some denotes cumulative shared-hourly accounting from the day initial state.
+    pub interleaved_ledger: Option<DirectInterleavedHydrologyLedger>,
     pub soil_water_before_m: f64,
     pub computed_soil_water_before_m: f64,
     pub soil_water_after_m: f64,
@@ -827,6 +1153,7 @@ impl DirectPercolationState {
     #[must_use]
     pub fn zero() -> Self {
         Self {
+            interleaved_ledger: None,
             soil_water_before_m: 0.0,
             computed_soil_water_before_m: 0.0,
             soil_water_after_m: 0.0,
@@ -840,6 +1167,8 @@ impl DirectPercolationState {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPercolationDownstreamOperands {
+    /// Some denotes cumulative shared-hourly accounting from the day initial state.
+    pub interleaved_ledger: Option<DirectInterleavedHydrologyLedger>,
     pub soil_water_before_m: f64,
     pub soil_water_after_m: f64,
     pub deep_seepage_m: f64,
@@ -852,6 +1181,7 @@ impl DirectPercolationDownstreamOperands {
     #[must_use]
     pub fn zero() -> Self {
         Self {
+            interleaved_ledger: None,
             soil_water_before_m: 0.0,
             soil_water_after_m: 0.0,
             deep_seepage_m: 0.0,
@@ -865,6 +1195,7 @@ impl DirectPercolationDownstreamOperands {
 impl From<DirectPercolationState> for DirectPercolationDownstreamOperands {
     fn from(state: DirectPercolationState) -> Self {
         Self {
+            interleaved_ledger: state.interleaved_ledger,
             soil_water_before_m: state.soil_water_before_m,
             soil_water_after_m: state.soil_water_after_m,
             deep_seepage_m: state.deep_seepage_m,
@@ -877,6 +1208,8 @@ impl From<DirectPercolationState> for DirectPercolationDownstreamOperands {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPercolationShadowProjection {
+    /// Some denotes cumulative shared-hourly accounting from the day initial state.
+    pub interleaved_ledger: Option<DirectInterleavedHydrologyLedger>,
     pub lane_index: usize,
     pub day_index: usize,
     pub soil_water_before_m: f64,
@@ -888,13 +1221,6 @@ pub struct DirectPercolationShadowProjection {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(
-    any(
-        feature = "restart-authority-evidence",
-        feature = "persisted-restart-v1"
-    ),
-    derive(serde::Serialize)
-)]
 pub struct DirectSubsurfaceComputeInputs {
     pub avg_slope: f64,
     pub slope_length_m: f64,
@@ -934,6 +1260,8 @@ impl DirectSubsurfaceComputeInputs {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectSubsurfaceComputeState {
+    /// Some denotes cumulative shared-hourly accounting from the day initial state.
+    pub interleaved_ledger: Option<DirectInterleavedHydrologyLedger>,
     pub soil_water_before_m: f64,
     pub soil_water_after_m: f64,
     pub lateral_flow_m: f64,
@@ -956,6 +1284,7 @@ impl DirectSubsurfaceComputeState {
     #[must_use]
     pub fn zero() -> Self {
         Self {
+            interleaved_ledger: None,
             soil_water_before_m: 0.0,
             soil_water_after_m: 0.0,
             lateral_flow_m: 0.0,
@@ -978,6 +1307,8 @@ impl DirectSubsurfaceComputeState {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectSubsurfaceComputeDownstreamOperands {
+    /// Some denotes cumulative shared-hourly accounting from the day initial state.
+    pub interleaved_ledger: Option<DirectInterleavedHydrologyLedger>,
     pub soil_water_before_m: f64,
     pub soil_water_after_m: f64,
     pub lateral_flow_m: f64,
@@ -996,6 +1327,7 @@ impl DirectSubsurfaceComputeDownstreamOperands {
     #[must_use]
     pub fn zero() -> Self {
         Self {
+            interleaved_ledger: None,
             soil_water_before_m: 0.0,
             soil_water_after_m: 0.0,
             lateral_flow_m: 0.0,
@@ -1015,6 +1347,7 @@ impl DirectSubsurfaceComputeDownstreamOperands {
 impl From<DirectSubsurfaceComputeState> for DirectSubsurfaceComputeDownstreamOperands {
     fn from(state: DirectSubsurfaceComputeState) -> Self {
         Self {
+            interleaved_ledger: state.interleaved_ledger,
             soil_water_before_m: state.soil_water_before_m,
             soil_water_after_m: state.soil_water_after_m,
             lateral_flow_m: state.lateral_flow_m,
@@ -1033,6 +1366,8 @@ impl From<DirectSubsurfaceComputeState> for DirectSubsurfaceComputeDownstreamOpe
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectSubsurfaceComputeShadowProjection {
+    /// Some denotes cumulative shared-hourly accounting from the day initial state.
+    pub interleaved_ledger: Option<DirectInterleavedHydrologyLedger>,
     pub lane_index: usize,
     pub day_index: usize,
     pub soil_water_before_m: f64,
@@ -1224,10 +1559,16 @@ fn count_to_f64(field: &'static str, count: usize) -> Result<f64, DirectRuntimeE
 }
 
 fn aggregate_soil_water(layers: &[DirectSubsurfaceLayerState]) -> Result<f64, DirectRuntimeError> {
-    super::aggregate_direct_soil_water(layers, "percolation.aggregate_soil_water_m")
+    let mut soil_water_m = 0.0;
+    for layer in layers {
+        let unfrozen_depth_m = (layer.depth_m - layer.frozen_depth_m).max(0.0);
+        soil_water_m += layer.theta_m + layer.residual_theta * unfrozen_depth_m;
+        validate_finite("percolation.aggregate_soil_water_m", soil_water_m)?;
+    }
+    Ok(soil_water_m.max(0.0))
 }
 
-pub(crate) fn apply_direct_same_pass_infiltration(
+fn apply_same_pass_infiltration(
     layers: &mut [DirectSubsurfaceLayerState],
     infiltration_m: f64,
     tillage_depth_m: f64,
@@ -1533,24 +1874,32 @@ fn run_drainage(
     lane_substeps_f64: f64,
 ) -> Result<DrainageRun, DirectRuntimeError> {
     let mut run = DrainageRun::default();
+    for _ in 0..inputs.lane_substeps {
+        run_drainage_substep(layers, inputs, lane_substeps_f64, &mut run)?;
+    }
+    Ok(run)
+}
+
+fn run_drainage_substep(
+    layers: &mut [DirectSubsurfaceLayerState],
+    inputs: &DirectSubsurfaceComputeInputs,
+    lane_substeps_f64: f64,
+    run: &mut DrainageRun,
+) -> Result<(), DirectRuntimeError> {
     let lane_hour_fraction = WB19_DRAIN_HOURS_PER_DAY / lane_substeps_f64;
     validate_positive("subsurface.lane_hour_fraction", lane_hour_fraction)?;
     let drain_thresholds = drain_thresholds(layers)?;
-    for _ in 0..inputs.lane_substeps {
-        let pool_m = drainable_storage(layers, &drain_thresholds);
-        let remaining_capacity_m = (inputs.drainage_capacity_m - run.tile_drainage_m).max(0.0);
-        let potential =
-            drainage_potential(layers, inputs, remaining_capacity_m, lane_hour_fraction)?;
-        let target_m = potential.0.min(remaining_capacity_m).min(pool_m);
-        let withdrawn_m =
-            withdraw_tile_to_surface(layers, &drain_thresholds, potential.1, target_m);
-        validate_nonnegative_direct_m("subsurface.tile_drainage_substep_m", withdrawn_m)?;
-        run.drainage_target_m += target_m;
-        run.tile_drainage_m += withdrawn_m;
-        validate_finite("subsurface.drainage_target_m", run.drainage_target_m)?;
-        validate_finite("subsurface.tile_drainage_m", run.tile_drainage_m)?;
-    }
-    Ok(run)
+    let pool_m = drainable_storage(layers, &drain_thresholds);
+    let remaining_capacity_m = (inputs.drainage_capacity_m - run.tile_drainage_m).max(0.0);
+    let potential = drainage_potential(layers, inputs, remaining_capacity_m, lane_hour_fraction)?;
+    let target_m = potential.0.min(remaining_capacity_m).min(pool_m);
+    let withdrawn_m = withdraw_tile_to_surface(layers, &drain_thresholds, potential.1, target_m);
+    validate_nonnegative_direct_m("subsurface.tile_drainage_substep_m", withdrawn_m)?;
+    run.drainage_target_m += target_m;
+    run.tile_drainage_m += withdrawn_m;
+    validate_finite("subsurface.drainage_target_m", run.drainage_target_m)?;
+    validate_finite("subsurface.tile_drainage_m", run.tile_drainage_m)?;
+    Ok(())
 }
 
 fn drainage_potential(
@@ -1693,40 +2042,56 @@ fn run_lateral(
         ..LateralRun::default()
     };
     for substep_index in 0..inputs.lane_substeps {
-        let active_layers = lateral_active_layers(layers, inputs)?;
-        let metrics = lateral_metrics(layers, inputs, &active_layers, lane_substeps_f64)?;
-        let potential_m = lateral_potential(inputs, &metrics, lane_substeps_f64)?;
-        run.potential_m += potential_m;
-        run.capacity_m += metrics.capacity_m;
-        let withdrawal_thresholds = lateral_withdrawal_thresholds(layers)?;
-        let available_pool_m = drainable_storage(layers, &withdrawal_thresholds);
-        let target_m = potential_m.min(available_pool_m).min(metrics.capacity_m);
-        let substep_m = withdraw_top_down(
-            layers,
-            &withdrawal_thresholds,
-            target_m,
-            &mut run.layer_withdrawal_m,
-        );
-        run.target_m += target_m;
-        run.flow_m += substep_m;
-        if inputs.mofe_hourly_carry_arrays_enabled {
-            run.hourly_lateral_carry[substep_index] = substep_m;
-        }
-        record_surface_saturation_carry(
+        run_lateral_substep(
             layers,
             inputs,
-            substep_index,
-            &mut run,
+            lane_substeps_f64,
             day_index,
             lane_index,
+            substep_index,
+            &mut run,
         )?;
-        let depths = lateral_depths(inputs, &metrics, substep_m)?;
-        run.water_yield_m = depths.0;
-        run.saturated_depth_m = depths.1;
-        run.unsaturated_depth_m = depths.2;
-        validate_finite("subsurface.lateral_flow_m", run.flow_m)?;
     }
     Ok(run)
+}
+
+fn run_lateral_substep(
+    layers: &mut [DirectSubsurfaceLayerState],
+    inputs: &DirectSubsurfaceComputeInputs,
+    lane_substeps_f64: f64,
+    day_index: usize,
+    lane_index: usize,
+    substep_index: usize,
+    run: &mut LateralRun,
+) -> Result<(), DirectRuntimeError> {
+    let active_layers = lateral_active_layers(layers, inputs)?;
+    let metrics = lateral_metrics(layers, inputs, &active_layers, lane_substeps_f64)?;
+    let potential_m = lateral_potential(inputs, &metrics, lane_substeps_f64)?;
+    run.potential_m += potential_m;
+    run.capacity_m += metrics.capacity_m;
+    let withdrawal_thresholds = lateral_withdrawal_thresholds(layers)?;
+    let available_pool_m = drainable_storage(layers, &withdrawal_thresholds);
+    let target_m = potential_m.min(available_pool_m).min(metrics.capacity_m);
+    let substep_m = withdraw_top_down(
+        layers,
+        &withdrawal_thresholds,
+        target_m,
+        &mut run.layer_withdrawal_m,
+    );
+    run.target_m += target_m;
+    run.flow_m += substep_m;
+    if inputs.mofe_hourly_carry_arrays_enabled {
+        run.hourly_lateral_carry[substep_index] = substep_m;
+    }
+    if inputs.mofe_hourly_carry_arrays_enabled {
+        record_surface_saturation_carry(layers, inputs, substep_index, run, day_index, lane_index)?;
+    }
+    let depths = lateral_depths(inputs, &metrics, substep_m)?;
+    run.water_yield_m = depths.0;
+    run.saturated_depth_m = depths.1;
+    run.unsaturated_depth_m = depths.2;
+    validate_finite("subsurface.lateral_flow_m", run.flow_m)?;
+    Ok(())
 }
 
 fn lateral_active_layers(
@@ -1985,9 +2350,6 @@ fn record_surface_saturation_carry(
     day_index: usize,
     lane_index: usize,
 ) -> Result<(), DirectRuntimeError> {
-    if !inputs.mofe_hourly_carry_arrays_enabled {
-        return Ok(());
-    }
     let theta_before_m = layers[0].theta_m;
     let top_effective_upper_limit_m = (layers[0].upper_limit_m - layers[0].frozen_water_m).max(0.0);
     let saturation_excess_m = theta_before_m - top_effective_upper_limit_m;

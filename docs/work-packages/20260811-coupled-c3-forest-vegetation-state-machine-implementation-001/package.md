@@ -1,6 +1,6 @@
 # Implement the Coupled C3 Forest Vegetation State Machine
 
-Status: `COMPLETE / OPENWEPP_C3_WOODY_V7 science implementation complete / default-off diagnostic only`
+Status: `queued / implementation authority released / execution not started`
 
 Package ID: `20260811-coupled-c3-forest-vegetation-state-machine-implementation-001`
 
@@ -12,7 +12,7 @@ The sections `Progress`, `Surprises & Discoveries`, `Decision Log`, and
 
 ## Purpose / Big Picture
 
-Implement the approved `OPENWEPP_C3_WOODY_V7` scientific definition as a
+Implement the approved `OPENWEPP_C3_WOODY_V1` scientific definition as a
 deterministic, default-off Rust state machine. At completion, a caller can load
 one digest-bound canonical configuration and complete initial state, execute the
 entire multistratum radiation--interception--gas-exchange--energy--hydraulic--C/N
@@ -32,19 +32,10 @@ close independently.
 
 The implementation must conform exactly to:
 
-- `SC-VEGETATION-001` v11, approved/active;
-- `SC-VEGETATIONTRANSACTION-001` v1, approved/active;
+- `SC-VEGETATION-001` v5, approved/active;
 - `SC-BIOGEOCHEM-001` v1, approved/active;
-- `OPENWEPP_C3_WOODY_V7`, SHA-256
-  `a78264d8cd24d2718e099420357e1632ac09f2ba18c4a42d21e7e5b282aa459f`;
-- the released V5 capped-pass authority package exact bytes: independent
-  vectors SHA-256
-  `6f5e9554fe7b91b6fcb76e777b027fbeafcf4c2873a6060bd158b6a578c37f6d`
-  and generator SHA-256
-  `4c3a1cfc18b2437dabd70e4aee03effa6af7aac893056c6248a896dd3a2b5775`;
-- authority predecessor commit
-  `83db91251`, whose dual science reviews,
-  focused/heavy gates, and dual terminal verifiers passed;
+- `OPENWEPP_C3_WOODY_V1`, SHA-256
+  `003107043e8eb5bda6d9d6476e3ea01690815e3280ac98daf169317ce4d09157`;
 - the equation, numerical, schema, ownership, and vector artifacts in
   `20260811-coupled-c3-forest-vegetation-model-stack-authority-001/`.
 
@@ -409,94 +400,15 @@ closure, and line-count governance, not artifact presence alone.
   model and scaffolded this successor queue card.
 - [x] (2026-08-11) Expanded the queue card into a complete autonomous ExecPlan,
   prompt lifecycle, and queued evidence scaffold; no production edit made.
-- [x] (2026-08-11) Executed Milestone 0: froze implementation surfaces and
-  passed model digest, oracle, and A0 pre-implementation gates.
-- [x] (2026-08-12) Preserved the historical V1 HOLD, completed the separate
-  contract-first topology authority package, and froze its released V2 bytes at
-  commit `817b082d01d194cde61b1cf284bd85e40e44afc9`.
-- [x] (2026-08-12) Reran Milestone 0 against the admitted V2 authority: exact
-  digests/oracle, admission, unit checks, anti-evasion, AUTH11, A0 authority,
-  formatting, Markdown, and diff hygiene all pass.
-- [x] (2026-08-12) Execute Milestone 1: identity, strict
-  configuration/state, and migration. V2 state now separates shared stratum
-  pools from exact occupancy-local liquid/numerical lanes, binds complete
-  state/configuration identity, enforces transaction lineage, and admits only
-  the exact zero/single-tile V1 liquid conversions. The public candidate
-  remains fail-closed before E04.
-- [x] (2026-08-12) Implement Increment 2A's internal V2 tile-column engine:
-  deterministic top-to-bottom occupancy ordering, exact conditional area,
-  same-tile routing, one-time stand weighting, controlled fixed-cap plumbing,
-  independent occupancy/column/stand closure, and failure isolation. This does
-  not complete Milestone 2 or 3 and does not reactivate public execution.
-- [x] (2026-08-12) Audit Increment 2B before constitutive integration. Two
-  independent audits confirmed missing canonical leaf/stem radiation mixing,
-  local-wind, hydraulic-path/state, beta-one residual, and exact-vector rules.
-  Removed all inferred physics, retained only typed resource-boundary work, and
-  recorded `artifacts/potential-pass-hold-legitimacy-audit.md`.
-- [x] (2026-08-12) Preserve the V2 HOLD and Increment 2A evidence, complete the
-  contract-first V3 potential-pass authority package, and freeze its released
-  bytes at commit `94a4c99dc1228aa0399c01f4cc9590742960028f`.
-- [x] (2026-08-13) Integrate V4 executable identity and exact shared-state
-  ownership: displayed leaf C alone derives LAI/area caches, displayed leaf N
-  alone supplies positive-LAI capacity/respiration inputs, the two unconsumed
-  previous-offset fields are absent, and the structural canonical serializer
-  matches all 155 independent mutation vectors.
-- [x] (2026-08-13) Implement explicit V3-to-V4 migration with complete source
-  validation, exact constitutive-payload comparison, exhaustive unresolved
-  reports, V4 identity rebinding, and no direct V1-to-V4 shortcut.
-- [x] (2026-08-13) Preserve V1--V4 checkpoint and HOLD evidence and consume
-  the released V5 fixed-authorization authority at commit `b7e6f08b6`.
-  Definition, vectors, generator, dual science reviews, focused/heavy gates,
-  and dual terminal verification are frozen and passing.
-- [x] Implement and independently review the exact V6-bound capped second pass,
-  including V5-to-V6 identity rebinding, fixed authorization conversion,
-  equality-active complementarity, generalized-Jacobian branches, typed
-  diagnostics, finalized-use debit, and rollback. The bounded core is
-  checkpointed. The former portability HOLD remains historical evidence in
-  `artifacts/v5-failure-payload-portability-hold-legitimacy-audit.md`; V6
-  authority commit `b326173e2` lifted it. Runtime identity, complete snapshot
-  migration, the exact failure comparator, fixed-cap public rerouting, and
-  final owner operands pass focused gates. Final Rust correctness review
-  returned GO and QA returned PASS with no material finding.
-- [x] Execute Milestone 2: radiation, topology, and interception. Exact
-  whole-column radiation, conditional area, interception, descendant routing,
-  local/column/stand closure, and public-path identity vectors pass final
-  review.
-- [x] Execute Milestone 3: gas exchange, energy, and hydraulics. Potential and
-  fixed-cap E07--E15 solves, exact Stage-B oracle/failure vectors, typed D/A/F,
-  final energy operands, and rollback pass final review.
-- [x] Execute Milestone 4: persistent C/N and phenology.
-  V7 executable identity and strict V6-to-V7 migration are implemented. The
-  pure storage-to-transfer preparation and all-six-tissue onset deployment pass
-  focused tests. Mineral-N finalization, receipt-bound six-tissue growth,
-  accepted-shape vegetation state construction, deterministic material
-  proposal binding, and independent vegetation C/N/dry-material ledgers now
-  pass as a sealed uncommitted candidate. Final independent correctness and QA
-  reviews returned GO/PASS. Focused BGC and component-energy receiving-owner
-  candidates pass and are connected by the completed Milestone 5 envelope.
-- [x] Execute Milestone 5: whole transaction and atomic commit.
-  Increment 4B is complete. The BGC owner constructs its own exact material
-  receipts, mineral debit, ending state, and independent mineral/C/N/dry-
-  material receiver operands from vegetation proposals and finalized N use.
-  The independent energy owner reconstructs production capped component
-  operands and weighted stand closure. The default-off diagnostic seals all
-  four owner candidates, validates exact shared identity/protocol/receipt
-  lineage, and commits by one non-fallible whole-state replacement. Twenty-seven
-  injected phase and malformed-owner failures preserve every beginning owner
-  byte. The canonical empty stand executes as an exact zero-demand transaction.
-  No vegetation-
-  only commit route remains.
-- [x] Execute Milestone 6: diagnostic consumer and Critical closure. The real
-  default-off four-owner diagnostic, production-selector negative proof,
-  exact protected-path diff, final GO/PASS reviews, five-surface release
-  corrected benchmark matrix passes. The first post-remediation full run failed
-  because its generated TMPDIR exceeded Unix socket `SUN_LEN`; that failure is
-  preserved. The complete rerun under `/tmp/owm6f-lQkG1z` passes workspace
-  strict Clippy, 2,671/2,671 full-profile tests, doctest, dependency policy,
-  formatting, and diff hygiene.
-- [x] Complete dual reviews, finding disposition, dual terminal verification,
-  prompt archival, and truthful final disposition. Both exact-byte terminal
-  verifiers returned PASS and authorized the byte-preserving prompt archive.
+- [ ] Execute Milestone 0 and pass the pre-implementation gate.
+- [ ] Execute Milestone 1: identity, strict configuration/state, and migration.
+- [ ] Execute Milestone 2: radiation, topology, and interception.
+- [ ] Execute Milestone 3: gas exchange, energy, and hydraulics.
+- [ ] Execute Milestone 4: persistent C/N and phenology.
+- [ ] Execute Milestone 5: whole transaction and atomic commit.
+- [ ] Execute Milestone 6: diagnostic consumer and Critical closure.
+- [ ] Complete dual reviews, finding disposition, dual terminal verification,
+  prompt archival, and truthful final disposition.
 
 ## Surprises & Discoveries
 
@@ -504,46 +416,6 @@ closure, and line-count governance, not artifact presence alone.
   35-line queue card.
   Evidence: intake inspection found no prompt lifecycle, artifact scaffold,
   declared production write set, milestone gates, or review authorization.
-- Observation: the authority model JSON bytes hash directly to the released
-  identity; no canonicalization step is needed or permitted.
-  Evidence: pre-implementation `sha256sum` returned
-  `003107043e8eb5bda6d9d6476e3ea01690815e3280ac98daf169317ce4d09157`.
-- Observation: the missing heterogeneous E04 topology authority was supplied
-  by the released V2 successor without rewriting V1 or the historical HOLD.
-  Evidence: Stage-A final disposition and both terminal verifiers pass at
-  commit `817b082d01d194cde61b1cf284bd85e40e44afc9`.
-- Observation: a closure poison that supplied an out-of-domain replicated
-  store failed earlier at the occupancy-result domain guard, so it could not
-  isolate the independent closure guard.
-  Evidence: the first 2A crate run passed 47/48; replacing it with an in-domain
-  full-store replication makes the intended independent closure guard fire.
-- Observation: V2 closes occupancy liquid topology but does not close the
-  leaf/stem optical reduction or several potential E11--E15 operand/state joins.
-  Evidence: two independent audits found no canonical equations for these
-  mappings; attempted historical/inferred formulations were removed before
-  acceptance.
-- Observation: V3 closes all five constitutive/schema gaps and the independent
-  vector gap without changing the valid V2 tile-column topology.
-  Evidence: the V3 authority package passed dual science review, 2,481/2,481
-  full-workspace tests, and dual terminal verification at commit `94a4c99dc`.
-- Observation: V3 still left shared leaf-pool ownership and two persisted
-  offset fields ambiguous; V4 resolves those identities without changing the
-  admitted radiation or Stage-A constitutive equations.
-  Evidence: `SC-VEGETATION-001` v8 and the V4 definition bind displayed leaf C
-  and N ownership, remove the two unconsumed fields, and supply 155 independent
-  whole-state mutation digests.
-- Observation: V4's minimum-complementarity statement was not enough to accept
-  a production capped evaluator; V5 now supplies the missing exact authority.
-  Evidence: V5 binds cap amount/rate conversion, independent `q_law`, equality-
-  active selection, generalized-Jacobian branches, complete diagnostics and
-  rollback, plus immutable cap-active vectors. Implementation and review of
-  those rules remain active, so the public transaction stays fail-closed.
-- Observation: changing the active model digest can silently retarget an older
-  identity-only migration if it imports the active `MODEL_SHA256`.
-  Evidence: the V7 integration audit found V5-to-V6 rebinding coupled to the
-  active digest; it is now frozen explicitly to `V6_MODEL_SHA256`, and
-  historical validators are version-bound rather than inheriting V7 evergreen
-  semantics.
 
 ## Decision Log
 
@@ -562,46 +434,6 @@ closure, and line-count governance, not artifact presence alone.
   Rationale: Rust tests must not require a local `.venv`, while a separate
   authority gate must prove fixtures regenerate exactly from the oracle.
   Date/Author: 2026-08-11 / Codex, implementing user direction.
-- Decision: place V2 routing in `column.rs` behind an occupancy-solver trait,
-  and keep `execute_candidate()` unchanged.
-  Rationale: topology, area conversion, release routing, and independent water
-  reconstruction can be tested without inventing E11--E15 physics or exposing
-  a partial public endpoint.
-  Date/Author: 2026-08-12 / Codex, implementing user direction.
-- Decision: stop Increment 2B before constructing radiation or physiological
-  output and retain the public fail-closed branch.
-  Rationale: every available composition requires at least one unadmitted
-  constitutive mapping; typed resource validation alone is safe but is not
-  potential-solve evidence.
-  Date/Author: 2026-08-12 / Codex, applying contract-first fail-closed rules.
-- Decision: resume this same implementation package against V3 rather than
-  scaffold another implementation package.
-  Rationale: V3 is the exact authority lift requested by the HOLD audit; the V1
-  HOLD and V2 Increment 2A remain immutable implementation history.
-  Date/Author: 2026-08-12 / Codex, implementing user direction.
-- Decision: advance this same package to V4 shared-state authority while
-  preserving the V1/V2/V3 checkpoints and HOLD records.
-  Rationale: V4 is the contract-first lift for the scoped C/N-state HOLD; it
-  changes state identity and migration, not the package objective or write set.
-  Date/Author: 2026-08-13 / Codex, implementing user direction.
-- Decision: retain the capped evaluator only as disconnected draft code and
-  keep `execute_candidate()` fail-closed.
-  Rationale: exact cap-active acceptance evidence and equality convention are
-  still absent, so neither `STAGE_B_E11_E15_EXACT_ORACLE` nor Milestones 2/3
-  can pass truthfully.
-  Date/Author: 2026-08-13 / Codex, applying contract-first fail-closed rules.
-- Decision: resume this same implementation package against V5 and preserve
-  every V1--V4 HOLD, review, and increment record.
-  Rationale: V5 is the bounded contract-first lift for the capped Stage-B gap;
-  it changes capped execution authority and runtime identity without changing
-  this package's objective or write set.
-  Date/Author: 2026-08-13 / Codex, implementing user direction.
-- Decision: resume this same package against V7 and preserve the historical
-  V6 portability and E19/E20 HOLD records.
-  Rationale: V7 supplies the exact six-tissue storage-to-transfer authority
-  requested by `GAP-VEGETATION-027`; it changes model identity and phenology
-  ordering without changing this package's objective or write set.
-  Date/Author: 2026-08-13 / Codex, implementing user direction.
 
 ## Outcomes & Retrospective
 
@@ -609,90 +441,6 @@ Planning outcome only: the implementation successor is now designed to be
 autonomously executable, but execution has not started and no production Rust
 exists. Update this section after every milestone with achieved behavior,
 remaining blockers, gate evidence, and lessons.
-
-Execution outcome: Milestone 0 passed. A compiling scaffold and focused vector
-tests were produced, but independent review proved that the public candidate
-does not execute E01--E22 and that several helpers use unauthorized proxy or
-alternate numerical formulations. The package therefore remains `HOLD`; the
-scaffold is not closure-eligible production science and no terminal claim is
-made.
-
-Continuation outcome (in progress): commit `c06420688` remains the immutable
-failed-scaffold checkpoint. The package resumed in-place to correct every
-accepted Review-B finding; no finding is deferred, rejected, or moved to a
-follow-on package.
-
-V7 continuation outcome (in progress): authority commit `83db91251` lifts the
-historical E19/E20 storage-transfer HOLD. Runtime identity, exact historical
-V6 validation, V6-to-V7 migration, evergreen fail-closed semantics, pure
-half-storage preparation, and all-six onset deployment are implemented. The
-complete public transaction remains fail-closed before persistent E16--E22
-mutation and no partial candidate or commit is published.
-
-Continuation outcome (HOLD): remediation corrected substantial E01--E22
-implementation defects, but fresh review exposed a canonical omission for
-heterogeneous-tile E04 liquid-store routing. The exact authority boundary and
-lift action are recorded in `artifacts/hold-legitimacy-audit.md`. Ambiguous
-topology now fails closed; heavy gates, terminal verification, prompt archival,
-and implementation-complete status remain prohibited.
-
-Continuation outcome (active): the legitimate E04 authority HOLD is lifted by
-the admitted `OPENWEPP_C3_WOODY_V2` contract package. Historical V1/HOLD records
-remain immutable. This package is executing Stage-B intake and will retain its
-fail-closed heterogeneous guard until the complete V2 path passes.
-
-Increment 2A outcome: the internal column engine is active and tested with a
-controlled constitutive seam. It derives conditional area, routes accepted
-throughfall and both drainage terms to descendants, bypasses stemflow to the
-same-tile ground, weights layer water exactly once, and reconstructs water
-closure outside the solver. The exact potential and authorization-capped
-E11--E15 occupancy solvers, public water path, owner candidates, and commit are
-still missing; Milestones 2 and 3 remain incomplete.
-
-Increment 2B outcome (HOLD): exact potential execution did not begin because
-the released V2 authority remains incomplete at load-bearing radiation and
-coupled-solver joins. No proxy solver or radiation handoff remains. Typed water
-request/authorization validation is available as non-constitutive foundation;
-the public transaction still emits no request or candidate.
-
-V3 continuation outcome (active): commit `94a4c99dc` releases the exact mixed
-leaf/stem radiation, canopy wind, common-root hydraulics, coupled uncapped
-potential-pass, respiration, diagnostics, and independent vector authority.
-This package has resumed against those bytes. The public transaction remains
-fail-closed until the authorization-capped second pass passes the exact oracle.
-
-Shared C/N authority outcome (scoped HOLD): a complete canonical audit found
-that V3 does not define which leaf-carbon subpool owns LAI and does not define
-the numerical semantics of the two persisted previous-offset flux fields. The
-exact boundary and lift action are recorded in
-`artifacts/cn-state-hold-legitimacy-audit.md`. Work that does not consume those
-identities continues; the public transaction and the affected E20--E22
-shared-state finalizer remain fail-closed.
-
-V4 shared-state continuation outcome (historical checkpoint): the scoped shared-state HOLD is
-lifted for runtime identity, parsing, canonical serialization, displayed-pool
-ownership, and explicit V3-to-V4 migration. Independent Rust review returned
-GO with one accepted Medium duplication/decomposition item; independent QA
-returned PASS after recursive shape and typed-mutation remediation. The public
-candidate, capped Stage-B solve, E20--E22 finalizer, and whole-owner commit are
-still incomplete. No Milestone 2 or 3 completion claim is made.
-
-V5 capped-pass continuation outcome (active): commit `b7e6f08b6` releases
-`SC-VEGETATION-001` v9 and exact `OPENWEPP_C3_WOODY_V5` authority. Both fresh
-science reviews returned GO, focused and heavy authority gates passed, and both
-terminal verifiers returned PASS. Implementation remediation is now active
-against those exact bytes. Until the capped solver, exact fixture gate,
-independent implementation reviews, and whole-owner rollback pass, the public
-candidate remains fail-closed and Milestones 2 and 3 remain incomplete.
-
-E19 ordering continuation outcome (active): the historical two-ULP HOLD audit
-is preserved, but its authority conclusion is rejected by
-`artifacts/e19-potential-final-ordering-disposition.md`. SC-VEGETATION-001@11
-already finalizes external use with `min(Dext_final, Asum)` and retains unmet
-carbon through `eta` and `NSC_C`; SC-BIOGEOCHEM-001 constrains finalized use,
-authorization, and request without ordering final and potential physiological
-demand. The implementation-only monotonicity guards are being removed without
-tolerance, clamp, request inflation, reauthorization, or model-version change.
 
 ## Idempotence And Recovery
 

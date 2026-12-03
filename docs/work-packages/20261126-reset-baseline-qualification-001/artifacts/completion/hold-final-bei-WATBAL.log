@@ -1,0 +1,6 @@
+argv=['.venv/bin/python', 'tools/check_sc_binding_exposure.py', '--strict', 'docs/specifications/science-contracts/contracts/SC-WATBAL-001.md']
+FAIL docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 4 issue(s)
+- HPHYS0224-WB19-REALIZED-WITHDRAWAL-SOIL-WATER-CAP-ADDENDUM: referenced binding ID SC-SUBHYD-001#INV-SUBHYD-016 not present in contract
+- HPHYS0225-WB19-LAYER-POOL-AVAILABLE-CAP-AUTHORITY-ADDENDUM: referenced binding ID SC-SUBHYD-001#INV-SUBHYD-017 not present in contract
+- HPHYS0226-WB19-LATERAL-SATURATED-THICKNESS-RESPONSE-ADDENDUM: referenced binding ID SC-SUBHYD-001#INV-SUBHYD-018 not present in contract
+- HPHYS0227-WB19-FC-WP-COCA-WATER-YIELD-COUPLING-ADDENDUM: referenced binding ID SC-SUBHYD-001#INV-SUBHYD-019 not present in contract

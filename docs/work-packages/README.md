@@ -1,22 +1,32 @@
 # Work Packages
 
-- [20261005 Cold-canopy M1 capture readiness](20261005-cold-canopy-capture-readiness-001/package.md): scaffold for detached inherited-lint clearance and the original bounded diagnostic captures; execution not started.
+## Reset-era routing
 
-- [20261005 Nix storage lifecycle](20261005-nix-storage-lifecycle-001/package.md): IMPLEMENTED / CLOSURE HOLD: tiny environment inputs, weekly retention and ~240 GiB verified snapshot reclamation; mandatory workspace correctness has failures.
+Only [the active locator](active.md), its named current package, and the
+[incremental-delivery specification](../specifications/ecohydrology-incremental-delivery.md)
+are prospective. The catalog below is historical evidence. Links to records not
+carried into this baseline point to exact archived main `dfd0926b`; that archive
+does not imply inclusion of local uncommitted evidence.
 
-- [20260912 B01 WB14 available-source red witness](20260912-b01-wb14-available-source-red-witness-001/package.md): INCOMPLETE/HOLD after supplemental cycle ceiling; delegated overrun recorded at 5 cumulative failures against ceiling 4. Preflight and historical fixture retained; authentic invocation NOT RUN, source/cadence HOLD.
+- [20261126 Reset baseline consumer and cost qualification](20261126-reset-baseline-qualification-001/package.md): fresh-agent R0 entry point; authentic baseline consumer/scientific/cost assessment, no new physics.
 
-- [20260911 B01 WB14 evidence interface design](20260911-b01-wb14-evidence-interface-design-001/package.md): INCOMPLETE; stopped at the owner’s two unsuccessful correction-cycle limit. The proposed evidence interface/test envelope is not implementation-ready or recommended for adoption.
+- [20261005 Cold-canopy M1 capture readiness](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-cold-canopy-capture-readiness-001/package.md): historical scaffold; not a reset pickup.
 
-- [20260911 B01 WB14 source reconciliation](20260911-b01-wb14-source-reconciliation-001/package.md): Completed independently reviewed assessment; retained recipe fully reproduces available source, but source/test adoption remains HOLD pending the real-runner injection and total-physics observation bridge.
+- [20261005 Nix storage lifecycle](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-nix-storage-lifecycle-001/package.md): historical storage evidence; current lifecycle policy remains carried governance.
 
-- [20260911 B01 WB14 verified cadence repair](20260911-b01-wb14-verified-cadence-repair-001/package.md): Owner-adopted isolated durable source reconstruction, matched baseline/candidate regressions and full-parent cadence proof.
+- [20260912 B01 WB14 available-source red witness](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260912-b01-wb14-available-source-red-witness-001/package.md): historical HOLD.
 
-- [20260911 Astra package orchestration](20260911-astra-package-orchestration-001/package.md): COMPLETE; Astra execution oversight, delegated implementation and between-package science/technical direction; two independent reviews passed.
+- [20260911 B01 WB14 evidence interface design](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-b01-wb14-evidence-interface-design-001/package.md): historical incomplete record.
 
-- [20260911 Bounded execution and external Pro review](20260911-bounded-execution-external-review-001/package.md): COMPLETE; model routing, checkpoint budgets and owner-mediated review exchange implemented and validated.
+- [20260911 B01 WB14 source reconciliation](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-b01-wb14-source-reconciliation-001/package.md): historical assessment.
 
-- [20260909 Stage 3 bounded attribution and recomputation](20260909-stage3-attribution-recomputation-001/artifacts/final-disposition.md): EXECUTED HOLD / NO NEW PROTOTYPE. Outside-named time is 7.44%; nominal repeats lack effective-input authority and the proven two-call pattern is existing F. Dual review/verification support the characterization, while frozen warnings-denied Clippy remains failed; production HOLD.
+- [20260911 B01 WB14 verified cadence repair](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-b01-wb14-verified-cadence-repair-001/package.md): historical evidence.
+
+- [20260911 Astra package orchestration](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-astra-package-orchestration-001/package.md): historical governance evidence.
+
+- [20260911 Bounded execution and external Pro review](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260911-bounded-execution-external-review-001/package.md): historical governance evidence.
+
+- [20260909 Stage 3 bounded attribution and recomputation](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260909-stage3-attribution-recomputation-001/artifacts/final-disposition.md): historical HOLD.
 
 Current-work locator: [active index](active.md). Start there and at the named
 package.md; this catalog preserves historical evidence. Older handoff links remain
@@ -27,13 +37,13 @@ in [the common guide](AGENTS.md) supersede duplicated process tutorials below.
 
 COMPLETE CHARACTERIZATION: observation-only authenticated one-OFE cost attribution
 and ranked next-architecture recommendation. No optimization; production HOLD. See
-[package](20260909-stage3-compact-cost-breakdown-001/package.md).
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260909-stage3-compact-cost-breakdown-001/package.md).
 
 ## 20260908-stage3-hotpath-jacobian-reference-and-prototype-001
 
 EXECUTED HOLD: isolated J implemented and evaluated; 9.44x local acceleration,
 0.423% whole-run savings, rejected by frozen memory bound. Production HOLD. See
-[package](20260908-stage3-hotpath-jacobian-reference-and-prototype-001/package.md).
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260908-stage3-hotpath-jacobian-reference-and-prototype-001/package.md).
 
 ## 20260908-stage3-residual-jacobian-prototype-001
 
@@ -42,28 +52,28 @@ stopped before J. A lawful active-stem corpus passed exact replay, but the froze
 baseline oracle admitted 0/16 columns. Proposed disposition is
 `INCONCLUSIVE_WITH_BOUND`; candidate, performance and scale are NOT RUN,
 dual terminal review/verification PASS, and production remains HOLD.
-See [package](20260908-stage3-residual-jacobian-prototype-001/package.md).
+See [package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260908-stage3-residual-jacobian-prototype-001/package.md).
 
 ## 20260907-lse-context-adoption-correction-001
 
 COMPLETE: LSE v32 directory adopted with migration-specific validation and smaller
 sufficient scientific reading; independent final verification PASS. See
-[handoff](20260907-lse-context-adoption-correction-001/artifacts/worker-handoff.md) and
-[package](20260907-lse-context-adoption-correction-001/package.md).
+[handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-lse-context-adoption-correction-001/artifacts/worker-handoff.md) and
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-lse-context-adoption-correction-001/package.md).
 
 ## 20260907-directory-contract-format-spec-001
 
 COMPLETE: directory-based canonical contract format specification and prospective
 guidance integration; no LSE migration or scientific amendment.
-See [package](20260907-directory-contract-format-spec-001/package.md) and
-[handoff](20260907-directory-contract-format-spec-001/artifacts/worker-handoff.md).
+See [package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-format-spec-001/package.md) and
+[handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-format-spec-001/artifacts/worker-handoff.md).
 
 ## 20260906-agent-context-and-evidence-efficiency-001
 
 COMPLETE: role/context simplification, current-state routing, evidence
 identity and recoverable capture. See
-[package](20260906-agent-context-and-evidence-efficiency-001/package.md) and
-[handoff](20260906-agent-context-and-evidence-efficiency-001/artifacts/worker-handoff.md).
+[package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/package.md) and
+[handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260906-agent-context-and-evidence-efficiency-001/artifacts/worker-handoff.md).
 
 ## 20260906-stage3-prospective-mechanism-experiments-001
 
@@ -71,7 +81,7 @@ EXECUTED HOLD: F retained as a one-OFE architecture building block, R rejected,
 and lower-cost residual/Jacobian evaluation selected for the next prototype.
 F's mandatory multi-OFE scale obligation remains blocked because the authenticated
 fixture does not enter its native provider branch.
-See [package](20260906-stage3-prospective-mechanism-experiments-001/package.md).
+See [package](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260906-stage3-prospective-mechanism-experiments-001/package.md).
 Earlier FAIL/HOLD dispositions below remain historical; production remains HOLD.
 
 ## 20260904-stage3-authentic-coverage-memory-attribution-001
@@ -5971,7 +5981,7 @@ override the current guide. Scientific acceptance and user-frozen boundaries bin
 
 ## Recent CQR Defect Closures
 
-- [20260909 Stage 3 parent-cost targeted investigation](20260909-stage3-parent-cost-investigation-001/package.md): COMPLETE supported negative; the measured 16% parent-exclusive residual is required 48-support capability sealing/provider binding rather than solver time, safe bounded candidates are immaterial, and production remains HOLD.
+- [20260909 Stage 3 parent-cost targeted investigation](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260909-stage3-parent-cost-investigation-001/package.md): historical supported negative.
 
 - `20260724-cqr37-testgate-relocated-audit-001/` — ACTIVE; closes the sole
   actionable row retained by TESTGATE run `30053439151` by directly covering
@@ -5983,4 +5993,4 @@ override the current guide. Scientific acceptance and user-frozen boundaries bin
   trace publication now rejects malformed numeric state and nonclosing routed
   weights before file creation while preserving signed delta-storage.
 
-- [20260907 directory checker and LSE adoption](20260907-directory-contract-checker-lse-adoption-001/package.md): executed HOLD; checker delivered, canonical LSE v31 retained; [current handoff](20260907-directory-contract-checker-lse-adoption-001/artifacts/worker-handoff.md).
+- [20260907 directory checker and LSE adoption](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-checker-lse-adoption-001/package.md): historical HOLD; [handoff](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20260907-directory-contract-checker-lse-adoption-001/artifacts/worker-handoff.md).

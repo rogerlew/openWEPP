@@ -1,0 +1,57 @@
+{
+  "evidence_class": "synthetic analysis self-check, not model execution",
+  "valid": {
+    "source": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/reconstruction-synthetic.jsonl",
+    "rows": 2,
+    "days": 1,
+    "ofes": 2,
+    "maxima": {
+      "per_element_mm": 3.3306690738754696e-16,
+      "adjacent_transfer_mm": 0.0,
+      "internal_cancellation_mm": 0.0,
+      "hillslope_mm": 2.6645352591003756e-16,
+      "layer_vs_reconciled_mm": 0.0,
+      "liquid_carry_mm": 0.0,
+      "frozen_carry_mm": 0.0,
+      "frozen_layer_lineage_mm": 0.0
+    },
+    "failures": [],
+    "status": "PASS",
+    "limits": "layer-vs-reconciled and carry differences are observations, not independently adjudicated tolerances; no empirical-validation claim"
+  },
+  "perturbed": {
+    "source": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/reconstruction-synthetic-perturbed.jsonl",
+    "rows": 2,
+    "days": 1,
+    "ofes": 2,
+    "maxima": {
+      "per_element_mm": 0.01000000000000012,
+      "adjacent_transfer_mm": 0.0,
+      "internal_cancellation_mm": 0.0,
+      "hillslope_mm": 0.007500000000000106,
+      "layer_vs_reconciled_mm": 0.0,
+      "liquid_carry_mm": 0.0,
+      "frozen_carry_mm": 0.0,
+      "frozen_layer_lineage_mm": 0.0
+    },
+    "failures": [
+      {
+        "identity": "per_element_mm",
+        "key": [
+          1,
+          2
+        ],
+        "residual_mm": 0.01000000000000012,
+        "tolerance_mm": 1e-11
+      },
+      {
+        "identity": "hillslope_mm",
+        "key": 1,
+        "residual_mm": 0.007500000000000106,
+        "tolerance_mm": 1e-09
+      }
+    ],
+    "status": "FAIL",
+    "limits": "layer-vs-reconciled and carry differences are observations, not independently adjudicated tolerances; no empirical-validation claim"
+  }
+}

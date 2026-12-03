@@ -1,0 +1,47 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:655:
+         1.0e-12,
+         "no-event EBE runoff_volume",
+     );
+-
+ }
+ 
+ #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:704:
+         String::from_utf8_lossy(&output.stderr)
+     );
+     assert_all_watershed_outputs_exist(&output_dir);
+-
+ }
+ 
+ #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1906:
+         "valid contributor metadata should not trigger MOFE05 intake guard codes, observed: {stderr}"
+     );
+     assert_all_watershed_outputs_exist(&output_dir);
+-
+ }
+ 
+ #[test]
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling flatbuffers v24.12.23
+   Compiling arrow-ipc v54.3.1
+   Compiling parquet v54.3.1
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+error[E0609]: no field `totalwatsed3` on type `contracts::WatershedOutputConfig`
+    --> crates/openwepp-watershed-output/src/writers.rs:2728:39
+     |
+2728 |         let file = File::open(&config.totalwatsed3).expect("totalwatsed3 should be readable");
+     |                                       ^^^^^^^^^^^^ unknown field
+     |
+     = note: available fields are: `ebe_pw0`, `chan_out`, `chanwb`, `chnwb`, `soil_pw0` ... and 8 others
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `openwepp-watershed-output` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-watershed-output` exited with code 101

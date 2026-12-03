@@ -1,0 +1,64 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: binding's name is too similar to existing binding
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:40:9
+   |
+40 |     let sws33=0.278*sand+0.034*clay+0.022*om-0.018*sand*om-0.027*clay*om-0.584*sand*clay+0.078;
+   |         ^^^^^
+   |
+note: existing binding defined here
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:39:9
+   |
+39 |     let sw33=-0.251*sand+0.195*clay+0.011*om+0.006*sand*om-0.027*clay*om+0.452*sand*clay+0.299;
+   |         ^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+   = note: `-D clippy::similar-names` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::similar_names)]`
+
+error: binding's name is too similar to existing binding
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:41:86
+   |
+41 |     let saxwp=1.14*sw1500-0.02; let saxfc=sw33+1.283*sw33*sw33-0.374*sw33-0.015; let s33=1.636*sws33-0.107;
+   |                                                                                      ^^^
+   |
+note: existing binding defined here
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:39:9
+   |
+39 |     let sw33=-0.251*sand+0.195*clay+0.011*om+0.006*sand*om-0.027*clay*om+0.452*sand*clay+0.299;
+   |         ^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+
+error: casting `usize` to `f64` may cause a loss of precision (`usize` can be up to 64 bits wide depending on the target architecture, but `f64`'s mantissa is only 52 bits wide)
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:45:33
+   |
+45 |     let vardp=input.thickness_m/(input.fine_layers.len() as f64); let mut arithmetic=0.0; let mut denominator=0.0;
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+   = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: the variable `expected_fine_index` is used as a loop counter
+  --> crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/coupling/frost_entry.rs:47:5
+   |
+47 |     for fine in input.fine_layers { if fine.fine_index != expected_fine_index || !fine.fgfrst.is_finite() || !fine.slfsd_m.is_finite...
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider using: `for (expected_fine_index, fine) in (1usize..).zip(input.fine_layers.into_iter())`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#explicit_counter_loop
+   = note: `-D clippy::explicit-counter-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::explicit_counter_loop)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 4 previous errors

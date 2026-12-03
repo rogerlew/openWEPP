@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.96s
+warning: ignoring --test-threads because --no-capture is specified
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.06s
+────────────
+ Nextest run ID 6a4d4880-914f-4a61-9c97-f9f37d7d6199 with nextest profile: default
+    Starting 5 tests across 1 binary (548 tests skipped)
+       START [         ] (1/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_clears_full_frost_retention_without_timing
+
+running 1 test
+test tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_clears_full_frost_retention_without_timing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 552 filtered out; finished in 0.00s
+
+        PASS [   0.005s] (1/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_clears_full_frost_retention_without_timing
+       START [         ] (2/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_is_bounded_and_hourly_authoritative
+
+running 1 test
+test tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_is_bounded_and_hourly_authoritative ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 552 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (2/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_is_bounded_and_hourly_authoritative
+       START [         ] (3/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership
+
+running 1 test
+test tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 552 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (3/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_preserves_tiny_retention_ownership
+       START [         ] (4/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_rejects_partial_daily_frost_timing
+
+running 1 test
+test tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_rejects_partial_daily_frost_timing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 552 filtered out; finished in 0.00s
+
+        PASS [   0.004s] (4/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_rejects_partial_daily_frost_timing
+       START [         ] (5/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_rejects_positive_empty_ledger
+
+running 1 test
+test tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_rejects_positive_empty_ledger ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 552 filtered out; finished in 0.00s
+
+        PASS [   0.005s] (5/5) openwepp-hillslope-orchestrator tests::tests_mod::direct_runtime_dc01::hourly_partition_reconciliation_rejects_positive_empty_ledger
+────────────
+     Summary [   0.023s] 5 tests run: 5 passed, 548 skipped

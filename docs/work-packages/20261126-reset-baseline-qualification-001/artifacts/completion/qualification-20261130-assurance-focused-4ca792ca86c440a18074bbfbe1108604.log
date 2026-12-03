@@ -1,0 +1,21 @@
+cwd: /workdir/openWEPP-ecohydrology-reset
+source: f9ed6ff6b9904d00d477547d89f96b2fa83c77cc
+argv: ["tools/dev/develop", "env", "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239", "TMPDIR=/workdir/.cache/ow-cold", "bash", "-c", "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; exec tools/dev/heavy cargo nextest run --workspace --profile affected --locked --no-fail-fast -E 'package(openwepp-assurance) | binary(/assurance_/)'"]
+start: 2026-11-30T17:36:09.448560+00:00
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+────────────
+ Nextest run ID a70568a9-8fed-4508-8e7d-79337bb7329e with nextest profile: affected
+    Starting 144 tests across 10 binaries (2 tests and 209 binaries skipped)
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract implementation_rebind_adopts_only_the_finite_contract_surface
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 60.000s] (───────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+────────────
+     Summary [ 501.032s] 144 tests run: 144 passed (4 slow), 2 skipped
+
+exit: 0
+end: 2026-11-30T17:44:32.032127+00:00

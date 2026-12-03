@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.68s
+────────────
+ Nextest run ID 28235e8d-43ef-4c47-843a-136c1679eb67 with nextest profile: default
+    Starting 1 test across 14 binaries (269 tests skipped)
+        FAIL [   0.011s] (1/1) openwepp-runner hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed' (508998) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:528:9:
+    native actual=0.00030883205463199976 expected=0.002158473392850578 cv=0.0763349887877465 lai=2 salb=0.2 pmet=Some(DirectEvapotranspirationPmetInputs { soil_evaporation_m: 0.00012163630456723931, plant_transpiration_m: 0.00030883205463199976, soil_evaporation_storage_return_m: 0.0 })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.013s] 1 test run: 0 passed, 1 failed, 269 skipped
+        FAIL [   0.011s] (1/1) openwepp-runner hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 184 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed' (508998) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:528:9:
+    native actual=0.00030883205463199976 expected=0.002158473392850578 cv=0.0763349887877465 lai=2 salb=0.2 pmet=Some(DirectEvapotranspirationPmetInputs { soil_evaporation_m: 0.00012163630456723931, plant_transpiration_m: 0.00030883205463199976, soil_evaporation_storage_return_m: 0.0 })
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

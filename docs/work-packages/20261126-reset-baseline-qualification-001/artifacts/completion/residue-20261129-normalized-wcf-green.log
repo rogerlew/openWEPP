@@ -1,0 +1,142 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling num-traits v0.2.19
+   Compiling zerocopy v0.8.48
+   Compiling serde v1.0.228
+   Compiling libc v0.2.186
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling toml_datetime v0.6.11
+   Compiling serde_spanned v0.6.9
+   Compiling num-integer v0.1.46
+   Compiling num-complex v0.4.6
+   Compiling chrono v0.4.44
+   Compiling ordered-float v2.10.1
+   Compiling atoi v2.0.0
+   Compiling num-bigint v0.4.6
+   Compiling num-iter v0.1.45
+   Compiling getrandom v0.3.4
+   Compiling toml_edit v0.22.27
+   Compiling thrift v0.17.0
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling num-rational v0.4.2
+   Compiling num v0.4.3
+   Compiling toml v0.8.23
+   Compiling half v2.7.1
+   Compiling ahash v0.8.12
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling arrow-buffer v54.3.1
+   Compiling arrow-data v54.3.1
+   Compiling arrow-array v54.3.1
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unused import: `CroplandResidueCustodyState`
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:173:5
+    |
+173 |     CroplandResidueCustodyState, DirectDecompositionAction, DirectDecompositionActiveContext,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling arrow-select v54.3.1
+   Compiling arrow-ipc v54.3.1
+   Compiling arrow-cast v54.3.1
+   Compiling parquet v54.3.1
+warning: constant `CROPLAND_NUMERICAL_FLOOR_KG_M2` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:11:7
+   |
+11 | const CROPLAND_NUMERICAL_FLOOR_KG_M2: f64 = 1.0e-5;
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `CroplandResidueCustodyState` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:16:12
+   |
+16 | pub struct CroplandResidueCustodyState {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `CroplandResidueCustodyUpdate` is never constructed
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:23:12
+   |
+23 | pub struct CroplandResidueCustodyUpdate {
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: method `advance` is never used
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:34:12
+   |
+31 | impl CroplandResidueCustodyState {
+   | -------------------------------- method in this implementation
+...
+34 |     pub fn advance(
+   |            ^^^^^^^
+
+warning: function `cropland_flat_residue_water_factor` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:122:15
+    |
+122 | pub(crate) fn cropland_flat_residue_water_factor(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime.rs:173:5
+    |
+172 | pub use decomposition::{
+    | --- help: consider restricting its visibility: `pub(crate)`
+173 |     CroplandResidueCustodyState, DirectDecompositionAction, DirectDecompositionActiveContext,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:16:1
+   |
+16 | pub struct CroplandResidueCustodyState {
+   | ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:23:1
+   |
+23 | pub struct CroplandResidueCustodyUpdate {
+   | ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/decomposition.rs:34:5
+   |
+34 |       pub fn advance(
+   |       ^--
+   |       |
+   |  _____help: consider restricting its visibility: `pub(crate)`
+   | |
+35 | |         self,
+36 | |         standing_environment: f64,
+37 | |         flat_environment: f64,
+...  |
+41 | |         active_cohort_count: u8,
+42 | |     ) -> Result<CroplandResidueCustodyUpdate, DirectRuntimeError> {
+   | |_________________________________________________________________^
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 10 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 5 suggestions)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0063]: missing field `standing_residue_kg_m2` in initializer of `hillslope::DirectProductionResidueCoverState`
+    --> crates/openwepp-runner/src/hillslope/03_tests.rs:2484:23
+     |
+2484 |         let residue = DirectProductionResidueCoverState {
+     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ missing `standing_residue_kg_m2`
+
+For more information about this error, try `rustc --explain E0063`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner --locked` exited with code 101

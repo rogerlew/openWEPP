@@ -1,0 +1,10 @@
+Reviewer: /root/qa; terminal response, 2026-11-26.
+Ran evidence inspected; terminal QA pass.
+
+- JSONL rollback/nonexistence assertions are present for both failure paths.
+- repair-provenance-transaction-focused-final.log: 5/5 passed.
+- repair-mofe-shifted-hour.log: 4/4 passed.
+- CLI01/CLI03 retry: 29/29 passed.
+- git diff --check passes.
+
+This validates transaction/checksum and focused regression behavior only; active-route/frost qualification remains HOLD.

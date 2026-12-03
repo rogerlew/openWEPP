@@ -162,62 +162,30 @@ mod evapotranspiration;
 mod groundwater;
 mod growth;
 mod laned_active;
+mod no_irs_cap;
 mod normalization;
+pub use no_irs_cap::{
+    DirectNoIrsCapProof, DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode,
+    DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectSourceCaptureError, DirectStrictV1DayBinding,
+    DirectStrictV1PmetComputation, DirectStrictV1Wb15Computation, capture_strict_v1_pmet,
+    compute_strict_v1_wb15,
+};
 mod projection;
-mod real_water_owner;
 mod runoff;
 mod storage;
 mod subhourly_generation;
 mod subsurface;
-pub(crate) use subsurface::apply_direct_same_pass_infiltration;
-#[cfg(test)]
-mod snow_stage3_shadow;
-mod stage3_committed_publication;
-pub(crate) use stage3_committed_publication::Stage3AcceptedPublicationDayV1;
-mod snow_stage3_v11_scheduler;
-pub(crate) use snow_stage3_v11_scheduler::record_snow_stage3_v11_accepted_history_append_v1;
-pub(crate) use snow_stage3_v11_scheduler::record_snow_stage3_v11_native_inactive_prefix_validation_v1;
-pub use snow_stage3_v11_scheduler::{
-    SnowStage3V11AttachmentAdoptionAuditV1, begin_snow_stage3_v11_attachment_adoption_audit_v1,
-    take_snow_stage3_v11_attachment_adoption_audit_v1,
-};
-#[cfg(test)]
-mod snow_stage3_v11_scheduler_tests;
-#[cfg(test)]
-mod stage3_cutover_source_guards;
-mod surface_liquid_attachment;
-mod surface_liquid_closure;
-mod surface_liquid_ingress;
-mod surface_liquid_owner;
-#[path = "direct_runtime/surface_liquid_owner/v3_exact_enthalpy.rs"]
-mod surface_liquid_owner_v3_exact_enthalpy;
-#[path = "direct_runtime/surface_liquid_owner/v4_projection.rs"]
-mod surface_liquid_owner_v4_projection;
-pub use surface_liquid_owner::{
-    DirectZeroDurationSnowLiquidDispositionV1, DirectZeroDurationSnowLiquidReceiptV1,
-    zero_duration_snow_liquid_receipt_set_sha256,
-};
-pub(crate) use surface_liquid_owner::{
-    DirectZeroDurationSnowLiquidInputV1, validate_zero_duration_snow_liquid_surface_delta_v1,
-};
-pub use surface_liquid_owner_v3_exact_enthalpy::*;
-pub use surface_liquid_owner_v4_projection::*;
-mod surface_liquid_wb14;
-pub(crate) use surface_liquid_wb14::{
-    ValidatedNativeInactiveWb14PrefixV1, validate_native_inactive_wb14_prefix_v1,
-};
-#[cfg(test)]
-pub(crate) use surface_liquid_wb14::{
-    force_deep_clone_direct_wb14_receipt_history_v1, permit_short_wb14_parent_support_for_test,
-};
 
 pub use decomposition::{
+    CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueWaterFactorGrid,
     DirectDecompositionAction, DirectDecompositionActiveContext,
     DirectDecompositionDownstreamOperands, DirectDecompositionInputs,
     DirectDecompositionShadowProjection, DirectDecompositionSpanReport, DirectDecompositionState,
-    DirectResiduePartitionDownstreamOperands, DirectResiduePartitionInputs,
-    DirectResiduePartitionShadowProjection, DirectResiduePartitionSpanReport,
-    DirectResiduePartitionState, residue_ground_cover_fraction,
+    DirectResidueCustodyRegime, DirectResiduePartitionDownstreamOperands,
+    DirectResiduePartitionInputs, DirectResiduePartitionShadowProjection,
+    DirectResiduePartitionSpanReport, DirectResiduePartitionState,
+    cropland_flat_residue_water_factor, cropland_residue_environments,
+    residue_ground_cover_fraction,
 };
 pub use diagnostic_events::{
     DirectEvapotranspirationTraceEvent, DirectPercolationTraceEvent,
@@ -264,13 +232,13 @@ pub use erosion_seed::{
     DirectWave1OperandSeed, Wave1InflowOperands, assemble_wave1_continuity_inputs,
     assemble_wave1_continuity_inputs_quantum,
 };
-pub(crate) use evapotranspiration::apply_direct_finalized_layer_liquid_debit;
+pub(crate) use evapotranspiration::validate_direct_pmet_capture_inputs;
 pub use evapotranspiration::{
-    DirectEvapotranspirationComputeDownstreamOperands, DirectEvapotranspirationComputeInputs,
-    DirectEvapotranspirationComputeShadowProjection, DirectEvapotranspirationComputeSpanReport,
-    DirectEvapotranspirationComputeState, DirectEvapotranspirationPmetComputeInputs,
-    DirectEvapotranspirationPmetInputs, DirectEvapotranspirationStageState,
-    DirectEvapotranspirationSurfaceDownstreamOperands,
+    DirectBaselineFin, DirectEvapotranspirationComputeDownstreamOperands,
+    DirectEvapotranspirationComputeInputs, DirectEvapotranspirationComputeShadowProjection,
+    DirectEvapotranspirationComputeSpanReport, DirectEvapotranspirationComputeState,
+    DirectEvapotranspirationPmetComputeInputs, DirectEvapotranspirationPmetInputs,
+    DirectEvapotranspirationStageState, DirectEvapotranspirationSurfaceDownstreamOperands,
     DirectEvapotranspirationSurfaceShadowProjection, DirectEvapotranspirationSurfaceSpanReport,
     DirectEvapotranspirationSurfaceState,
 };
@@ -278,10 +246,10 @@ pub use groundwater::{
     DirectGroundwaterAuthority, DirectGroundwaterDayOutput, DirectGroundwaterRunState,
 };
 pub use growth::{
-    DirectGrowthAction, DirectGrowthActiveContext, DirectGrowthDownstreamOperands,
-    DirectGrowthInputs, DirectGrowthShadowProjection, DirectGrowthSpanReport, DirectGrowthState,
-    DirectGrowthStateSurface, direct_native_canopy_height_m,
-    validate_direct_native_canopy_height_parameters,
+    DeferredEtDemand, DirectGrowthAction, DirectGrowthActiveContext,
+    DirectGrowthDownstreamOperands, DirectGrowthInputs, DirectGrowthShadowProjection,
+    DirectGrowthSpanReport, DirectGrowthState, DirectGrowthStateSurface,
+    direct_native_canopy_height_m, validate_direct_native_canopy_height_parameters,
 };
 pub use laned_active::{
     DirectLanedActiveConfig, DirectLanedActiveDayRouting, DirectLanedActiveLaneConfig,
@@ -300,9 +268,6 @@ pub use projection::{
     DirectHydrologyProjectionDownstreamOperands, DirectHydrologyProjectionInputs,
     DirectHydrologyProjectionShadowProjection, DirectHydrologyProjectionSpanReport,
     DirectHydrologyProjectionState,
-};
-pub(crate) use real_water_owner::{
-    DirectLayerWithdrawalRequest, authorize_direct_layer_withdrawals,
 };
 #[cfg(test)]
 pub(crate) fn dc01_test_hourly_supply_basis(
@@ -370,6 +335,7 @@ pub(crate) fn dc01_test_wb14_with_profile(
 ) -> Result<runoff::DirectWb14OutcomeWithProfile, DirectRuntimeError> {
     runoff::compute_wb14_infiltration_depression_with_profile(inputs)
 }
+pub(crate) use runoff::direct_canopy_interception_plant_capacity_m;
 pub use runoff::{
     DirectCanopyInterceptionInputs, DirectCanopyInterceptionState,
     DirectInfiltrationDepressionDownstreamOperands, DirectInfiltrationDepressionInputs,
@@ -386,12 +352,6 @@ pub use runoff::{
     DirectSaturationAddbackState, DirectWb14HyetographInterval,
     DirectWb14InfiltrationProducerInputs, compute_direct_canopy_interception,
     wp2_frost_pair_trace_path, write_wp2_frost_pair_trace,
-};
-#[cfg(test)]
-pub use snow_stage3_shadow::{
-    DirectSnowStage3SealedForcing, DirectSnowStage3ShadowAttachment,
-    DirectSnowStage3ShadowConfiguration, DirectSnowStage3ShadowRestartV1,
-    DirectSnowStage3StagedSurfaceReceipt,
 };
 pub use storage::{
     DirectDeepSeepageDownstreamOperands, DirectDeepSeepageInputs,
@@ -412,71 +372,12 @@ pub use subhourly_generation::{
     DirectFiveMinuteGenerationEvent, DirectFiveMinuteGenerationInterval,
 };
 pub use subsurface::{
-    DirectPercolationDownstreamOperands, DirectPercolationInputs,
+    DirectInterleavedHydrologyLedger, DirectPercolationDownstreamOperands, DirectPercolationInputs,
     DirectPercolationShadowProjection, DirectPercolationSpanReport, DirectPercolationState,
     DirectSubsurfaceComputeDownstreamOperands, DirectSubsurfaceComputeInputs,
     DirectSubsurfaceComputeShadowProjection, DirectSubsurfaceComputeSpanReport,
     DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
-};
-pub(crate) use surface_liquid_attachment::{
-    SurfaceLiquidFrameDomainViolation, SurfaceLiquidFrameIdentityMismatch,
-    first_invalid_surface_liquid_production_lane, first_surface_liquid_frame_identity_mismatch,
-    surface_liquid_attachment_error, surface_liquid_attachment_hashes,
-    surface_liquid_configuration_context, surface_liquid_raw_snapshot_attempt_sha256,
-    surface_liquid_raw_snapshot_sha256, surface_liquid_state_context,
-    validate_surface_liquid_frame_identities,
-};
-pub use surface_liquid_closure::{
-    DirectSurfaceLiquidClosureOperands, DirectSurfaceLiquidParcelClosureOperands,
-    DirectSurfaceLiquidStoreClosureOperands,
-};
-pub use surface_liquid_ingress::DirectWb14CoupledChildBindingV1;
-pub(crate) use surface_liquid_ingress::preflight_surface_liquid_ingress_input_identities;
-#[cfg(test)]
-pub(crate) use surface_liquid_ingress::stage3_covered_native_inactive_child_custody_bytes;
-pub use surface_liquid_ingress::{
-    DirectCanopyLiquidRelease, DirectIngressAmount, DirectOfeWb14Parameters,
-    DirectOpenLiquidIngressParcel, DirectSurfaceLiquidIngressCandidate,
-    DirectSurfaceLiquidIngressInput, DirectSurfaceLiquidIngressLedger,
-    DirectSurfaceLiquidParcelKind, DirectSurfaceLiquidParcelReceipt,
-    DirectSurfaceLiquidReceiptDisposition, DirectSurfaceLiquidReceiptRecipient,
-    DirectTileGroundIngress, execute_surface_liquid_ingress,
-};
-pub(crate) use surface_liquid_ingress::{
-    DirectWb14ParentWorkingState,
-    execute_surface_liquid_ingress_with_parent_state_and_coupled_binding,
-    rebind_stage3_covered_native_inactive_child_custody, rebind_wb14_replay_to_accepted_slab,
-    stage3_covered_native_inactive_child_custody_binding, validate_wb14_child_replay_binding,
-    validate_wb14_parent_replay, wb14_child_replay_binding,
-};
-#[cfg(test)]
-pub(crate) use surface_liquid_owner::v2_ingress_adapter::prepare_surface_liquid_resource_candidate_v2;
-pub(crate) use surface_liquid_owner::v2_ingress_adapter::{
-    DirectSurfaceLiquidIngressCandidateV2, DirectSurfaceLiquidResourceCandidateV2,
-    DirectWb14ParentWorkingStateV2, apply_ordinary_finalized_uses_to_phase_adjusted_v2,
-    execute_surface_liquid_ingress_v2_with_parent_state_and_coupled_binding,
-    prepare_surface_liquid_resource_candidate_v2_with_phase_capacity_spills,
-};
-pub use surface_liquid_owner::{
-    DirectGroundIngressMode, DirectSurfaceLiquidArbitration, DirectSurfaceLiquidConfiguration,
-    DirectSurfaceLiquidConfigurationRecord, DirectSurfaceLiquidContinuationState,
-    DirectSurfaceLiquidError, DirectSurfaceLiquidErrorCode, DirectSurfaceLiquidErrorContext,
-    DirectSurfaceLiquidFailure, DirectSurfaceLiquidOfeBinding, DirectSurfaceLiquidOwnedState,
-    DirectSurfaceLiquidPhase, DirectSurfaceLiquidResourceCandidate,
-    DirectSurfaceLiquidRollbackHashes, DirectSurfaceLiquidStateRecord, DirectSurfaceLiquidStoreKey,
-    SURFACE_LIQUID_COMPLETE_OWNER_PROJECTION_V3_SCHEMA,
-    SurfaceLiquidCompleteOwnerProjectionIdentityV3, SurfaceLiquidCompleteOwnerProjectionV3,
-    SurfaceLiquidConfigurationRecordV2, SurfaceLiquidConfigurationV2, SurfaceLiquidOwnedStateV2,
-    SurfaceLiquidOwnerClosureRecordV2, SurfaceLiquidOwnerEnvelopeV2,
-    SurfaceLiquidOwnerModelDefinitionV2, SurfaceLiquidOwnerRestartV2,
-    SurfaceLiquidOwnerSourceIdentityV2, SurfaceLiquidStateRecordV2,
-    apply_surface_liquid_resource_phase, authorize_surface_liquid_withdrawals, migrate_v1_to_v2,
-    validate_surface_liquid_owner_mass_closure_v2,
-};
-pub(crate) use surface_liquid_owner::{
-    DirectSurfaceLiquidClosureUnit, checked_surface_liquid_add, checked_surface_liquid_close,
-    checked_surface_liquid_div, checked_surface_liquid_mul, checked_surface_liquid_sub,
-    checked_surface_liquid_sum,
+    DirectWaterBalanceCadence,
 };
 
 include!("direct_runtime/00_core_frames.rs");
@@ -484,19 +385,6 @@ include!("direct_runtime/01_publication.rs");
 include!("direct_runtime/02_state_reports.rs");
 include!("direct_runtime/03_executor.rs");
 include!("direct_runtime/04_audit_error_helpers.rs");
-
-pub(crate) fn aggregate_direct_soil_water(
-    layers: &[DirectSubsurfaceLayerState],
-    field: &'static str,
-) -> Result<f64, DirectRuntimeError> {
-    let mut soil_water_m = 0.0;
-    for layer in layers {
-        let unfrozen_depth_m = (layer.depth_m - layer.frozen_depth_m).max(0.0);
-        soil_water_m += layer.theta_m + layer.residual_theta * unfrozen_depth_m;
-        validate_finite(field, soil_water_m)?;
-    }
-    Ok(soil_water_m.max(0.0))
-}
 
 #[cfg(test)]
 mod cqr_row7_publication_tests {
@@ -610,9 +498,11 @@ mod cqr_row9_direct_runtime_tests {
             leaf_area_index: 2.5,
             canopy_height_m: 0.30,
             canopy_cover_fraction: 0.45,
+            residue_mass_kg_m2: 0.0,
+            residue_mass_snapshot_day: Some(0),
             residue_interception_m: 0.0002,
             same_pass_infiltration_m: 0.0,
-            outside_water_depth_m: 0.0,
+            baseline_fin: None,
             root_depth_m: 0.18,
             plant_tolerance: 0.25,
             growth_context_required: false,
@@ -639,17 +529,6 @@ mod cqr_row9_direct_runtime_tests {
 
     fn row9_frost_carry() -> DirectFrostRuntimeCarry {
         let mut frost = DirectFrostRuntimeCarry::from(DirectFrostLaneState::zero());
-        frost.total_fine_layer_count = 1.0;
-        frost.layer_shadows = vec![DirectFrostLayerShadowCarry {
-            layer_index: 1,
-            st_m: 0.0,
-            soil_water_m: 0.0,
-            frozen_depth_m: 0.0,
-            frozen_water_m: 0.0,
-            soilf_m: 0.0,
-            yst_m: 0.0,
-            nwfrzz_m: 0.0,
-        }];
         frost.fine_layers = vec![DirectFrostFineLayerCarry {
             layer_index: 1,
             fine_index: 1,
@@ -679,6 +558,7 @@ mod cqr_row9_direct_runtime_tests {
         let soil_water_after_m = row9_aggregate_soil_water(&layers);
         let mut day = DirectDayFrame::seed(identity, 0, 0).expect("day frame");
         day.percolation = DirectPercolationState {
+            interleaved_ledger: None,
             soil_water_before_m: soil_water_after_m,
             computed_soil_water_before_m: soil_water_after_m,
             soil_water_after_m,
@@ -688,6 +568,7 @@ mod cqr_row9_direct_runtime_tests {
             layer_state_after: layers.clone(),
         };
         day.percolation_shadow_projection = Some(DirectPercolationShadowProjection {
+            interleaved_ledger: None,
             lane_index: 0,
             day_index: 0,
             soil_water_before_m: soil_water_after_m,
@@ -874,7 +755,7 @@ mod cqr_row9_direct_runtime_tests {
         populated_day.subsurface_compute_inputs.layers = vec![row9_layer_inputs(&layer)];
         populated_day.frost_layer_carry_projection = Some(vec![DirectFrostLayerCarryProjection {
             layer_index: 1,
-            fine_layer_count: 1,
+            fine_layer_count: 2,
             fine_layer_thickness_m: 0.05,
         }]);
         populated_day.snow_runtime_carry = Some(Box::new(row9_snow_carry()));

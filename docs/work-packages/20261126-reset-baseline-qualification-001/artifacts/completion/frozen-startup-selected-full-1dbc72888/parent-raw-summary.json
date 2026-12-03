@@ -1,0 +1,11 @@
+{
+  "rows": 2191,
+  "first_index": 1,
+  "last_index": 2191,
+  "ofe_ids": [
+    1
+  ],
+  "all_frozen_zero": true,
+  "max_abs_raw_residual_mm": 1.3145040611561853e-13,
+  "evidence": "Parent read-only reuse of retained independent closure expression; independent reviewer verification pending"
+}

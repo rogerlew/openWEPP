@@ -1,0 +1,75 @@
+[
+  {
+    "name": "soil-integration",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "--test",
+      "infile_soil_parser_contract",
+      "--test",
+      "soilauth02_soil_producer_reconciliation_contract",
+      "--test",
+      "soilauth03_soil_producer_contract_drift_guards_contract"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+    "exit": 0,
+    "seconds": 1.4609341621398926,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/soil-integration.log"
+  },
+  {
+    "name": "soil-parser-unit",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "-p",
+      "openwepp-input-contract",
+      "--lib",
+      "-E",
+      "test(parsers::soil::tests::)"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+    "exit": 0,
+    "seconds": 1.3119125366210938,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/soil-parser-unit.log"
+  },
+  {
+    "name": "depression-handoff",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "nextest",
+      "run",
+      "--no-fail-fast",
+      "-p",
+      "openwepp-hillslope-orchestrator",
+      "--lib",
+      "-E",
+      "test(direct_runtime_r4il::)"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+    "exit": 0,
+    "seconds": 3.62384295463562,
+    "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/depression-handoff.log"
+  }
+]

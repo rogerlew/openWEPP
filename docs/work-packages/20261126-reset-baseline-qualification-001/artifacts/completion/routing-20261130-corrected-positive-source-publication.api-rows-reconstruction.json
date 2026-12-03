@@ -1,0 +1,35 @@
+{
+  "argv": [
+    ".venv/bin/python",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing_raw_reconstruction.py",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-rawpre-capture-5a0ce0fda1a7446db18e3e06f14abee9/positive-source-publication.api-rows.jsonl"
+  ],
+  "exit": 0,
+  "script_sha256": "cfce5987cd947e13d429e66c0c6907a26a1d8a38292e4e8ba607bce9a9abee3a",
+  "result": {
+    "source": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/routing-rawpre-capture-5a0ce0fda1a7446db18e3e06f14abee9/positive-source-publication.api-rows.jsonl",
+    "sha256": "1c413db7ead1cdd625aebaf556c9ef67c9968aac3c19e72f6989892188e5fee8",
+    "days": [
+      {
+        "day": 1,
+        "lanes": [
+          {
+            "ofe_id": 1,
+            "residuals_mm": {
+              "soil": 2.1316282072803006e-13,
+              "release_injection": 6.608047442568932e-12,
+              "router": 3.755433464203151e-12,
+              "surface_seam": 0.0,
+              "lateral_seam": 0.0
+            },
+            "pass": true
+          }
+        ],
+        "combined_mm": 1.0587086762825493e-11,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "stderr": ""
+}

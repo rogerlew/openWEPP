@@ -1,0 +1,7 @@
+Reviewer: /root/correctness. Static only; no model/test execution or repair.
+Supported locus: the M-E4 publication identity omits authorized PMET condensation storage return. Production adds this term to top-layer and reconciled storage, but the identity schema has no corresponding input operand.
+The +0.57541902024819 mm storage change and negligible gross RM reproduce the reported -0.5754190193819732 mm residual exactly. This is consistent with the omission, but the actual storage-return value was not logged, so attribution remains unproven.
+No direct static path connects the positive-remainder clamp removal to PMET storage-return handling. Without a frozen-base counterfactual, regression causality remains unresolved.
+The corrected day-202 scope remains PASS. Full qualification remains HOLD.
+
+Primary static sources: SC-EVAP-001 INV-EVAP-025; evapotranspiration.rs storage return writeback and top-layer application; storage.rs compute_r4b_storage_reconciliation adds evapotranspiration_storage_return_m; runner 04_direct_publication.rs MofeMiDayOperands/residual omits corresponding input field.

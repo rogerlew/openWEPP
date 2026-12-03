@@ -167,6 +167,10 @@ fn project_growth_equation_symbols(
             BoundaryValue::scalar(value),
         );
     }
+    surface.insert(
+        pl_growth_slot_crop_symbol("yld", slot_index, crop_slot_index),
+        BoundaryValue::scalar(plant.terminal_line[2]),
+    );
     Ok(())
 }
 
@@ -177,6 +181,10 @@ fn project_primary_growth_equation_aliases(
     for (root, value) in growth_equation_parameter_values(1, 1, plant)? {
         surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(value));
     }
+    surface.insert(
+        BoundarySymbol::from("yld"),
+        BoundaryValue::scalar(plant.terminal_line[2]),
+    );
     Ok(())
 }
 

@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+release: 1.95.0
+commit-hash: f2d3ce0bd7f24a49f8f72d9000448f8838c4e850
+commit-date: 2026-03-21
+host: x86_64-unknown-linux-gnu
+libgit2: 1.9.2 (sys:0.20.4 vendored)
+libcurl: 8.21.0 (sys:0.4.83+curl-8.15.0 system ssl:OpenSSL/3.6.3)
+os: Ubuntu 26.4.0 (resolute) [64-bit]
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 21.1.8
+OPENWEPP_NIX_PROFILE=/home/roger/.local/state/openwepp/nix/profiles/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+OPENWEPP_NIX_TOOLCHAIN_ID=8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49
+OPENWEPP_NIX_STAGED_INPUT=/workdir/.cache/openwepp/nix-toolchains/sources/8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49

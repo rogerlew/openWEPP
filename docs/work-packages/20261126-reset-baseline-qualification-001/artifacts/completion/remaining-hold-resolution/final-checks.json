@@ -1,0 +1,288 @@
+{
+  "base": "4d370e3c7fb48b58302b3196bd17ff1a85e2e51d",
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "d5219f96b69e5780279e1a6db62265b1821429f64d34e062b732a5516ab0e40f",
+    "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md": "93e9e24f7a38d50bba3123e6e026cf706989bb228a9c44f3e20cd2f71048b3e5",
+    "docs/specifications/science-contracts/contracts/SC-OUTPUT-WAT5-001.md": "f1b2470878f099c5e6246be50565ecb5cfacd3afe23a1e7009bda8589fd7ecaf",
+    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67"
+  },
+  "source_unchanged_after": true,
+  "records": [
+    {
+      "name": "plant-v30-adopt-check",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "cargo",
+        "run",
+        "-q",
+        "-p",
+        "openwepp-assurance",
+        "--",
+        "amend",
+        "adopt-report-source",
+        "--report",
+        "native-forest-canopy-phenology-evaluation",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md",
+        "--if-generation",
+        "0cb6a7f11708c6f592c003ae31b8264000e9ea82191b8a5ba7f8807712c32d2d",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 18.196579456329346,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-v30-adopt-check.log"
+    },
+    {
+      "name": "plant-v30-adopt-apply",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "cargo",
+        "run",
+        "-q",
+        "-p",
+        "openwepp-assurance",
+        "--",
+        "amend",
+        "adopt-report-source",
+        "--report",
+        "native-forest-canopy-phenology-evaluation",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md",
+        "--if-generation",
+        "0cb6a7f11708c6f592c003ae31b8264000e9ea82191b8a5ba7f8807712c32d2d",
+        "--apply"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 20.131497621536255,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-v30-adopt-apply.log"
+    },
+    {
+      "name": "SC-PLANT-001-units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.047585487365722656,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-PLANT-001-units.log"
+    },
+    {
+      "name": "SC-PLANT-001-bei",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.02045273780822754,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-PLANT-001-bei.log"
+    },
+    {
+      "name": "SC-RUNOFFPART-001-units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.04345273971557617,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-RUNOFFPART-001-units.log"
+    },
+    {
+      "name": "SC-RUNOFFPART-001-bei",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-RUNOFFPART-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.021259307861328125,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-RUNOFFPART-001-bei.log"
+    },
+    {
+      "name": "SC-OUTPUT-WAT5-001-units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-OUTPUT-WAT5-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.04288768768310547,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-OUTPUT-WAT5-001-units.log"
+    },
+    {
+      "name": "SC-OUTPUT-WAT5-001-bei",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-OUTPUT-WAT5-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.018753528594970703,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-OUTPUT-WAT5-001-bei.log"
+    },
+    {
+      "name": "SC-SNOWENERGY-001-units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.038556814193725586,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-SNOWENERGY-001-units.log"
+    },
+    {
+      "name": "SC-SNOWENERGY-001-bei",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.023717403411865234,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/SC-SNOWENERGY-001-bei.log"
+    },
+    {
+      "name": "anti-evasion",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.02716374397277832,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/anti-evasion.log"
+    },
+    {
+      "name": "admission",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "4d370e3c7fb48b58302b3196bd17ff1a85e2e51d",
+        "--worktree"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 1,
+      "seconds": 0.1247107982635498,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/admission.log"
+    },
+    {
+      "name": "plant-v30-tests",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "--test",
+        "canopy_litter_external_boundary_contract"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.7920870780944824,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-v30-tests.log"
+    },
+    {
+      "name": "plant-test-format",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "rustfmt",
+        "--check",
+        "--edition",
+        "2024",
+        "tests/integration/canopy_litter_external_boundary_contract.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.145883560180664,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-test-format.log"
+    },
+    {
+      "name": "plant-test-clippy",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "clippy",
+        "--test",
+        "canopy_litter_external_boundary_contract",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.3849587440490723,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/plant-test-clippy.log"
+    },
+    {
+      "name": "assurance",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "cargo",
+        "run",
+        "-q",
+        "-p",
+        "openwepp-assurance",
+        "--",
+        "validate",
+        "--all"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 2.8743996620178223,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/assurance.log"
+    },
+    {
+      "name": "source-whitespace",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.024216651916503906,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/remaining-hold-resolution/source-whitespace.log"
+    }
+  ]
+}
