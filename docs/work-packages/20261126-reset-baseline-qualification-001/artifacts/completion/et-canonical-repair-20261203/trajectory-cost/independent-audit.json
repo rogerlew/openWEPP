@@ -1,0 +1,76 @@
+{
+  "schema": "openwepp-independent-qa-terminal-cost-audit-v1",
+  "auditor": "lifecycle_qa",
+  "mode": "Static receipt audit plus Ran read-only validator reconstruction in pinned Nix; no model, test, build, or source rerun",
+  "workdir": "/workdir/openWEPP-ecohydrology-reset",
+  "source_commit_observed": "e2569c675250c9018f9a111936fc91e0bbe637f7",
+  "production_source_sha256_observed": "480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5",
+  "full_workspace_receipt": {
+    "path": "../full-workspace-final.json",
+    "exit": 0,
+    "executed": 2535,
+    "passed": 2535,
+    "skipped": 38,
+    "duration_seconds": 755.772,
+    "production_source_unchanged_before_after": true
+  },
+  "fresh_release_binary": {
+    "sha256": "0d23e39dfcd83c3793f0847ab6022af04123a160afbccdee1baf5d12c3b8fe43",
+    "path": "/workdir/.cache/openwepp/retained/selected-p313-trajectory-e2569c675250/0d23e39dfcd83c3793f0847ab6022af04123a160afbccdee1baf5d12c3b8fe43-libtest",
+    "build_manifest": "trajectory-release-build-source.json",
+    "source_commit": "e2569c675250c9018f9a111936fc91e0bbe637f7"
+  },
+  "read_only_audit_command": {
+    "argv": [
+      "tools/dev/develop",
+      ".venv/bin/python",
+      "-c",
+      "import hashlib,json,sys; from pathlib import Path; root=Path('docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/trajectory-cost'); sys.path.insert(0,str(root)); from validate_outputs import validate; x=json.loads((root/'trajectory-cost-result.json').read_text()); rs=x['runs']; vals={r['label']:validate(root/'trajectory-cost-outputs'/r['label']) for r in [x['warmup'],*rs]}; prior=Path('docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/frozen-compat-full-30de449e0-outputs/selected/output/H313.water-balance-provenance.jsonl'); current=root/'trajectory-cost-outputs/warmup/trajectory.water-balance.jsonl'; print(json.dumps({'source_commit':x['freeze']['source_commit'],'binary_sha256':x['freeze']['binary_sha256'],'protocol_valid':x['protocol_valid'],'validator_passes':{k:v['pass'] for k,v in vals.items()},'cpu_mean_recomputed':sum(r['user_seconds']+r['system_seconds'] for r in rs)*1e6/(len(rs)*2191),'wall_us_day':[r['wall_us_per_completed_ofe_day'] for r in rs],'max_rss_mib':max(r['peak_child_rss_mib'] for r in rs),'triplets_identical':len({tuple(sorted(r['output_sha256'].items())) for r in [x['warmup'],*rs]})==1,'raw_jsonl_matches_30de':hashlib.sha256(prior.read_bytes()).hexdigest()==hashlib.sha256(current.read_bytes()).hexdigest(),'raw_jsonl_sha256':hashlib.sha256(current.read_bytes()).hexdigest()},sort_keys=True))"
+    ],
+    "executed_in_pinned_nix": true,
+    "model_or_test_rerun": false,
+    "recomputed": {
+      "cpu_us_per_completed_ofe_day_mean": 39.96147877681424,
+      "wall_us_per_completed_ofe_day": [41.61858700797308, 41.61414717945102, 46.09681909035896, 41.606855999112184, 41.58868734516112],
+      "peak_child_rss_mib_max": 101.875,
+      "validator_passes": {
+        "warmup": true,
+        "run-0": true,
+        "run-1": true,
+        "run-2": true,
+        "run-3": true,
+        "run-4": true
+      },
+      "all_six_output_triplets_identical": true,
+      "raw_jsonl_matches_accepted_30de": true,
+      "raw_jsonl_sha256": "cb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd"
+    }
+  },
+  "validator_observed": {
+    "completed_days_per_process": 2191,
+    "measured_processes": 5,
+    "measured_completed_ofe_days": 10955,
+    "jsonl_rows": 2191,
+    "wat_rows": 2191,
+    "pass_rows": 2191,
+    "chronology_exact": true,
+    "ofe_ids": [1],
+    "max_abs_raw_closure_mm": 1.4210854715202004e-13,
+    "closure_tolerance_mm": 1e-11,
+    "max_abs_physical_liquid_carry_mm": 0.0,
+    "max_abs_physical_frozen_carry_mm": 0.0
+  },
+  "budget_disposition": {
+    "cpu_target_us_per_day": 500,
+    "wall_target_us_per_day": 550,
+    "rss_target_mib": 144,
+    "all_measured_processes_meet_each_target": true
+  },
+  "conclusion": "QA PASS-WITH-NOTES / GO for the authorized two-expression repair and bounded selected single-OFE p313 full-trajectory cost evidence.",
+  "limits": [
+    "A0 admission remains an actual HOLD; EVAP lifecycle/external suite obligations are not promoted.",
+    "Inherited broad lint/advisory and merge/release obligations remain outside this bounded verification.",
+    "Cost evidence covers one selected single-OFE p313 fixture only, not native, cold, scaling, campaign, or release qualification.",
+    "wait4 RSS is launch-inclusive/conservative and is not isolated engine RSS."
+  ]
+}

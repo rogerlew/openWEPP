@@ -1,0 +1,53 @@
+[
+  {
+    "name": "release-build",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      ".venv/bin/python",
+      "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/trajectory-cost/build.py",
+      "e2569c675250c9018f9a111936fc91e0bbe637f7"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "source_commit": "e2569c675250c9018f9a111936fc91e0bbe637f7"
+  },
+  {
+    "name": "trajectory-measure",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      ".venv/bin/python",
+      "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/trajectory-cost/measure.py",
+      "e2569c675250c9018f9a111936fc91e0bbe637f7"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "source_commit": "e2569c675250c9018f9a111936fc91e0bbe637f7"
+  },
+  {
+    "name": "assurance",
+    "argv": [
+      "tools/dev/develop",
+      "env",
+      "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+      "TMPDIR=/workdir/.cache/ow-cold",
+      "tools/dev/heavy",
+      "cargo",
+      "run",
+      "-q",
+      "-p",
+      "openwepp-assurance",
+      "--",
+      "validate",
+      "--all"
+    ],
+    "cwd": "/workdir/openWEPP-ecohydrology-reset",
+    "exit": 0,
+    "source_commit": "e2569c675250c9018f9a111936fc91e0bbe637f7"
+  }
+]

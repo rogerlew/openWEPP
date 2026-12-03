@@ -1,13 +1,16 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-03 — owner-authorized two-expression ET repair and re-verification ACTIVE; overall qualification HOLD.**
-Owner-authorized two-expression repair is applied at **6a69041d6**. The formerly
-failing zero-root stress and PMET denominator regressions now pass: focused
-R4N **13/13 PASS**, R4B **8/8 PASS**. Fresh full-workspace correctness and
-exact-source trajectory/cost reverification are in progress; historical results
-below remain scoped to their original source until those checks finish.
+Status: **2026-12-03 — two-expression ET repair and re-verification COMPLETE; A0/overall qualification HOLD; merge strategy pending.**
+Owner-authorized two-expression repair is applied; final tested source is
+**e2569c675250c9018f9a111936fc91e0bbe637f7**. Both former canonical failures
+now pass: R4N13/13 andR4B8/8. Fresh full-workspace **2535/2535PASS,0FAIL,38skipped**
+in755.772testseconds. Fresh selected2191-day trajectory: CPUmean39.961479us/day,
+wall41.588687–46.096819us/day, launch-inclusive peakRSS101.875MiB; all frozen
+CPU/wall/RSS budgets andrawclosure/carry auditsPASS. Both independent reviewers accept the bounded repair and evidence.
+A0 admission remainsFAIL (missing sourcebinding; SC-EVAPdraft/in_review), with
+no lifecycle promotion. Historical evidence below retains its original source.
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
-Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
+Historical source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passed full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
 Both compatibility and selected p313 complete all2191OFE-days. Same independent
 correctness and QA reviewers accept the bounded correction. No push; separate
@@ -10035,3 +10038,103 @@ not repaired or waived. Scoped changedtargetClippy is the passing increment
 check; broader release lint remains held. No production change beyond the two
 ET expressions; correctness reviewer verifies literalupdates do not weaken
 science/guard/HOLD assertions. Freeze this source and rerun fullworkspace.
+
+### Final repair-source regression and cost results
+
+Ran complete unchanged fullprofile at e2569c675250c9018f9a111936fc91e0bbe637f7:
+2535run/2535PASS/0FAIL/38skipped,755.772testseconds,exit0; Nextest
+09027eac-dd86-446c-9b88-8cccbb68069b. Before/after productionSHA480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5
+and sourceHEAD match. Rawlog, command/source receipt and JUnit are retained as
+`et-canonical-repair-20261203/full-workspace-final.*`. Original failedfull
+2530/5 remains retained; five exactliteralcorrections and32focusedpasses are
+separate evidence, not erased or represented as an initially green fullrun.
+
+New exactsource release libtest built and frozen, binarySHA
+0d23e39dfcd83c3793f0847ab6022af04123a160afbccdee1baf5d12c3b8fe43.
+One correctnesswarmup plus5independent measured2191-day processes,10955measured
+completedOFE-days. CPUmean39.96147877681424us/day; perprocessCPU
+39.146964856230035–41.755819260611595us/day, wall41.58868734516112–
+46.09681909035896us/day. Peak childRSS101.875MiB is launch-inclusive/conservative
+(including possible fork-before-exec Python memory), not isolatedengineRSS.
+All5meet500CPU/550wallus/day and144MiB. No startupsubtraction, extrapolation,
+fixture/tolerancechange or timing retry. Protocolcopy remains byte-identical
+to accepted earlierprotocol; build/measurement pin exactsource, compiler and
+Nix identity, runtime selector environment, fixturehashes and sourcecleanliness.
+
+All6 outputsets pass2191row/chronology/OFE1/finite/inactive-v2 assertions,
+independentphysical rawclosure within1e-11mm and exact liquid/frozen interday
+carry. All6 outputtripletshashes match. Selected waterbalanceJSONL remains
+byte-identical to prior acceptedselectedSHAcb8fd95f630669c5b01ee86aab3df76b595d0752efaf96e362b6e3d85d577dcd.
+This equality is a measured driftresult, not an imposed replacement for physics
+authority. Prior capturedselectedcase has positive roots/demand andrunner-provided
+PMET operands; the two corrected branch cases are instead proved by the
+independent focused canonical regressions. No empiricalmeteorology or broader
+regime conformance follows from the synthetic PMET return vector.
+
+Final assurance `validate --all` PASS, post-full-commands.json records exact
+commands/cwd/exit/source. No boundsourceadoption needed: changed ET source and
+testpaths are not bound report sources. A0FAIL remains independent and visible;
+no frozen planner/binding machinery was amended. Fullprofiletests include
+applicable invariant/guard and cross-domain suites; no dedicated activeEVAP
+A3 executable exists, as independently inventoried. No external suite posture,
+cohort or required-case binding changed, so this repair does not trigger new
+anti-evasion-source modifications.
+
+Measured trajectory process totals (seconds including startup/setup):
+- run-0: CPU0.085771; wall0.091186324.
+- run-1: CPU0.086649; wall0.091176596.
+- run-2: CPU0.091487; wall0.100998131.
+- run-3: CPU0.087087; wall0.091160621.
+- run-4: CPU0.086784; wall0.091120814.
+
+Retained new executable: `/workdir/.cache/openwepp/retained/selected-p313-trajectory-e2569c675250/0d23e39dfcd83c3793f0847ab6022af04123a160afbccdee1baf5d12c3b8fe43-libtest`. Package owner retains
+this exactsource/binary, both fullrun receipts, complete cost outputsets and
+existing Nix pin r0-qualification-20261130 until superseding qualification and
+an explicit evidence-retention release. No worktree/cache cleanup in this scope.
+
+### Terminal repair disposition, 2026-12-03
+
+Both required independent reviewers accept the authorized correction and its
+re-verification. `/root/lifecycle_correctness` inspected the exact two-expression
+productiondiff, five literal-only assertion corrections, fullrun/JUnit/source
+custody and retained releasebinary; independently recomputed completedday/cost
+counters and exact prioroutputcomparison. No blocking repair finding; GO for
+bounded repair at e2569c675. `/root/lifecycle_qa` checked exactsource/binary and
+fullsuite custody, then executed a read-only pinned-Nix reconstruction over all
+six retained outputs and costcounters; PASS-WITH-NOTES/GO. Its rawcommand/results
+are retained in trajectory-cost/independent-audit.json. Prior static reviews and
+firstfailedfullrun remain available; no fresh-verifier substitution or hidden
+failure deletion.
+
+Resolved: zero-root positive-demand stress now publishes canonicalWs0 while
+zero-demand remainsWs1 and zero-root extraction remainszero; directcomputed
+PMET denominator now uses baseline transformedfwv with unchangedguard semantics.
+Both canonicalred→green regressions are enabled. The selected p313 fixture
+does not exercise these branches: its identicaltrajectory is noninterference
+and boundedcost evidence, while the independentfocusedvectors prove the repairs.
+Scientific_implementation_status: IMPLEMENTED for these two corrections.
+Calibration_evidence_status: NOT_APPLICABLE; identifiability_status: NOT_APPLICABLE.
+No generalcalibration, physicalmeteorology validation or all-regimeconformance
+claim follows.
+
+Validation complete: full2535PASS/0FAIL/38skip, focused21ET/consumer tests and
+32changed-contract testsPASS, scopedlint/formatPASS, EVAPunit/BEIPASS, assurance
+validate-allPASS, freshfullselectedcost/rawclosure/carryPASS withinadoptedbudgets.
+BroadrootClippy retains25inherited unrelatedtest diagnostics; nineadvisories
+remain untouched. A0 remains an actualFAIL due absentcurrent sourcebinding in
+frozeninventory, withSC-EVAPdraft/in_review; no metadata promotion or authority
+machinery repair occurred. These are qualification/admission holds, not
+unresolved defects in the two repaired expressions. Generalcompanions,
+management/standing/rootregimes, fin/frozenphysics, empirical/conformance,
+native/cold/scaling, ten-OFE-century andrelease holds remain scoped as before.
+Authentic p61/p102 campaign remains0/12; retryunused.
+
+The requested merge-to-main remains pending the owner's separate strategy
+choice following the43-conflict preview. Oldmain's unrelateddirtywork remains
+untouched; no merge, push, branch replacement or worktreecleanup was performed.
+This repair authorization did not answer that strategy question.
+
+Final scoped evidencecommit will preserve all currently untracked terminal
+receipts/outputsets and this record. It changes no production/test/protocol
+source relative to e2569c675, so fullrun and costretain that exact testedsource
+identity; do not relabel the evidence-only commit as a newly executed build.
