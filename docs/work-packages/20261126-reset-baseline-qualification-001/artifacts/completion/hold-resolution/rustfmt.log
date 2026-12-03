@@ -1,0 +1,16 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/tests/integration/infile_soil_parser_contract.rs:227:
+     layer.fc_measured = None;
+     layer.fc_rosetta = Some(0.99);
+ 
+-    let err = project_typed_soil_wb11_runtime(&parsed)
+-        .expect_err("Rosetta field capacity must not substitute for missing measured field capacity");
++    let err = project_typed_soil_wb11_runtime(&parsed).expect_err(
++        "Rosetta field capacity must not substitute for missing measured field capacity",
++    );
+     assert!(matches!(
+         err,
+         HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {

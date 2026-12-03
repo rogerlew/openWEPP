@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+validation: PASS
+public_reports: 0
+v2_reports_total: 3
+v2_reports_selected: 3
+source_root_sha256: 61e4cbd804d18f4d3549ccee52ae282903232e85008e2bcb68eed1106826dbda
+reports:
+  - id=linear-groundwater-reservoir-recurrence version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=cc3e97511b3f122452d80f20d28dfc8347bec1c39437b30f82ce61f81e1da7ad
+  - id=native-forest-canopy-phenology-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=3ad6bc96025a76ad4f3120e18b884afec605bfa68b3135f51d89bd447fac4ca1
+  - id=snow-and-frozen-soil-process-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=328496aaa68ff577d543e3035e81fb8437831f14f7264c4431ac25957f7c3bf0

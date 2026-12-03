@@ -1,0 +1,112 @@
+{
+  "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md": "1468373a208d1b0c2d7b01948c8f574361b62887a2fe6fce9a0819bac953578e",
+    "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md": "6f7ec14c8444d01a73889b09cd6074391b8e68dc78848ff54ee64b917db10185",
+    "tests/integration/infile_soil_parser_contract.rs": "50c72b01b80987942b1b76efc5ca99cf922e7946eee4dd981a95bd01b78c3ff9"
+  },
+  "source_unchanged_after": true,
+  "unchanged_scopes": [
+    "crates",
+    "Cargo.toml",
+    "Cargo.lock",
+    "tests/fixtures",
+    ".config",
+    "tools",
+    "assurance"
+  ],
+  "diff_unchanged_scopes": "",
+  "untracked": [
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/admission.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/anti-evasion.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/bei-subhyd.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/depression-handoff.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/diff-check.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/final-focused.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/final-rust-checks.json",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/focused-checks.json",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/rustfmt.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/soil-integration.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/soil-parser-unit.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/unit-infile.log",
+    "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/unit-subhyd.log"
+  ],
+  "records": [
+    {
+      "name": "unit-infile",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.04019761085510254,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/unit-infile.log"
+    },
+    {
+      "name": "unit-subhyd",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.04173135757446289,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/unit-subhyd.log"
+    },
+    {
+      "name": "bei-subhyd",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.021322011947631836,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/bei-subhyd.log"
+    },
+    {
+      "name": "anti-evasion",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.03125333786010742,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/anti-evasion.log"
+    },
+    {
+      "name": "admission",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+        "--worktree"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 1,
+      "seconds": 0.09633183479309082,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/admission.log"
+    },
+    {
+      "name": "diff-check",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 0.01807260513305664,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-resolution/diff-check.log"
+    }
+  ]
+}

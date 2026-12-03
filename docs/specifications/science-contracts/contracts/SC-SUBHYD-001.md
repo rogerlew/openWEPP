@@ -4,7 +4,7 @@ title: Subsurface Hydrology and Drainage Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 38
+contract_version: 39
 producer_scope:
   - Daily subsurface lateral-flow flux surfaces from drainable-layer states
   - Surface depressional-storage and artificial-drainage flux surfaces
@@ -373,7 +373,7 @@ alias continuity for production kernels.
 | `α` | `atan(avgslp)` | slope angle reconstructed from runtime slope ratio | `rad` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `anisrt` | `wb19_lateral_anisotropy_ratio` | lateral anisotropy multiplier | dimensionless preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `Pe` | `Pe` | percolation carry-forward coupling surface | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `DS`, `PR`, `Vi`, `Qi`, `FL` | identity names | surface storage/fill/release branch surfaces | chapter-declared units preserved | `[DIRECT][Static]` |
+| `DS`, `PR`, `Vi`, `Qi`, `FL` | no full Chapter-6 direct-runtime identity alias established | Baseline Chapter-6 surface depressional-storage/fill/release state; current WB14 accepts `depression_storage_capacity_m` and publishes aggregate cumulative-infiltration/depression-delta plus hourly retention, but no equality proof binds that avedep-style retention boundary to the complete `DS/PR/Vi/Qi/FL` formulation | baseline `DS`/`PR`/`FL` are `cm` and `Vi`/`Qi` are `cm h^-1`; current boundary is `m`. No conversion or equivalence is asserted pending equation/producer/consumer proof | `[DIRECT][Static]` |
 | `D.C.` | `wb11_drainage_coefficient` | WB19 drainage-capacity cap | `m d^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `ddrain`, `sdrain`, `drdiam` | `wb19_drain_depth`, `wb19_drain_spacing`, `wb19_drain_diameter` | WB19 drainage-geometry surfaces | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `Qdd`, `Qd` | `Qdd`, `Qd` | drainage and aggregate subsurface-loss outputs | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -925,7 +925,7 @@ eligible.
 | Gap ID | Statement | Impact | Promotability | Evidence |
 |---|---|---|---|---|
 | GAP-SUBHYD-001 | Per-invariant comparator vectors for Chapter-6 lateral-flow, storage-branch, and drainage-drawdown families are not yet curated in this package. | Limits immediate automation depth for invariant-specific acceptance checks. | promotable-with-risk | `[DIRECT][Static]` |
-| GAP-SUBHYD-002 | Concrete openWEPP runtime-field aliases for remaining non-`ksatadj` subsurface/drainage surfaces are not yet fixed. | `Keff_ksatadj` aliases are fixed by version 34; remaining alias map work stays pending boundary finalization. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+| GAP-SUBHYD-002 | The fixed WB19 aliases cover `q/Qdd/Qd`, `latqcc`, `ui_ssh`, layer drainage thresholds and withdrawals. Baseline `grna.for:472-550` has an `avedep` depression subtraction; current WB14 computes `depression_storage_delta_m = rainfall_excess_m.min(depression_storage_capacity_m)` and removes earliest hourly retained depth. This is a concrete aggregate avedep-style boundary, but no equality proof connects it to the full Chapter-6 Eq. 6.2.6–6.2.9 `DS/PR/Vi/Qi/FL` formulation. | Do not assign the legacy names to WB19 or claim complete Chapter-6 equivalence. Promotion remains non-promotable until an equation/producer/consumer proof establishes that mapping and units, or formally excludes it from this contract's subsurface scope. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-SUBHYD-003 | Companion routing contract `SC-ROUTE-001` is authored and registered, but remains `in_review`/`draft`; the watershed handoff lacks complete coupled implementation/conformance evidence. | Promotion-readiness depends on routing lifecycle advancement and demonstrated handoff consistency, not authoring the existing contract. | non-promotable | `[DIRECT][Static]` |
 | GAP-SUBHYD-004 | Chapter-6 validation reports strong storm-runoff agreement but explicitly notes less-acceptable peak-runoff agreement due hydraulic-roughness uncertainty in available datasets. | Peak-rate confidence for coupled routing interpretation is lower than aggregate runoff-volume confidence until dedicated evidence is added. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
 
@@ -933,6 +933,7 @@ eligible.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `39` | `Codex` | Corrected GAP-SUBHYD-002: names fixed WB19 aliases; distinguishes concrete baseline `avedep`/current WB14 aggregate retention from the unproven full Chapter-6 `DS/PR/Vi/Qi/FL` equivalence; retains HOLD. No runtime, unit conversion, or lifecycle change. |
 | `2026-12-02` | `38` | `Codex` | Corrected `ksatrec` units to dimensionless recovery-shape coefficient, matching its exponential use and pinned `infpar` lineage; no name, value, suffix, conversion, runtime, or lifecycle change. |
 | `2026-12-02` | `37` | `Codex` | R0 lifecycle reconciliation corrects GAP-SUBHYD-003 from absent routing authorship to the existing `SC-ROUTE-001` draft/in-review lifecycle and coupled-handoff conformance hold. No runtime, physics, tolerance, or lifecycle promotion. |
 | `2026-11-30` | `36` | `Codex` | Expose existing WB13 SubRIn/latqcc/Tile symbols and mm aliases; distinguish internal metre-valued lateral target from published realized depth. No runtime or lifecycle change. |

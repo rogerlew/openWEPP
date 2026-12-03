@@ -1,0 +1,25 @@
+{
+  "base": "6e143d343f1bdf1a88002f21e7fc3e3e989d8b36",
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md": "1468373a208d1b0c2d7b01948c8f574361b62887a2fe6fce9a0819bac953578e",
+    "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md": "6f7ec14c8444d01a73889b09cd6074391b8e68dc78848ff54ee64b917db10185",
+    "tests/integration/infile_soil_parser_contract.rs": "756381428fbbd523655bc6aad20ebe2ae2439592b1ac75330e8c3d1d40c76fe3"
+  },
+  "terminal_diff_sha256": "32fea5fcfa26ccfd1d887b23dd312063eb9a33facbebdf2d6f8b07ad52efe64a",
+  "source_diff": "terminal-source-v2.diff",
+  "unchanged_scopes": [
+    "crates",
+    "Cargo.toml",
+    "Cargo.lock",
+    "tests/fixtures",
+    ".config",
+    "tools",
+    "assurance"
+  ],
+  "diff_unchanged_scopes": "",
+  "assurance_changed_source_members": [],
+  "assurance_identity_generation": "d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f",
+  "formatting_correction": "Only the missing-FC test expect_err call wrapping changed after first30-testpass; originalfailedformatterreceipt retained. Finalv2reruns same30.",
+  "assurance_membership_field": "identity.lock.json.sources",
+  "source_unchanged_after": true
+}

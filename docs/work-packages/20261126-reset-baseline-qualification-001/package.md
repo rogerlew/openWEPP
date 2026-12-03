@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-02 — lifecycle/evidence reconciliation COMPLETE; qualification HOLD.**
+Status: **2026-12-02 — bounded hold resolution COMPLETE; qualification HOLD.**
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
 Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
@@ -43,6 +43,12 @@ Two independent reviewers accepted 32 existing flagged exposure rows and three
 new explicit RESIDUE mappings; same-reviewer final fix/evidence verification passes below.
 The six previously accepted WATBAL WB14/WB15 rows remain unchanged. INFILE BEI is
 NOT_APPLICABLE; its unconditional checker FAIL remains out-of-domain, not PASS.
+Follow-on resolution corrects INFILE’s stale Rosetta-first rule to the existing
+measured FC/WP → normalization → SCON/cpm authority, with three new precedence/
+missing-input regressions. The runtime seam is RESOLVED; prospective policy
+remains HOLD. SUBHYD’s unsupported identity alias is retracted and its actual
+WB14 aggregate boundary identified. Final expanded selection30/30 PASS, scoped
+fmt/Clippy and assurance currency PASS; see final continuation below.
 No whole-contract lifecycle metadata is promoted. A0 draft admission, broader
 regime/management/frozen-water and companion-conformance obligations, nine
 advisories and inherited lint remain separate holds. Authentic p61/p102 remains
@@ -8862,3 +8868,216 @@ evidence bytes; do not relabel this aggregate check PASS. Source/test whitespace
 checks remain PASS. Exact aggregate exit2/output and retention disposition are
 in `terminal-preservation.json`; no production/authority/test content changes.
 This final note is evidence-only relative to the reviewed/tested source hashes.
+
+
+## 2026-12-02 follow-on hold resolution
+
+Owner direction: “continue with hold resolution for the identified issues and
+failures.” Start is clean `6e143d343f1bdf1a88002f21e7fc3e3e989d8b36` on
+`ecohydrology-reset`; only this checkout is mutable. Prior accepted reconciliation
+and failed attempts remain preserved. The continuation executes further supported
+repairs and bounded verification under the existing exclusions: no new production
+physics, guessed authority, dependency upgrades or authentic campaign.
+
+Intent before edits: resolve concrete remaining alias/consumer evidence defects
+in SUBHYD GAP002 and INFILE SOL-GAP001/002/003 where actual source and baseline
+authority suffice. Inspect existing focused vectors for the affected producers
+and consumers, execute missing bounded checks, and amend stale or overbroad hold
+claims only to the demonstrated extent. Genuine unsupported policies/mechanisms
+remain precisely identified holds. Parent owns this record; implementer
+`residue_repair` owns detailed investigation and assigned source edits.
+
+Acceptance: concrete alias mappings identify real current consumers and units,
+with no inferred identity mapping; any narrowed hold cites source/evidence and
+its remaining scope. Two existing independent reviewers verify canonical changes
+and accepted fixes. No whole-contract promotion without every required condition.
+Validation selection: affected unit/schema/BEI checks, focused existing contract
+and consumer tests selected from the actual diff, A0 admission and assurance
+impact/currency. No Rust production edit is intended; unchanged full-workspace
+physical evidence remains bounded to source30de and its original inputs. Named
+result-bearing experiments require a fixed protocol here before execution.
+Targets/prefix measurements at the front and all full-run/native/cold/scaling
+limits remain unchanged; campaign ledger remains0/12, retry unused.
+
+### Bounded existing-workflow protocol
+
+Question: do current parser-to-runtime measured/Rosetta and conductivity
+projections, accepted soil producer syntax/negative guards, and direct
+infiltration/depression handoff tests still pass at the inspected source?
+Run the complete existing integration targets `infile_soil_parser_contract`
+(17 tests), `soilauth02_soil_producer_reconciliation_contract` (3), and
+`soilauth03_soil_producer_contract_drift_guards_contract` (2); separately select
+all `parsers::soil::tests::` unit tests in openwepp-input-contract and all
+`direct_runtime_r4il::` unit tests in openwepp-hillslope-orchestrator. Denominator
+is every test reported for these explicit selectors; zero selection is failure.
+Inputs are unchanged embedded fixtures and current source at base6e143 plus
+contract-only amendments; retain exact command/log/source identity. Use pinned
+dev/heavy target and scratch. Stop each command on its reported completion;
+semantic failures require diagnosis before correction, no retry into acceptance.
+These are existing focused regressions, no authentic campaign or performance
+measurement; passing them closes current execution uncertainty only, not missing
+Chapter6/V9005/freeze policy authority or broader process conformance.
+
+Ran: 48 focused tests PASS,0fail. Integration22/22 (0skipped), parser14/14
+(19unselected), direct R4IL12/12 (551unselected); the latter two are filtered
+lib inventories, not full-crate passes. Exact argv/cwd/base/exits/durations
+and original nextest IDs/output are in `artifacts/completion/hold-resolution/
+focused-checks.json` and its three named logs. No campaign denominator consumed.
+
+Parent review found and returned these draft defects for correction: SUBHYD
+initially narrowed GAP002 while leaving its unsupported identity alias intact;
+the first INFILE draft called intended schema names executable custody; a
+replacement source reference named a nonexistent parser path; SUBHYD initially
+overstated the absence of a depression producer. Corrections must expose the
+actual `runoff.rs` WB14 capacity/retention producer, distinguish full Chapter6
+equivalence, use real `DisturbedPolicy::V9005` fields, and preserve explicit
+units. These were rejected draft claims, not accepted runtime findings.
+
+Initial independent QA (`lifecycle_qa`, receipt inspection): “focused regressions
+pass (22/22, 14/14, 12/12), and the contract narrowing preserves the unresolved
+mapping/policy holds. Final GO is pending: Receipts lack current worktree/source
+hashes. Required unit/schema/BEI, A0, and assurance-currency dispositions are not
+yet evidenced. Writer’s assertion correction is not yet ready for review. No
+tests rerun.” Accepted: terminal identity/check receipts and final source review
+remain required before disposition.
+
+### Newly localized theta-authority inconsistency
+
+Static parent inspection invalidates the draft claim that current runtime uses
+D-SOL-004's Rosetta-first projection. `02_soil_slope.rs`
+`collect_legacy_soil_layer_seeds`, `legacy_expand_soil_source_layers`,
+`fc_wp_rock_multiplier_policy` and corrected-layer projection use measured
+FC/WP; Rosetta identifiers there occur only in test seed construction.
+SC-SOIL-001 HPARITY02 clauses3/6/7 and AUTH12 clauses3–5, OBL-SOIL-P-019
+require the measured7777/7778/9002/9003/9005 lineage with baseline cpm,
+fail-closed ordering/finite aggregates. This is a concrete stale INFILE
+D-SOL-004/G-SOL-012/boundary/alias conflict, not a new physics proposal.
+
+Expanded repair intent before further edits: reconcile those INFILE rows to
+existing newer canonical SOIL authority and actual admitted projection scope;
+preserve parser fields and historical MOFE09 ratification as chronology.
+No production or fixture change, no new numerical law or acceptance tolerance.
+Independent correctness reviews the cross-contract join. Existing measured
+projection assertions and any missing explicit Rosetta-conflict/missing-measured
+negative vectors will be inspected; add focused contract-derived tests if
+needed. If required-suite binding text changes, retain anti-evasion script and
+AUTH11 guard test plus the existing AUTH12 direct-theta obligation execution.
+
+Independent correctness `lifecycle_correctness` HIGH finding, accepted: “D-SOL-004
+is stale and conflicts with both actual runtime/baseline and binding SC-SOIL
+authority.” Reviewer traced pinned `input.for:541–554` measured `thetf2/thetd2`
+versus separate9002 `vgwp/vgfc` accumulation at797–811/878–892, and the current
+required measured-seed projection. Required fix covers D-SOL004,C-SOL004,
+propagation/boundary,G-SOL012,alias,gap/history; no current Rosetta-fallback
+claim may remain. This reopens the affected prior accepted INFILE claim on
+concrete new evidence; unrelated accepted rows remain accepted.
+
+Final focused protocol adds the complete `auth07_fc_authority_cohort_contract`
+(AUTH12 direct-theta suite) and `auth11_required_suite_obligation_guards_contract`
+to the three soil integration targets after any new test additions. Run
+source anti-evasion, scoped rustfmt and warnings-denied Clippy for the changed
+test target, plus both unit/schema checks, SUBHYD strict BEI, actual A0 and
+typed assurance currency. Complete selected test inventories must pass; no
+fixture, tolerance, suite-posture or required-case weakening. Reuse parser14
+and R4IL12 because their source, inputs and selectors remain unchanged.
+
+Further correctness findings accepted: Section4/8 aggregate policy rows must
+distinguish V9005 parser-only `texid_enum/uksat` from projected shared
+`ksatadj/lkeff`; raw `thetdr := wp_measured` / `thetfc := fc_measured` is
+incorrect because it bypasses normalized/cpm/SCON lineage. All affected rows
+must describe measured values as source operands, not final numeric identity.
+
+Nonblocking maintenance disposition from the same reviewer: dormant public
+`HillslopeRuntimeInputError::{MissingThetaResidual,MissingThetaFieldCapacity}`
+in `runtime_inputs/00_core_types.rs` retain older Rosetta-fallback message text.
+Reviewer found definitions/formatting/code tests, no runtime construction; actual
+missing-measured guard is `MissingCorrectedLayerNormalizationInput`. Preserve
+public API during this reconciliation and do not cite dormant variants as active
+enforcement. Owner is hillslope runtime typed-error maintenance; trigger is next
+error-taxonomy change, requiring compatibility-aware message/variant cleanup.
+This is a future misuse/message-drift risk, not a new demonstrated simulation
+failure or a reason to hold an otherwise accurate documentation correction.
+
+### Terminal hold-resolution disposition
+
+**Bounded correction COMPLETE; overall qualification HOLD.**
+
+| Finding / hold | Disposition and remaining action |
+|---|---|
+| INFILE D-SOL004/C-SOL004/G-SOL012 and boundary/alias conflict with SC-SOIL | **RESOLVED** for the current measured-family runtime seam. Canonical text now identifies measured source operands, normalized-layer SCON/cpm correction, and no Rosetta substitution. Three added tests check all-layer bitwise invariance under conflicting Rosetta values and exact typed errors for missing FC and WP separately. The old MOFE09 history remains historical, superseded by the current amendment. |
+| SOL-GAP001 prospective policy | Retained HOLD only for future admission of parsed97.5/2006.2 base rows without measured theta and any separately proposed non-runtime consumer. No new Rosetta precedence policy is inferred; those producer inputs/consumer authority must be adopted before implementation. |
+| SUBHYD GAP002 | Unsupported “identity names” claim repaired. Current WB14 capacity/aggregate retention and pinned grna avedep boundary identified; full Chapter6 DS/PR/Vi/Qi/FL equation/producer/consumer equivalence remains unproved. No guessed aliases or new surface physics. |
+| SOL-GAP002/003 | General ksflag/freeze policy remains unqualified; bounded P074 unchanged. V9005 texid_enum/uksat are parsed custody with no admitted conductivity consumer. Shared ksatadj/lkeff and separately consumed luse are distinguished from unsupported revegetation-policy claims. |
+| A0, companion lifecycle, broader EVAP/PERC/SUBHYD/RESIDUE/SNOW scientific obligations | Remain the prior supported holds; this correction does not discharge coupled-regime, general management, frozen-water, snow target-realization or wind-exposure authority. No metadata promotion. |
+| Campaign/performance/release | Authentic p61/p1020/12, infrastructure retry unused. Prefix cost evidence/targets unchanged; full-run/native/cold/scaling unqualified. Nine dependency advisories/inherited broader lint remain separate release holds; no dependency changes. |
+
+Ran final corrected source: `final-rust-checks-v2.json` and named raw logs in
+`artifacts/completion/hold-resolution/` record **30/30 PASS,0skipped** across
+five integration targets (20infile including3new,3soilauth02,2soilauth03,
+2AUTH07,3AUTH11). Parser14/14 and directR4IL12/12 earlier checks remain valid
+for their unchanged source/inputs; their19/551 filtered-out tests are explicit.
+No full-workspace or simulator campaign was rerun. Production/Cargo/physical
+fixtures/tools/config remain identical to the prior source; retained full2525
+evidence continues to apply only within its original claim/source boundaries.
+
+The first30-test run passed but rustfmt exited1 for an `expect_err` line wrap;
+Clippy was not reached in that first batch. Original failure/log retained.
+Parent applied only rustfmt, repeated the same30 tests, and obtained formatting
+and warnings-denied scoped Clippy PASS. No assertion or tolerance changed.
+`terminal-source-identity.json` and `terminal-source-v2.diff` bind final SC
+hashes and testSHA756381428fbbd523655bc6aad20ebe2ae2439592b1ac75330e8c3d1d40c76fe3,
+with `source_unchanged_after=true`; initial receipts retain their actual
+pre-format identity instead of being overwritten.
+
+Ran documentation/gates (`terminal-checks.json`): both unit/schema lints PASS;
+SUBHYD strict BEI23rows PASS; source anti-evasion and diff whitespace PASS.
+INFILE BEI remains NOT_APPLICABLE under the unchanged accepted inventory, not
+an unconditional checker PASS. A0 command against continuation base6e143
+exits1 on changed INFILE `in_review/draft`; genuine admission HOLD retained.
+The inherited alias schema and exact touched reference/authority joins were
+reviewed directly; no claim of whole-contract promotion conformance.
+Typed assurance `validate --all` and `inspect` PASS. None of the three changed
+source files belongs to current `identity.lock.json.sources`; no adoption or
+generated edits required. Current generation remainsd9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f.
+
+Independent correctness original final response (`lifecycle_correctness`):
+
+> Static: verified final source at base `6e143d343` plus terminal diff. Ran by reviewer: `git diff --check` PASS. Inspected execution receipts; did not rerun them.
+>
+> Findings:
+> - No blocking findings.
+> - SOL-GAP-001 now correctly records `runtime seam RESOLVED; prospective policy HOLD` and explicitly limits the residual to future `97.5`/`2006.2` admission.
+> - The format-only `expect_err` wrap is correct and does not alter test semantics.
+> - Final hashes match `terminal-source-identity.json`; `source_unchanged_after=true`.
+> - Inspected receipts show 30/30 focused tests, rustfmt, warnings-denied Clippy, unit checks, SUBHYD BEI, anti-evasion, and assurance validation/inspection PASS.
+> - A0 admission exit 1 is the expected genuine HOLD because changed INFILE remains draft/in-review; it is not waived or mislabeled.
+> - Previously accepted findings remain closed. Dormant E-003/E-004 messages remain the recorded nonblocking maintenance risk.
+>
+> Same-reviewer fix-verification verdict: **GO** for this bounded hold-resolution diff. Overall qualification remains **HOLD**; no lifecycle promotion or campaign claim is supported.
+
+Independent QA original final response (`lifecycle_qa`):
+
+> Static + Ran receipt review.
+>
+> - No blocking findings. [SC-INFILE-SOIL-001.md](/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md) correctly replaces stale Rosetta-first claims with measured FC/WP through normalization and SCON/`cpm`; three tests cover conflict and missing-measured failures.
+> - No blocking findings. [SC-SUBHYD-001.md](/workdir/openWEPP-ecohydrology-reset/docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md) preserves the aggregate `avedep` boundary while retaining the full `DS/PR/Vi/Qi/FL` equivalence HOLD.
+> - Terminal custody is complete: current hashes match `terminal-source-identity.json`; `source_unchanged_after=true`. Final v2 receipts pass rustfmt, Clippy `-D warnings`, 30/30 focused tests, assurance validate/inspect; units, strict SUBHYD BEI, anti-evasion, and diff checks pass. A0 remains an expected draft-contract HOLD.
+>
+> Non-blocking debt: dormant unused Rosetta-era runtime error variants retain stale text; preserve API and address only during future error-taxonomy work. Chapter-6 equivalence, V9005 consumer policy, lifecycle, campaign, and release holds remain.
+>
+> QA PASS-WITH-NOTES: accept this bounded hold-resolution correction; no lifecycle or qualification promotion.
+
+Both same reviewers verified their accepted findings. No further source changes
+after the terminal identity; only this attributable disposition was appended.
+Scoped local commit preserves changes and original failed/passing receipts.
+No push. Package retains the existing Nix pin and binaries because qualification
+reproduction obligations remain. Next scientific decision is admission scope and
+authoritative producer/consumer realization for the remaining named process
+holds; broad qualification cannot be unlocked through additional prose alone.
+
+Final staging check clarification: complete staged `git diff --cached --check`
+exits2 solely for original rustfmt output and unified-diff context lines
+containing a single space. These are retained raw evidence bytes; the source/
+test/package whitespace check passed. Original aggregate output is retained in
+`hold-resolution/staged-whitespace.json`; do not claim aggregate staging
+whitespace PASS. No source change or review finding is introduced.

@@ -1,4 +1,6 @@
-use openwepp_hillslope_orchestrator::runtime_inputs::project_typed_soil_wb11_runtime;
+use openwepp_hillslope_orchestrator::runtime_inputs::{
+    HillslopeRuntimeInputError, project_typed_soil_wb11_runtime,
+};
 use openwepp_input_contract::parsers::soil::{
     DisturbedPolicy, ParserMode, SoilDatver, SoilErrorCode, SoilParserOptions, TopologyScope,
     parse_soil,
@@ -187,6 +189,75 @@ fn strict_9002_soil_parser_projects_corrected_theta_to_typed_state() {
         1.0e-9,
         "typed profile wilting-point store",
     );
+}
+
+#[test]
+fn typed_soil_projection_keeps_measured_theta_when_rosetta_values_conflict() {
+    let parsed = parse_soil(VALID_9002, strict()).expect("valid 9002 profile should parse");
+    let expected = project_typed_soil_wb11_runtime(&parsed)
+        .expect("measured-theta profile should project to typed runtime state");
+
+    let mut conflicting_rosetta = parsed.clone();
+    let layer = &mut conflicting_rosetta.ofes[0].layers[0];
+    layer.theta_r_rosetta = Some(0.01);
+    layer.wp_rosetta = Some(0.02);
+    layer.fc_rosetta = Some(0.99);
+
+    let observed = project_typed_soil_wb11_runtime(&conflicting_rosetta)
+        .expect("Rosetta conflict must not displace measured-theta projection");
+    assert_eq!(
+        observed
+            .layers
+            .iter()
+            .map(|layer| (layer.thetfc.to_bits(), layer.thetdr.to_bits()))
+            .collect::<Vec<_>>(),
+        expected
+            .layers
+            .iter()
+            .map(|layer| (layer.thetfc.to_bits(), layer.thetdr.to_bits()))
+            .collect::<Vec<_>>(),
+        "changing only Rosetta fields must leave every measured-theta output bitwise unchanged",
+    );
+}
+
+#[test]
+fn typed_soil_projection_rejects_missing_measured_theta_despite_rosetta_values() {
+    let mut parsed = parse_soil(VALID_9002, strict()).expect("valid 9002 profile should parse");
+    let layer = &mut parsed.ofes[0].layers[0];
+    layer.fc_measured = None;
+    layer.fc_rosetta = Some(0.99);
+
+    let err = project_typed_soil_wb11_runtime(&parsed).expect_err(
+        "Rosetta field capacity must not substitute for missing measured field capacity",
+    );
+    assert!(matches!(
+        err,
+        HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
+            ofe_index: 1,
+            layer_index: 1,
+            field: "fc_measured",
+        }
+    ));
+}
+
+#[test]
+fn typed_soil_projection_rejects_missing_measured_wp_despite_rosetta_values() {
+    let mut parsed = parse_soil(VALID_9002, strict()).expect("valid 9002 profile should parse");
+    let layer = &mut parsed.ofes[0].layers[0];
+    layer.wp_measured = None;
+    layer.theta_r_rosetta = Some(0.01);
+    layer.wp_rosetta = Some(0.02);
+
+    let err = project_typed_soil_wb11_runtime(&parsed)
+        .expect_err("Rosetta wilting-point fields must not substitute for missing measured wp");
+    assert!(matches!(
+        err,
+        HillslopeRuntimeInputError::MissingCorrectedLayerNormalizationInput {
+            ofe_index: 1,
+            layer_index: 1,
+            field: "wp_measured",
+        }
+    ));
 }
 
 #[test]
