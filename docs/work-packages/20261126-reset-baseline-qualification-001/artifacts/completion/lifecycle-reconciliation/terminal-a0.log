@@ -1,0 +1,3 @@
+
+--- stderr ---
+ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}

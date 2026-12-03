@@ -4,7 +4,7 @@ title: Residue Management Process Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 22
+contract_version: 26
 producer_scope:
   - Cropland residue and root decomposition state/flux surfaces (standing, flat, buried, root)
   - Cropland management-operation residue transitions (tillage, cutting/shredding, burning, removal)
@@ -317,6 +317,9 @@ delegated to kernel handlers consuming the typed contexts.
 | `INV-RESIDUE-022` | runtime + integration | External needle/fine-wood source ledger and parallel residue recurrences | Typed hard error on missing/duplicate source projection, downstream re-addition, external/internal mislabeling, parallel-state summation, or stale depth/cover/frost/erosion consumer | CANOPY-LITTER-SOURCE-AUTHORITY-01 conservation gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-RESIDUE-023` | governance + future integration | Vegetation donor/residue receiver dual-reconstruction and cutover gate | Explicit `HOLD` on missing/duplicate transfer, dry-matter/C/N aliasing, receiver mutation before accepted receipt, duplicate old/new source, or cutover without real-consumer proof | VEGETATION-BOUNDARY-AUTHORITY gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `INV-RESIDUE-024` | runtime | Baseline standing/ground custody, moisture-source, floor ledger, and ET-snapshot timing validator | Typed hard error on absent/invalid producer state, proxy-pool use, plant-stress moisture substitution, invalid baseline factors/floor ledger, or violation of post-ET harvest lag | Tier-A gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `OBL-RESIDUE-P-006` | runtime + governance | PL17 decomposition payload assembler and declared vector family | Typed failure for invalid covered payloads; broader regime implementation/conformance remains under the existing gap holds; `INV-RESIDUE-009` remains the superseding standing-cut rule where applicable | PL17 retained-clause exposure gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `OBL-RESIDUE-P-007` | static/test + runtime | ARCH22 typed production-symbol source migration plus payload validator | Source/compile migration gate rejects raw `&str` accessors where typed symbols exist; invalid payloads retain the separate existing typed-failure posture | ARCH22 retained-clause exposure gate | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `OBL-RESIDUE-P-008` | runtime + integration + governance | Authenticated forest-litter recurrence/publisher and independent reconstruction | Typed failure for invalid covered ledger/consumer lineage; broader implementation/conformance remains under existing companion and gap holds; `INV-RESIDUE-019` remains the superseding native depth regime | Forest-litter retained-clause exposure gate | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Symbol Alias Map
 
@@ -368,6 +371,9 @@ field names remain provisional and must preserve these mappings.
 - OBL-RESIDUE-P-003: Propagate invariant failures as typed errors; do not silently clamp materially invalid mass/cover states. `[INFERENCE][Static]`
 - OBL-RESIDUE-P-004: Publish ET/erosion-consumable residue payloads with explicit units and timing semantics. The baseline-compatible ET payload is `cv_kg_m2` from persistent standing plus all current flat cohorts; it is captured after the pre-ET decomposition pass and before ET, while post-ET harvest is visible next day. It must not be synthesized from cover, interception water, `sumsrm`, buried/root pools, or a zero default. `[DIRECT][Static] + [INFERENCE][Static]`
 - OBL-RESIDUE-P-005: Publish frost-consumable dynamic `residue_depth_m` from current surface-residue mass, including same-day senescence/litter input where active, and preserve a residue mass/depth ledger showing deposition, decomposition, and removal terms. `[DIRECT][Ran] + [INFERENCE][Static]`
+- OBL-RESIDUE-P-006: PL17 payload assembly must retain `iresd_seed`; the exact `tave`, `tmpfac`, `swatfc`, `fwatfc`, `senvin`, `envinx`, decay, tracked-pool, annual event, and perennial grazing clauses in the PL17 addendum; and typed validation. `INV-RESIDUE-009` supersedes only its conflicting standing-cut rule, and `INV-RESIDUE-019` governs the native depth regime. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-RESIDUE-P-007: ARCH22 residue-coupled production surfaces must use `HillslopeProductionStateSymbol`/`HillslopeProductionFluxSymbol`, prohibit raw `&str` accessors where those typed symbols exist, and retain nominal/failure migration vectors. `[DIRECT][Static] + [INFERENCE][Static]`
+- OBL-RESIDUE-P-008: Authenticated forest-litter publication must retain exact `L/N/W` parallel recurrence operands and an independent reconstruction of pre-state, decay/action loss, post-state, `G`, cover, depth, frost, and erosion inputs. `[DIRECT][Static] + [INFERENCE][Static]`
 
 ## Consumer Obligations
 
@@ -523,6 +529,16 @@ Minimum required scenario families for contract conformance:
     `cv` reflects the single transfer. A nonidentity FACT plus interior `frcut`
     vector proves sequential composition: `D` uses post-decay/floor,
     post-FACT standing while older cohorts remain unchanged.
+20. PL17 retained-clause vector: vary `iresd_seed`, temperature/rainfall/`Ws`,
+    zero and positive decay rates, pools, annual events, and perennial grazing;
+    reconstruct every named modifier, decay, and resulting pool, while applying
+    the INV-RESIDUE-009 cut supersession only to its standing-cut clause.
+21. ARCH22 retained-clause vector: static typed-symbol access proof plus nominal
+    and malformed residue-boundary vectors demonstrate typed publication and
+    typed failure without raw `&str` accessors.
+22. Authenticated forest-litter retained-clause vector: independently recover
+    `S/I/R` pre-state, decay/action loss, post-state, `G=w*I+(1-w)*R`, cover,
+    depth, frost input, and erosion input, with `N+W` retained as external influx.
 
 ## ARCH22 Typed Production-Surface Addendum
 
@@ -575,19 +591,36 @@ input. Plant-plus-residue open-system closure cancels internal `-L/+L`;
 re-addition, parallel-state summation, or portrayal of external input as
 generated canopy mass hard-fails.
 
+## Binding Exposure Index
+
+This index exposes the retained addendum clauses through existing core bindings
+without relocating addendum narrative, changing physics, or asserting lifecycle
+promotion. The contract remains `approved`/`active` only at its existing
+bounded scope; the gap register and companion holds remain binding.
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `PL17-DECOMPOSITION-RUNTIME-UPDATE` | `SC-RESIDUE-001.md#pl17-decomposition-runtime-update-addendum` | `active` | `maps-to-existing-INV` | `OBL-RESIDUE-P-006, INV-RESIDUE-016, INV-RESIDUE-017, INV-RESIDUE-018, INV-RESIDUE-019` | `none` | Bounded dual review accepted 2026-12-02; exact PL17 selectors, modifiers, decay/pool/event/grazing clauses and vector 20 exposed; INV-RESIDUE-009/019 scoped supersessions remain. |
+| `ARCH22-TYPED-PRODUCTION-SURFACE` | `SC-RESIDUE-001.md#arch22-typed-production-surface-addendum` | `active` | `maps-to-existing-INV` | `OBL-RESIDUE-P-007, INV-RESIDUE-016, INV-RESIDUE-017, INV-RESIDUE-018` | `none` | Bounded dual review accepted 2026-12-02; exact typed State/Flux symbols, raw-`&str` prohibition, and vector 21 exposed; no implementation/lifecycle claim. |
+| `AUTHENTICATED-EXTERNAL-FOREST-LITTER-BOUNDARY` | `SC-RESIDUE-001.md#authenticated-external-forest-litter-boundary-addendum` | `active` | `maps-to-existing-INV` | `OBL-RESIDUE-P-008, INV-RESIDUE-019, INV-RESIDUE-020, INV-RESIDUE-021, INV-RESIDUE-022` | `none` | Bounded dual review accepted 2026-12-02; exact reconstruction including weighted `G` and all downstream operands is exposed by vector 22; no lifecycle or runtime promotion. |
+
 ## Gap Register
 
 | Gap ID | Statement | Impact | Promotability | Evidence |
 |---|---|---|---|---|
 | GAP-RESIDUE-001 | Comparator vectors for per-pool residue transitions and management-event delta checks are not yet curated as reusable fixtures. | Limits automated acceptance breadth for residue-specific invariant replay. | promotable-with-risk | `[DIRECT][Static]` |
-| GAP-RESIDUE-002 | Legacy variable-token aliases are mapped, but concrete openWEPP runtime field aliases for residue boundary payloads are not fixed yet. | Symbol-continuity checks across implementation boundaries remain provisional until runtime naming is bound. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
-| GAP-RESIDUE-003 | Cross-contract closure remains provisional until `SC-SED-001`, `SC-HYDRAULICS-001`, and `SC-SUBHYD-001` reach draft completeness for residue-coupled obligations. | Full erosion/hydrology coupling governance cannot yet be treated as closed-loop. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
+| GAP-RESIDUE-002 | Core daily residue boundary aliases and the selected ET `cv` consumer are concretely bound; management/harvest/standing-identity and non-selected runtime payload aliases remain incomplete. | Symbol continuity is bounded for the admitted daily ET route but provisional across unresolved producer regimes and implementation boundaries. | non-promotable for general residue closure | `[DIRECT][Static] + [Ran] + [INFERENCE][Static]` |
+| GAP-RESIDUE-003 | `SC-SED-001`, `SC-HYDRAULICS-001`, and `SC-SUBHYD-001` are authored and registered but remain `in_review`/`draft` with coupled implementation/conformance gaps. | Full erosion/hydrology coupling governance cannot be treated as closed-loop; the condition is companion lifecycle/evidence closure, not absent contract authorship. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-RESIDUE-004 | Rangeland management-option mechanics are delegated to Chapter 8 and not fully restated as residue-specific executable policy tests in this cycle. | Rangeland branch governance is partially documented but not yet comparator-ready. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Revision History
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `26` | `Codex` | Bounded dual-review acceptance clears only the three RESIDUE BEI review gates; all scoped supersessions, implementation, companion, lifecycle, and qualification holds remain. |
+| `2026-12-02` | `25` | `Codex` | Correctness repair: exposes exact retained PL17, ARCH22, and authenticated forest-litter clauses through new flagged obligations, guard rows, and vectors; scoped INV-RESIDUE-009/019 supersessions remain. No physical law, runtime, or lifecycle change. |
+| `2026-12-02` | `24` | `Codex` | Added the Binding Exposure Index for the retained PL17, ARCH22, and authenticated external forest-litter addenda, mapping every binding clause to existing invariants/obligations. No physical law, runtime, review-gate, or lifecycle change. |
+| `2026-12-02` | `23` | `Codex` | R0 lifecycle reconciliation corrects stale alias and companion-authorship gap wording; selected daily ET binding remains bounded and no residue lifecycle promotion follows. |
 | `2026-12-01` | `22` | `Codex` | STARTUPGRID01 narrow selected-mode amendment: preserves compatibility's complete `.20 m` residue WCF, while the explicitly selected 9002 default-TILAGE route reconstructs the same current liquid/frozen and porosity operands from exactly its leading `.10/.10 m` cells; all other split geometry remains a hard failure. |
 | `2026-11-29` | `21` | `Codex` | Deferred-cut amendment: Chapter 9 §9.2.1/§9.5.4 physically selects one post-FACT standing debit and cohort-1-only ridge/rill credit; ADR-0024 records `decomp.for:695-708`'s repeated temporal-cohort credit as a non-authoritative source defect. |
 | `2026-11-29` | `19` | `Codex` | Corrective authority cut: binds liquid `soilw` alias and two-layer WCF, records numerical floors, separates pre-ET management from post-ET harvest callers, reconciles `Cr` as reference-only, and preserves native `S/I/R` ownership without importing cropland FACT/floor behavior. |

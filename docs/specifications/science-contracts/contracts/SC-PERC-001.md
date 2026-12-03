@@ -4,7 +4,7 @@ title: Percolation Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 35
+contract_version: 36
 producer_scope:
   - Layer-by-layer percolation flux surfaces from root-zone water storage states
   - Below-root-zone percolation-loss accounting surfaces used by daily closure
@@ -520,11 +520,11 @@ implementation promotion. New obligation IDs are flagged for independent review.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
-| `WB13-DAILY-OUTPUT` | `SC-PERC-001.md#wb13-daily-output-coupling-addendum` | `active` | `unpromoted-binding` | `OBL-PERC-P-008` | `flagged-binding-addition` | All ten publication clauses; retained body unchanged. |
-| `HPHYS0208` | `SC-PERC-001.md#hphys0208-fc-threshold-consumer-lineage-closure-addendum` | `active` | `unpromoted-binding` | `OBL-PERC-P-009` | `flagged-binding-addition` | Initialization equations and required lineage; producer floor is not a per-step operation. |
+| `WB13-DAILY-OUTPUT` | `SC-PERC-001.md#wb13-daily-output-coupling-addendum` | `active` | `maps-to-existing-INV` | `OBL-PERC-P-008` | `none` | Bounded dual review accepted 2026-12-02; all ten publication clauses retained. |
+| `HPHYS0208` | `SC-PERC-001.md#hphys0208-fc-threshold-consumer-lineage-closure-addendum` | `active` | `maps-to-existing-INV` | `OBL-PERC-P-009` | `none` | Bounded dual review accepted 2026-12-02; initialization equations/lineage and producer-floor limit retained. |
 | `HPHYS0230` | `SC-PERC-001.md#hphys0230-wb18-over-drainage-authority-addendum` | `active` | `maps-to-existing-INV` | `INV-PERC-004, INV-PERC-011` | `none` | Dynamic Bi, degenerate ratio and saturated bypass in Algorithm item 4. |
-| `HPHYS0232` | `SC-PERC-001.md#hphys0232-wb18-hourly-lane-seepage-attenuation-addendum` | `active` | `unpromoted-binding` | `OBL-PERC-P-010, INV-PERC-012` | `flagged-binding-addition` | Explicit divisor law/domain plus 24 recomputed hourly steps. |
-| `HPHYS0233` | `SC-PERC-001.md#hphys0233-wb18-daily-restrictive-conductivity-and-wb13-d-lineage-addendum` | `active` | `unpromoted-binding` | `OBL-PERC-P-011, OBL-PERC-P-008` | `flagged-binding-addition` | Daily harmonic/zero branch and flux-over-state publication precedence. |
+| `HPHYS0232` | `SC-PERC-001.md#hphys0232-wb18-hourly-lane-seepage-attenuation-addendum` | `active` | `maps-to-existing-INV` | `OBL-PERC-P-010, INV-PERC-012` | `none` | Bounded dual review accepted 2026-12-02; divisor domain and 24 recomputed hourly steps retained. |
+| `HPHYS0233` | `SC-PERC-001.md#hphys0233-wb18-daily-restrictive-conductivity-and-wb13-d-lineage-addendum` | `active` | `maps-to-existing-INV` | `OBL-PERC-P-011, OBL-PERC-P-008` | `none` | Bounded dual review accepted 2026-12-02; daily harmonic/zero branches and flux-over-state precedence retained. |
 | `HPHYS0235` | `SC-PERC-001.md#hphys0235-wb18-hourly-iterative-lane-authority-reanchoring-addendum` | `active` | `maps-to-existing-INV` | `INV-PERC-010, INV-PERC-012` | `none` | Current-state hourly recomputation; no divisor-only substitute. |
 | `HPHYS0242` | `SC-PERC-001.md#hphys0242-wb18-same-pass-cadence-addendum` | `active` | `maps-to-existing-INV` | `INV-PERC-012` | `none` | Current hourly interleaving under WATBAL106 controls older batch wording. |
 | `HPHYS0246` | `SC-PERC-001.md#hphys0246-wb18-aggregate-soil-water-writeback-addendum` | `active` | `maps-to-existing-INV` | `INV-PERC-013, INV-PERC-011` | `none` | Residual/dead-water and frozen-depth aggregation with typed guards. |
@@ -737,7 +737,7 @@ implementation promotion. New obligation IDs are flagged for independent review.
 |---|---|---|---|---|
 | GAP-PERC-001 | Per-invariant comparator vectors for per-layer percolation and lower-layer restriction behavior are not yet curated in this package. | Limits immediate automation depth for invariant-specific acceptance checks. | promotable-with-risk | `[DIRECT][Static]` |
 | GAP-PERC-002 | Extended alias coverage for optional per-layer diagnostics beyond WB18 core symbols (`wb18_perc_theta_####`, `wb18_perc_fc_####`, `wb18_perc_ul_####`, `wb18_perc_ssc_####`, `wb18_perc_pei_####`) is not yet finalized. | Core WB18 aliases are fixed; extended diagnostics remain provisional. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
-| GAP-PERC-003 | Companion contract `SC-SUBHYD-001` is not yet fully authored, so cross-domain ownership boundaries for subsurface routing remain provisional. | Promotion-readiness depends on downstream contract completion/consistency. | non-promotable | `[DIRECT][Static]` |
+| GAP-PERC-003 | Companion contract `SC-SUBHYD-001` is authored and registered, but remains `in_review`/`draft` with runtime-alias, routing-handoff, and validation gaps. Cross-domain ownership is specified but not lifecycle-qualified. | Promotion-readiness depends on companion lifecycle advancement plus implementation/conformance evidence for the affected subsurface boundaries, not authoring the existing contract. | non-promotable | `[DIRECT][Static]` |
 | GAP-PERC-004 | Chapter-5 validation evidence is reported at aggregate water-balance behavior; dedicated per-layer percolation validation vectors are not explicitly separated in cited material. | Per-layer percolation confidence is lower than aggregate daily closure confidence until dedicated evidence is added. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
 | GAP-PERC-005 | HPHYS0260 adds trace-grade WB18 residual classification authority but does not itself change percolation physics. | Closure remains `HOLD` when identities close but comparator residuals persist, because follow-on work must target baseline-authoritative magnitude or initialization lineage. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
 
@@ -752,6 +752,7 @@ authority closure is completed.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `36` | `Codex` | R0 lifecycle reconciliation corrects GAP-PERC-003 from absent companion authorship to the existing `SC-SUBHYD-001` draft/in-review lifecycle and conformance hold. No runtime, physics, tolerance, or lifecycle promotion. |
 | `2026-11-30` | `35` | `Codex` | Cross-bound `INV-PERC-018` to the narrow EVAP026 baseline-IDAT Daily zero-plant-capacity inactive branch without changing the existing hourly retention law or authorizing a `fin` producer. |
 | `2026-11-30` | `34` | `Codex` | Cross-bind the sealed no-IRS cap-only proof to EVAP026/WATBAL custody; no numeric fin substitution or ingress change. |
 | `2026-11-30` | `33` | `Codex` | Add complete clause-specific BEI and four explicit retained-law exposures after independent mapping review; no lifecycle, physics or tolerance promotion. |

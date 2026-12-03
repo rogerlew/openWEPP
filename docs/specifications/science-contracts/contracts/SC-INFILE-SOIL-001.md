@@ -4,9 +4,9 @@ title: Soil Input Parser Contract (.sol)
 status: in_review
 maturity: draft
 owner: openWEPP
-contract_version: 0.1.16
+contract_version: 0.1.17
 evidence_mode: Static
-last_updated_utc: 2026-12-01T00:00:00Z
+last_updated_utc: 2026-12-02T00:00:00Z
 ---
 
 # SC-INFILE-SOIL-001 Soil Input Parser Contract
@@ -76,9 +76,9 @@ per_ofe_restrictive_line = slflag ui_bdrkth kslast ;  (* accepted when rows are 
   - optional disturbed/revegetation policy block,
   - optional restrictive-layer block.
 
-## 3. Field Specification Table
+## 3. Variables and Units
 
-| Canonical symbol | Source-model field | Simulation-model field | Units | Type | Cardinality | Required | Datver applicability | Default/derivation | openWEPP alias |
+| Symbol | Source-model field | Simulation-model field | Units | Type | Cardinality | Required | Datver applicability | Default/derivation | openWEPP alias |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `datver` | `header.datver` | `soil.version.datver` | none | real | 1 | yes | all | none | `soil.datver` |
 | `solcom` | `header.solcom` | `soil.meta.comment` | text | string | 1 | yes | all | none | `soil.comment` |
@@ -252,14 +252,18 @@ Unsupported forms must fail with typed errors from Section 7.
 | `G-SOL-015` | runtime conductivity projection must reject missing, non-finite, or non-positive source `ksat`; normalized layers with bottom `<= 0.2 m` must apply the top source-layer `ksat` rule; split-source normalized layers below that interval must compute vertical `ssc` by inverse-conductivity weighting and hourly `ui_ssh` by arithmetic `ksat*anisotropy` weighting | parser-to-runtime seam projection | typed runtime seam failure (`HS-RUNTIME-E-*`) |
 | `G-SOL-016` | selected baseline-IDAT startup requires exactly `datver=9002`, one OFE, default 0.1/0.2 m TILAGE, and `ksflag∈{0,1}`; it retains independent finite positive `ssc` and `ui_ssh` through the split grid and rejects every unsupported selected mode instead of using compatibility projection | selected startup parser-to-runtime seam | typed runtime seam failure (`HS-RUNTIME-E-*`) |
 
-## 12. Legacy Symbol Continuity and Alias Map
+## 12. Symbol Alias Map
 
 Canonical soil symbols are preserved (`datver`, `solcom`, `ntemp`, `ksflag`, `slid`, `texid`, `nsl`, `salb`, `sat`, `ki`, `kr`, `shcrit`, `avke`, `solthk`, `ksat`, `anisotropy`, `fc`, `wp`, `ksatadj`, `luse`, `stext`, `ksatfac`, `ksatrec`, `burn_code`, `texid_enum`, `uksat`, `lkeff`, `slflag`, `ui_bdrkth`, `kslast`).
 
-openWEPP runtime names are aliases only (Section 3). The raw-f64 compatibility
-field labels `ksatfac_mm_h` and `ksatrec_per_day` retain historical API spelling;
-their canonical aliases are `ksatfac` and `ksatrec`, their values are
-dimensionless, and forwarding performs no unit conversion.
+| Canonical symbol | Boundary/API name | Scope | Units check | Owner contract | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `datver`, `ksflag` | `TypedSoilWb11RuntimeProjection.solwpv`, selected-startup parsed `ksflag` | parsed header and datver/compatibility selection | `datver` is a unitless version scalar and `ksflag` a binary flag; neither is converted | `SC-INFILE-SOIL-001` | `[DIRECT][Static]` |
+| `solthk` | `TypedSoilWb11LayerRuntimeProjection.solthk_m`; `TypedSoilWb11RuntimeProjection.solthk_m` | cumulative lower-bound depth on the normalized WB11 seed grid, not layer thickness | parsed `mm` cumulative depth is projected as `m` by `/1000`; per-layer `dg_m` remains the distinct thickness surface | `SC-INFILE-SOIL-001`, `SC-SOIL-001` | `[DIRECT][Static]` |
+| `ksat`, `anisotropy` | `TypedSoilWb11LayerRuntimeProjection.ssc_m_s`; `TypedSoilWb11LayerRuntimeProjection.lateral_ssh_m_s`; `wb19_lateral_ssh_####` | normalized vertical and hourly-horizontal conductivity projection | source `ksat` `mm/h` is converted to `m/s` by the declared projection; `ui_ssh` applies dimensionless anisotropy and remains a separate horizontal surface | `SC-INFILE-SOIL-001`, `SC-PERC-001`, `SC-SUBHYD-001` | `[DIRECT][Static]` |
+| `ksatfac`, `ksatrec` | `TypedSoilWb11RuntimeProjection.ksatfac_mm_h`, `TypedSoilWb11RuntimeProjection.ksatrec_per_day` | disturbed-policy projection | dimensionless raw values are forwarded without conversion; historical Rust suffixes do not declare dimensions | `SC-INFILE-SOIL-001` | `[DIRECT][Static]` |
+| `lkeff` | `TypedSoilWb11RuntimeProjection.lkeff_mm_h` | disturbed-policy projection | `mm/h` is preserved | `SC-INFILE-SOIL-001` | `[DIRECT][Static]` |
+| `theta_r`, `wp`, `fc` | `TypedSoilWb11LayerRuntimeProjection.thetdr`; `TypedSoilWb11LayerRuntimeProjection.thetfc` | parser-to-runtime hydraulic projection | `thetdr := theta_r_rosetta` else `wp_measured`; `thetfc := fc_rosetta` else `fc_measured`; each preserves `m^3/m^3` | `SC-INFILE-SOIL-001`, `SC-SOIL-001` | `[DIRECT][Static]` |
 
 ## 13. HOLD Gap Register
 
@@ -273,6 +277,7 @@ dimensionless, and forwarding performs no unit conversion.
 
 | Date UTC | Version | Change |
 | --- | --- | --- |
+| `2026-12-02` | `0.1.17` | Re-exposed the existing field specification and legacy/runtime alias material under canonical `Variables and Units` and `Symbol Alias Map` headings. This is a schema-only repair: parser semantics, units, aliases, guards, bindings, lifecycle and BEI applicability are unchanged. |
 | `2026-12-01` | `0.1.16` | COMPATFROST01 amendment records that the `SC-SNOWFREEZE-001#OBL-SNOWFREEZE-P-074` compatibility exception is a pinned runtime conjunction, not portable `ksflag` parser semantics; `SOL-GAP-002` remains HOLD. |
 | `2026-12-01` | `0.1.15` | STARTUPGRID02 amendment: makes selected-startup `ssc`/`ui_ssh` finite-positive domain explicit, retaining baseline `ksat>0` and anisotropy `>0` authority and requiring layer-indexed failure before TILAGE/SCON publication. |
 | `2026-12-01` | `0.1.14` | STARTUPGRID01 amendment: admits only the selected `9002` single-OFE default-TILAGE lane, carries independent normalized vertical `ssc` and horizontal `ui_ssh` through the split/SCON seed, makes `ksflag` binary and separates its FROSTN effect from snow/WINTER; unsupported selected modes fail closed without compatibility fallback. |

@@ -4,7 +4,7 @@ title: Subsurface Hydrology and Drainage Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 36
+contract_version: 38
 producer_scope:
   - Daily subsurface lateral-flow flux surfaces from drainable-layer states
   - Surface depressional-storage and artificial-drainage flux surfaces
@@ -89,7 +89,7 @@ Out of scope:
 | `Ke` | `m s^-1` | Effective horizontal hydraulic conductivity at moisture state `θ`. | soil hydraulic state routine | lateral-flow flux equation |
 | `ksatadj` | flag | Disturbed-soil policy switch enabling reference-intent effective-conductivity adjustment. | soil/runtime policy projection | WB14/WB19 conductivity consumers |
 | `sat_frac` | fraction | `ksatadj` saturation fraction from top-two tillage-layer total water over averaged porosity and rock correction. | `infpar`-lineage conductivity adjustment | `ksatadj` effective-conductivity formulas |
-| `ksatfac`, `ksatrec`, `lkeff` | `dimensionless`, `d`, `mm h^-1` | 9001 exponential lower-bound/recovery controls and 9003 lower effective-conductivity floor. | disturbed-soil policy input | `ksatadj` effective-conductivity formulas |
+| `ksatfac`, `ksatrec`, `lkeff` | `dimensionless`, `dimensionless`, `mm h^-1` | 9001 exponential lower-bound/recovery-shape controls and 9003 lower effective-conductivity floor. | disturbed-soil policy input | `ksatadj` effective-conductivity formulas |
 | `avthetafc`, `avthetadr` | `m^3 m^-3` | Top-two tillage-layer depth-weighted field-capacity and dry-point theta terms used for the 9002+ Saxton-Rawls exponent. | `infpar`-lineage conductivity adjustment | `ksatadj` 9002+ exponent |
 | `Keff_ksatadj` | `m s^-1` | Conductivity after reference-intent `ksatadj` adjustment, before frost limitation. | soil hydraulic state routine | infiltration, runoff reconciliation, and downstream lateral magnitude |
 | `ui_ssh(i)` | `m s^-1` | Baseline hourly per-layer horizontal saturated conductivity assembled from `ssc2*ui_anisrt`. | soil/runtime projection | hourly WB19 lateral conductivity averaging |
@@ -353,7 +353,7 @@ alias continuity for production kernels.
 | `θUL_i` | `wb18_perc_ul_####` | WB19 per-layer upper-limit surfaces used in branch coupling checks | `m` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `K_i` | `wb18_perc_ssc_####` | WB19 per-layer saturated conductivity surfaces | `m s^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `ksatadj` | `ksatadj`, `ofe##_ksatadj` | Disturbed-soil reference-intent effective-conductivity policy switch | flag preserved (`0`/`1`) | `[DIRECT][Static] + [INFERENCE][Static]` |
-| `ksatfac`, `ksatrec`, `lkeff` | same names plus `ofe##_` aliases where projected | Disturbed-soil branch parameters for `ksatadj` 9001 and 9003 branches | `dimensionless`, `d`, `mm h^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
+| `ksatfac`, `ksatrec`, `lkeff` | same names plus `ofe##_` aliases where projected | Disturbed-soil branch parameters for `ksatadj` 9001 and 9003 branches | `dimensionless`, `dimensionless`, `mm h^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `sat_frac` | runtime-derived `ksatadj` saturation fraction | Source-intent top-two tillage-layer total-water saturation fraction | dimensionless preserved (`0 <= sat_frac <= 1`) | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `Keff_ksatadj` | `wb14_soil_conductivity_m_s`; `wb14_effective_conductivity_m_s = min(Keff_ksatadj, frost_infcap_m_s)` when a positive frost cap is present | Conductivity after source-intent `ksatadj` adjustment before frost/runoff storage effects | `m s^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `ui_ssh(i)` | `wb19_lateral_ssh_####` | WB19 hourly per-layer horizontal saturated conductivity after layer `ui_anisrt(i)` projection | `m s^-1` preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
@@ -926,13 +926,15 @@ eligible.
 |---|---|---|---|---|
 | GAP-SUBHYD-001 | Per-invariant comparator vectors for Chapter-6 lateral-flow, storage-branch, and drainage-drawdown families are not yet curated in this package. | Limits immediate automation depth for invariant-specific acceptance checks. | promotable-with-risk | `[DIRECT][Static]` |
 | GAP-SUBHYD-002 | Concrete openWEPP runtime-field aliases for remaining non-`ksatadj` subsurface/drainage surfaces are not yet fixed. | `Keff_ksatadj` aliases are fixed by version 34; remaining alias map work stays pending boundary finalization. | non-promotable | `[DIRECT][Static] + [INFERENCE][Static]` |
-| GAP-SUBHYD-003 | Companion routing contract (`SC-ROUTE-001`) is not yet authored, so watershed handoff ownership for subsurface contributions remains provisional. | Promotion-readiness depends on downstream contract completion/consistency. | non-promotable | `[DIRECT][Static]` |
+| GAP-SUBHYD-003 | Companion routing contract `SC-ROUTE-001` is authored and registered, but remains `in_review`/`draft`; the watershed handoff lacks complete coupled implementation/conformance evidence. | Promotion-readiness depends on routing lifecycle advancement and demonstrated handoff consistency, not authoring the existing contract. | non-promotable | `[DIRECT][Static]` |
 | GAP-SUBHYD-004 | Chapter-6 validation reports strong storm-runoff agreement but explicitly notes less-acceptable peak-runoff agreement due hydraulic-roughness uncertainty in available datasets. | Peak-rate confidence for coupled routing interpretation is lower than aggregate runoff-volume confidence until dedicated evidence is added. | promotable-with-risk | `[DIRECT][Static] + [INFERENCE][Static]` |
 
 ## Revision History
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-02` | `38` | `Codex` | Corrected `ksatrec` units to dimensionless recovery-shape coefficient, matching its exponential use and pinned `infpar` lineage; no name, value, suffix, conversion, runtime, or lifecycle change. |
+| `2026-12-02` | `37` | `Codex` | R0 lifecycle reconciliation corrects GAP-SUBHYD-003 from absent routing authorship to the existing `SC-ROUTE-001` draft/in-review lifecycle and coupled-handoff conformance hold. No runtime, physics, tolerance, or lifecycle promotion. |
 | `2026-11-30` | `36` | `Codex` | Expose existing WB13 SubRIn/latqcc/Tile symbols and mm aliases; distinguish internal metre-valued lateral target from published realized depth. No runtime or lifecycle change. |
 | `2026-11-30` | `35` | `Codex` | HPHYS0321: clarified shared-vector hourly tail and prohibited cloned second 24-step subsurface pass. |
 | `2026-06-03` | `31` | `Codex` | HPHYS0266 amendment: added `INV-SUBHYD-030` requiring WB19 active-zone split and realized lateral identity evidence before reopening WB19 ownership. |

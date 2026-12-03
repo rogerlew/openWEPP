@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-01 — bounded implementation PASS; qualification HOLD.**
+Status: **2026-12-02 — lifecycle/evidence reconciliation COMPLETE; qualification HOLD.**
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
 Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
@@ -37,14 +37,16 @@ Retained debuglibtest SHA256:
 Retained releaseprefix SHA256:
 `956581eb91d9e1731a1ca210075a2bcdf57a40d6ad7222f3e071617ef262a5fd`.
 
-Six WATBAL binding holds and three SNOWFREEZE BEI row errors are resolved;
-SNOWunit/strict16rowBEI and authorityanti-evasion pass. INFILEBEI is NOT_APPLICABLE
-(no retainedauthorityaddendum/sidecar); unconditionalcheckerFAIL is retained as
-out-of-domain, notPASS. INFILEunitheader/alias schema failures, A0draft
-EVAP/INFILE/SNOW/WATBAL lifecycle and coupled conformance gaps, nine dependency
-advisories and inherited broader lint remain separate holds. No status promotion
-is inferred from p313 completion. Authenticp61/p102 campaign **0/12**;
-infrastructure retry unused. Qualification and release remain HOLD.
+Lifecycle reconciliation repairs stale migration/authorship prose, INFILE units/
+alias schema, SUBHYD's dimensionless `ksatrec` label, and RESIDUE binding exposure.
+Two independent reviewers accepted 32 existing flagged exposure rows and three
+new explicit RESIDUE mappings; same-reviewer final fix/evidence verification passes below.
+The six previously accepted WATBAL WB14/WB15 rows remain unchanged. INFILE BEI is
+NOT_APPLICABLE; its unconditional checker FAIL remains out-of-domain, not PASS.
+No whole-contract lifecycle metadata is promoted. A0 draft admission, broader
+regime/management/frozen-water and companion-conformance obligations, nine
+advisories and inherited lint remain separate holds. Authentic p61/p102 remains
+**0/12** with its infrastructure retry unused; no campaign or release qualification.
 
 Required source, failed/successful logs, outputs and independent reconstructions
 are preserved in this package's artifacts/completion and retainedbinary cache.
@@ -8443,3 +8445,409 @@ Package owns retainedtarget/scratch and Nixpin r0-qualification-20261130 through
 qualification reproduction/disposition or explicittransfer; no GC/pinrelease.
 No push or unrelatedcheckout write. No additional boundedimplementation work
 is left pending; unmet broaderqualification is explicitly HOLD, notqualified.
+
+## 2026-12-02 lifecycle/evidence reconciliation continuation
+
+Progress paragraphs in this continuation preserve then-current states and failed
+attempts; reviewed tables and the terminal disposition below govern current status.
+
+Status: IN PROGRESS; overall qualification remains HOLD. Owner adopted
+`/tmp/openwepp-r0-lifecycle-evidence-reconciliation-20261202.md`; this section
+is the durable continuation. Work exclusively in the existing reset checkout
+and branch; scoped local commits authorized, no push or branch/worktree changes.
+Observed clean starting HEAD `7f3d7879322cb0d95edf32e269e95966190a0aca`.
+Static: diff from tested `30de449e0f037a91b90ba9cd70baf77d4c57491d` contains
+only this package's narrative/evidence (54 files); production, contracts, tests,
+Cargo and fixture sources are unchanged. Retain accepted full 2525 PASS /
+37 skipped, both 2191-day completions and independent audits with their exact
+source/input limits. No new full-workspace execution is claimed.
+
+Intent: adjudicate EVAP GAP003/005–013, WATBAL GAP002/006/007, INFILE-SOIL,
+SNOWFREEZE and actual A0/dependency admission obligations gap by gap; repair
+supported stale prose, unit/alias structure and affected assurance bindings.
+No production physics, numerical migration, fixture/tolerance changes,
+dependency remediation or authentic campaign. Applicable broader mechanisms
+remain obligations even if p313 does not activate them. INFILE BEI remains
+NOT_APPLICABLE under accepted inventory; unconditional checker FAIL is not PASS.
+
+Acceptance: every applicable row has evidence-backed disposition, precise
+remaining producer/consumer/authority/proof and smallest follow-on where held;
+authorized repairs and selected direct checks complete; two complementary
+independent reviewers verify consequential amendments and their fixes; exact
+terminal diff/evidence locally preserved. Reconciliation completion is distinct
+from qualification and lifecycle promotion. Promotion requires all applicable
+canonical authoring conditions; no metadata-only unlocking of admission.
+
+Selected validation: current contract schema/unit/alias and applicable BEI,
+actual A0 admission, affected authority/invariant tests and typed assurance
+candidate/adoption/currency checks. Anti-evasion checks apply if required-case
+bindings or suite posture change. Reuse unchanged physical regression and
+closure evidence only with source/input equivalence; select additional focused
+execution for a named missing proof. Before any result-bearing experiment,
+record question, fixed inputs/protocol, denominator, stop rule and reuse decision.
+Critical semantic changes would require full correctness; none are authorized
+implicitly by editorial reconciliation. No campaign/release closure claimed.
+
+Parent owns narrative/integration. `reconcile_impl` (implementer role) owns
+bounded investigation, source repairs and focused checks; no nested delegation.
+Correctness and QA reviewers will independently inspect the final proposal and
+primary evidence, then verify their own findings. Existing Nix pin
+`r0-qualification-20261130`, retained binaries/target and scratch remain owned
+by this package; no cleanup. Campaign p61/p102 remains 0/12 with one unused
+infrastructure retry. Targets and accepted prefix measurements at the front
+remain unchanged; full-run/native/cold/scaling feasibility remains unqualified.
+
+Ran: `git diff --name-only 30de449e0f037a91b90ba9cd70baf77d4c57491d
+7f3d7879322cb0d95edf32e269e95966190a0aca` confirms all 54 changed paths
+are package evidence/narrative. Python SHA256 comparison of all nine entries in
+`frozen-compat-final-prefix-cost-frozen.json` against current fixture bytes
+passes; retained result `artifacts/completion/lifecycle-reconciliation/start-equivalence.json`.
+This is custody verification, not a new simulation or performance measurement.
+Independent `lifecycle_qa` is inspecting retained evidence and claim limits;
+no new simulation, mutable Nix shell or overwrite of accepted artifacts is allowed
+for that audit. Deterministic contract checks cover EVAP/WATBAL/INFILE/SNOW and
+any dependency prose actually amended; the A0 command's first short-circuit
+failure will be supplemented by static metadata/binding inventory, not changed
+checker semantics. No simulator denominator or campaign invocation is consumed.
+
+Static parent cross-check: current production initializes `baseline_fin: None`
+in runner `day_input_and_helpers/00d_authority_runtime_impl.rs`; orchestrator
+`evapotranspiration.rs::apply_upper_limit_with_selector` accepts absent selector
+only for bitwise-identical complete cap cascades (zero lower-layer frozen water
+is the cheap equivalence case), otherwise emits typed `MissingDirectUpstream`.
+`no_irs_cap.rs::apply_cap_with_custody` validates the separate bounded proof route
+and rejects conflicting explicit fin. Thus GAP-EVAP-013's old zero-initialized
+selector statement is stale; no numerical producer or IRS classification follows.
+Reviewer `lifecycle_qa` independently confirmed live retained debug/release hashes
+and package-only start equivalence in `lifecycle-reconciliation/qa-custody-20261202.md`.
+This is preliminary custody acceptance, not final reconciliation review.
+
+### Gap-by-gap adjudication (2026-12-02; reviewed dispositions)
+
+Evidence key: **C30** is the accepted source `30de449e0` full regression and
+separate compatibility/selected p313 audits above, reusable for unchanged
+physical sources only. **ET** is current
+`crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs`:
+PMET `compute`, `compute_pmet_surface_et_demand`, `compute_stage_soil_evaporation`,
+`withdraw_soil_evaporation`, `effective_swu_plant_tolerance` and
+`run_swu_root_uptake`. **ORDER** is `direct_runtime/03_executor.rs:1563–1572`
+and `subsurface.rs::run_hourly_hydrology_span`; daily/hours remain distinct.
+**H249/H251/H263/H264/H265** refer respectively to the retained
+20260602-hphys0249-wb17-et-snow-runoff-storage-closure-001,
+20260602-hphys0251-swu-root-uptake-stress-closure-001,
+20260603-hphys0263-wb11-wb17-evappm-demand-migration-closure-001,
+20260603-hphys0264-wb11-wb17-pmet-seam-correction-closure-001 and
+20260603-hphys0265-longer-season-ep-divergence-localization-closure-001
+packages, specifically their `artifacts/implementation-test-evidence.md` and
+`worker-handoff.md`. These historical execution records demonstrate work done
+then, not exact-source equivalence or a current H1..H39 defect. Their old `/tmp`
+run locations are not claimed live custody. Current code inspection corroborates
+mechanism presence; C30 does not by itself prove every process equation.
+
+| Obligation / applicability and consequence | Authority, producer → consumer, current mechanism and evidence | Supported disposition / action and precise remaining proof |
+|---|---|---|
+| EVAP GAP003, coupled ET liquid-state interface; global promotion | INV-EVAP-015/026, INV-PERC-012/018, INV-SUBHYD-021/023; percolation layers → surface ET → cap redistribution → WB19 → root uptake. ET + ORDER implement the sequence; C30 supplies bounded full-trajectory aggregate closure, not per-layer or process conformance. | Interface defined/implemented; no duplicate migration. HOLD for companion admission and broader regime-specific coupled evidence. Next hydrology qualification must reconstruct this exact phase sequence and storage operands for each selected regime; aggregate closure alone cannot substitute. |
+| EVAP GAP005, layer extraction/stage-memory migration | INV-EVAP-013/015; pinned evap.for stage memory and layer extraction → post-WB19 swu. H249 final focused 9/9 retained; ET contains both stage transitions and partial-depth withdrawal, ORDER places uptake after WB19. | Historical “until HPHYS0249 implementation” was stale and is amended. Mechanism implemented. Remaining proof is matched current stage/layer/snow-coupling conformance outside bounded C30, not another scalar-to-layer migration. Owner hydrology qualification; paired phase/input traces before assigning any new defect. |
+| EVAP GAP006, crop tolerance and SWU uptake | INV-EVAP-017; management pltol → effective_swu_plant_tolerance → run_swu_root_uptake → Ep/Ws. H251 records crop projection/vector migration. Current runner 00_builders_and_authority.rs consumes swu_effective_pltol/pltol; ET computes potential and actual uptake against post-WB19 stores. | Implemented; old pending H251 migration wording is corrected. Historical low Ep/storage residual is not a current defect. HOLD on generalized crop/root conformance: require matching crop/root/threshold/UPi/Ui/storage lineage and independent equations on a named current case; general management migration excluded here. |
+| EVAP GAP007, trace-based residual ownership | INV-EVAP-018 and WATBAL046; root-uptake trace → residual adjudication. H260/H265 diagnostic authority separates Ep=sum(Ui), Ws=Ep/Etp from upstream storage. | Diagnostic restriction retained, not missing physics. Historical residuals cannot be assigned current ownership. Next evidence gate is matched current source/input/geometry/phase trace if residual investigation is selected; no heuristic Ep correction or comparator-parity promotion. |
+| EVAP GAP008, PMET demand port | INV-EVAP-020/021; pmetpara/crop/climate/layer inputs → baseline evappm demand → WB17. H263 records five focused tests and observed evappm_pmet branch; ET PmetInputs::compute and runner 00d_authority_runtime_impl.rs::compute_seed retain PMET production. | Demand port implemented; “HPHYS0263 must migrate” was stale and is corrected. Remaining coupled evidence belongs to GAP009/010, not duplicate PMET migration; no PT fallback or proxy demand authorized. |
+| EVAP GAP009, EVAPPM extraction/return | INV-EVAP-021/022/029; PMET components → residue/soil withdrawal and return. ET compute_pmet_surface_et_demand adds condensation return; withdraw_soil_evaporation handles partial layer and exhaustion. H264 seam evidence; C30 bounded execution. | Implemented mechanism; accepted positive-remainder deviation remains. Full routine/other-regime conformance not claimed. Remaining missing selector producer only where cap outcomes differ (GAP013), plus matching current process traces for broader qualification. |
+| EVAP GAP010, PMET component and storage seam | INV-EVAP-022/026; PMET ep/es → ET extraction → cap → WB19 → SWU. H264 closed the former PT repartition error; current ET uses plant_transpiration_m directly. | Seam implemented; static presence/synthetic vectors/C30 are not all-regime proof. HOLD broader coupled conformance; next evidence is exact component/return/layer/root trace on admitted selected regimes. “Actual selector defect” is corrected to guarded unavailable producer, not a silently zeroed selector. |
+| EVAP GAP011, first-divergence attribution | INV-EVAP-023 and H265 first-divergence classification; PMET/SWU identities → storage/snow/lateral context. H265 made no production correction and attributed old stress limitation. | Diagnostic obligation satisfied for that historical investigation only. No current defect established; production correction remains non-promotable without new matched operands and independent authority. This scope does not rerun old H1..H39 or invent ownership. |
+| EVAP GAP012, daily cv producer and wider lifecycle | INV-EVAP-004; RESIDUE020/021/022 → date-stamped mass snapshot → PT/manual/PMET → growth final seed. Accepted R0 daily producer/order tests and C30 retain existing fixes. | Daily consumer/custody bounded-satisfied. Global management/harvest/standing donor transitions remain implementation/evidence HOLD; p313 no-operation does not activate or discharge them. Smallest follow-on: baseline event/standing-state inventory and exact-once donor/snapshot vectors for supported regime, before any event migration. Wind/manual-LAI acceptance remains separate. |
+| EVAP GAP013, missing signed fin / frozen cap | INV-EVAP-026, WATBAL106, RUNOFFPART031; baseline-stage signed fin → lower-layer cap cascade. Current runner supplies None; cap routine requires complete-cascade bitwise equivalence or emits MissingDirectUpstream. Separate sealed no-IRS proof retains bounded domains. C30 aggregate frozen zero plus focused actual carry proves p313 scope. | p313 consumer bounded-satisfied without numerical fin or IRS classification. Broader unequal frozen/outside-water cascades remain fail-closed and non-promotable. Smallest follow-on: authoritative signed-fin producer/custody and normalized-geometry proof before positive-branch activation, not aggregate-runoff or infiltration substitution. |
+| WATBAL GAP002, companion runtime closure | INV-WATBAL and EVAP/PERC/SUBHYD/RUNOFFPART boundaries; SIMIMPL22/23 retained test/migration handoffs, current ET+ORDER, C30. | SIMIMPL22/23 execution-pending wording corrected; migration history exists. HOLD for individual companion lifecycle and remaining regime/conformance obligations below; no blanket new WB11 migration. |
+| WATBAL GAP006, H260 residual classification | WATBAL046 and trace addendum; WB17/WB18/final stores → matched residual investigation. Historical H1..H39 identities/residuals are source-bound. | Classification authority retained. Old comparator divergence is investigation evidence, not a proved current model defect. Require matched current operands/units/phase/source and independent authority before correction; campaign remains separately unrun. |
+| WATBAL GAP007, raw producer/consumer closure | Raw layer/router sources → API/native publication; C30 actual separate 2191-day reconstructions and dual bounded acceptance. Physical storage_post_layers_mm→next pre-liquid is exact; post_reconciled is a different operand. | Exact bounded terminal verification/review satisfied and stale wording amended. Lifecycle, other regimes, p61/p102 campaign and release remain HOLD; no parity or per-layer conclusion from aggregate JSONL. |
+| INFILE variables/units and aliases | Existing Section3 symbols/units and D-SOL/G-SOL parser guards → actual typed WB11 fields. Schema-only v0.1.17 preserves cumulative solthk, measured/Rosetta precedence, dimensionless historical suffixes and conductivity conversion. | Supported repair; unit lint PASS. No parser/fixture/tolerance edit. Independent reviews accept the bounded repair; final checks are recorded below; schema repair is not lifecycle promotion. |
+| INFILE SOL-GAP001 | D-SOL-004 measured/Rosetta producer → parser-to-runtime theta projection is ratified. Non-runtime downstream interaction policy is outside this seam. | Runtime precedence satisfied; broader policy HOLD. Smallest follow-on: name consumers outside seam and ratify source precedence with guards/vectors; do not reimplement the accepted runtime choice. |
+| INFILE SOL-GAP002 | Parsed ksflag → runtime frost dispatch; SNOW OBL-P-074 supports only the accepted V9002/single-OFE/no-operation/no-SCON/zero-frost conjunction. C30 and negative/actual-carry tests accepted. | Bounded conjunction satisfied; portable cross-version/management suppression semantics unproved. Smallest follow-on is baseline rule/branch inventory and negative-domain evidence; no generalization from p313. |
+| INFILE SOL-GAP003 | V9005 uksat/lkeff/texid_enum parser inputs → revegetation conductivity consumers; existing authority partly wepppy-derived. | Genuine unresolved portable operational authority. Owner input/soil science follow-on must ratify openWEPP policy/provenance and consumer tests. V9002 p313 does not activate V9005 and cannot close this global gap. |
+| INFILE BEI | Accepted MOFE07 inventory is direct core amendment plus evidence, not authority addendum/sidecar. | NOT_APPLICABLE. Unconditional checker FAIL remains out-of-domain, not PASS and not a missing-BEI hold; no empty section added. |
+
+| Dependency / additional obligation | Authority and existing evidence | Disposition and smallest supported next gate |
+|---|---|---|
+| PERC GAP003, SUBHYD lifecycle | PERC012/018 consume/produce ET/WB19 shared layers; SUBHYD is authored, registry draft/in_review, not absent. | Stale authorship text repaired; HOLD on actual downstream admission and handoff conformance. Hydrology owner must settle SUBHYD aliases/route consumer and relevant review bindings below. |
+| PERC GAP005, residual ownership | H260 trace rules for WB18/storage; C30 aggregate closure is bounded and not per-layer validation or old H1..H39 source equivalence. | Retain investigation guard. Need current matched layer input/output/threshold evidence before magnitude/initialization correction; no existing-function name or comparator equality closes it. |
+| PERC GAP001/002/004 | Canonical table distinguishes missing per-invariant vector curation, extended diagnostic aliases and component validation breadth from core percolation implementation. | Promotable-with-risk limitations, not proof of missing solver. Next hydrology evidence inventory must name optional diagnostics and per-layer vector coverage; no new solver authorized. |
+| SUBHYD GAP002 | Existing alias map includes q/Qdd/Qd, realized latqcc, hourly ui_ssh, drain geometry, capacities/withdrawals and v36 WB13 SubRIn/Tile. Broader non-ksatadj alias claim cannot invalidate these fixed surfaces. | Implemented/exposed core surfaces; residual coverage is whole-contract alias completeness (not missing q/latqcc). Next bounded alias audit must bind the remaining surface storage/fill/release `DS,PR,Vi,Qi,FL` identity-name entries to concrete consumers/units and verify them before global closure. |
+| SUBHYD GAP003 / ROUTE prerequisite | SC-ROUTE exists and is draft/in_review. Subsurface export → watershed routing is separate from one-OFE p313. | Stale absent-contract text repaired. HOLD on route lifecycle and exact subsurface-to-routing consumer evidence; route contract already records many closed migration gaps, so no blanket routing reimplementation follows. No p313 evidence for watershed handoff. |
+| SUBHYD GAP001/004 | Chapter6 vectors and peak-rate validation caveat; accepted A3 constitutive suites are distinct from empirical peak confidence. | Retained promotable-with-risk evidence limits; curate branch vectors and independent peak observations for stronger claims. No empirical validation claimed here. |
+| RUNOFFPART GAP003 / INV031 | Hortonian scope; nonlinear WB14 mixes supply; aggregate is not baseline Hortonian fin snapshot. | Global outside-Hortonian/return-flow scope remains limited; no new process authority here. For EVAP013, obtain actual signed baseline-stage producer/custody and separate lateral/surface supply proof. These are different missing claims, not a new generic RUNOFF solver. |
+| RESIDUE GAP002 | Approved/active contract, INV020/021/022; current daily mass → typed cv ET snapshot accepted. | Core daily aliases satisfied; non-selected event/harvest/standing payload completeness remains HOLD, same producer boundary as EVAP012. Do not downgrade whole RESIDUE metadata or equate active authority with implementation completeness. |
+| RESIDUE GAP003 | SED/HYDRAULICS/SUBHYD are authored; coupled erosion/hydrology acceptance is distinct from cv consumer acceptance. | Stale absent-authority text repaired; companion lifecycle/consumer evidence remains a broader coupling HOLD. Owner residue/hydrology follow-on: demonstrate exact transfer/publication at each admitted boundary, not duplicate contracts. |
+| RESIDUE GAP001/004 | Per-pool/event vectors and rangeland management policy breadth. | Promotable-with-risk evidence restrictions; event/rangeland cases not activated by p313 default no-operation. Broader branch-specific donor/receiver vectors remain required before those claims. |
+| SNOW GAP001/004/005 | Hourly melt/frost/state aliases exist; vector/climate-regime breadth limited. Strict16-row BEI and units pass; C30 snow active but frost suppressed only for bounded compatibility conjunction. | No missing alias/state migration inferred. Broader hourly/frost evidence remains separate; SIMIMPL historical wording does not annul existing implemented states. Retain promotable-with-risk vector/validation limits. |
+| SNOW GAP002 | INV047/048/050/084 ratified observed-method/attribution bounds: Qwet candidates, snow-control-blocked/no-paired-snow sites and onset/metric residuals. | Open-but-attributed/bounded, not zero residual or new current defect. Retain observation/operator limits and full no-regression/conservation requirement for frost claims; zero-frozen p313 supplies neither frost skill nor Qwet completion. |
+| SNOW GAP003 | Inactive historical drift law has no accepted active-path authority. | Genuine authority HOLD for drifting claims; no drift process activated or needed by p313. Smallest follow-on: authoritative activation/applicability decision before implementation. |
+| SNOW GAP006 | INV093/OBL-P-066 Stage3 target carrier/thin-pack phase disposition; accepted production still CoE. | Genuine target implementation/cutover HOLD; default-off evaluator is not production target conformance. Smallest follow-on is owner-adopted atomic target realization with phase/terminal evidence, outside this reconciliation. |
+| SNOW GAP007 | INV094/095 bounded daily evaluation realization has historical scoped evidence, not persistent production authority. | Bounded historical capability accepted only on its source; no reset equivalence inferred. Cross-day/restart/terminal/receiving-surface and physical seasonal claims need their own current authority/evidence; p313 does not activate evaluator. |
+| SNOW GAP008 | Carrier physical passage lacks wind exposure, aerodynamic operator/equation and numeric envelope authority. | Genuine authority/evidence HOLD for physically interpreted efficacy; continuity mechanics does not resolve it. Owner snow/forcing science must settle named exposure/operator/envelopes before passage. |
+| SNOW GAP009 | Local CLI/parquet value custody exists; deployed request/server product, day/fill/version and two-sided exposure lineage incomplete. | Narrow AUTHORITY_MISSING persists; no fitting/canopy attenuation or production correction authorized. Smallest follow-on recovers deployed/server provenance and forcing-to-target exposure evidence. |
+| EVAP GAP001/002/004 | Per-invariant vector breadth, full-family alias harmonization, component ET partition observation limits. | Retain promotable-with-risk evidence bounds; current core aliases and aggregate closure do not establish component empirical validation. These do not require duplicate PMET/SWU implementation. |
+| A0 admission | Changed-contract checker requires approved/active. Direct current command fails first on EVAP draft/in_review; static registry independently shows INFILE/PERC/SUBHYD/WATBAL/SNOW/RUNOFFPART drafts. RESIDUE remains approved/active. | Actual FAIL, not waived by schema or full tests. Do not manufacture separate executed FAILs for contracts skipped by short-circuit. No lifecycle metadata promotion until substantive gaps/reviews are satisfied; authenticity campaign remains blocked. |
+| Performance/campaign/release | Accepted C30 prefix only; p61/p102 0/12 and one unused infrastructure retry; nine dependency advisories/inherited lint retained. | Separate unperformed campaign, full-run/native/cold/scaling and release-quality obligations. No new run or dependency change in this scope; next campaign only after admission, unchanged protocol and ledger. |
+
+Additional discovered applicable obligation: RESIDUE strict BEI failed for missing
+index. Unlike INFILE, this core contains PL17 decomposition, ARCH22 typed-surface
+and authenticated external forest-litter addenda. The unconditional result is
+therefore provisionally applicable, not automatically the INFILE exception.
+Authorized next repair: conserve all retained addendum clauses through existing
+INV/OBL exposure, with dual independent binding-conservation review; no new
+physical equation or runtime alteration. If a clause lacks an existing binding,
+record its exact addition/hold and review before any promotion. Sole writer
+`reconcile_impl` owns this repair and subsequent generation-guarded RESIDUE
+assurance re-adoption; parent retains integration/narrative.
+
+Initial `final-command-manifest.json` is insufficient command custody: its
+`[six contracts]`/`[EVAP WATBAL PERC SUBHYD RESIDUE]` placeholders are not actual
+argv and it omits exit/source hashes. Preserve as failed evidence attempt; a new
+explicit argv/result/hash receipt must supersede it. Earlier assurance inspect
+failed on expected stale source identity before adoption; then typed candidate
+and apply succeeded. Those raw files include the Nix banner and are not pure
+JSON despite suffix. The first calls used default target/scratch; final adoption
+and currency use the required retained target/scratch. No frozen binary changed
+or new simulation evidence is claimed from these tool invocations.
+
+Internal reassessment: first writer exhausted its execution capacity after the
+initial repairs/adoption; this is not completion or an owner boundary. Bounded
+remaining work is concrete (RESIDUE exposure, exact command custody, reviewer
+verification), so `residue_repair` is the replacement sole writer under the same
+scope. Initial correctness review independently finds EVAP2/WATBAL20/PERC4/SNOW6
+flagged bindings conserved and eligible for bounded exposure acceptance, subject
+to complementary independent QA and fix verification. No whole-contract
+promotion or physical acceptance follows. If both reviewers accept, clear only
+their named binding flags, update change histories and affected text assertions,
+then run those exact contract-test targets and final schema/admission checks.
+This is completion of existing authority review, not new authority machinery.
+
+### Binding-review obligations discovered by reconciliation
+
+Strict BEI PASS proves structure/conservation identifiers, not independent review.
+The following complete flagged-row inventory was therefore separately reviewed.
+Both independent reviewers accept all 32 rows for bounded exposure only; original correctness review is in
+`lifecycle-reconciliation/correctness-initial-20261202.md` and QA in
+`lifecycle-reconciliation/qa-binding-initial-20261202.md`. Each row below retains its physical producer/consumer, guards, tests and
+claim limits. None supplies broader conformance, contract lifecycle or campaign
+admission. Previously accepted WATBAL six WB14/WB15 rows remain unchanged.
+
+| Exact BEI rows (grouped only where the same obligation owns them) | Core exposure / retained producer-consumer obligation | Current disposition and remaining action |
+|---|---|---|
+| EVAP `HPHYS0321-HOURLY-FIN-CAP-CADENCE-ADDENDUM`, `BASELINE-IDAT-DAILY-ZERO-K-NO-IRS` | INV-EVAP-026, hourly cap/final-hour ET, strict signed selector/equivalent cascade and sealed Daily K/P/M/PMET custody | Dual review 2/2 exposure accepted; final verification below. Signed-fin and broader regime gaps remain as table above. |
+| WATBAL `HPHYS0321-HOURLY-CUSTODY`, `BASELINE-IDAT-DAILY-ZERO-K-CUSTODY` | INV-WATBAL-106; shared hourly layers and Daily receipt/commit custody | Bounded exposure accepted by both reviewers; final verification below. No numerical fin, hourly selector inference or zero-total-interception claim. |
+| WATBAL `WB12-RECONCILIATION-AUTHORITY-ADDENDUM`, `WB12-DETERMINISTIC-RECONCILIATION-RULES` | INV-WATBAL-105; required inputs, same-pass precedence, equations, normalization, lane closure, no-writeback guards and four vector classes | Bounded exposure accepted by both reviewers; final verification below. Retained runtime/qualification HOLD independent of review flag. |
+| WATBAL `CLIM06-FROZEN-SOIL-INFILTRATION-COUPLING-ADDENDUM`, `CLIM06-REQUIRED-COUPLING-SURFACES`, `CLIM06-DETERMINISTIC-COUPLING-RULES` | OBL-WATBAL-P-040; frozen-soil state → infiltration, explicit supersessions/guards/vectors | Binding conservation accepted by both reviewers; final verification below; broader frost applicability remains unmet. |
+| WATBAL `IRRIG10-IRRIGATION-STORAGE-COUPLING-ADDENDUM`, `IRRIG10-REQUIRED-COUPLING-SURFACES` | P035 irrigation → storage coupling; retained controls, physical water and vector obligations | Binding conservation accepted by both reviewers; final verification below; no p313 irrigation activation or general management conformance claim. |
+| WATBAL `HPHYS0207-FC-WP-DEPTH-AUTHORITY-AND-NORMALIZED-TAIL-CLOSURE`, `HPHYS0208-FC-THRESHOLD-COUPLED-RESIDUAL-CLOSURE-ADDENDUM`, `HPHYS0209-PROFILEWP-NEAR-CLOSED-ADJUDICATION-ADDENDUM` | P038/P033/P036 respectively; FC/WP initialization/depth/threshold lineage → coupled storage and diagnostic adjudication | Binding conservation accepted by both reviewers; final verification below; current matched-lineage proof required for new defect ownership. |
+| WATBAL `HPHYS0203-PHYSICS-ROBUSTNESS-VALIDATION-ADDENDUM` | P037 robustness vectors and validation obligations | Binding conservation accepted by both reviewers; final verification below. No unrun full-regime qualification accepted. |
+| WATBAL `HPHYS0224-WB19-REALIZED-WITHDRAWAL-SOIL-WATER-CAP-ADDENDUM`, `HPHYS0225-WB19-LAYER-POOL-AVAILABLE-CAP-AUTHORITY-ADDENDUM`, `HPHYS0226-WB19-LATERAL-SATURATED-THICKNESS-RESPONSE-ADDENDUM`, `HPHYS0227-WB19-FC-WP-COCA-WATER-YIELD-COUPLING-ADDENDUM` | P032 and SUBHYD016–019; four constitutive laws, solwpv<2006 restriction and all four required Level4 suites | Both reviewers accept conserved authority; final verification below. No suite posture, required-case binding or runtime law changes. |
+| WATBAL `MOFE04-MULTI-OFE-WB13-WAT-PUBLICATION-POLICY-ADDENDUM`, `ARCH22-TYPED-PRODUCTION-SURFACE-ADDENDUM`, `EROD13-WAVE-1-ACTIVE-PRODUCER-COUPLING-ADDENDUM` | P039/P034/P041 respectively; multi-OFE reporting, typed symbols/errors and active hydrology → erosion boundary | Binding conservation accepted by both reviewers; final verification below. One-OFE p313 does not prove multi-OFE or all erosion consumers. |
+| PERC `WB13-DAILY-OUTPUT`, `HPHYS0208`, `HPHYS0232`, `HPHYS0233` | P008 ten publication clauses; P009 FC inputs/floor; P010+INV012 hourly divisor and 24 interleaved passes; P011+P008 daily restrictive harmonic/zero and flux precedence | Dual review 4/4 exposure accepted; final verification below. PERC lifecycle, layer-validation breadth and SUBHYD handoff remain separate. |
+| SNOW `SNOWFREEZE-STAGE3-OPERATOR-RECONCILIATION`, `SNOWFREEZE-STAGE3-PREDECESSOR-BRIDGE`, `SNOWFREEZE-STAGE3-EVOLVING-CARRIER-PLAUSIBILITY`, `SNOWFREEZE-STAGE3-WIND-SOURCE-CUSTODY`, `SNOWFREEZE-STAGE3-PERSISTENT-ACCUMULATION-SHADOW`, `SNOWFREEZE-TERMINAL-ENTHALPY-EVENT` | INV096–101/P069–073/C011–015, TOL018–022 and explicit SNOWENERGY dependencies; evaluator/operator/source/carry/terminal boundaries | Dual review 6/6 bounded exposure accepted with original package review evidence; final verification below. All default-off, physical-efficacy, recipient, seasonal, production and cutover limits retained. |
+| RESIDUE PL17/ARCH22/authenticated external forest-litter addenda | Decomposition seed/transfer/depth, typed symbol/error preservation, exact-once parallel S/I/R recurrence and external N/W custody | Applicable missing index repaired using explicit P006/P007/P008, guards/vectors and INV020; both reviewers verified bounded clause conservation. Final verification below. No conformance or lifecycle advancement inferred from approved/active metadata. |
+
+Independent QA first binding verdict (`qa-binding-initial-20261202.md`) is
+PASS-WITH-NOTES for all EVAP2/WATBAL20/PERC4/SNOW6 rows, independently reaching
+the same conservation result without reading correctness findings. Parent adopts
+both reviews: clear only these 32 stale review flags, retain all core clauses,
+limits, suites and previously accepted six WB14/WB15 rows. Correctness and QA
+will each verify the actual conversions and RESIDUE index separately. This is
+bounded exposure acceptance, not contract-wide lifecycle promotion.
+
+Prospective verification protocol for flag/history amendments: question is
+whether current canonical binding conservation and contract assertions still
+hold after accepted review-gate conversion. Inputs are unchanged physical source,
+fixtures and suite policy; only named prose/BEI/version assertions may change.
+Run affected SNOW contract test targets after exact selection inventory, plus
+AUTH11 anti-evasion obligation guards and the source anti-evasion script as a
+conservative guard on retained external-authority dependencies. Denominator is
+all tests enumerated by those named targets (must be nonzero and recorded),
+not OFE-days; no simulator campaign is selected. Stop/correct a failed assertion
+only against the reviewed authority, retain failed logs, never remove a vector,
+relax tolerances or filter a failure into PASS. Run final unit/strict-BEI/A0 and
+assurance currency at the reviewed cut. Reuse C30 physical regression only;
+changed text/test assertions get new focused evidence. Sole writer uses retained
+target/scratch and tools/dev/develop, preserving Nix library path when adding zlib.
+
+RESIDUE review disagreement resolved conservatively: QA initially accepted the
+three-row mapping, but correctness found concrete unexposed binding clauses.
+Parent accepts correctness findings; structural PASS and initial QA do not close
+them. PL17 generic IDs omit the exact selector/modifier/decay/pool/event equations;
+ARCH22 lacks named typed-symbol/raw-string-prohibition/vector binding; external
+litter omits INV020 weighted-ground linkage and explicit independent operand
+reconstruction. Writer must expose the retained clauses in explicit core
+obligations/guards/vectors and map them, preserving INV009/020 cut and INV019
+native scoped supersessions. This is binding exposure, not new process physics.
+Both original reviewers verify the corrected mapping before any flag clears.
+The first RESIDUE candidate/check/adoption receipts remain preserved as a
+structural pass with scientific mapping review HOLD, never retrospective PASS.
+
+Frozen focused test selection (before execution): complete nextest targets
+`snow_stage3_turbulent_operator_reconciliation_contract`,
+`snow_stage3_legacy_predecessor_bridge_contract`,
+`snow_stage3_persistent_accumulation_shadow_contract`,
+`snow_stage3_wind_source_custody_contract`,
+`snow_terminal_enthalpy_event_numerics_contract`, and
+`auth11_required_suite_obligation_guards_contract`. Version assertions follow
+SNOW137→138; only the accepted BEI-review assertion changes from flagged to
+bounded accepted `none`. All scientific payload, failure, envelope, tolerance,
+lineage and capability restrictions remain. Record full inventory and actual
+passed/skipped counts; zero selection is not evidence. No simulator invocation
+or physical output denominator is added to the authentic campaign ledger.
+
+Before focused execution, add existing `canopy_litter_external_boundary_contract`
+to the named target batch for RESIDUE external-boundary authority assertions.
+This makes seven complete targets; it tests retained authority, not empirical
+calibration or whole-regime process conformance. Parent also required the new
+ARCH22 guard row to distinguish static typed-accessor enforcement from runtime
+invalid-payload errors; a raw-string Rust signature is not a runtime typed error.
+
+QA revised RESIDUE v25 binding verdict GO supersedes its initial generic-mapping
+acceptance (`qa-binding-residue-v25-20261202.md`); correctness verification still
+pending. QA also confirmed a concrete unit inconsistency: SUBHYD variable/alias
+tables label `ksatrec` as days, contrary to governing INFILE dimensionless
+recovery-shape authority and pinned `infpar.for:615–647` exponential arguments.
+Parent accepts bounded correction of those two labels only; spelling, raw
+`_per_day` compatibility field, values, conversions and runtime remain unchanged.
+This repairs existing semantics and does not introduce dimensional conversion.
+Correctness will independently verify the authority and QA will verify its fix.
+
+Final assurance coordination: single-source adoption refuses simultaneous stale
+RESIDUE and SNOW source members (`verify_files_except` verifies every other
+member). No tool/policy modification is needed. With writers stopped and no
+experiment running, parent preserves final SNOW bytes durably in the evidence
+directory, checks prior SNOW bytes against the lock's recorded source hash,
+and temporarily presents those already-recorded bytes only for typed RESIDUE
+candidate/apply. Then restore exact final SNOW bytes and perform typed SNOW
+candidate/apply. Inspect each candidate, require generation match/no unintended
+report-root change or invalidated authority, retain receipts. Final source hashes
+must match preserved final bytes before final checks/review. This is reversible
+transaction sequencing; no generated-identity manual edit or physical change.
+
+Final check custody repair: writer reports focused runs with 2 failures among
+28 selected (22 started,6 not run), then1failure/28, then44/44PASS/0skip after
+restoring distinct TOL018/TOL019 and the protected no-production-correction
+text. `snow-binding-focused-nextest-receipt.json` retains exact argv/counts and
+reported final run ID, but not complete raw stdout/stderr for those attempts.
+Do not relabel that summary as raw logs or exact-source proof for earlier cuts.
+Parent therefore repeats the unchanged seven-target final suite once with
+complete raw output, argv, exit and source hashes. This is a named evidence
+custody correction, not a campaign retry or a way to erase scientific failure.
+All prior summaries/receipts remain. Required terminal acceptance uses the new
+fully captured run; no replay of superseded failing source is claimed.
+
+Final correctness caught a missed INFILE alias-cell fix despite the writer's
+handoff: the concrete `TypedSoilWb11LayerRuntimeProjection.lateral_ssh_m_s`
+was absent. Parent added that existing field alongside the distinct vertical
+field and retained legacy symbol; no unit/conversion/parser change. New
+`terminal-infile-fix.json` records exact changed file hash and unit/diff PASS.
+Only INFILE text changes from terminal-checks.json; none of the seven focused
+suite inputs, Rust files, physical inputs or assurance-bound sources changes,
+so that44/44 result and typed currency evidence remain reusable. Same reviewer
+must verify the actual cell before acceptance.
+
+### Terminal reconciliation disposition — 2026-12-02
+
+**Lifecycle/evidence reconciliation COMPLETE; overall R0 qualification HOLD.** The current tables above are the
+supported gap dispositions; earlier pending/flagged/proposed paragraphs are
+historical execution states, not current holds. No contract-wide status/maturity
+transition is made. RESIDUE retains its pre-existing approved/active metadata;
+all other affected draft contracts remain draft/in_review.
+
+Resolved within this scope: INFILE unit/alias structure (including the concrete
+vertical/lateral typed fields), SUBHYD dimensionless `ksatrec`, stale EVAP
+migration/selector and WATBAL verification prose, companion-authorship wording,
+32 existing BEI review flags, and three explicitly bound RESIDUE addenda.
+The corrected RESIDUE P006/P007/P008 bindings preserve exact retained clauses,
+INV009/019/020 supersessions, static versus runtime guards and required vectors.
+Both independent reviewers verified those substantive repairs; final source/
+evidence and this disposition receive their same-reviewer checks below.
+The six previously accepted WB14/WB15 rows are unchanged. No production source,
+physical fixture, equation, tolerance, solver, dependency or campaign protocol
+is changed; five Rust test files update version/accepted-binding assertions only.
+
+Ran: `terminal-checks.json` binds actual argv, cwd, source hashes, timing, exits
+and complete stdout/stderr. Final nextest run
+`8bbe4928-411e-4691-8bdd-2da674aae806` executes **44/44 PASS,0 skipped across
+7 named targets**,0.044 test seconds. Seven touched-contract unit checks PASS;
+strict BEI EVAP12/WATBAL83/PERC11/SUBHYD23/RESIDUE3/SNOW16 all PASS.
+Authority anti-evasion and source whitespace PASS. INFILE strict checker exit1
+remains **NOT_APPLICABLE/out-of-domain**, not PASS. A0 exit1 remains an actual
+**FAIL** at EVAP in_review/draft; metadata inventory records additional draft
+companions without claiming the short-circuit tool executed their failures.
+The later INFILE one-cell correction has current unit/whitespace PASS in
+`terminal-infile-fix.json`; it changes no focused-suite or assurance input.
+Touched Rust quality results are recorded immediately below when collected.
+
+Typed assurance generation is now
+`d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f`.
+`terminal-residue-{candidate,apply}.json` and
+`terminal-snow-{candidate,apply}.json` preserve guarded transactions: only the
+owning report's roots change at each step, no authority invalidated, candidate
+and applied generation match. Final `validate --all` and both report inspections
+PASS at the restored final source. Failed simultaneous-source attempts remain
+visible; no generated identity was edited manually. Temporary final-SNOW backup
+is retained until local commit/blob verification, then may be released.
+
+| Review finding | Disposition / fix verification |
+|---|---|
+| Missing individual flag/promotion dispositions | Accepted; all32 existing rows individually/group-by-owning-obligation reviewed independently, preserved and converted only for exposure. Substantive lifecycle holds retained. |
+| PERC/SUBHYD/EVAP/WATBAL amendment history incomplete | Accepted; owning version/history entries now describe actual amendments and no-runtime/no-lifecycle limits; correctness verified. |
+| INFILE concrete lateral alias omitted | Accepted; parent fixed actual cell after final reviewer recheck; current unit/diff PASS, same reviewer verifies actual source before final acceptance. |
+| C30 aggregate proof scope | Accepted; table explicitly says aggregate closure is not independent per-layer/phase/process conformance. |
+| RESIDUE generic mapping insufficient | Accepted; explicit P006/P007/P008 plus guards/vectors and INV020 fix all3 clause omissions; correctness and QA verified revised binding conservation. Initial generic-mapping QA acceptance is superseded. |
+| SUBHYD ksatrec day label | Accepted; both existing tables corrected to dimensionless under INFILE/baseline exponential authority; names/values/conversions unchanged; correctness verified, QA final verification below. |
+| Placeholder argv / missing earlier raw nextest custody | Accepted; failed attempt summaries retained with limitations; terminal checks use actual argv/hash/exits/raw output. No invented earlier raw log or passing-source equivalence. |
+| Pending prose | Accepted; front/current tables/this terminal section supersede explicitly historical progress states. |
+
+Promotion readiness: scoped binding reviews/dispositions/verified fixes and
+applicable BEI are satisfied. Broader regime process conformance, event/harvest/
+standing-identity producers, unequal frozen/outside-water signed-fin custody,
+companion lifecycle/consumer proof and SNOW scientific/forcing obligations remain
+non-promotable exactly as the gap tables state. No p313 nonactivation erases a
+global obligation. Historical H1..H39 residuals remain source-bound investigation
+signals and are not current defects. A0 therefore remains blocked; an authentic
+campaign cannot yet start. The next owner decision is the smallest named science/
+conformance follow-on from these rows, before the unchanged p61/p102 campaign.
+
+Physical evidence reuse is limited to unchanged production/fixture/Cargo source
+from tested `30de449e0`:2525PASS/0FAIL/37skipped and separately audited2191-day
+compatibility/selected runs. This is not a full-workspace run at the reconciliation
+commit, mode parity, baseline comparator agreement, or general qualification.
+The accepted83-day release prefix (415 measured completed OFE-days, CPU176.493976us,
+wall245.787–247.547us/day,RSS35.78125MiB) remains prefix feasibility only against
+500usCPU/550uswall. Century182.625CPU/210wall seconds, native250us,
+cold750/1500/2500us, RSS128+16/OFE and scaling<=12/<=2.2 remain adopted and
+unqualified outside their existing evidence. Campaign0/12; retry unused.
+No new cargo-deny/dependency acceptance is claimed: resolution/policy/toolchain
+are unchanged, nine advisories and inherited broader lint remain release holds.
+Retain exact debug/release binaries, original primary outputs, target/scratch and
+package Nix pin `r0-qualification-20261130` until qualification reproduction or
+explicit transfer. Scoped commits remain local; no push or other-checkout write.
+
+Ran final touched Rust quality: `terminal-rust-quality.json` and raw logs record
+`rustfmt --check --edition 2024` on all five changed test files PASS and
+warnings-denied Clippy for those five exact integration targets PASS. This does
+not claim whole-workspace lint clean. Cargo deny was not rerun: no dependency,
+license/source policy, toolchain or resolution change triggers it, and existing
+release advisories remain explicit holds. QA final bounded PASS-WITH-NOTES is
+recorded in `qa-binding-residue-v25-20261202.md`; its earlier absence-of-touched-
+quality note is now answered by these executed checks. No required physical or
+full-workspace regression is waived; this is not a campaign/release boundary.
+
+Final independent acceptance: `lifecycle_correctness` **GO**, and
+`lifecycle_qa` **PASS-WITH-NOTES**, after inspecting current source, the corrected
+INFILE cell, all35 bounded BEI conversions, units/histories, complete final check
+receipts, serial typed adoption and this terminal disposition. Same reviewers
+verified their own accepted findings; no author self-acceptance or fresh verifier
+wave. Original and supplemental responses are retained in
+`correctness-initial-20261202.md` and `qa-binding-residue-v25-20261202.md`.
+All in-scope repairs, direct checks and required fix verification are complete.
+Remaining science/qualification obligations are the supported HOLD rows above,
+not unfinished reconciliation work. `terminal-source-reconciliation.json` proves
+production/Cargo/fixtures/config/tools identical to30de and binds the final
+changed-source hashes; the only later source change from terminal44-test custody
+is the separately checked INFILE alias cell. Local commit preserves the scoped
+source, exact commands/raw terminal results, failures/limitations and reviews.
+No push. Final-SNOW staging backup may be removed only after comparing the
+committed source blob to its exact preserved bytes.

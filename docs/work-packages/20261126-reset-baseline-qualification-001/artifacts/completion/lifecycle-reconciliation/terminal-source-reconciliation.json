@@ -1,0 +1,43 @@
+{
+  "base": "7f3d7879322cb0d95edf32e269e95966190a0aca",
+  "physical_source": "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+  "physical_comparison_argv": [
+    "git",
+    "diff",
+    "30de449e0f037a91b90ba9cd70baf77d4c57491d",
+    "--",
+    "crates",
+    "Cargo.toml",
+    "Cargo.lock",
+    "tests/fixtures",
+    ".config",
+    "tools"
+  ],
+  "physical_diff_empty": true,
+  "changed_after_terminal_checks": [
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md"
+  ],
+  "current_changed_source_sha256": {
+    "assurance/v2/identity.lock.json": "85dec9995b4c1f57af54909e543c0724c4e5dc30660e443ce9b8a44525e035dc",
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "1d9e71dc37322b166f5623ba39f8518b07ef718d4ba56c9f67294da1d8035270",
+    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "4b2acff1071d50cd4410a2c7bcb3a3fca90582bfb72c9a607012b835f71d7023",
+    "docs/specifications/science-contracts/contracts/SC-EVAP-001.md": "aa26b5c6c9cce1278586ca6823d1d77a6bee90c81d7d7b0708c8ea91c0aff3a5",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md": "f04e78a4de2690e9e377c56f7696e71687371e05d7739146f82c9e7737617858",
+    "docs/specifications/science-contracts/contracts/SC-PERC-001.md": "b7b8f5d0be72b6d993d9f98b8a5e71f2dfdb60019978badfeb0735e345ffa714",
+    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "f8c776bb3593bfff2b0a1c9f33b4e6dfafa9a507828437e2e06fc53d318ab73f",
+    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "f2e489e126d8c638851f36517354baba489170ba3e3b1c649615afefde1ce930",
+    "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md": "cc9f1f519f4e16f7944531753e983f6afac52f780567b97430f787f2d172f642",
+    "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md": "2b482d1417bea3375b406c60864a3cdb3a0140facdcd6ef8f0ffc3cd281548a8",
+    "tests/integration/snow_stage3_legacy_predecessor_bridge_contract.rs": "7e00a52408497dfcb56bb13450fb51df11157d278d3b4c9ec7b9ddca4314f3a5",
+    "tests/integration/snow_stage3_persistent_accumulation_shadow_contract.rs": "67741f8b42822febb66a08ea5962027c9c79e7ac7e4dd9f98b9c590a84ecdb36",
+    "tests/integration/snow_stage3_turbulent_operator_reconciliation_contract.rs": "9035933d0abc83feec593f9bd9e763a9ec0e542ff5811ac71929255f03eac37b",
+    "tests/integration/snow_stage3_wind_source_custody_contract.rs": "7e69487d0e82fd15af17b639d2fc3f8a7a795ccb8b5c4153bf1e682ecc74844f",
+    "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs": "92a82eeca18769a3d39fa30628cf0e3c0bd77ad95c4eae6439588435066a01b9"
+  },
+  "whitespace_argv": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "whitespace_exit": 0
+}

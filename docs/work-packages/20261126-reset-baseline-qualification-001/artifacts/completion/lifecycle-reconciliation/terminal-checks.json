@@ -1,0 +1,323 @@
+{
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "base": "7f3d7879322cb0d95edf32e269e95966190a0aca",
+  "source_sha256": {
+    "assurance/v2/identity.lock.json": "85dec9995b4c1f57af54909e543c0724c4e5dc30660e443ce9b8a44525e035dc",
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "1d9e71dc37322b166f5623ba39f8518b07ef718d4ba56c9f67294da1d8035270",
+    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "4b2acff1071d50cd4410a2c7bcb3a3fca90582bfb72c9a607012b835f71d7023",
+    "docs/specifications/science-contracts/contracts/SC-EVAP-001.md": "aa26b5c6c9cce1278586ca6823d1d77a6bee90c81d7d7b0708c8ea91c0aff3a5",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md": "885d4e8d0887e5dce81a28dd0d73e895ad68c435fda13e235710c3f7bd248b82",
+    "docs/specifications/science-contracts/contracts/SC-PERC-001.md": "b7b8f5d0be72b6d993d9f98b8a5e71f2dfdb60019978badfeb0735e345ffa714",
+    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "f8c776bb3593bfff2b0a1c9f33b4e6dfafa9a507828437e2e06fc53d318ab73f",
+    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "f2e489e126d8c638851f36517354baba489170ba3e3b1c649615afefde1ce930",
+    "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md": "cc9f1f519f4e16f7944531753e983f6afac52f780567b97430f787f2d172f642",
+    "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md": "2b482d1417bea3375b406c60864a3cdb3a0140facdcd6ef8f0ffc3cd281548a8",
+    "tests/integration/snow_stage3_legacy_predecessor_bridge_contract.rs": "7e00a52408497dfcb56bb13450fb51df11157d278d3b4c9ec7b9ddca4314f3a5",
+    "tests/integration/snow_stage3_persistent_accumulation_shadow_contract.rs": "67741f8b42822febb66a08ea5962027c9c79e7ac7e4dd9f98b9c590a84ecdb36",
+    "tests/integration/snow_stage3_turbulent_operator_reconciliation_contract.rs": "9035933d0abc83feec593f9bd9e763a9ec0e542ff5811ac71929255f03eac37b",
+    "tests/integration/snow_stage3_wind_source_custody_contract.rs": "7e69487d0e82fd15af17b639d2fc3f8a7a795ccb8b5c4153bf1e682ecc74844f",
+    "tests/integration/snow_terminal_enthalpy_event_numerics_contract.rs": "92a82eeca18769a3d39fa30628cf0e3c0bd77ad95c4eae6439588435066a01b9"
+  },
+  "commands": [
+    {
+      "name": "units",
+      "argv": [
+        ".venv/bin/python",
+        "tools/release/check_sc_unit_compliance.py",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-PERC-001.md",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md",
+        "--path",
+        "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.4032173,
+      "finished_unix": 1796257960.4595037,
+      "exit": 0,
+      "stdout": "PASS: SC unit compliance lint found no findings\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-units.log"
+    },
+    {
+      "name": "bei-SC-EVAP-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-EVAP-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.4596515,
+      "finished_unix": 1796257960.4781525,
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-EVAP-001.md: 12 binding exposure row(s) fully consolidated\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-EVAP-001.log"
+    },
+    {
+      "name": "bei-SC-WATBAL-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.4783192,
+      "finished_unix": 1796257960.5025244,
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-WATBAL-001.md: 83 binding exposure row(s) fully consolidated\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-WATBAL-001.log"
+    },
+    {
+      "name": "bei-SC-PERC-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-PERC-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.5027034,
+      "finished_unix": 1796257960.5213308,
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-PERC-001.md: 11 binding exposure row(s) fully consolidated\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-PERC-001.log"
+    },
+    {
+      "name": "bei-SC-SUBHYD-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.5214853,
+      "finished_unix": 1796257960.5404723,
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md: 23 binding exposure row(s) fully consolidated\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-SUBHYD-001.log"
+    },
+    {
+      "name": "bei-SC-RESIDUE-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.5406427,
+      "finished_unix": 1796257960.5585067,
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md: 3 binding exposure row(s) fully consolidated\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-RESIDUE-001.log"
+    },
+    {
+      "name": "bei-SC-SNOWFREEZE-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.5586822,
+      "finished_unix": 1796257960.5832837,
+      "exit": 0,
+      "stdout": "PASS docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md: 16 binding exposure row(s) fully consolidated\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-SNOWFREEZE-001.log"
+    },
+    {
+      "name": "bei-SC-INFILE-SOIL-001",
+      "argv": [
+        ".venv/bin/python",
+        "tools/check_sc_binding_exposure.py",
+        "--strict",
+        "docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.583464,
+      "finished_unix": 1796257960.6057136,
+      "exit": 1,
+      "stdout": "FAIL docs/specifications/science-contracts/contracts/SC-INFILE-SOIL-001.md: missing Binding Exposure Index\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-bei-SC-INFILE-SOIL-001.log"
+    },
+    {
+      "name": "antievasion",
+      "argv": [
+        "bash",
+        "tools/release/check_authority_suite_antievasion.sh"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.6058993,
+      "finished_unix": 1796257960.6355748,
+      "exit": 0,
+      "stdout": "PASS: authority suite anti-evasion checks passed.\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-antievasion.log"
+    },
+    {
+      "name": "a0",
+      "argv": [
+        "bash",
+        "tools/release/check_science_contract_admission.sh",
+        "--base-ref",
+        "7f3d7879322cb0d95edf32e269e95966190a0aca",
+        "--worktree"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.635804,
+      "finished_unix": 1796257960.7348206,
+      "exit": 1,
+      "stdout": "",
+      "stderr": "ERROR: changed science contract is not approved/active: SC-EVAP-001 metadata={'status': 'in_review', 'maturity': 'draft'}\n",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-a0.log"
+    },
+    {
+      "name": "diffcheck",
+      "argv": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.7350857,
+      "finished_unix": 1796257960.762505,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-diffcheck.log"
+    },
+    {
+      "name": "assurance-validate",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "cargo",
+        "run",
+        "-q",
+        "-p",
+        "openwepp-assurance",
+        "--",
+        "validate",
+        "--all"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257960.762776,
+      "finished_unix": 1796257963.5385714,
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\nvalidation: PASS\npublic_reports: 0\nv2_reports_total: 3\nv2_reports_selected: 3\nsource_root_sha256: 61e4cbd804d18f4d3549ccee52ae282903232e85008e2bcb68eed1106826dbda\nreports:\n  - id=linear-groundwater-reservoir-recurrence version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=cc3e97511b3f122452d80f20d28dfc8347bec1c39437b30f82ce61f81e1da7ad\n  - id=native-forest-canopy-phenology-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=3ad6bc96025a76ad4f3120e18b884afec605bfa68b3135f51d89bd447fac4ca1\n  - id=snow-and-frozen-soil-process-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=328496aaa68ff577d543e3035e81fb8437831f14f7264c4431ac25957f7c3bf0\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-assurance-validate.log"
+    },
+    {
+      "name": "inspect-native-forest-canopy-phenology-evaluation",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "cargo",
+        "run",
+        "-q",
+        "-p",
+        "openwepp-assurance",
+        "--",
+        "inspect",
+        "--report",
+        "native-forest-canopy-phenology-evaluation",
+        "--format",
+        "json"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257963.5388856,
+      "finished_unix": 1796257965.1162114,
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\n{\n  \"schema_version\": 1,\n  \"report_id\": \"native-forest-canopy-phenology-evaluation\",\n  \"generation_id\": \"d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f\",\n  \"lifecycle\": \"DRAFT\",\n  \"science_root\": \"5d9ec06e61dec40c7d788d75c9ca3d7231f23146fc582390ee91f31dce2492b7\",\n  \"communication_root\": \"d37985541aae6f25cf5b19f68ead845be984173a72a59de76a27360f4c96aa88\",\n  \"attribution_root\": \"e6357a5eff61f1e58fb37b505be958076c1d648df376d590a9b135e0d04d2133\",\n  \"review_governance_root\": \"636695b8c615ae13dab99720ff344c86ec0aaa51ab2b0bbef9d5455069d38c62\",\n  \"content_review_subject_root\": \"88849ca8770eb1543dd6ec1c8306c7d2431b213ca2486c22de4d2bfa7278504c\",\n  \"finding_ledger_root\": null,\n  \"approval_lock_root\": null,\n  \"active_event_ids\": [],\n  \"invalidated_event_ids\": []\n}\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-inspect-native-forest-canopy-phenology-evaluation.log"
+    },
+    {
+      "name": "inspect-snow-and-frozen-soil-process-evaluation",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "cargo",
+        "run",
+        "-q",
+        "-p",
+        "openwepp-assurance",
+        "--",
+        "inspect",
+        "--report",
+        "snow-and-frozen-soil-process-evaluation",
+        "--format",
+        "json"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257965.116596,
+      "finished_unix": 1796257966.6693647,
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\n{\n  \"schema_version\": 1,\n  \"report_id\": \"snow-and-frozen-soil-process-evaluation\",\n  \"generation_id\": \"d9d2874a448ffc551ce9b7816bd9bab0954f02dd30c676c0af82ea732984cf2f\",\n  \"lifecycle\": \"DRAFT\",\n  \"science_root\": \"392a207213224c15af34dd4922321dfd3294acd65c6aa3db24aa2f5a8387bfee\",\n  \"communication_root\": \"165b881c884bb540a8de13f946fed33bcbed866548344a8e2a809cd7758af02f\",\n  \"attribution_root\": \"c05a07cb2f45d19fa7044e88206cc0c8a9ab5b54397de56e8de3ed101ebaf6a3\",\n  \"review_governance_root\": \"d1975e59596517ecb0268d6415aa5c18bc16ef40e5acc61b697d3ffd2026133c\",\n  \"content_review_subject_root\": \"ec211410a3d00d77d7e14db84ea74e38095fe2dfd7b2f50bcbfe4547bc20e5dd\",\n  \"finding_ledger_root\": null,\n  \"approval_lock_root\": null,\n  \"active_event_ids\": [],\n  \"invalidated_event_ids\": [\n    \"276e8109b84c04c321d945131e82eed6a8a126e923a71d156aace17ae2eb919d\",\n    \"280abe0783b37e691aa96f060b8b53b47152031c6fa8f4410727816a7f783e7d\",\n    \"54496bee31fb1120e7e7fbf93e6f878718333a6df2b0e9b7086f0af95d665ef8\",\n    \"57c395cf9cdfb90dbb17323dc97d2c8b1c337544abd67592d050d77b64dcdf09\",\n    \"721e38ad215b1ff748c7f2b837d104769ecae845f3560285638eb039d1d19eb6\",\n    \"abfccb371574165fee289a551520a562cbb70123eb2ef3d2a83a0be84a8a5e9a\",\n    \"adaebc9577f04440dbfde53998e057ecb7ca3ee10b3d92cfcb003e6569c2e780\",\n    \"cb3aaf08a4d55c975897cace5cf9a02893e31ed9b10b11d1c5d885b44836bcff\",\n    \"d9f97e92ce13481bfc2190ddf2e370d8c84e0abec1b7717305615a15017c55c2\",\n    \"e62c4ff396367a530dec5bf24a5d07dd48928d6e7bbde1f2de94e1b46b93a6f4\",\n    \"f7ab1b863de353e1c67d9e0485f0c48e6137f5fb0f0bc2045295f04629fce893\",\n    \"f857b6f266838d72f6059278e3d9591dd1c07e40871b9c57f2ffa3b03cae8116\"\n  ]\n}\n",
+      "stderr": "",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-inspect-snow-and-frozen-soil-process-evaluation.log"
+    },
+    {
+      "name": "focused",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "--no-fail-fast",
+        "--test",
+        "snow_stage3_turbulent_operator_reconciliation_contract",
+        "--test",
+        "snow_stage3_legacy_predecessor_bridge_contract",
+        "--test",
+        "snow_stage3_persistent_accumulation_shadow_contract",
+        "--test",
+        "snow_stage3_wind_source_custody_contract",
+        "--test",
+        "snow_terminal_enthalpy_event_numerics_contract",
+        "--test",
+        "canopy_litter_external_boundary_contract",
+        "--test",
+        "auth11_required_suite_obligation_guards_contract"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "started_unix": 1796257966.6697206,
+      "finished_unix": 1796257968.0219028,
+      "exit": 0,
+      "stdout": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\n",
+      "stderr": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n Nextest run ID 8bbe4928-411e-4691-8bdd-2da674aae806 with nextest profile: default\n    Starting 44 tests across 7 binaries\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n     Summary [   0.044s] 44 tests run: 44 passed, 0 skipped\n",
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/terminal-focused.log"
+    }
+  ],
+  "source_unchanged_after": true
+}
