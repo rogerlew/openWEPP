@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-02 — bounded hold resolution COMPLETE; qualification HOLD.**
+Status: **2026-12-02 — soil-dependency reconciliation COMPLETE; qualification HOLD.**
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
 Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
@@ -49,6 +49,9 @@ missing-input regressions. The runtime seam is RESOLVED; prospective policy
 remains HOLD. SUBHYD’s unsupported identity alias is retracted and its actual
 WB14 aggregate boundary identified. Final expanded selection30/30 PASS, scoped
 fmt/Clippy and assurance currency PASS; see final continuation below.
+SC-SOIL follow-on resolves14 remaining exposure-review flags, missing INV017
+guard mapping and stale frozen-conductivity/saturation/depth claims. Final24
+selected tests PASS; both independent reviewers accept the bounded correction.
 No whole-contract lifecycle metadata is promoted. A0 draft admission, broader
 regime/management/frozen-water and companion-conformance obligations, nine
 advisories and inherited lint remain separate holds. Authentic p61/p102 remains
@@ -9081,3 +9084,206 @@ containing a single space. These are retained raw evidence bytes; the source/
 test/package whitespace check passed. Original aggregate output is retained in
 `hold-resolution/staged-whitespace.json`; do not claim aggregate staging
 whitespace PASS. No source change or review finding is introduced.
+
+
+## 2026-12-02 soil-dependency hold resolution
+
+Owner again directed continuation of identified holds/failures. Clean base
+`a6f0a11d1a5a852c4c03638f20275d20bfbd300e`, existing branch/check-out only.
+SC-SOIL-001 is the actual canonical dependency supporting the corrected INFILE
+measured-theta seam. It retains14 flagged Binding Exposure Index rows despite
+explicit OBL-SOIL-P006–019 definitions; review acceptance has not yet been
+established. Its INV017 also lacks a corresponding invariant-guard table row,
+and GAP003 broadly describes incomplete companion contracts without identifying
+current authored lifecycle versus missing conformance. These are actionable
+reconciliation surfaces within the existing authorization.
+
+Intent before edits: examine all14 binding mappings clause-by-clause, repair
+any exact exposure/guard/reference gaps, and resolve supported review flags only
+after complementary independent acceptance. Reconcile the four SOIL gap rows
+against actual source/companion authority; do not replace remaining global
+scientific obligations with bounded p313 success. Preserve P020–022 startup/
+frozen authority, measured-family/cpm restrictions, output-layer/tail distinction,
+SOIL/WATBAL storage lineage, and AUTH11/12 hard-fail protections. No new physics,
+production migration, physical fixture/tolerance change, dependency upgrade or
+authentic campaign. Parent owns package; implementer residue_repair owns the
+assigned canonical correction.
+
+Validation: affected contract unit/schema/strict BEI, changed-reference and guard
+inspection, actual A0 admission, source anti-evasion and AUTH11 required-suite
+guards; select affected existing soil constitutive/profile/layer tests after
+clause inventory and reuse identical recent evidence where support is unchanged.
+Assurance identity membership/currency checked before disposition. Two same
+independent reviewers inspect mapping conservation and proof/claim limits and
+verify fixes. No lifecycle promotion unless all applicable conditions are met.
+Every chosen execution will retain exact argv/source/input limits and completed
+selection; no scientific performance experiment or campaign is planned. Existing
+500/550us completed-day budgets and prefix176.494CPU/245.787–247.547wallus
+evidence remain unchanged; full-run/native/cold/scaling remain unqualified.
+
+### Fixed soil verification selection
+
+Question: do the affected canonical profile/threshold/constitutive assertions
+and the current INV017 mapping implementation satisfy their existing bounded
+vectors after exposure/guard reconciliation? Select entire existing targets
+`auth05_level4_constitutive_authority_hardening_contract` (3),
+`auth07_fc_authority_cohort_contract` (2),
+`auth11_required_suite_obligation_guards_contract` (3),
+`hphys0208_fc_threshold_coupled_residual_contract` (2), and
+`hphys0209_profilewp_adjudication_contract` (2): expected12 tests. Select all
+`fq1_soil_corrected_layer_coverage_tests` in the orchestrator lib: expected3
+(tail-extension, in-grid control, nonmonotone failure). No zero selection PASS.
+
+HPHYS0208/0209 retain their existing paired cli01 `hillslope_run_dir` fixture
+workflows and test-owned perturbations in scratch copies (saturation and WP),
+with unchanged assertions and expected4 total paired fixture executions.
+No tracked physical fixture change, new calibration, empirical conclusion or
+campaign invocation. Stop on semantic failure, diagnose before any correction;
+retain originals. Denominators are selected test completion, not a claim of
+full-trajectory/performance qualification. The source/input lineage is unchanged
+except SC-SOIL text; freeze its hash with exact argv and raw logs before running.
+Unchanged startup/frozen/INFILE projection evidence is reused with explicit
+source/fixture equivalence, not rerun or generalized.
+
+Independent correctness initial findings, accepted before correction:
+SOIL-BEI-F01 HIGH: Invalid States still prohibits frozen conductivity above
+unfrozen, contradicting INV006/P020, CLIM06 and P006. Pinned `frsoil.for`
+uses SAXFUN with the conditional lower floor and has no such upper cap;
+current `frost_entry.rs` preserves this. Replace the stale bullet with actual
+input/domain/branch failure semantics, preserving no unproved clamp.
+SOIL-BEI-F02 MEDIUM: P010 erroneously includes `sat` in shared layer-overlap
+mapping; HPHYS0208 and current projection keep it as a separate profile/OFE
+saturation control. Split the producer wording without numeric changes.
+
+Add the complete existing `frozen_hydraulic_producer_contract` target to final
+selection to execute the unclamped counterexample, epsilon-denominator and
+typed-domain guards protected by F01. Existing fixed vectors remain unchanged;
+no new frost scenario, calibration or campaign. These authority corrections
+are reconciliations to existing narrower canonical/baseline obligations, not
+permission to remove runtime guards or modify frozen physics.
+
+Additional initial correctness findings: F03 MEDIUM requires AUTH03 BEI/P017
+explicitly retain both mandatory INV004 and INV014 links; accepted. The
+reviewer's accompanying claim of missing external-suite links is rejected by
+current primary evidence: registry.yaml13–15/36–38 and both FC(-33)/WP(-1500)
+suite files9–10/84–85 already carry both links. No external metadata change is
+needed. F04 MEDIUM confirms missing INV017 guard row; accepted with exact
+deepest-interval extension, hydrology-grid separation, missing lineage and
+nonfinite/nonpositive/nonmonotone geometry failure classes.
+
+Parent also found `solthk` alias prose incorrectly calls cumulative bottom depth
+a layer thickness. Correct that scope under current INFILE/typed projection
+authority; `dg` remains thickness, units/conversions unchanged. Narrow the
+alias-map introduction to distinguish existing concrete mappings from remaining
+Chapter7 identity-name coverage rather than claiming all names are unfixed.
+
+Initial row review accepts10 mappings (SIMIMPL21,HPARITY02,H0203,H0254,H0255,
+H0209,H0216,H0216D,AUTH11,AUTH12) and holds CLIM06/H0208/AUTH03/FQ1 pending
+F01–F04. This is interim exposure acceptance only. All fixes need same-reviewer
+verification and independent QA; source-level runtime conformance is not inferred
+from a BEI PASS or these accepted mappings.
+
+Independent correctness F05, accepted: expose actual
+`TypedSoilWb11RuntimeProjection.sat` alongside OFE provenance, retaining
+dimensionless profile control distinct from layer-overlap outputs. Correctness
+subsequently verified F01–F05 and all14 mappings; its mistaken F03 external
+linkage-drift claim was explicitly withdrawn after inspecting the correct
+AUTH03 suites.
+
+Ran initial frozen candidate:21/21 integration and3/3 FQ1 PASS, assurance
+validation PASS. FQ1's560 other lib tests are filtered out, not executed.
+Independent QA then found a missed corresponding variable-table definition:
+`solthk` still said per-layer thickness while the alias row correctly said
+cumulative lower-bound depth. Accepted QA-F01; parent changed that one
+definition to cumulative lower-bound depth with distinct dg thickness. This
+is the same existing-authority correction, no conversion/behavior change.
+Preserve first-cut receipts and rerun selected24tests and documentation gates
+on this final source as v2; no acceptance change or scientific retry.
+
+### Terminal soil-dependency disposition
+
+**Reconciliation COMPLETE; overall qualification HOLD.** SC-SOIL v30 conserves
+all14 existing bindings, corrects the five accepted correctness findings and
+QA's missed variable-table definition, and preserves P020–022 unchanged.
+No Rust, test, fixture, external-suite, Cargo, dependency or lifecycle-registry
+source changed. This is accepted binding exposure and existing-authority
+reconciliation, not a claim that every represented process is implemented.
+
+| Retained addendum | Accepted canonical exposure / conservation limit |
+|---|---|
+| CLIM06 | P006; standard activation/nonstandard separation, immutable controls, actual FRSOIL guards; no frozen≤unfrozen upper clamp. |
+| SIMIMPL21 | P007/INV013; layer-to-aggregate lineage, no surrogate. |
+| HPARITY02 | P008/P015/P016/INV014/015; all10 clauses, exact five measured families+cpm, normalized mapping, emitted-FC+tail versus diagnostic FC and direct normalized WP. |
+| HPHYS0203 | P009; liquid aliases and separate frozen audit, profile/storage/loss perturbations and typed guards. |
+| HPHYS0208 | P010; common corrected-layer threshold mapping; sat separately profile/OFE control with concrete typed alias. |
+| HPHYS0254 | P011/INV015; hydrology-grid cardinality, separate constitutive grid, no truncation/scalar-tail compensation. |
+| HPHYS0255 | P012/INV016; OFE provenance distinct from active runtime storage, no static aggregate synthesis. |
+| FQ1 | P013/INV017 plus missing guard row restored; deepest corrected extension for valid parser bottom, unchanged hydrology grid, exact invalid-input failure classes. |
+| HPHYS0209 | P014; isolated residual diagnostic only, no alternate WP producer. |
+| HPHYS0216 | P015; emitted-layer FC component, diagnostic seed distinction. |
+| HPHYS0216D | P016; finite nonnegative FC tail and public layer-plus-tail total; direct normalized WP remains distinct. |
+| AUTH03 | P017/INV004/014; both existing required/hard-fail FC/WP suites and exact porosity/ordering/finite guards. |
+| AUTH11 | P018; anchors, provenance, threshold/cardinality, classification and promotion controls remain; only historical lane posture superseded. |
+| AUTH12 | P019/INV014; measured-family+cpm authority, required cohort/anchors/threshold and retained anti-evasion controls. |
+
+Remaining SOIL dispositions: GAP001 vector breadth for general soil-state/
+erodibility transitions is still promotable-with-risk, not established by
+selected hydrology tests. GAP002 remaining non-hydrology alias finalization is
+promotable-with-risk; corrected solthk/sat surfaces do not prove those other
+mappings. GAP003 remains non-promotable for coupled soil-residue/soil-sediment
+conformance and draft SED admission; approved/active RESIDUE removes only the
+stale companion-lifecycle claim. GAP004 retains explicit empirical-range
+label/disposition obligations under INV012 and its promotable-with-risk
+classification; no new validation-policy automation is authorized or required
+by this increment. Prior INFILE, EVAP/PERC/SUBHYD/RESIDUE/SNOW, performance,
+campaign and release holds remain as recorded.
+
+Ran final source SHA43298af693fcd90bf6eecae3aa07c043ee2fd31a528d37f1e3581f2027374ec8:
+`artifacts/completion/soil-hold-resolution/execution-v2.json` preserves actual
+commands/cwd/base, durations, raw logs and unchanged-source checks. **21/21
+integration PASS,0skipped** across six targets; **FQ1 3/3 PASS**,560 other
+lib tests filtered out. Existing paired H0208/0209 fixture workflows executed;
+no authentic campaign. Earlier candidate21+3 PASS receipts remain preserved
+with their original hash and are superseded only for final-source custody.
+
+`checks-v2.json`: units PASS; strict BEI14fully consolidated PASS; source
+anti-evasion PASS; whitespace PASS. A0 exit1 explicitly identifies changed
+SC-SOIL `in_review/draft`: genuine admission HOLD, not a waived failure.
+Assurance validation PASS; changed SC-SOIL is not an identity-lock source member,
+so no adoption/generated rewrite. Unchanged-scopes diff proves runtime/tests/
+fixtures/tools/Cargo/config/external suites/assurance unchanged froma6f0a11d1.
+Rustfmt/Clippy and cargo-deny not rerun: no Rust/build/dependency-policy changes.
+No full-workspace, general process validation, performance or release claim
+follows. Prior full2525/37skip and prefix cost receipts retain original limits.
+
+Independent correctness original final response (`lifecycle_correctness`):
+
+> Static: verified final SC-SOIL SHA `43298af693fcd90bf6eecae3aa07c043ee2fd31a528d37f1e3581f2027374ec8`.
+>
+> - `solthk` now correctly means cumulative depth to the layer lower boundary; `dg` remains layer thickness.
+> - V2 receipts match the final hash with `source_unchanged_after=true`.
+> - 21/21 integration tests, 3/3 FQ1 tests, assurance, units, strict BEI 14/14, anti-evasion, and whitespace checks PASS.
+> - A0 exit 1 remains the expected `in_review`/`draft` admission HOLD.
+>
+> Final same-reviewer verdict: **GO**. Prior 14-row findings remain closed; no runtime, lifecycle, conformance, campaign, or qualification promotion is implied.
+
+Independent QA original final response (`lifecycle_qa`):
+
+> Static + Ran receipt review.
+>
+> - No blocking findings. QA-F01 is fixed: `solthk` is consistently cumulative lower-bound depth and `dg` remains layer thickness.
+> - All 14 BEI rows conservatively map to existing obligations/invariants; FQ1 includes `INV-SOIL-017`, AUTH03 includes `INV-SOIL-004/014`, and frozen conductivity does not invent an upper cap.
+> - Current source SHA `43298af…` is custody-verified unchanged. Units, strict BEI, anti-evasion, whitespace, 21/21 integration, and FQ1 3/3 pass; assurance validates.
+> - A0 correctly remains a real HOLD because SC-SOIL-001 is draft/in_review.
+>
+> Non-blocking debt: broader alias finalization, cross-domain soil/sediment proof, and lifecycle/campaign qualification remain outside this bounded correction.
+>
+> QA PASS-WITH-NOTES / GO for the SC-SOIL v30 hold-resolution correction only; no lifecycle or qualification promotion.
+
+Both same reviewers verified accepted fixes; no author self-acceptance. Final
+source remains unchanged after reviews; package/evidence are locally preserved
+by scoped commit, no push. Existing retained binaries and Nix pin remain owned
+by this qualification package. Authentic campaign ledger0/12, retry unused.
+Next necessary qualification work remains the named scientific producer/consumer
+and coupled-regime proof plus lifecycle admission; review-flag closure alone
+cannot supply that evidence or authorize excluded production migrations.
