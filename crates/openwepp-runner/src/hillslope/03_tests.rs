@@ -4320,11 +4320,48 @@ mod tests {
     #[ignore = "explicit frozen release p313 prefix cost measurement only"]
     #[allow(clippy::assertions_on_constants)]
     fn baseline_idat_tlive_fixed_release_p313_prefix_cost() {
-        const PREFIX_DAYS: usize = 83;
+        baseline_idat_tlive_fixed_release_p313_cost(
+            83,
+            "baseline_idat_tlive_prefix_cost",
+            "p313-prefix-cost",
+            "prefix.wat.parquet",
+            "prefix.pass.parquet",
+            "prefix.water-balance.jsonl",
+            "prefix_output_dir",
+        );
+    }
+
+    /// Fixed release-cost unit: the complete real p313 trajectory. The frame,
+    /// selector, streaming targets, and parsed fixture inputs are unchanged.
+    #[test]
+    #[ignore = "explicit frozen release p313 full-trajectory cost measurement only"]
+    #[allow(clippy::assertions_on_constants)]
+    fn baseline_idat_tlive_fixed_release_p313_trajectory_cost() {
+        baseline_idat_tlive_fixed_release_p313_cost(
+            2_191,
+            "baseline_idat_tlive_trajectory_cost",
+            "p313-trajectory-cost",
+            "trajectory.wat.parquet",
+            "trajectory.pass.parquet",
+            "trajectory.water-balance.jsonl",
+            "trajectory_output_dir",
+        );
+    }
+
+    #[allow(clippy::assertions_on_constants, clippy::too_many_lines)]
+    fn baseline_idat_tlive_fixed_release_p313_cost(
+        day_count: usize,
+        temporary_run_label: &str,
+        run_name: &str,
+        wat_name: &str,
+        pass_name: &str,
+        water_balance_name: &str,
+        output_dir_marker: &str,
+    ) {
         assert!(!cfg!(debug_assertions), "release build required");
         let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../tests/fixtures/disturbed_burn/forest_high_severity_loam");
-        let run_dir = copy_fixture_to_temp(&source, "baseline_idat_tlive_prefix_cost");
+        let run_dir = copy_fixture_to_temp(&source, temporary_run_label);
         let run_path = run_dir.join("p313.run.toml");
         let runfile = fs::read_to_string(&run_path).unwrap().replace(
             "[inputs]",
@@ -4332,66 +4369,97 @@ mod tests {
         );
         fs::write(&run_path, runfile).unwrap();
         let request = HillslopeRunRequest {
-            run_dir: run_dir.clone(), run_file: PathBuf::from("p313.run.toml"),
+            run_dir: run_dir.clone(),
+            run_file: PathBuf::from("p313.run.toml"),
             output_dir: run_dir.join("unused-cli-output"),
-            sidecar_policy: SidecarPolicy::Compat, legacy_sidecar_discovery: false, manifest_path: None,
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
         };
         let inputs = load_hillslope_run_inputs(&request).unwrap();
         let output = resolve_hillslope_output_targets(&inputs.runfile).unwrap();
         let sidecars = resolve_hillslope_sidecars(&request, &inputs, &output).unwrap();
         let setup = build_static_hillslope_runtime_setup(
-            &request, &inputs, &sidecars, HillslopeRuntimeSelection::DirectProductionExecutor,
-        ).unwrap();
+            &request,
+            &inputs,
+            &sidecars,
+            HillslopeRuntimeSelection::DirectProductionExecutor,
+        )
+        .unwrap();
         let climate = build_hillslope_climate_runtime_request(&inputs.climate).unwrap();
         let seed = DirectProductionSeedAuthority::from_typed_inputs(
-            &climate, &inputs, &sidecars, 1, setup.execution_state.lane_context.lane,
-        ).unwrap();
+            &climate,
+            &inputs,
+            &sidecars,
+            1,
+            setup.execution_state.lane_context.lane,
+        )
+        .unwrap();
         let mut frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
             output_hillslope_id: output.output_hillslope_id,
             lane_areas_m2: &setup.execution_state.per_ofe_lane_areas_m2,
-            runoff_publication_geometries: &setup.execution_state.per_ofe_runoff_publication_geometries,
-            day_count: PREFIX_DAYS, seed_authority: &seed,
-        }).unwrap();
-        frame.configure_groundwater(
-            direct_groundwater_authority_from_gwcoeff(&sidecars.gwcoeff).unwrap(),
-        ).unwrap();
+            runoff_publication_geometries: &setup
+                .execution_state
+                .per_ofe_runoff_publication_geometries,
+            day_count,
+            seed_authority: &seed,
+        })
+        .unwrap();
+        frame
+            .configure_groundwater(
+                direct_groundwater_authority_from_gwcoeff(&sidecars.gwcoeff).unwrap(),
+            )
+            .unwrap();
         let builder = DirectProductionDayInputBuilder::new(
-            &climate, &setup.execution_state.climate_span, &seed,
-        ).unwrap();
+            &climate,
+            &setup.execution_state.climate_span,
+            &seed,
+        )
+        .unwrap();
         reset_baseline_idat_tlive_test_receipts();
         let targets = DirectPublicationStreamingTargets {
-            wat: Some(run_dir.join("prefix.wat.parquet")),
+            wat: Some(run_dir.join(wat_name)),
             wat_subhourly: None,
-            pass_parquet: Some(run_dir.join("prefix.pass.parquet")),
-            water_balance_provenance_jsonl: Some(run_dir.join("prefix.water-balance.jsonl")),
+            pass_parquet: Some(run_dir.join(pass_name)),
+            water_balance_provenance_jsonl: Some(run_dir.join(water_balance_name)),
         };
         let retained = execute_direct_publication_stream(
             &mut frame,
             DirectPublicationRunMetadata {
-                run_name: "p313-prefix-cost".into(),
+                run_name: run_name.into(),
                 runtime_selection: "direct-production-executor".into(),
                 output_policy: "test".into(),
             },
             &builder,
             &targets,
-        ).unwrap();
+        )
+        .unwrap();
         let coupling_vectors = build_direct_production_coupling_vector_provenance(
-            &seed, &frame, &retained.stream.summary,
-        ).unwrap();
-        assert_eq!(retained.stream.summary.row_count, PREFIX_DAYS);
-        assert_eq!(retained.stream.wat_rows_written, Some(PREFIX_DAYS));
-        assert_eq!(retained.stream.pass_projection_rows_written, Some(PREFIX_DAYS));
+            &seed,
+            &frame,
+            &retained.stream.summary,
+        )
+        .unwrap();
+        assert_eq!(retained.stream.summary.row_count, day_count);
+        assert_eq!(retained.stream.wat_rows_written, Some(day_count));
+        assert_eq!(
+            retained.stream.pass_projection_rows_written,
+            Some(day_count)
+        );
         assert!(coupling_vectors.hydout_equivalent.closure_within_tolerance);
         assert_eq!(
-            fs::read_to_string(targets.water_balance_provenance_jsonl.unwrap()).unwrap().lines().count(),
-            PREFIX_DAYS,
+            fs::read_to_string(targets.water_balance_provenance_jsonl.unwrap())
+                .unwrap()
+                .lines()
+                .count(),
+            day_count,
         );
         let receipt = builder.baseline_idat_tlive_receipts.borrow()[0];
-        assert_eq!(receipt.committed_day_count, PREFIX_DAYS as u64);
+        assert_eq!(receipt.committed_day_count, day_count as u64);
         assert_eq!(receipt.pending_day_index, None);
         assert_eq!(baseline_idat_tlive_test_receipt_count(), 0);
-        println!("completed_ofe_days={PREFIX_DAYS}");
-        println!("prefix_output_dir={}", run_dir.display());
+        println!("completed_ofe_days={day_count}");
+        println!("{output_dir_marker}={}", run_dir.display());
         std::hint::black_box(retained);
     }
 

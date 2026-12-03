@@ -2,7 +2,8 @@ use super::direct_runtime_test_lock;
 use crate::{
     DIRECT_R4N_ROOT_PHASE_SPAN_COUNT, DIRECT_R4N_ROOT_UPTAKE_SPAN, DIRECT_R4N_SURFACE_ET_SPAN,
     DIRECT_R4N_SURFACE_PHASE_SPAN_COUNT, DirectDayFrame, DirectEvapotranspirationComputeInputs,
-    DirectEvapotranspirationPmetInputs, DirectPhaseKind, DirectRunIdentity, DirectRuntimeError,
+    DirectEvapotranspirationPmetComputeInputs, DirectEvapotranspirationPmetInputs,
+    DirectEvapotranspirationStageState, DirectPhaseKind, DirectRunIdentity, DirectRuntimeError,
     DirectSubsurfaceComputeInputs, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
     reset_direct_runtime_audit_counters,
 };
@@ -320,6 +321,726 @@ fn r4n_feeds_r4b_final_et_not_handoff_or_publication_aliases() {
 }
 
 #[test]
+fn r4n_zero_demand_preserves_zero_uptake_and_unit_stress() {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+
+    let (label, demand_m, root_depth_m) = ("zero-demand", 0.0, 0.20);
+    let mut day = seeded_day_with_layers(vec![
+        layer_state(0.004, 0.10, 0.10),
+        layer_state(0.004, 0.10, 0.10),
+    ]);
+    day.evapotranspiration_compute_inputs = DirectEvapotranspirationComputeInputs {
+        et_demand_m: 0.0,
+        leaf_area_index: 0.0,
+        canopy_height_m: 0.0,
+        canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
+        residue_interception_m: 0.0,
+        same_pass_infiltration_m: 0.0,
+        baseline_fin: None,
+        root_depth_m,
+        plant_tolerance: 0.25,
+        growth_context_required: false,
+        stage_state: None,
+        pmet: Some(DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.0,
+            plant_transpiration_m: demand_m,
+            soil_evaporation_storage_return_m: 0.0,
+        }),
+        pmet_compute: None,
+    };
+    day.run_r4m_percolation_span().expect("{label}: R4M");
+    day.run_r4n_surface_et_span().expect("{label}: surface ET");
+    day.subsurface_compute_inputs =
+        no_loss_subsurface_inputs(&day.evapotranspiration_surface.layer_state_after_soil_evap);
+    day.run_r4o_subsurface_compute_span().expect("{label}: R4O");
+    let root_before = day.subsurface_compute.layer_state_after.clone();
+    day.run_r4n_root_uptake_span()
+        .expect("{label}: root uptake");
+
+    assert!(
+        day.evapotranspiration_compute
+            .layer_uptake_potential_m
+            .iter()
+            .all(|value| value.to_bits() == 0.0_f64.to_bits())
+    );
+    assert!(
+        day.evapotranspiration_compute
+            .layer_uptake_actual_m
+            .iter()
+            .all(|value| value.to_bits() == 0.0_f64.to_bits())
+    );
+    assert_eq!(
+        day.evapotranspiration_compute
+            .plant_transpiration_m
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        day.evapotranspiration_compute
+            .evapotranspiration_m
+            .to_bits(),
+        day.evapotranspiration_surface
+            .evapotranspiration_seed_m
+            .to_bits()
+    );
+    assert_eq!(
+        day.evapotranspiration_compute.water_stress.to_bits(),
+        1.0_f64.to_bits()
+    );
+    assert_eq!(
+        day.evapotranspiration_compute.layer_state_after_root_uptake, root_before,
+        "{label}: zero uptake must not mutate the R4O layer vector"
+    );
+}
+
+#[test]
+fn r4n_positive_demand_zero_root_uses_zero_stress_canonical_regression() {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut day = seeded_day_with_layers(vec![
+        layer_state(0.004, 0.10, 0.10),
+        layer_state(0.004, 0.10, 0.10),
+    ]);
+    day.evapotranspiration_compute_inputs = DirectEvapotranspirationComputeInputs {
+        et_demand_m: 0.0,
+        leaf_area_index: 0.0,
+        canopy_height_m: 0.0,
+        canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
+        residue_interception_m: 0.0,
+        same_pass_infiltration_m: 0.0,
+        baseline_fin: None,
+        root_depth_m: 0.0,
+        plant_tolerance: 0.25,
+        growth_context_required: false,
+        stage_state: None,
+        pmet: Some(DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.0,
+            plant_transpiration_m: 0.006,
+            soil_evaporation_storage_return_m: 0.0,
+        }),
+        pmet_compute: None,
+    };
+    day.run_r4m_percolation_span().expect("zero-root R4M");
+    day.run_r4n_surface_et_span().expect("zero-root surface ET");
+    day.subsurface_compute_inputs =
+        no_loss_subsurface_inputs(&day.evapotranspiration_surface.layer_state_after_soil_evap);
+    day.run_r4o_subsurface_compute_span()
+        .expect("zero-root R4O");
+    day.run_r4n_root_uptake_span()
+        .expect("zero-root root uptake");
+
+    assert!(
+        day.evapotranspiration_compute
+            .layer_uptake_actual_m
+            .iter()
+            .all(|value| value.to_bits() == 0.0_f64.to_bits())
+    );
+    assert_eq!(
+        day.evapotranspiration_compute
+            .plant_transpiration_m
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        day.evapotranspiration_compute.water_stress.to_bits(),
+        0.0_f64.to_bits(),
+        "SC-EVAP-001 P006: positive Etp with rtd=0 has Ep=0 and Ws=Ep/Etp=0"
+    );
+}
+
+#[test]
+#[allow(clippy::too_many_lines)]
+fn r4n_pmet_residue_and_storage_return_credits_reach_r4b_operands_once() {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+
+    let mut residue_credit = seeded_day_with_layers(vec![layer_state(0.020, 0.10, 0.080)]);
+    residue_credit.evapotranspiration_compute_inputs = DirectEvapotranspirationComputeInputs {
+        et_demand_m: 0.0,
+        leaf_area_index: 0.0,
+        canopy_height_m: 0.0,
+        canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
+        residue_interception_m: 0.003,
+        same_pass_infiltration_m: 0.0,
+        baseline_fin: None,
+        root_depth_m: 0.0,
+        plant_tolerance: 0.25,
+        growth_context_required: false,
+        stage_state: None,
+        pmet: Some(DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.001,
+            plant_transpiration_m: 0.0,
+            soil_evaporation_storage_return_m: 0.0,
+        }),
+        pmet_compute: None,
+    };
+    residue_credit
+        .run_r4m_percolation_span()
+        .expect("residue credit R4M");
+    residue_credit
+        .run_r4n_surface_et_span()
+        .expect("residue credit surface ET");
+    assert_close(
+        residue_credit
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap[0]
+            .theta_m,
+        0.022,
+    );
+    assert_close(
+        residue_credit
+            .evapotranspiration_surface
+            .residue_evaporation_m,
+        0.001,
+    );
+    assert_close(
+        residue_credit.evapotranspiration_surface.soil_evaporation_m,
+        0.0,
+    );
+    assert_close(
+        residue_credit
+            .evapotranspiration_surface
+            .evapotranspiration_seed_m,
+        0.001,
+    );
+    residue_credit.subsurface_compute_inputs = no_loss_subsurface_inputs(
+        &residue_credit
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap,
+    );
+    residue_credit
+        .run_r4o_subsurface_compute_span()
+        .expect("residue credit R4O");
+    residue_credit
+        .run_r4n_root_uptake_span()
+        .expect("residue credit root uptake");
+    assert_close(
+        residue_credit
+            .evapotranspiration_compute
+            .layer_state_after_root_uptake[0]
+            .theta_m,
+        0.022,
+    );
+    assert_eq!(
+        residue_credit
+            .storage_reconciliation_inputs
+            .evapotranspiration_storage_return_m
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+
+    let mut explicit_return = seeded_day_with_layers(vec![layer_state(0.020, 0.10, 0.080)]);
+    explicit_return.evapotranspiration_compute_inputs =
+        residue_credit.evapotranspiration_compute_inputs.clone();
+    explicit_return
+        .evapotranspiration_compute_inputs
+        .residue_interception_m = 0.0;
+    explicit_return.evapotranspiration_compute_inputs.pmet =
+        Some(DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.0,
+            plant_transpiration_m: 0.0,
+            soil_evaporation_storage_return_m: 0.003,
+        });
+    explicit_return
+        .run_r4m_percolation_span()
+        .expect("explicit return R4M");
+    explicit_return
+        .run_r4n_surface_et_span()
+        .expect("explicit return surface ET");
+    explicit_return.subsurface_compute_inputs = no_loss_subsurface_inputs(
+        &explicit_return
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap,
+    );
+    explicit_return
+        .run_r4o_subsurface_compute_span()
+        .expect("explicit return R4O");
+    explicit_return
+        .run_r4n_root_uptake_span()
+        .expect("explicit return root uptake");
+    assert_close(
+        explicit_return
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap[0]
+            .theta_m,
+        0.023,
+    );
+    assert_close(
+        explicit_return
+            .storage_reconciliation_inputs
+            .evapotranspiration_storage_return_m,
+        0.003,
+    );
+    assert_close(
+        explicit_return
+            .evapotranspiration_compute
+            .soil_evaporation_storage_return_m,
+        0.003,
+    );
+    assert_close(
+        explicit_return
+            .evapotranspiration_compute
+            .layer_state_after_root_uptake[0]
+            .theta_m,
+        0.023,
+    );
+
+    let mut computed_return = seeded_day_with_layers(vec![layer_state(0.020, 0.10, 0.080)]);
+    computed_return.evapotranspiration_compute_inputs =
+        explicit_return.evapotranspiration_compute_inputs.clone();
+    computed_return.evapotranspiration_compute_inputs.pmet = None;
+    computed_return
+        .evapotranspiration_compute_inputs
+        .pmet_compute = Some(DirectEvapotranspirationPmetComputeInputs {
+        runtime_day_of_year: 120,
+        radiation_ly: 0.0,
+        wind_m_s: 2.4,
+        dew_point_c: 30.0,
+        temperature_max_c: 18.0,
+        temperature_min_c: 4.0,
+        latitude_degrees: 45.0,
+        elevation_m: 1_200.0,
+        kcb: 1.05,
+        rawp: 0.5,
+        canopy_height_m: 0.30,
+        radpot_ly: Some(620.0),
+        solthk_m: vec![Some(0.10)],
+    });
+    computed_return
+        .run_r4m_percolation_span()
+        .expect("computed return R4M");
+    computed_return
+        .run_r4n_surface_et_span()
+        .expect("computed return surface ET");
+    let computed_credit_m = computed_return
+        .evapotranspiration_surface
+        .soil_evaporation_storage_return_m;
+    assert!(
+        computed_credit_m > 0.0,
+        "fixed finite humid/low-radiation input must exercise the computed PMET return"
+    );
+    assert_eq!(
+        computed_return
+            .evapotranspiration_surface
+            .soil_evaporation_m
+            .to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_close(
+        computed_return
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap[0]
+            .theta_m,
+        0.020 + computed_credit_m,
+    );
+    computed_return.subsurface_compute_inputs = no_loss_subsurface_inputs(
+        &computed_return
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap,
+    );
+    computed_return
+        .run_r4o_subsurface_compute_span()
+        .expect("computed return R4O");
+    computed_return
+        .run_r4n_root_uptake_span()
+        .expect("computed return root uptake");
+    assert_close(
+        computed_return
+            .evapotranspiration_compute
+            .soil_evaporation_storage_return_m,
+        computed_credit_m,
+    );
+    assert_close(
+        computed_return
+            .storage_reconciliation_inputs
+            .evapotranspiration_storage_return_m,
+        computed_credit_m,
+    );
+    assert_close(
+        computed_return
+            .evapotranspiration_compute
+            .layer_state_after_root_uptake[0]
+            .theta_m,
+        0.020 + computed_credit_m,
+    );
+}
+
+#[test]
+#[allow(clippy::similar_names, clippy::manual_midpoint)]
+fn r4n_pmet_fixed_humid_low_radiation_return_uses_transformed_wind_denominator_canonical_regression()
+ {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut day = seeded_day_with_layers(vec![layer_state(0.020, 0.10, 0.080)]);
+    day.evapotranspiration_compute_inputs = DirectEvapotranspirationComputeInputs {
+        et_demand_m: 0.0,
+        leaf_area_index: 0.0,
+        canopy_height_m: 0.0,
+        canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
+        residue_interception_m: 0.0,
+        same_pass_infiltration_m: 0.0,
+        baseline_fin: None,
+        root_depth_m: 0.0,
+        plant_tolerance: 0.25,
+        growth_context_required: false,
+        stage_state: None,
+        pmet: None,
+        pmet_compute: Some(DirectEvapotranspirationPmetComputeInputs {
+            runtime_day_of_year: 120,
+            radiation_ly: 0.0,
+            wind_m_s: 2.4,
+            dew_point_c: 30.0,
+            temperature_max_c: 18.0,
+            temperature_min_c: 4.0,
+            latitude_degrees: 45.0,
+            elevation_m: 1_200.0,
+            kcb: 1.05,
+            rawp: 0.5,
+            canopy_height_m: 0.30,
+            radpot_ly: Some(620.0),
+            solthk_m: vec![Some(0.10)],
+        }),
+    };
+
+    // Independent frozen-vector reconstruction of evappm.for:259-265. This
+    // deliberately does not call the production PMET helpers under test.
+    let saturation_vapor_pressure_kpa =
+        |temperature_c: f64| 0.6108 * (17.27 * temperature_c / (temperature_c + 237.3)).exp();
+    let tave_c: f64 = (18.0 + 4.0) / 2.0;
+    let ed_kpa = saturation_vapor_pressure_kpa(30.0);
+    let ee_kpa = (saturation_vapor_pressure_kpa(18.0) + saturation_vapor_pressure_kpa(4.0)) / 2.0;
+    let ra_mj_m2 = 0.0 / 23.9;
+    let rso_mj_m2 = 620.0 / 23.9;
+    let rbo_mj_m2 = (0.34 - 0.14 * ed_kpa.sqrt())
+        * 4.9e-9
+        * (((18.0_f64 + 273.2).powi(4) + (4.0_f64 + 273.2).powi(4)) / 2.0)
+        * (1.35 * (ra_mj_m2 / rso_mj_m2) - 0.35);
+    let rn_mj_m2 = ra_mj_m2 * 0.77 - rbo_mj_m2;
+    let fwv_m_s = 2.4 * 4.87 / (67.8_f64.mul_add(10.0, -5.42)).ln();
+    let dlt = 4098.0 / (tave_c + 237.3).powi(2) * saturation_vapor_pressure_kpa(tave_c);
+    let pb = 101.3 * (1.0_f64 - 0.0065 * 1_200.0 / 293.0).powf(5.26);
+    let gma = 0.000_665 * pb;
+    let etorc_mm = (0.408 * dlt * rn_mj_m2
+        + gma * (900.0 / (tave_c + 273.0)) * (ee_kpa - ed_kpa) * fwv_m_s)
+        / (dlt + gma * (1.0 + 0.34 * fwv_m_s));
+    let expected_return_m = -etorc_mm * 1.2 * 0.001;
+    assert!(
+        expected_return_m > 0.0,
+        "fixed vector must have negative raw Es"
+    );
+
+    day.run_r4m_percolation_span().expect("fixed PMET R4M");
+    day.run_r4n_surface_et_span()
+        .expect("fixed PMET surface ET");
+    assert_close(
+        day.evapotranspiration_surface
+            .soil_evaporation_storage_return_m,
+        expected_return_m,
+    );
+}
+
+#[test]
+#[allow(clippy::too_many_lines)]
+fn r4n_phase_custody_uses_valid_r4m_handoff_before_wb19_and_swu() {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let mut day = seeded_day_with_layers(vec![
+        layer_state_with_field_capacity(0.040, 0.10, 0.080, 0.020),
+        layer_state_with_field_capacity(0.080, 1.90, 0.100, 0.040),
+    ]);
+    day.evapotranspiration_compute_inputs = DirectEvapotranspirationComputeInputs {
+        et_demand_m: 0.0,
+        leaf_area_index: 0.0,
+        canopy_height_m: 0.0,
+        canopy_cover_fraction: 0.0,
+        residue_mass_kg_m2: 0.0,
+        residue_mass_snapshot_day: Some(0),
+        residue_interception_m: 0.0,
+        same_pass_infiltration_m: 0.0,
+        baseline_fin: None,
+        root_depth_m: 2.0,
+        plant_tolerance: 0.25,
+        growth_context_required: false,
+        stage_state: None,
+        pmet: Some(DirectEvapotranspirationPmetInputs {
+            soil_evaporation_m: 0.010,
+            plant_transpiration_m: 0.006,
+            soil_evaporation_storage_return_m: 0.0,
+        }),
+        pmet_compute: None,
+    };
+    day.run_r4m_percolation_span().expect("valid R4M seed");
+    let pre_et = day.percolation.layer_state_after.clone();
+    day.run_r4n_surface_et_span().expect("surface ET");
+    assert_close(
+        day.evapotranspiration_surface.layer_state_after_soil_evap[0].theta_m,
+        pre_et[0].theta_m - 0.010,
+    );
+    assert_close(
+        day.evapotranspiration_surface.layer_state_after_soil_evap[1].theta_m,
+        pre_et[1].theta_m,
+    );
+    day.subsurface_compute_inputs = DirectSubsurfaceComputeInputs {
+        avg_slope: 0.0,
+        slope_length_m: 1.0,
+        lateral_anisotropy_ratio: 1.0,
+        soil_depth_m: 2.0,
+        solwpv_mode: 2006,
+        mofe_hourly_carry_arrays_enabled: false,
+        lane_substeps: 1,
+        drainage_capacity_m: 0.015_625,
+        drain_enabled: true,
+        drain_depth_m: 1.5,
+        drain_spacing_m: 2.0,
+        drain_diameter_m: 0.1,
+        layers: day
+            .evapotranspiration_surface
+            .layer_state_after_soil_evap
+            .iter()
+            .map(layer_inputs_from_state)
+            .collect(),
+    };
+    day.run_r4o_subsurface_compute_span()
+        .expect("material WB19 drainage");
+    assert_eq!(
+        day.subsurface_compute.soil_water_before_m.to_bits(),
+        day.evapotranspiration_surface
+            .soil_water_after_soil_evap_m
+            .to_bits()
+    );
+    assert!(
+        day.subsurface_compute.tile_drainage_m > 0.0,
+        "valid R4M/R4N handoff must retain material WB19 drainage"
+    );
+    assert_close(day.subsurface_compute.lateral_flow_m, 0.0);
+    assert_close(
+        day.subsurface_compute.tile_drainage_m,
+        day.subsurface_compute.soil_water_before_m - day.subsurface_compute.soil_water_after_m,
+    );
+    let root_start = day.subsurface_compute.layer_state_after.clone();
+    day.run_r4n_root_uptake_span()
+        .expect("SWU after material WB19");
+    assert_eq!(
+        day.evapotranspiration_compute
+            .soil_water_before_root_uptake_m
+            .to_bits(),
+        day.subsurface_compute.soil_water_after_m.to_bits()
+    );
+    assert_ne!(
+        root_start,
+        day.evapotranspiration_surface.layer_state_after_soil_evap
+    );
+    // Independent SWU reconstruction is intentionally conditioned on the
+    // actual post-WB19 vector; this test proves phase custody, not WB19's
+    // separate drainage-potential constitutive law.
+    let effective_root_depth_m = 2.0_f64.min(root_start.iter().map(|layer| layer.depth_m).sum());
+    let mut cumulative_depth_m = 0.0;
+    let mut previous_potential_m = 0.0;
+    let mut remaining_demand_m = 0.006;
+    let mut expected_potential_m = Vec::new();
+    let mut expected_actual_m = Vec::new();
+    for (index, layer) in root_start.iter().enumerate() {
+        cumulative_depth_m += layer.depth_m;
+        let gx_m = if index + 1 == root_start.len() {
+            effective_root_depth_m
+        } else {
+            cumulative_depth_m
+        };
+        let potential_m = (1.0 - (-3.065_f64 * gx_m / effective_root_depth_m).exp()) * 0.006
+            / 0.953_346
+            - previous_potential_m;
+        previous_potential_m += potential_m;
+        let threshold_m = 0.25 * layer.upper_limit_m;
+        let available_m = if layer.theta_m < threshold_m {
+            potential_m * layer.theta_m / threshold_m
+        } else {
+            potential_m
+        };
+        let actual_m = available_m.min(layer.theta_m).min(remaining_demand_m);
+        remaining_demand_m -= actual_m;
+        expected_potential_m.push(potential_m);
+        expected_actual_m.push(actual_m);
+    }
+    assert_eq!(
+        day.evapotranspiration_compute
+            .layer_uptake_potential_m
+            .len(),
+        expected_potential_m.len()
+    );
+    assert_eq!(
+        day.evapotranspiration_compute.layer_uptake_actual_m.len(),
+        expected_actual_m.len()
+    );
+    for (actual_m, expected_m) in day
+        .evapotranspiration_compute
+        .layer_uptake_potential_m
+        .iter()
+        .zip(expected_potential_m.iter())
+    {
+        assert_close(*actual_m, *expected_m);
+    }
+    for (actual_m, expected_m) in day
+        .evapotranspiration_compute
+        .layer_uptake_actual_m
+        .iter()
+        .zip(expected_actual_m.iter())
+    {
+        assert_close(*actual_m, *expected_m);
+    }
+    assert!(day.evapotranspiration_compute.uptake_actual_m > 0.0);
+    assert!(day.evapotranspiration_compute.uptake_actual_m <= 0.006);
+    assert_close(
+        day.evapotranspiration_compute.uptake_actual_m,
+        day.evapotranspiration_compute
+            .layer_uptake_actual_m
+            .iter()
+            .sum(),
+    );
+    assert_close(
+        day.evapotranspiration_compute.plant_transpiration_m,
+        day.evapotranspiration_compute.uptake_actual_m,
+    );
+    let expected_ep_m = expected_actual_m.iter().sum::<f64>();
+    assert_close(
+        day.evapotranspiration_compute.uptake_actual_m,
+        expected_ep_m,
+    );
+    assert_close(
+        day.evapotranspiration_compute.water_stress,
+        expected_ep_m / 0.006,
+    );
+    assert_close(
+        day.evapotranspiration_compute
+            .soil_water_before_root_uptake_m
+            - day.evapotranspiration_compute.soil_water_after_m,
+        day.evapotranspiration_compute.uptake_actual_m,
+    );
+    for (before, (uptake, after)) in root_start.iter().zip(
+        day.evapotranspiration_compute
+            .layer_uptake_actual_m
+            .iter()
+            .zip(
+                day.evapotranspiration_compute
+                    .layer_state_after_root_uptake
+                    .iter(),
+            ),
+    ) {
+        assert_close(after.theta_m, before.theta_m - uptake);
+    }
+}
+
+#[test]
+fn r4n_manual_stage_memory_reconstructs_stage_one_two_and_reset() {
+    let _audit_guard = direct_runtime_test_lock()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    for (
+        label,
+        stage,
+        infiltration_m,
+        potential_m,
+        expected_es_m,
+        expected_s1_m,
+        expected_s2_m,
+        expected_tv,
+    ) in [
+        (
+            "stage-one",
+            DirectEvapotranspirationStageState {
+                s1_m: 0.001,
+                s2_m: 0.0,
+                threshold_m: 0.003,
+                counter: 0.0,
+            },
+            0.0,
+            0.004,
+            0.0032,
+            0.005,
+            0.0012,
+            (0.0012_f64 / 0.0035).powi(2),
+        ),
+        (
+            "stage-two",
+            DirectEvapotranspirationStageState {
+                s1_m: 0.004,
+                s2_m: 0.003,
+                threshold_m: 0.003,
+                counter: 1.0,
+            },
+            0.0,
+            0.004,
+            0.0035 * 2.0_f64.sqrt() - 0.003,
+            0.004,
+            0.0035 * 2.0_f64.sqrt(),
+            2.0,
+        ),
+        (
+            "reset",
+            DirectEvapotranspirationStageState {
+                s1_m: 0.004,
+                s2_m: 0.001,
+                threshold_m: 0.003,
+                counter: 1.0,
+            },
+            0.006,
+            0.002,
+            0.002,
+            0.002,
+            0.0,
+            0.0,
+        ),
+    ] {
+        let mut day = seeded_day_with_layers(vec![layer_state(0.10, 0.10, 0.20)]);
+        day.evapotranspiration_compute_inputs = DirectEvapotranspirationComputeInputs {
+            et_demand_m: potential_m / (-0.05_f64).exp(),
+            leaf_area_index: 0.0,
+            canopy_height_m: 0.0,
+            canopy_cover_fraction: 0.0,
+            residue_mass_kg_m2: 0.0,
+            residue_mass_snapshot_day: Some(0),
+            residue_interception_m: 0.0,
+            same_pass_infiltration_m: infiltration_m,
+            baseline_fin: None,
+            root_depth_m: 0.0,
+            plant_tolerance: 0.25,
+            growth_context_required: false,
+            stage_state: Some(stage),
+            pmet: None,
+            pmet_compute: None,
+        };
+        day.run_r4m_percolation_span()
+            .unwrap_or_else(|error| panic!("{label}: R4M: {error}"));
+        day.run_r4n_surface_et_span()
+            .unwrap_or_else(|error| panic!("{label}: staged surface ET: {error}"));
+        let observed = day
+            .evapotranspiration_surface
+            .stage_state_after
+            .unwrap_or_else(|| panic!("{label}: stage state"));
+        assert_close(
+            day.evapotranspiration_surface.soil_evaporation_m,
+            expected_es_m,
+        );
+        assert_close(observed.s1_m, expected_s1_m);
+        assert_close(observed.s2_m, expected_s2_m);
+        assert_close(observed.counter, expected_tv);
+    }
+}
+
+#[test]
 fn r4n_fails_closed_on_missing_upstream_and_invalid_domain() {
     let _audit_guard = direct_runtime_test_lock()
         .lock()
@@ -422,6 +1143,28 @@ fn layer_state(theta_m: f64, depth_m: f64, upper_limit_m: f64) -> DirectSubsurfa
         frozen_water_m: 0.0,
         porosity: 1.0,
         field_capacity_theta: 0.5,
+        coca: 1.0,
+        lateral_conductivity_m_s: 1.0,
+    })
+}
+
+fn layer_state_with_field_capacity(
+    theta_m: f64,
+    depth_m: f64,
+    upper_limit_m: f64,
+    field_capacity_m: f64,
+) -> DirectSubsurfaceLayerState {
+    DirectSubsurfaceLayerState::from(DirectSubsurfaceLayerInputs {
+        theta_m,
+        field_capacity_m,
+        upper_limit_m,
+        conductivity_m_s: 1.0,
+        depth_m,
+        residual_theta: 0.0,
+        frozen_depth_m: 0.0,
+        frozen_water_m: 0.0,
+        porosity: 1.0,
+        field_capacity_theta: field_capacity_m / depth_m,
         coca: 1.0,
         lateral_conductivity_m_s: 1.0,
     })

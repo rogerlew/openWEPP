@@ -1,0 +1,13 @@
+{
+  "reused_rows": 2191,
+  "max_abs_raw_closure_mm": 1.4210854715202004e-13,
+  "physical_store_perturbation_rejected": true,
+  "inactive_predicate_perturbations_rejected": {
+    "schema": true,
+    "active_router_owned": true,
+    "active_clamp_m3": true,
+    "incoming_surface_hourly_m_upstream_basis": true,
+    "recipient_area_m2": true
+  },
+  "simulation_executed": false
+}

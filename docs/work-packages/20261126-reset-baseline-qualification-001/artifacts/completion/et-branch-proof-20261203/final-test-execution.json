@@ -1,0 +1,97 @@
+{
+  "source_sha256_before": {
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs": "597d9fb33d9a6a1643738c2eaecd8ecdc7481d053ab26d4831218110358c06c5",
+    "crates/openwepp-runner/src/hillslope/03_tests.rs": "3900b03a81640fe8d0078d4bb08e8760df7dc5ccf31d3791caffcedd69fc54d6"
+  },
+  "source_sha256_after": {
+    "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs": "597d9fb33d9a6a1643738c2eaecd8ecdc7481d053ab26d4831218110358c06c5",
+    "crates/openwepp-runner/src/hillslope/03_tests.rs": "3900b03a81640fe8d0078d4bb08e8760df7dc5ccf31d3791caffcedd69fc54d6"
+  },
+  "records": [
+    {
+      "name": "final-module",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "nextest",
+        "run",
+        "--no-fail-fast",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "--lib",
+        "-E",
+        "test(direct_runtime_r4n::)"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 100,
+      "seconds": 3.6178927421569824,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/final-module.log"
+    },
+    {
+      "name": "orchestrator-clippy",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "clippy",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 8.287741422653198,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/orchestrator-clippy.log"
+    },
+    {
+      "name": "runner-clippy",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "tools/dev/heavy",
+        "cargo",
+        "clippy",
+        "-p",
+        "openwepp-runner",
+        "--tests",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 101,
+      "seconds": 3.4740843772888184,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/runner-clippy.log"
+    },
+    {
+      "name": "et-rustfmt",
+      "argv": [
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+        "TMPDIR=/workdir/.cache/ow-cold",
+        "rustfmt",
+        "--check",
+        "--edition",
+        "2024",
+        "crates/openwepp-hillslope-orchestrator/src/tests/tests_mod/direct_runtime_r4n.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit": 0,
+      "seconds": 1.1710517406463623,
+      "log": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-branch-proof-20261203/et-rustfmt.log"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "status": "PROPOSED_NOT_APPLIED",
+  "source_path": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/evapotranspiration.rs",
+  "source_sha256": "f87b35b1b1bb0a3ecc3ee3384119e5f515903702284912c1c1fa54d800719985",
+  "proposed_sha256": "480b8b927592ca0b4cc7afedf643a3d4c8b13eb2c7bb79311449d1d2aabcf1a5",
+  "scope": "Only neutral Ws root-depth condition and direct PMET wind denominator; canonical authority already exists; production authorization pending."
+}

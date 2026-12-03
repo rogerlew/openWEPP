@@ -1,6 +1,11 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-02 — authorized lifecycle/evidence reconciliation COMPLETE; qualification HOLD.**
+Status: **2026-12-03 — continued hold-resolution verification ACTIVE; qualification HOLD.**
+Current added canonical regressions expose two existing production defects:
+zero-root positive-demand Ws and direct PMET transformed-wind denominator.
+Focused R4N module: **11 PASS /2 FAIL**; historical full-suite PASS below predates
+these regressions and is not current suite acceptance. The prepared two-expression
+production patch remains unapplied pending explicit scope authorization.
 Only mutable checkout `/workdir/openWEPP-ecohydrology-reset`, existing branch.
 Source **30de449e0f037a91b90ba9cd70baf77d4c57491d** passes full workspace:
 **2525 executed /2525 PASS /0 FAIL /37 skipped**,765.760 test seconds,exit0.
@@ -9554,3 +9559,278 @@ clearance. Authentic campaign ledger remains0/12, infrastructure retry unused.
 No push or changes to the separate dirty checkout; existing branch, retained
 binaries, evidence and package Nix ownership remain preserved. Scoped local
 commit contains final source, tests, typed adoption transactions and all receipts.
+
+## 2026-12-03 continued hold resolution without checkpoint returns
+
+Owner explicitly directed continued work without short cycling. Basec92aae205 is
+clean; same reset checkout/branch, separate dirty checkout untouched. The prior
+completion disposition covered canonical reconciliation and the p313 trace; it
+must not turn still-supported bounded verification into an artificial new-scope
+barrier. Reopen concrete evidence gaps left by that trace: zero-demand/root Ws,
+material PMET storage return, independently reconstructed stage/layer withdrawal,
+and actual ET/cap/WB19/SWU state custody. Existing tests may settle some; mere
+branch execution or positivity checks do not establish independent equations.
+Sole implementer inspects existing APIs/tests/pinned authority and will propose
+fixed vectors before edits. Read-only extractor checks other remaining claims
+for current evidence or a true excluded boundary. Parent owns this record.
+
+Scope: add/correct focused tests and evidence reconstructions, execute bounded
+existing workflows, reconcile supported claims. No production physics/solver,
+physical fixture/tolerance changes, general management/tillage migration,
+guessedfin/qinf, dependency upgrades or authentic campaign. All adopted cost
+targets, prefix evidence and its limits remain at front; recover feasible
+existing cost workflows before assuming cost proof requires new implementation.
+Do not silently broaden performance claims or start the held campaign. Reviews,
+checks and scoped local commits are internal checkpoints; continue other
+independent authorized work before disposition. Preserve earlier accepted source
+and reviews unless a concrete new inconsistency is found. Validation selected
+against final test/evidence diff; both existing complementary reviewers check
+scientific evidence and same-reviewer fixes. No full workspace rerun solely for
+unchanged production or added focused vectors; escalate if actual impact changes.
+
+Implementation intent before edits: extend existing direct_runtime_r4n test module
+only, keeping production/physical fixtures unchanged. Four focused reconstructions:
+(1) zero-demand and zero-root SWU branches through actual spans (Ep=0, total ET
+=surface seed, Ws=1, exact layer/UPi/Ui preservation); (2) material explicit
+PMET-return payload custody and single storage credit through reconciliation;
+(3) independently calculated layer ET withdrawal/cap followed by material WB19
+loss and post-WB19 SWU, so ordering cannot pass merely because WB19 is no-loss;
+(4) manual stage1/stage2/reset outputs and state from pinned evap authority.
+Expected module denominator11 (7 existing+4new); freeze exact input vectors and
+predicates before execution, retain original1e-12m tolerance and bitwise custody
+where meaningful. Producer-as-oracle calculations are invalid. Stop on first
+unexpected mismatch, classify test/setup error versus excluded production defect
+before correction. Payload-return proof cannot imply computed-PMET return
+reachability; inspect exact pinned EVAPPM/current production expressions for that
+separate claim. Execute focused nextest, touched rustfmt and scoped strictClippy;
+review derived operands and final testdiff independently with existing reviewers.
+No canonical lifecycle change is planned from these synthetic vectors alone.
+
+Prospective ET vectors refined before execution (parent caught two design errors,
+not measured failures): depth-limited extraction prevents assuming .010m loss
+from a1m top layer with only .03125m storage; corrected top depth .10m. Reset
+with potential .004 would re-enter stage2; select reset potential .002 explicitly.
+A uses two.10m/.004m-storage layers, no-lossWB19, PMET demand0/root.20 versus
+demand.006/root0. B covers three distinct credits: explicit PMET return.003
+with soil demand.001 from top.020; positive rawEs.001 below residue interception
+.003; and actual computed-PMET condensation with fixed day120/radiation0/
+wind2.4/dew30/Tmax18/Tmin4/latitude45/elevation1200/kcb1.05/rawp.5/height.3/
+radpot620, single.10m layer, LAI0/root.1/resint0. The last is a finite admitted-API
+vector, not physically validated meteorology (dew exceeds Tmax); no tuning or
+scratch parameter search. Negative ETORC is allowed by the actual finite guards,
+so earlier “unreachable computed return” speculation is withdrawn before evidence.
+C candidate pre-ET depths[.10,1.90],theta[.040,.100],UL[.080,.080]: Es.010
+withdrawal then .020 lower-to-upper cap gives[.050,.080]; WB19 configured
+capacity.015625,depth1.5/spacing2/diameter.1,slope0/mode2006/substeps1;
+independent constitutive/capacity proof must establish bottom withdrawal before
+using expected[.050,.064375] for SWU. Rootdepth2,pltol.25,demand.006.
+Writer must verify real R4M state custody and valid properties; no upstream
+spoofing or production changes to force these expectations. D stage1(.001,0,
+.003,0) with potential.004 givesEs.0032/s1.005/s2.0012/tv(.0012/.0035)^2;
+stage2(.004,.003,.003,1) givesEs.0035sqrt(2)-.003 andtv2;
+reset(.004,.001,.003,1),infiltration.006,potential.002 givesEs/s1.002,s2/tv0.
+These are synthetic API conformance vectors, not added physical fixture cases.
+
+Second work item, to continue after ET proof rather than return at its checkpoint:
+bounded full selected-p313 release-cost diagnostic. Re-reading explicit owner
+bounds confirms the prohibition is authentic p61/p102 campaign execution, not
+all one-fixture timing. Earlier agent-authored “separately adopted cost work” is
+not itself an owner restriction. Add only a test-harness full2191day variant of
+the accepted83day selected stream workflow; preserve83day test behavior, fixture
+bytes, selectors, physical equations, publication path and output schema.
+
+Freeze before measurement: selected singleOFE p313, actual2191committed days,
+WAT/PASS/water-balance provenance output, diagnostic trace/receipt capture off.
+Exact clean source commit and release compiler/binary/fixture hashes; retain
+binary. One correctness warmup plus5independent processes on first allowedCPU;
+10955measured completedOFE-days,13146including warmup. wait4 user+system CPU,
+process wall and peakRSS include startup/setup, no subtraction or extrapolation.
+Timeout300s each; stop first semantic/closure/row-count/marker/source/hash failure,
+preserve failure. Before timing obtain independent harness/protocol review;
+after timing reconstruct raw2191day closure/chronology and all five output sets
+against warmup, plus source-equivalent accepted selected trajectory where schemas
+permit exact comparison. Fixedtargets500usCPU/550uswall percompletedday and
+144MiB singleOFE bound. Report measured wholetrajectory totals separately. This
+is one-fixture deployability evidence only: not tenOFEcentury, native, cold,
+scaling, empirical validation, p61/p102campaign or release qualification.
+
+Independent correctness review exposed five blockers; initial writer-reported
+11/11 execution PASS at test SHA4aab5d2429a20f31465604e8bbd6f5353340eec8a7e5d8b987cf87d9177ab9b3
+is NOT scientific acceptance. (1) SC-EVAP algorithm gives Ws=1 only for Etp<=
+1e-12; positiveEtp/zero-root yieldsEp0/Ws0. Runtime additionally neutralizes
+zero-root stress, conflicting with authority; zero roots are admitted PL state.
+(2) Direct PMET ETORC denominator uses raw wind, whereas pinned evappm263–265
+and the runner use transformed fwv in numerator AND denominator. Both are
+existing production discrepancies; enabled contract-derived regression tests
+will reproduce failures before any repair authorization. No production edit yet.
+(3) The candidate WB19 test replaced field-capacity properties after ET, invalidating
+its custody proof; all properties must originate at valid initial state and pass
+unchanged through actual producers. (4) PositiveEs+positivecondensationreturn is
+not INV025 producer output: explicitreturn vector becomesEs0/return.003 and
+finalstorage.023. Separate residue-credit test retains positiveEs. (5) Inspecting
+R4B input alone cannot prove reconciliation; execute actual consumer or narrow
+claim. Writer fixes test evidence without blessing current implementation as an
+oracle. These findings are not new process laws or permission to alter physics.
+
+Candidate production repair, not applied: retain zero-root uptake guard but
+remove rootdepth from the neutral-Ws guard; replace raw wind with transformedfwv
+in direct PMET denominator. Exact bounded source/test diff and independent
+negative reproductions will make a scope decision reviewable. Both changes
+would require immediate applicable authority/contract/guard checks and full
+correctness regression under the critical-production rule; original owner
+exclusion on production repairs remains binding until explicitly changed.
+
+Negative tests reproduced, not repaired: zero-root/positive-demand canonical
+Ws0 regression exits100 (Nextest45a0f422-56f4-4b0b-b8d7-ba65af19f76b), actual1.
+Fixed humid PMET baseline-wind regression exits100 (Nextestf5ba114f-291f-4db5-
+96fb-b8132ee0b66a): expectedreturn.006032837161405105m, actual.005657838965272052m.
+Reproducer test SHA01ad8fb2f9931c4740e99225c9703fd23b44cd3e8cc8b38bcdcf772c51e0fc5b;
+an earlier E0689 compile attempt was corrected before either test executed.
+Prepared two-expression patch is evidence only, NOTAPPLIED. Asked owner for this
+specific production-repair scope because original prompt excludes such repairs;
+other verification/harness work continues pending reply. No failing test is
+ignored or waived to manufacture a passing default suite.
+
+Cost QA preflight corrections before measurement: freeze independent output
+validator using physical `storage_post_layers_mm` and frozen-layer storage, never
+reconciled storage as raw evidence. Check2191JSONLrows/day1..2191/OFE1, both
+Parquet metadata rowcounts2191, finite operands, independent raw closure and
+physical interdaycarry under unchanged TOL-WATBAL0071e-11mm. Every process must
+pass before next run; final protocol validity requires these receipts. Scripts
+capture in-Nix cargo/rustc-Vv, resolvedbinarypaths, exportedtoolchain/stage/profile
+identity, tools/dev input hashes, and expanded clean scopes incl protocolscripts.
+`tools/dev/heavy` only sets job/thread env and does not changecompiler identity.
+Discover exact ignoredtest beforewarmup. Rename arithmeticCPU mean correctly and
+record each frozenCPU/wall/RSS budget comparison. pyarrow alreadyinstalled;
+import outsideNix lackedlibstdc++, while pinnedtools/dev/develop importPASS.
+No dependency install/fallback or cost execution occurred duringpreflight.
+
+Custody follow-through: parent reran only the two unchanged canonical regressions
+because initial tool-only receipts lacked durable raw streams/environment and
+production hashes. `et-branch-proof-20261203/negative-repro-custody.json` now binds
+both sourcefiles before/after (unchanged), exact commands, target/scratch/heavy
+wrapper, in-Nix cargo/rustc/identity log and both rawexit100 outputs. Original
+incomplete receipts remain explicit. Prior p31330674check result is unaffected:
+allitsrows have positive roots/demand and runner-provided PMET operands, so neither
+newly exposed branch was proved by that result. Do not extend its claim.
+
+Cost protocol QA now accepts freeze after source/harness/validator/environment
+review; execution still waits for clean scoped commit and build/discovery. Any
+subsequent authorized production correction requires a new exact source build/
+measurement. Existing intentionally failing regressions remain visible; timing
+is not suite-health or qualification evidence. Rootflake inputs are conservatively
+included in custody, although actual tools/dev/develop uses only its separate
+content-addressed tools/dev/nix-toolchain inputs. One parentPython selfcheck
+attempt was blocked by overlapping default-task Nix ownership while writerClippy
+was active; no model ran. Serialize Nix commands instead of changingworktrees,
+removinglocks or bypassing the environment. Remaining writer-owned test lints
+are routine in-scope repairs; no return at that checkpoint.
+
+Correctness review found two additional pre-measurement protocol defects: inherited
+model selectors could alter the selected default run, and the raw closure validator
+did not enforce its inactive-v2 assumptions. Require absence of all OPENWEPP_/
+NEXTEST_OPENWEPP_ variables except the explicit development bookkeeping allowlist;
+record that environment. Require v2, inactive router, zero active terms and all
+four zero 24-hour routing arrays, no recipient and unit upstream ratio before
+accepting closure. These predicates are fixed before any measurement. The final
+module run remains 11 PASS / 2 canonical FAIL; orchestrator Clippy and test rustfmt
+PASS. Runner Clippy found one new helper-length lint, assigned for correction.
+Continue actual R4B condensation consumer verification with real upstream spans;
+the existing narrowed operand-only proof does not establish that consumer.
+
+Correctness reviewer `/root/lifecycle_correctness` verified both cost protocol
+fixes (measure SHA c5b774bf…, validator d3ff66ec…) and returned static GO for
+frozen execution, not qualification. Parent executed validator selfcheck inside
+the pinned Nix environment: 2191 retained selected rows pass the newly explicit
+inactive-v2 predicates; independently regrouped raw residual maximum
+1.4210854715202004e-13mm passes unchanged1e-11mm. A .001mm physical-store
+perturbation and five schema/routing assumption perturbations are rejected.
+This regrouped maximum does not replace the historical audit's differently
+associated 1.3145040611561853e-13mm result. No model ran. An initial stdin-fed
+selfcheck returned shell success without executing Python because the wrapper
+consumed stdin; no success was claimed from that attempt. The retained script
+and JSON provide the actual execution evidence.
+
+The existing real phased R4B setup permits a condensation on/off delta test
+without fabricating producer shadows. Extend that helper minimally and compare
+physical layer credit and reconciliation delta, accounting for all other
+operands. This is authorized focused verification, not a production repair;
+it need not assert an artificial absolute .023m final state.
+
+Independent protocol fix verification, `/root/lifecycle_qa` (static):
+> Static review of the final protocol additions: GO.
+> The exact seven-key development-only environment allowlist is frozen and rejects
+> all other OPENWEPP/NEXTEST_OPENWEPP keys. Raw-output validation requires v2
+> inactive single-OFE routing posture, all six inactive scalars, four zero
+> 24-hour arrays, null recipient, and unit upstream ratio. Supplied self-check
+> is sound: retained 2,191-row evidence has max raw residual
+> 1.4210854715202004e-13 mm under unchanged 1e-11 mm; physical-store and
+> predicate mutations are rejected. No cost, scientific-test, or production-repair
+> acceptance follows pending harness reruns and condensation-consumer proof.
+
+Both cost reviewers accept execution readiness after the stated build/source
+freeze; they have not accepted a result that has not yet been measured.
+
+Executed additional R4B consumer proof: the paired explicit-PMET return test
+executes real upstream spans, maps the actual post-surface layer vector into
+WB19, and compares physical post-root storage and actual R4B reconciled storage.
+Both deltas are .003m within the existing1e-12m numerical test tolerance; copied
+return operands remain bitwise exact. All other reconciliation inputs and R4A
+operands match. This is a single-credit differential proof, not absolute physical
+closure of the inherited synthetic fixture or generalized meteorological proof.
+The first run rejected negative reconciliation because the inherited fixture
+requires interception.002m; applying the same existing interception setup to
+both controls corrected the test fixture. Final R4B module8/8PASS, Nextest
+1d28a883-6015-4e7b-b282-1ca116e8b776. Scoped orchestrator and runner ClippyPASS;
+the added helper-length lint was corrected with a localized allowance, without
+production edits or broad formatting. Two orchestrator testfile formatchecks and
+diffcheckPASS. Raw logs are in et-branch-proof-20261203.
+
+Execution deviation: the implementer used tools/dev/develop's default task
+target/scratch for these last checks instead of the owner-specified retained
+day202 target/ow-cold scratch. This affects build-cache custody, not source or
+compiler identity; do not describe those commands as using day202. Repeating
+passed checks solely for cache selection would not add correctness evidence.
+The parent benchmark build/measurement will use the specified retained paths.
+R4B sourceSHA9c1499939a463a774c97f178cf9baf79cfd99be023d91ea9885d812a16cca93c;
+R4N SHA597d9fb33d9a6a1643738c2eaecd8ecdc7481d053ab26d4831218110358c06c5;
+runner SHAab81f5823115e08e1670fc651dce52eb1d7fc7dad370b276b74b7b13881c21a5.
+The unchanged R4N11PASS/2FAIL raw receipt remains current for that module.
+
+Independent R4B review `/root/lifecycle_correctness`, static exact
+SHA9c1499939a463a774c97f178cf9baf79cfd99be023d91ea9885d812a16cca93c, inspected
+8/8 executed evidence (not reviewer-rerun): no blocking findings; GO for the
+narrow explicit-return custody and single-consumption proof. The post-surface
+vector reaches R4O, all other R4B inputs and R4A operands match, and actual
+physical/reconciled deltas match .003m. Existing None path is unchanged.
+Computed-PMET reachability, absolute fixture closure and generalized conformance
+are not established.
+
+QA initially mistook retained pre-fix `orchestrator-clippy-final` failure for
+the terminal result. After inspecting current allowance and later
+`orchestrator-clippy-pass` receipt, QA retracted the correction/rerun request.
+Only durable command/source attribution remained requested; no new code defect
+was established by that review. Preserve both failed and passing logs.
+
+Current gap refinement: EVAP003/010 now have bounded synthetic phase custody,
+independent post-WB19 SWU reconstruction, and executed explicit-return R4B
+consumption. They retain global companion/regime holds. EVAP006 now has a
+concrete zero-root positive-demand Ws discrepancy instead of only a generalized
+missing-proof statement. EVAP005/010's computed PMET branch has a concrete
+transformed-wind denominator discrepancy. The two canonical failing tests and
+proposed patch name the smallest repair; neither is closed by these new proofs.
+
+QA `/root/lifecycle_qa` accepted the final source freeze PASS-WITH-NOTES after
+matching current hashes to r4b-final-command-receipt-20261203.json and reviewing
+8/8 R4B, post-fix strict lint, formatting and diff results. Receipt captures actual
+commands/exits with post-run sampled hashes; no contemporaneous pre-run hash was
+captured for the implementer checks. Only the lint allowance followed the R4B
+test. Parent caught unsupported transplanted timestamps in the first receipt;
+writer removed them, retaining command sequence without wall-clock claims.
+No further test rerun was required by QA. These custody limits do not apply to
+the upcoming benchmark's clean-commit/build/hash protocol. Both independent
+reviewers accept the narrow new proof and protocol, with production defects held.
+
+Proceed to scoped local source/protocol commit and the previously frozen
+2191-day release build, one correctness warmup plus five measured independent
+processes. No production change, campaign invocation, or scope expansion.
