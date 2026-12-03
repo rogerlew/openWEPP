@@ -1,0 +1,18 @@
+{
+  "source_commit": "913969e15f65fee47a1628a68d36f56c666fe00d",
+  "backup_release": "committed SNOW blob equals saved final bytes and live source; task-owned staging backup removed",
+  "snow_sha256": "f2e489e126d8c638851f36517354baba489170ba3e3b1c649615afefde1ce930",
+  "whole_diff_whitespace": {
+    "argv": [
+      "git",
+      "diff",
+      "7f3d7879322cb0d95edf32e269e95966190a0aca",
+      "913969e15f65fee47a1628a68d36f56c666fe00d",
+      "--check"
+    ],
+    "exit": 2,
+    "stdout": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/assurance-adopt-help.log:26: new blank line at EOF.\ndocs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/qa-binding-residue-v25-20261202.md:3: trailing whitespace.\n+**Reviewer:** secondary QA  \ndocs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/lifecycle-reconciliation/qa-binding-residue-v25-20261202.md:4: trailing whitespace.\n+**Evidence class:** Static  \n",
+    "stderr": "",
+    "disposition": "Preserved original raw help stdout has trailing blank line; original reviewer Markdown uses two intentional hard-break spaces. These evidence bytes are retained; source/test whitespace checks passed. Not a numerical, source-quality or review-content defect."
+  }
+}

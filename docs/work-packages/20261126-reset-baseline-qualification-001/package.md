@@ -8851,3 +8851,14 @@ is the separately checked INFILE alias cell. Local commit preserves the scoped
 source, exact commands/raw terminal results, failures/limitations and reviews.
 No push. Final-SNOW staging backup may be removed only after comparing the
 committed source blob to its exact preserved bytes.
+
+Local source/evidence commit: `913969e15f65fee47a1628a68d36f56c666fe00d`. Its committed SNOW blob was compared
+byte-for-byte with the preserved final staging copy and live source; equality
+proved recovery and the task-owned temporary backup was removed.
+Final complete-diff whitespace inspection (now including newly staged artifacts)
+reports only a trailing blank line in original help stdout and two intentional
+Markdown hard-break spaces in the original QA response. Preserve these original
+evidence bytes; do not relabel this aggregate check PASS. Source/test whitespace
+checks remain PASS. Exact aggregate exit2/output and retention disposition are
+in `terminal-preservation.json`; no production/authority/test content changes.
+This final note is evidence-only relative to the reviewed/tested source hashes.
