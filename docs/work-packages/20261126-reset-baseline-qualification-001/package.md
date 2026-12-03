@@ -1,6 +1,6 @@
 # R0 — Reset baseline consumer and cost qualification
 
-Status: **2026-12-03 — repair COMPLETE; owner-approved local main adoption implemented, operational validation ACTIVE; A0/overall qualification HOLD.**
+Status: **2026-12-03 — repair and owner-approved local main adoption COMPLETE; local only; A0/overall qualification HOLD.**
 Owner-authorized two-expression repair is applied; final tested source is
 **e2569c675250c9018f9a111936fc91e0bbe637f7**. Both former canonical failures
 now pass: R4N13/13 andR4B8/8. Fresh full-workspace **2535/2535PASS,0FAIL,38skipped**
@@ -10193,3 +10193,33 @@ classifies the changed trustedbranch/validationactivation as critical; parent
 resolves this classification difference conservatively by requiring freshfull
 workspace on the branch-reference commit. This does not invalidate identical
 Rust/model evidence; no newcost/modelrun is needed. Freeze operationalsource now.
+
+### Local main adoption terminal disposition
+
+Exact branch-reference commit d8a02f87a9f2eb94e70b79585717f55da75475a6 passes
+fullworkspace2535/2535,0FAIL,38skipped,756.366testseconds; Nextest
+df569936-433b-48d0-a216-6f26161c824d. Before/after/currentoperationalhashes and
+HEAD match; JUnit agrees. Full rawreceipt/log/JUnit and terminalcustody are
+retained under main-adoption-20261203. NumericalRust/tests/Cargo/config/devtools
+are unchanged from58514af21, retaining priorrepair andselectedcost evidence.
+
+Both independent reviewers accepted finaladoption: lifecycle_correctness GO
+confirms the criticalfullgate anddirectbranchchecks; lifecycle_qa PASS/GO
+confirms fullreceipt/sourcecustody andno remote/hostedclaim. No furtherexecution
+required. Final evidence-onlycommit does not alter testedoperationalsource.
+
+Outcome: localmain adopts reviewedreset through merge009d42641 with both
+histories retained, followed by the reviewedfour-file CIbranchreference update.
+Currentmain worktree remains /workdir/openWEPP-ecohydrology-reset. The old
+/workdir/openWEPP remains atdfd0926b5 onarchive/main-before-reset-20261203,
+including all six dirtytrackedpaths anduntrackedinventory. Final preservation
+checks agree withpre-adoption state; protectedfile/contentvisibility limitations
+remain exactly disclosed. Preserve archiveworktree because hostservices still
+reference its paths; no cleanup or rebind occurred.
+
+No push, forcepush, historydeletion, repositoryremoteconfiguration change,
+GitHubdefaultbranch update or hostedworkflowdispatch was performed. Localmain
+tracks existingorigin/main; the remote-tracking ref remainsoldmain. Publishing
+and hostedadmission are separate future actions. ExistingA0/lifecycle, broader
+science/performance, advisory andinheritedlint holds are unchanged; localmain
+adoption is not releasequalification.

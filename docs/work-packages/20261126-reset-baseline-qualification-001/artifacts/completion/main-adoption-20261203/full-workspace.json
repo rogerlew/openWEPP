@@ -1,0 +1,29 @@
+{
+  "argv": [
+    "tools/dev/develop",
+    "env",
+    "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/day202-correction-d7df00239",
+    "TMPDIR=/workdir/.cache/ow-cold",
+    "bash",
+    "-c",
+    "export LD_LIBRARY_PATH=/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}; tools/dev/heavy cargo nextest run --workspace --profile full --no-fail-fast"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "source_commit": "d8a02f87a9f2eb94e70b79585717f55da75475a6",
+  "sha256_before": {
+    ".github/workflows/conservative-correctness.yml": "59ebc4faa53533a6e7596d4e183bd3150fbbeb49004830170605f2df506e7053",
+    ".github/workflows/quality-observatory.yml": "420c71f71bfe880570d77e444893e098889b5ca3227d0cdebc653ff9b5602dbc",
+    ".github/workflows/release-gates.yml": "b9feee1132ce575281218a34f991903b11f0ca7bdd0e7fd9da17deb7a96c3c56",
+    "tools/local_ci/quality_observatory.py": "85a00b2f65e5bfa77b1086927ecde0d3c4c31153b0325b5b3be0939e47b588f2"
+  },
+  "started_unix": 1796325830.9021332,
+  "exit_code": 0,
+  "finished_unix": 1796326588.9680614,
+  "sha256_after": {
+    ".github/workflows/conservative-correctness.yml": "59ebc4faa53533a6e7596d4e183bd3150fbbeb49004830170605f2df506e7053",
+    ".github/workflows/quality-observatory.yml": "420c71f71bfe880570d77e444893e098889b5ca3227d0cdebc653ff9b5602dbc",
+    ".github/workflows/release-gates.yml": "b9feee1132ce575281218a34f991903b11f0ca7bdd0e7fd9da17deb7a96c3c56",
+    "tools/local_ci/quality_observatory.py": "85a00b2f65e5bfa77b1086927ecde0d3c4c31153b0325b5b3be0939e47b588f2"
+  },
+  "source_commit_after": "d8a02f87a9f2eb94e70b79585717f55da75475a6"
+}

@@ -1,0 +1,23 @@
+{
+  "main_head": "d8a02f87a9f2eb94e70b79585717f55da75475a6",
+  "main_branch": "main",
+  "archive_head": "dfd0926b53a5479cbd4a4def42b41d53f3b14b5a",
+  "archive_branch": "archive/main-before-reset-20261203",
+  "origin_main_unchanged": true,
+  "reset_branch_unchanged": true,
+  "preservation_checks": {
+    "tracked-readable.patch": true,
+    "index.patch": true,
+    "untracked.zlist": true,
+    "tracked-status.zlist": true,
+    "crates/openwepp-land-surface-energy/src/covered_natural_limit_diagnostic_parity_tests.rs": true,
+    "docs/work-packages/20260920-cold-canopy-m1-001/artifacts/refusal-branch-completeness-accounting.json": true,
+    "docs/work-packages/20261005-cold-canopy-capture-readiness-001/package.md": true,
+    "docs/work-packages/README.md": true,
+    "docs/work-packages/active.md": true,
+    "tests/integration/advisory_linter_authority_contract.rs": true
+  },
+  "numerical_diff": "",
+  "protected_unreadable_limit": "metadata-only; no contents read or permissions changed",
+  "remote_operations": "none"
+}
