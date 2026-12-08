@@ -4,7 +4,7 @@ title: Snow-Surface Energy and Sub-Canopy Longwave Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + snow-process reviewer
-contract_version: 13
+contract_version: 14
 producer_scope:
   - Hourly atmospheric longwave evaluated from hourly temperature and daily vapor/cloud state
   - Native-canopy effective cover to diffuse sky-view translation
@@ -14,7 +14,7 @@ consumer_scope:
   - Snow sublimation and melt components
   - Snow-energy diagnostics and assurance outputs
 evidence_level: static
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -1061,7 +1061,104 @@ Producer-only analytical vectors cannot close runtime activation. EB-03 must
 prove the real shared Stage 3 snow-energy consumer reads the contracted
 operands.
 
+## Revision 14 — native terminal enthalpy handoff amendment
+
+### Scope and precedence
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1` only, this revision is a draft candidate
+for an atomic receiving-boundary packet; it does not select a continuous
+zero-ground-snow cover/thermal model. The
+v12/v13 schema-v8 output remains historical and cannot feed any other
+receiving surface. Current production, CoE compatibility behavior, Stage-3
+internals, defaults, selectors, and legacy authority are unchanged. This is
+not activation or a complete-model/release claim. Source-first, binary
+positive-mass/full-cover, epsilon-mass and source-temperature normalization
+constructions are not admitted.
+
+The native domain is declared finite native C3 canopy plus continuous litter
+floor, ground snow (including melt/freeze/refreeze and terminal continuation),
+explicit forcing and positive neutral wind. Missing litter/receiver authority,
+calm/non-neutral wind, and all omitted weather regimes remain typed unsupported.
+
+### Cross-caloric terminal packet and chronology
+
+### Discrete solid-receipt guards
+
+For any all-solid discrete material producer (not climate alone), the adapter
+may initialize only a real timestamped packet with `M_i=m>0`, `M_l=0`,
+`Q_cc=-H`, `T_s=T_f-Q_cc/(2100 M_i)`, actual lineage and caloric ID. Require
+`H/m` in `[2100(250-T_f),0] J kg^-1`; with source `c_i=2106`, the
+temperature-domain intersection is `T_source>=250.06595441595442 K` because a
+250-K source maps to 249.933857 K and is rejected. No source-temperature
+normalization is permitted. Simultaneous receipts sum mass and enthalpy;
+`z=sum_j(m_j/rho_j)` and, only for an admitted one-volume representation,
+`rho=M/z`; otherwise layers remain ordered. Positive mass with nonpositive
+geometry fails closed. `M=0,H<0` is invalid; `M=0,H=0` is absent with no
+temperature; `M=0,H>0` is a separate identified thermal receiver, never cold
+content. Genuine discrete packet creation does not authorize lumping
+continuous snowfall.
+
+The snow owner exports `SnowMaterialReceipt=(m,phase,H,caloric_model_id,
+T_donor,lineage)` and distinct `Q_unallocated`, all on the tile area basis.
+`m>=0 kg m^-2`, `H` and `Q_unallocated` are signed `J m^-2`; outgoing mass is
+nonnegative while material enthalpy is not constrained nonnegative.  For
+terminal liquid at `T_f`, `H=L_f*m`; `Q_unallocated` is never folded into
+material enthalpy.  Snow's internal caloric law remains
+`H_snow=-Q_cc+L_f*m_l` and is not replaced by canopy/litter constants.
+
+At the earliest accepted terminal event, freeze pre-event ledgers, transfer
+actual liquid/material enthalpy and any non-material energy once, remove the
+exhausted snow state atomically, rebuild canopy/litter/soil boundary terms,
+and integrate only the remaining interval.  Never replay pre-event snow flux,
+precipitation, or vapor transfer over that remaining time. Positive
+`Q_unallocated` with zero liquid credits the named thermal receiver; it is not
+discarded or routed as water. A reverse solid receipt is required for refreeze
+or solid-capacity overflow. No cold content persists when ice is zero.
+
+Receiver semantics are strict: it credits exactly supplied `H`, identifies its
+own caloric model, and does not recompute energy from `T_donor`. The paired
+native precipitation and upper/basal energy operands likewise carry actual
+receipt enthalpy rather than independently recalculated `cp(T)` energy.
+Missing/duplicate/nonfinite or basis/lineage/caloric mismatch is
+`SNOWENERGY-E-051`, atomic no-mutation.
+
+### Numerics and added requirements
+
+The shared coupled transaction uses the conservative first-order step-doubling
+admission declared in `SC-VEGETATION-001` revision 6: each owner phase mass,
+enthalpy, cumulative external mass and energy is independently compared with
+`a_mass=1e-9 kg m^-2`, `a_energy=1e-6 J m^-2`, maximum 60 s, minimum `1e-9 s`,
+and 64 rejections. Earliest event localization is bracketed to `<=1e-6 s` with
+at most 64 bisections. This accuracy rule is distinct from ledger closure and
+is not a speed claim or solver fallback.
+
+| ID | Binding requirement | Guard |
+|---|---|---|
+| `INV-SNOWENERGY-035` | Native terminal mass, material enthalpy and unallocated energy have distinct exact-once, lineage-preserving receivers. | `SNOWENERGY-E-051` |
+| `INV-SNOWENERGY-036` | Cross-caloric receipt preserves donor `H`; temperature is diagnostic/provenance, not an energy-reconstruction operand. | `SNOWENERGY-E-052` |
+| `INV-SNOWENERGY-037` | Terminal event commits before boundary rebuild and remaining-time integration; no duplicated pre-event carrier exists. | `SNOWENERGY-E-053` |
+| `INV-SNOWENERGY-038` | Discrete solid receipts preserve actual packet mass/enthalpy/geometry/lineage and reject absent/invalid zero-store aliases. | `SNOWENERGY-E-054` |
+| `OBL-SNOWENERGY-P-009` | Future native implementation independently reconstructs positive terminal energy/no liquid, reverse refreeze, zero-ice cold-content removal, and unequal-caloric receipt cases. | promotion HOLD |
+| `OBL-SNOWENERGY-P-010` | Continuous zero-ground-snow fractional-cover/thin-snow thermal selection remains unresolved; no native implementation/default activation follows this draft. | promotion HOLD |
+
 ## Binding Exposure Index
+
+### Native snow caloric adapter (v14)
+
+For the native model, only `Mice_active>0` permits the actual-inventory
+definition `h_i=-Qcc_active/Mice_active`. At zero active ice, do not evaluate
+this division or an absent ice temperature/vapor flux; positive active cold
+content is invalid. The discrete-receipt and unresolved continuous-creation
+guards above remain binding. Liquid at `Tf` defines `h_l=Lf`; received packet heat is decomposed once as
+actual material enthalpy plus `H_packet-H_material` thermal increment. Vapor
+uses the common-air paired sensible/material transfer in `SC-SNOWFREEZE-001`;
+old isolated `LsE` is not additionally applied. Climate phase receipts are
+sealed `SC-CLIMATE-001#INV-CLIMATE-019` packets. This changes no Stage-3 or
+legacy runtime path.
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `SNOWENERGY-NATIVE-V14` | joint authority package | `draft` | `flagged-binding-addition` | `INV-SNOWENERGY-035, INV-SNOWENERGY-036, INV-SNOWENERGY-037, INV-SNOWENERGY-038, OBL-SNOWENERGY-P-009, OBL-SNOWENERGY-P-010` | dual review | Draft terminal receipt guards; unresolved continuous zero-snow regime blocks implementation. |
 
 No binding addendum, sidecar amendment, companion implementation contract, or
 provisional binding residue exists for version 2. The package rows below map
@@ -1095,7 +1192,7 @@ the originating evidence to authority promoted into this canonical core.
 | `GAP-SNOWENERGY-008` | Stage 3 continued thermal/exchange evaluation below libsnobal's minimum resolved layer mass, producing 17 impossible temperatures and five valid-Kelvin vapor-pressure underflows. | `SNOW-SURFACE-EB-04C` | Apply the exact fixed resolved-layer boundary before temperature/conductivity evaluation while preserving CoE mass and persistent cold content; prove all 22 captured thermal failures pass their original boundary. | resolved in version 4; 22/22 captured failures pass their formerly rejected processing day with zero forbidden thermal errors |
 | `GAP-SNOWENERGY-009` | Multilayer density initialization used the `1e-9 m` aggregate SWE tolerance as a layer-deletion threshold, omitting represented fragments whose physical depth remained in the expected aggregate. | `SNOW-SURFACE-EB-04D` | Apply the existing `1e-9 kg m^-2` density-model zero-mass boundary after named SWE-to-mass conversion; preserve coupled state and prove both captured geometry failures pass. | resolved in version 5; both 16,437-day trajectories complete with independently reconstructed layer mass/depth closure |
 | `GAP-SNOWENERGY-010` | EB-04R transcribed the `1e-9 m` SWE-equivalent vapor-to-sublimation closure as `1e-9 kg m^-2`, conflating it with separate mass-unit predicates. | `SNOW-SURFACE-EB-04S` | Reconcile from pre-result authority, state every operand-specific tolerance in canonical units, and preserve EB-04R as an unchanged HOLD. | resolved in version 6; result-blind dimensional authority frozen before retained-output adjudication |
-| `GAP-SNOWENERGY-011` | CoE remains the production melt generator. Version 12 admits evaluation-only residual-snow enthalpy and localized solid exhaustion, but receiving-surface liquid/energy custody and post-event flux chronology remain unresolved for the target. | land-surface authority plus future atomic cutover | Implement a first-class receiving surface, exact-one ownership, linked ledgers, selectors/defaults/rollback, and real downstream consumption. | terminal snow numerics admitted; production/cutover `IMPLEMENTATION_HOLD` remains |
+| `GAP-SNOWENERGY-011` | CoE remains the production melt generator. Revision-14 packet text is draft and only partially states receipt guards; continuous zero-ground-snow chronology/cover/thermal authority, production/default paths, and other receivers remain unresolved. | land-surface authority plus future atomic cutover | Select the zero-snow regime, then independently review a first-class receiving surface, exact-one ownership, linked ledgers, selectors/defaults/rollback, and real downstream consumption. | `AUTHORITY_HOLD`, `NON_PROMOTABLE` |
 | `GAP-SNOWENERGY-012` | Current evaluation schema-v6 can apply raw latent-energy opportunity while actual sublimation is availability-bounded. | this plausibility package and future production implementation | Quantify tuple-level capacity truncation without aliasing; production target must derive latent energy and mass from one bounded `m_v`. | characterization admitted; physical passage and persistence held when active |
 | `GAP-SNOWENERGY-013` | Surviving WEPPpy runs directly recover retained centroids, GRIDMET-enabled intent, daily parquet wind, and exact CLI equality; nearby historical code only statically reconstructs the likely centroid/GRIDMET/share/format path. Deployed identity/request/response, exact GRIDMET asset version/status, server pixel/sampling, missing/day-boundary policy, and physical exposure linkage remain absent. | source generator owner / future authority package | Supply immutable deployed/server receipt fields and two-sided forcing-to-target exposure authority; a height conversion or modeled forest class alone is insufficient. | narrowed `AUTHORITY_MISSING`; persistence held; no canopy or production correction authorized |
 
@@ -1104,7 +1201,8 @@ the originating evidence to authority promoted into this canonical core.
 | Version | Date | Change | Evidence |
 |---:|---|---|---|
 | 13 | 2026-12-02 | Reconciled terminal enthalpy-event binding exposure to its existing invariant, producer/consumer obligations, and tolerance; preserved evaluation-only scope and production/cutover HOLD. | Existing canonical terminal-event authority; no runtime or lifecycle promotion |
-| 12 | 2026-08-07 | Admitted a persistent-evaluation-only one-volume shallow-snow enthalpy solve, deterministic step-doubling policy, safeguarded earliest solid-exhaustion event, schema-v8 reconstruction, and explicit censoring of terminal liquid, energy, and remaining time. | CC0 libsnobal shallow-pack/cadence/phase chronology, conservation, and independent numerical review |
+| 14 | 2026-12-08 | Added bounded native cross-caloric terminal receipt authority: separate material enthalpy/unallocated energy, exact-once receiving chronology, reverse solid receipt, and shared event/step-doubling admission. Legacy/production paths remain unchanged and default activation is not authorized. | Retained Boone, Napoly, Murphy--Koop, Essery and Schoetter primary-source custody; joint native authority amendment |
+| 12 | 2026-08-07 | v12 admits evaluation-only shallow-pack enthalpy through a persistent-evaluation-only one-volume shallow-snow solve, deterministic step-doubling policy, safeguarded earliest solid-exhaustion event, schema-v8 reconstruction, and explicit censoring of terminal liquid, energy, and remaining time. | CC0 libsnobal shallow-pack/cadence/phase chronology, conservation, and independent numerical review |
 | 11 | 2026-08-07 | Recovered byte-identical WEPPpy lineage, retained centroids/flags, and exact parquet-to-CLI equality; separately labeled the nearby historical centroid/GRIDMET/share/format code path as static reconstruction and narrowed missing authority to deployed request/server semantics and two-sided aerodynamic exposure linkage. | Surviving `/wc1` run records, provider source/history, retained parquet/CLI equality, and independent custody/exposure reviews |
 | 10 | 2026-08-07 | Separated nominal GRIDMET `10 m` source height, raw CLI/Stage 3 wind, PMET-local `2 m` adjustment, and virtual Stage 3 `5 m` transfer geometry; retained missing source/exposure authority and prohibited fitted attenuation or production correction. | Stage 3 wind source-custody result-blind authority reconciliation |
 | 9 | 2026-08-07 | Distinguished evaluation-only raw vapor/latent opportunity `m_v,raw` from actual bounded transfer `m_v`; bound independent tuple-level transfer reconstruction, N/A and alias rejection, and capacity-truncation plausibility hold without changing production physics. | Stage 3 evolving-state carrier result-blind authority reconciliation |

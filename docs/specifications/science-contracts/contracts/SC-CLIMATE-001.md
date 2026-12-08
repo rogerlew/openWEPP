@@ -4,7 +4,7 @@ title: Climate Forcing Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 22
+contract_version: 24
 producer_scope:
   - Weather-generator forcing surfaces (daily precipitation occurrence/amount)
   - Storm disaggregation forcing surfaces (duration, intensity distribution)
@@ -14,7 +14,7 @@ consumer_scope:
   - Runoff partition and infiltration forcing consumers
   - Water-balance and irrigation event-coupling consumers
 evidence_level: static
-last_reviewed: 2026-05-29
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -98,6 +98,20 @@ Out of scope:
 | `u_w` | `m s^-1` | Generated daily wind speed conditioned on direction class. | climate generator | snow/freeze and ET forcing |
 | `T_i` | `min` (dimensional) or `fraction` (normalized) | Breakpoint cumulative storm time sequence. | disaggregation routine | runoff/infiltration consumers |
 | `I_i` | `mm h^-1` (dimensional) or `fraction` (normalized) | Breakpoint average intensity sequence. | disaggregation routine | runoff/infiltration consumers |
+| `prcp`, `watershed_prcp` | `m` | Hillslope and watershed precipitation boundaries. | climate runtime / watershed orchestrator | hydrology forcing |
+| `watershed_radly` | `Ly d^-1` | Watershed daily-radiation boundary. | watershed orchestrator | watershed forcing |
+| `tmax`, `tmin`, `tdpt`, `watershed_temperature` | `degC` | Hillslope and watershed temperature boundaries. | climate runtime / watershed orchestrator | snow, ET, and energy forcing |
+| `vwind`, `watershed_vwind` | `m s^-1` | Hillslope and watershed wind-speed boundaries. | climate runtime / watershed orchestrator | ET and energy forcing |
+| `wind_direction`, `watershed_wind_direction` | `deg` | Hillslope and watershed wind-direction boundaries. | climate runtime / watershed orchestrator | wind forcing |
+| `stmdur`, `watershed_stmdur` | `s` | Hillslope and watershed storm-duration boundaries. | climate runtime / watershed orchestrator | storm forcing |
+| `stmstr`, `watershed_stmstr` | `h` | Hillslope and watershed storm-start boundaries. | climate runtime / watershed orchestrator | storm forcing |
+| `timem`, `watershed_timem` | `s` | Hillslope and watershed hyetograph-time boundaries. | climate runtime / watershed orchestrator | storm forcing |
+| `mxint`, `watershed_mxint` | `m s^-1` | Hillslope and watershed hyetograph-intensity boundaries. | climate runtime / watershed orchestrator | storm forcing |
+| `snow_hourly_stmtim_rain`, `snow_hourly_stmtim_hrrain`, `snow_hourly_stmtim_hrsnow` | `m` | SIMIMPL28 hourly precipitation control-surface depths. | hillslope orchestrator | snow/freeze trace consumers |
+| `snow_hourly_stmtim_stmdur` | `s` | SIMIMPL28 hourly storm-duration control surface. | hillslope orchestrator | snow/freeze trace consumers |
+| `snow_hourly_stmtim_wntdur`, `snow_hourly_stmtim_wnttim` | `h` | SIMIMPL28 hourly winter-duration/start control surfaces. | hillslope orchestrator | snow/freeze trace consumers |
+| `snow_hourly_stmtim_hrtemp`, `snow_hourly_stmtim_rst` | `degC` | SIMIMPL28 hourly temperature control surfaces. | hillslope orchestrator | snow/freeze trace consumers |
+| `snow_hourly_stmtim_active_interval`, `snow_hourly_stmtim_rain_branch`, `snow_hourly_stmtim_snow_branch` | `dimensionless` | SIMIMPL28 hourly branch control surfaces. | hillslope orchestrator | snow/freeze trace consumers |
 
 ## Invariants
 
@@ -175,6 +189,34 @@ introduce explicit aliases.
 | `stmtim` control surfaces | `snow.hourly.stmtim.{rain_m,stmdur_s,wntdur_h,wnttim_h,hrtemp_c,rst_c,hrrain_m,hrsnow_m,active_interval,rain_branch,snow_branch}_####` | HPHYS0318 OpenWEPP trace diagnostics for SIMIMPL28 hourly precipitation partition control surfaces | `m`, `s`, `h`, `degC`, and `0/1` flag domains preserved | `[DIRECT][Static] + [INFERENCE][Static]` |
 | `Tmax`, `Tmin`, `Tdp` | `Tmax`, `Tmin`, `Tdp` (identity) | daily thermodynamic forcing payload | `degC` -> `degC` | `[DIRECT][Static]` |
 | `W`, `u_w` | `W`, `u_w` (identity) | daily wind forcing payload | direction class + speed unchanged | `[DIRECT][Static]` |
+| `prcp` | `prcp` | hillslope precipitation boundary | `m` -> `m` | `[DIRECT][Static]` |
+| `watershed_prcp` | `hs{ofe}_prcp` | watershed precipitation boundary | `m` -> `m` | `[DIRECT][Static]` |
+| `watershed_radly` | `hs{ofe}_rad` | watershed radiation boundary | `Ly d^-1` -> `Ly d^-1` | `[DIRECT][Static]` |
+| `tmax`, `tmin`, `tdpt` | `tmax`, `tmin`, `tdpt` | hillslope temperature boundaries | `degC` -> `degC` | `[DIRECT][Static]` |
+| `watershed_temperature` | `hs{ofe}_tmax`, `hs{ofe}_tmin`, `hs{ofe}_tdpt` | watershed temperature boundaries | `degC` -> `degC` | `[DIRECT][Static]` |
+| `vwind` | `vwind` | hillslope wind-speed boundary | `m s^-1` -> `m s^-1` | `[DIRECT][Static]` |
+| `watershed_vwind` | `hs{ofe}_vwind` | watershed wind-speed boundary | `m s^-1` -> `m s^-1` | `[DIRECT][Static]` |
+| `wind_direction` | `wind` | hillslope wind-direction boundary | `deg` -> `deg` | `[DIRECT][Static]` |
+| `watershed_wind_direction` | `hs{ofe}_wind` | watershed wind-direction boundary | `deg` -> `deg` | `[DIRECT][Static]` |
+| `stmdur` | `stmdur` | hillslope storm-duration boundary | `s` -> `s` | `[DIRECT][Static]` |
+| `watershed_stmdur` | `hs{ofe}_stmdur` | watershed storm-duration boundary | `s` -> `s` | `[DIRECT][Static]` |
+| `stmstr` | `stmstr` | hillslope storm-start boundary | `h` -> `h` | `[DIRECT][Static]` |
+| `watershed_stmstr` | `hs{ofe}_stmstr` | watershed storm-start boundary | `h` -> `h` | `[DIRECT][Static]` |
+| `timem` | `timem_{idx4}` | hillslope hyetograph-time boundary | `s` -> `s` | `[DIRECT][Static]` |
+| `watershed_timem` | `hs{ofe}_timem_{idx4}` | watershed hyetograph-time boundary | `s` -> `s` | `[DIRECT][Static]` |
+| `mxint` | `mxint`, `avrint`, `intsty_{idx4}` | hillslope hyetograph-intensity boundary | `m s^-1` -> `m s^-1` | `[DIRECT][Static]` |
+| `watershed_mxint` | `hs{ofe}_mxint`, `hs{ofe}_avrint`, `hs{ofe}_intsty_{idx4}` | watershed hyetograph-intensity boundary | `m s^-1` -> `m s^-1` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_rain` | `snow.hourly.stmtim.rain_m_{idx4}` | SIMIMPL28 rain control surface | `m` -> `m` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_stmdur` | `snow.hourly.stmtim.stmdur_s_{idx4}` | SIMIMPL28 duration control surface | `s` -> `s` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_wntdur` | `snow.hourly.stmtim.wntdur_h_{idx4}` | SIMIMPL28 winter-duration control surface | `h` -> `h` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_wnttim` | `snow.hourly.stmtim.wnttim_h_{idx4}` | SIMIMPL28 winter-start control surface | `h` -> `h` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_hrtemp` | `snow.hourly.stmtim.hrtemp_c_{idx4}` | SIMIMPL28 temperature control surface | `degC` -> `degC` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_rst` | `snow.hourly.stmtim.rst_c_{idx4}` | SIMIMPL28 surface-temperature control surface | `degC` -> `degC` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_hrrain` | `snow.hourly.stmtim.hrrain_m_{idx4}` | SIMIMPL28 rain-depth control surface | `m` -> `m` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_hrsnow` | `snow.hourly.stmtim.hrsnow_m_{idx4}` | SIMIMPL28 snow-depth control surface | `m` -> `m` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_active_interval` | `snow.hourly.stmtim.active_interval_{idx4}` | SIMIMPL28 interval control surface | `dimensionless` -> `dimensionless` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_rain_branch` | `snow.hourly.stmtim.rain_branch_{idx4}` | SIMIMPL28 rain-branch control surface | `dimensionless` -> `dimensionless` | `[DIRECT][Static]` |
+| `snow_hourly_stmtim_snow_branch` | `snow.hourly.stmtim.snow_branch_{idx4}` | SIMIMPL28 snow-branch control surface | `dimensionless` -> `dimensionless` | `[DIRECT][Static]` |
 
 Disambiguation note: climate descriptor `Dp` in this contract is
 time-to-peak (`h`) for storm generation. It must not be conflated with WB13
@@ -645,6 +687,46 @@ states and must hard-fail with typed hydrology guard posture.
 2. Missing `tmax` or `tmin` remains typed hard-fail via required-input guards.
 3. Non-finite `tmax` or `tmin` remains typed hard-fail via non-finite guards.
 
+## Native precipitation producer amendment (v24)
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1` only, CLIMATE owns a piecewise-constant
+record `(start_s,end_s,lineage,rain_rate,snow_rate,rain_temperature,
+snow_temperature,fresh_snow_density)`. Rates are finite `kg m^-2 s^-1` and
+nonnegative; positive rain requires `T_r in [Tf,320] K`, positive snow requires
+`T_s in [250,Tf] K` and supported positive fresh-snow density. Zero-rate phase
+does not evaluate temperature. Phase temperature is mandatory forcing, never
+inferred from air temperature; supercooled rain is outside this domain.
+
+For admitted duration `h s`, emit `m_r=q_r h`,
+`H_r=m_r[Lf+cw(T_r-Tf)]`, `m_s=q_s h`, `H_s=m_s ci(T_s-Tf)`, tagged with the
+native caloric identity and ice-at-`Tf` reference. `m=rho_w P_mm/1000` is the
+only water-equivalent conversion. Supplied total equals rain plus snow exactly;
+there is no second phase partition. Canopy routes each packet once, then the
+actual ground owner receives the remainder; hydrology never receives original
+precipitation again. Rejection/replay is atomic: consumed event amount remains
+consumed and only interval remainder advances.
+
+| ID | Requirement | Guard |
+|---|---|---|
+| `INV-CLIMATE-019` | Native phase temperatures/rates/total/lineage are complete and phase enthalpy is emitted exactly once. | `CLIMATE-E-024` |
+| `OBL-CLIMATE-P-014` | Native consumers accept only sealed phase packets and do not repartition/recompute caloric energy. | promotion HOLD |
+
+### Native packet unit and alias map
+
+| Symbol | Units/domain | Consumer | Rule |
+|---|---|---|---|
+| `q_r,q_s` | `kg m^-2 s^-1`, finite `>=0` | canopy/snow/ground | typed rate |
+| `m_r,m_s` | `kg m^-2` | same | `rate*duration` only |
+| `H_r,H_s` | signed `J m^-2` | same | supplied receipt; no temperature recomputation |
+| `T_r,T_s` | `K`, stated phase domains | packet provenance | no `T_air` alias |
+| density/lineage/caloric ID | positive `kg m^-3` / identities | snow adapter | missing fails closed |
+
+## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `CLIMATE-NATIVE-V24` | joint authority package | `active` | `flagged-binding-addition` | `INV-CLIMATE-019, OBL-CLIMATE-P-014` | dual review | Native-only phase-T producer; no runtime activation. |
+
 ## Gap Register
 
 | Gap ID | Statement | Impact | Promotability | Evidence |
@@ -659,6 +741,7 @@ states and must hard-fail with typed hydrology guard posture.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-08` | `24` | `Codex` | Added bounded native phase-temperature precipitation packet authority; no runtime activation. |
 | `2026-06-06` | `23` | `Codex` | WBVAL02 amendment: clarified active SIMIMPL28 daily `radly` source-bound fail-closed behavior against baseline `sunmap` horizontal potential before hourly publication. |
 | `2026-06-06` | `22` | `Codex` | HPHYS0320 amendment: added baseline-authoritative `wnttim < 1 -> 1` SIMIMPL28 storm-start timing closure authority (`INV-CLIMATE-018`). |
 | `2026-06-06` | `21` | `Codex` | HPHYS0319 amendment: added fixed-baseline `stmtim` observe recovery and paired classification gate (`INV-CLIMATE-017`) before precipitation-phase production edits. |

@@ -1,7 +1,6 @@
 use std::fs;
 
 const CONTRACT: &str = "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md";
-const INDEX: &str = "docs/specifications/science-contracts/index.md";
 const PACKAGE: &str = "docs/work-packages/20260806-snow-stage3-legacy-predecessor-bridge-reconciliation-001/package.md";
 const PROTOCOL: &str = "docs/work-packages/20260806-snow-stage3-legacy-predecessor-bridge-reconciliation-001/artifacts/protocol-freeze.json";
 
@@ -25,7 +24,7 @@ fn v130_binds_forcing_matched_predecessor_reproduction() {
     let contract = read(CONTRACT);
 
     for required in [
-        "contract_version: 138",
+        "contract_version: 139",
         "REF-SNOWFREEZE-STAGE3-PREDECESSOR-BRIDGE",
         "INV-SNOWFREEZE-097",
         "OBL-SNOWFREEZE-P-070",
@@ -108,11 +107,13 @@ fn v130_freezes_factorial_and_causal_boundaries() {
 #[test]
 fn v130_protocol_and_registry_retain_claim_limits() {
     let contract = read(CONTRACT);
-    let index = read(INDEX);
     let package = read(PACKAGE);
     let protocol = read(PROTOCOL);
 
-    assert!(index.contains("v135"), "{INDEX} missing v135");
+    assert!(
+        contract.contains("v135 admits a fingerprint-bound terminal-event extension"),
+        "{CONTRACT} missing historical v135 terminal-event boundary"
+    );
     for required in [
         "exact S/F/Q forcing hash",
         "schema-v4 evidence to aggregate custody",

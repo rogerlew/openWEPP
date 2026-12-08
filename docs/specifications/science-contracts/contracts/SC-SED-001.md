@@ -4,7 +4,7 @@ title: Hillslope Erosion Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 63
+contract_version: 64
 producer_scope:
   - Hillslope sediment continuity, detachment/deposition, and transport-capacity surfaces
   - Event erosion boundary payloads consumed by routing/channel domains
@@ -14,7 +14,7 @@ consumer_scope:
   - Comparator and replay consumers using erosion closure and sign-consistency surfaces
   - Adjacent soil/runoff/hydraulics domains providing required coupling inputs
 evidence_level: Static
-last_reviewed: 2026-08-09
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -764,7 +764,30 @@ must include a parser-compatible terminal station below the declared physical
 length and must prove a normalized toe of `1.0` within floating-point
 tolerance.
 
+## Native canopy-response-class amendment (v64)
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1`, the WEPP canopy response is the exact
+area mixture, not a topology-derived representative height.  Require mutually
+exclusive classes `c_j>=0`, `sum c_j=C_union<=1`, each with native
+topology/stratum provenance and a supported mapping to baseline WEPP
+`CANOPYHEIGHT` semantics.  With `h_j>=0 m`, define
+`a(h)=2.941[-expm1(-.34h)]/h` for `h>0`, `a(0)=1`, and
+`CK=1-sum_j c_j*a(h_j)`. This is the class-wise form of
+`K(C,h)=1-(2.941C/h)(1-exp(-.34h))`, Chapter 7 §7.10.2.1 Eq. 7.10.4 and pinned
+`soil.for:940-977`. It preserves the zero-height branch and rounded coefficient
+discontinuity. Mean/max/inverse-fit height, or a class inferred solely from
+overlap/topology, is forbidden; missing supported mapping is `SED-E-064`.
+Current legacy erosion inputs are unchanged and no activation is authorized.
+
+| ID | Requirement | Guard |
+|---|---|---|
+| `INV-SED-018` | CK is exact nonlinear class mixture with class lineage, not `K(C,mean(h))`. | `SED-E-064` |
+
 ## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `SED-NATIVE-V64` | joint authority package | `active` | `flagged-binding-addition` | `INV-SED-018` | dual review | `c_j` fraction, `h_j m`, `CK` fraction; caller supplies supported WEPP height meaning. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
@@ -793,6 +816,7 @@ tolerance.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-08` | `64` | `Codex` | Bounded native nonlinear class-wise WEPP canopy-response CK authority; no activation. |
 | `2026-08-09` | `63` | `Codex` | QA correction: made `TOL-SED-009` the dimensionally valid absolute `1.001e-9 s` threshold enforced by the active erosion guard, replacing the prior seconds-squared relative expression. |
 | `2026-08-09` | `62` | `Codex` | Review correction: added the seconds-dimensional `TOL-SED-009` custody check for rectangular-equivalent duration and removed the erroneous reuse of sediment mass-flux tolerance `TOL-SED-001`. |
 | `2026-08-09` | `61` | `Codex` | Hourly peak-runoff authority closure: replaced the stale analytical/volumetric erosion peak with the source-complete maximum-hour depth rate, bound rectangular-equivalent duration and public area conversion, removed obsolete APPMTH diagnostic obligations, and prohibited synthetic hourly-shape fallback. |

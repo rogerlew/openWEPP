@@ -1,0 +1,13 @@
+{
+  "id": "JOINT-REFREEZE-PAYLOAD-003",
+  "base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
+  "baseline_binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+  "candidate_binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+  "source_manifest_sha256": "5c2bf2e547614bb8c98588dd90c6a17ca37d98ab1a4767f75947f2b7ed797bd2",
+  "candidate_patch_sha256": "787175fd73cd8e722cdfcde2aac014b248bc21e9e12e5f7ceda0ec1e26be9c87",
+  "harness_sha256": "68469774eab9db526247a60b28672a1e98107e81acb20cea60ad2365737c4cac",
+  "reconstructor_sha256": "e0a87c91fd06f6a0fd464e6d9a80499c4718f5431fd0256b905935d315472bc0",
+  "protocol": "One separate correctness pair before five alternating timed process pairs. Exact nonclock whole-result/guard/count equality; independently reconstruct each result with canonical closure tolerances. No numerical or input changes.",
+  "provenance": "Exact binaries and source manifest retained from v2; v3 repairs orchestration ordering and JSON metadata trailer only.",
+  "pairs": 5
+}

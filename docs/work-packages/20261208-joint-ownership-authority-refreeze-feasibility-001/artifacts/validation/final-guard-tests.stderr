@@ -1,0 +1,85 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+────────────
+ Nextest run ID 83ee13e1-1c48-4579-9ef5-41f5366fa206 with nextest profile: default
+    Starting 8 tests across 2 binaries
+        FAIL [   0.006s] (5/8) openwepp::joint_native_enthalpy_authority_contract native_draft_rejects_unselected_zero_snow_creation_regime
+  stdout ───
+
+    running 1 test
+    test native_draft_rejects_unselected_zero_snow_creation_regime ... FAILED
+
+    failures:
+
+    failures:
+        native_draft_rejects_unselected_zero_snow_creation_regime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_draft_rejects_unselected_zero_snow_creation_regime' (472768) panicked at tests/integration/joint_native_enthalpy_authority_contract.rs:102:9:
+    SNOWENERGY lacks zero-ice cold-content guard
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 3 tests still running
+        FAIL [   0.007s] (6/8) openwepp::land_surface_energy_balance_authority_contract schema_sections_test_vectors_and_registry_are_bound
+  stdout ───
+
+    running 1 test
+    test schema_sections_test_vectors_and_registry_are_bound ... FAILED
+
+    failures:
+
+    failures:
+        schema_sections_test_vectors_and_registry_are_bound
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'schema_sections_test_vectors_and_registry_are_bound' (472762) panicked at tests/integration/land_surface_energy_balance_authority_contract.rs:244:13:
+    gap 005 lost AUTHORITY_MISSING
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.467s] 8 tests run: 6 passed, 2 failed, 0 skipped
+        FAIL [   0.006s] (5/8) openwepp::joint_native_enthalpy_authority_contract native_draft_rejects_unselected_zero_snow_creation_regime
+  stdout ───
+
+    running 1 test
+    test native_draft_rejects_unselected_zero_snow_creation_regime ... FAILED
+
+    failures:
+
+    failures:
+        native_draft_rejects_unselected_zero_snow_creation_regime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_draft_rejects_unselected_zero_snow_creation_regime' (472768) panicked at tests/integration/joint_native_enthalpy_authority_contract.rs:102:9:
+    SNOWENERGY lacks zero-ice cold-content guard
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (6/8) openwepp::land_surface_energy_balance_authority_contract schema_sections_test_vectors_and_registry_are_bound
+  stdout ───
+
+    running 1 test
+    test schema_sections_test_vectors_and_registry_are_bound ... FAILED
+
+    failures:
+
+    failures:
+        schema_sections_test_vectors_and_registry_are_bound
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'schema_sections_test_vectors_and_registry_are_bound' (472762) panicked at tests/integration/land_surface_energy_balance_authority_contract.rs:244:13:
+    gap 005 lost AUTHORITY_MISSING
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

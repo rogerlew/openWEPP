@@ -1,0 +1,15 @@
+[package]
+name = "joint-refreeze-payload-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "joint-refreeze-payload-probe"
+path = "src/main.rs"
+
+[dependencies]
+openwepp-hillslope-orchestrator = { path = "../../../../../crates/openwepp-hillslope-orchestrator" }
+serde_json = "1"
+
+[workspace]

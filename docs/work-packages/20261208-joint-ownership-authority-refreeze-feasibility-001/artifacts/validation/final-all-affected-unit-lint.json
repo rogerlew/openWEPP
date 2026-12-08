@@ -1,0 +1,42 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "tools/release/check_sc_unit_compliance.py",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-CLIMATE-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-EVAP-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-LANDSURFACEENERGY-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-SED-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-SOIL-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-VEGETATION-001.md",
+    "--path",
+    "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md"
+  ],
+  "exit": 0,
+  "source_sha256": {
+    "docs/specifications/science-contracts/contracts/SC-CLIMATE-001.md": "78d9f33a602b777d71527621c45022d0ded63d2693c243393e64a2a72263eacc",
+    "docs/specifications/science-contracts/contracts/SC-EVAP-001.md": "ae494e1d3d3e0548e4fc84843a6582dfef81d0b493a334eec17eb26412386f91",
+    "docs/specifications/science-contracts/contracts/SC-LANDSURFACEENERGY-001.md": "51662644198579931a9be0fe2aa09e0c4bd448f0b87e6e65cf55f5b096a1e1c1",
+    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "ec203222ff08f1f81e773835d69d97dd43fe8b7c70b6f468656e1afe9151960b",
+    "docs/specifications/science-contracts/contracts/SC-SED-001.md": "f35a57001a893df67bcf7614600d927b76ec978f47259c00a6966b38953ad76b",
+    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "2ec19b197caf92a074672dd8c354728e68908eb318648e7f34f4e3297f663895",
+    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "b4fa440208a93d0dd32b7ed83cd5b1af53be27c0668cf6022eb69a1e3300d709",
+    "docs/specifications/science-contracts/contracts/SC-SOIL-001.md": "e3d1c117f525ac4da28d2a175e5b8d4f15e76ad5e4f4824b7ce8aedbcd02a355",
+    "docs/specifications/science-contracts/contracts/SC-SUBHYD-001.md": "9716189531586dd6392347ef271cb6cef948da764b1f78286f7bb1c402b95784",
+    "docs/specifications/science-contracts/contracts/SC-VEGETATION-001.md": "5cf75fa988439d24954858daf714e4c9bb57b22c0d2c1c5d560bbcfafb3351a0",
+    "docs/specifications/science-contracts/contracts/SC-WATBAL-001.md": "9336649bb8f0d7bc4df8a869c4819632a68f906de6402e47ad73fbbd3041eb71"
+  }
+}

@@ -4,7 +4,7 @@ title: Soil State and Erodibility Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 30
+contract_version: 31
 producer_scope:
   - Soil-state evolution surfaces (roughness, ridge state, bulk density, porosity)
   - Infiltration-facing conductivity parameter surfaces (effective and saturated conductivity)
@@ -14,7 +14,7 @@ consumer_scope:
   - Percolation and water-balance consumers requiring conductivity and storage-domain consistency
   - Erosion/hydraulics consumers requiring valid interrill/rill erodibility and shear-threshold surfaces
 evidence_level: Static
-last_reviewed: 2026-12-02
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -549,7 +549,60 @@ promotes direct-theta cohort governance back to blocking Level-4 posture.
    fixture obligations, threshold/cardinality controls, and promotion protocol
    evidence must remain mandatory.
 
+## Native finite-volume enthalpy amendment (v31)
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1` only, soil uses the corrected hydrology
+layer grid. Hydrology owns `M=W+I [kg m^-2]`; soil owns `H [J m^-2]` and
+jointly derives `W,I,T`. Require `dz>0`, `0<phi<1`, `c_solid>0 J m^-3 K^-1`,
+`psi_sat>0 m`, `B>0`, and provenance-qualified `k_solid,k_dry>0`.
+`Cdry=dz(1-phi)c_solid`. Below `Tf`,
+`X=Lf(Tf-T)/(g*T*psi_sat)`, `W=min(M,rho_w dz phi X^(-1/B))`; otherwise
+`W=M`, `I=M-W`, and
+`H=Cdry(T-Tf)+Ici(T-Tf)+W[Lf+cw(T-Tf)]`. Invert `[250,320] K` by bisection
+(96 max), bracket `<=1e-10 K`, residual `<=max(1e-6 J m^-2,1e-12 sumabs)`;
+failure is atomic `SOIL-E-031`. `Sr` must be `0..1`; no heave/pore creation.
+
+`G_i=(T_i-T_{i+1})/[dz_i/(2k_i)+dz_{i+1}/(2k_{i+1})]`, bottom `G_N=0`, and
+`H_i+=h(G_{i-1}-G_i)+sumHin-sumHout`. Liquid transfers carry upwind
+`m*h_l(Tdonor)`. Native impedance is
+`Ksat_native=10^(-6 thetaI/phi)Ksat_unfrozen` once; legacy front mapping is
+not used by this model. Current production is unchanged.
+
+Trial mass is `M_next=M+sum(m_in)-sum(m_out)` before enthalpy inversion; reject
+movement beyond liquid/pore capacity. For `M=0`, use `T=Tf+H/Cdry`; below
+freezing compare `log(rho_w dz phi)-log(X)/B` to `log(M)` before exponentiating.
+Initial native state is either compatible `(M,H)` or `(M,T)` on this curve;
+there is no legacy-front conversion. The old frost phase writer is disabled
+only for this native model, with no fallback.
+
+Use `rho_w=1000`, `rho_i=917 kg m^-3`, `g=9.80616 m s^-2`,
+`k_water=.57`, `k_ice=2.29 W m^-1 K^-1`; retain `ci=2106`, `cw=4218`,
+`Lf=333600`. Set `thetaW=W/(rho_w dz)`, `thetaI=I/(rho_i dz)`,
+`Sr=(thetaW+thetaI)/phi`. For `Sr<=1e-7`, `k=k_dry`; otherwise
+`fW=thetaW/(thetaW+thetaI)`,
+`ksat=k_solid^(1-phi)*k_water^(phi*fW)*k_ice^(phi*(1-fW))`,
+`Ke=Sr` below freezing and `max(0,1+log10 Sr)` at/above freezing, then
+`k=k_dry+Ke(ksat-k_dry)`. `Sr>1` is fixed-grid/no-heave typed unsupported.
+The conductive admission is `h<=.5 min_a(Cdry_a/sum_incident K_ab)` with
+`K=1/resistance`; the minimum is over both declared litter and soil control
+volumes, zero sums omitted, plus existing 60-s and snow bounds.
+
+| ID | Guard |
+|---|---|
+| `INV-SOIL-031` | shared-grid inversion and internal-G cancellation; `SOIL-E-031` |
+| `OBL-SOIL-P-023` | hydrology supplies actual liquid receipts and consumes native impedance; HOLD |
+
+### Native input and guard map
+
+`dz,phi,c_solid,psi_sat,B,k_solid,k_dry` are caller inputs with the domains
+stated above and layer basis; `M,H` are typed state. Unbracketed inversion,
+nonconvergence, nonfinite input, `Sr>1`, or old-front mutation is `SOIL-E-031`.
+
 ## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `SOIL-NATIVE-V31` | Niu & Yang (2006) Eq. 3--4; CLM 5 Table 2.2.7 and 6.52/6.76/6.78/6.83/6.84 | `active` | `flagged-binding-addition` | `INV-SOIL-031, OBL-SOIL-P-023` | dual review | Fixed hydrology grid, no heave; native-only. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|

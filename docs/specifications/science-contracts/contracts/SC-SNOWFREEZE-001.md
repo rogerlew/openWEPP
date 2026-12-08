@@ -4,7 +4,7 @@ title: Snow and Freeze Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 138
+contract_version: 139
 producer_scope:
   - Winter precipitation phase partition surfaces (rain vs snow)
   - Snowpack depth/density/water-equivalent state surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Infiltration/runoff partition consumers affected by frozen-soil state
   - Soil/erosion coupling consumers requiring freeze-thaw context
 evidence_level: static
-last_reviewed: 2026-08-07
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -3968,7 +3968,70 @@ observation corpora. They are evaluation bands, not calibration objectives; the
 Policy B analog only when residuals are attributed and bounded and full
 no-regression/conservation gates pass; zero residual closure is not required.
 
+## Native enthalpy cross-owner amendment (v139)
+
+Historical v135 admits a fingerprint-bound terminal-event extension with
+schema-v8 snow-side closure; it remains production/cutover held outside this
+bounded native receipt amendment.
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1` only, ground-snow is the sole snow
+mass/phase owner and supplies, at each immutable trial/event boundary,
+`(mass,phase,total_enthalpy,caloric_model_id,donor_temperature,lineage)` plus
+distinct `Q_unallocated` (`kg m^-2`, `J m^-2`, `J m^-2`).  The recipient
+credits supplied signed enthalpy exactly; it never derives a replacement from
+temperature.  At terminal, material liquid and `Q_unallocated` are transferred
+once, snow is atomically removed, receiving boundaries rebuild, and only the
+remaining time advances.  Reverse solid receipts are required for refreeze.
+
+The paired soil thermal receiver supplies actual trial `T1,k1,dz1` and accepts
+`+G_l_to_soil dt` exactly when native litter debits it; it retains its own
+thermal/frost law.  In this model only, legacy `canhgt`/`surtmp` derived
+surface-flux forcing is replaced by the solved canopy/litter receipt; legacy
+paths are unchanged. Missing recipient, duplicate lineage, nonfinite or
+unknown caloric identity, uncancelled pair, or a residual cold content at zero
+ice is `SNOWFREEZE-E-139`, atomic no-mutation. Default activation is prohibited.
+
+This is draft cross-owner text only. The continuous zero-ground-snow
+fractional-cover/thin-snow regime is unresolved; source-first chronology,
+binary full-cover clipping, epsilon mass, and rejected-terminal phase
+projection are prohibited pending a later canonical selection.
+
+| ID | Requirement | Guard |
+|---|---|---|
+| `INV-SNOWFREEZE-102` | Terminal material enthalpy and unallocated energy have separate exact-once receivers. | `SNOWFREEZE-E-139` |
+| `INV-SNOWFREEZE-103` | Native snow creation/absence distinguishes valid discrete packets from unresolved continuous zero-snow forcing; rejected proposals cannot publish a phase projection. | `SNOWFREEZE-E-140` |
+| `OBL-SNOWFREEZE-P-075` | Soil/litter paired trial receipt is equal/opposite and native-only replaces legacy canopy-height surface forcing. | `SNOWFREEZE-E-139` |
+
 ## Binding Exposure Index
+
+### Native soil and snow adapter (v139)
+
+Native snow couples to `SC-SOIL-001#INV-SOIL-031`: SOIL owns shared-grid
+`M,H -> W,I,T` inversion/update and native `Ksat` ice impedance once; old front
+writers/canhgt surface forcing do not act in this model. Snow material uses
+actual active-inventory `h_i=-Qcc_active/Mice_active` only when
+`Mice_active>0`. At zero active ice, do not evaluate this division or an absent
+ice temperature/vapor flux; positive active cold content is invalid. Retain
+the discrete-receipt and continuous-creation guards of `SC-SNOWENERGY-001`.
+Liquid at `Tf` uses
+`h_l=Lf`. On precipitation, first credit actual snow material then add only
+`H_packet-H_material` thermal increment. Thus rain at `Tf` adds `Lf*m` liquid
+material and zero sensible increment; no `Lf` double debit exists. Stage-3
+`Qcc` state retains its constant `2100 J kg^-1 K^-1` representation.
+
+Common-air vapor uses `E=rho*g_ground(qsat_ice(Tsnow)-qcan)` and
+`H=rho*cp_air*g_ground(Tsnow-Tcan)`. Sublimation removes material
+`m*h_i` and thermal `m(hv(Tsnow)-h_i)`; deposition is the exact reverse using
+`hv(Tcan)`. No old `LsE` is added. Climate packets are exclusively
+`SC-CLIMATE-001#INV-CLIMATE-019` receipts.
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `SNOWFREEZE-NATIVE-V139` | joint authority package | `draft` | `flagged-binding-addition` | `INV-SNOWFREEZE-102, INV-SNOWFREEZE-103, OBL-SNOWFREEZE-P-075` | dual review | Draft packet text; continuous zero-snow regime blocks native implementation/activation. |
+
+Alias map: `SnowMaterialReceipt.{m,H,T_donor,caloric_model_id,lineage}` is
+`kg m^-2,J m^-2,K,enum,identity`; `Q_unallocated` is signed `J m^-2` and never
+water. Required receiver inputs `T1,k1,dz1` are finite positive-domain fields.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
@@ -4007,6 +4070,7 @@ no-regression/conservation gates pass; zero residual closure is not required.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-08` | `139` | `Codex` | Bounded native terminal/material and paired soil-thermal receipt authority; no activation. |
 | `2026-12-02` | `138` | `Codex` | Bounded dual-review acceptance clears only the six completed BEI review gates; all evaluator-only, authority, physics, production, persistence, terminal, and cutover holds remain. |
 | `2026-12-01` | `137` | `Codex` | COMPATFROST01 amendment limits the compatibility `ksflag=0` FROSTN suppression to the explicit V9002, declared-and-observed single-OFE/lane, default-no-operation, exact-zero initial frozen-state, SCON-override-absent conjunction. WINTER/snow remains active; no portable parser rule, geometry/state mutation, or broader compatibility change is authorized. The Binding Exposure Index records only local `INV`/`OBL` identifiers; its notes retain the external SNOWENERGY dependency and persistent/terminal tolerance authorities. |
 | `2026-12-01` | `136` | `Codex` | Record scoped FRSOIL scalar-envelope supersession and exact plant selector provenance; add P-074 single-OFE entry-time location receipt custody, preserving separate geometry/equivalence requirements. |

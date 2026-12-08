@@ -9,7 +9,6 @@ use openwepp_hillslope_orchestrator::{
 const CONTRACT: &str = "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md";
 const ENERGY_CONTRACT: &str =
     "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md";
-const INDEX: &str = "docs/specifications/science-contracts/index.md";
 const PACKAGE: &str = "docs/work-packages/20260806-snow-stage3-turbulent-carrier-lineage-and-operator-reconciliation-001/package.md";
 const PROTOCOL: &str = "docs/work-packages/20260806-snow-stage3-turbulent-carrier-lineage-and-operator-reconciliation-001/artifacts/protocol-freeze.json";
 const PLAUSIBILITY_PACKAGE: &str = "docs/work-packages/20260807-snow-stage3-evolving-state-carrier-plausibility-reconciliation-001/package.md";
@@ -246,7 +245,7 @@ fn v130_retains_additive_default_off_operator_reconciliation() {
     let contract = read(CONTRACT);
 
     for required in [
-        "contract_version: 138",
+        "contract_version: 139",
         "REF-SNOWFREEZE-STAGE3-OPERATOR-RECONCILIATION",
         "INV-SNOWFREEZE-096",
         "OBL-SNOWFREEZE-P-069",
@@ -285,7 +284,6 @@ fn v130_retains_exact_tuple_lineage_and_independent_reconstruction() {
 #[test]
 fn v130_retains_production_and_claim_holds() {
     let contract = read(CONTRACT);
-    let index = read(INDEX);
 
     for required in [
         "no result may change equations, constants, thresholds, defaults, ownership, state, ledgers, fixtures, observations, or public outputs",
@@ -295,8 +293,13 @@ fn v130_retains_production_and_claim_holds() {
     ] {
         assert!(contract.contains(required), "{CONTRACT} missing {required}");
     }
-    for required in ["v135", "schema-v8", "production", "cutover"] {
-        assert!(index.contains(required), "{INDEX} missing {required}");
+    for required in [
+        "v135 admits a fingerprint-bound terminal-event extension",
+        "schema-v8",
+        "production",
+        "cutover",
+    ] {
+        assert!(contract.contains(required), "{CONTRACT} missing {required}");
     }
 }
 
@@ -555,7 +558,7 @@ fn v131_binds_raw_opportunity_separately_from_bounded_transfer() {
     assert_v131_normative_sections(&snow, &energy);
 
     for required in [
-        "contract_version: 138",
+        "contract_version: 139",
         "INV-SNOWFREEZE-098",
         "OBL-SNOWFREEZE-P-071",
         "OBL-SNOWFREEZE-C-013",
@@ -567,7 +570,7 @@ fn v131_binds_raw_opportunity_separately_from_bounded_transfer() {
         assert!(snow.contains(required), "{CONTRACT} missing {required}");
     }
     for required in [
-        "contract_version: 13",
+        "contract_version: 14",
         "`m_v,raw`",
         "Signed bounded vapor transfer",
         "INV-SNOWENERGY-032",
@@ -708,7 +711,6 @@ fn v131_retains_fail_closed_authority_gaps_and_protected_boundaries() {
     let snow = read(CONTRACT);
     let energy = read(ENERGY_CONTRACT);
     let package = read(PLAUSIBILITY_PACKAGE);
-    let index = read(INDEX);
 
     for required in [
         "GRIDMET/CLI wind custody",
@@ -723,6 +725,6 @@ fn v131_retains_fail_closed_authority_gaps_and_protected_boundaries() {
     assert!(energy.contains("makes no production correction"));
     assert!(package.contains("Quantify an isolated consequence only if"));
     assert!(package.contains("otherwise record implementation/reference parity"));
-    assert!(index.contains("v135 admits a fingerprint-bound terminal-event extension"));
-    assert!(index.contains("v12 admits evaluation-only shallow-pack enthalpy"));
+    assert!(snow.contains("v135 admits a fingerprint-bound terminal-event extension"));
+    assert!(energy.contains("v12 admits evaluation-only shallow-pack enthalpy"));
 }

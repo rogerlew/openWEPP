@@ -1,0 +1,16 @@
+{
+  "id": "JOINT-REFREEZE-PAYLOAD-001",
+  "source_base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
+  "claim": "payload-elision feasibility only; no allocation-dominance or deployability claim",
+  "baseline_binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+  "candidate_binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+  "pairs": 5,
+  "order": "alternating baseline/candidate by pair",
+  "predicate": "exact non-clock experiment regression equality for complete public day results, interval ledgers, trial counts, and typed pressure-guard discriminant; not a production continuous-state acceptance criterion",
+  "counts": {"control_intervals": 24, "accepted_trials": 76765, "rejected_trials": 33},
+  "source_hashes": {
+    "probe": "75095738b5ef932d080483b96057ea612be4585c3ebe132e40f1deccbecff8a3",
+    "runner": "c097becb4cf7ab0ede5758616be9d33daafd52814cb4eefe312768043a472562",
+    "carrier_candidate": "f406726ffacd2c51491e7061d67a602a91c8bec93e0000f92bb348b20a58410a"
+  }
+}

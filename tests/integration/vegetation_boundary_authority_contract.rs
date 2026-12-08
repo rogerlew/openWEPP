@@ -187,7 +187,7 @@ fn canonical_schema_and_registry_entry_are_bound() {
         "## Tolerance and Numeric Notes",
         "## Calibration and Identifiability",
         "## Test-Vector Obligations",
-        "## Binding Exposure Index",
+        "## Revision 6 — `OPENWEPP_NATIVE_C3_ENTHALPY_V1` joint amendment",
         "## Gap Register and Promotability Labels",
         "## Change Log",
     ] {
@@ -207,10 +207,10 @@ fn canonical_schema_and_registry_entry_are_bound() {
         .find(|line| line.starts_with("| `SC-VEGETATION-001` |"))
         .expect("SC-VEGETATION-001 registry row");
     for field in [
-        "| `approved` | `active` |",
+        "| `in_review` | `draft` |",
         "| `docs/specifications/science-contracts/contracts/SC-VEGETATION-001.md` |",
-        "| `static` | `2026-08-11` |",
-        "OPENWEPP_C3_WOODY_V1",
+        "| `static` | `2026-12-08` |",
+        "OPENWEPP_NATIVE_C3_ENTHALPY_V1",
     ] {
         assert!(registry_row.contains(field), "registry row missing {field}");
     }
@@ -399,7 +399,7 @@ fn canonical_authority_and_test_vector_references_resolve() {
     let vectors = section(
         &contract,
         "## Test-Vector Obligations",
-        "## Binding Exposure Index",
+        "## Revision 6 — `OPENWEPP_NATIVE_C3_ENTHALPY_V1` joint amendment",
     );
 
     for reference in identifiers(invariants, "REF-") {
@@ -633,12 +633,13 @@ fn coupled_c3_model_stack_and_biogeochemistry_boundary_are_admitted() {
     ));
 
     for required in [
-        "contract_version: 5",
+        "contract_version: 6",
         "OPENWEPP_C3_WOODY_V1",
         "FvCB--Medlyn",
         "LAI=leaf_C*SLA",
         "INV-VEGETATION-062",
         "INV-VEGETATION-072",
+        "INV-VEGETATION-073",
         "science_implementation_status = NOT_IMPLEMENTED",
         "003107043e8eb5bda6d9d6476e3ea01690815e3280ac98daf169317ce4d09157",
     ] {

@@ -1,0 +1,125 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+────────────
+ Nextest run ID 06ede155-a246-4912-820f-401314b3c4a7 with nextest profile: full
+    Starting 2538 tests across 217 binaries (38 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   9.786s] (  90/2538) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 9.78s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (482079) panicked at tests/integration/assurance_v2_source_contract.rs:464:52:
+    bind result socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+        FAIL [   0.006s] ( 375/2538) openwepp::hphys0319_fixed_baseline_stmtim_observe_contract hphys0319_contract_authority_is_registered
+  stdout ───
+
+    running 1 test
+    test hphys0319_contract_authority_is_registered ... FAILED
+
+    failures:
+
+    failures:
+        hphys0319_contract_authority_is_registered
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0319_contract_authority_is_registered' (567958) panicked at tests/integration/hphys0319_fixed_baseline_stmtim_observe_contract.rs:12:5:
+    missing required token: contract_version: 22
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 381/2538) openwepp::hphys0320_stmtim_start_time_source_line_contract hphys0320_contract_authority_is_registered
+  stdout ───
+
+    running 1 test
+    test hphys0320_contract_authority_is_registered ... FAILED
+
+    failures:
+
+    failures:
+        hphys0320_contract_authority_is_registered
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0320_contract_authority_is_registered' (567970) panicked at tests/integration/hphys0320_stmtim_start_time_source_line_contract.rs:12:5:
+    missing required token: contract_version: 22
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 679.125s] 2538 tests run: 2535 passed (3 slow), 3 failed, 38 skipped
+        FAIL [   9.786s] (  90/2538) openwepp::assurance_v2_source_contract paths_symlinks_and_special_entries_fail_closed
+  stdout ───
+
+    running 1 test
+    test paths_symlinks_and_special_entries_fail_closed ... FAILED
+
+    failures:
+
+    failures:
+        paths_symlinks_and_special_entries_fail_closed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 9.78s
+
+  stderr ───
+
+    thread 'paths_symlinks_and_special_entries_fail_closed' (482079) panicked at tests/integration/assurance_v2_source_contract.rs:464:52:
+    bind result socket: Error { kind: InvalidInput, message: "path must be shorter than SUN_LEN" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 375/2538) openwepp::hphys0319_fixed_baseline_stmtim_observe_contract hphys0319_contract_authority_is_registered
+  stdout ───
+
+    running 1 test
+    test hphys0319_contract_authority_is_registered ... FAILED
+
+    failures:
+
+    failures:
+        hphys0319_contract_authority_is_registered
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0319_contract_authority_is_registered' (567958) panicked at tests/integration/hphys0319_fixed_baseline_stmtim_observe_contract.rs:12:5:
+    missing required token: contract_version: 22
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.006s] ( 381/2538) openwepp::hphys0320_stmtim_start_time_source_line_contract hphys0320_contract_authority_is_registered
+  stdout ───
+
+    running 1 test
+    test hphys0320_contract_authority_is_registered ... FAILED
+
+    failures:
+
+    failures:
+        hphys0320_contract_authority_is_registered
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hphys0320_contract_authority_is_registered' (567970) panicked at tests/integration/hphys0320_stmtim_start_time_source_line_contract.rs:12:5:
+    missing required token: contract_version: 22
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

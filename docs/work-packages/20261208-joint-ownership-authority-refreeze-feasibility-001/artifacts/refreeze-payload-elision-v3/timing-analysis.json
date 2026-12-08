@@ -1,0 +1,22 @@
+{
+  "baseline": {
+    "n": 5,
+    "control_wall_median_ms": 87.972025,
+    "event_wall_median_ms": 0.055144,
+    "combined_child_cpu_median_ms": 89.822,
+    "control_wall_range_ms": [
+      86.129554,
+      92.372238
+    ]
+  },
+  "candidate": {
+    "n": 5,
+    "control_wall_median_ms": 87.700027,
+    "event_wall_median_ms": 0.033556,
+    "combined_child_cpu_median_ms": 89.87599999999999,
+    "control_wall_range_ms": [
+      86.885486,
+      92.046968
+    ]
+  }
+}

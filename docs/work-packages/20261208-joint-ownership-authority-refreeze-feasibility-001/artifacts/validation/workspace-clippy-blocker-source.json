@@ -1,0 +1,9 @@
+{
+  "path": "tests/integration/frozen_startup_grid_contract.rs",
+  "base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
+  "base_sha256": "c98f1e7463ba78d2a854bb4674dc584ee5f19e43c9fc6d9aa905727a2f11c125",
+  "current_sha256": "c98f1e7463ba78d2a854bb4674dc584ee5f19e43c9fc6d9aa905727a2f11c125",
+  "identical": true,
+  "baseline_command_rerun": false,
+  "claim": "Current workspace lint failed on 24 diagnostics in unchanged test source; no inheritance waiver or global lint PASS."
+}

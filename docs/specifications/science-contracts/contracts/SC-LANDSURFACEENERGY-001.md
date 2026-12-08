@@ -4,14 +4,14 @@ title: Land-Surface Energy-Balance Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + land-surface-energy/hydrology reviewer
-contract_version: 2
+contract_version: 3
 producer_scope:
   - Future snow-free land-surface energy control-volume evaluator
   - Future post-snow receiving-surface evaluator after an atomic handoff cutover
 consumer_scope:
   - Future soil-heat/frost boundary, evaporation, infiltration/runoff, and surface-water ledgers
 evidence_level: static
-last_reviewed: 2026-08-08
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -361,7 +361,118 @@ invalid Kelvin/log/roughness/resistance domains, negative storage, duplicate
 lineage, wrong branch priority, and every censored schema-v8 terminal payload.
 Real-consumer proof remains intentionally unsatisfied in version 1.
 
+## Revision 3 — native enthalpy receiving-floor amendment
+
+### Scope, precedence, and supplied receipt
+
+Revision 3 is the receiving-floor portion of `OPENWEPP_NATIVE_C3_ENTHALPY_V1`.
+It is a draft candidate admission only: the continuous zero-ground-snow
+boundary is unresolved, so no native implementation/default activation or
+source-first/full-cover/epsilon-mass construction is authorized.
+It changes neither current-production nor legacy paths. It replaces the v1
+universal terminal-payload censor only for the atomic native packet defined
+here and in `SC-SNOWENERGY-001`; old schema-v8 JSON remains historical and
+prohibited elsewhere. It is default-off and `NOT_IMPLEMENTED`.
+
+Every cross-owner material receipt is `(m,phase,H,caloric_model_id,T_donor,
+lineage)`, with `m>=0 kg m^-2` and signed `H J m^-2`. A receiver credits the
+supplied `H` exactly and identifies its caloric model; it must not recompute
+enthalpy from donor temperature. Missing, duplicate, nonfinite, wrong-basis,
+or unknown/unsupported caloric identities fail `LSEB-E-022` before mutation.
+
+### Declared litter floor and soil/snow interfaces
+
+The native floor is one persistent homogeneous litter bucket per tile. Require
+`0.01<=dz_l<=0.10 m`, `rho_ld>0 kg m^-3`, `c_ld>0 J kg^-1 K^-1`, declared
+optics/emissivity, receiving soil `k1>0 W m^-1 K^-1`, `dz1>0 m`, and trial
+`T1`; source defaults are never inserted. Let `B=rho_w*.12*dz_l`,
+`rho_w=1000 kg m^-3`, `Cdry=dz_l*rho_ld*c_ld`, and require `W+I<=B`.
+State is `(W,I,T_l,H_l)` with
+`H_l=Cdry(T_l-T_f)+Ih_i(T_l)+Wh_l(T_l)`, inverted by the wet-store phase
+intervals but denominators `Cdry+c_iM` or `Cdry+c_wM`; `M=0` retains `Cdry`.
+Its normative material-energy balance is
+`dH_l/dt=Q_SW,l+Q_LW,l-H_sens,l-G_l_to_soil+sum_in(mdot*h_donor)-sum_out(mdot*h_donor)`;
+under snow replace exposed radiative/turbulent terms by the snow basal receipt.
+Vapor has exactly the material-enthalpy term specified below, never a second
+latent-energy debit.  Advance `W,I,H_l` conservatively, then invert phase and
+temperature; no quasi-steady litter-temperature residual is admitted.
+
+`k_l=.1+.03W/(rho_w dz_l) W m^-1 K^-1` and
+`G_l_to_soil=(T_l-T1)/(dz_l/k_l+dz1/k1) W m^-2`. This is positive outward
+from litter, unlike the historical LSE `G` convention which is positive into
+the floor: `G_old=-G_l_to_soil`. The floor ledger debits
+`G_l_to_soil*dt` and `SC-SOIL-001#INV-SOIL-031`, the sole native
+thermal/phase mutator—credits
+`+G_l_to_soil*dt` in the same atomic trial. Under snow,
+litter takes snow basal heat instead of exposed SW/LW/sensible/vapor while the
+soil interface continues. Diagnostic temperature or discarded heat is invalid.
+
+Set `p=I/(I+W)` (empty: one below `T_f`, zero otherwise), `phi_l=1-p`,
+`phi_i=p`, `theta_l=W/(B-I)` if `B>I` (zero otherwise), `theta_i=I/B`, and
+`h_phase=.5[1-cos(pi*theta_phase)]`. With phase-specific
+Murphy--Koop `q_s`, use `e(q,h)=h*q_s-qcan` below `h*q_s`, zero in the
+intermediate interval, and `q_s-qcan` above `q_s`; `E_phase=rho*g_ground*
+phi_phase*e`. Incoming vapor brings `h_v(Tcan)` then equilibrates. No capillary
+rise or soil evaporation is admitted through continuous litter.
+
+`D_total=max(W+I-B,0)` is interval mass: `D_l=min(W,D_total)` drains liquid
+and `D_i=D_total-D_l` sends solid excess with its actual `H` to ground-solid
+owner. Hydrology alone partitions liquid `D_l=F_inf+F_runoff`,
+both nonnegative, with paired advected `F*h_l(T_l)`; it creates neither pond
+nor infiltration law. Unroutable excess is `LSEB-E-023`.
+
+### Terminal chronology and numeric admission
+
+At localized snow terminal: freeze ledger; export actual liquid with actual
+`H`; export distinct non-material `Q_unallocated`; atomically remove snow;
+rebuild boundary; then integrate only remaining time. At `T_f`,
+`H_material=L_f*M_terminal`; positive unallocated energy with no liquid goes
+once to the actual thermal receiver. No automatic infiltration/replayed snow
+flux; reverse solid packets are mandatory for refreeze/solid overflow.
+
+Use the shared conservative first-order step-doubling method of
+`SC-VEGETATION-001` revision 6: compare each owner phase mass, enthalpy and
+cumulative external mass/energy with `a_mass=1e-9 kg m^-2`,
+`a_energy=1e-6 J m^-2`; max 60 s step, min `1e-9 s`, 64 rejection failure.
+Solver, closure, and event tolerances are distinct.
+
+### Added invariants and obligations
+
+| ID | Binding requirement | Guard |
+|---|---|---|
+| `INV-LANDSURFACEENERGY-044` | Inter-owner receipts preserve supplied signed enthalpy and lineage exactly once across caloric models. | `LSEB-E-022` |
+| `INV-LANDSURFACEENERGY-045` | Litter/soil conductive energy is equal/opposite; floor storage, phase and drainage close independently. | `LSEB-E-024` |
+| `INV-LANDSURFACEENERGY-046` | Terminal material enthalpy and unallocated energy have distinct exactly-once receivers. | `LSEB-E-025` |
+| `OBL-LANDSURFACEENERGY-P-005` | Future implementation independently reconstructs floor, soil, terminal/refreeze receipt, and remaining-time chronology. | promotion HOLD |
+| `OBL-LANDSURFACEENERGY-P-006` | Do not integrate a native ground-snow creation/cover/thermal branch until the continuous zero-snow regime is canonically selected. | promotion HOLD |
+
 ## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `LSE-NATIVE-ENTHALPY-V3` | `20261208-joint-ownership-authority-refreeze-feasibility-001` | `draft` | `flagged-binding-addition` | `INV-LANDSURFACEENERGY-044, INV-LANDSURFACEENERGY-045, INV-LANDSURFACEENERGY-046, OBL-LANDSURFACEENERGY-P-005, OBL-LANDSURFACEENERGY-P-006` | dual review | Candidate packet/floor text; continuous zero-snow regime blocks implementation/activation. |
+
+### Native receipt alias and input map
+
+| Canonical symbol | Units/domain | Producer -> consumer | Alias/conversion |
+|---|---|---|---|
+| `m, W, I, D_total, D_l, D_i, F_inf, F_runoff` | finite `kg m^-2`, tile basis; masses nonnegative | LSE -> snow/hydrology | typed `AreaMass`; named depth-to-area-mass only |
+| `H, H_l, Q_unallocated` | finite signed `J m^-2`, tile basis | donor -> receiver | typed `AreaEnergy`; receipt `H` is never recalculated from `T_donor` |
+| `T_l,T_donor` | finite `K`, 250..320 where applicable | LSE -> receiver | typed temperature; `T_donor` provenance only |
+| `caloric_model_id,lineage,phase` | enumerated identity | donor -> receiver | no scalar conversion; unknown identity hard-fails |
+| `B,Cdry,k_l,G_l_to_soil` | `kg m^-2`, `J m^-2 K^-1`, `W m^-1 K^-1`, `W m^-2` | residue/soil -> LSE | `G_old=-G_l_to_soil`; no publication |
+
+Native required caller fields are litter geometry/optics, `rho_ld,c_ld,k1,dz1,T1`,
+ground SW/LW optics and forcing; all are finite, declared, and fail closed when
+missing. No runtime registry entry/publication is authorized before implementation.
+
+### Native invariant guard map
+
+| Invariant | Enforcement | Failure |
+|---|---|---|
+| `INV-LANDSURFACEENERGY-044` | packet validator | `LSEB-E-022`, atomic rollback |
+| `INV-LANDSURFACEENERGY-045` | paired energy reconstruction | `LSEB-E-024`, promotion HOLD |
+| `INV-LANDSURFACEENERGY-046` | terminal receiver ledger | `LSEB-E-025`, promotion HOLD |
 
 No addendum or provenance sidecar predates version 1. Package evidence is
 non-authoritative and introduces no separate binding entry.
@@ -370,14 +481,15 @@ non-authoritative and introduces no separate binding entry.
 
 | Gap ID | Gap | Required closure | Label |
 |---|---|---|---|
-| `GAP-LANDSURFACEENERGY-001` | No top-down complete snow-free surface-temperature and coupled energy-storage algorithm has been admitted. | Canonical literature/baseline authority, equations, domains, parameters, and independent review. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
-| `GAP-LANDSURFACEENERGY-002` | Sensible, latent, ground, precipitation/runon/infiltration/runoff advection, and storage constitutive families are not jointly authorized for this control volume. | Admit each family and liquid enthalpy/reference-state convention without duplicating adjacent owners. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
-| `GAP-LANDSURFACEENERGY-003` | `L_v(T_s)`, heat capacity/storage, roughness/resistance, substrate, and closure tolerances lack complete LSE-specific authority. | Fixed provenance, domains, unit registry, typed guards, and tests. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
+| `GAP-LANDSURFACEENERGY-001` | Outside the bounded native-enthlapy revision-3 domain, no top-down complete snow-free surface-temperature and coupled energy-storage algorithm is admitted. | Canonical literature/baseline authority, equations, domains, parameters, and independent review. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
+| `GAP-LANDSURFACEENERGY-002` | Outside revision-3 declared receipts/floor domain, constitutive families are not jointly authorized for this control volume. | Admit each family and liquid enthalpy/reference-state convention without duplicating adjacent owners. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
+| `GAP-LANDSURFACEENERGY-003` | Outside revision-3 selected caloric/substrate domain, LSE-specific constitutive families and tolerances remain incomplete. | Fixed provenance, domains, unit registry, typed guards, and tests. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
 | `GAP-LANDSURFACEENERGY-004` | No first-class runtime state, ledger, domain error, scheduler span, or real downstream consumer exists. | Later scoped implementation plus real-consumer proof. | `IMPLEMENTATION_MISSING`, `NON_PROMOTABLE` |
-| `GAP-LANDSURFACEENERGY-005` | Schema-v8 snow terminal liquid, energy, and remaining time are censored. | Atomic two-contract cutover with exact-one custody, rollback/defaults, and receiving-surface closure. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
+| `GAP-LANDSURFACEENERGY-005` | Historical schema-v8 paths censor terminal payloads. Revision 3 drafts a bounded native receipt; continuous zero-snow authority and joint review remain unresolved, and all current paths remain censored. | Complete joint authority before native implementation and atomic cutover proof. | `AUTHORITY_MISSING`, `IMPLEMENTATION_MISSING`, `NON_PROMOTABLE` |
 | `GAP-LANDSURFACEENERGY-006` | Legacy daily ET neglects/approximates soil heat and frost accepts rather than solves `surtmp`; neither is complete LSE authority. | Do not generalize these routines; obtain explicit surface authority. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
+| `GAP-LANDSURFACEENERGY-007` | Continuous zero-ground-snow cover/thermal boundary is unresolved. | Canonical fractional-cover/thin-snow model selection and independent review. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
 
-The first safe later implementation slice is a default-off, snow-free-only
+The historical v1 first safe later implementation slice is a default-off, snow-free-only
 typed request/state/component-ledger/result using only admitted operands,
 explicit duration, atomic validation, and an independent internal ledger
 consumer. It must reject snow and terminal handoffs and must not mutate ET,
@@ -389,4 +501,5 @@ production coupling requires later authority and a real process consumer.
 | Date | Version | Author | Change |
 |---|---:|---|---|
 | 2026-08-08 | 2 | Codex | VEGETATION-BOUNDARY-AUTHORITY amendment: separated canopy/ground/litter/snow/soil radiation lineage and bound actual transpiration to one independently reconstructed latent-energy debit without admitting constitutive physics. |
+| 2026-12-08 | 3 | Codex | Added bounded native enthalpy receiving-floor authority: cross-caloric signed receipts, persistent litter phase/thermal state, soil equal/opposite heat receipt, and atomic terminal material/unallocated-energy chronology. No production/legacy activation. |
 | 2026-08-08 | 1 | Codex | Initial control-volume, custody, conservation, ownership, guard, test-vector, and non-promotable authority-gap contract. |

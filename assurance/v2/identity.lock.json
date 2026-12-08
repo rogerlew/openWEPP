@@ -7,7 +7,7 @@
     "base_ref": "15763d7f6d5d4125333d9b7583424c714f5f5ea4",
     "legacy_catalog_sha256": "063bfb0d3b63b1aa5abccdf877e97ffd3fa447b08458aced723963e8461c3a64"
   },
-  "previous_generation_id": "0cb6a7f11708c6f592c003ae31b8264000e9ea82191b8a5ba7f8807712c32d2d",
+  "previous_generation_id": "41c019f238f2e777c6fc4fdd38c46a0094a41c16b5f104131e70efe7ffcd279b",
   "sources": {
     "assurance/v2/README.md": "44a10480c37ac73435885bad01d26688bcd8da43c749991a21fd68ac00bd5942",
     "assurance/v2/catalog.yaml": "1289473939310b18a3a0ef1c14a6947a02aa5e6bac3a590ac66017f2a7877311",
@@ -69,9 +69,9 @@
     "docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md": "97ee00e87df4a87221aa34fc1f44c77176f43922bcfac96c69d4b6de8e230d60",
     "docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md": "752c834592654cf0b7017a46dc82b5b6483e0c3a5b3279dffe77a5e71e5b027d",
     "docs/specifications/science-contracts/contracts/SC-PLANT-001.md": "d5219f96b69e5780279e1a6db62265b1821429f64d34e062b732a5516ab0e40f",
-    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "f8c776bb3593bfff2b0a1c9f33b4e6dfafa9a507828437e2e06fc53d318ab73f",
-    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67",
-    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "f2e489e126d8c638851f36517354baba489170ba3e3b1c649615afefde1ce930",
+    "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md": "ec203222ff08f1f81e773835d69d97dd43fe8b7c70b6f468656e1afe9151960b",
+    "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md": "dc8e17fdc9be146ca6a2b5aa614ab7485a03a5271a97766aec565282d64eedc5",
+    "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md": "7f1d40324d46eaec235ef25a3ab5bbc7d6709391c7dd6c17765919a173627f20",
     "docs/work-packages/20260625-snowfrost-fidelity-i0-non-snotel-rubric-baseline-001/artifacts/non_snotel_rubric_baseline.json": "b3806ced25cf01eb4c7558eee8e9d7f3f486633aa708e93dbe63b115e76a8930",
     "docs/work-packages/20260627-snowdensity-10-3-5b-hourly-partition-jennings-validation-001/artifacts/jennings-validation-report.json": "f5d261379f2aaed862a4ad6734e76e3d8123f56df46ca7739fa2fab86c2d6ef8",
     "docs/work-packages/20260628-snowdensity-10-3-19-harder-pomeroy-default-activation-001/artifacts/harder-pomeroy-default-activation.json": "f511c11d73b2a0b03cb7ef8f573ddc9309ffd336f2790cd1218514a74565747a",
@@ -134,8 +134,8 @@
   },
   "review_locks": {
     "assurance/v2/reports/linear-groundwater-reservoir-recurrence/review.lock.json": "ac2dc30278685b4e3dc6e50b49dcf0960ffe1eaaa10bef29a335e4d455d71b31",
-    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "e23daf794792005dd8316441474634fb734ae3936598bc5309e3a40ed0ea68ad",
-    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "40f33db7316a7dd0b4538c7244d8998ea8830b75f8aff8c09b9047da8d388b71"
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "550cc56d69cc335f29cc006060ada64ef19a026c8a1d81baaa400be3c3d0a963",
+    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json": "4292f2313f7f007eac7ab1621fd0bcced715bcac4e383f037917540d00b48b51"
   },
-  "generation_id": "bc7a0a70bd39e88ceb79d32ec7b1fcd4abc0e581c503600dc80ea4f2be397fa8"
+  "generation_id": "0068b4ca1be323b0dbf046507e4c0f6de125f86f58baa3a3730d75438f5ec2fd"
 }

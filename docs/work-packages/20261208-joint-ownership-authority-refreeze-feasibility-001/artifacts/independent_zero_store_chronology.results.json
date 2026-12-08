@@ -1,0 +1,110 @@
+{
+  "artifact_role": "independent reviewer poison calculation; not production implementation",
+  "continuous_unload_bound": {
+    "bounded_actual_unload_kg_m2": 1.0,
+    "initial_ice_kg_m2": 1.0,
+    "inventory_exhaustion_time_s": 0.5,
+    "raw_integrated_unload_kg_m2": 2.0,
+    "requires_explicit_event_or_support_witness_not_silent_clip": true
+  },
+  "creation_boundary": {
+    "enthalpy_preserved": true,
+    "packet_enthalpy_j_m2": -48753.89999999995,
+    "producer_temperature_k": 250.0,
+    "receiver_below_declared_250k_domain": true,
+    "receiver_temperature_k": 249.93385714285714
+  },
+  "simultaneous_density_geometry": {
+    "additive_depth_m": 0.012,
+    "effective_density_kg_m3": 125.0,
+    "packet_mass_density": [
+      [
+        1.0,
+        100.0
+      ],
+      [
+        0.5,
+        250.0
+      ]
+    ],
+    "requires_defined_volume_or_layer_composition": true
+  },
+  "source_first_chattering_limit": {
+    "available_melt_rate_kg_m2_s": 1.2,
+    "limiting_snow_present_fraction": 0.8333333333333334,
+    "mass_amplitude_tends_to_zero_but_occupation_does_not": true,
+    "refinements": [
+      {
+        "event_count": 1,
+        "maximum_snow_mass_kg_m2": 1.0,
+        "snow_present_fraction": 0.8333333333333334,
+        "snow_present_support_s": 0.8333333333333334,
+        "steps": 1
+      },
+      {
+        "event_count": 2,
+        "maximum_snow_mass_kg_m2": 0.5,
+        "snow_present_fraction": 0.8333333333333334,
+        "snow_present_support_s": 0.8333333333333334,
+        "steps": 2
+      },
+      {
+        "event_count": 4,
+        "maximum_snow_mass_kg_m2": 0.25,
+        "snow_present_fraction": 0.8333333333333334,
+        "snow_present_support_s": 0.8333333333333334,
+        "steps": 4
+      },
+      {
+        "event_count": 8,
+        "maximum_snow_mass_kg_m2": 0.125,
+        "snow_present_fraction": 0.8333333333333334,
+        "snow_present_support_s": 0.8333333333333334,
+        "steps": 8
+      },
+      {
+        "event_count": 16,
+        "maximum_snow_mass_kg_m2": 0.0625,
+        "snow_present_fraction": 0.8333333333333334,
+        "snow_present_support_s": 0.8333333333333334,
+        "steps": 16
+      },
+      {
+        "event_count": 1024,
+        "maximum_snow_mass_kg_m2": 0.0009765625,
+        "snow_present_fraction": 0.8333333333333334,
+        "snow_present_support_s": 0.8333333333333334,
+        "steps": 1024
+      }
+    ],
+    "requires_zero_store_source_sink_complementarity_or_equivalent_interface_law": true,
+    "snowfall_rate_kg_m2_s": 1.0,
+    "total_duration_s": 1.0
+  },
+  "status": "PASS_POISONS_OBSERVED",
+  "step_doubling_event_poison": {
+    "duration_s": 2.0,
+    "endpoint_and_flux_lte_cannot_distinguish_event_topology": true,
+    "fine_cumulative_melt": 2.0,
+    "fine_cumulative_source": 2.0,
+    "fine_end_mass": 0.0,
+    "fine_event_times": [
+      0.8333333333333334,
+      1.8333333333333335
+    ],
+    "full_cumulative_melt": 2.0,
+    "full_cumulative_source": 2.0,
+    "full_end_mass": 0.0,
+    "full_event_times": [
+      1.6666666666666667
+    ],
+    "melt_rate_kg_m2_s": 1.2,
+    "snowfall_rate_kg_m2_s": 1.0
+  },
+  "zero_mass_projection": {
+    "negative_enthalpy_rejected": true,
+    "positive_enthalpy_branch": "terminal_unallocated",
+    "positive_enthalpy_qu_j_m2": 100.0,
+    "zero_enthalpy_branch": "phase"
+  }
+}

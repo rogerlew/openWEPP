@@ -1,0 +1,48 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+────────────
+ Nextest run ID 6205cba3-a941-4d37-b4df-f420408943ac with nextest profile: default
+    Starting 54 tests across 9 binaries
+        FAIL [   0.015s] ( 9/54) openwepp::joint_native_enthalpy_authority_contract native_draft_rejects_unselected_zero_snow_creation_regime
+  stdout ───
+
+    running 1 test
+    test native_draft_rejects_unselected_zero_snow_creation_regime ... FAILED
+
+    failures:
+
+    failures:
+        native_draft_rejects_unselected_zero_snow_creation_regime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_draft_rejects_unselected_zero_snow_creation_regime' (458135) panicked at tests/integration/joint_native_enthalpy_authority_contract.rs:111:9:
+    native draft missing rejection guard M=0,H<0 is invalid
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 14 tests still running
+────────────
+     Summary [   0.495s] 23/54 tests run: 22 passed, 1 failed, 0 skipped
+        FAIL [   0.015s] ( 9/54) openwepp::joint_native_enthalpy_authority_contract native_draft_rejects_unselected_zero_snow_creation_regime
+  stdout ───
+
+    running 1 test
+    test native_draft_rejects_unselected_zero_snow_creation_regime ... FAILED
+
+    failures:
+
+    failures:
+        native_draft_rejects_unselected_zero_snow_creation_regime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'native_draft_rejects_unselected_zero_snow_creation_regime' (458135) panicked at tests/integration/joint_native_enthalpy_authority_contract.rs:111:9:
+    native draft missing rejection guard M=0,H<0 is invalid
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 31/54 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

@@ -801,6 +801,10 @@ name = "vegetation_boundary_authority_contract"
 path = "tests/integration/vegetation_boundary_authority_contract.rs"
 
 [[test]]
+name = "joint_native_enthalpy_authority_contract"
+path = "tests/integration/joint_native_enthalpy_authority_contract.rs"
+
+[[test]]
 name = "peak_hourly_authority_contract"
 path = "tests/integration/peak_hourly_authority_contract.rs"
 

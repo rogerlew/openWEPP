@@ -1,0 +1,20 @@
+{
+  "base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
+  "sources": [
+    {
+      "path": "docs/specifications/science-contracts/contracts/SC-RESIDUE-001.md",
+      "base_sha256": "f8c776bb3593bfff2b0a1c9f33b4e6dfafa9a507828437e2e06fc53d318ab73f",
+      "final_sha256": "ec203222ff08f1f81e773835d69d97dd43fe8b7c70b6f468656e1afe9151960b"
+    },
+    {
+      "path": "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md",
+      "base_sha256": "9a4b32c30782b5040b6f270b378ede9a47262434490ccb95586e75787745ca67",
+      "final_sha256": "dc8e17fdc9be146ca6a2b5aa614ab7485a03a5271a97766aec565282d64eedc5"
+    },
+    {
+      "path": "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md",
+      "base_sha256": "f2e489e126d8c638851f36517354baba489170ba3e3b1c649615afefde1ce930",
+      "final_sha256": "7f1d40324d46eaec235ef25a3ab5bbc7d6709391c7dd6c17765919a173627f20"
+    }
+  ]
+}

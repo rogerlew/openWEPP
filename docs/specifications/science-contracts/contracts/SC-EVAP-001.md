@@ -4,7 +4,7 @@ title: Evapotranspiration Stress Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 40
+contract_version: 41
 producer_scope:
   - Potential and actual evapotranspiration partition surfaces
   - Evaporation/transpiration stress and availability-limited ET surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Plant-growth and residue-state consumers influenced by ET stress signals
   - Comparator/replay surfaces using Tier-A daily closure confidence signals
 evidence_level: Static
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -523,7 +523,28 @@ Minimum WB17 ET production-kernel conformance vectors:
     interception water, buried mass, or root mass does not. A missing/stale or
     branch-divergent `cv` must fail closed.
 
+## Native enthalpy ET boundary amendment (v41)
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1`, legacy `Es`, `Er`, `Ep`, PMET and
+agricultural partition surfaces are historical and are not native ET inputs.
+Native canopy transpiration, canopy wet-liquid/ice exchange, and litter-floor
+exchange are separately calculated by vegetation/LSE and carry actual material
+enthalpy once: outgoing vapor exports `h_v(T_surface)`, incoming vapor imports
+`h_v(T_can)`. Diagnostic latent heat is a decomposition of that same transfer;
+no `lambda E` or ET debit may be added a second time. Hydrology remains sole
+water authorization/withdrawal owner. Unsupported dry-leaf `D<=0`, calm or
+non-neutral forcing, absent floor, or unpaired receipt fails closed.
+
+| ID | Requirement | Guard |
+|---|---|---|
+| `INV-EVAP-030` | Native vapor/enthalpy receipt has exactly one donor debit and atmospheric/receiver credit; no legacy ET partition aliases it. | `EVAP-E-041` |
+| `OBL-EVAP-P-010` | Native transpiration equals finalized hydrology withdrawals, not potential demand or a residue complement. | `EVAP-E-041` |
+
 ## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `EVAP-NATIVE-V41` | joint authority package | `active` | `flagged-binding-addition` | `INV-EVAP-030, OBL-EVAP-P-010` | dual review | Vapor `kg m^-2 s^-1` and receipt `J m^-2`; no `Es/Er/Ep` alias. |
 
 This index exposes existing addendum obligations without relocating narrative,
 changing scientific scope, or asserting that historical promotion conditions are
@@ -791,6 +812,7 @@ those artifacts support the decision but do not replace this authority.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-08` | `41` | `Codex` | Bounded native material-enthalpy vapor/withdrawal boundary; no activation. |
 | `2026-12-02` | `40` | `Codex` | R0 lifecycle reconciliation updates GAP-EVAP-005/006/008/009/010 implementation-status wording and distinguishes accepted p313 zero-frozen cap equivalence in GAP-EVAP-013 from the still-open positive frozen/outside-water `fin` producer regime. No runtime, tolerance, selector, lifecycle, or promotion change. |
 | `2026-12-01` | `39` | `Codex` | Clarified INV-EVAP-026 phase-aware PMET payload custody: full initial canopy/residue payload is rechecked at join and day-input acceptance; late cleanup/selector checks immutable PMET/residue fields only, preserving initial canopy provenance across legitimate R5D projection. |
 | `2026-11-30` | `38` | `Codex` | Added the unpromoted strict-v1 baseline-IDAT Daily zero-plant-capacity inactive branch to `INV-EVAP-026`, preserving every existing M-only inactive/active/uncertain/hourly law and binding P/M, actual-compute, residue, custody, vectors, and downstream consumers. |

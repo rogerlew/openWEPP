@@ -1,0 +1,61 @@
+{
+  "retrieved_utc": "2026-12-08",
+  "transport": "Root curl --fail --location with normal TLS verification; Boone and Napoly match adviser independent retrieval hashes",
+  "sources": [
+    {
+      "path": "boone2017.pdf",
+      "url": "https://gmd.copernicus.org/articles/10/843/2017/gmd-10-843-2017.pdf",
+      "sha256": "e63ec3dd516dae8984739046613ae72300c5b4a46e3d63019575088718fd464e"
+    },
+    {
+      "path": "napoly2017.pdf",
+      "url": "https://gmd.copernicus.org/articles/10/1621/2017/gmd-10-1621-2017.pdf",
+      "sha256": "2a8c14d912651457bf9205a4a963b78dd12f1aa7f243bccb025e4b81ce99716d"
+    },
+    {
+      "path": "murphy-koop2005.pdf",
+      "url": "https://www.patarnott.com/atms360/pdf_atms360/class2017/VaporPressureIce_SupercooledH20_Murphy.pdf",
+      "sha256": "f38e34e12a7eaa49a7304b94a704ede7be9ae4a3e9798e3b01152f023faee174"
+    },
+    {
+      "path": "essery2025.pdf",
+      "url": "https://gmd.copernicus.org/articles/18/3583/2025/gmd-18-3583-2025.pdf",
+      "sha256": "31e9d99f9e1102cb67028479cab4ec08fb73490da4f3fdb9bdee067860075c5c"
+    },
+    {
+      "path": "schoetter2020.pdf",
+      "url": "https://gmd.copernicus.org/articles/13/5609/2020/gmd-13-5609-2020.pdf",
+      "sha256": "7f9233892cc04152580c4907c4a27b5d4dcaa3e3649aaad073997a23e0c8ef8b"
+    },
+    {
+      "path": "niu-yang2006.pdf",
+      "url": "https://www.jsg.utexas.edu/climate/files/NiuYang2006_frozensoil.pdf",
+      "sha256": "ee57410be4145d15ab021d49351ce2318fcadd1afbf690399f0b0f656ae238b1"
+    },
+    {
+      "path": "clm5-constants.html",
+      "url": "https://escomp.github.io/CTSM/release-clm5.0/tech_note/Ecosystem/CLM50_Tech_Note_Ecosystem.html",
+      "sha256": "c0c12beb60957c34acdbd8867172c9106dd485e9ad2e4091edc4cba76e0221c2"
+    },
+    {
+      "path": "clm5-soil-thermal.html",
+      "url": "https://escomp.github.io/CTSM/release-clm5.0/tech_note/Soil_Snow_Temperatures/CLM50_Tech_Note_Soil_Snow_Temperatures.html",
+      "sha256": "f67ef74b85f45176b06c1db7a28bee5181a23c6a48bec020515fed147529b32d"
+    },
+    {
+      "path": "clm5-hydrology.html",
+      "url": "https://escomp.github.io/CTSM/release-clm5.0/tech_note/Hydrology/CLM50_Tech_Note_Hydrology.html",
+      "sha256": "fff5080f4b9285bfa19bca4f7913b17e93c341138249f70d515c6706b5cced09"
+    },
+    {
+      "path": "clm5-SoilTemperatureMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/release-clm5.0/src/biogeophys/SoilTemperatureMod.F90",
+      "sha256": "a8673f987c2dc5c0860626e66efd885994ffcf531c68163441ffb6906c143d3d"
+    },
+    {
+      "path": "clm5-snow-hydrology.html",
+      "url": "https://escomp.github.io/CTSM/release-clm5.0/tech_note/Snow_Hydrology/CLM50_Tech_Note_Snow_Hydrology.html",
+      "sha256": "c3654e227af3d9cc072c165e6dfc3025cd9f2188859d38d56d860a1ee19fe2ce"
+    }
+  ]
+}

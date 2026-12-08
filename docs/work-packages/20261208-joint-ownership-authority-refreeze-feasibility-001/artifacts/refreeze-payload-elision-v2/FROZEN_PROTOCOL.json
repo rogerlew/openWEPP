@@ -1,0 +1,10 @@
+{
+  "id": "v2",
+  "base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
+  "baseline_binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+  "candidate_binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+  "candidate_patch_sha256": "787175fd73cd8e722cdfcde2aac014b248bc21e9e12e5f7ceda0ec1e26be9c87",
+  "source_manifest_sha256": "5c2bf2e547614bb8c98588dd90c6a17ca37d98ab1a4767f75947f2b7ed797bd2",
+  "build": "tools/dev/develop cargo build --release --locked --manifest-path probes/snow_s1/Cargo.toml",
+  "pairs": 5
+}

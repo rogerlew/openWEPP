@@ -1,0 +1,1 @@
+ERROR: registry/front-matter mismatch for SC-RESIDUE-001: expected={'contract_id': 'SC-RESIDUE-001', 'status': 'in_review', 'maturity': 'draft'} observed={'contract_id': 'SC-RESIDUE-001', 'status': 'approved', 'maturity': 'active'}

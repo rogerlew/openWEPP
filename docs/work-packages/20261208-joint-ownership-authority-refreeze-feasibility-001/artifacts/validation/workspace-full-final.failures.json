@@ -1,0 +1,20 @@
+[
+  {
+    "class": "openwepp::assurance_v2_source_contract",
+    "name": "paths_symlinks_and_special_entries_fail_closed",
+    "message": "thread 'paths_symlinks_and_special_entries_fail_closed' (482079) panicked at tests/integration/assurance_v2_source_contract.rs:464:52",
+    "text": "thread 'paths_symlinks_and_special_entries_fail_closed' (482079) panicked at tests/integration/assurance_v2_source_contract.rs:464:52:\nbind result socket: Error { kind: InvalidInput, message: \"path must be shorter than SUN_LEN\" }\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+  },
+  {
+    "class": "openwepp::hphys0319_fixed_baseline_stmtim_observe_contract",
+    "name": "hphys0319_contract_authority_is_registered",
+    "message": "thread 'hphys0319_contract_authority_is_registered' (567958) panicked at tests/integration/hphys0319_fixed_baseline_stmtim_observe_contract.rs:12:5",
+    "text": "thread 'hphys0319_contract_authority_is_registered' (567958) panicked at tests/integration/hphys0319_fixed_baseline_stmtim_observe_contract.rs:12:5:\nmissing required token: contract_version: 22\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+  },
+  {
+    "class": "openwepp::hphys0320_stmtim_start_time_source_line_contract",
+    "name": "hphys0320_contract_authority_is_registered",
+    "message": "thread 'hphys0320_contract_authority_is_registered' (567970) panicked at tests/integration/hphys0320_stmtim_start_time_source_line_contract.rs:12:5",
+    "text": "thread 'hphys0320_contract_authority_is_registered' (567970) panicked at tests/integration/hphys0320_stmtim_start_time_source_line_contract.rs:12:5:\nmissing required token: contract_version: 22\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace"
+  }
+]

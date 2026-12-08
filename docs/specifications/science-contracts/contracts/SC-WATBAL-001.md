@@ -4,7 +4,7 @@ title: Water Balance Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 188
+contract_version: 189
 producer_scope:
   - Daily root-zone water balance accounting surfaces
   - Daily evapotranspiration distribution and percolation-routing accounting surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Runoff partition and infiltration antecedent-moisture consumers
   - Subsurface/lateral-flow and drainage consumers using daily loss-accounting surfaces
 evidence_level: static
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -715,7 +715,38 @@ Their detailed addenda remain canonical. Evidence mode: `[DIRECT][Static]`.
 | OBL-WATBAL-P-042 | WB14 producer/WB12 consumer surface, unit, regime, same-pass-carry, lane-delta, guard, and six-vector binding; retained compatibility observed-target semantics are supported under INV-WATBAL-105. Dual independent review accepted in the R0 qualification package; this does not establish runtime or lifecycle conformance. |
 | OBL-WATBAL-P-043 | WB15 plant producer/WB14-WB12-storage-publication consumer cap, phase, equation, units, guard, and six-vector binding. Dual independent review accepted in the R0 qualification package; this does not establish runtime or lifecycle conformance. |
 
+## Native litter-drainage and receipt amendment (v189)
+
+For `OPENWEPP_NATIVE_C3_ENTHALPY_V1`, WATBAL is the sole owner of liquid
+litter-drainage partition and soil-layer withdrawal authorization. Given the
+LSE offer `D=max(W+I-B,0)` as an interval area mass, it may accept liquid
+`D_l` only and must partition exactly `D_l=F_inf+F_runoff`, both nonnegative;
+it receives paired signed advected enthalpies `F*h_l(T_l)` without recalculation.
+Solid overflow is a snow/frost receipt, never infiltration. No persistent pond,
+capillary rise, or inferred routing fallback is admitted. Native actual
+transpiration consumes finalized withdrawals once; legacy `Es/Er/Ep` is not
+co-consumed. Invalid/duplicate/unroutable offers fail atomically.
+
+| ID | Requirement | Guard |
+|---|---|---|
+| `INV-WATBAL-108` | Litter liquid partition and paired enthalpy close once; WATBAL never owns litter thermal phase state. | `WATBAL-E-189` |
+| `OBL-WATBAL-P-044` | Hydrology withdrawals are the only native transpiration water debit. | `WATBAL-E-189` |
+
 ## Binding Exposure Index
+
+### Native hydrology enthalpy cross-link (v189)
+
+For each accepted native infiltration, interlayer percolation, lateral/deep
+drainage, and root uptake movement, WATBAL owns amount/order while the packet
+carries upwind liquid `H=m*h_l(Tdonor)` to `SC-SOIL-001#INV-SOIL-031`.
+Root heat is apportioned by actual hydraulic mass shares. Reject withdrawal
+beyond available liquid/pore capacity before commit. External runoff enthalpy
+leaves the domain and is not local soil heat. This is native-only; existing
+water-balance paths remain unchanged.
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `WATBAL-NATIVE-V189` | joint authority package | `active` | `flagged-binding-addition` | `INV-WATBAL-108, OBL-WATBAL-P-044` | dual review | `D_l,F_inf,F_runoff kg m^-2`; paired `F*h_l J m^-2`; solid `D_i` excluded. |
 
 Status: `phase2-hold-preconsolidation`
 Evidence mode: `Static`
@@ -2930,6 +2961,7 @@ assigning post-HPHYS0259 residual ownership to publication or shadowing.
 ## Revision History
 
 | Date UTC | Version | Author | Change |
+| `2026-12-08` | `189` | `Codex` | Bounded native litter liquid partition, paired enthalpy and withdrawal custody; no activation. |
 | `2026-12-02` | `188` | `Codex` | Bounded dual-review acceptance converts the 20 named active BEI rows to existing-binding exposure only and updates INV-WATBAL-105 review wording; all typed failures, suites, runtime, lifecycle, and qualification holds remain. |
 | `2026-12-02` | `187` | `Codex` | R0 lifecycle reconciliation updates GAP-WATBAL-002 migration-status wording and records accepted exact-source p313 terminal/review evidence in GAP-WATBAL-007; wider qualification/lifecycle holds remain. No runtime, equation, tolerance, or lifecycle promotion change. |
 | `2026-12-01` | `186` | `Codex` | Added `INV-WATBAL-107` to distinguish retained normalized source-grid authority from the admitted baseline-IDAT single-OFE default post-TILAGE simulation grid, including generic source-to-simulation cardinality and parsed/SCON-overridden ksflag frost gating. |

@@ -1,0 +1,151 @@
+{
+  "pairs": [
+    {
+      "first": {
+        "binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+        "child_maxrss_kib": 19984,
+        "child_system_cpu_s": 0.0,
+        "child_user_cpu_s": 0.089822,
+        "exit": 0,
+        "label": "pair-1-baseline-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 90085537,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      },
+      "index": 1,
+      "order": [
+        "baseline-probe",
+        "candidate-probe"
+      ],
+      "second": {
+        "binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+        "child_maxrss_kib": 19984,
+        "child_system_cpu_s": 0.0019979999999999998,
+        "child_user_cpu_s": 0.08791299999999999,
+        "exit": 0,
+        "label": "pair-1-candidate-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 90301362,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      }
+    },
+    {
+      "first": {
+        "binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+        "child_maxrss_kib": 20368,
+        "child_system_cpu_s": 0.0009989999999999999,
+        "child_user_cpu_s": 0.092967,
+        "exit": 0,
+        "label": "pair-2-candidate-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 94253730,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      },
+      "index": 2,
+      "order": [
+        "candidate-probe",
+        "baseline-probe"
+      ],
+      "second": {
+        "binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+        "child_maxrss_kib": 20368,
+        "child_system_cpu_s": 0.002002,
+        "child_user_cpu_s": 0.086113,
+        "exit": 0,
+        "label": "pair-2-baseline-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 88373727,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      }
+    },
+    {
+      "first": {
+        "binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+        "child_maxrss_kib": 20624,
+        "child_system_cpu_s": 0.0,
+        "child_user_cpu_s": 0.092222,
+        "exit": 0,
+        "label": "pair-3-baseline-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 92536217,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      },
+      "index": 3,
+      "order": [
+        "baseline-probe",
+        "candidate-probe"
+      ],
+      "second": {
+        "binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+        "child_maxrss_kib": 20624,
+        "child_system_cpu_s": 0.000998,
+        "child_user_cpu_s": 0.088878,
+        "exit": 0,
+        "label": "pair-3-candidate-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 90123401,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      }
+    },
+    {
+      "first": {
+        "binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+        "child_maxrss_kib": 20624,
+        "child_system_cpu_s": 0.0,
+        "child_user_cpu_s": 0.088725,
+        "exit": 0,
+        "label": "pair-4-candidate-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 88960303,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      },
+      "index": 4,
+      "order": [
+        "candidate-probe",
+        "baseline-probe"
+      ],
+      "second": {
+        "binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+        "child_maxrss_kib": 20624,
+        "child_system_cpu_s": 0.001,
+        "child_user_cpu_s": 0.08701199999999999,
+        "exit": 0,
+        "label": "pair-4-baseline-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 88336980,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      }
+    },
+    {
+      "first": {
+        "binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+        "child_maxrss_kib": 20624,
+        "child_system_cpu_s": 0.002003,
+        "child_user_cpu_s": 0.092178,
+        "exit": 0,
+        "label": "pair-5-baseline-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 94508669,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      },
+      "index": 5,
+      "order": [
+        "baseline-probe",
+        "candidate-probe"
+      ],
+      "second": {
+        "binary_sha256": "638aae4da52824597f9624174a206708278677bdadeb59cbba39e67e374df070",
+        "child_maxrss_kib": 20624,
+        "child_system_cpu_s": 0.000998,
+        "child_user_cpu_s": 0.08787299999999999,
+        "exit": 0,
+        "label": "pair-5-candidate-probe",
+        "nonclock_sha256": "8fb0d2ef66a5beb0d10ab367fa22856e3c551de2cb0a08cb1619e8c487b889dc",
+        "parent_launch_wall_ns": 89103620,
+        "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+      }
+    }
+  ],
+  "protocol_sha256": "292895461d7c817d0aa49af17e79a73361c2ab5b0c09b716cc31f2088c79c719",
+  "status": "PASS"
+}

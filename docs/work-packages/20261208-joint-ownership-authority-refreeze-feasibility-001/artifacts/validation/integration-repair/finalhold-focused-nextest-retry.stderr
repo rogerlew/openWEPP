@@ -1,0 +1,48 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+────────────
+ Nextest run ID fcb7f0a4-759c-4519-be5c-4a0164e97371 with nextest profile: default
+    Starting 54 tests across 9 binaries
+        FAIL [   0.030s] (33/54) openwepp::joint_native_enthalpy_authority_contract native_draft_rejects_unselected_zero_snow_creation_regime
+  stdout ───
+
+    running 1 test
+    test native_draft_rejects_unselected_zero_snow_creation_regime ... FAILED
+
+    failures:
+
+    failures:
+        native_draft_rejects_unselected_zero_snow_creation_regime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'native_draft_rejects_unselected_zero_snow_creation_regime' (459601) panicked at tests/integration/joint_native_enthalpy_authority_contract.rs:111:9:
+    native draft missing rejection guard min(I_0,k_I I_0 h) is not an admissible silent clip
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 13 tests still running
+────────────
+     Summary [   0.506s] 46/54 tests run: 45 passed, 1 failed, 0 skipped
+        FAIL [   0.030s] (33/54) openwepp::joint_native_enthalpy_authority_contract native_draft_rejects_unselected_zero_snow_creation_regime
+  stdout ───
+
+    running 1 test
+    test native_draft_rejects_unselected_zero_snow_creation_regime ... FAILED
+
+    failures:
+
+    failures:
+        native_draft_rejects_unselected_zero_snow_creation_regime
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'native_draft_rejects_unselected_zero_snow_creation_regime' (459601) panicked at tests/integration/joint_native_enthalpy_authority_contract.rs:111:9:
+    native draft missing rejection guard min(I_0,k_I I_0 h) is not an admissible silent clip
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+warning: 8/54 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed

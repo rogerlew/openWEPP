@@ -1,0 +1,85 @@
+{
+  "artifact_role": "independent reviewer calculation; not production implementation",
+  "caloric_store": {
+    "boundary_states_ice_liquid_temperature": [
+      [
+        1.0,
+        0.0,
+        273.1499999999995
+      ],
+      [
+        1.0,
+        0.0,
+        273.15
+      ],
+      [
+        0.0,
+        1.0,
+        273.15
+      ],
+      [
+        0.0,
+        1.0,
+        273.1500000000002
+      ]
+    ],
+    "cases": 1001,
+    "maximum_mass_or_enthalpy_abs_residual": 4.656612873077393e-10
+  },
+  "common_air_reference": {
+    "atmospheric_vapor_flux": 0.0017,
+    "component_vapor_fluxes": [
+      0.0012,
+      -0.0003,
+      0.0008
+    ],
+    "energy_residual_after_common_shift": 0.0,
+    "enthalpy_reference_shift_j_kg": 333600.0
+  },
+  "conduction_and_enthalpy_poisons": {
+    "expected_vapor_temperature_alias_magnitude_j_m2": 36.92,
+    "liquid_at_tf_receipt_j_m2": 333600.0,
+    "litter_to_soil_w_m2": 13.125,
+    "paired_internal_energy_residual_j_m2": 0.0,
+    "poison_duplicate_lf_difference_j_m2": 333600.0,
+    "poison_duplicate_lf_receipt_j_m2": 667200.0,
+    "poison_receiver_temperature_recomputed_vapor_j_m2": 5657.5702,
+    "poison_vapor_temperature_alias_difference_j_m2": -36.92000000000007,
+    "vapor_donor_enthalpy_receipt_j_m2": 5694.4902
+  },
+  "global_sunlit_path": {
+    "lower_global_sunlit_area": 0.22649220615102597,
+    "poison_lower_local_restart_area": 0.7519806065099559,
+    "poison_minus_correct": 0.52548840035893,
+    "upper_global_sunlit_area": 0.5823381567398316
+  },
+  "gray_longwave": {
+    "boundary_flux_difference_w_m2": -77.56225678065039,
+    "closure_residual_w_m2": -3.666400516522117e-12,
+    "component_receipt_w_m2": -77.56225678065405,
+    "continuous_interface_up_down_checkpoints": [
+      [
+        351.2728684377758,
+        338.89514389946834
+      ],
+      [
+        347.79577258907307,
+        349.7048337450689
+      ],
+      [
+        330.369278603286,
+        351.20214109655245
+      ]
+    ],
+    "isothermal_blackbody_max_abs_derivative": 0.0,
+    "poison_pseudoground_top_upward_flux_difference_w_m2": 5.163118227564041,
+    "poison_wrong_receipt_sign_residual_w_m2": 155.12451356130444,
+    "subdivision_max_abs_state_difference": 0.0
+  },
+  "litter_store": {
+    "cases": 1001,
+    "dry_heat_capacity_j_m2_k": 36000.0,
+    "maximum_mass_or_enthalpy_abs_residual": 6.938893903907228e-18
+  },
+  "status": "PASS"
+}

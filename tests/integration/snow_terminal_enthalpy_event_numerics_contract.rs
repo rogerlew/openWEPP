@@ -2,7 +2,6 @@ use std::fs;
 
 const ENERGY: &str = "docs/specifications/science-contracts/contracts/SC-SNOWENERGY-001.md";
 const FREEZE: &str = "docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md";
-const INDEX: &str = "docs/specifications/science-contracts/index.md";
 const PACKAGE: &str =
     "docs/work-packages/20260807-snow-terminal-enthalpy-event-numerics-001/package.md";
 
@@ -15,7 +14,7 @@ fn contracts_admit_only_event_local_terminal_snow_numerics() {
     let energy = read(ENERGY);
     let freeze = read(FREEZE);
     for required in [
-        "contract_version: 13",
+        "contract_version: 14",
         "INV-SNOWENERGY-034",
         "OBL-SNOWENERGY-P-008",
         "OBL-SNOWENERGY-C-015",
@@ -30,7 +29,7 @@ fn contracts_admit_only_event_local_terminal_snow_numerics() {
         assert!(energy.contains(required), "{ENERGY} missing {required}");
     }
     for required in [
-        "contract_version: 138",
+        "contract_version: 139",
         "INV-SNOWFREEZE-101",
         "OBL-SNOWFREEZE-P-073",
         "OBL-SNOWFREEZE-C-015",
@@ -57,12 +56,13 @@ fn terminal_endpoint_identity_includes_deposition_and_refreeze() {
 }
 
 #[test]
-fn package_and_index_preserve_receiving_surface_and_production_boundaries() {
+fn package_and_contracts_preserve_receiving_surface_and_production_boundaries() {
     let package = read(PACKAGE);
-    let index = read(INDEX);
+    let energy = read(ENERGY);
+    let freeze = read(FREEZE);
     assert!(package.contains("No land-surface, soil, frost, infiltration, runoff"));
     assert!(package.contains("No assignment of terminal unallocated energy"));
     assert!(package.contains("No physical seasonal efficacy"));
-    assert!(index.contains("v12 admits evaluation-only shallow-pack enthalpy"));
-    assert!(index.contains("v135 admits a fingerprint-bound terminal-event extension"));
+    assert!(energy.contains("v12 admits evaluation-only shallow-pack enthalpy"));
+    assert!(freeze.contains("v135 admits a fingerprint-bound terminal-event extension"));
 }

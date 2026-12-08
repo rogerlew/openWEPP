@@ -1,10 +1,10 @@
 ---
 contract_id: SC-VEGETATION-001
 title: Native Vegetation State and Cross-Domain Boundary Contract
-status: approved
-maturity: active
+status: in_review
+maturity: draft
 owner: openWEPP maintainers + forest ecohydrology/hydrology reviewer
-contract_version: 5
+contract_version: 6
 producer_scope:
   - Native vegetation configuration/runtime separation and stratum topology
   - Stage A potential response and Stage C vegetation finalization boundaries
@@ -13,15 +13,15 @@ producer_scope:
 consumer_scope:
   - Native management, land-surface energy, soil hydrology, snow/frost, residue/biogeochemistry, and hillslope orchestration
 evidence_level: static
-last_reviewed: 2026-08-11
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
 
 # SC-VEGETATION-001 Native Vegetation State and Cross-Domain Boundary Contract
 
-Status: `approved`
-Maturity: `active`
+Status: `in_review`
+Maturity: `draft`
 Evidence mode: `Static`
 
 ## Purpose
@@ -34,6 +34,11 @@ energy balance, interval-equilibrium plant hydraulics, liquid interception, and 
 vegetation C/N dynamics. It releases contract-first implementation authority;
 it admits no production kernel, runtime selector, cutover, output, calibration,
 or recommended site value.
+
+Revision 6 adds the bounded `OPENWEPP_NATIVE_C3_ENTHALPY_V1` amendment.  It is
+implementation authority only for the stated domain and remains **default-off,
+not implemented, not calibrated, and not a full-release claim** pending the
+required cross-owner implementation and review gates.
 
 The local definition identity for `OPENWEPP_C3_WOODY_V1` is
 `sha256:003107043e8eb5bda6d9d6476e3ea01690815e3280ac98daf169317ce4d09157`
@@ -626,6 +631,10 @@ not for any missing constitutive response.
 | `INV-VEGETATION-070` | BGC receipt/atomicity vectors | test | `VEG-E-032/065` | `SC-BIOGEOCHEM-001` |
 | `INV-VEGETATION-071` | exhaustive schema/state validation | governance/test | `VEG-E-003/065` | parameter manifest |
 | `INV-VEGETATION-072` | convergence and rollback vectors | test | `VEG-E-064` | numerical-solver artifact |
+| `INV-VEGETATION-073` | global-radiation continuity reconstruction | test | `VEG-E-072`; implementation missing | independent reviewer reconstruction |
+| `INV-VEGETATION-074` | material-receipt lineage reconstruction | test | `VEG-E-071`; implementation missing | independent reviewer reconstruction |
+| `INV-VEGETATION-075` | wet-store/common-air closure reconstruction | test | `VEG-E-068`; implementation missing | independent reviewer reconstruction |
+| `INV-VEGETATION-076` | rejected-trial rollback reconstruction | test | `VEG-E-032/069`; implementation missing | independent reviewer reconstruction |
 
 ## Producer Obligations and Consumer Obligations
 
@@ -862,7 +871,192 @@ soil, ponded-water, layer, dry-matter, carbon, and nitrogen operands so wrong
 aliases cannot equal the expected result. Producer self-consistency alone is
 insufficient; both owners reconstruct from independent state/output surfaces.
 
+## Revision 6 — `OPENWEPP_NATIVE_C3_ENTHALPY_V1` joint amendment
+
+### Applicability, precedence, and provenance
+
+This amendment is the sole authority for its replaced portions of version-5
+`OPENWEPP_C3_WOODY_V1`: item 1 radiation boundary, item 2 liquid-only canopy
+store, and item 5 local longwave/wet-energy/air-node/saturation equations.
+The v5 definition JSON and digest remain historical provenance for those
+replaced pieces; all unreplaced v5 FvCB--Medlyn, hydraulic, C/N, topology and
+fixed-constant obligations remain binding.  It does not alter legacy or
+current-production authority.
+
+Its execution domain is an explicit finite native C3 woody tile topology with
+continuous declared litter floor, intercepted liquid and ice, ground snow
+including melt/freeze/refreeze/terminal continuation, supplied direct/diffuse
+VIS/NIR and atmospheric longwave, positive neutral wind, and `250 <= T <= 320
+K` (`T_ice_surface <= T_f`).  `D <= 0` dry-leaf forcing, calm or non-neutral
+wind, inferred longwave, canopy burial, absent litter floor, independent pond/
+lake, unsupported soil/hydrology receipt, and all-weather extrapolation fail
+closed; they are not zero-flux defaults.
+
+Primary retained source custody is `docs/work-packages/20261208-joint-ownership-authority-refreeze-feasibility-001/artifacts/primary-sources/sources.json`:
+Boone et al. 2017 (`e63ec3…464e`), Napoly et al. 2017 (`2a8c14…716d`),
+Murphy & Koop 2005 (`f38e34…e174`), Essery et al. 2025 (`31e9d9…75c5`), and
+Schoetter et al. 2020 (`7f9233…ef8b`).  These hashes/URLs identify evidence;
+the equations below, rather than the package artifact, are canonical.
+
+### State, radiation, and interception
+
+For each topology tile and spectral band, solve one global two-stream BVP over
+all ordered strata, propagating direct beam and continuous upward/downward
+diffuse fluxes.  The v5 SW coefficients and deterministic matrix-exponential/
+defining-integral quadrature remain, but the only bottom condition is at the
+actual floor: `U(X)=alpha_g [D(X)+B(X)]`.  No stratum creates a pseudo-ground.
+For stratum endpoints `t,b`, absorbed band energy is
+`A_s=D_t+B_t+U_b-U_t-D_b-B_b`; reflection plus all stratum and floor absorption
+equals incident energy.  Sun/shade allocation and phase-area partition occur
+only after that global closure.  True illuminated leaf area does not restart at
+a lower stratum: for leaf component `j`, it is the global-path integral
+`A_sun,j=integral_{x_t,j}^{x_b,j} exp[-integral_0^x K(x')dx'] dL_j(x)`, and
+`A_shade,j=L_j-A_sun,j`. The selected homogeneous-within-stratum source model
+sets `dL_j=(L_j/(L_j+S_j))dx` for `L_j+S_j>0` (zero PAI is identity); `K` is the
+same explicit direct-path geometry used by the propagated BVP. Arbitrary
+vertical leaf/wood profiles require supplied differential geometry and otherwise
+fail `VEG-E-070`; local `Lsun`, mean-height, or average-transmission aliases
+are prohibited.
+
+For longwave, plant components share `chi`; set
+`a_chi=((1+chi)/2)^2`, `epsbar=sum_j f_j eps_j`, `omega=1-epsbar`,
+`c=.5*omega*(1+a_chi)`, `b=1-omega+c`, and
+`S=sum_j f_j eps_j sigma*T_j^4`.  With v5 `mubar`, solve continuously over all
+strata
+`-mubar U' + bU-cD=S`, `mubar D' + bD-cU=S`,
+`D(0)=L_atm`, and `U(X)=eps_g sigma T_g^4+(1-eps_g)D(X)`.
+Component receipt is
+`Q_LW,j=integral f_j eps_j(D+U-2sigma T_j^4)/mubar dx`; it replaces—not adds
+to—the v5 local `eps L(incident-2 emission)` expression.  Thus
+`sum_j Q_LW,j=F(0)-F(X)`, `F=D-U`; empty-layer identity, subdivision invariance,
+and zero receipt for an isothermal blackbody boundary are required.
+
+Canopy state per tile is `(W,I,H_wet)` in `kg m^-2, kg m^-2, J m^-2` with
+`Wmax=p_liq(L+S)`, `Imax=p_snow(L+S)`,
+`delta=(W/Wmax)^(2/3)`, `z=I/Imax`,
+`p=.89 z^.3/[1+exp(-4.7(z-.45))]`, and effective fractions
+`f_ice=p`, `f_liq=(1-p)delta`, `f_dry=(1-p)(1-delta)`.
+`Wmax,Imax>0` for positive plant area; validate capacities before a trial.
+Liquid interception/drip/stemflow retains v5 chronology. Snow interception is
+`min(alpha_snow[1-exp(-.5(L+S))]P_snow dt,Imax-I)`. For a supported interval
+with constant selected unload rate `k_I`, unload is exactly
+`U=I_0[-expm1(-k_I h)]`; `min(I_0,k_I I_0 h)` is not an admissible silent clip.
+In an actually coupled loss, localize phase exhaustion and stop unload at that
+event. Drip, unload, and capacity overflow carry donor mass and enthalpy to
+ground and bypass lower interception. A zero `(L+S)` requires `W=I=H_wet=0`,
+optical identity and no wet node. Negative capacity gap is a typed state error,
+never a clamp. This does not admit a source-first snow-creation chronology.
+
+### Caloric, vapor, and common-air authority
+
+Set `T_f=273.15 K`, `L_f=333600 J kg^-1`, `L_v0=2.501e6 J kg^-1`,
+`c_i=2106`, `c_w=4218`, and `c_pv=1846 J kg^-1 K^-1` (Schoetter Appendix C).
+`h_i=c_i(T-T_f)`, `h_l=L_f+c_w(T-T_f)`,
+`h_v=L_f+L_v0+c_pv(T-T_f)`; hence `L_v=h_v-h_l`, `L_s=h_v-h_i`.
+`H_wet=Ih_i+Wh_l`, `M=I+W`, inverted exactly by: `H<0: I=M,W=0,
+T=T_f+H/(c_iM)`; `0<=H<=L_fM: T=T_f,W=H/L_f,I=M-W`; and
+`H>L_fM: W=M,I=0,T=T_f+(H-L_fM)/(c_wM)`.  `M=0` requires `H=0` and no wet
+node.  This finite-heat-capacity selection is not an exact-property claim.
+
+At immutable trial start, `Twet` is derived by that inversion; it is not an
+independent quasi-steady Newton temperature unknown.  Its normative dynamic
+balance is
+`dH_wet/dt=Q_SW,wet+Q_LW,wet-H_sens,wet+sum_in(mdot*h_donor)-sum_out(mdot*h_donor)`,
+with all material terms carrying actual donor enthalpy.  The dry sun/shade leaf
+and dry stem nodes have zero thermal storage and therefore solve algebraic
+residuals.  A dry transpiring-leaf residual includes the actual hydraulic
+liquid-donor enthalpy receipt and vapor enthalpy export,
+`0=Q_SW,dry+Q_LW,dry-H_sens,dry+mdot_hyd*h_donor-mdot_vap*h_v(Tleaf)`;
+it does not assume root water is at leaf temperature and it does not add a
+second `lambda E` term.  Air and dry-node algebraic residuals are solved in
+the retained coupled Newton system; `M,H` stores are advanced conservatively
+outside that algebraic solve and reinverted afterward.
+
+Each vapor transfer uses material enthalpy exactly once: `E>=0` exports
+`E h_v(T_surface)`, while `E<0` imports `|E|h_v(T_can)`; a diagnostic
+latent decomposition adds no second `lambda E` debit.  Wet liquid/ice fluxes
+are `E_p=rho g_wet A_p[q_sat,p(Twet)-qcan]`; positive withdrawal localizes its
+own exhaustion and never borrows the other phase.  Saturation uses
+`q_sat=.622e/(P-.378e), P>e`, where
+`ln(e_i)=9.550426-5723.265/T+3.53068 ln(T)-.00728332T` and
+`ln(e_l)=54.842763-6763.22/T-4.210ln(T)+.000367T+tanh(.0415(T-218.8))*
+(53.878-1331.22/T-9.44523ln(T)+.014025T)` (Pa). Invalid pressure/saturation
+is `VEG-E-066`; solver nonconvergence remains `VEG-E-064`, missing C/N state
+remains `VEG-E-065`, and unsupported erosion-height mapping is `VEG-E-067`.
+
+There is one canopy-air node per tile.  With retained v5 resistance guards,
+`u*=kappa u/ln((zref-d)/z0m)`,
+`Cs_bare=(kappa/.13)(z0g*u*/1.5e-5 m2 s^-1)^(-.45)`,
+`Cs=exp(-PAI)Cs_bare+(1-exp(-PAI)).004`, and `g_ground=Cs*u*`, where
+`PAI=sum(L+S)`.  The common moist-air closure is
+`E_atm=sum E_j=rho g_aw(qcan-qair)` and
+`sum_j[H_j+E_j h_don(E_j,T_j,Tcan)] = H_atm+E_atm h_don(E_atm,Tcan,Tair)`,
+where `H_atm=rho cp_air g_ah(Tcan-Tair)` and `h_don(E,Tsurface,Tcan)` is
+`h_v(Tsurface)` for outgoing and `h_v(Tcan)` for incoming transfer.  It includes
+transpiration, wet phases and floor; no extra latent term is permitted.
+
+### Coupled trial, transaction, erosion, and numeric admission
+
+An immutable trial start validates forcing/owners, derives phase and
+temperature, solves global radiation, algebraic dry nodes/common air/C3 and
+hydraulics in one coupled system, creates equal/opposite receipts, then advances
+`M,H`, and transfers actual overflows.  The retained damped Newton limit is 50
+iterations/20 halvings with strict scaled-residual decrease, pivot guard,
+energy residual `1e-6 W m^-2+1e-10 scale`, water residual
+`1e-12 mm s^-1+1e-9 scale`, retained temperature/hydraulic tolerances and inner
+Brent gas solve.  There is no fallback.  Positive phase exhaustion, phase
+change, capacity activation and snow creation/disappearance are earliest-event
+localized from immutable pretrial state (bracket <= `1e-6 s`, at most 64
+bisections); coincident events commit atomically, then all exposed components
+are rebuilt for remaining time.
+
+The prospective integration method is conservative first-order carrier step
+doubling: accept only the fine solution if each owner phase mass, enthalpy and
+cumulative external mass/energy satisfies
+`abs(coarse-fine)/(a_k+1e-8 max(abs(coarse),abs(fine)))<=1`, with
+`a_mass=1e-9 kg m^-2`, `a_energy=1e-6 J m^-2`.  Start/propose at at most 60 s,
+reject by half, accept at at most `min(2h,60 s,remaining)`, minimum `1e-9 s`,
+and fail after 64 rejections.  This is a correctness method, not a cost claim.
+
+Erosion uses mutually exclusive supported WEPP canopy-response classes
+`c_j>=0`, `sum c_j=C_union<=1`, `h_j>=0 m`, and
+`CK=1-sum c_j a(h_j)`, where
+`a(h)=2.941[-expm1(-.34h)]/h` for `h>0`, `a(0)=1`.  Each class must map to a
+native topology/stratum and the baseline WEPP `CANOPYHEIGHT` interpretation;
+missing mapping is `VEG-E-067`.  Mean/max/inverse-fitted height is forbidden.
+
+### Added invariants and obligations
+
+| ID | Binding requirement | Guard |
+|---|---|---|
+| `INV-VEGETATION-073` | Global SW/LW interfaces are continuous and recipient-specific; no per-stratum ground or duplicated local-LW receipt exists. | `VEG-E-072`, atomic no-publish |
+| `INV-VEGETATION-074` | A material crossing is `(mass, phase, total_enthalpy, caloric_model_id, donor_temperature, lineage)`; receiver credits supplied `H`, never recomputed enthalpy. | `VEG-E-071` |
+| `INV-VEGETATION-075` | Canopy wet mass/enthalpy and all air vapor enthalpy close once; signed outgoing energy is not constrained nonnegative. | `VEG-E-068` |
+| `INV-VEGETATION-076` | Rejected/nonconverged/event-invalid trials mutate and publish nothing. | `VEG-E-032/069` |
+| `OBL-VEGETATION-P-013` | Native implementation supplies all declared forcing/roughness/optics fields and independent receipt/radiation reconstructions. | promotion HOLD |
+| `OBL-VEGETATION-P-012` | Future implementation must prove radiation continuity, phase/store inversion, common-air closure, event chronology and class-wise erosion response by independent reconstruction. | promotion HOLD |
+| `OBL-VEGETATION-P-014` | Native canopy-to-ground snow creation remains HOLD: no epsilon mass, full-cover clipping, source-first chronology, or terminal phase projection is admitted. | promotion HOLD |
+
 ## Binding Exposure Index
+
+### Native v6 consumed-input map
+
+| Field | Units/domain/basis | Owner |
+|---|---|---|
+| `p_liq,p_snow,alpha_snow` | fractions `[0,1]`, tile plant area | caller configuration |
+| `L,S,chi,eps_j` | `m2 m^-2`, finite geometry/optics, stratum-on-tile | vegetation state |
+| `u,u_above,zref,d,z0m,z0h,z0q,z0g` | `m s^-1`, `m`; positive wind/roughness and valid reference geometry | forcing/configuration |
+| direct/diffuse VIS/NIR, `L_atm`, floor albedo/emissivity | `W m^-2`, fractions `[0,1]`, tile basis | radiation/ground provider |
+| wet/stem dimensions, `P,Patm,qair,Tair` | `m`, `kg m^-2 s^-1`, `Pa`, fraction, `K` | forcing/configuration |
+
+Tile extensive stores/receipts are never cloned to strata; stratum fluxes carry
+tile fraction and recipient identity. Missing/nonfinite/out-of-domain input is
+`VEG-E-068`. A dry leaf or dry stem with `qcan>qsat(Tsurface)` is unsupported
+dew/frost onset (`VEG-E-069`); equality is zero flux and is admitted.
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `VEGETATION-NATIVE-V6` | joint authority package | `draft` | `flagged-binding-addition` | `INV-VEGETATION-073, INV-VEGETATION-074, INV-VEGETATION-075, INV-VEGETATION-076, OBL-VEGETATION-P-013, OBL-VEGETATION-P-014` | dual review | Candidate equations are draft only; v5 historical/current-path authority remains unchanged. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
@@ -880,7 +1074,8 @@ insufficient; both owners reconstruct from independent state/output surfaces.
 | `GAP-VEGETATION-002` | Layer root/hydraulic law was missing. | Version 5 selects CLM5 hydraulic nodes/vulnerability and explicit layer requests; implementation remains. | `AUTHORITY_ADMITTED`, `IMPLEMENTATION_MISSING` |
 | `GAP-VEGETATION-003` | Stage B competition/fairness/priority policy was unspecified. | Version 5 selects equal-status proportional per-layer arbitration with exact zero and oversubscription branches; implementation remains. | `AUTHORITY_ADMITTED`, `IMPLEMENTATION_MISSING` |
 | `GAP-VEGETATION-004` | Coupled constitutive stack was missing. | Version 5 selects the complete indivisible stack; production implementation remains. | `AUTHORITY_ADMITTED`, `IMPLEMENTATION_MISSING` |
-| `GAP-VEGETATION-005` | Canopy snow has a single-owner boundary but no admitted constitutive law or atomic amendment with snow/frost. | Independent authority plus joint vegetation/snow/LSE contract and mass-energy vectors. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
+| `GAP-VEGETATION-005` | Versions 1--5 canopy snow lacked constitutive authority. Revision 6 admits bounded native interception/enthalpy composition only; unsupported zero-snow creation and outside-domain regimes remain open. | Native implementation/review plus remaining creation/regime authority. | `IMPLEMENTATION_MISSING`, `NON_PROMOTABLE` |
+| `GAP-VEGETATION-024` | Continuous zero-ground-snow boundary is unresolved: primary fractional cover/thin-snow regime conflicts with the rejected binary positive-mass/full-cover candidate. | Select and independently review one physical creation/cover/thermal regime; no native implementation or default activation before that. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
 | `GAP-VEGETATION-006` | Elemental/dead-material receiver was missing. | `SC-BIOGEOCHEM-001` admits N and litter/CWD receiving transactions; soil transformations remain explicit dependency. | `AUTHORITY_ADMITTED`, `IMPLEMENTATION_MISSING` |
 | `GAP-VEGETATION-007` | Every compatibility reduction except exact tile-union cover lacks reviewed operator/cutover evidence. | Field-specific reductions, unit helpers, real consumers, negative old-path proof. | `AUTHORITY_MISSING`, `NON_PROMOTABLE` |
 | `GAP-VEGETATION-008` | No vegetation crate, scheduler transaction, typed failures, registry entries, fixtures, output, or real consumer exists. | Scoped implementation packages and direct consumer evidence. | `IMPLEMENTATION_MISSING`, `NON_PROMOTABLE` |
@@ -915,4 +1110,5 @@ cutover claim.
 | 2026-08-08 | 3 | Codex | Admitted strict caller-supplied local acquisition, immutable raw/resolved separation, typed schema-form requirements, and dated initial-state identity; retained every selected value, alias, initializer, constitutive, implementation, and cutover gap. |
 | 2026-08-09 | 4 | Codex | Reclassified site-specific values and complete compatible state as caller configuration, bounded demonstration claims, prohibited agricultural PMET redistribution in the native-forest target, and required independent canopy/wet-canopy/forest-floor/root component closure. |
 | 2026-08-11 | 5 | Codex | Admitted `OPENWEPP_C3_WOODY_V1`, its complete coupled equation/state/numerical authority, caller-only parameter/state posture, and `SC-BIOGEOCHEM-001` transaction boundary; released implementation authority without runtime or empirical claims. |
+| 2026-12-08 | 6 | Codex | Added bounded `OPENWEPP_NATIVE_C3_ENTHALPY_V1`: global continuous tile radiation, liquid/ice interception enthalpy, common moist-air closure, caloric vapor receipts, event-localized conservative trial integration, and supported class-wise erosion response. Supersedes only named v5 radiation/store/local-energy pieces; default activation and implementation remain HOLD. |
 | 2026-08-08 | 1 | Codex | Initial native-stratum, Stage A/B/C, ownership, transaction, conservation, compatibility, firewall, and non-promotable-gap authority. |

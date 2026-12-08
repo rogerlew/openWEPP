@@ -1,10 +1,10 @@
 ---
 contract_id: SC-RESIDUE-001
 title: Residue Management Process Contract
-status: approved
-maturity: active
+status: in_review
+maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 26
+contract_version: 27
 producer_scope:
   - Cropland residue and root decomposition state/flux surfaces (standing, flat, buried, root)
   - Cropland management-operation residue transitions (tillage, cutting/shredding, burning, removal)
@@ -16,15 +16,15 @@ consumer_scope:
   - Soil and erosion consumers using residue placement/cover effects on erodibility and transport
   - Plant-management and snow/freeze consumers requiring residue boundary continuity
 evidence_level: Static
-last_reviewed: 2026-08-08
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
 
 # SC-RESIDUE-001 Residue Management Process Contract
 
-Status: `approved`
-Maturity: `active`
+Status: `in_review`
+Maturity: `draft`
 Evidence mode: `Static`
 
 ## Purpose
@@ -591,12 +591,33 @@ input. Plant-plus-residue open-system closure cancels internal `-L/+L`;
 re-addition, parallel-state summation, or portrayal of external input as
 generated canopy mass hard-fails.
 
+## Native litter custody amendment (v27)
+
+`OPENWEPP_NATIVE_C3_ENTHALPY_V1` separates persistent dry litter material from
+litter water/energy. RESIDUE remains sole owner of dry mass, C/N, composition,
+depth input `dz_l`, dry density `rho_ld`, dry heat capacity `c_ld`, and declared
+optics/emissivity. LSE exclusively owns litter `W,I,H_l,T_l`, vapor exchange,
+phase, conductive receipt, and overflow. No ET component, wet store, or water
+partition is duplicated into residue; hydrology alone owns liquid drainage
+partition and withdrawals. Missing declared litter floor is typed unsupported,
+not a zero-residue default. This is native-only; existing residue paths remain.
+
+| ID | Requirement | Guard |
+|---|---|---|
+| `INV-RESIDUE-025` | Dry-mass state is never used as or silently replenishes litter water/energy state. | `RESIDUE-E-027` |
+| `OBL-RESIDUE-P-009` | LSE receipt references preserve tile/basis/lineage and read RESIDUE geometry without mutation. | `RESIDUE-E-027` |
+
 ## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `RESIDUE-NATIVE-V27` | joint authority package | `active` | `flagged-binding-addition` | `INV-RESIDUE-025, OBL-RESIDUE-P-009` | dual review | `dz_l[m],rho_ld[kg m^-3],c_ld[J kg^-1 K^-1]`, optics/emissivity are required caller fields; LSE owns W/I/H. |
 
 This index exposes the retained addendum clauses through existing core bindings
 without relocating addendum narrative, changing physics, or asserting lifecycle
-promotion. The contract remains `approved`/`active` only at its existing
-bounded scope; the gap register and companion holds remain binding.
+promotion. Historical version 26 remains `approved`/`active` at its previously
+accepted bounded scope. Version 27 is `in_review`/`draft`; the gap register and
+companion holds remain binding.
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
 |---|---|---|---|---|---|---|
@@ -617,6 +638,7 @@ bounded scope; the gap register and companion holds remain binding.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-08` | `27` | `Codex` | Bounded native dry-litter versus LSE water/energy custody; no activation. |
 | `2026-12-02` | `26` | `Codex` | Bounded dual-review acceptance clears only the three RESIDUE BEI review gates; all scoped supersessions, implementation, companion, lifecycle, and qualification holds remain. |
 | `2026-12-02` | `25` | `Codex` | Correctness repair: exposes exact retained PL17, ARCH22, and authenticated forest-litter clauses through new flagged obligations, guard rows, and vectors; scoped INV-RESIDUE-009/019 supersessions remain. No physical law, runtime, or lifecycle change. |
 | `2026-12-02` | `24` | `Codex` | Added the Binding Exposure Index for the retained PL17, ARCH22, and authenticated external forest-litter addenda, mapping every binding clause to existing invariants/obligations. No physical law, runtime, review-gate, or lifecycle change. |

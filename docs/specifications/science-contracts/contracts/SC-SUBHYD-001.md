@@ -4,7 +4,7 @@ title: Subsurface Hydrology and Drainage Process Contract
 status: in_review
 maturity: draft
 owner: openWEPP maintainers + hydrology reviewer
-contract_version: 39
+contract_version: 40
 producer_scope:
   - Daily subsurface lateral-flow flux surfaces from drainable-layer states
   - Surface depressional-storage and artificial-drainage flux surfaces
@@ -14,7 +14,7 @@ consumer_scope:
   - Watershed/channel routing consumers using subsurface and drainage contributions
   - Comparator/replay surfaces using daily closure confidence signals
 evidence_level: static
-last_reviewed: 2026-07-03
+last_reviewed: 2026-12-08
 supersedes: []
 superseded_by: []
 ---
@@ -884,6 +884,23 @@ physics heuristically.
 
 ## Binding Exposure Index
 
+### Native frozen-hydraulic boundary
+
+`OPENWEPP_NATIVE_C3_ENTHALPY_V1` receives exactly one SOIL-produced
+`Ksat_native=10^(-6 thetaI/phi)Ksat_unfrozen` from `SC-SOIL-001#INV-SOIL-031`.
+It does not map or infer a frost front. Accepted subsurface liquid movement
+carries upwind `m*h_l(Tdonor)`; unknown receipt/basis or unavailable liquid is
+typed failure. Existing production and legacy frost paths are unaffected.
+
+| ID | Guard |
+|---|---|
+| `INV-SUBHYD-034` | One finite typed packet `(m,H,Tdonor,lineage)` on common layer basis and one SOIL impedance producer; otherwise `SUBHYD-E-034`. |
+| `OBL-SUBHYD-P-016` | WATBAL supplies accepted upwind liquid receipts only; native path is default-off. |
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `SUBHYD-NATIVE-V40` | joint native enthalpy authority | `active` | `flagged-binding-addition` | `INV-SUBHYD-034, OBL-SUBHYD-P-016` | dual review | `m kg m^-2`, `H J m^-2`, `T K`; no front alias. |
+
 Status: `scstruct06-triage-deferred`
 Evidence mode: `Static`
 
@@ -933,6 +950,7 @@ eligible.
 
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
+| `2026-12-08` | `40` | `Codex` | Added bounded native frozen-impedance packet boundary; legacy paths unchanged. |
 | `2026-12-02` | `39` | `Codex` | Corrected GAP-SUBHYD-002: names fixed WB19 aliases; distinguishes concrete baseline `avedep`/current WB14 aggregate retention from the unproven full Chapter-6 `DS/PR/Vi/Qi/FL` equivalence; retains HOLD. No runtime, unit conversion, or lifecycle change. |
 | `2026-12-02` | `38` | `Codex` | Corrected `ksatrec` units to dimensionless recovery-shape coefficient, matching its exponential use and pinned `infpar` lineage; no name, value, suffix, conversion, runtime, or lifecycle change. |
 | `2026-12-02` | `37` | `Codex` | R0 lifecycle reconciliation corrects GAP-SUBHYD-003 from absent routing authorship to the existing `SC-ROUTE-001` draft/in-review lifecycle and coupled-handoff conformance hold. No runtime, physics, tolerance, or lifecycle promotion. |

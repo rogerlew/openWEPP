@@ -1,0 +1,10 @@
+   Compiling proc-macro2 v1.0.106
+   Compiling quote v1.0.45
+   Compiling serde_core v1.0.228
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.150
+   Compiling syn v2.0.117
+   Compiling serde_derive v1.0.228
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.75s

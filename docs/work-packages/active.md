@@ -6,6 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Joint ownership authority and refreeze-cost feasibility | [reviewed HOLD](20261208-joint-ownership-authority-refreeze-feasibility-001/package.md) | Targeted cost study complete with no material gain; joint authority remains incomplete pending continuous zero-snow cover/thermal model selection. No default activation. |
 | R0 reset baseline consumer and cost qualification | [execute this package](20261126-reset-baseline-qualification-001/package.md) | `ready`: fresh-agent baseline assessment only, frozen authentic consumer campaign and independent science/cost review; no production repair or new ecology. |
 | Ecohydrology reset, preservation and cleanup | [completed record](20261122-ecohydrology-restart-001/package.md) | Source reset/preservation complete; scientific/runtime/release qualification remains unresolved and continues in the R0 package above. |
 | Native vegetation and snow/energy release domain and coupled feasibility (roadmap milestones 1–2 / R1) | [reviewed assessment](20261208-native-owners-release-feasibility-001/package.md) | `HOLD`: diagnostic specification/inventory and bounded C3/snow measurements executed and reviewed. Coupled authority/input gaps remain; synthetic refreeze control costs about 88 ms wall and needs cost reduction before adoption. Neither release milestone is implementation-ready; production unchanged. |

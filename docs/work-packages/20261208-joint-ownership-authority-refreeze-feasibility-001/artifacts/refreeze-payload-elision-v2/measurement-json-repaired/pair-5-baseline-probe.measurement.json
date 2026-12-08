@@ -1,0 +1,10 @@
+{
+  "binary_sha256": "36304ba3d1adc21c78407ed6c4117e180b6e7cfa6479c894c7769d8ba3298429",
+  "child_maxrss_kib": 20268,
+  "child_system_cpu_s": 0.000998,
+  "child_user_cpu_s": 0.10285,
+  "exit": 0,
+  "label": "pair-5-baseline-probe",
+  "parent_launch_wall_ns": 104103688,
+  "rss_note": "launch/fork inherited high-water; not isolated primitive RSS"
+}

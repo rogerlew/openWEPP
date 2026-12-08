@@ -1,0 +1,17 @@
+{
+  "note": "Post-review custody map; frozen protocol and measured files unchanged. source-manifest.json is SHA256SUM text, not JSON. Its earlier harness entry is superseded for v3 orchestration by the separately frozen harness below.",
+  "base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
+  "paths": {
+    "source_manifest": "artifacts/refreeze-payload-elision-v3/source-manifest.json",
+    "harness": "probes/run_refreeze_payload_pairs_v3.py",
+    "candidate_patch": "artifacts/refreeze-payload-elision/candidate-production.patch",
+    "interval_oracle": "probes/reconstruct_v2.py",
+    "independent_state_event_review": "artifacts/correctness-cost-review.md"
+  },
+  "non_evidence": [
+    {
+      "path": "artifacts/refreeze-payload-elision-v3/correctness-baseline.json.state-reconstruction.json",
+      "reason": "zero-byte failed supplemental attempt; deliberately preserved, never PASS evidence"
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation.rs b/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation.rs
+index 49af3f303..2df3aa88a 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation.rs
+@@ -78,9 +78,19 @@ struct Stage3HourlySurfaceEnergy {
+     sublimation_m: f64,
+     mass_latent_identity_residual_j_m2: f64,
+     diagnostics: Option<DirectSnowSurfaceEnergyHourDiagnostics>,
++    terminal_flux: Option<TerminalCarrierFlux>,
+     reconciliation: Option<Stage3CarrierReconciliation>,
+ }
+ 
++#[derive(Clone, Copy)]
++struct TerminalCarrierFlux {
++    complete_energy_j_m2: f64,
++    vapor_mass_exchange_kg_m2: f64,
++    sensible_energy_j_m2: f64,
++    latent_energy_j_m2: f64,
++    advected_energy_j_m2: f64,
++}
++
+ #[derive(Clone, Copy)]
+ struct Stage3CarrierReconciliation {
+     air_temperature_c: f64,
+diff --git a/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver.rs b/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver.rs
+index 2c634f368..dc7cb0aee 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver.rs
+@@ -794,6 +794,7 @@ impl Wb11HydrologyKernel {
+                     },
+                     None,
+                     capture,
++                    false,
+                 )?;
+                 shortwave_energy_j_m2 += carrier.shortwave_j_m2;
+                 longwave_energy_j_m2 += carrier.longwave_j_m2;
+diff --git a/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver/evaluation.rs b/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver/evaluation.rs
+index cabd5e50c..c3cd42ed9 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver/evaluation.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver/evaluation.rs
+@@ -114,8 +114,9 @@ impl Wb11HydrologyKernel {
+                                     },
+                                     Some(tag.operator),
+                                     DirectSnowDiagnosticCapture::Verbose,
++                                    true,
+                                 )?;
+-                                let surface = carrier.diagnostics.ok_or_else(|| {
++                                let terminal_flux = carrier.terminal_flux.ok_or_else(|| {
+                                     Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
+                                         phase_class,
+                                         symbol: BoundarySymbol::from(
+@@ -124,18 +125,13 @@ impl Wb11HydrologyKernel {
+                                     }
+                                 })?;
+                                 Ok(TerminalFluxIntegral {
+-                                    complete_energy_j_m2: surface
+-                                        .shadow_complete_energy_j_m2,
+-                                    vapor_mass_exchange_kg_m2: surface
+-                                        .shadow_vapor_mass_exchange_kg_m2,
++                                    complete_energy_j_m2: terminal_flux.complete_energy_j_m2,
++                                    vapor_mass_exchange_kg_m2: terminal_flux.vapor_mass_exchange_kg_m2,
+                                     shortwave_energy_j_m2: carrier.shortwave_j_m2,
+                                     longwave_energy_j_m2: carrier.longwave_j_m2,
+-                                    sensible_energy_j_m2: surface.shadow_sensible_flux_w_m2
+-                                        * duration_seconds,
+-                                    latent_energy_j_m2: surface.shadow_latent_flux_w_m2
+-                                        * duration_seconds,
+-                                    advected_energy_j_m2: surface.shadow_advected_flux_w_m2
+-                                        * duration_seconds,
++                                    sensible_energy_j_m2: terminal_flux.sensible_energy_j_m2,
++                                    latent_energy_j_m2: terminal_flux.latent_energy_j_m2,
++                                    advected_energy_j_m2: terminal_flux.advected_energy_j_m2,
+                                     external_liquid_kg_m2: hourly.rain_m
+                                         * STAGE3_RHO_WATER_KG_M3
+                                         * duration_seconds
+@@ -277,6 +273,7 @@ impl Wb11HydrologyKernel {
+                     },
+                     Some(tag.operator),
+                     DirectSnowDiagnosticCapture::Verbose,
++                    false,
+                 )?;
+                 let surface = carrier.diagnostics.ok_or_else(|| {
+                     Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
+@@ -579,6 +576,7 @@ impl Wb11HydrologyKernel {
+                 },
+                 Some(tag.operator),
+                 DirectSnowDiagnosticCapture::Verbose,
++                false,
+             )?;
+             let surface = carrier.diagnostics.ok_or_else(|| {
+                 Wb11HydrologyKernelGuardError::MissingRequiredStateSymbol {
+@@ -1021,6 +1019,7 @@ impl Wb11HydrologyKernel {
+         interval: Stage3SurfaceInterval,
+         evaluation_operator: Option<SnowStage3EvaluationOperator>,
+         capture: DirectSnowDiagnosticCapture,
++        terminal_capture: bool,
+     ) -> Result<Stage3HourlySurfaceEnergy, DirectSnowStage3EvaluationError> {
+         let Stage3SurfaceInterval {
+             surface_temperature_c,
+@@ -1088,7 +1087,7 @@ impl Wb11HydrologyKernel {
+         let mut canopy_longwave_w_m2 = 0.0;
+         let mut subcanopy_longwave_w_m2 = 0.0;
+         let mut outgoing_longwave_w_m2 = 0.0;
+-        let mut diagnostics = capture.is_verbose().then(|| {
++        let mut diagnostics = (capture.is_verbose() && !terminal_capture).then(|| {
+             DirectSnowSurfaceEnergyHourDiagnostics {
+                 surface_temperature_c,
+                 net_shortwave_w_m2: shortwave.as_watts_per_square_meter(),
+@@ -1189,6 +1188,7 @@ impl Wb11HydrologyKernel {
+         let mut latent_heat_j_kg = 0.0;
+         let mut vapor_mass_exchange_kg_m2 = 0.0;
+         let mut reconciliation = None;
++        let mut terminal_flux = None;
+         if inputs.surface_energy_options.sublimation_model
+             == SnowSurfaceSublimationModel::NeutralBulkStage3V1
+         {
+@@ -1426,6 +1426,15 @@ impl Wb11HydrologyKernel {
+                 + turbulent.fluxes.sensible_heat.as_watts_per_square_meter()
+                 + turbulent.fluxes.latent_heat.as_watts_per_square_meter()
+                 + advected.as_watts_per_square_meter();
++            if terminal_capture {
++                terminal_flux = Some(TerminalCarrierFlux {
++                    complete_energy_j_m2: shadow_surface_flux_w_m2 * duration_seconds,
++                    vapor_mass_exchange_kg_m2: turbulent.fluxes.mass_flux.as_kilograms_per_square_meter_second() * duration_seconds,
++                    sensible_energy_j_m2: turbulent.fluxes.sensible_heat.as_watts_per_square_meter() * duration_seconds,
++                    latent_energy_j_m2: turbulent.fluxes.latent_heat.as_watts_per_square_meter() * duration_seconds,
++                    advected_energy_j_m2: advected.as_watts_per_square_meter() * duration_seconds,
++                });
++            }
+             let rain_specific_heat_j_kg_k = specific_heat_water(precipitation_temperature)
+                 .map_err(|_| {
+                     Self::stage3_domain_error(
+@@ -1567,6 +1576,7 @@ impl Wb11HydrologyKernel {
+                     * duration_seconds,
+                 ..diagnostics
+             }),
++            terminal_flux,
+             reconciliation,
+         })
+     }

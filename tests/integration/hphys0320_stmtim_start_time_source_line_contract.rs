@@ -15,7 +15,7 @@ fn assert_contains(content: &str, token: &str) {
 #[test]
 fn hphys0320_contract_authority_is_registered() {
     let climate = read("docs/specifications/science-contracts/contracts/SC-CLIMATE-001.md");
-    assert_contains(&climate, "contract_version: 22");
+    assert_contains(&climate, "contract_version: 24");
     assert_contains(&climate, "INV-CLIMATE-018");
     assert_contains(&climate, "REF-CLIMATE-WF-WNTTIM-MIN");
     assert_contains(
