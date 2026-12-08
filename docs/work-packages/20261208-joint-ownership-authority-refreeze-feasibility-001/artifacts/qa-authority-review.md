@@ -136,6 +136,50 @@ those pending runs passed.
 
 ---
 
+## Final frozen-probe custody and dependency verification
+
+Evidence class: **Static** inspection of the committed measured object, custody
+map, manifest-only diff, and retained deny/full-profile logs. **Ran (supplied,
+inspected):** the corrected full profile passed 2,538/2,538 selected tests;
+the probe and workspace `cargo deny` commands failed as recorded below.
+
+### High — dependency validation remains failed, separately from the scientific HOLD
+
+`artifacts/validation/probe-cargo-deny-retry.stderr` still reports
+`RUSTSEC-2024-0449` for inherited `unsafe-libyaml`; the root workspace deny
+log reports 12 advisory errors against the unchanged root `Cargo.lock`.
+Neither failure was ignored, waived, or hidden by a dependency/lock update.
+This is a dependency-security gate failure, not evidence against the retained
+negative cost measurement and not a resolution of the zero-snow scientific
+HOLD. It must remain visible to any release/campaign disposition.
+
+## Fix verification
+
+- **Custody preserved:** the v3 frozen source manifest at commit
+  `7fa78e1c81ca06cc437cb13f3535b726f0c2b1ca` records the measured probe
+  manifest SHA-256 `77e4e205...`, which matches the recovered Git object.
+  `custody-map.json` explicitly distinguishes that measured manifest/lock
+  from current post-measurement metadata and requires restoration of the
+  retained object to reproduce the frozen experiment. No timing result was
+  rerun or relabeled as having used the revised manifest.
+- **Metadata fix bounded:** the live probe `Cargo.toml` adds only
+  `license = "Apache-2.0"` and `version = "=0.1.0"` for the pre-existing
+  path dependency. Probe Rust, lockfile, binary, harness, and measured source
+  remain unchanged. Initial deny licensing/wildcard findings therefore do not
+  persist; the retry’s sole error is the inherited unmaintained dependency.
+- **Regression evidence:** `workspace-full-retry.stderr` reports 2,538/2,538
+  passed under the unchanged full profile and externally shortened `TMPDIR`.
+  This follows, rather than erases, the retained initial full-run failures.
+
+## Verdict
+
+**QA PASS for custody preservation and the bounded metadata repair; dependency
+gate FAIL remains open.** Cost acceptance remains unchanged. The joint
+authority package remains **HOLD** for the unresolved zero-snow
+model-selection boundary, independently of the dependency failure.
+
+---
+
 # Historical first-draft review (superseded by the fix verification above)
 
 Reviewer: `/root/joint_qa`, independent of the contract author and scientific adviser.

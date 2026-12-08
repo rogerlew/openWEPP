@@ -2,6 +2,7 @@
 name = "joint-refreeze-payload-probe"
 version = "0.1.0"
 edition = "2021"
+license = "Apache-2.0"
 publish = false
 
 [[bin]]
@@ -9,7 +10,7 @@ name = "joint-refreeze-payload-probe"
 path = "src/main.rs"
 
 [dependencies]
-openwepp-hillslope-orchestrator = { path = "../../../../../crates/openwepp-hillslope-orchestrator" }
+openwepp-hillslope-orchestrator = { version = "=0.1.0", path = "../../../../../crates/openwepp-hillslope-orchestrator" }
 serde_json = "1"
 
 [workspace]

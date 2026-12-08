@@ -1,5 +1,5 @@
 {
-  "note": "Post-review custody map; frozen protocol and measured files unchanged. source-manifest.json is SHA256SUM text, not JSON. Its earlier harness entry is superseded for v3 orchestration by the separately frozen harness below.",
+  "note": "Post-review custody map. Frozen protocol, measured binary/patch/lock/harness bytes remain unchanged. source-manifest.json is SHA256SUM text, not JSON; its probe-manifest entry is recoverable from the measured revision recorded below. Its earlier harness entry is superseded for v3 orchestration by the separately frozen harness.",
   "base": "e683bea450a268e48f74c139f8aaf021dbb438bd",
   "paths": {
     "source_manifest": "artifacts/refreeze-payload-elision-v3/source-manifest.json",
@@ -13,5 +13,12 @@
       "path": "artifacts/refreeze-payload-elision-v3/correctness-baseline.json.state-reconstruction.json",
       "reason": "zero-byte failed supplemental attempt; deliberately preserved, never PASS evidence"
     }
-  ]
+  ],
+  "post_measurement_probe_manifest": {
+    "measured_git_object": "7fa78e1c81ca06cc437cb13f3535b726f0c2b1ca:docs/work-packages/20261208-joint-ownership-authority-refreeze-feasibility-001/probes/snow_s1/Cargo.toml",
+    "measured_sha256": "77e4e205b0f45f3ecdb69462e8855f607b10a3c42de8d1ae8a826973ced206c0",
+    "current_change": "Apache-2.0 license metadata and exact existing local crate version added after measurement; not used to produce timing evidence.",
+    "reproduction": "Restore the measured manifest from the retained Git object at its original path before reproducing the frozen experiment.",
+    "lock_sha256": "f09482d8832bb7559cef3e45ed8607cbfb5ad071d6b55972afa97c486eca65f6"
+  }
 }
