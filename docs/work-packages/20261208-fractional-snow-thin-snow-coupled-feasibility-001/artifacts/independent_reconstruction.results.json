@@ -1,0 +1,68 @@
+{
+  "checks": {
+    "cover_roundtrip_cases": 20000,
+    "cover_roundtrip_max_abs": 2.220446049250313e-16,
+    "enthalpy_roundtrip_max_abs_j_m2": 1.862645149230957e-09,
+    "entropy_min_gain_j_m2_k": 8.36788416336276e-11,
+    "projection_and_mixing_cases": 40000,
+    "zero_limit": [
+      {
+        "covered_depth": 0.09999999999999998,
+        "fraction": 1.0000000000000002e-13,
+        "history_wmax": 162113893827732.3,
+        "mass": 1e-12,
+        "tile_heat_capacity": 2.0999999999999998e-09
+      },
+      {
+        "covered_depth": 0.09999999999999999,
+        "fraction": 1.0000000000000002e-10,
+        "history_wmax": 162113893819.63474,
+        "mass": 1e-09,
+        "tile_heat_capacity": 2.1000000000000002e-06
+      },
+      {
+        "covered_depth": 0.10000000000000035,
+        "fraction": 9.999999999999965e-08,
+        "history_wmax": 162113885.7220471,
+        "mass": 1e-06,
+        "tile_heat_capacity": 0.0021
+      },
+      {
+        "covered_depth": 0.10000000033333332,
+        "fraction": 9.999999966666668e-05,
+        "history_wmax": 162105.78944578837,
+        "mass": 0.001,
+        "tile_heat_capacity": 2.1
+      }
+    ]
+  },
+  "identity": "reviewer-independent-thin-snow-selection-v1",
+  "poisons": {
+    "absent_snow_cover": {
+      "incoming_snow_kg_m2": 0.01,
+      "post_equilibration_snow_kg_m2": 0.0,
+      "required_cover": 0.0,
+      "stale_accumulation_cover": 0.0009999996666668
+    },
+    "constant_conductance": {
+      "free_constant_poison_w_m2_k": 1.2,
+      "napoly_geometry_conductance_w_m2_k": 2.735077677841374
+    },
+    "joint_mass_cover_alias": {
+      "correct_labeled_snow_cover": 0.36770906790397634,
+      "wrong_joint_mass_cover": 0.8638315316582219
+    },
+    "overbroad_shape_domain": {
+      "absolute_error": 0.006801229650255758,
+      "diagnostic_rule": "reject N<20; frozen N=20",
+      "fraction": 0.9931987703497442,
+      "ratio_rounded": 1.0,
+      "recovered_fraction": 1.0,
+      "shape": 0.26292725597251365
+    },
+    "tair_initialization": {
+      "unbalanced_energy_impulse_j_m2": 5250.0
+    }
+  },
+  "status": "PASS"
+}

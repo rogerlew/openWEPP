@@ -1,0 +1,50 @@
+{
+  "index": 1,
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/thin-snow-diagnostic",
+    "--iterations",
+    "32"
+  ],
+  "exit_code": 0,
+  "user_cpu_s": 2.547884,
+  "system_cpu_s": 0.0009989999999999999,
+  "process_wall_ns": 2549355547,
+  "cumulative_children_peak_rss_kib": 20296,
+  "reported_fields": {
+    "days": "32",
+    "completed_seconds_per_day": "86400",
+    "internal_wall_ns": "2548139817",
+    "proposed_carrier_calls": "12532800",
+    "accepted_trials": "2096384",
+    "rejected_trials": "2081216",
+    "checksum": "9037175891501141440",
+    "snow": "3.76716798768966690e-5",
+    "litter_ice": "5.50006472397808421e-1",
+    "litter_liquid": "2.50603855922912344e-1",
+    "common_t_k": "2.73149999999999977e2",
+    "soil_t_k": "2.71520507851082925e2",
+    "f": "4.56989077938107432e-2",
+    "wmax": "2.79772915838850667e0",
+    "volume_m3_m2": "3.76716798768966665e-7",
+    "external_mass": "6.47999999999665987e-4",
+    "external_heat_j_m2": "-2.11403404672768847e4",
+    "source_mass": "6.47999999999665987e-4",
+    "source_heat_j_m2": "-9.55281599999220177e0",
+    "surface_heat_j_m2": "-2.11307876512768926e4",
+    "snow_surface_heat_j_m2": "-1.16084434051863238e5",
+    "soil_heat_j_m2": "-1.13308586803522878e5"
+  },
+  "adaptive_counters": {
+    "proposed_carrier_calls": 12532800,
+    "accepted_trials": 2096384,
+    "rejected_trials": 2081216
+  },
+  "adaptive_counters_per_day": {
+    "proposed_carrier_calls": 391650,
+    "accepted_trials": 65512,
+    "rejected_trials": 65038
+  },
+  "cpu_us_per_completed_component_day": 79652.59375,
+  "process_wall_us_per_completed_component_day": 79667.36084375,
+  "internal_wall_us_per_completed_component_day": 79629.36928125
+}

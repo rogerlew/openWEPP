@@ -8,6 +8,8 @@ are prospective. The catalog below is historical evidence. Links to records not
 carried into this baseline point to exact archived main `dfd0926b`; that archive
 does not imply inclusion of local uncommitted evidence.
 
+- [20261208 Fractional snow and thin-snow coupled feasibility](20261208-fractional-snow-thin-snow-coupled-feasibility-001/package.md): isolated thermal-model and cost study; retained source, independent reconstructions, and negative timing evidence.
+
 - [20261126 Reset baseline consumer and cost qualification](20261126-reset-baseline-qualification-001/package.md): fresh-agent R0 entry point; authentic baseline consumer/scientific/cost assessment, no new physics.
 
 - [20261005 Cold-canopy M1 capture readiness](https://github.com/rogerlew/openWEPP/blob/dfd0926b53a5479cbd4a4def42b41d53f3b14b5a/docs/work-packages/20261005-cold-canopy-capture-readiness-001/package.md): historical scaffold; not a reset pickup.

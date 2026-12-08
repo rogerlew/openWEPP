@@ -1,0 +1,61 @@
+{
+  "day": {
+    "completed_seconds": 86400.0,
+    "cover_from_terminal_history": 0.04569890779381074,
+    "cover_reported": 0.04569890779381074,
+    "external_h_from_endpoints_j_m2": -21140.340469185787,
+    "external_h_reported_j_m2": -21140.340467276885,
+    "final_joint_h_j_m2": 83601.44633588356,
+    "final_soil_h_j_m2": -293308.58680506935,
+    "initial_joint_h_j_m2": -8566.8,
+    "initial_soil_h_j_m2": -180000.0,
+    "joint_h_residual_j_m2": -3.6241544876247644e-07,
+    "mass_residual_kg_m2": 5.976150563996585e-13,
+    "soil_pair_from_endpoints_j_m2": -113308.58680506935,
+    "soil_pair_reported_j_m2": -113308.58680352288,
+    "source_h_expected_j_m2": -9.552816,
+    "source_h_reported_j_m2": -9.552815999992202,
+    "source_mass_expected_kg_m2": 0.0006479999999999999,
+    "source_mass_reported_kg_m2": 0.000647999999999666,
+    "surface_h_from_endpoints_j_m2": -21130.787653185787,
+    "surface_h_reported_j_m2": -21130.787651276893,
+    "volume_from_mass_density_m3_m2": 3.7671679876896666e-07,
+    "volume_reported_m3_m2": 3.7671679876896666e-07
+  },
+  "evidence": {
+    "day_output_sha256": "01eed3b47006dafec02bc409b2425d4a2f0a39dc2b7ab490542400564ddb109e",
+    "test_output_sha256": "2e495f6c8939cd16eb5ee205bde2b8caf0f0bf6503ec4e9a4e91c20070059652"
+  },
+  "status": "PASS",
+  "zero_store": {
+    "binary_poison_seconds": 0.8333333333333334,
+    "max_abs_difference_s": 0.0,
+    "observed_covered_seconds": {
+      "1": 0.09948311974109292,
+      "2": 0.047176038271328886,
+      "4": 0.02042451355882255,
+      "8": 0.0056843676293896845,
+      "16": 0.0013730005885512946,
+      "32": 0.00031709652717356554,
+      "64": 6.321057827540449e-05,
+      "128": 9.613398745420178e-06,
+      "256": 7.41355047470484e-08,
+      "512": 0.0,
+      "1024": 0.0
+    },
+    "reconstructed_covered_seconds": {
+      "1": 0.09948311974109292,
+      "2": 0.047176038271328886,
+      "4": 0.02042451355882255,
+      "8": 0.0056843676293896845,
+      "16": 0.0013730005885512946,
+      "32": 0.00031709652717356554,
+      "64": 6.321057827540449e-05,
+      "128": 9.613398745420178e-06,
+      "256": 7.41355047470484e-08,
+      "512": 0.0,
+      "1024": 0.0
+    },
+    "terminal_covered_seconds": 0.0
+  }
+}

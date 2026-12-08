@@ -1,0 +1,246 @@
+error: float literals must have an integer part
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:4:135
+  |
+4 | ...*x.t+LF*x.l}fn m(x:X)->f64{x.s+x.l+x.i}fn g(x:X,p:P)->f64{let k=.1+.03*x.l/(1000.*p.dzl);1./(p.dzl/k+p.dzs/p.ks)}
+  |                                                                    ^^
+  |
+help: must have an integer part
+  |
+4 | fn c(x:X,p:P)->f64{p.cd+CS*x.s+CI*x.i+CW*x.l}fn h(x:X,p:P)->f64{c(x,p)*x.t+LF*x.l}fn m(x:X)->f64{x.s+x.l+x.i}fn g(x:X,p:P)->f64{let k=0.1+.03*x.l/(1000.*p.dzl);1./(p.dzl/k+p.dzs/p.ks)}
+  |                                                                                                                                       +
+
+error: float literals must have an integer part
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:4:138
+  |
+4 | ...+LF*x.l}fn m(x:X)->f64{x.s+x.l+x.i}fn g(x:X,p:P)->f64{let k=.1+.03*x.l/(1000.*p.dzl);1./(p.dzl/k+p.dzs/p.ks)}
+  |                                                                   ^^^
+  |
+help: must have an integer part
+  |
+4 | fn c(x:X,p:P)->f64{p.cd+CS*x.s+CI*x.i+CW*x.l}fn h(x:X,p:P)->f64{c(x,p)*x.t+LF*x.l}fn m(x:X)->f64{x.s+x.l+x.i}fn g(x:X,p:P)->f64{let k=.1+0.03*x.l/(1000.*p.dzl);1./(p.dzl/k+p.dzs/p.ks)}
+  |                                                                                                                                          +
+
+error: float literals must have an integer part
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:8:119
+  |
+8 | fn st(mut d:D,p:P,src:f64,qc:f64,qo:f64,dt:f64)->D{let e=h(d.x,p);let mm=m(d.x);d.x.s+=src;d.w+=src;d.f=d.f+(1.-d.f)*(.1*src).tanh();...
+  |                                                                                                                       ^^
+  |
+help: must have an integer part
+  |
+8 | fn st(mut d:D,p:P,src:f64,qc:f64,qo:f64,dt:f64)->D{let e=h(d.x,p);let mm=m(d.x);d.x.s+=src;d.w+=src;d.f=d.f+(1.-d.f)*(0.1*src).tanh();d.x=pr(d.x,p,h(d.x,p));up(&mut d);let q=(d.f*qc+(1.-d.f)*qo)*dt;let gg=g(d.x,p)*(d.x.ts-d.x.t)*dt;d.x=pr(d.x,p,h(d.x,p)+q+gg);d.x.ts-=gg/p.cs;up(&mut d);assert!((m(d.x)-mm-src).abs()<MT);assert!((h(d.x,p)+p.cs*d.x.ts-e-p.cs*(d.x.ts+gg/p.cs)-q).abs()<HT.max(q.abs()*1e-8));d.c+=1;d.q+=q;d}
+  |                                                                                                                       +
+
+error: float literals must have an integer part
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:9:170
+  |
+9 | ...3200.{(-9.,3.)}else{(14.,4.)};let src=if (t-21600.).abs()<z/2.{.002}else{0.};let a=st(d,p,src,qc,qo,z);let b=st(st(d,p,src/2.,qc,q...
+  |                                                                   ^^^^
+  |
+help: must have an integer part
+  |
+9 | fn day(mut d:D,p:P)->D{let mut t=0.;let mut dt=60.;while t<86400.{let z=dt.min(86400.-t);let(qc,qo)=if t<43200.{(-9.,3.)}else{(14.,4.)};let src=if (t-21600.).abs()<z/2.{0.002}else{0.};let a=st(d,p,src,qc,qo,z);let b=st(st(d,p,src/2.,qc,qo,z/2.),p,src/2.,qc,qo,z/2.);let er=(a.x.s-b.x.s).abs()+(a.x.l-b.x.l).abs()+(a.x.i-b.x.i).abs()+(h(a.x,p)-h(b.x,p)).abs()+p.cs*(a.x.ts-b.x.ts).abs()+(a.f-b.f).abs();if er>HT&&z>1e-5{dt=z/2.;d.r+=1}else{d=b;d.a+=1;t+=z;if er<HT*.125{dt=(2.*z).min(60.)}}}d}
+  |                                                                                                                                                                          +
+
+error: float literals must have an integer part
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:9:464
+  |
+9 | ...;if er>HT&&z>1e-5{dt=z/2.;d.r+=1}else{d=b;d.a+=1;t+=z;if er<HT*.125{dt=(2.*z).min(60.)}}}d}
+  |                                                                   ^^^^
+  |
+help: must have an integer part
+  |
+9 | fn day(mut d:D,p:P)->D{let mut t=0.;let mut dt=60.;while t<86400.{let z=dt.min(86400.-t);let(qc,qo)=if t<43200.{(-9.,3.)}else{(14.,4.)};let src=if (t-21600.).abs()<z/2.{.002}else{0.};let a=st(d,p,src,qc,qo,z);let b=st(st(d,p,src/2.,qc,qo,z/2.),p,src/2.,qc,qo,z/2.);let er=(a.x.s-b.x.s).abs()+(a.x.l-b.x.l).abs()+(a.x.i-b.x.i).abs()+(h(a.x,p)-h(b.x,p)).abs()+p.cs*(a.x.ts-b.x.ts).abs()+(a.f-b.f).abs();if er>HT&&z>1e-5{dt=z/2.;d.r+=1}else{d=b;d.a+=1;t+=z;if er<HT*0.125{dt=(2.*z).min(60.)}}}d}
+  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:10:51
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:...
+   |                                                   ^^^
+   |
+help: must have an integer part
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:0.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:0.},p)}
+   |                                                   +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:10:59
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:...
+   |                                                           ^^
+   |
+help: must have an integer part
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:0.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:0.},p)}
+   |                                                           +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:10:79
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:...
+   |                                                                               ^^^
+   |
+help: must have an integer part
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:0.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:0.},p)}
+   |                                                                               +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:10:90
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:...
+   |                                                                                          ^^^
+   |
+help: must have an integer part
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:0.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:0.},p)}
+   |                                                                                          +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:10:115
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:.25,a:0,r:0,c:0,q:...
+   |                                                                                                                   ^^^
+   |
+help: must have an integer part
+   |
+10 | fn base()->(D,P){let p=P{cd:18000.,cs:120000.,dzl:.05,dzs:.1,ks:1.2};(D{x:X{s:.25,l:0.,i:.55,t:-2.,ts:-1.},f:1.,w:0.25,a:0,r:0,c:0,q:0.},p)}
+   |                                                                                                                   +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:12:37
+   |
+12 | #[test]fn inverse(){for x in [1e-12,.01,.5,.99,1.-1e-12]{assert!((rf(ff(x))-x).abs()<1e-11)}assert!(N>=20.)}
+   |                                     ^^^
+   |
+help: must have an integer part
+   |
+12 | #[test]fn inverse(){for x in [1e-12,0.01,.5,.99,1.-1e-12]{assert!((rf(ff(x))-x).abs()<1e-11)}assert!(N>=20.)}
+   |                                     +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:12:41
+   |
+12 | #[test]fn inverse(){for x in [1e-12,.01,.5,.99,1.-1e-12]{assert!((rf(ff(x))-x).abs()<1e-11)}assert!(N>=20.)}
+   |                                         ^^
+   |
+help: must have an integer part
+   |
+12 | #[test]fn inverse(){for x in [1e-12,.01,0.5,.99,1.-1e-12]{assert!((rf(ff(x))-x).abs()<1e-11)}assert!(N>=20.)}
+   |                                         +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:12:44
+   |
+12 | #[test]fn inverse(){for x in [1e-12,.01,.5,.99,1.-1e-12]{assert!((rf(ff(x))-x).abs()<1e-11)}assert!(N>=20.)}
+   |                                            ^^^
+   |
+help: must have an integer part
+   |
+12 | #[test]fn inverse(){for x in [1e-12,.01,.5,0.99,1.-1e-12]{assert!((rf(ff(x))-x).abs()<1e-11)}assert!(N>=20.)}
+   |                                            +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:14:45
+   |
+14 | #[test]fn remap(){let(_,p)=base();let x=X{s:.25,l:.2,i:.1,t:0.,ts:-1.};let e=CS*x.s*(-8.)+h(x,p);let y=pr(x,p,e);assert!((m(x)-m(y))...
+   |                                             ^^^
+   |
+help: must have an integer part
+   |
+14 | #[test]fn remap(){let(_,p)=base();let x=X{s:0.25,l:.2,i:.1,t:0.,ts:-1.};let e=CS*x.s*(-8.)+h(x,p);let y=pr(x,p,e);assert!((m(x)-m(y)).abs()<MT);assert!((h(y,p)-e).abs()<HT);assert!((y.t+30.).abs()>1.)}
+   |                                             +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:14:51
+   |
+14 | #[test]fn remap(){let(_,p)=base();let x=X{s:.25,l:.2,i:.1,t:0.,ts:-1.};let e=CS*x.s*(-8.)+h(x,p);let y=pr(x,p,e);assert!((m(x)-m(y))...
+   |                                                   ^^
+   |
+help: must have an integer part
+   |
+14 | #[test]fn remap(){let(_,p)=base();let x=X{s:.25,l:0.2,i:.1,t:0.,ts:-1.};let e=CS*x.s*(-8.)+h(x,p);let y=pr(x,p,e);assert!((m(x)-m(y)).abs()<MT);assert!((h(y,p)-e).abs()<HT);assert!((y.t+30.).abs()>1.)}
+   |                                                   +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:14:56
+   |
+14 | #[test]fn remap(){let(_,p)=base();let x=X{s:.25,l:.2,i:.1,t:0.,ts:-1.};let e=CS*x.s*(-8.)+h(x,p);let y=pr(x,p,e);assert!((m(x)-m(y))...
+   |                                                        ^^
+   |
+help: must have an integer part
+   |
+14 | #[test]fn remap(){let(_,p)=base();let x=X{s:.25,l:.2,i:0.1,t:0.,ts:-1.};let e=CS*x.s*(-8.)+h(x,p);let y=pr(x,p,e);assert!((m(x)-m(y)).abs()<MT);assert!((h(y,p)-e).abs()<HT);assert!((y.t+30.).abs()>1.)}
+   |                                                        +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:15:45
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y...
+   |                                             ^^
+   |
+help: must have an integer part
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:0.1,l:.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y.x.i-.05).abs()<MT)}
+   |                                             +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:15:50
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y...
+   |                                                  ^^
+   |
+help: must have an integer part
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:0.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y.x.i-.05).abs()<MT)}
+   |                                                  +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:15:55
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y...
+   |                                                       ^^
+   |
+help: must have an integer part
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:.2,i:0.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y.x.i-.05).abs()<MT)}
+   |                                                       +
+
+error: float literals must have an integer part
+  --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:15:96
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*.15,0.,1.);assert!(y.x.s.abs()<MT&&(y...
+   |                                                                                                ^^^
+   |
+help: must have an integer part
+   |
+15 | #[test]fn phase(){let(d,p)=base();let x=X{s:.1,l:.2,i:.1,t:0.,ts:0.};let y=st(D{x,..d},p,0.,LF*0.15,0.,1.);assert!(y.x.s.abs()<MT&&(y.x.i-.05).abs()<MT)}
+   |                                                                                                +
+
+error[E0689]: can't call method `min` on ambiguous numeric type `{float}`
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:9:76
+  |
+9 | fn day(mut d:D,p:P)->D{let mut t=0.;let mut dt=60.;while t<86400.{let z=dt.min(86400.-t);let(qc,qo)=if t<43200.{(-9.,3.)}else{(14.,4....
+  |                                                                            ^^^
+  |
+help: you must specify a type for this binding, like `f32`
+  |
+9 | fn day(mut d:D,p:P)->D{let mut t=0.;let mut dt: f32=60.;while t<86400.{let z=dt.min(86400.-t);let(qc,qo)=if t<43200.{(-9.,3.)}else{(14.,4.)};let src=if (t-21600.).abs()<z/2.{.002}else{0.};let a=st(d,p,src,qc,qo,z);let b=st(st(d,p,src/2.,qc,qo,z/2.),p,src/2.,qc,qo,z/2.);let er=(a.x.s-b.x.s).abs()+(a.x.l-b.x.l).abs()+(a.x.i-b.x.i).abs()+(h(a.x,p)-h(b.x,p)).abs()+p.cs*(a.x.ts-b.x.ts).abs()+(a.f-b.f).abs();if er>HT&&z>1e-5{dt=z/2.;d.r+=1}else{d=b;d.a+=1;t+=z;if er<HT*.125{dt=(2.*z).min(60.)}}}d}
+  |                                               +++++
+
+error[E0689]: can't call method `abs` on ambiguous numeric type `{float}`
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:9:159
+  |
+9 | ...,qo)=if t<43200.{(-9.,3.)}else{(14.,4.)};let src=if (t-21600.).abs()<z/2.{.002}else{0.};let a=st(d,p,src,qc,qo,z);let b=st(st(d,p,...
+  |                                                                   ^^^
+
+error[E0689]: can't call method `min` on ambiguous numeric type `{float}`
+ --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/failed-attempts/incomplete-probe.rs.txt:9:479
+  |
+9 | ...-5{dt=z/2.;d.r+=1}else{d=b;d.a+=1;t+=z;if er<HT*.125{dt=(2.*z).min(60.)}}}d}
+  |                                                                   ^^^
+
+error: aborting due to 23 previous errors
+
+For more information about this error, try `rustc --explain E0689`.

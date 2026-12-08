@@ -1,0 +1,13 @@
+error: this assertion has a constant value
+   --> docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs:473:9
+    |
+473 |         assert!(N >= 20.)
+    |         ^^^^^^^^^^^^^^^^^
+    |
+    = help: consider moving this into a const block: `const { assert!(..) }`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#assertions_on_constants
+    = note: `-D clippy::assertions-on-constants` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::assertions_on_constants)]`
+
+error: aborting due to 1 previous error
+

@@ -1,0 +1,29 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+
+running 9 tests
+zero_store n=1 covered_seconds=9.94831197410929180e-2 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=2 covered_seconds=4.71760382713288864e-2 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=4 covered_seconds=2.04245135588225490e-2 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=8 covered_seconds=5.68436762938968453e-3 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=16 covered_seconds=1.37300058855129459e-3 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=32 covered_seconds=3.17096527173565544e-4 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=64 covered_seconds=6.32105782754044897e-5 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=128 covered_seconds=9.61339874542017762e-6 binary_poison_seconds=8.33333333333333370e-1
+zero_store n=256 covered_seconds=7.41355047470483943e-8 binary_poison_seconds=8.33333333333333370e-1
+test tests::cover_endpoints_inverse_and_domain ... ok
+test tests::missing_guards ... ok
+test tests::unequal_t_collapse_entropy_and_tair_poison ... ok
+test tests::partial_source_melt_reconciles_surviving_snow_before_flux ... ok
+test tests::snow_first_phase_and_freezing ... ok
+zero_store n=512 covered_seconds=0.00000000000000000e0 binary_poison_seconds=8.33333333333333370e-1
+test tests::immediate_source_melt_resets_f_before_flux ... ok
+test tests::representation_boundary_and_cold_remap_roundtrip ... ok
+zero_store n=1024 covered_seconds=0.00000000000000000e0 binary_poison_seconds=8.33333333333333370e-1
+test tests::continuous_zero_store_refinement_rejects_full_cover_poison ... ok
+test tests::actual_trajectory_refinement_and_unresolved_volume ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+

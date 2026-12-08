@@ -1,0 +1,174 @@
+{
+  "identity": "thin-snow-diagnostic-input-matrix-v1",
+  "source": "probes/thin_snow_coupled_diagnostic.rs",
+  "units": {
+    "mass": "kg m-2 tile",
+    "energy": "J m-2",
+    "temperature": "K",
+    "time": "s"
+  },
+  "declared_day": {
+    "duration_s": 86400,
+    "initial": {
+      "snow": 0.25,
+      "litter_ice": 0.55,
+      "litter_liquid": 0,
+      "temperature": 271.15,
+      "soil_temperature": 272.15,
+      "wmax": 1
+    },
+    "continuous_snow": [
+      {
+        "from_s": 0,
+        "to_s": 43200,
+        "rate": 1e-08,
+        "temperature": 265.15
+      },
+      {
+        "from_s": 43200,
+        "to_s": 86400,
+        "rate": 5e-09,
+        "temperature": 268.15
+      }
+    ],
+    "forcing": [
+      {
+        "from_s": 0,
+        "covered_w_m2": -9,
+        "exposed_w_m2": 3
+      },
+      {
+        "from_s": 43200,
+        "covered_w_m2": 14,
+        "exposed_w_m2": 4
+      }
+    ],
+    "rho_snow": 100,
+    "shape_n": 20,
+    "dry_litter": {
+      "depth_m": 0.03,
+      "rho_kg_m3": 45,
+      "c_j_kg_k": 1926,
+      "capacity_j_m2_k": 2600.1
+    },
+    "source_caloric": {
+      "ice_specific_heat_j_kg_k": 2106,
+      "reference_temperature_k": 273.15,
+      "snow_receiving_specific_heat_j_kg_k": 2100
+    },
+    "soil": {
+      "heat_capacity_j_m2_k": 180000,
+      "thickness_m": 0.1,
+      "conductivity_w_m_k": 1.5,
+      "water_mass_kg_m2": 0,
+      "boundary": "finite dry-soil node; adiabatic bottom"
+    }
+  },
+  "tests": {
+    "cover_endpoints_inverse_and_domain": {
+      "fractions": [
+        1e-12,
+        0.01,
+        0.5,
+        0.99,
+        0.999999999999
+      ]
+    },
+    "snow_first_phase_and_freezing": {
+      "melt": {
+        "snow": 0.2,
+        "ice": 0.3,
+        "target_enthalpy_j_m2": 83400
+      },
+      "freeze": {
+        "snow": 0.1,
+        "liquid": 0.2,
+        "target_enthalpy_j_m2": -66720,
+        "initial_enthalpy_j_m2": 66720,
+        "implied_energy_change_j_m2": -133440
+      }
+    },
+    "immediate_source_melt_resets_f_before_flux": {
+      "snow": 0.01,
+      "source_t": 268.15,
+      "litter_t": 275.15
+    },
+    "unequal_t_collapse_entropy_and_tair_poison": {
+      "snow": 0.25,
+      "snow_t": 260,
+      "litter_liquid": 0.1,
+      "litter_t": 280,
+      "poison_tair": 270
+    },
+    "actual_trajectory_refinement_and_unresolved_volume": {
+      "max_steps_s": [
+        60,
+        30
+      ]
+    },
+    "missing_guards": {
+      "mixed_phase_below_tf": true,
+      "negative_source": -0.1,
+      "soil_k": 0,
+      "negative_and_nonfinite_source_rate": true,
+      "nonfinite_geometry_and_heat": true,
+      "zero_rate_ignores_dormant_nan_temperature": true
+    },
+    "representation_boundary_and_cold_remap_roundtrip": {
+      "snow_masses_kg_m2": [
+        0.999,
+        1.001
+      ],
+      "snow_density_kg_m3": 100,
+      "threshold_tile_volume_m3_m2": 0.01,
+      "snow_temperature_k": 260,
+      "litter_temperature_k": 270,
+      "litter_ice_kg_m2": 0.2,
+      "checks": [
+        "common equilibrium temperature",
+        "enthalpy split/recombine",
+        "entropy nondecrease",
+        "both representation predicate sides"
+      ],
+      "limitation": "representation-only; no resolved-layer dynamics"
+    },
+    "partial_source_melt_reconciles_surviving_snow_before_flux": {
+      "initial_litter_temperature_k": 273.65,
+      "source_mass_kg_m2": 0.01,
+      "source_temperature_k": 273.15,
+      "covered_heat_w_m2": -3,
+      "exposed_heat_w_m2": 5,
+      "duration_s": 1
+    },
+    "continuous_zero_store_refinement_rejects_full_cover_poison": {
+      "duration_s": 1,
+      "source_rate_kg_m2_s": 1,
+      "source_temperature_k": 273.15,
+      "external_heat_w_m2": 400320,
+      "initial_litter_and_soil_temperature_k": 273.65,
+      "substeps": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "old_binary_cover_support_s": 0.8333333333333334,
+      "predicates": [
+        "weighted snow surface support nonincreasing and <=tanh(0.1/n)",
+        "terminal n1024 support<1e-6 s",
+        "mass and actual enthalpy closure",
+        "zero snow resets history",
+        "positive residual heat retained"
+      ]
+    }
+  },
+  "input_class": "ASSUMED_FOR_EXECUTION; DIAGNOSTIC_ONLY",
+  "source_of_exact_executable_inputs": "Hardcoded named tests/base/day_cap in source; this matrix is a reviewable mapping, not a separately parsed runtime input. Freeze both."
+}

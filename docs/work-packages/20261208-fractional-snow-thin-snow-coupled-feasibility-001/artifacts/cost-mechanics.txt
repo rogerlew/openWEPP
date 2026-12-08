@@ -1,0 +1,207 @@
+SUPERSEDED AUTHOR EXPLORATION — NOT A FROZEN OR EXECUTED PROTOCOL
+This original implementer note is retained as failed/preliminary design evidence.
+Its two-input outline, GNU time route, 500-us rejection rule and optional warmup
+are NOT selected. Current prospective mechanics are timing-protocol.json; complete
+correctness scenarios and source are being repaired before freeze.
+
+# Thin-snow feasibility diagnostic: cost mechanics and frozen-protocol proposal
+
+Status: STATIC inspection only; no physics source, canonical contract, diagnostic
+source, binary, or measurement has been created.  This is a design note for the
+next selected composition, not a model selection or scientific result.
+
+## Source identity and existing control
+
+* Checkout inspected: `/workdir/openWEPP-ecohydrology-reset`, `fd901f0923c162b1574a8dcf78aad14056b53a62`.
+* The existing isolated refreeze probe is
+  `../20261208-joint-ownership-authority-refreeze-feasibility-001/probes/snow_s1/src/main.rs`.
+  It constructs a one-layer, 0.6 kg m-2 (`0.0006 m SWE`), 1.2 mm-deep cold
+  control at lines 4--52 and invokes the persistent terminal-event evaluator at
+  lines 55--97.  Its explicitly asserted cold-control total is 76,765 accepted
+  and 33 rejected terminal trials (lines 100--139).  This is reusable only as a
+  *zero-store/near-zero-state chronology control*; it is not a fractional-cover
+  or litter/soil receiver input and cannot qualify completed-OFE-day cost.
+* The prior frozen paired experiment is `JOINT-REFREEZE-PAYLOAD-003` in
+  `../20261208-joint-ownership-authority-refreeze-feasibility-001/artifacts/refreeze-payload-elision-v3/FROZEN_PROTOCOL.json`.
+  It froze source/binary hashes and ran one non-clock equality pair then five
+  alternating process pairs.  The resulting median API wall values were
+  87.972025 ms (baseline) and 87.700027 ms (candidate), as recorded in the
+  prior package.  It tested carrier-payload elision, not thin-snow feasibility.
+
+## Exact present cost mechanism
+
+The adaptive terminal solver is the current dominant mechanism exposed by the
+prior cold control:
+
+* `crates/openwepp-hillslope-orchestrator/src/hydrology/support_helpers_mod/runoff_reconciliation/stage3_solver/terminal_event.rs:200-215`
+  performs every trial as one full `flux_integral(state, dt)` plus two half-step
+  calls, before comparing full/refined states.  Thus the recorded 76,798 trial
+  decisions imply at least 230,394 carrier/flux evaluations before any
+  event-localization calls.
+* Lines 216-231 reject and halve a step; lines 304-312 accept/refine and may
+  double the next step.  Therefore removing a result payload cannot materially
+  lower cost if the step/controller trajectory remains unchanged.
+* Lines 240-301 add an event bracket and bisections only on disappearance.  The
+  existing cold control has no terminal event, so its cost isolates the accepted/
+  rejected trial pathway rather than bracket work.
+* `stage3_solver.rs:702-750` wraps that work in 24 hourly forcing windows,
+  resolves layer/control-volume state, normalizes temperatures and coalesces
+  fragments before the flux work.  `evaluation.rs:1017-1565` constructs the
+  hourly surface carrier (shortwave, optional longwave, turbulent/advected
+  terms, and diagnostics/reconciliation).  A future coupled diagnostic must
+  separately report its own cover/collapse cost and must not attribute this
+  existing adaptive-carrier cost to the new fractional rule.
+
+## Smallest meaningful standalone compiled diagnostic (after composition choice)
+
+Do not write it until the adviser supplies the selected equations, area basis,
+and receiver chronology.  Then create only a package-local,
+dependency-free Rust source (suggested path
+`probes/thin_snow_coupled_diagnostic.rs`) which uses `std` only--no workspace
+crate, Cargo package, serde, or copied production solver.  Compile it directly
+with the pinned shell's `rustc`; this keeps its cost evidence distinct from a
+completed runner/OFE-day measurement.
+
+### Selected bounded hypothesis (not canonical or production authority)
+
+The adviser has now selected one common-temperature persistent litter-column
+hypothesis for the diagnostic only.  The joint tile-area state is snow water
+`Ws`, litter water `Wl`, litter ice `Il`, and common `Tl`; snow and litter share
+that temperature.  Use the source-qualified construction:
+
+```
+H = Hl(Tl, Wl, Il) + 2100 * Ws * (Tl - Tf)
+C = Cdry + 4218 * Wl + 2106 * Il + 2100 * Ws
+```
+
+`Ws` is unresolved tile-area kg m-2, so the implementation must preserve that
+area basis across every transfer.  `C` must remain finite as `Ws -> 0`; the
+diagnostic may not use an epsilon heat capacity or invert snow-only temperature.
+Apply actual incoming mass and enthalpy to the joint volume.  Its prescribed
+phase order at `Tf` is: melt `Ws` first; transfer the resulting liquid and
+`333600 * dm` latent-energy debit into litter; only then melt litter ice from
+remaining heat.  Cooling freezes litter liquid.  The selected forcing is the
+actual `f` and `1-f` weighted covered/exposed exchange at the common
+temperature, plus actual paired soil conduction.  This is a bounded authority
+hypothesis pending the remaining fractional-history/remap selection; it does
+not select either a canopy-temperature layer initialization or the former
+air-temperature initialization.
+
+The values for `Cdry`, the chosen representative finite litter water/ice,
+receiver/soil state, forcing sequence, and any cover-history mapping remain
+`ASSUMED_FOR_EXECUTION` until primary-backed selection is frozen.  They must be
+stored as named inputs, not hidden constants or fitted to a fixture.
+
+The program should have exactly two immutable input records encoded in the
+source (or a strict, hand-parsed `key=value` file if the selected source inputs
+are too long):
+
+1. `zero_store_control`: the prior 0.6 kg m-2 cold state, retained solely to
+   discriminate the no-finite-store/near-zero chronology already known to be
+   problematic.  Its expected terminal disposition must be supplied by the
+   selected composition; do not inherit the old air-temperature initialization.
+2. `thin_cover_transition`: all selected primary-backed inputs needed by the
+   selected formula--tile/land area basis, snow water mass, snow density/depth,
+   prior cover/history state, incoming energy, covered and exposed optical/
+   exchange operands, litter state, soil receiving-state/flux operands, and
+   timestep duration.  It must contain one just-above and one just-below the
+   selected collapse boundary.  The currently reported CLM inspection fact is
+   only a candidate control boundary (`frac_sno * snow_depth >= 0.01 m` on a
+   tile-average depth); it is not yet an admitted equation or a license to use
+   a 0.01-m mass cutoff.
+
+The smallest useful version has four fixed mathematical cases, all at the same
+area basis: finite cold start; heating through snow-first melt and then possible
+litter-ice melt; cooling with litter-liquid freeze; and a continuous forcing
+refinement pair that reaches the same final forcing duration.  Each includes
+both covered/exposed flux components and paired soil conduction.  They diagnose
+the common-node transition only; they are not a native daily/OFE replay.
+
+Every result must print a stable line-oriented record with: case ID; source and
+input fingerprints; cover/history state; tile and covered-area mass/depth;
+covered/exposed fluxes and optics; snow/litter/soil energy changes; liquid/ice
+phase changes; explicit receiver/censoring state; branch/collapse decision; and
+independently recomputed mass and enthalpy residuals.  It must reject nonfinite
+inputs, invalid cover range, incompatible area bases, negative stores, absent
+receiver for nonzero transfer, and any unclosed transition.  A checksum of all
+numeric output must be consumed after the repetition loop so optimization cannot
+delete the diagnostic.
+
+Frozen predicates before any measurement:
+
+* zero-cover continuity: `f=0` cannot create snow mass/enthalpy or snow-only
+  exchange;
+* full-cover limit: `f=1` yields the selected full-snow formulation;
+* just-above/below boundary produces a deterministic, conservative branch with
+  no dropped mass/enthalpy;
+* tile-versus-covered area conversions reconstruct independently;
+* each phase, snow, litter, and soil/explicitly-censored receiver ledger closes;
+* the frozen zero-store control produces its selected, explicitly named outcome;
+* repeated executions have byte-identical non-clock output and identical exit
+  discriminants.  These are diagnostic predicates, not production acceptance.
+
+Before freezing the cost source, add executable hypothesis tests (not timing):
+finite `C/H` as `Ws -> 0`; `f=0` and `f=1` limits; explicit weighted-flux
+identity; cold-start closure; snow-first melt ordering and latent transfer;
+litter-liquid freeze on cooling; continuous forcing/refinement comparison;
+and independent joint mass/enthalpy reconstruction.  A test must not reuse the
+diagnostic's producer residual.  The old zero-store control remains a named
+chronology discriminator, with no inherited air-temperature state rule.
+
+## Build, source/binary custody, and timing route
+
+The host shell currently has no `rustc`; use the mandated pinned environment,
+not host-toolchain fallback.  After the equations and source are frozen, run:
+
+```
+tools/dev/develop rustc --edition=2021 -C opt-level=3 -C codegen-units=1 \
+  -C debuginfo=0 -C overflow-checks=on \
+  docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs \
+  -o docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/thin-snow-diagnostic
+sha256sum <frozen-source> <frozen-input> <binary> > <package-artifact>/source-binary-input.sha256
+tools/dev/develop rustc --version > <package-artifact>/toolchain.txt
+```
+
+The source, optional input file, compile command/options, `rustc --version`,
+binary SHA-256, and Git base/diff are the custody unit.  The binary is durable
+only after its hash and reproducible source are recorded; no `/tmp` binary is
+evidence.
+
+Give the program an explicit `--iterations N` mode.  It must report internal
+monotonic compute wall nanoseconds for the N-iteration loop, after one excluded
+warmup and outside its output formatting.  Use GNU `/usr/bin/time` around each
+separate process to capture child `user`, `system`, elapsed wall, and max RSS;
+divide child CPU by N only for this diagnostic's per-transition figure.  Keep
+process elapsed (launch-inclusive) distinct from the internal loop wall.
+Before result-bearing repetitions: one frozen-output control run per case;
+then five alternating baseline/candidate process pairs only if selection creates
+a genuine comparator.  For a single selected diagnostic, use five independent
+identical runs, preserve the first failure, and report all samples/median rather
+than declaring a paired speedup.  Neither route establishes CPU/wall per
+completed OFE-day or the package's 500/550 us representative target.
+
+For the declared cheapest feasibility screen, retain the existing accuracy and
+closure predicates exactly; no benchmark-specific tolerance, controller, or
+fallback change is admissible. The prospective 86400-s fixture is classified
+as a transition day before timing: compare it to the 2500 us transition CPU
+ceiling, and also report its 500 us CPU/550 us wall representative comparison
+without treating that aggregate target as decisively rejected by one transition
+case. Exceeding 2500 us is decisive negative necessary-component evidence;
+below 2500 us is only conditional component feasibility and leaves completed
+OFE-day cost unestablished. No arbitrary budget fraction is allocated.
+
+## Dependency conclusion and remaining acceptance
+
+`rustc` direct compilation is feasible after entering `tools/dev/develop` if
+the diagnostic remains `std`-only.  It is intentionally unsuitable for calling
+the present Stage-3 implementation: the existing probe depends on
+`openwepp-hillslope-orchestrator` and `serde_json` through Cargo.  Reusing that
+probe is appropriate only for the frozen zero-store control and controller-cost
+comparison, not for a dependency-free coupled formulation.
+
+The owner has authorized this bounded hypothesis diagnostic; the adviser’s
+selected cover/history, common-node projection and remap equations are in
+`artifacts/science-selection.txt`.  Complete finite-depth optical closure,
+vapor cover-history treatment, resolved geometry/transport, and coupled canopy
+chronology remain full-authority obligations. No production/canonical method
+has been implemented and no measurement has been run.

@@ -1,0 +1,100 @@
+{
+  "workdir": "/workdir/openWEPP-ecohydrology-reset",
+  "source_identity": "../experiment-custody.json",
+  "checks": [
+    {
+      "name": "focused scientific tests",
+      "status": "PASS",
+      "count": 9,
+      "commands": [
+        "tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 --test docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs -o /tmp/thin-snow-complete-tests",
+        "/tmp/thin-snow-complete-tests --nocapture"
+      ],
+      "log": "controller-fixed.stdout",
+      "note": "Commands executed inside one tools/dev/develop bash shell alongside formatting, test Clippy, build and functional run; no Cargo/workspace membership."
+    },
+    {
+      "name": "warnings-denied test Clippy",
+      "status": "PASS",
+      "command": "tools/dev/develop clippy-driver --edition=2021 --crate-name thin_snow_diagnostic --test -D warnings -W clippy::all --emit=metadata docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs -o /tmp/thin-snow-test-clippy.rmeta",
+      "log": "controller-fixed.stderr"
+    },
+    {
+      "name": "terminal runtime Clippy and rustfmt check",
+      "status": "PASS",
+      "commands": [
+        "tools/dev/develop rustfmt --edition 2021 --check docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs",
+        "tools/dev/develop clippy-driver --edition=2021 --crate-name thin_snow_diagnostic -D warnings -W clippy::all --emit=metadata docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs -o /tmp/thin-snow-clippy.rmeta"
+      ],
+      "log": "terminal-lint.stderr"
+    },
+    {
+      "name": "primary model independent reconstruction",
+      "status": "PASS",
+      "command": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/independent_reconstruction.py",
+      "result": "../independent_reconstruction.results.json"
+    },
+    {
+      "name": "produced diagnostic independent reconstruction",
+      "status": "PASS",
+      "command": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/independent_diagnostic_reconstruction.py",
+      "result": "../independent_diagnostic_reconstruction.results.json",
+      "executor": "independent correctness reviewer"
+    },
+    {
+      "name": "frozen timing workflow",
+      "status": "PASS",
+      "scientific_outcome": "MISSES_TRANSITION_CEILING",
+      "command": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/run_timing.py",
+      "processes": 5,
+      "completed_days": 160,
+      "log": "timing-driver.stdout"
+    },
+    {
+      "name": "full workspace correctness/dependency/assurance",
+      "status": "NOT_RUN",
+      "reason": "Bounded isolated diagnostic and navigation only; no production, canonical authority, dependency, toolchain, assurance, workspace membership or validation-policy change. Prior workspace failures remain unwaived."
+    },
+    {
+      "name": "staged full raw diff whitespace",
+      "status": "FAIL",
+      "exit_code": 2,
+      "command": "git diff --cached --check",
+      "diagnostics": 483,
+      "paths": {
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90": 79,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90": 16,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90": 80,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90": 187,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90": 117,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/controller-fixed.stdout": 1,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/final-build-tests.stdout": 1,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/focused-1.stdout": 1,
+        "docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/test-clippy.stderr": 1
+      },
+      "log": "staged-diff-check.stdout",
+      "disposition": "All diagnostics are verbatim pinned external Fortran or raw compiler/test output. Preserve bytes and frozen hashes; no authored source/document whitespace defect. No global whitespace policy altered."
+    },
+    {
+      "name": "authored staged whitespace",
+      "status": "PASS",
+      "exit_code": 0,
+      "command": "git diff --cached --check -- . ':!docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/*.F90' ':!docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/*.stdout' ':!docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/*.stderr'",
+      "reason": "Separate authored changes from immutable primary/source raw evidence; external hashes independently verified."
+    }
+  ],
+  "superseded_failures": [
+    {
+      "path": "test-clippy.stderr",
+      "reason": "Constant assertion lint; fixed with compile-time assertion, current controller-fixed and terminal-lint pass."
+    },
+    {
+      "path": "diagnostic-check.stdout",
+      "reason": "Premeasurement full-day candidate omitted cover/history/covered-heat error operands; invalid for cost measurement, corrected before freeze."
+    },
+    {
+      "path": "../failed-attempts/compile.stderr",
+      "reason": "Rejected incomplete source compile failure; preserved exact source; not acceptance evidence."
+    }
+  ]
+}

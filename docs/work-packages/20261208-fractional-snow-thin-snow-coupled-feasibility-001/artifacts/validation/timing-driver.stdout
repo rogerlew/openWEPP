@@ -1,0 +1,61 @@
+{
+  "protocol": "timing-protocol.json",
+  "source": "experiment-custody.json",
+  "processes": 5,
+  "days_per_process": 32,
+  "cpu_us_per_component_day": [
+    79652.59375,
+    79607.81250000001,
+    80745.65624999997,
+    79418.03125000003,
+    79702.21875
+  ],
+  "internal_wall_us_per_component_day": [
+    79629.36928125,
+    79579.6355625,
+    80723.96259375,
+    79389.32709375,
+    79669.24384375
+  ],
+  "median_cpu_us": 79652.59375,
+  "median_internal_wall_us": 79629.36928125,
+  "transition_cpu_ceiling_us": 2500,
+  "component_cost_disposition": "MISSES_TRANSITION_CEILING",
+  "adaptive_counters_per_process": [
+    {
+      "proposed_carrier_calls": 12532800,
+      "accepted_trials": 2096384,
+      "rejected_trials": 2081216
+    },
+    {
+      "proposed_carrier_calls": 12532800,
+      "accepted_trials": 2096384,
+      "rejected_trials": 2081216
+    },
+    {
+      "proposed_carrier_calls": 12532800,
+      "accepted_trials": 2096384,
+      "rejected_trials": 2081216
+    },
+    {
+      "proposed_carrier_calls": 12532800,
+      "accepted_trials": 2096384,
+      "rejected_trials": 2081216
+    },
+    {
+      "proposed_carrier_calls": 12532800,
+      "accepted_trials": 2096384,
+      "rejected_trials": 2081216
+    }
+  ],
+  "adaptive_counters_per_day": {
+    "proposed_carrier_calls": 391650,
+    "accepted_trials": 65512,
+    "rejected_trials": 65038
+  },
+  "maximum_child_peak_rss_kib": 20296,
+  "rss_semantics": "maximum child high-water across this driver; individual rows are cumulative, not per-process RSS samples",
+  "rss_qualification": "NOT_QUALIFIED: isolated component is not a representative multi-OFE run",
+  "representative_mean": "NOT_QUALIFIED",
+  "complete_model": "NOT_QUALIFIED"
+}

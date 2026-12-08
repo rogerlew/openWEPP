@@ -1,0 +1,16 @@
+{
+  "evidence": "timing/summary.json",
+  "transition_ceiling_ratio": 31.8610375,
+  "excess_cpu_us": 77152.59375,
+  "accepted_trials_per_day": 65512,
+  "rejected_trials_per_day": 65038,
+  "rejected_trial_fraction": 0.4981846036001532,
+  "accepted_fine_advances_per_day": 131024,
+  "mean_accepted_trial_duration_s": 1.3188423494932227,
+  "mean_fine_advance_duration_s": 0.6594211747466113,
+  "observed_cpu_per_carrier_us": 0.20337697880760883,
+  "equal_carrier_cost_no_rejections_estimate_us": 39970.89790693221,
+  "estimate_limit": "Illustrative proportional-cost arithmetic only, not a measured optimization or rigorous lower bound. Carrier costs differ by phase and CPU includes setup/output.",
+  "decision": "Do not elaborate production canopy/optics or adopt this first-order carrier as deployable. Next cost direction must reduce required numerical work at unchanged physical/accuracy acceptance; rejection-only/payload changes cannot be claimed sufficient.",
+  "comparison_to_prior": "No speedup ratio: prior isolated refreeze benchmark and this component-day have different sources, inputs and physical scope."
+}

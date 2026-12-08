@@ -1,0 +1,97 @@
+{
+  "schema": "openwepp-thin-snow-component-timing-v1",
+  "status": "PROSPECTIVE_NOT_EXECUTED",
+  "case": "transition_day",
+  "case_duration_simulated_s": 86400,
+  "processes": 5,
+  "completed_days_per_process": 32,
+  "warmup_days": 0,
+  "argv": [
+    "artifacts/thin-snow-diagnostic",
+    "--iterations",
+    "32"
+  ],
+  "fresh_initial_state_each_day": true,
+  "cpu": {
+    "clock": "resource.getrusage(RUSAGE_CHILDREN) before/after sequential subprocess",
+    "operand": "delta ru_utime + delta ru_stime",
+    "includes": [
+      "process startup",
+      "initialization",
+      "32 completed diagnostic days",
+      "output serialization"
+    ],
+    "normalization": "seconds * 1e6 / 32",
+    "claim": "launch-inclusive CPU per completed diagnostic component-day"
+  },
+  "wall": {
+    "process_clock": "time.perf_counter_ns around subprocess",
+    "internal_clock": "Rust std::time::Instant around exactly 32 day computations before output",
+    "normalization": "nanoseconds / 1000 / 32",
+    "claim": "internal compute wall and launch-inclusive process wall reported separately"
+  },
+  "counters": {
+    "accepted": "accepted full-vs-two-half trials summed over all completed days",
+    "rejected": "all rejected trials summed over completed days",
+    "carrier": "all coarse and fine carrier evaluations, including rejected trials",
+    "source": "rejection rolls back source consumption; exact forcing boundaries split",
+    "normalization": "report raw totals and per completed day",
+    "validation": "Require nonnegative integers, accepted>0, carrier=3*(accepted+rejected), totals divisible by32 identical days; summarize raw and per-day counts"
+  },
+  "acceptance": {
+    "correctness_required_before_timing": true,
+    "transition_cpu_ceiling_us": 2500,
+    "decision": "median launch-inclusive component-day CPU >2500 is necessary-component cost failure; <=2500 is conditional only, no complete-day feasibility claim",
+    "representative_cpu_target_us": 500,
+    "representative_wall_target_us": 550,
+    "representative_decision": "report comparison only; this single transition case cannot adjudicate representative multi-OFE mean",
+    "retained_tolerances": {
+      "mass_abs_kg_m2": 1e-09,
+      "energy_abs_j_m2": 1e-06,
+      "relative": 1e-08,
+      "maximum_step_s": 60,
+      "minimum_step_s": 1e-09,
+      "maximum_consecutive_rejections": 64,
+      "cover_abs_fraction": 1e-10,
+      "cover_abs_basis": "K_accum*mass_abs = 0.1 m2/kg * 1e-9 kg/m2; diagnostic controller completeness correction before measurement",
+      "history_abs_kg_m2": 1e-09
+    },
+    "error_operands": [
+      "snow ice",
+      "litter ice",
+      "litter liquid",
+      "snow enthalpy",
+      "litter enthalpy",
+      "soil enthalpy",
+      "cumulative external mass and enthalpy",
+      "cumulative source mass and enthalpy",
+      "persistent snow fraction",
+      "persistent Wmax mass history",
+      "cumulative covered surface heat"
+    ]
+  },
+  "integrity": {
+    "all_five_samples_retained": true,
+    "deterministic_nonclock_outputs": true,
+    "check_exact_completed_seconds": true,
+    "freeze": "source, fixture/scenario matrix, protocol, toolchain/build command, binary and runner hashes before execution",
+    "retry": "No scientific retry; preserve first failed process and diagnose. Infrastructure-only retry requires explicit classification, bounded one retry."
+  },
+  "limitations": [
+    "prescribed external heat",
+    "one litter/common unresolved snow thermal node",
+    "one finite dry-soil receiver",
+    "no nonlinear canopy solve",
+    "no complete optics or vapor/resolved transport",
+    "synthetic inputs ASSUMED_FOR_EXECUTION, DIAGNOSTIC_ONLY",
+    "not a production or release qualification"
+  ],
+  "memory": {
+    "source": "resource.getrusage(RUSAGE_CHILDREN).ru_maxrss on Linux",
+    "units": "KiB",
+    "row_semantics": "cumulative maximum child high-water; NOT per-process RSS",
+    "summary": "maximum across all five sequential children",
+    "target": "128 MiB + 16 MiB/OFE retained for representative full model",
+    "qualification": "NOT_QUALIFIED: isolated component only; no full-model RSS acceptance"
+  }
+}

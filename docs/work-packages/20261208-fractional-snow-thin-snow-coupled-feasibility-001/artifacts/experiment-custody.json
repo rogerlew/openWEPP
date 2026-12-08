@@ -1,0 +1,58 @@
+{
+  "schema": "openwepp-thin-snow-experiment-custody-v1",
+  "base_commit": "fd901f0923c162b1574a8dcf78aad14056b53a62",
+  "repository": "/workdir/openWEPP-ecohydrology-reset",
+  "source_state": "base plus isolated package files; no production or canonical edits",
+  "build_command": "tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/probes/thin_snow_coupled_diagnostic.rs -o docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/thin-snow-diagnostic",
+  "timing_command": "PYTHONDONTWRITEBYTECODE=1 .venv/bin/python docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/run_timing.py",
+  "files": [
+    {
+      "package_path": "probes/thin_snow_coupled_diagnostic.rs",
+      "sha256": "6435afb858de329436f030681a58acbe228f25c354c5666973d9dd848a59b0ff"
+    },
+    {
+      "package_path": "artifacts/thin-snow-diagnostic",
+      "sha256": "8fe548e992218bfb0a6f342a2434f7e4d9ce60a66bcecfd19fb0fa80793b2bfa"
+    },
+    {
+      "package_path": "artifacts/scenario-matrix.json",
+      "sha256": "2c565fb51665ece88d1cd6af2da1b87cae709729268ad12521b4a4105f97b377"
+    },
+    {
+      "package_path": "artifacts/timing-protocol.json",
+      "sha256": "041f66134efa6c9e23b762e4b91e268b497371c40b2718545f652af3d4410fd2"
+    },
+    {
+      "package_path": "artifacts/run_timing.py",
+      "sha256": "ecca59130af93835dd390997346244987e9ade934ec527101f4f06e1fc1c3ea3"
+    },
+    {
+      "package_path": "artifacts/toolchain.txt",
+      "sha256": "eaa1df341c7a67bf82203ba836fc9d12fe5a1ae95b9bc6f01879679b2ab1a5f5"
+    },
+    {
+      "package_path": "artifacts/host.json",
+      "sha256": "1eb0df3467a028c76a71dc1f94abaf9130f363ea7efb8a4ae60e03ea2011ac01"
+    },
+    {
+      "package_path": "artifacts/primary-sources/sources.json",
+      "sha256": "d83b2c32f81bbdff979ff4921b3b1f57172abf02e474cc324893d5abd862c7f2"
+    },
+    {
+      "package_path": "../../../tools/dev/nix-toolchain/flake.nix",
+      "sha256": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+    },
+    {
+      "package_path": "../../../tools/dev/nix-toolchain/flake.lock",
+      "sha256": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6"
+    },
+    {
+      "package_path": "../../../tools/dev/develop",
+      "sha256": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a"
+    },
+    {
+      "package_path": "../../../tools/dev/openwepp-env",
+      "sha256": "6e9b32bb421ccc332f13dfb4288b77c8c1286673fd05e6754783851747fe93cd"
+    }
+  ]
+}

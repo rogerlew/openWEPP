@@ -1,0 +1,961 @@
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:19: trailing whitespace.
++  use LandunitType    , only : lun                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:27: trailing whitespace.
++  use ColumnType      , only : col                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:28: trailing whitespace.
++  use PatchType       , only : patch                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:43: trailing whitespace.
++  private :: FracH2oSfc ! Determine fraction of land surfaces which are submerged  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:46: trailing whitespace.
++  integer :: oldfflag=0  ! use old fsno parameterization (N&Y07) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:92: trailing whitespace.
++    ! Read namelist from standard input. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:159: trailing whitespace.
++     use landunit_varcon    , only : istcrop, istwet, istsoil, istice_mec 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:167: trailing whitespace.
++     type(bounds_type)      , intent(in)    :: bounds     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:193: trailing whitespace.
++     real(r8) :: xliqrun                                      ! excess liquid water 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:222: trailing whitespace.
++     associate(                                                             & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:223: trailing whitespace.
++          snl                  => col%snl                                 , & ! Input:  [integer  (:)   ]  number of snow layers                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:224: trailing whitespace.
++          n_melt               => col%n_melt                              , & ! Input:  [real(r8) (:)   ]  SCA shape parameter                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:225: trailing whitespace.
++          zi                   => col%zi                                  , & ! Output: [real(r8) (:,:) ]  interface level below a "z" level (m) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:226: trailing whitespace.
++          dz                   => col%dz                                  , & ! Output: [real(r8) (:,:) ]  layer depth (m)                       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:227: trailing whitespace.
++          z                    => col%z                                   , & ! Output: [real(r8) (:,:) ]  layer thickness (m)                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:229: trailing whitespace.
++          forc_rain            => atm2lnd_inst%forc_rain_downscaled_col   , & ! Input:  [real(r8) (:)   ]  rain rate [mm/s]                        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:230: trailing whitespace.
++          forc_snow            => atm2lnd_inst%forc_snow_downscaled_col   , & ! Input:  [real(r8) (:)   ]  snow rate [mm/s]                        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:231: trailing whitespace.
++          forc_t               => atm2lnd_inst%forc_t_downscaled_col      , & ! Input:  [real(r8) (:)   ]  atmospheric temperature (Kelvin)        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:232: trailing whitespace.
++          qflx_floodg          => atm2lnd_inst%forc_flood_grc             , & ! Input:  [real(r8) (:)   ]  gridcell flux of flood water from RTM   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:234: trailing whitespace.
++          dewmx                => canopystate_inst%dewmx_patch            , & ! Input:  [real(r8) (:)   ]  Maximum allowed dew [mm]                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:239: trailing whitespace.
++          t_grnd               => temperature_inst%t_grnd_col             , & ! Input:  [real(r8) (:)   ]  ground temperature (Kelvin)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:240: trailing whitespace.
++          t_soisno             => temperature_inst%t_soisno_col           , & ! Output: [real(r8) (:,:) ]  soil temperature (Kelvin)  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:242: trailing whitespace.
++          h2ocan               => waterstate_inst%h2ocan_patch            , & ! Output: [real(r8) (:)   ]  total canopy water (mm H2O)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:243: trailing whitespace.
++          snocan               => waterstate_inst%snocan_patch            , & ! Output: [real(r8) (:)   ]  canopy snow (mm H2O)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:244: trailing whitespace.
++          liqcan               => waterstate_inst%liqcan_patch            , & ! Output: [real(r8) (:)   ]  canopy liquid (mm H2O)   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:246: trailing whitespace.
++          h2osfc               => waterstate_inst%h2osfc_col              , & ! Output: [real(r8) (:)   ]  surface water (mm)                      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:247: trailing whitespace.
++          h2osno               => waterstate_inst%h2osno_col              , & ! Output: [real(r8) (:)   ]  snow water (mm H2O)                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:248: trailing whitespace.
++          snow_depth           => waterstate_inst%snow_depth_col          , & ! Output: [real(r8) (:)   ]  snow height (m)                         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:249: trailing whitespace.
++          int_snow             => waterstate_inst%int_snow_col            , & ! Output: [real(r8) (:)   ]  integrated snowfall [mm]                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:254: trailing whitespace.
++          h2osoi_ice           => waterstate_inst%h2osoi_ice_col          , & ! Output: [real(r8) (:,:) ]  ice lens (kg/m2)                      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:255: trailing whitespace.
++          h2osoi_liq           => waterstate_inst%h2osoi_liq_col          , & ! Output: [real(r8) (:,:) ]  liquid water (kg/m2)                  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:256: trailing whitespace.
++          swe_old              => waterstate_inst%swe_old_col             , & ! Output: [real(r8) (:,:) ]  snow water before update              
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:258: trailing whitespace.
++          qflx_floodc          => waterflux_inst%qflx_floodc_col          , & ! Output: [real(r8) (:)   ]  column flux of flood water from RTM     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:259: trailing whitespace.
++          qflx_snow_drain       => waterflux_inst%qflx_snow_drain_col     , & ! Input: [real(r8) (:)   ]  drainage from snow pack from previous time step       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:260: trailing whitespace.
++          qflx_snow_h2osfc     => waterflux_inst%qflx_snow_h2osfc_col     , & ! Output: [real(r8) (:)   ]  snow falling on surface water (mm/s)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:263: trailing whitespace.
++          qflx_prec_intr       => waterflux_inst%qflx_prec_intr_patch     , & ! Output: [real(r8) (:)   ]  interception of precipitation [mm/s]    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:267: trailing whitespace.
++          qflx_irrig           => irrigation_inst%qflx_irrig_patch        , & ! Input: [real(r8) (:)    ]  irrigation amount (mm/s)           
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:268: trailing whitespace.
++          qflx_snowindunload   => waterflux_inst%qflx_snowindunload_patch , & ! Output: [real(r8) (:)   ]  canopy snow unloading from wind [mm/s]    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:269: trailing whitespace.
++          qflx_snotempunload   => waterflux_inst%qflx_snotempunload_patch   & ! Output: [real(r8) (:)   ]  canopy snow unloading from temp. [mm/s]    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:273: trailing whitespace.
++       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:322: trailing whitespace.
++                   if(use_clm5_fpi) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:332: trailing whitespace.
++                      fpisnow = (1._r8 - exp(-0.5_r8*(elai(p) + esai(p))))  ! max interception of 1 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:347: trailing whitespace.
++                      snocan(p) = max(0._r8, snocan(p) + dtime*forc_snow(c)*fpisnow)    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:381: trailing whitespace.
++                   else 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:408: trailing whitespace.
++             qflx_snowindunload(p) = 0._r8 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:409: trailing whitespace.
++             qflx_snotempunload(p) = 0._r8 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:422: trailing whitespace.
++                   qflx_snowindunload(p)=0._r8 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:423: trailing whitespace.
++                   qflx_snotempunload(p)=0._r8 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:426: trailing whitespace.
++                      qflx_snotempunload(p) = max(0._r8,snocan(p)*(forc_t(c)-270.15_r8)/1.87e5_r8) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:427: trailing whitespace.
++                      qflx_snowindunload(p) = 0.5_r8*snocan(p)*forc_wind(g)/1.56e5_r8 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:437: trailing whitespace.
++                   qflx_prec_grnd_rain(p) = qflx_through_rain(p) + qflx_liqcanfall(p) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:477: trailing whitespace.
++          if (col%itype(c) /= icol_sunwall .and. col%itype(c) /= icol_shadewall) then      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:561: trailing whitespace.
++             if (oldfflag == 1) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:574: trailing whitespace.
++             if (newsnow(c) > 0._r8) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:592: trailing whitespace.
++                if (oldfflag == 1) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:610: trailing whitespace.
++          h2osno(c) = h2osno(c) + newsnow(c) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:618: trailing whitespace.
++             if (subgridflag ==1) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:668: trailing whitespace.
++     end associate 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:697: trailing whitespace.
++     associate(                                              & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:699: trailing whitespace.
++          dewmx          => canopystate_inst%dewmx_patch          , & ! Input:  [real(r8) (:) ]  Maximum allowed dew [mm]                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:703: trailing whitespace.
++          h2ocan         => waterstate_inst%h2ocan_patch          , & ! Input:  [real(r8) (:) ]  total canopy water (mm H2O)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:704: trailing whitespace.
++          snocan         => waterstate_inst%snocan_patch          , & ! Output: [real(r8) (:)   ]  canopy snow (mm H2O)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:707: trailing whitespace.
++          fwet           => waterstate_inst%fwet_patch            , & ! Output: [real(r8) (:) ]  fraction of canopy that is wet (0 to 1) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:708: trailing whitespace.
++          fcansno        => waterstate_inst%fcansno_patch         , & ! Output: [real(r8) (:) ]  fraction of canopy that is snow covered (0 to 1) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:726: trailing whitespace.
++                      fcansno(p) = ((dewmxi/(vegt*6.0_r8*10.0_r8))*snocan(p))**0.15_r8 ! must match snocanmx 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:753: trailing whitespace.
++     ! Determine fraction of land surfaces which are submerged  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:762: trailing whitespace.
++     type(bounds_type)     , intent(in)           :: bounds           
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:764: trailing whitespace.
++     integer               , intent(in)           :: filter_h2osfc(:) ! column filter 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:775: trailing whitespace.
++     associate(                                              & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:776: trailing whitespace.
++          micro_sigma  => col%micro_sigma                  , & ! Input:  [real(r8) (:)   ] microtopography pdf sigma (m)                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:778: trailing whitespace.
++          h2osno       => waterstate_inst%h2osno_col       , & ! Input:  [real(r8) (:)   ] snow water (mm H2O)                               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:779: trailing whitespace.
++          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:780: trailing whitespace.
++          h2osoi_liq   => waterstate_inst%h2osoi_liq_col   , & ! Output: [real(r8) (:,:) ] liquid water (col,lyr) [kg/m2]                  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:781: trailing whitespace.
++          h2osfc       => waterstate_inst%h2osfc_col       , & ! Output: [real(r8) (:)   ] surface water (mm)                                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:782: trailing whitespace.
++          frac_sno     => waterstate_inst%frac_sno_col     , & ! Output: [real(r8) (:)   ] fraction of ground covered by snow (0 to 1)       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:783: trailing whitespace.
++          frac_sno_eff => waterstate_inst%frac_sno_eff_col , & ! Output: [real(r8) (:)   ] eff. fraction of ground covered by snow (0 to 1)  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:784: trailing whitespace.
++          frac_h2osfc  => waterstate_inst%frac_h2osfc_col,   & ! Output: [real(r8) (:)   ] col fractional area with surface water greater than zero 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:799: trailing whitespace.
++             !  based on amount of surface water storage (h2osfc) and 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90:832: trailing whitespace.
++                   if (frac_h2osfc(c) > 0.01_r8) then             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:652: trailing whitespace.
++       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:723: trailing whitespace.
++                         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1565: trailing whitespace.
++    ! This routine is called twice: once for non-lake columns and once for lake columns. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1567: trailing whitespace.
++    ! therefore they are a passed as an extra argument (filter_initc). 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1572: trailing whitespace.
++    type(bounds_type)      , intent(in)    :: bounds          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1578: trailing whitespace.
++    type(waterflux_type)   , intent(inout) :: waterflux_inst 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1584: trailing whitespace.
++    real(r8)   :: mss_snwcp_tot                    ! total snow capping mass [kg/m2] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1604: trailing whitespace.
++        h2osoi_ice         => waterstate_inst%h2osoi_ice_col      , & ! In/Out: [real(r8) (:,:) ] ice lens (kg/m2)                       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1605: trailing whitespace.
++        h2osoi_liq         => waterstate_inst%h2osoi_liq_col      , & ! In/Out: [real(r8) (:,:) ] liquid water (kg/m2)                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1641: trailing whitespace.
++          mss_snow_bottom_lyr = h2osoi_ice(c,0) + h2osoi_liq(c,0) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1669: trailing whitespace.
++            dz(c,0) = h2osoi_ice(c,0) / rho 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1680: trailing whitespace.
++          ! This approach conserves the aerosol mass concentration but not aerosol mass. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1682: trailing whitespace.
++          mss_bcphi(c,0)   = mss_bcphi(c,0) * frac_adjust 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1707: trailing whitespace.
++    type(bounds_type), intent(in) :: bounds          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1806: trailing whitespace.
++         forc_t      => atm2lnd_inst%forc_t_downscaled_col , & ! Input:  [real(r8) (:)   ]  atmospheric temperature (Kelvin)        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90:1820: trailing whitespace.
++       else if (new_snow_density == LoTmpDnsSlater2017) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:7: trailing whitespace.
++  ! Calculate albedo of snow containing impurities 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:24: trailing whitespace.
++  use GridcellType    , only : grc       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:25: trailing whitespace.
++  use LandunitType    , only : lun       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:26: trailing whitespace.
++  use ColumnType      , only : col       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:86: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:161: trailing whitespace.
++    ! Determine reflectance of, and vertically-resolved solar absorption in, 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:164: trailing whitespace.
++    ! Original references on physical models of snow reflectance include: 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:169: trailing whitespace.
++    ! Toon et al. [1989], Rapid calculation of radiative heating rates 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:170: trailing whitespace.
++    ! and photodissociation rates in inhomogeneous multiple scattering atmospheres, 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:174: trailing whitespace.
++    ! Flanner, M., C. Zender, J. Randerson, and P. Rasch [2007], 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:185: trailing whitespace.
++    type (bounds_type), intent(in)  :: bounds                                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:216: trailing whitespace.
++    real(r8):: ss_alb_aer_lcl(sno_nbr_aer)        ! single-scatter albedo of aerosol species (aer_nbr) [frc] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:228: trailing whitespace.
++   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:230: trailing whitespace.
++                                                  ! =0 if at least 1 snow layer [flg]   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:238: trailing whitespace.
++ 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:241: trailing whitespace.
++    real(r8):: L_aer(-nlevsno+1:0,sno_nbr_aer)    ! aerosol mass in snow layer (lyr,nbr_aer) [kg/m2] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:244: trailing whitespace.
++    real(r8):: tau_clm(-nlevsno+1:0)              ! column optical depth from layer bottom to snowpack top (lyr) [unitless] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:256: trailing whitespace.
++   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:269: trailing whitespace.
++   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:275: trailing whitespace.
++    real(r8):: F_btm_net                          ! net flux at bottom of snowpack [W/m^2]                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:295: trailing whitespace.
++    real(r8):: e1(-nlevsno+1:0)                   ! tri-diag intermediate variable from Toon et al. (lyr) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:296: trailing whitespace.
++    real(r8):: e2(-nlevsno+1:0)                   ! tri-diag intermediate variable from Toon et al. (lyr) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:297: trailing whitespace.
++    real(r8):: e3(-nlevsno+1:0)                   ! tri-diag intermediate variable from Toon et al. (lyr) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:298: trailing whitespace.
++    real(r8):: e4(-nlevsno+1:0)                   ! tri-diag intermediate variable from Toon et al. (lyr) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:323: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:359: trailing whitespace.
++         ! Qualifier for computing snow RT: 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:360: trailing whitespace.
++         !  1) sunlight from atmosphere model 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:361: trailing whitespace.
++         !  2) minimum amount of snow on ground. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:363: trailing whitespace.
++         if ((coszen(c_idx) > 0._r8) .and. (h2osno_lcl > min_snw)) then     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:491: trailing whitespace.
++                  !  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:580: trailing whitespace.
++                  ss_alb_aer_lcl(1)        = ss_alb_bc1(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:585: trailing whitespace.
++                  ss_alb_aer_lcl(2)        = ss_alb_bc2(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:590: trailing whitespace.
++                  ss_alb_aer_lcl(3)        = ss_alb_oc1(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:595: trailing whitespace.
++                  ss_alb_aer_lcl(4)        = ss_alb_oc2(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:600: trailing whitespace.
++                  ss_alb_aer_lcl(5)        = ss_alb_dst1(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:605: trailing whitespace.
++                  ss_alb_aer_lcl(6)        = ss_alb_dst2(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:610: trailing whitespace.
++                  ss_alb_aer_lcl(7)        = ss_alb_dst3(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:615: trailing whitespace.
++                  ss_alb_aer_lcl(8)        = ss_alb_dst4(bnd_idx)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:639: trailing whitespace.
++                        tau_sum    = tau_sum + tau_aer(i,j) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:754: trailing whitespace.
++                     !Boundary values for i=1 and i=2*snl_lcl, specifics for i=odd and i=even    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:779: trailing whitespace.
++                        E(i) = (e2(n+1)*(C_pls_top(n+1)-C_pls_btm(n)))+(e4(n+1)*(C_mns_top(n+1)-C_mns_btm(n))) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:874: trailing whitespace.
++                  ! Set conditions for redoing RT calculation 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:968: trailing whitespace.
++               flx_abs(c_idx,i,2) = flx_sum / sum(flx_wgt(nir_bnd_bgn:nir_bnd_end))          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:994: trailing whitespace.
++    ! Updates the snow effective grain size (radius). 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:996: trailing whitespace.
++    !   1. vapor redistribution (dry snow) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:999: trailing whitespace.
++    ! 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1002: trailing whitespace.
++    ! that are derived from the microphysical model described in: 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1004: trailing whitespace.
++    ! evolution, J. Geophys. Res., 111, D12208, doi:10.1029/2005JD006834. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1005: trailing whitespace.
++    ! The parametric equation has the form: 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1010: trailing whitespace.
++    !   dr_fresh is the difference between the current and fresh snow states 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1014: trailing whitespace.
++    !   Brun, E. (1989), Investigation of wet-snow metamorphism in respect of 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1016: trailing whitespace.
++    !   There are two parameters that describe the grain growth rate as 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1018: trailing whitespace.
++    !   is zeroed here because we are accounting for dry snowing with a 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1022: trailing whitespace.
++    !   into an arbitrarily large effective grain size (snw_rds_refrz). 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1023: trailing whitespace.
++    !   The phenomenon is observed (Grenfell), but so far unquantified, as far as 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1033: trailing whitespace.
++    type(bounds_type)      , intent(in)    :: bounds  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1066: trailing whitespace.
++    real(r8) :: frc_liq                     ! fraction of layer mass that is liquid water[frc]    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1074: trailing whitespace.
++    associate(                                                      & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1076: trailing whitespace.
++         dz                 => col%dz                             , & ! Input:  [real(r8) (:,:) ]  layer thickness (col,lyr) [m]         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1082: trailing whitespace.
++         h2osno             => waterstate_inst%h2osno_col         , & ! Input:  [real(r8) (:)   ]  snow water (col) [mm H2O]               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1084: trailing whitespace.
++         h2osoi_ice         => waterstate_inst%h2osoi_ice_col     , & ! Input:  [real(r8) (:,:) ]  ice content (col,lyr) [kg m-2]        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1090: trailing whitespace.
++         t_grnd             => temperature_inst%t_grnd_col        , & ! Input:  [real(r8) (:)   ]  ground temperature (col) [K]            
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1091: trailing whitespace.
++         snot_top           => temperature_inst%snot_top_col      , & ! Output: [real(r8) (:)   ]  temperature in top snow layer (col) [K]            
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1094: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1116: trailing whitespace.
++            if (i == snl_top) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1145: trailing whitespace.
++            if (T_idx < idx_T_min) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1148: trailing whitespace.
++            if (T_idx > idx_T_max) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1151: trailing whitespace.
++            if (Tgrd_idx < idx_Tgrd_min) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1154: trailing whitespace.
++            if (Tgrd_idx > idx_Tgrd_max) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1157: trailing whitespace.
++            if (rhos_idx < idx_rhos_min) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1160: trailing whitespace.
++            if (rhos_idx > idx_rhos_max) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1166: trailing whitespace.
++            bst_kappa = snowage_kappa(rhos_idx,Tgrd_idx,T_idx)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1182: trailing whitespace.
++            ! We are assuming wet and dry evolution occur simultaneously, and 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1183: trailing whitespace.
++            ! the contributions from both can be summed. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1272: trailing whitespace.
++    end associate 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1278: trailing whitespace.
++  real(r8) function FreshSnowRadius(c_idx, atm2lnd_inst) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1286: trailing whitespace.
++    !  discusses grain size observations, which suggest a temperature dependence. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1287: trailing whitespace.
++    ! 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1330: trailing whitespace.
++     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowSnicarMod.F90:1479: trailing whitespace.
++   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:18: trailing whitespace.
++  use UrbanTimeVarType  , only : urbantv_type 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:27: trailing whitespace.
++  use LandunitType      , only : lun                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:28: trailing whitespace.
++  use ColumnType        , only : col                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:29: trailing whitespace.
++  use PatchType         , only : patch                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:37: trailing whitespace.
++  public :: SoilTemperature 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:155: trailing whitespace.
++    type(bounds_type)      , intent(in)    :: bounds                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:202: trailing whitespace.
++    associate(                                                                   & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:203: trailing whitespace.
++         snl                     => col%snl                                 , & ! Input:  [integer  (:)   ]  number of snow layers                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:204: trailing whitespace.
++         zi                      => col%zi                                  , & ! Input:  [real(r8) (:,:) ]  interface level below a "z" level (m) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:205: trailing whitespace.
++         dz                      => col%dz                                  , & ! Input:  [real(r8) (:,:) ]  layer depth (m)                       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:206: trailing whitespace.
++         z                       => col%z                                   , & ! Input:  [real(r8) (:,:) ]  layer thickness (m)                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:209: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:213: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:216: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:219: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:221: trailing whitespace.
++         snow_depth              => waterstate_inst%snow_depth_col          , & ! Input:  [real(r8) (:)   ]  snow height (m)                         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:222: trailing whitespace.
++         h2osfc                  => waterstate_inst%h2osfc_col              , & ! Input:  [real(r8) (:)   ]  surface water (mm)                      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:225: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:232: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:244: trailing whitespace.
++         eflx_traffic            => energyflux_inst%eflx_traffic_lun        , & ! Input:  [real(r8) (:)   ]  traffic sensible heat flux (W/m**2)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:245: trailing whitespace.
++         eflx_traffic_patch      => energyflux_inst%eflx_traffic_patch      , & ! Input:  [real(r8) (:)   ]  traffic sensible heat flux (W/m**2)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:250: trailing whitespace.
++         eflx_anthro             => energyflux_inst%eflx_anthro_patch       , & ! Input:  [real(r8) (:)   ]  total anthropogenic heat flux (W/m**2)  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:251: trailing whitespace.
++         dgnetdT                 => energyflux_inst%dgnetdT_patch           , & ! Output: [real(r8) (:)   ]  temperature derivative of ground net heat flux  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:254: trailing whitespace.
++         eflx_urban_ac_col       => energyflux_inst%eflx_urban_ac_col       , & ! Output: [real(r8) (:)   ]  urban air conditioning flux (W/m**2)    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:255: trailing whitespace.
++         eflx_urban_heat_col     => energyflux_inst%eflx_urban_heat_col     , & ! Output: [real(r8) (:)   ]  urban heating flux (W/m**2)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:257: trailing whitespace.
++         emg                     => temperature_inst%emg_col                , & ! Input:  [real(r8) (:)   ]  ground emissivity                       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:258: trailing whitespace.
++         tssbef                  => temperature_inst%t_ssbef_col            , & ! Input:  [real(r8) (:,:) ]  temperature at previous time step [K] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:259: trailing whitespace.
++         t_h2osfc                => temperature_inst%t_h2osfc_col           , & ! Output: [real(r8) (:)   ]  surface water temperature               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:260: trailing whitespace.
++         t_soisno                => temperature_inst%t_soisno_col           , & ! Output: [real(r8) (:,:) ]  soil temperature (Kelvin)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:261: trailing whitespace.
++         t_grnd                  => temperature_inst%t_grnd_col             , & ! Output: [real(r8) (:)   ]  ground surface temperature [K]          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:262: trailing whitespace.
++         t_building              => temperature_inst%t_building_lun         , & ! Output: [real(r8) (:)   ]  internal building air temperature (K)       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:269: trailing whitespace.
++         c_h2osfc                => temperature_inst%c_h2osfc_col           , & ! Output: [real(r8) (:)   ] heat capacity of surface water [col] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:270: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:314: trailing whitespace.
++      ! Added a patches loop here to get the average of hs and dhsdT over 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:343: trailing whitespace.
++         if ( (h2osfc(c) > thin_sfclayer) .and. (frac_h2osfc(c) > thin_sfclayer) ) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:604: trailing whitespace.
++    type(bounds_type)      , intent(in)    :: bounds                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:632: trailing whitespace.
++    associate(                                                 & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:633: trailing whitespace.
++         nbedrock     =>    col%nbedrock                     , & ! Input:  [real(r8) (:,:) ]  depth to bedrock (m)                                 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:634: trailing whitespace.
++         snl          =>    col%snl			     , & ! Input:  [integer  (:)   ]  number of snow layers                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:635: trailing whitespace.
++         dz           =>    col%dz			     , & ! Input:  [real(r8) (:,:) ]  layer depth (m)                       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:636: trailing whitespace.
++         zi           =>    col%zi			     , & ! Input:  [real(r8) (:,:) ]  interface level below a "z" level (m) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:637: trailing whitespace.
++         z            =>    col%z			     , & ! Input:  [real(r8) (:,:) ]  layer thickness (m)                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:638: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:639: trailing whitespace.
++         nlev_improad =>    urbanparams_inst%nlev_improad    , & ! Input:  [integer  (:)   ]  number of impervious road layers         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:640: trailing whitespace.
++         tk_wall      =>    urbanparams_inst%tk_wall	     , & ! Input:  [real(r8) (:,:) ]  thermal conductivity of urban wall    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:641: trailing whitespace.
++         tk_roof      =>    urbanparams_inst%tk_roof	     , & ! Input:  [real(r8) (:,:) ]  thermal conductivity of urban roof    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:643: trailing whitespace.
++         cv_wall      =>    urbanparams_inst%cv_wall	     , & ! Input:  [real(r8) (:,:) ]  thermal conductivity of urban wall    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:644: trailing whitespace.
++         cv_roof      =>    urbanparams_inst%cv_roof	     , & ! Input:  [real(r8) (:,:) ]  thermal conductivity of urban roof    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:646: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:647: trailing whitespace.
++         t_soisno     =>    temperature_inst%t_soisno_col    , & ! Input:  [real(r8) (:,:) ]  soil temperature (Kelvin)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:648: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:649: trailing whitespace.
++         frac_sno     =>    waterstate_inst%frac_sno_eff_col , & ! Input:  [real(r8) (:)   ]  fractional snow covered area            
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:650: trailing whitespace.
++         h2osfc       =>    waterstate_inst%h2osfc_col	     , & ! Input:  [real(r8) (:)   ]  surface (mm H2O)                        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:651: trailing whitespace.
++         h2osno       =>    waterstate_inst%h2osno_col	     , & ! Input:  [real(r8) (:)   ]  snow water (mm H2O)                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:652: trailing whitespace.
++         h2osoi_liq   =>    waterstate_inst%h2osoi_liq_col   , & ! Input:  [real(r8) (:,:) ]  liquid water (kg/m2)                  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:653: trailing whitespace.
++         h2osoi_ice   =>    waterstate_inst%h2osoi_ice_col   , & ! Input:  [real(r8) (:,:) ]  ice lens (kg/m2)                      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:654: trailing whitespace.
++         bw           =>    waterstate_inst%bw_col	     , & ! Output: [real(r8) (:,:) ]  partial density of water in the snow pack (ice + liquid) [kg/m3] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:655: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:661: trailing whitespace.
++         thk          =>    soilstate_inst%thk_col             & ! Output: [real(r8) (:,:) ]  thermal conductivity of each layer  [W/m-K] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:674: trailing whitespace.
++            if (j >= 1) then    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:705: trailing whitespace.
++               else if (lun%itype(l) == istwet) then                         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:706: trailing whitespace.
++                  if (j > nlevsoi) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:717: trailing whitespace.
++            if (snl(c)+1 < 1 .AND. (j >= snl(c)+1) .AND. (j <= 0)) then  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:782: trailing whitespace.
++            else if (lun%itype(l) == istwet) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:830: trailing whitespace.
++    type(bounds_type)      , intent(in)    :: bounds                         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:849: trailing whitespace.
++    real(r8) :: z_avg                       !average of snow depth 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:859: trailing whitespace.
++    associate(                                                                   & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:861: trailing whitespace.
++         snl                       =>    col%snl                               , & ! Input:  [integer  (:)   ] number of snow layers                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:862: trailing whitespace.
++         dz                        =>    col%dz                                , & ! Input:  [real(r8) (:,:) ] layer thickness (m)                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:863: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:866: trailing whitespace.
++         h2osno                    =>    waterstate_inst%h2osno_col            , & ! Input:  [real(r8) (:)   ] snow water (mm H2O)                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:867: trailing whitespace.
++         h2osoi_ice                =>    waterstate_inst%h2osoi_ice_col        , & ! Input:  [real(r8) (:,:) ] ice lens (kg/m2) (new)                 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:868: trailing whitespace.
++         h2osfc                    =>    waterstate_inst%h2osfc_col            , & ! Output: [real(r8) (:)   ] surface water (mm)                      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:869: trailing whitespace.
++         int_snow                  =>    waterstate_inst%int_snow_col          , & ! Output: [real(r8) (:)   ] integrated snowfall [mm]               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:870: trailing whitespace.
++         snow_depth                =>    waterstate_inst%snow_depth_col        , & ! Output: [real(r8) (:)   ] snow height (m)                          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:871: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:872: trailing whitespace.
++         qflx_h2osfc_to_ice        =>    waterflux_inst%qflx_h2osfc_to_ice_col , & ! Output: [real(r8) (:)   ] conversion of h2osfc to ice             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:873: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:877: trailing whitespace.
++         t_soisno                  =>    temperature_inst%t_soisno_col         , & ! Output: [real(r8) (:,:) ] soil temperature (Kelvin)              
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:878: trailing whitespace.
++         t_h2osfc                  =>    temperature_inst%t_h2osfc_col           & ! Output: [real(r8) (:)   ] surface water temperature               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:909: trailing whitespace.
++            xm(c) = hm(c)*dtime/hfus  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:913: trailing whitespace.
++            if (z_avg > 0._r8) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:936: trailing whitespace.
++               if (frac_sno(c) > 0 .and. snl(c) < 0) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:959: trailing whitespace.
++                       /(c1 + c2)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:961: trailing whitespace.
++                  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:977: trailing whitespace.
++               !       rather than using heat capacity of the liquid layer. But this causes 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:998: trailing whitespace.
++                       /(c1 + c2)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1009: trailing whitespace.
++                       /(c1 + c2)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1017: trailing whitespace.
++               if (frac_sno(c) > 0 .and. snl(c) < 0) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1042: trailing whitespace.
++    !     and the liquid water mass is greater than the allowable supercooled 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1057: trailing whitespace.
++    type(bounds_type)      , intent(in)    :: bounds                      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1078: trailing whitespace.
++    real(r8) :: supercool(bounds%begc:bounds%endc,nlevgrnd)        !supercooled water in soil (kg/m2) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1089: trailing whitespace.
++    associate(                                                        & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1090: trailing whitespace.
++         snl              =>    col%snl                             , & ! Input:  [integer  (:)   ] number of snow layers                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1091: trailing whitespace.
++         dz               =>    col%dz                              , & ! Input:  [real(r8) (:,:) ] layer thickness (m)                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1092: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1093: trailing whitespace.
++         bsw              =>    soilstate_inst%bsw_col              , & ! Input:  [real(r8) (:,:) ] Clapp and Hornberger "b"               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1094: trailing whitespace.
++         sucsat           =>    soilstate_inst%sucsat_col           , & ! Input:  [real(r8) (:,:) ] minimum soil suction (mm)              
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1096: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1099: trailing whitespace.
++         snow_depth       =>    waterstate_inst%snow_depth_col      , & ! Input:  [real(r8) (:)   ] snow height (m)                         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1100: trailing whitespace.
++         h2osno           =>    waterstate_inst%h2osno_col          , & ! Output: [real(r8) (:)   ] snow water (mm H2O)                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1101: trailing whitespace.
++         h2osoi_liq       =>    waterstate_inst%h2osoi_liq_col      , & ! Output: [real(r8) (:,:) ] liquid water (kg/m2) (new)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1102: trailing whitespace.
++         h2osoi_ice       =>    waterstate_inst%h2osoi_ice_col      , & ! Output: [real(r8) (:,:) ] ice lens (kg/m2) (new)                 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1103: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1104: trailing whitespace.
++         qflx_snow_drain  =>    waterflux_inst%qflx_snow_drain_col  , & ! Output: [real(r8) (:)   ] drainage from snow pack                           
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1109: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1113: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1116: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1118: trailing whitespace.
++         t_soisno         =>    temperature_inst%t_soisno_col         & ! Output: [real(r8) (:,:) ] soil temperature (Kelvin)              
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1159: trailing whitespace.
++      !--  snow layers  --------------------------------------------------- 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1160: trailing whitespace.
++      do j = -nlevsno+1,0             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1169: trailing whitespace.
++                  !                tinc(c,j) = t_soisno(c,j) - tfrz 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1170: trailing whitespace.
++                  tinc(c,j) = tfrz - t_soisno(c,j) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1178: trailing whitespace.
++                  !                tinc(c,j) = t_soisno(c,j) - tfrz 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1179: trailing whitespace.
++                  tinc(c,j) = tfrz - t_soisno(c,j) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1186: trailing whitespace.
++      !-- soil layers   --------------------------------------------------- 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1187: trailing whitespace.
++      do j = 1,nlevgrnd             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1200: trailing whitespace.
++                  !             tinc(c,j) = t_soisno(c,j) - tfrz 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1201: trailing whitespace.
++                  tinc(c,j) = tfrz - t_soisno(c,j) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1218: trailing whitespace.
++                  tinc(c,j) = tfrz - t_soisno(c,j) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1254: trailing whitespace.
++                     if (j == snl(c)+1) then ! top layer                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1267: trailing whitespace.
++                     else ! non-interfacial snow/soil layers                   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1312: trailing whitespace.
++                           qflx_snow_drain(c) = qflx_snomelt(c) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1364: trailing whitespace.
++                     if (j >= 1) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1475: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1477: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1479: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1481: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1487: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1488: trailing whitespace.
++         emg                     => temperature_inst%emg_col                , & ! Input:  [real(r8) (:)   ]  ground emissivity                       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1489: trailing whitespace.
++         t_h2osfc                => temperature_inst%t_h2osfc_col           , & ! Input:  [real(r8) (:)   ]  surface water temperature               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1490: trailing whitespace.
++         t_grnd                  => temperature_inst%t_grnd_col             , & ! Input:  [real(r8) (:)   ]  ground surface temperature [K]          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1491: trailing whitespace.
++         t_soisno                => temperature_inst%t_soisno_col           , & ! Input:  [real(r8) (:,:) ]  soil temperature (Kelvin)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1492: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1496: trailing whitespace.
++         eflx_traffic            => energyflux_inst%eflx_traffic_lun        , & ! Input:  [real(r8) (:)   ]  traffic sensible heat flux (W/m**2)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1506: trailing whitespace.
++         eflx_traffic_patch      => energyflux_inst%eflx_traffic_patch      , & ! Input:  [real(r8) (:)   ]  traffic sensible heat flux (W/m**2)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1507: trailing whitespace.
++         eflx_anthro             => energyflux_inst%eflx_anthro_patch       , & ! Input:  [real(r8) (:)   ]  total anthropogenic heat flux (W/m**2)  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1509: trailing whitespace.
++         dgnetdT                 => energyflux_inst%dgnetdT_patch           , & ! Output: [real(r8) (:)   ]  temperature derivative of ground net heat flux  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1510: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1516: trailing whitespace.
++         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1710: trailing whitespace.
++         t_building => temperature_inst%t_building_lun , & ! Input: [real(r8) (:)   ] internal building temperature (K)       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1714: trailing whitespace.
++         t_soisno   => temperature_inst%t_soisno_col   , & ! Input: [real(r8) (:,:) ] soil temperature (Kelvin)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1850: trailing whitespace.
++         t_soisno     => temperature_inst%t_soisno_col    , & ! Input: [real(r8) (:,:) ]  soil temperature (Kelvin)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1851: trailing whitespace.
++         t_h2osfc     => temperature_inst%t_h2osfc_col    , & ! Input: [real(r8) (:)   ]  surface water temperature               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1869: trailing whitespace.
++           t_soisno ( begc:endc, -nlevsno+1: ),                & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1870: trailing whitespace.
++           t_h2osfc ( begc:endc ),                             & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1882: trailing whitespace.
++           t_soisno ( begc:endc, -nlevsno+1: ),                                & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1899: trailing whitespace.
++           t_soisno ( begc:endc, -nlevsno+1: ),                & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1936: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)        ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1937: trailing whitespace.
++    real(r8), intent(in)  :: t_h2osfc(bounds%begc:)                     ! surface water temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1967: trailing whitespace.
++           t_soisno ( begc:endc, -nlevsno+1: ),                     & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1968: trailing whitespace.
++           t_h2osfc ( begc:endc ),                                  & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:1978: trailing whitespace.
++           t_soisno ( begc:endc, -nlevsno+1: ),                        & 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2009: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)        ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2010: trailing whitespace.
++    real(r8), intent(in)  :: t_h2osfc(bounds%begc:)                     ! surface water temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2084: trailing whitespace.
++    real(r8)          , intent(in)    :: t_soisno(bounds%begc:, -nlevsno+1:)        ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2166: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)        ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2167: trailing whitespace.
++    real(r8), intent(in)  :: t_h2osfc(bounds%begc: )                    ! surface water temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2251: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)        ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2331: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:) ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2332: trailing whitespace.
++    real(r8), intent(in)  :: t_h2osfc(bounds%begc:)              ! surface water temperature temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2401: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2500: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2583: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2675: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2762: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:2847: trailing whitespace.
++    real(r8), intent(in)  :: t_soisno(bounds%begc:, -nlevsno+1:)                ! soil temperature (Kelvin) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3228: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3287: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3366: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3443: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3509: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3559: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3613: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3680: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3835: trailing whitespace.
++           frac_sno_eff(begc:endc),                                        &     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3844: trailing whitespace.
++           frac_sno_eff(begc:endc),                                           &     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:3904: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4301: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4424: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4729: trailing whitespace.
++    associate(& 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4730: trailing whitespace.
++    urbpoi         => lun%urbpoi                         , & ! Input:  [logical (:)]  true => landunit is an urban point       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4732: trailing whitespace.
++    t_building     => temperature_inst%t_building_lun    , & ! Input:  [real(r8) (:)]  internal building air temperature (K)       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4742: trailing whitespace.
++          cool_on(l) = .false. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4743: trailing whitespace.
++          heat_on(l) = .false. 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4756: trailing whitespace.
++    end associate 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SoilTemperatureMod.F90:4763: new blank line at EOF.
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:25: trailing whitespace.
++  use GridcellType      , only : grc                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:26: trailing whitespace.
++  use LandunitType      , only : lun                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:27: trailing whitespace.
++  use ColumnType        , only : col                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:28: trailing whitespace.
++  use PatchType         , only : patch                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:29: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:53: trailing whitespace.
++  ! albedo frozen lakes by waveband (1=vis, 2=nir) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:61: trailing whitespace.
++  real(r8), private :: alblakwi(numrad)            
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:65: trailing whitespace.
++  real(r8), parameter :: calb = 95.6_r8   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:98: trailing whitespace.
++    type(bounds_type), intent(in) :: bounds  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:106: trailing whitespace.
++    logical            :: readvar 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:107: trailing whitespace.
++    integer  ,pointer  :: soic2d (:)   ! read in - soil color 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:112: trailing whitespace.
++    allocate(isoicol(bounds%begc:bounds%endc)) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:114: trailing whitespace.
++    ! Determine soil color and number of soil color classes 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:124: trailing whitespace.
++    allocate(soic2d(bounds%begg:bounds%endg)) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:127: trailing whitespace.
++       call endrun(msg=' ERROR: SOIL_COLOR NOT on surfdata file'//errMsg(sourcefile, __LINE__)) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:137: trailing whitespace.
++    ! Determine saturated and dry soil albedos for n color classes and 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:143: trailing whitespace.
++       call endrun(msg=errMsg(sourcefile, __LINE__)) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:149: trailing whitespace.
++    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:166: trailing whitespace.
++       call endrun(msg=errMsg(sourcefile, __LINE__)) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:259: trailing whitespace.
++    real(r8) :: albsfc          (bounds%begc:bounds%endc,numrad)                          ! albedo of surface underneath snow (col,bnd) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:286: trailing whitespace.
++          rhol          =>    pftcon%rhol                         , & ! Input:  leaf reflectance: 1=vis, 2=nir        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:287: trailing whitespace.
++          rhos          =>    pftcon%rhos                         , & ! Input:  stem reflectance: 1=vis, 2=nir        
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:288: trailing whitespace.
++          taul          =>    pftcon%taul                         , & ! Input:  leaf transmittance: 1=vis, 2=nir      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:289: trailing whitespace.
++          taus          =>    pftcon%taus                         , & ! Input:  stem transmittance: 1=vis, 2=nir      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:291: trailing whitespace.
++          tlai          =>    canopystate_inst%tlai_patch         , & ! Input:  [real(r8)  (:)   ]  one-sided leaf area index, no burying by snow 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:297: trailing whitespace.
++          h2osno        =>    waterstate_inst%h2osno_col          , & ! Input:  [real(r8)  (:)   ]  snow water (mm H2O)                     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:299: trailing whitespace.
++          h2osoi_ice    =>    waterstate_inst%h2osoi_ice_col      , & ! Input:  [real(r8)  (:,:) ]  ice lens content (col,lyr) [kg/m2]    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:300: trailing whitespace.
++          snw_rds       =>    waterstate_inst%snw_rds_col         , & ! Input:  [real(r8)  (:,:) ]  snow grain radius (col,lyr) [microns] 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:311: trailing whitespace.
++          fsun_z        =>    surfalb_inst%fsun_z_patch           , & ! Output:  [real(r8) (:,:) ]  sunlit fraction of canopy layer       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:312: trailing whitespace.
++          tlai_z        =>    surfalb_inst%tlai_z_patch           , & ! Output:  [real(r8) (:,:) ]  tlai increment for canopy layer       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:313: trailing whitespace.
++          tsai_z        =>    surfalb_inst%tsai_z_patch           , & ! Output:  [real(r8) (:,:) ]  tsai increment for canopy layer       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:316: trailing whitespace.
++          ncan          =>    surfalb_inst%ncan_patch             , & ! Output:  [integer  (:)   ]  number of canopy layers                  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:318: trailing whitespace.
++          coszen_col    =>    surfalb_inst%coszen_col             , & ! Output:  [real(r8) (:)   ]  cosine of solar zenith angle            
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:319: trailing whitespace.
++          albgrd        =>    surfalb_inst%albgrd_col             , & ! Output:  [real(r8) (:,:) ]  ground albedo (direct)                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:320: trailing whitespace.
++          albgri        =>    surfalb_inst%albgri_col             , & ! Output:  [real(r8) (:,:) ]  ground albedo (diffuse)               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:322: trailing whitespace.
++          albsoi        =>    surfalb_inst%albsoi_col             , & ! Output:  [real(r8) (:,:) ]  diffuse soil albedo (col,bnd) [frc]   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:323: trailing whitespace.
++          albgrd_pur    =>    surfalb_inst%albgrd_pur_col         , & ! Output:  [real(r8) (:,:) ]  pure snow ground albedo (direct)      
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:324: trailing whitespace.
++          albgri_pur    =>    surfalb_inst%albgri_pur_col         , & ! Output:  [real(r8) (:,:) ]  pure snow ground albedo (diffuse)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:325: trailing whitespace.
++          albgrd_bc     =>    surfalb_inst%albgrd_bc_col          , & ! Output:  [real(r8) (:,:) ]  ground albedo without BC (direct)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:326: trailing whitespace.
++          albgri_bc     =>    surfalb_inst%albgri_bc_col          , & ! Output:  [real(r8) (:,:) ]  ground albedo without BC (diffuse)    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:327: trailing whitespace.
++          albgrd_oc     =>    surfalb_inst%albgrd_oc_col          , & ! Output:  [real(r8) (:,:) ]  ground albedo without OC (direct)     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:328: trailing whitespace.
++          albgri_oc     =>    surfalb_inst%albgri_oc_col          , & ! Output:  [real(r8) (:,:) ]  ground albedo without OC (diffuse)    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:329: trailing whitespace.
++          albgrd_dst    =>    surfalb_inst%albgrd_dst_col         , & ! Output:  [real(r8) (:,:) ]  ground albedo without dust (direct)   
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:330: trailing whitespace.
++          albgri_dst    =>    surfalb_inst%albgri_dst_col         , & ! Output:  [real(r8) (:,:) ]  ground albedo without dust (diffuse)  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:433: trailing whitespace.
++         albsni(bounds%begc:bounds%endc, :), &  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:687: trailing whitespace.
++              if (subgridflag == 0 .or. lun%itype(col%landunit(c)) == istdlak) then 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:713: trailing whitespace.
++       ! For diagnostics, set snow albedo to spval over non-snow non-urban points 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:929: trailing whitespace.
++          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1000: trailing whitespace.
++     type(bounds_type)      , intent(in)    :: bounds             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1028: trailing whitespace.
++          snl          => col%snl                         , & ! Input:  [integer  (:)   ]  number of snow layers                    
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1030: trailing whitespace.
++          t_grnd       => temperature_inst%t_grnd_col     , & ! Input:  [real(r8) (:)   ]  ground temperature (Kelvin)             
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1032: trailing whitespace.
++          h2osoi_vol   => waterstate_inst%h2osoi_vol_col  , & ! Input:  [real(r8) (:,:) ]  volumetric soil water [m3/m3]         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1035: trailing whitespace.
++          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1036: trailing whitespace.
++          albgrd       => surfalb_inst%albgrd_col         , & ! Output: [real(r8) (:,:) ]  ground albedo (direct)                
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1037: trailing whitespace.
++          albgri       => surfalb_inst%albgri_col         , & ! Output: [real(r8) (:,:) ]  ground albedo (diffuse)               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1038: trailing whitespace.
++          albsod       => surfalb_inst%albsod_col         , & ! Output: [real(r8) (:,:) ]  soil albedo (direct)                  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1039: trailing whitespace.
++          albsoi       => surfalb_inst%albsoi_col           & ! Output: [real(r8) (:,:) ]  soil albedo (diffuse)                 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1139: trailing whitespace.
++     type(bounds_type)      , intent(in)    :: bounds           
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1202: trailing whitespace.
++          t_veg        =>    temperature_inst%t_veg_patch        , & ! Input:  [real(r8) (:)   ]  vegetation temperature (Kelvin)         
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1204: trailing whitespace.
++          fwet         =>    waterstate_inst%fwet_patch          , & ! Input:  [real(r8) (:)   ]  fraction of canopy that is wet (0 to 1) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1205: trailing whitespace.
++          fcansno      =>    waterstate_inst%fcansno_patch       , & ! Input:  [real(r8) (:)   ]  fraction of canopy that is snow-covered (0 to 1) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1210: trailing whitespace.
++          tlai_z       =>    surfalb_inst%tlai_z_patch           , & ! Input:  [real(r8) (:,:) ]  tlai increment for canopy layer       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1211: trailing whitespace.
++          tsai_z       =>    surfalb_inst%tsai_z_patch           , & ! Input:  [real(r8) (:,:) ]  tsai increment for canopy layer       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1213: trailing whitespace.
++          albgrd       =>    surfalb_inst%albgrd_col             , & ! Input:  [real(r8) (:,:) ]  ground albedo (direct) (column-level) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1214: trailing whitespace.
++          albgri       =>    surfalb_inst%albgri_col             , & ! Input:  [real(r8) (:,:) ]  ground albedo (diffuse)(column-level) 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1217: trailing whitespace.
++          fsun_z       =>    surfalb_inst%fsun_z_patch           , & ! Output: [real(r8) (:,:) ]  sunlit fraction of canopy layer       
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1224: trailing whitespace.
++          albd         =>    surfalb_inst%albd_patch             , & ! Output: [real(r8) (:,:) ]  surface albedo (direct)               
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1225: trailing whitespace.
++          albi         =>    surfalb_inst%albi_patch             , & ! Output: [real(r8) (:,:) ]  surface albedo (diffuse)              
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1371: trailing whitespace.
++             ! Snow Free (SF) only 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1401: trailing whitespace.
++          
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1420: trailing whitespace.
++             ! Snow Free (SF) only 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1436: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1451: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1458: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1461: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1464: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1467: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1474: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1487: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1490: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1492: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1498: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1500: trailing whitespace.
++     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1506: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1510: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1512: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1516: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1518: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1521: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1525: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1529: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1532: trailing whitespace.
++     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1536: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1540: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1547: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1549: trailing whitespace.
++     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1554: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1557: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1561: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1564: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1568: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1570: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1576: trailing whitespace.
++     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1578: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1581: trailing whitespace.
++     
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1585: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1589: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1592: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1596: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1600: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1603: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1605: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1610: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1613: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1617: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1620: trailing whitespace.
++  
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SurfaceAlbedoMod.F90:1629: trailing whitespace.
++     end associate 
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/controller-fixed.stdout:29: new blank line at EOF.
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/final-build-tests.stdout:29: new blank line at EOF.
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/focused-1.stdout:29: new blank line at EOF.
+docs/work-packages/20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/validation/test-clippy.stderr:13: new blank line at EOF.

@@ -1,0 +1,52 @@
+{
+  "commit": "fdfc03a0abec838ec0b66663a6a2f5e619cd2611",
+  "sources": [
+    {
+      "path": "CanopyHydrologyMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/CanopyHydrologyMod.F90",
+      "sha256": "edc297a4eb102fd4f5498450bb4de5e1cb402925e200c3503b94de3732db4f90"
+    },
+    {
+      "path": "SnowHydrologyMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/SnowHydrologyMod.F90",
+      "sha256": "21f5c2e8366770038453ce5adc44b1bbdc9d9712e104cfeece36513a5367b635"
+    },
+    {
+      "path": "SoilTemperatureMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/SoilTemperatureMod.F90",
+      "sha256": "a8673f987c2dc5c0860626e66efd885994ffcf531c68163441ffb6906c143d3d"
+    },
+    {
+      "path": "SurfaceAlbedoMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/SurfaceAlbedoMod.F90",
+      "sha256": "9e199f1baa620aab673a41e27d61c8caefd951190d2a199b1faa80986c8dca6a"
+    },
+    {
+      "path": "SnowSnicarMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/SnowSnicarMod.F90",
+      "sha256": "b88800d933c158ee4416d397ead0c067dbb20c5bfab28ca835c73848a9836a7a"
+    }
+  ],
+  "composition_sources": [
+    {
+      "repository_path": "docs/work-packages/20261208-joint-ownership-authority-refreeze-feasibility-001/artifacts/primary-sources/napoly2017.pdf",
+      "sha256": "2a8c14d912651457bf9205a4a963b78dd12f1aa7f243bccb025e4b81ce99716d",
+      "retained_in_commit": "7fa78e1c81ca06cc437cb13f3535b726f0c2b1ca"
+    },
+    {
+      "repository_path": "docs/work-packages/20261208-joint-ownership-authority-refreeze-feasibility-001/artifacts/primary-sources/boone2017.pdf",
+      "sha256": "e63ec3dd516dae8984739046613ae72300c5b4a46e3d63019575088718fd464e",
+      "retained_in_commit": "7fa78e1c81ca06cc437cb13f3535b726f0c2b1ca"
+    },
+    {
+      "repository_path": "docs/work-packages/20261208-joint-ownership-authority-refreeze-feasibility-001/artifacts/primary-sources/clm5-snow-hydrology.html",
+      "sha256": "c3654e227af3d9cc072c165e6dfc3025cd9f2188859d38d56d860a1ee19fe2ce",
+      "retained_in_commit": "7fa78e1c81ca06cc437cb13f3535b726f0c2b1ca"
+    },
+    {
+      "repository_path": "docs/work-packages/20261208-joint-ownership-authority-refreeze-feasibility-001/artifacts/primary-sources/clm5-soil-thermal.html",
+      "sha256": "f67ef74b85f45176b06c1db7a28bee5181a23c6a48bec020515fed147529b32d",
+      "retained_in_commit": "7fa78e1c81ca06cc437cb13f3535b726f0c2b1ca"
+    }
+  ]
+}
