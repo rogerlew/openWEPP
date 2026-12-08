@@ -1,0 +1,69 @@
+{
+  "correctness": {
+    "child_system_cpu_s": 0.0,
+    "child_user_cpu_s": 0.093092,
+    "exit": 0,
+    "launch_child_maxrss_kib": 21092,
+    "launch_wall_ns": 93459942
+  },
+  "protocol_sha256": "d18347eac1d222cab0765177cbdaf4dd3e8465cf6fe414e3f5318133de23096e",
+  "samples": [
+    {
+      "child_system_cpu_s": 0.0,
+      "child_user_cpu_s": 0.089367,
+      "control_ns": 88406440,
+      "event_ns": 61946,
+      "exit": 0,
+      "index": 1,
+      "launch_child_maxrss_kib": 21092,
+      "launch_wall_ns": 89609663,
+      "loop_ns": 88495855
+    },
+    {
+      "child_system_cpu_s": 0.0,
+      "child_user_cpu_s": 0.09701,
+      "control_ns": 96147921,
+      "event_ns": 61598,
+      "exit": 0,
+      "index": 2,
+      "launch_child_maxrss_kib": 21092,
+      "launch_wall_ns": 97190309,
+      "loop_ns": 96244649
+    },
+    {
+      "child_system_cpu_s": 0.000995,
+      "child_user_cpu_s": 0.091543,
+      "control_ns": 91546250,
+      "event_ns": 67544,
+      "exit": 0,
+      "index": 3,
+      "launch_child_maxrss_kib": 21092,
+      "launch_wall_ns": 92744048,
+      "loop_ns": 91642673
+    },
+    {
+      "child_system_cpu_s": 0.0,
+      "child_user_cpu_s": 0.08895,
+      "control_ns": 87839198,
+      "event_ns": 47182,
+      "exit": 0,
+      "index": 4,
+      "launch_child_maxrss_kib": 21092,
+      "launch_wall_ns": 89228398,
+      "loop_ns": 87924818
+    },
+    {
+      "child_system_cpu_s": 0.0009989999999999999,
+      "child_user_cpu_s": 0.087931,
+      "control_ns": 87948414,
+      "event_ns": 69972,
+      "exit": 0,
+      "index": 5,
+      "launch_child_maxrss_kib": 21092,
+      "launch_wall_ns": 89245454,
+      "loop_ns": 88046711
+    }
+  ],
+  "science_claim": "component accounting only; full target feasibility UNRESOLVED",
+  "status": "PASS"
+}

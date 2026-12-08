@@ -1,0 +1,9 @@
+[package]
+name = "native-owners-snow-s1-probe"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+openwepp-hillslope-orchestrator = { path = "../../../../../crates/openwepp-hillslope-orchestrator" }
+
+[workspace]

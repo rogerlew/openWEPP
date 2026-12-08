@@ -1,0 +1,46 @@
+{
+  "binary_command": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/snow_s1_v5"
+  ],
+  "classification": "ASSUMED_FOR_EXECUTION synthetic event plus refreeze control; not OFE-day",
+  "clocks": "parent perf_counter_ns launch wall; wait4 user+system CPU (OS resolution); Rust Instant case/loop wall",
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "dependency_hash_manifest_sha256": "b710084802222cc18b6037717450f5e30a45d41cab78055411deb7974139a5f8",
+  "file_hashes": {
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/input-inventory.json": "7b7796f368fd6598cc92a19a3db2a1e79ca3d72767571fe421b892def70942b3",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/missing-release-domain-inputs.json": "47a6b156f96c23048d6850b13f2d1e4353fa78be05c7b643166c71e4e64f7dcd",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/snow_s1_v5": "4bdab17cf13b784d7dbef659d6823b01a7f7ede7165299f6eb40e4a59b240287",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/probes/run_snow_s1_v5.py": "f7278c28f0129ab82b4a724c53e58036c8b02f03d68a5a6d17a4e729c24a9314",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1/Cargo.lock": "ee8ce256be096cad7cfd139ff85ec92a4ea5f082ad78be697b05051f02951b78",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1/Cargo.toml": "8634b81c833ab010fd8e7129e599b597e8f27d1f0c382ed9277cdab0733bb1e3",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1/src/main.rs": "326c92630fb07c55bbc3b12fc8204d9e6eea0766bfa584e6dad71644e2d1605e",
+    "docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1_reconstruct.py": "b88f5a174b333f442d46b2222de89f34520661a6fc632773b7cf1c2349e162a8"
+  },
+  "guards": "two-sided finite independent operand balances; no residual-only acceptance; identical non-clock outputs",
+  "history": "v1-v4 retained nonacceptance; vectors previously observed, no result-blind design claim",
+  "host": {
+    "machine": "x86_64",
+    "node": "ow-dev-01",
+    "processor": "",
+    "release": "7.0.0-38-generic",
+    "system": "Linux",
+    "version": "#38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026"
+  },
+  "id": "SNOW-S1-v5",
+  "memory_limit": "launch/fork inherited high-water only, no primitive/target memory projection",
+  "oracle_command": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1_reconstruct.py",
+    "<sample.json>"
+  ],
+  "source_base": "76a364c6ae605bc472cfc682c90eac6c63ea071e",
+  "thresholds": {
+    "control_mass_kg_m2": 1e-12,
+    "event_energy_j_m2": 1e-06,
+    "event_mass_kg_m2": 1e-12,
+    "time_arithmetic_s": 1e-09
+  },
+  "toolchain": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\nrustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+  "unix_time_ns": 1796758224781660253,
+  "work": "one terminal-day API call and one refreeze-day API call per process; one correctness then five timings"
+}

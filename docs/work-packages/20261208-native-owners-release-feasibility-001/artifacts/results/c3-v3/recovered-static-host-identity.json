@@ -1,0 +1,9 @@
+{
+  "status": "POST_MEASUREMENT_STATIC_RECEIPT",
+  "collected_utc": "2026-12-08T19:19:46Z",
+  "source": "/proc/cpuinfo",
+  "cpu_family": 6,
+  "cpu_model": 186,
+  "cpu_model_name": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "limitation": "Collected after the v3 processes because platform.uname().processor was empty. It supplements, and does not alter, the frozen campaign receipt or results."
+}

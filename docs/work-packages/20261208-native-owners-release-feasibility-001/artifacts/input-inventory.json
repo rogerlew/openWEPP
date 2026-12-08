@@ -1,0 +1,35 @@
+{
+  "schema": "native-owners-release-feasibility-input-inventory-v1",
+  "source_identity": "76a364c6ae605bc472cfc682c90eac6c63ea071e plus this package-local probe/artifact diff",
+  "role": "DIAGNOSTIC_ONLY",
+  "entries": [
+    {
+      "id": "p313_reference_input_set",
+      "kind": "real_weppcloud_hillslope_input",
+      "path": "tests/fixtures/disturbed_burn/forest_high_severity_loam",
+      "provenance": "wepp.cloud honeyed-marathoner, hillslope 313; legacy forest-masquerade management; p313.cli is documented radiation-clamped",
+      "coverage": "single OFE, six simulated years; not native C3 configuration or state",
+      "files_sha256": {"p313.cli":"0a5d09126f84adf2a617aadbc597a4e47192163acef91ecf2def94d576dbc1a3","p313.run.toml":"e7e6983dd3baee0f1a58f88f08c706c0889314ca41c84c3426ee30b0519f280d","p313.man":"da6b204178204d03f08333be4a6a78722e5678749b1907b7b8bd9322bd38e6d8","p313.sol":"1680abc41ca6371189d1c71bd5ca9caa4045744bceb995a1f5467cb833dee233","p313.slp":"62a07265cdaeb2ce35566661e9e88bfe6945682b16facd4262f1c1c854bba4a9","snow.txt":"85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba","pmetpara.txt":"dfa13074ae8e938d8a65e4f3b9cd73d8da80da3880466a059ea0c571ee84850f","gwcoeff.txt":"cbb2e2b6e5630ee852b1c722d3afac8034247ff69ff3da69f2381aae01714d1b"}
+    },
+    {
+      "id": "snowfreeze_site2_hardwood_input_and_observations",
+      "kind": "real_weppcloud_hillslope_input_plus_observed_frost",
+      "path": "tests/fixtures/snowfreeze_observed/site2_sleepers_w9_hardwood_vt",
+      "external_file_bases": {"observations/": "tests/fixtures/snowfreeze_observed/observations/"},
+      "provenance": "wepp.cloud baseless-salesmanship, TopazID 23 to p3; DAYMET daily P/T, GRIDMET wind, CLIGEN subdaily patterns, PRISM spatialization; ksflag is documented override to activate frost",
+      "coverage": "single forest OFE, 1980-2024 climate; observed frost tube data 1993-11-30..2020-03-16; climate/exposure provenance is declared historical forcing, not a recovered native C3 configuration/state",
+      "files_sha256": {"p3.cli":"ff75666fb29abc7429f0ca12205abb6ab787e216cdc30391fbb0494af73c1302","p3.run":"8d1b6f653c5da33dd9389fb26c7429858d251c8b34c07847450ab6b78de7108b","p3.man":"797bacd691955d72656d2f7704e62c6512800e67247e60ec71913aa6b054239b","p3.sol":"fa0dc229647f537b58ed492d79eaa4e8f95fe68f1a747a08024c351eda5ed083","p3.slp":"90c91d626f73a771c8ca259ac18dc5f4dd88851a4771e395e8eb9cb82c162714","snow.txt":"85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba","pmetpara.txt":"27a59cffbb0a7dd0c6f303233fd1a2537ff90d458b0a9295f98111e17df404a7","gwcoeff.txt":"ec23463aad0cd1e3000d68b6af5a1a85a327d4952a239c92efeba060007eb7e8","observations/manifest.json":"eee274d47e76d5987794b670a6582af515a285c54241acf48bb7dfbb8e03004a","observations/sites/site2_sleepers_w9_hardwood_vt.csv":"9b522c0bb423a21e7766fb46fb0dd8c2751cb9932c88454079d6fea3f4c9e251","observations/provenance/usgs_sleepers_p96753gi.json":"047f8f8e7498a0e7ed8669e88d69a683abd3ce6b331df597eab8664b071654cc"}
+    },
+    {
+      "id": "hubbardbrook_native_forest_gsi_seed",
+      "kind": "configured_native_forest_observability_fixture",
+      "path": "tests/fixtures/cancov_forest/hubbardbrook_deciduous_nh",
+      "external_file_bases": {"canopy_phenology/": "tests/fixtures/cancov_forest/observations/canopy_phenology/"},
+      "provenance": "wepp.cloud scabby-demographic, TopazID 62 to p10; documented DAYMET/GRIDMET/CLIGEN/PRISM forcing; native runfile/man.yaml are CAL03 observability substrate",
+      "coverage": "single deciduous-forest OFE, 1980-2024; its native seed operands are FITTED_OPERAND/uncalibrated and cannot supply production C3 configuration, state, exposure, calibration, or transferability evidence",
+      "files_sha256": {"p10.cli":"130c2df000c4885bba09cb294e989364f983b028db84a0dd458a5f5613df9335","p10.run":"92f81b51010c6779b0437439098d535c637f2a541c157361ffac987e7188f105","p10.native.run.toml":"7938bd6fa16614230bf38b02d746ba3d8d2af9ad185bc71f78c659d49c4e1498","p10.man":"d34fa66829319febcdf14e5cec328d1e423dea9403c8ca49abd60c137f7a7b2c","p10.man.yaml":"70c5aff2de0afea86f87ec7adf15e9ad98c7fe5a2ff83e50c63dfb5c5daaaf25","p10.sol":"6a08131ee94dda200ceea34163708065e04a46f0081533b3d1818c85de7d4318","p10.slp":"f6be469b94e4f8b8b5f22d426070a65b0a5742441e64c96ab4aae822f6025716","snow.txt":"85216000b7c03edad6ab27b02bde39ca8c6c4f7736450e3974d74fd5aa6904ba","pmetpara.txt":"0828f225436e88d8fbca67412e0a9864c1e6545775fb10dffad344a714173005","gwcoeff.txt":"ec23463aad0cd1e3000d68b6af5a1a85a327d4952a239c92efeba060007eb7e8","manifest.md":"90ab4d2abd31abbeac634869fb92a11ce4ba6d40c3cd696f721a4b953d33525c","canopy_phenology/records.csv":"eb54cf3e384adc51b7a9e01780e493fd29be49deef224cfe5696abaeb398b953","canopy_phenology/source-object-manifest.csv":"3d5b263907f061d6ccbbcc89f5ce10b5024ca65c7bb79c1ddd1257ca5f3cc438","canopy_phenology/source-metadata.csv":"f2b1caa50de6c54d4cbb9aa553f41b52b6bb52718eefeda98ba947b7a5875ca8"}
+    }
+  ],
+  "absent_required_native_owner_inputs": ["complete immutable OPENWEPP_C3_WOODY_V1 caller configuration", "complete native vegetation initial state", "site wind/exposure/aerodynamic configuration for each target stratum", "calibration and identifiability evidence"],
+  "status": {"science_implementation_status":"NOT_IMPLEMENTED","calibration_evidence_status":"NOT_CALIBRATION_READY","identifiability_status":"NOT_ASSESSED"}
+}

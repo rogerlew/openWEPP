@@ -1,0 +1,13 @@
+diff --git a/docs/work-packages/active.md b/docs/work-packages/active.md
+index f18a42620..868e2bbda 100644
+--- a/docs/work-packages/active.md
++++ b/docs/work-packages/active.md
+@@ -8,7 +8,7 @@ not rewrite historical outcomes.
+ | --- | --- | --- |
+ | R0 reset baseline consumer and cost qualification | [execute this package](20261126-reset-baseline-qualification-001/package.md) | `ready`: fresh-agent baseline assessment only, frozen authentic consumer campaign and independent science/cost review; no production repair or new ecology. |
+ | Ecohydrology reset, preservation and cleanup | [completed record](20261122-ecohydrology-restart-001/package.md) | Source reset/preservation complete; scientific/runtime/release qualification remains unresolved and continues in the R0 package above. |
+-| R1 domain and feasibility specification | [incremental delivery](../specifications/ecohydrology-incremental-delivery.md) | `held`: requires owner-adopted package after R0. It chooses the physical domain, real inputs, state/ownership boundary and applicable authority. |
++| Native vegetation and snow/energy release domain and coupled feasibility (roadmap milestones 1–2 / R1) | [execute this package](20261208-native-owners-release-feasibility-001/package.md) | `in progress`: owner authorized execution of both milestones, including isolated feasibility probes; no production activation or successor implementation. R0 evidence limits and unresolved qualification remain binding. |
+ | R2--R6 | [incremental delivery](../specifications/ecohydrology-incremental-delivery.md) | `held`: staged direction only; each successor requires separate authorization. |
+ 
+ The old C3 woody/coupled ecohydrology queue is retired prospectively. Its

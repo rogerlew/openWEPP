@@ -1,0 +1,10 @@
+{
+  "CARGO_TARGET_DIR": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3",
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1_reconstruct.py",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/results/snow-s1-v5/correctness.json"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0
+}

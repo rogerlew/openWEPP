@@ -1,0 +1,63 @@
+    Updating crates.io index
+     Locking 42 packages to latest compatible versions
+      Adding generic-array v0.14.7 (available: v0.14.9)
+ Downloading crates ...
+  Downloaded cfg-if v1.0.5
+  Downloaded itoa v1.0.19
+  Downloaded crc32fast v1.5.6
+  Downloaded flate2 v1.1.11
+  Downloaded miniz_oxide v0.9.1
+  Downloaded memchr v2.8.4
+  Downloaded hashbrown v0.17.2
+  Downloaded serde_json v1.0.157
+  Downloaded zlib-rs v0.6.9
+  Downloaded syn v3.0.10
+   Compiling proc-macro2 v1.0.107
+   Compiling version_check v0.9.5
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling typenum v1.20.1
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling hashbrown v0.17.2
+   Compiling crc32fast v1.5.6
+   Compiling equivalent v1.0.3
+   Compiling itoa v1.0.19
+   Compiling cpufeatures v0.2.17
+   Compiling adler2 v2.0.1
+   Compiling simd-adler32 v0.3.10
+   Compiling unsafe-libyaml v0.2.11
+   Compiling ryu v1.0.23
+   Compiling zmij v1.0.23
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling serde_json v1.0.157
+   Compiling miniz_oxide v0.9.1
+   Compiling memchr v2.8.4
+   Compiling generic-array v0.14.7
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling flate2 v1.1.11
+   Compiling indexmap v2.14.2
+   Compiling syn v3.0.10
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling serde_yaml v0.9.34+deprecated
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling native-owners-snow-s1-probe v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/probes/snow_s1)
+    Finished `release` profile [optimized] target(s) in 19.81s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/native-owners-snow-s1-probe`
+
+thread 'main' (155825) panicked at src/main.rs:13:394:
+assertion failed: c.terminal_event.is_none() && c.refrozen_kg_m2 > 0.0 &&
+        c.ice_mass_closure_residual_kg_m2.abs() <= 1e-12 &&
+    c.total_water_closure_residual_kg_m2.abs() <= 1e-12
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

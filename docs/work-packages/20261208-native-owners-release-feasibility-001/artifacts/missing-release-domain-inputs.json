@@ -1,0 +1,12 @@
+{
+  "schema": "native-owners-release-feasibility-missing-domain-inputs-v1",
+  "role": "readiness inventory; no missing item is synthesized by this package",
+  "records": [
+    {"domain":"10_and_19_ofe_native_hillslopes","status":"UNVERIFIED_OR_ABSENT","candidate":"tests/fixtures/erosion_multi_ofe_p102","reason":"p102 is a two-OFE disturbed-forest campaign fixture and is excluded from this package; it is neither 10/19 OFE nor native C3."},
+    {"domain":"overlapping_and_heterogeneous_native_strata","status":"ABSENT","candidate":"tests/fixtures/cancov_forest/*","reason":"available native observability fixtures are single hillslopes/management seeds, not complete resolved multi-stratum C3 topology/configuration/state."},
+    {"domain":"evergreen_and_deciduous_complete_c3_configuration","status":"ABSENT","candidate":"tests/fixtures/cancov_forest/{hjandrews_conifer_or,hubbardbrook_deciduous_nh}","reason":"fixture management seeds are explicitly uncalibrated and do not provide complete immutable OPENWEPP_C3_WOODY_V1 caller fields."},
+    {"domain":"branching_watershed_target_run","status":"UNVERIFIED_OR_ABSENT","candidate":"tests/fixtures/watershed/*","reason":"candidate watershed fixtures were not admitted as release-native owner configurations or target performance inputs."},
+    {"domain":"bgc_mineral_n_litter_cwd_receivers","status":"ABSENT","candidate":"none","reason":"no complete receiver inventory tied to native C3 state/lineage is available."},
+    {"domain":"native_owner_restart_snapshots","status":"ABSENT","candidate":"none","reason":"no complete coupled vegetation/snow-energy native-owner restart state exists."}
+  ]
+}

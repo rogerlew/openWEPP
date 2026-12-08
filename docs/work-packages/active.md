@@ -8,7 +8,7 @@ not rewrite historical outcomes.
 | --- | --- | --- |
 | R0 reset baseline consumer and cost qualification | [execute this package](20261126-reset-baseline-qualification-001/package.md) | `ready`: fresh-agent baseline assessment only, frozen authentic consumer campaign and independent science/cost review; no production repair or new ecology. |
 | Ecohydrology reset, preservation and cleanup | [completed record](20261122-ecohydrology-restart-001/package.md) | Source reset/preservation complete; scientific/runtime/release qualification remains unresolved and continues in the R0 package above. |
-| R1 domain and feasibility specification | [incremental delivery](../specifications/ecohydrology-incremental-delivery.md) | `held`: requires owner-adopted package after R0. It chooses the physical domain, real inputs, state/ownership boundary and applicable authority. |
+| Native vegetation and snow/energy release domain and coupled feasibility (roadmap milestones 1–2 / R1) | [reviewed assessment](20261208-native-owners-release-feasibility-001/package.md) | `HOLD`: diagnostic specification/inventory and bounded C3/snow measurements executed and reviewed. Coupled authority/input gaps remain; synthetic refreeze control costs about 88 ms wall and needs cost reduction before adoption. Neither release milestone is implementation-ready; production unchanged. |
 | R2--R6 | [incremental delivery](../specifications/ecohydrology-incremental-delivery.md) | `held`: staged direction only; each successor requires separate authorization. |
 
 The old C3 woody/coupled ecohydrology queue is retired prospectively. Its

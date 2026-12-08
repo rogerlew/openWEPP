@@ -1,0 +1,15 @@
+{
+  "CARGO_TARGET_DIR": "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3",
+  "argv": [
+    "git",
+    "diff",
+    "--binary",
+    "--",
+    "crates",
+    "tests",
+    "Cargo.toml",
+    "Cargo.lock"
+  ],
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "exit": 0
+}

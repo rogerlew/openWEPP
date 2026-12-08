@@ -1,0 +1,7 @@
+{
+  "child_system_cpu_s": 0.0,
+  "child_user_cpu_s": 0.08895,
+  "exit": 0,
+  "launch_child_maxrss_kib": 21092,
+  "launch_wall_ns": 89228398
+}

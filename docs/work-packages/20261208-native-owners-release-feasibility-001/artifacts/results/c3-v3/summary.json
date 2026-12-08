@@ -1,0 +1,133 @@
+{
+  "build_exit": 0,
+  "commands": {
+    "build": [
+      "/workdir/openWEPP-ecohydrology-reset/tools/dev/develop",
+      "rustc",
+      "--edition=2021",
+      "-O",
+      "docs/work-packages/20261208-native-owners-release-feasibility-001/probes/c3_fvcb_medlyn_primitive.rs",
+      "-o",
+      "docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/c3_fvcb_medlyn_primitive_v3"
+    ],
+    "correctness": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/c3_fvcb_medlyn_primitive_v3"
+    ],
+    "disassembly": [
+      "objdump",
+      "-d",
+      "--demangle",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/c3_fvcb_medlyn_primitive_v3"
+    ],
+    "inventory_validation": [
+      "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/probes/validate_input_inventory.py"
+    ],
+    "oracle": [
+      "/workdir/openWEPP-ecohydrology-reset/.venv/bin/python",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/probes/c3_fvcb_medlyn_reconstruct.py",
+      "--rust-output",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/results/c3-v3/correctness-rust.jsonl"
+    ],
+    "timing": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-owners-release-feasibility-001/artifacts/c3_fvcb_medlyn_primitive_v3"
+    ]
+  },
+  "correctness": {
+    "oracle_exit": 0,
+    "oracle_output": "correctness-oracle.stdout",
+    "rust_exit": 0,
+    "rust_output": "correctness-rust.jsonl"
+  },
+  "cwd": "/workdir/openWEPP-ecohydrology-reset",
+  "host": {
+    "cpu_governor": "powersave",
+    "python": "3.12.14 (main, Aug 12 2026, 13:57:54) [GCC 15.2.0]",
+    "rustc_vv": "openWEPP Nix shell\n  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3\n  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3\n  cache:   /workdir/.cache/openwepp\nrustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 21.1.8\n",
+    "uname": {
+      "machine": "x86_64",
+      "node": "ow-dev-01",
+      "processor": "",
+      "release": "7.0.0-38-generic",
+      "system": "Linux",
+      "version": "#38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026"
+    }
+  },
+  "identity": {
+    "binary_sha256": "681dd49b672a40f858d137f70edcaa4d39672e6965ae303c067b540a48cb8101",
+    "git_head": "76a364c6ae605bc472cfc682c90eac6c63ea071e",
+    "harness_sha256": "3286ca4b3ec227be2766ae277738f6b6f6423d35041c9913466cea782541a249",
+    "input_inventory_sha256": "7b7796f368fd6598cc92a19a3db2a1e79ca3d72767571fe421b892def70942b3",
+    "missing_domain_inputs_sha256": "47a6b156f96c23048d6850b13f2d1e4353fa78be05c7b643166c71e4e64f7dcd",
+    "oracle_sha256": "1c69f671ed2f6ab9f366d0649f200c86b5227b6fea4093a9876d19b2200b68cb",
+    "probe_sha256": "3ec753701a856c6f9db9c8e2cf4974e818e413a543435bee11c8287267d5ad1b",
+    "validator_sha256": "5fd4e4fb85df1016d263180cf17a7ec4e2bafecc4bc984baa7fca595c0ade15b"
+  },
+  "schema": "native-owners-c3-partial-primitive-v3",
+  "status": "PASS",
+  "timestamp_utc": "2026-12-08T19:17:13.830442+00:00",
+  "timing": [
+    {
+      "child_cpu_ns": 21426000,
+      "child_maxrss_kib": 35660,
+      "child_system_cpu_ns": 973000,
+      "child_user_cpu_ns": 20453000,
+      "exit": 0,
+      "in_loop_elapsed_ns": 20504476,
+      "index": 1,
+      "parent_launch_to_wait4_elapsed_ns": 21779839,
+      "stderr": "timing-1.stderr",
+      "stdout": "timing-1.stdout"
+    },
+    {
+      "child_cpu_ns": 20752000,
+      "child_maxrss_kib": 35660,
+      "child_system_cpu_ns": 988000,
+      "child_user_cpu_ns": 19764000,
+      "exit": 0,
+      "in_loop_elapsed_ns": 19903844,
+      "index": 2,
+      "parent_launch_to_wait4_elapsed_ns": 21016020,
+      "stderr": "timing-2.stderr",
+      "stdout": "timing-2.stdout"
+    },
+    {
+      "child_cpu_ns": 21440000,
+      "child_maxrss_kib": 35660,
+      "child_system_cpu_ns": 0,
+      "child_user_cpu_ns": 21440000,
+      "exit": 0,
+      "in_loop_elapsed_ns": 20570486,
+      "index": 3,
+      "parent_launch_to_wait4_elapsed_ns": 21704169,
+      "stderr": "timing-3.stderr",
+      "stdout": "timing-3.stdout"
+    },
+    {
+      "child_cpu_ns": 20514000,
+      "child_maxrss_kib": 35660,
+      "child_system_cpu_ns": 1025000,
+      "child_user_cpu_ns": 19489000,
+      "exit": 0,
+      "in_loop_elapsed_ns": 19862357,
+      "index": 4,
+      "parent_launch_to_wait4_elapsed_ns": 20794693,
+      "stderr": "timing-4.stderr",
+      "stdout": "timing-4.stdout"
+    },
+    {
+      "child_cpu_ns": 18732000,
+      "child_maxrss_kib": 35660,
+      "child_system_cpu_ns": 985000,
+      "child_user_cpu_ns": 17747000,
+      "exit": 0,
+      "in_loop_elapsed_ns": 18167854,
+      "index": 5,
+      "parent_launch_to_wait4_elapsed_ns": 18980754,
+      "stderr": "timing-5.stderr",
+      "stdout": "timing-5.stdout"
+    }
+  ],
+  "v1_v2": "INVALID_OR_PROVISIONAL_FOR_ACCEPTANCE; retained outside this v3 result directory",
+  "work": "100000 four-vector batches/process; isolated arithmetic only; never an OFE-day"
+}

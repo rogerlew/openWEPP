@@ -1,0 +1,13 @@
+{
+  "schema": "native-owners-c3-partial-primitive-v2",
+  "claim": "partial fixed-domain FvCB plus Medlyn-potential arithmetic only; no ET/OFE-day or production-cost inference",
+  "source_sha256": "3ec753701a856c6f9db9c8e2cf4974e818e413a543435bee11c8287267d5ad1b",
+  "oracle_sha256": "c79e50a88f47a41a45eaecbf28e163894a7d69d4bc90ea44c21091ddccc72aec",
+  "binary": "artifacts/c3_fvcb_medlyn_primitive_v2",
+  "binary_sha256": "681dd49b672a40f858d137f70edcaa4d39672e6965ae303c067b540a48cb8101",
+  "protocol": "artifacts/frozen-probe-protocol.md",
+  "correctness": {"status":"PASS", "comparison":"independent Python arithmetic; 1e-12 relative or 1e-10 absolute diagnostic agreement", "rust_jsonl":"artifacts/results/c3-v2-correctness-rust.jsonl", "oracle":"artifacts/results/c3-v2-correctness-python.txt"},
+  "timing": {"processes":5,"work":"100000 four-vector batches/process","launch_inclusive_clock":"GNU time elapsed/user/sys seconds; printed resolution 0.01 s","in_loop_clock":"Rust Instant nanoseconds in stderr","rss":"GNU time maxrss_kib","samples":[{"wall_s":0.02,"cpu_user_s":0.01,"rss_kib":2076},{"wall_s":0.01,"cpu_user_s":0.01,"rss_kib":2204},{"wall_s":0.01,"cpu_user_s":0.01,"rss_kib":2080},{"wall_s":0.02,"cpu_user_s":0.02,"rss_kib":2008},{"wall_s":0.01,"cpu_user_s":0.01,"rss_kib":2020}],"stderr_glob":"artifacts/results/c3-v2-timing-*.stderr"},
+  "optimized_loop_evidence":"Rust source black_box-es each input Case and output; compiled rustc -O. No disassembly inspection was run, so optimized-loop retention beyond source-level barriers is UNVERIFIED.",
+  "exploratory_pre_freeze":"artifacts/results/c3-correctness-rust.* retained and INVALID_FOR_ACCEPTANCE; no timing accepted from it"
+}

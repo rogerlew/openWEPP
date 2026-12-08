@@ -1,0 +1,7 @@
+error: failed to load manifest for dependency `openwepp-hillslope-orchestrator`
+
+Caused by:
+  failed to read `/workdir/crates/openwepp-hillslope-orchestrator/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
