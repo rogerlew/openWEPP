@@ -1,0 +1,15 @@
+dry_warm inverse_ns 6.56 elementary_ns 526.4 LTE_reject% 47.83 calls/accepted 5.75 fine_only_EST_us/day 1173.97
+wet_warm inverse_ns 6.56 elementary_ns 526.4 LTE_reject% 49.33 calls/accepted 6.11 fine_only_EST_us/day 2038.47
+frozen_ground inverse_ns 1586.8 elementary_ns 5401.27 LTE_reject% 49.19 calls/accepted 6.23 fine_only_EST_us/day 16459.29
+freeze_thaw inverse_ns 1617.35 elementary_ns 5462.22 LTE_reject% 48.45 calls/accepted 6.62 fine_only_EST_us/day 17491.39
+dry_warm inverse_ns 6.56 elementary_ns 526.4 LTE_reject% 47.83 calls/accepted 5.75 fine_only_EST_us/day 1173.97
+wet_warm inverse_ns 6.56 elementary_ns 526.4 LTE_reject% 49.33 calls/accepted 6.11 fine_only_EST_us/day 2038.47
+frozen_ground inverse_ns 1586.8 elementary_ns 5401.27 LTE_reject% 49.19 calls/accepted 6.23 fine_only_EST_us/day 16459.29
+freeze_thaw inverse_ns 1617.35 elementary_ns 5462.22 LTE_reject% 48.45 calls/accepted 6.62 fine_only_EST_us/day 17491.39
+Mutation check: copied paired accepted_steps+1 under python -O rejected as required.
+Traceback (most recent call last):
+  File "/tmp/native-cost-analysis-guard-h7f7n11z/20261209-native-ground-method-cost-feasibility-001/tools/summarize.py", line 46, in <module>
+    require(a['accepted_fine_steps'] == old[name]['accepted_fine_steps'] == 2*c['accepted_proposals'], "a['accepted_fine_steps'] == old[name]['accepted_fine_steps'] == 2*c['accepted_proposals']")
+  File "/tmp/native-cost-analysis-guard-h7f7n11z/20261209-native-ground-method-cost-feasibility-001/tools/summarize.py", line 9, in require
+    raise RuntimeError(f"Diagnostic evidence check failed: {detail}")
+RuntimeError: Diagnostic evidence check failed: a['accepted_fine_steps'] == old[name]['accepted_fine_steps'] == 2*c['accepted_proposals']

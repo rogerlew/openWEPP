@@ -1,0 +1,95 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling serde_core v1.0.228
+   Compiling serde_json v1.0.150
+   Compiling native-ground-cost-diagnostic v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.28s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/native_ground_cost_diagnostic-5cd8c2d5f846d490)
+
+running 69 tests
+test control_core::tests::aggregate_face_and_soil_mass_poison_are_rejected ... ok
+test control_core::tests::all_layer_cfl_selects_thin_deep_layer ... ok
+test control_core::tests::cold_three_layer_inverse_requires_width_and_residual ... ok
+test control_core::tests::equal_and_opposite_owner_error_is_not_hidden_by_system_total ... ok
+test control_core::tests::empty_dry_litter_undersaturation_has_zero_vapor_exchange ... ok
+test control_core::tests::equal_temperature_conduction_is_zero ... ok
+test control_core::tests::extreme_finite_flux_input_is_guard_failure_before_support_retries ... ok
+test control_core::tests::external_canopy_provenance_is_required_and_uses_real_boundary ... ok
+test control_core::tests::finite_dry_first_interval_overshoot_is_thermal_support_before_inversion ... ok
+test control_core::tests::finite_subnormal_wind_underflow_is_numerical_not_unsupported ... ok
+test control_core::tests::invalid_pretrial_state_fails_before_mutation ... ok
+test control_core::tests::later_soil_bound_arithmetic_precedes_early_litter_thermal_support ... ok
+test control_core::tests::later_soil_bound_arithmetic_precedes_withdrawal_support ... ok
+test control_core::tests::lte_rejects_soil_phase_difference_when_total_water_and_enthalpy_match ... ok
+test control_core::tests::mass_temperature_seed_and_phase_projection_use_canonical_calorics ... ok
+test control_core::tests::mixed_freezing_vapor_ledger_keeps_opposing_phase_energy_gross ... ok
+test control_core::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries ... ok
+test control_core::tests::mixed_litter_interval_assigns_liquid_then_ice ... ok
+test control_core::tests::outward_thermal_boundary_tendency_is_hard_and_preserves_state ... ok
+test control_core::tests::poisoned_paired_top_face_fails_before_system_cancellation ... ok
+test control_core::tests::simultaneous_soil_crossings_retain_each_layer_identity ... ok
+test control_core::tests::supersaturation_uses_boundary_temperature_for_donor_enthalpy ... ok
+test control_core::tests::thermal_support_routes_coarse_fine_and_localization_without_events ... ok
+test control_core::tests::thermal_support_scans_all_candidates_before_classification ... ok
+test control_core::tests::zero_start_stationary_dry_ground_has_no_zero_time_event_loop ... ok
+test control_runner::tests::batch_failure_rolls_back_state_identity_and_replay_history ... ok
+test control_runner::tests::constructor_rejects_invalid_caloric_seed ... ok
+test control_runner::tests::profile_constructor_rejects_looser_than_practical_admission ... ok
+test control_runner::tests::committed_state_persists_across_contiguous_requests ... ok
+test control_core::tests::advance_localizes_one_real_melt_start_and_completes_support ... ok
+test instrumented_core::tests::aggregate_face_and_soil_mass_poison_are_rejected ... ok
+test instrumented_core::tests::all_layer_cfl_selects_thin_deep_layer ... ok
+test control_runner::tests::negative_matrix_capacity_without_receiver_is_atomic ... ok
+test instrumented_core::tests::cold_three_layer_inverse_requires_width_and_residual ... ok
+test instrumented_core::tests::empty_dry_litter_undersaturation_has_zero_vapor_exchange ... ok
+test control_runner::tests::replay_gap_and_provider_changes_are_rejected_without_mutation ... ok
+test instrumented_core::tests::equal_and_opposite_owner_error_is_not_hidden_by_system_total ... ok
+test instrumented_core::tests::equal_temperature_conduction_is_zero ... ok
+test instrumented_core::tests::extreme_finite_flux_input_is_guard_failure_before_support_retries ... ok
+test instrumented_core::tests::finite_dry_first_interval_overshoot_is_thermal_support_before_inversion ... ok
+test instrumented_core::tests::finite_subnormal_wind_underflow_is_numerical_not_unsupported ... ok
+test instrumented_core::tests::external_canopy_provenance_is_required_and_uses_real_boundary ... ok
+test instrumented_core::tests::invalid_pretrial_state_fails_before_mutation ... ok
+test instrumented_core::tests::later_soil_bound_arithmetic_precedes_early_litter_thermal_support ... ok
+test instrumented_core::tests::later_soil_bound_arithmetic_precedes_withdrawal_support ... ok
+test instrumented_core::tests::lte_rejects_soil_phase_difference_when_total_water_and_enthalpy_match ... ok
+test instrumented_core::tests::mass_temperature_seed_and_phase_projection_use_canonical_calorics ... ok
+test instrumented_core::tests::advance_localizes_one_real_melt_start_and_completes_support ... ok
+test instrumented_core::tests::mixed_freezing_vapor_ledger_keeps_opposing_phase_energy_gross ... ok
+test instrumented_core::tests::mixed_litter_interval_assigns_liquid_then_ice ... ok
+test control_runner::tests::negative_matrix_atomic_batches_discard_state_lineage_and_traces ... ok
+test instrumented_core::tests::outward_thermal_boundary_tendency_is_hard_and_preserves_state ... ok
+test instrumented_core::tests::poisoned_paired_top_face_fails_before_system_cancellation ... ok
+test instrumented_core::tests::simultaneous_soil_crossings_retain_each_layer_identity ... ok
+test instrumented_core::tests::supersaturation_uses_boundary_temperature_for_donor_enthalpy ... ok
+test instrumented_core::tests::thermal_support_routes_coarse_fine_and_localization_without_events ... ok
+test instrumented_core::tests::thermal_support_scans_all_candidates_before_classification ... ok
+test instrumented_core::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries ... ok
+test instrumented_core::tests::zero_start_stationary_dry_ground_has_no_zero_time_event_loop ... ok
+test instrumented_runner::tests::constructor_rejects_invalid_caloric_seed ... ok
+test instrumented_runner::tests::batch_failure_rolls_back_state_identity_and_replay_history ... ok
+test instrumented_runner::tests::committed_state_persists_across_contiguous_requests ... ok
+test instrumented_runner::tests::profile_constructor_rejects_looser_than_practical_admission ... ok
+test instrumented_runner::tests::replay_gap_and_provider_changes_are_rejected_without_mutation ... ok
+test instrumented_runner::tests::negative_matrix_capacity_without_receiver_is_atomic ... ok
+test instrumented_runner::tests::negative_matrix_atomic_batches_discard_state_lineage_and_traces ... ok
+test tests::counters_reset_and_report_actual_elementary_work ... ok
+test control_core::tests::protocol_dry_first_interval_completes_with_trace_equivalence ... ok
+test instrumented_core::tests::protocol_dry_first_interval_completes_with_trace_equivalence ... ok
+
+test result: ok. 69 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/native_ground_cost_driver.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/native_ground_cost_driver-eb0b564f1cb879f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests native_ground_cost_diagnostic
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

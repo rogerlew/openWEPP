@@ -1,0 +1,49 @@
+{
+  "status": "FROZEN_BEFORE_MEASUREMENT",
+  "source_protocol": "practical-7day-protocol.json",
+  "cases": [
+    "dry_warm",
+    "wet_warm",
+    "frozen_ground",
+    "freeze_thaw"
+  ],
+  "profile": "practical",
+  "equivalence": "exact derived Debug representations of all168 hourly poststates, receipts, complete fine traces/supports/events per case; separate control and instrumented real copied runners",
+  "counter_definitions": {
+    "elementary_context": "actual calls partitioned into coarse, fine, and localization replay contexts; no inferred three-call factor",
+    "soil_inverse": "calls and only cold-bracket loop iterations; warm/dry closed forms count as calls but zero iterations",
+    "soil_phase": "every constitutive phase evaluation, including controller/CFL/closure callers",
+    "proposal": "one admitted controller proposal before its fine probe; accepted only after fine/coarse/LTE/closure admission",
+    "rejection": "actual fine-support, localization-support, coarse-support, or LTE replay; no rejected work inferred from accepted traces",
+    "limits": "each admitted proposal records exactly one selected minimum with tie order CFL, cap, remaining, carried; no additional CFL evaluation"
+  },
+  "primitive_samples": {
+    "hours": [
+      0,
+      6,
+      12,
+      18,
+      48,
+      84,
+      120,
+      167
+    ],
+    "layers": [
+      0,
+      1,
+      2
+    ]
+  },
+  "timing": {
+    "release_only": true,
+    "counter_timing_separate": true,
+    "calibration": "double fixed-loop batches until wall >=50ms or 2^28 calls; retain every calibration result, selected count, and CAP_BELOW_50MS marker when capped",
+    "repetitions": 7,
+    "statistic": "seven repetitions of thread CPU and wall plus seven empty-loop controls; retain observed schedstat clock-resolution probe, never infer nanosecond precision; no timed JSON/traces/timers",
+    "sample_definition": "all four cases; pre-hour trace.first.pre at hours 0,6,12,18,48,84,120,167; fixed h=1 s; three H/M inverse reconstruction operands per sample (96 total) and one elementary outcome per sample (32 total)",
+    "elementary_outcome": "record Complete versus support-limited outcome; do not treat cheap rejected primitive samples as accepted-work cost",
+    "clock": "One100ms busy read probe of Linux schedstat before primitive execution retains all positive accounting increments and zero-read count; this observes scheduler accounting updates, not guaranteed nanosecond precision. Inspect CPU batch durations against observed update scale; cap below50ms remains unresolved.",
+    "scope": "pristine control APIs only; black-box input references/scalars and complete inverse/raw elementary results. Operand/trace construction and JSON outside timing. Elementary includes internal allocations and result destruction. Loop and clock-read boundary overhead retained, empty loop reported without subtraction.",
+    "interpretation": "Hourly inverse reconstruction operands and fixed1s elementary trials are controlled primitive samples, not the distribution of adaptive trial operands. Count-times-primitive projections are estimates, not measured additive attribution or a deployable speedup."
+  }
+}

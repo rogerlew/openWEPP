@@ -1,0 +1,33 @@
+{
+  "completed_utc": "2026-12-09T08:02:50.711918+00:00",
+  "parent_command_session": 24467,
+  "sequence_exit_code": 0,
+  "paired_exit_code": 0,
+  "primitive_exit_code": 0,
+  "scientific_run_count": "one paired4case attribution; one primitive4case fixed-sample7rep execution",
+  "source_frozen_unchanged": true,
+  "cpu_model": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "results": {
+    "paired.json": {
+      "sha256": "2892ba29637232506549e75d22e36322acbacdd108c1178ab09c8fd4c169fdad",
+      "bytes": 2749
+    },
+    "paired.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "primitive.json": {
+      "sha256": "b0c7358dbe51519c145c8ad0ee42d869724b95235db4a1690a9b1b7a94b343df",
+      "bytes": 335873
+    },
+    "primitive.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "post_measurement_analysis": {
+    "tools/summarize.py": "a363172681f7bbf66eb83cf4f534cdfb8d6ba935cdca67e4a61f232c1ea804f2",
+    "artifacts/cost-summary.json": "53882fd6810802021dbadb8eb82186323bef61637828ebe3e3b6ac3db3ffdd40"
+  },
+  "post_measurement_analysis_note": "Summarizer authored after raw measurement; these hashes record analysis custody and are not a prospective scientific protocol freeze."
+}

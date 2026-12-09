@@ -1,0 +1,20 @@
+[package]
+name = "native-ground-cost-diagnostic"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Explicitly detached: this artifact is never a member of the openWEPP workspace.
+[workspace]
+
+[dependencies]
+openwepp-unit-boundary = { path = "../../../crates/openwepp-unit-boundary", version = "0.1.0" }
+serde_json = "=1.0.150"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

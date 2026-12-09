@@ -1,0 +1,58 @@
+diff --git a/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/baseline/native_ground.rs b/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control/native_ground.rs
+index 8dfd23caa..ab32a1134 100644
+--- a/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/baseline/native_ground.rs
++++ b/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control/native_ground.rs
+@@ -104,6 +104,15 @@ enum TrialFailure {
+     ThermalSupportLimited(ThermalOwner, ThermalBoundary),
+     CapacityLimited,
+ }
++/// Artifact-only elementary outcome, preserving the real trial classification.
++#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++pub enum DiagnosticElementaryOutcome {
++    Complete,
++    WithdrawalSupportLimited,
++    ThermalSupportLimited,
++    CapacityLimited,
++    GuardFailure,
++}
+ impl From<NativeGroundError> for TrialFailure {
+     fn from(error: NativeGroundError) -> Self {
+         Self::Guard(error)
+@@ -921,6 +930,37 @@ fn trial(
+         Err(TrialFailure::Guard(error)) => TrialOutcome::GuardFailure(error),
+     }
+ }
++/// Executes exactly one unchanged elementary trial for retained-input diagnostics.
++pub fn diagnostic_elementary_outcome(
++    s: &NativeGroundState,
++    p: &NativeGroundParameters,
++    b: &NativeGroundBoundary,
++    f: &NativeGroundForcing,
++    h: f64,
++) -> Result<DiagnosticElementaryOutcome, NativeGroundError> {
++    let raw = elementary(s, p, b, f, h);
++    std::hint::black_box(&raw);
++    match raw {
++        Ok(_) => Ok(DiagnosticElementaryOutcome::Complete),
++        Err(TrialFailure::WithdrawalSupportLimited(_)) => {
++            Ok(DiagnosticElementaryOutcome::WithdrawalSupportLimited)
++        }
++        Err(TrialFailure::ThermalSupportLimited(_, _)) => {
++            Ok(DiagnosticElementaryOutcome::ThermalSupportLimited)
++        }
++        Err(TrialFailure::CapacityLimited) => Ok(DiagnosticElementaryOutcome::CapacityLimited),
++        Err(TrialFailure::Guard(error)) => Err(error),
++    }
++}
++/// Executes the unchanged soil inverse for retained-input primitive timing.
++pub fn diagnostic_soil_inverse(
++    h: f64,
++    total: f64,
++    p: &NativeGroundParameters,
++    layer: usize,
++) -> Result<(f64, f64, f64), NativeGroundError> {
++    soil_inverse(h, total, p, layer)
++}
+ fn event_priority(key: &NativeGroundEventKey) -> (u8, usize, u8) {
+     match *key {
+         NativeGroundEventKey::LitterFreezeTransition => (0, 0, 0),

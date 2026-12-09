@@ -1,0 +1,342 @@
+diff --git a/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control/native_ground.rs b/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/instrumented/native_ground.rs
+index ab32a1134..c61c19513 100644
+--- a/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control/native_ground.rs
++++ b/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/instrumented/native_ground.rs
+@@ -6,7 +6,7 @@
+ // Canonical equations retain their published one-letter symbols (H, W, I, T, k).
+ #![allow(clippy::many_single_char_names)]
+ 
+-use std::fmt;
++use std::{cell::RefCell, fmt};
+ 
+ use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+ 
+@@ -17,6 +17,76 @@ const CW: f64 = 4218.0;
+ const CPV: f64 = 1846.0;
+ const SIGMA: f64 = 5.670_374_419e-8;
+ 
++/// Artifact-only work counters.  Nested fields deliberately overlap only where
++/// named: `elementary_*` partitions elementary trials by controller context;
++/// inverse/phase counts are constituent evaluations, not additional trials.
++#[derive(Debug, Default, Clone, PartialEq, Eq)]
++pub struct NativeGroundCostCounters {
++    pub proposals: u64,
++    pub accepted_proposals: u64,
++    pub rejected_fine_support: u64,
++    pub rejected_localization_support: u64,
++    pub rejected_coarse_support: u64,
++    pub rejected_lte: u64,
++    pub cfl_limit_evaluations: u64,
++    pub proposal_limited_by_cfl: u64,
++    pub proposal_limited_by_cap: u64,
++    pub proposal_limited_by_remaining: u64,
++    pub proposal_limited_by_carried: u64,
++    pub elementary_coarse: u64,
++    pub elementary_fine: u64,
++    pub elementary_localization: u64,
++    pub soil_inverse_calls: u64,
++    pub soil_inverse_bisection_iterations: u64,
++    pub soil_phase_evaluations: u64,
++    pub litter_inverse_calls: u64,
++}
++#[derive(Clone, Copy)]
++enum WorkContext {
++    Coarse,
++    Fine,
++    Localization,
++}
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++enum ProposalLimiter {
++    Cfl,
++    Cap,
++    Remaining,
++    Carried,
++}
++// This mirrors the controller's existing `min` order solely to classify the
++// selected support limit for diagnostics; it does not choose or modify `h`.
++fn observed_proposal_limiter(cfl: f64, cap: f64, remaining: f64, carried: f64) -> ProposalLimiter {
++    if cfl <= cap && cfl <= remaining && cfl <= carried {
++        ProposalLimiter::Cfl
++    } else if cap <= remaining && cap <= carried {
++        ProposalLimiter::Cap
++    } else if remaining <= carried {
++        ProposalLimiter::Remaining
++    } else {
++        ProposalLimiter::Carried
++    }
++}
++thread_local! {
++    static COST: RefCell<NativeGroundCostCounters> = RefCell::new(NativeGroundCostCounters::default());
++    static CONTEXT: RefCell<WorkContext> = const { RefCell::new(WorkContext::Fine) };
++}
++fn count(f: impl FnOnce(&mut NativeGroundCostCounters)) {
++    COST.with(|x| f(&mut x.borrow_mut()));
++}
++fn set_context(context: WorkContext) {
++    CONTEXT.with(|x| *x.borrow_mut() = context);
++}
++/// Resets this thread's artifact-only counters; unavailable to production modules.
++pub fn reset_native_ground_cost_counters() {
++    COST.with(|x| *x.borrow_mut() = NativeGroundCostCounters::default());
++}
++/// Returns this thread's artifact-only counter snapshot without resetting it.
++#[must_use]
++pub fn native_ground_cost_counters() -> NativeGroundCostCounters {
++    COST.with(|x| x.borrow().clone())
++}
++
+ /// Numerical admission profile; changing it may only tighten the native V1 limits.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub struct NativeGroundNumericalProfile {
+@@ -441,6 +511,7 @@ fn soil_phase(
+     p: &NativeGroundParameters,
+     i: usize,
+ ) -> Result<(f64, f64, f64), NativeGroundError> {
++    count(|c| c.soil_phase_evaluations += 1);
+     let dry = p.soil_depth_m[i] * (1.0 - p.soil_porosity[i]) * p.soil_solid_heat_capacity_j_m3_k[i];
+     if total == 0.0 {
+         return Ok((0.0, 0.0, dry * (t - TF)));
+@@ -470,6 +541,7 @@ fn soil_inverse(
+     p: &NativeGroundParameters,
+     i: usize,
+ ) -> Result<(f64, f64, f64), NativeGroundError> {
++    count(|c| c.soil_inverse_calls += 1);
+     let dry = p.soil_depth_m[i] * (1.0 - p.soil_porosity[i]) * p.soil_solid_heat_capacity_j_m3_k[i];
+     if total == 0.0 {
+         let t = TF + h / dry;
+@@ -484,6 +556,7 @@ fn soil_inverse(
+     let mut lo = 250.0;
+     let mut hi = TF;
+     for _ in 0..96 {
++        count(|c| c.soil_inverse_bisection_iterations += 1);
+         let mid = f64::midpoint(lo, hi);
+         let (w, ice, hm) = soil_phase(mid, total, p, i)?;
+         let dt = mid - TF;
+@@ -537,6 +610,7 @@ fn litter_inverse(
+     iraw: f64,
+     p: &NativeGroundParameters,
+ ) -> Result<(f64, f64, f64), NativeGroundError> {
++    count(|c| c.litter_inverse_calls += 1);
+     let m = wraw + iraw;
+     let cd = p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+     let result = if m == 0.0 {
+@@ -592,6 +666,7 @@ fn k_soil(
+     Ok(conductivity)
+ }
+ fn cfl_limit(s: &NativeGroundState, p: &NativeGroundParameters) -> Result<f64, NativeGroundError> {
++    count(|c| c.cfl_limit_evaluations += 1);
+     let mut k = Vec::with_capacity(s.soil.len());
+     for (i, x) in s.soil.iter().enumerate() {
+         let (w, ice, _) = soil_phase(x.temperature.as_kelvin(), x.total_water.as_kg_m2(), p, i)?;
+@@ -630,6 +705,11 @@ fn elementary(
+     f: &NativeGroundForcing,
+     h: f64,
+ ) -> Result<(NativeGroundState, NativeGroundReceipt), TrialFailure> {
++    CONTEXT.with(|context| match *context.borrow() {
++        WorkContext::Coarse => count(|c| c.elementary_coarse += 1),
++        WorkContext::Fine => count(|c| c.elementary_fine += 1),
++        WorkContext::Localization => count(|c| c.elementary_localization += 1),
++    });
+     let lt = s.litter.temperature.as_kelvin();
+     let tb = f.boundary_temperature.as_kelvin();
+     let rho = b.pressure_pa / (287.05 * tb);
+@@ -1084,6 +1164,7 @@ fn localize_boundary(
+     f: &NativeGroundForcing,
+     upper: f64,
+ ) -> Result<Localized, NativeGroundError> {
++    set_context(WorkContext::Localization);
+     let mut lo = 0.0;
+     let mut hi = upper;
+     // A valid prefix from the original trajectory is only an optimization hint:
+@@ -1745,18 +1826,28 @@ pub fn advance_native_ground_with_profile(
+     let mut rejections = 0_u8;
+     let mut elapsed = 0.0;
+     while remaining > 0.0 {
+-        h = h
+-            .min(remaining)
+-            .min(profile.proposal_cap_s)
+-            .min(cfl_limit(&working, p)?);
++        let cfl = cfl_limit(&working, p)?;
++        let carried = h;
++        h = h.min(remaining).min(profile.proposal_cap_s).min(cfl);
+         if h < 1e-9 || elapsed + h <= elapsed {
+             return Err(NativeGroundError::Numerical("nonadvancing support"));
+         }
++        // One selected limiter per admitted proposal. This observes the
++        // existing min after the nonadvancing guard and cannot change `h`.
++        match observed_proposal_limiter(cfl, profile.proposal_cap_s, remaining, carried) {
++            ProposalLimiter::Cfl => count(|c| c.proposal_limited_by_cfl += 1),
++            ProposalLimiter::Cap => count(|c| c.proposal_limited_by_cap += 1),
++            ProposalLimiter::Remaining => count(|c| c.proposal_limited_by_remaining += 1),
++            ProposalLimiter::Carried => count(|c| c.proposal_limited_by_carried += 1),
++        }
+         let pre = working.clone();
+         // Coarse feasibility never prevents evaluating the physical fine path.
++        count(|c| c.proposals += 1);
++        set_context(WorkContext::Fine);
+         let probe = fine_probe(&pre, p, b, f, h)?;
+         let fine = match probe {
+             FineOutcome::WithdrawalSupportLimited(_) => {
++                count(|c| c.rejected_fine_support += 1);
+                 rejections += 1;
+                 h *= 0.5;
+                 if rejections >= 64 || h < 1e-9 {
+@@ -1767,6 +1858,7 @@ pub fn advance_native_ground_with_profile(
+                 continue;
+             }
+             FineOutcome::ThermalSupportLimited(owner, boundary) => {
++                count(|c| c.rejected_fine_support += 1);
+                 let _ = (owner, boundary);
+                 rejections += 1;
+                 h *= 0.5;
+@@ -1784,6 +1876,7 @@ pub fn advance_native_ground_with_profile(
+                     *value
+                 }
+                 Localized::WithdrawalSupportLimited => {
++                    count(|c| c.rejected_localization_support += 1);
+                     rejections += 1;
+                     h *= 0.5;
+                     if rejections >= 64 || h < 1e-9 {
+@@ -1794,6 +1887,7 @@ pub fn advance_native_ground_with_profile(
+                     continue;
+                 }
+                 Localized::ThermalSupportLimited => {
++                    count(|c| c.rejected_localization_support += 1);
+                     rejections += 1;
+                     h *= 0.5;
+                     if rejections >= 64 || h < 1e-9 {
+@@ -1805,9 +1899,11 @@ pub fn advance_native_ground_with_profile(
+                 }
+             },
+         };
++        set_context(WorkContext::Coarse);
+         let (coarse, coarse_receipt) = match trial(&pre, p, b, f, h) {
+             TrialOutcome::Complete(state, receipt) => (state, *receipt),
+             TrialOutcome::WithdrawalSupportLimited(phase) => {
++                count(|c| c.rejected_coarse_support += 1);
+                 let _ = phase;
+                 rejections += 1;
+                 h *= 0.5;
+@@ -1817,6 +1913,7 @@ pub fn advance_native_ground_with_profile(
+                 continue;
+             }
+             TrialOutcome::BoundaryLimited(_) | TrialOutcome::ThermalSupportLimited(_, _) => {
++                count(|c| c.rejected_coarse_support += 1);
+                 rejections += 1;
+                 h *= 0.5;
+                 if rejections >= 64 || h < 1e-9 {
+@@ -1829,6 +1926,7 @@ pub fn advance_native_ground_with_profile(
+         let mut combined = fine.first.clone();
+         add(&mut combined, &fine.second);
+         if lte(&coarse, &fine.end, p, &coarse_receipt, &combined, profile)? > 1.0 {
++            count(|c| c.rejected_lte += 1);
+             rejections += 1;
+             h *= 0.5;
+             if rejections >= 64 || h < 1e-9 {
+@@ -1839,6 +1937,7 @@ pub fn advance_native_ground_with_profile(
+         closure(&pre, &fine.half, p, &fine.first)?;
+         closure(&fine.half, &fine.end, p, &fine.second)?;
+         rejections = 0;
++        count(|c| c.accepted_proposals += 1);
+         let end_time = if h >= remaining {
+             duration_s
+         } else {
+@@ -2558,4 +2657,98 @@ mod tests {
+         assert!(receipt.ledger.liquid_in >= 0.0 && receipt.ledger.liquid_out >= 0.0);
+         assert_ne!(column, before);
+     }
++
++    #[test]
++    fn diagnostic_limiter_ties_preserve_controller_min_precedence() {
++        assert_eq!(
++            observed_proposal_limiter(1.0, 1.0, 1.0, 1.0),
++            ProposalLimiter::Cfl
++        );
++        assert_eq!(
++            observed_proposal_limiter(2.0, 1.0, 1.0, 1.0),
++            ProposalLimiter::Cap
++        );
++        assert_eq!(
++            observed_proposal_limiter(2.0, 2.0, 1.0, 1.0),
++            ProposalLimiter::Remaining
++        );
++        assert_eq!(
++            observed_proposal_limiter(2.0, 2.0, 2.0, 1.0),
++            ProposalLimiter::Carried
++        );
++    }
++
++    #[test]
++    fn diagnostic_counters_reconcile_successful_proposals_and_reset() {
++        let p = three_layer_parameters();
++        let mut column = project_native_ground_mass_temperature_seed(
++            &p,
++            &NativeGroundMassTemperatureSeed {
++                litter_total_water: mass(0.0).expect("mass"),
++                litter_temperature: temp(283.0).expect("temperature"),
++                litter_liquid_fraction_at_freezing: None,
++                soil_total_water: vec![
++                    mass(20.0).expect("mass"),
++                    mass(40.0).expect("mass"),
++                    mass(80.0).expect("mass"),
++                ],
++                soil_temperature: vec![temp(283.0).expect("temperature"); 3],
++            },
++        )
++        .expect("seed");
++        let mut f = forcing(281.152_240_934_977_44, 0.003);
++        f.lw_down_w_m2 = 354.305_532_816_672_1;
++        reset_native_ground_cost_counters();
++        advance_native_ground(&mut column, &p, &boundary(), &f, &interval(), 3600.0, None)
++            .expect("successful diagnostic advance");
++        let counters = native_ground_cost_counters();
++        let rejected = counters.rejected_fine_support
++            + counters.rejected_localization_support
++            + counters.rejected_coarse_support
++            + counters.rejected_lte;
++        let limited = counters.proposal_limited_by_cfl
++            + counters.proposal_limited_by_cap
++            + counters.proposal_limited_by_remaining
++            + counters.proposal_limited_by_carried;
++        assert_eq!(counters.proposals, counters.accepted_proposals + rejected);
++        assert_eq!(limited, counters.proposals);
++        reset_native_ground_cost_counters();
++        assert_eq!(
++            native_ground_cost_counters(),
++            NativeGroundCostCounters::default()
++        );
++    }
++
++    #[test]
++    fn diagnostic_fine_support_rejection_does_not_do_coarse_work() {
++        let mut f = forcing(TF, 0.0);
++        f.sw_direct_vis_w_m2 = 1.0e6;
++        reset_native_ground_cost_counters();
++        set_context(WorkContext::Fine);
++        assert!(matches!(
++            fine_probe(&state(0.0, 0.0), &parameters(), &boundary(), &f, 1.0),
++            Ok(FineOutcome::ThermalSupportLimited(_, _))
++        ));
++        let counters = native_ground_cost_counters();
++        assert!(counters.elementary_fine > 0);
++        assert_eq!(counters.elementary_coarse, 0);
++    }
++
++    #[test]
++    fn diagnostic_inverse_counts_distinguish_direct_and_bisection_paths() {
++        let p = parameters();
++        reset_native_ground_cost_counters();
++        diagnostic_soil_inverse(1.0, 0.0, &p, 0).expect("dry direct inverse");
++        diagnostic_soil_inverse(1.0e7, 20.0, &p, 0).expect("warm direct inverse");
++        let direct = native_ground_cost_counters();
++        assert_eq!(direct.soil_inverse_calls, 2);
++        assert_eq!(direct.soil_inverse_bisection_iterations, 0);
++
++        reset_native_ground_cost_counters();
++        let (_, _, cold_enthalpy) = soil_phase(268.0, 20.0, &p, 0).expect("cold calorics");
++        diagnostic_soil_inverse(cold_enthalpy, 20.0, &p, 0).expect("cold inverse");
++        let cold = native_ground_cost_counters();
++        assert_eq!(cold.soil_inverse_calls, 1);
++        assert!(cold.soil_inverse_bisection_iterations > 0);
++    }
+ }

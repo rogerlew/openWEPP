@@ -6,6 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Native ground method cost feasibility | [reviewed method-cost study](20261209-native-ground-method-cost-feasibility-001/package.md) | Isolated unchanged-method cost attribution and feasibility decision; no default activation or replacement solver implementation. |
 | Native coupled consumer admission | [reviewed consumer and cost study](20261208-native-coupled-consumer-admission-001/package.md) | Canonical continuous-cover/numerical admission and first typed coupled native consumer; default activation remains separate. |
 | Practical seasonal stability | [measured seasonal study](20261208-practical-seasonal-stability-001/package.md) | Practical seasonal output refinement and coupled-measurement readiness; no production/default activation. |
 | Zero-snow reference and timestep feasibility | [measured timestep study](20261208-zero-snow-reference-timestep-feasibility-001/package.md) | Owner-authorized failure localization, bounded numerical correction and timestep cost study; physical equations/guards and production defaults unchanged. |

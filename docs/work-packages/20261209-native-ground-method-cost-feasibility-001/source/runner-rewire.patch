@@ -1,0 +1,40 @@
+diff --git a/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/baseline/runner_native_ground.rs b/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control/runner_native_ground.rs
+index b48f6e705..41cacd46d 100644
+--- a/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/baseline/runner_native_ground.rs
++++ b/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control/runner_native_ground.rs
+@@ -2,7 +2,7 @@
+ 
+ use std::collections::BTreeSet;
+ 
+-use openwepp_hillslope_orchestrator::{
++use crate::control_core::{
+     NativeGroundBoundary, NativeGroundError, NativeGroundForcing, NativeGroundInterval,
+     NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundReceipt, NativeGroundState,
+     NativeGroundStepTrace, advance_native_ground_with_profile,
+@@ -208,7 +208,7 @@ impl NativeGroundConsumer {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use openwepp_hillslope_orchestrator::{NativeGroundSeed, project_native_ground_seed};
++    use crate::control_core::{NativeGroundSeed, project_native_ground_seed};
+     use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+ 
+     fn parameters() -> NativeGroundParameters {
+@@ -358,7 +358,7 @@ mod tests {
+         NativeGroundState,
+         NativeGroundRunRequest,
+     ) {
+-        use openwepp_hillslope_orchestrator::{
++        use crate::control_core::{
+             NativeGroundMassTemperatureSeed, project_native_ground_mass_temperature_seed,
+         };
+         let mut params = parameters();
+@@ -444,7 +444,7 @@ mod tests {
+ 
+     #[test]
+     fn negative_matrix_capacity_without_receiver_is_atomic() {
+-        use openwepp_hillslope_orchestrator::{
++        use crate::control_core::{
+             NativeGroundMassTemperatureSeed, project_native_ground_mass_temperature_seed,
+         };
+         let (params, initial, mut call) = negative_fixture();

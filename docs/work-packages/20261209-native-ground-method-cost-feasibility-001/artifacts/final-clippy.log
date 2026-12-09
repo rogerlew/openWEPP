@@ -1,0 +1,8 @@
+    Checking serde_core v1.0.228
+    Checking zmij v1.0.21
+    Checking itoa v1.0.18
+    Checking memchr v2.8.0
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking serde_json v1.0.150
+    Checking native-ground-cost-diagnostic v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.32s

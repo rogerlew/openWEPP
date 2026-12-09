@@ -1,0 +1,2538 @@
+{
+  "status": "PASS",
+  "interpretation": "Primitive costs are retained hourly reconstruction/fixed1s samples, not the adaptive operand distribution. Count products are illustrative estimates, not measured additive time attribution or rigorous runtime bounds. No subtraction of nested inverse from elementary or empty loop. Prior whole-day timings remain deployment evidence.",
+  "clock_probe": {
+    "interpretation": "observed accounting updates, not guaranteed timer resolution",
+    "positive_increments_ns": [
+      927431,
+      998565,
+      999743,
+      999875,
+      999884,
+      1000088,
+      999876,
+      1000031,
+      999892,
+      999941,
+      999972,
+      999969,
+      1000213,
+      999600,
+      999948,
+      999848,
+      1000026,
+      1000359,
+      999511,
+      999881,
+      999925,
+      1000072,
+      1000432,
+      999828,
+      1000033,
+      999807,
+      1000023,
+      999824,
+      1000080,
+      999768,
+      1000058,
+      999826,
+      1000076,
+      999631,
+      999829,
+      999935,
+      999945,
+      999957,
+      999939,
+      999931,
+      999927,
+      999959,
+      999973,
+      1000017,
+      999921,
+      1000331,
+      999698,
+      1000000,
+      999703,
+      999930,
+      999983,
+      1000050,
+      999823,
+      999933,
+      999973,
+      999920,
+      1000070,
+      999850,
+      1003769,
+      981938,
+      999888,
+      999748,
+      999834,
+      999899,
+      999979,
+      1000063,
+      999884,
+      999915,
+      999964,
+      999892,
+      999952,
+      1000011,
+      999977,
+      999858,
+      999912,
+      999974,
+      999942,
+      999965,
+      999959,
+      1000915,
+      999259,
+      999785,
+      999925,
+      999861,
+      999932,
+      1000044,
+      999873,
+      1000096,
+      999832,
+      999868,
+      1000084,
+      999820,
+      999973,
+      1000046,
+      1000050,
+      999752,
+      1000104,
+      999782,
+      1000034,
+      999878
+    ],
+    "probe_wall_ns": 100012109,
+    "source": "Linux /proc/thread-self/schedstat first field; ns units, scheduler-updated",
+    "zero_reads": 65736
+  },
+  "rows": [
+    {
+      "case_id": "dry_warm",
+      "counts": {
+        "accepted_proposals": 8039,
+        "cfl_limit_evaluations": 15411,
+        "elementary_coarse": 15410,
+        "elementary_fine": 30822,
+        "elementary_localization": 0,
+        "litter_inverse_calls": 46232,
+        "proposal_limited_by_cap": 0,
+        "proposal_limited_by_carried": 14045,
+        "proposal_limited_by_cfl": 1185,
+        "proposal_limited_by_remaining": 181,
+        "proposals": 15411,
+        "rejected_coarse_support": 0,
+        "rejected_fine_support": 1,
+        "rejected_localization_support": 0,
+        "rejected_lte": 7371,
+        "soil_inverse_bisection_iterations": 0,
+        "soil_inverse_calls": 138696,
+        "soil_phase_evaluations": 651762
+      },
+      "reconciliation": "PASS",
+      "samples": [
+        {
+          "hour": 0,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 533.9726409912109,
+            "cpu_ns_range": [
+              524.5721664428711,
+              564.4960861206055
+            ],
+            "wall_ns_median": 529.5869216918945,
+            "wall_ns_range": [
+              527.0223007202148,
+              570.4764404296875
+            ],
+            "minimum_cpu_batch_ns": 68756723,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.49855195767154
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556166291236877,
+              "cpu_ns_range": [
+                6.554098010063171,
+                6.9137479066848755
+              ],
+              "wall_ns_median": 6.576435923576355,
+              "wall_ns_range": [
+                6.561871528625488,
+                6.878520846366882
+              ],
+              "minimum_cpu_batch_ns": 54979759,
+              "empty_loop_cpu_ns_median": 0.23840069770812988,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.773318363089516
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556125164031982,
+              "cpu_ns_range": [
+                6.5341633558273315,
+                6.675415992736816
+              ],
+              "wall_ns_median": 6.58642578125,
+              "wall_ns_range": [
+                6.566361427307129,
+                6.602827429771423
+              ],
+              "minimum_cpu_batch_ns": 54812535,
+              "empty_loop_cpu_ns_median": 0.2384026050567627,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.60672226378778
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556167483329773,
+              "cpu_ns_range": [
+                6.555420637130737,
+                6.675355792045593
+              ],
+              "wall_ns_median": 6.58115828037262,
+              "wall_ns_range": [
+                6.56409215927124,
+                6.592203378677368
+              ],
+              "minimum_cpu_batch_ns": 54990854,
+              "empty_loop_cpu_ns_median": 0.23840022087097168,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.7843717030512
+            }
+          ]
+        },
+        {
+          "hour": 6,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 511.11827087402344,
+            "cpu_ns_range": [
+              511.02198791503906,
+              526.3742370605469
+            ],
+            "wall_ns_median": 511.8395233154297,
+            "wall_ns_range": [
+              511.3448181152344,
+              528.396614074707
+            ],
+            "minimum_cpu_batch_ns": 66980674,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 66.72917175166796
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556163549423218,
+              "cpu_ns_range": [
+                6.555826187133789,
+                6.675387740135193
+              ],
+              "wall_ns_median": 6.569643974304199,
+              "wall_ns_range": [
+                6.564022898674011,
+                6.586625099182129
+              ],
+              "minimum_cpu_batch_ns": 54994256,
+              "empty_loop_cpu_ns_median": 0.23840725421905518,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78776092905838
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556182146072388,
+              "cpu_ns_range": [
+                6.55496621131897,
+                6.7945860624313354
+              ],
+              "wall_ns_median": 6.58437716960907,
+              "wall_ns_range": [
+                6.5676480531692505,
+                6.819057822227478
+              ],
+              "minimum_cpu_batch_ns": 54987042,
+              "empty_loop_cpu_ns_median": 0.2384021282196045,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.780574016531695
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556143879890442,
+              "cpu_ns_range": [
+                6.5558412075042725,
+                6.675275087356567
+              ],
+              "wall_ns_median": 6.576319098472595,
+              "wall_ns_range": [
+                6.559825539588928,
+                6.604163289070129
+              ],
+              "minimum_cpu_batch_ns": 54994382,
+              "empty_loop_cpu_ns_median": 0.23839664459228516,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.787886455947536
+            }
+          ]
+        },
+        {
+          "hour": 12,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.390495300293,
+            "cpu_ns_range": [
+              526.3564529418945,
+              549.264045715332
+            ],
+            "wall_ns_median": 526.6592330932617,
+            "wall_ns_range": [
+              525.5332641601562,
+              550.72705078125
+            ],
+            "minimum_cpu_batch_ns": 68990593,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73154381137493
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556159973144531,
+              "cpu_ns_range": [
+                6.555249929428101,
+                6.675371170043945
+              ],
+              "wall_ns_median": 6.570932865142822,
+              "wall_ns_range": [
+                6.560001850128174,
+                6.6215808391571045
+              ],
+              "minimum_cpu_batch_ns": 54989422,
+              "empty_loop_cpu_ns_median": 0.23840582370758057,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.7829450799935
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556178569793701,
+              "cpu_ns_range": [
+                6.555379152297974,
+                7.50981342792511
+              ],
+              "wall_ns_median": 6.583130240440369,
+              "wall_ns_range": [
+                6.569720029830933,
+                7.4880383014678955
+              ],
+              "minimum_cpu_batch_ns": 54990506,
+              "empty_loop_cpu_ns_median": 0.2383965253829956,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78402500973829
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.5561769008636475,
+              "cpu_ns_range": [
+                6.538320064544678,
+                6.675039291381836
+              ],
+              "wall_ns_median": 6.580141186714172,
+              "wall_ns_range": [
+                6.561281085014343,
+                6.618147015571594
+              ],
+              "minimum_cpu_batch_ns": 54847404,
+              "empty_loop_cpu_ns_median": 0.23839318752288818,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.64146033599364
+            }
+          ]
+        },
+        {
+          "hour": 18,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.4003448486328,
+            "cpu_ns_range": [
+              526.3010635375977,
+              526.4007797241211
+            ],
+            "wall_ns_median": 526.605827331543,
+            "wall_ns_range": [
+              524.9369888305664,
+              529.1725082397461
+            ],
+            "minimum_cpu_batch_ns": 68983333,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.72431107157125
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556165099143982,
+              "cpu_ns_range": [
+                6.543141722679138,
+                6.674874424934387
+              ],
+              "wall_ns_median": 6.581541538238525,
+              "wall_ns_range": [
+                6.559526324272156,
+                6.59824538230896
+              ],
+              "minimum_cpu_batch_ns": 54887851,
+              "empty_loop_cpu_ns_median": 0.23840737342834473,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.681755463657474
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.55616569519043,
+              "cpu_ns_range": [
+                6.555805087089539,
+                6.675368547439575
+              ],
+              "wall_ns_median": 6.580758571624756,
+              "wall_ns_range": [
+                6.571153163909912,
+                6.650071144104004
+              ],
+              "minimum_cpu_batch_ns": 54994079,
+              "empty_loop_cpu_ns_median": 0.2384030818939209,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78758459366647
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.55615758895874,
+              "cpu_ns_range": [
+                6.554860591888428,
+                6.674921274185181
+              ],
+              "wall_ns_median": 6.584650993347168,
+              "wall_ns_range": [
+                6.559456467628479,
+                6.622419953346252
+              ],
+              "minimum_cpu_batch_ns": 54986156,
+              "empty_loop_cpu_ns_median": 0.23840200901031494,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.779691343327
+            }
+          ]
+        },
+        {
+          "hour": 48,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.4026489257812,
+            "cpu_ns_range": [
+              525.6823654174805,
+              549.2658462524414
+            ],
+            "wall_ns_median": 529.7201080322266,
+            "wall_ns_range": [
+              525.9956817626953,
+              547.5983352661133
+            ],
+            "minimum_cpu_batch_ns": 68902239,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.64352156721317
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556154489517212,
+              "cpu_ns_range": [
+                6.555224776268005,
+                6.913786053657532
+              ],
+              "wall_ns_median": 6.581989169120789,
+              "wall_ns_range": [
+                6.563548564910889,
+                6.909720540046692
+              ],
+              "minimum_cpu_batch_ns": 54989211,
+              "empty_loop_cpu_ns_median": 0.23839902877807617,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78273487226643
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556163787841797,
+              "cpu_ns_range": [
+                6.555773496627808,
+                6.675354719161987
+              ],
+              "wall_ns_median": 6.565366983413696,
+              "wall_ns_range": [
+                6.559666395187378,
+                6.579382419586182
+              ],
+              "minimum_cpu_batch_ns": 54993814,
+              "empty_loop_cpu_ns_median": 0.2384016513824463,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.787320588701185
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.675093054771423,
+              "cpu_ns_range": [
+                6.555759429931641,
+                7.032981634140015
+              ],
+              "wall_ns_median": 6.584961295127869,
+              "wall_ns_range": [
+                6.561144590377808,
+                7.068812131881714
+              ],
+              "minimum_cpu_batch_ns": 54993696,
+              "empty_loop_cpu_ns_median": 0.23838448524475098,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.787203031773245
+            }
+          ]
+        },
+        {
+          "hour": 84,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.3711700439453,
+            "cpu_ns_range": [
+              526.3129119873047,
+              531.8351669311523
+            ],
+            "wall_ns_median": 528.4423904418945,
+            "wall_ns_range": [
+              524.7988128662109,
+              530.4059753417969
+            ],
+            "minimum_cpu_batch_ns": 68984886,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.72585824029234
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.675319671630859,
+              "cpu_ns_range": [
+                6.555737137794495,
+                6.793872952461243
+              ],
+              "wall_ns_median": 6.598384261131287,
+              "wall_ns_range": [
+                6.572859525680542,
+                6.811435341835022
+              ],
+              "minimum_cpu_batch_ns": 54993509,
+              "empty_loop_cpu_ns_median": 0.23840367794036865,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78701673392982
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556151866912842,
+              "cpu_ns_range": [
+                6.521109223365784,
+                6.675371766090393
+              ],
+              "wall_ns_median": 6.5907182693481445,
+              "wall_ns_range": [
+                6.565160870552063,
+                6.610474467277527
+              ],
+              "minimum_cpu_batch_ns": 54703029,
+              "empty_loop_cpu_ns_median": 0.2384014129638672,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.49762744217046
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.674920439720154,
+              "cpu_ns_range": [
+                6.5552390813827515,
+                6.794575095176697
+              ],
+              "wall_ns_median": 6.6085710525512695,
+              "wall_ns_range": [
+                6.566351413726807,
+                6.858042001724243
+              ],
+              "minimum_cpu_batch_ns": 54989331,
+              "empty_loop_cpu_ns_median": 0.23834025859832764,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78285442168467
+            }
+          ]
+        },
+        {
+          "hour": 120,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.3998794555664,
+            "cpu_ns_range": [
+              526.3625946044922,
+              549.2883911132812
+            ],
+            "wall_ns_median": 527.6230316162109,
+            "wall_ns_range": [
+              525.173713684082,
+              551.9958801269531
+            ],
+            "minimum_cpu_batch_ns": 68991398,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.7323457887223
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556151390075684,
+              "cpu_ns_range": [
+                6.55524206161499,
+                6.67536473274231
+              ],
+              "wall_ns_median": 6.582482695579529,
+              "wall_ns_range": [
+                6.562418222427368,
+                6.591444492340088
+              ],
+              "minimum_cpu_batch_ns": 54989356,
+              "empty_loop_cpu_ns_median": 0.23840570449829102,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78287932781347
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.555756211280823,
+              "cpu_ns_range": [
+                6.537525177001953,
+                6.675364851951599
+              ],
+              "wall_ns_median": 6.5714662075042725,
+              "wall_ns_range": [
+                6.568916440010071,
+                6.599727392196655
+              ],
+              "minimum_cpu_batch_ns": 54840736,
+              "empty_loop_cpu_ns_median": 0.2384021282196045,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.634817373319954
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556168437004089,
+              "cpu_ns_range": [
+                6.554898262023926,
+                6.675370454788208
+              ],
+              "wall_ns_median": 6.578624367713928,
+              "wall_ns_range": [
+                6.565567970275879,
+                6.612543225288391
+              ],
+              "minimum_cpu_batch_ns": 54986472,
+              "empty_loop_cpu_ns_median": 0.23840105533599854,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78000615679504
+            }
+          ]
+        },
+        {
+          "hour": 167,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.4001159667969,
+            "cpu_ns_range": [
+              526.2742691040039,
+              549.2873992919922
+            ],
+            "wall_ns_median": 527.6815338134766,
+            "wall_ns_range": [
+              526.5038070678711,
+              550.070556640625
+            ],
+            "minimum_cpu_batch_ns": 68979821,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.72081225859735
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556166291236877,
+              "cpu_ns_range": [
+                6.5561453104019165,
+                6.67526376247406
+              ],
+              "wall_ns_median": 6.584286332130432,
+              "wall_ns_range": [
+                6.577078104019165,
+                6.589955449104309
+              ],
+              "minimum_cpu_batch_ns": 54996933,
+              "empty_loop_cpu_ns_median": 0.23836839199066162,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.790427877330345
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556170463562012,
+              "cpu_ns_range": [
+                6.555207967758179,
+                6.913782954216003
+              ],
+              "wall_ns_median": 6.5960471630096436,
+              "wall_ns_range": [
+                6.5620821714401245,
+                6.9547847509384155
+              ],
+              "minimum_cpu_batch_ns": 54989070,
+              "empty_loop_cpu_ns_median": 0.23840105533599854,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.782594401699996
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556188702583313,
+              "cpu_ns_range": [
+                6.555344223976135,
+                6.67536985874176
+              ],
+              "wall_ns_median": 6.577713966369629,
+              "wall_ns_range": [
+                6.559561371803284,
+                6.603752613067627
+              ],
+              "minimum_cpu_batch_ns": 54990213,
+              "empty_loop_cpu_ns_median": 0.2383977174758911,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78373310990875
+            }
+          ]
+        }
+      ],
+      "lte_reject_fraction": 0.4782947245474012,
+      "actual_elementary_calls_per_day": 6604.571428571428,
+      "elementary_calls_per_accepted_proposal": 5.750964050255007,
+      "sample_inverse_cpu_ns_median": 6.556165993213654,
+      "sample_inverse_median_range_ns": [
+        6.555756211280823,
+        6.675319671630859
+      ],
+      "sample_complete_elementary_cpu_ns_median": 526.3999977111816,
+      "sample_complete_elementary_median_range_ns": [
+        511.11827087402344,
+        533.9726409912109
+      ],
+      "sample_outcomes": [
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete"
+      ],
+      "prior_ground_cpu_us_per_day": 4387.153526785714,
+      "generous_ground_budget_us_per_day": 250,
+      "prior_cost_over_budget": 17.548614107142857,
+      "inverse_count_times_sample_median_us_per_day_ESTIMATE": 129.90199979925157,
+      "fine_only_count_times_minimum_complete_sample_us_per_day_ESTIMATE": 1173.9656513017926
+    },
+    {
+      "case_id": "wet_warm",
+      "counts": {
+        "accepted_proposals": 13753,
+        "cfl_limit_evaluations": 27156,
+        "elementary_coarse": 27150,
+        "elementary_fine": 54312,
+        "elementary_localization": 2592,
+        "litter_inverse_calls": 84049,
+        "proposal_limited_by_cap": 0,
+        "proposal_limited_by_carried": 26290,
+        "proposal_limited_by_cfl": 635,
+        "proposal_limited_by_remaining": 231,
+        "proposals": 27156,
+        "rejected_coarse_support": 0,
+        "rejected_fine_support": 6,
+        "rejected_localization_support": 0,
+        "rejected_lte": 13397,
+        "soil_inverse_bisection_iterations": 0,
+        "soil_inverse_calls": 252147,
+        "soil_phase_evaluations": 1166403
+      },
+      "reconciliation": "PASS",
+      "samples": [
+        {
+          "hour": 0,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 518.7712631225586,
+            "cpu_ns_range": [
+              511.1175842285156,
+              534.0291595458984
+            ],
+            "wall_ns_median": 515.7159576416016,
+            "wall_ns_range": [
+              514.4901657104492,
+              535.5848617553711
+            ],
+            "minimum_cpu_batch_ns": 66993204,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 66.7416547034228
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.555779814720154,
+              "cpu_ns_range": [
+                6.553430676460266,
+                6.675360798835754
+              ],
+              "wall_ns_median": 6.576167345046997,
+              "wall_ns_range": [
+                6.56787383556366,
+                6.600645065307617
+              ],
+              "minimum_cpu_batch_ns": 54974161,
+              "empty_loop_cpu_ns_median": 0.23840510845184326,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.767741382728495
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556207537651062,
+              "cpu_ns_range": [
+                6.554907202720642,
+                6.793489098548889
+              ],
+              "wall_ns_median": 6.590450167655945,
+              "wall_ns_range": [
+                6.584393382072449,
+                6.7301636934280396
+              ],
+              "minimum_cpu_batch_ns": 54986547,
+              "empty_loop_cpu_ns_median": 0.23840034008026123,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78008087518144
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556168079376221,
+              "cpu_ns_range": [
+                6.555821061134338,
+                6.670430779457092
+              ],
+              "wall_ns_median": 6.580388426780701,
+              "wall_ns_range": [
+                6.5701210498809814,
+                6.592424273490906
+              ],
+              "minimum_cpu_batch_ns": 54994213,
+              "empty_loop_cpu_ns_median": 0.23840630054473877,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78771809051684
+            }
+          ]
+        },
+        {
+          "hour": 6,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 533.9802856445312,
+            "cpu_ns_range": [
+              526.400749206543,
+              534.0288772583008
+            ],
+            "wall_ns_median": 530.851921081543,
+            "wall_ns_range": [
+              529.6983642578125,
+              532.3478927612305
+            ],
+            "minimum_cpu_batch_ns": 68996399,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73732801072757
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556172728538513,
+              "cpu_ns_range": [
+                6.555678486824036,
+                6.674954533576965
+              ],
+              "wall_ns_median": 6.571798801422119,
+              "wall_ns_range": [
+                6.563258051872253,
+                6.589589834213257
+              ],
+              "minimum_cpu_batch_ns": 54993017,
+              "empty_loop_cpu_ns_median": 0.23840034008026123,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78652658131502
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556185483932495,
+              "cpu_ns_range": [
+                6.555469751358032,
+                6.675417184829712
+              ],
+              "wall_ns_median": 6.5883049964904785,
+              "wall_ns_range": [
+                6.564896464347839,
+                6.632316827774048
+              ],
+              "minimum_cpu_batch_ns": 54991266,
+              "empty_loop_cpu_ns_median": 0.2384021282196045,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.784782156053836
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.5561535358428955,
+              "cpu_ns_range": [
+                6.5557403564453125,
+                6.674542784690857
+              ],
+              "wall_ns_median": 6.580501079559326,
+              "wall_ns_range": [
+                6.562106013298035,
+                6.587840557098389
+              ],
+              "minimum_cpu_batch_ns": 54993536,
+              "empty_loop_cpu_ns_median": 0.23840463161468506,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78704363254892
+            }
+          ]
+        },
+        {
+          "hour": 12,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.4007949829102,
+            "cpu_ns_range": [
+              526.3745651245117,
+              534.0295104980469
+            ],
+            "wall_ns_median": 528.0462799072266,
+            "wall_ns_range": [
+              526.5214080810547,
+              529.8791198730469
+            ],
+            "minimum_cpu_batch_ns": 68992967,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73390889736582
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556179404258728,
+              "cpu_ns_range": [
+                6.55569326877594,
+                7.0327088832855225
+              ],
+              "wall_ns_median": 6.595378637313843,
+              "wall_ns_range": [
+                6.570014238357544,
+                6.971374988555908
+              ],
+              "minimum_cpu_batch_ns": 54993141,
+              "empty_loop_cpu_ns_median": 0.23840177059173584,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.786650115713876
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556233763694763,
+              "cpu_ns_range": [
+                6.555760622024536,
+                6.67536997795105
+              ],
+              "wall_ns_median": 6.57746422290802,
+              "wall_ns_range": [
+                6.567004919052124,
+                6.697846174240112
+              ],
+              "minimum_cpu_batch_ns": 54993706,
+              "empty_loop_cpu_ns_median": 0.23839998245239258,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78721299422477
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556190848350525,
+              "cpu_ns_range": [
+                6.554995536804199,
+                6.794563174247742
+              ],
+              "wall_ns_median": 6.5864497423172,
+              "wall_ns_range": [
+                6.565186262130737,
+                6.823660850524902
+              ],
+              "minimum_cpu_batch_ns": 54987288,
+              "empty_loop_cpu_ns_median": 0.23839330673217773,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78081909283909
+            }
+          ]
+        },
+        {
+          "hour": 18,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 572.1611175537109,
+            "cpu_ns_range": [
+              526.3555297851562,
+              640.8150939941406
+            ],
+            "wall_ns_median": 571.2089004516602,
+            "wall_ns_range": [
+              530.4011383056641,
+              636.957389831543
+            ],
+            "minimum_cpu_batch_ns": 68990472,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73142326571153
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556177973747253,
+              "cpu_ns_range": [
+                6.555274724960327,
+                6.7940285205841064
+              ],
+              "wall_ns_median": 6.593373894691467,
+              "wall_ns_range": [
+                6.574055433273315,
+                6.742574572563171
+              ],
+              "minimum_cpu_batch_ns": 54989630,
+              "empty_loop_cpu_ns_median": 0.23839128017425537,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78315229898512
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.5561683177948,
+              "cpu_ns_range": [
+                6.555308818817139,
+                6.794582486152649
+              ],
+              "wall_ns_median": 6.57036817073822,
+              "wall_ns_range": [
+                6.560032606124878,
+                6.838430643081665
+              ],
+              "minimum_cpu_batch_ns": 54989916,
+              "empty_loop_cpu_ns_median": 0.23840296268463135,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.7834372250986
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.6752870082855225,
+              "cpu_ns_range": [
+                6.554986596107483,
+                6.675452351570129
+              ],
+              "wall_ns_median": 6.613643527030945,
+              "wall_ns_range": [
+                6.581878185272217,
+                6.727902889251709
+              ],
+              "minimum_cpu_batch_ns": 54987213,
+              "empty_loop_cpu_ns_median": 0.23840665817260742,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78074437445269
+            }
+          ]
+        },
+        {
+          "hour": 48,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.4058380126953,
+            "cpu_ns_range": [
+              511.09000396728516,
+              602.6908187866211
+            ],
+            "wall_ns_median": 531.8856582641602,
+            "wall_ns_range": [
+              515.6793441772461,
+              595.5611877441406
+            ],
+            "minimum_cpu_batch_ns": 66989589,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 66.73805327719823
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.794349431991577,
+              "cpu_ns_range": [
+                6.675345182418823,
+                7.152210712432861
+              ],
+              "wall_ns_median": 6.764117360115051,
+              "wall_ns_range": [
+                6.702655792236328,
+                7.050901889801025
+              ],
+              "minimum_cpu_batch_ns": 55996854,
+              "empty_loop_cpu_ns_median": 0.2384042739868164,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 55.78659432598536
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.913136601448059,
+              "cpu_ns_range": [
+                6.675315976142883,
+                7.509859204292297
+              ],
+              "wall_ns_median": 6.92302668094635,
+              "wall_ns_range": [
+                6.6091790199279785,
+                7.414522290229797
+              ],
+              "minimum_cpu_batch_ns": 55996609,
+              "empty_loop_cpu_ns_median": 0.23838496208190918,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 55.78635024592312
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.7945945262908936,
+              "cpu_ns_range": [
+                6.552210092544556,
+                7.628993034362793
+              ],
+              "wall_ns_median": 6.7859169244766235,
+              "wall_ns_range": [
+                6.591824054718018,
+                7.58048677444458
+              ],
+              "minimum_cpu_batch_ns": 54963922,
+              "empty_loop_cpu_ns_median": 0.23839759826660156,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.757540828616946
+            }
+          ]
+        },
+        {
+          "hour": 84,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.3882217407227,
+            "cpu_ns_range": [
+              526.345588684082,
+              534.0295867919922
+            ],
+            "wall_ns_median": 529.095573425293,
+            "wall_ns_range": [
+              528.0348052978516,
+              534.7838897705078
+            ],
+            "minimum_cpu_batch_ns": 68989169,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73012515827845
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.675320744514465,
+              "cpu_ns_range": [
+                6.555266737937927,
+                7.509384751319885
+              ],
+              "wall_ns_median": 6.586092233657837,
+              "wall_ns_range": [
+                6.573988556861877,
+                7.53797709941864
+              ],
+              "minimum_cpu_batch_ns": 54989563,
+              "empty_loop_cpu_ns_median": 0.23840248584747314,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78308555055994
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556168079376221,
+              "cpu_ns_range": [
+                6.5555702447891235,
+                6.794569134712219
+              ],
+              "wall_ns_median": 6.5905985832214355,
+              "wall_ns_range": [
+                6.575714707374573,
+                6.813531279563904
+              ],
+              "minimum_cpu_batch_ns": 54992109,
+              "empty_loop_cpu_ns_median": 0.23840415477752686,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78562199071699
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.555849313735962,
+              "cpu_ns_range": [
+                6.555683374404907,
+                6.67387330532074
+              ],
+              "wall_ns_median": 6.5796672105789185,
+              "wall_ns_range": [
+                6.569166302680969,
+                6.599091649055481
+              ],
+              "minimum_cpu_batch_ns": 54993058,
+              "empty_loop_cpu_ns_median": 0.23839735984802246,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78656742736626
+            }
+          ]
+        },
+        {
+          "hour": 120,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 533.9288177490234,
+            "cpu_ns_range": [
+              526.378059387207,
+              534.029655456543
+            ],
+            "wall_ns_median": 529.8827438354492,
+            "wall_ns_range": [
+              527.4188003540039,
+              531.2288208007812
+            ],
+            "minimum_cpu_batch_ns": 68993425,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73436517764546
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.674891948699951,
+              "cpu_ns_range": [
+                6.556107997894287,
+                7.508543372154236
+              ],
+              "wall_ns_median": 6.709569096565247,
+              "wall_ns_range": [
+                6.623575329780579,
+                7.516559720039368
+              ],
+              "minimum_cpu_batch_ns": 54996620,
+              "empty_loop_cpu_ns_median": 0.2384026050567627,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.79011605259776
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.556161046028137,
+              "cpu_ns_range": [
+                6.555304050445557,
+                6.675325274467468
+              ],
+              "wall_ns_median": 6.575264930725098,
+              "wall_ns_range": [
+                6.558987259864807,
+                6.586536884307861
+              ],
+              "minimum_cpu_batch_ns": 54989876,
+              "empty_loop_cpu_ns_median": 0.23840320110321045,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78339737529252
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.555728197097778,
+              "cpu_ns_range": [
+                6.55353057384491,
+                6.794221997261047
+              ],
+              "wall_ns_median": 6.578846454620361,
+              "wall_ns_range": [
+                6.567502737045288,
+                6.787266850471497
+              ],
+              "minimum_cpu_batch_ns": 54974999,
+              "empty_loop_cpu_ns_median": 0.23839306831359863,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.76857623616589
+            }
+          ]
+        },
+        {
+          "hour": 167,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 526.4013290405273,
+            "cpu_ns_range": [
+              526.3798141479492,
+              534.0271301269531
+            ],
+            "wall_ns_median": 530.0805435180664,
+            "wall_ns_range": [
+              528.5576095581055,
+              532.36767578125
+            ],
+            "minimum_cpu_batch_ns": 68993655,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 68.73459431403042
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 6.556174039840698,
+              "cpu_ns_range": [
+                6.555333733558655,
+                6.794039845466614
+              ],
+              "wall_ns_median": 6.589143395423889,
+              "wall_ns_range": [
+                6.564087867736816,
+                6.820886492729187
+              ],
+              "minimum_cpu_batch_ns": 54990125,
+              "empty_loop_cpu_ns_median": 0.23840343952178955,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78364544033538
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 6.555833458900452,
+              "cpu_ns_range": [
+                6.555387258529663,
+                6.556169033050537
+              ],
+              "wall_ns_median": 6.572856783866882,
+              "wall_ns_range": [
+                6.559504270553589,
+                6.581711530685425
+              ],
+              "minimum_cpu_batch_ns": 54990574,
+              "empty_loop_cpu_ns_median": 0.2384052276611328,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78409275440863
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 6.556194424629211,
+              "cpu_ns_range": [
+                6.5557204484939575,
+                6.793855667114258
+              ],
+              "wall_ns_median": 6.571872353553772,
+              "wall_ns_range": [
+                6.564301013946533,
+                6.7578041553497314
+              ],
+              "minimum_cpu_batch_ns": 54993369,
+              "empty_loop_cpu_ns_median": 0.2384030818939209,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 54.78687725960854
+            }
+          ]
+        }
+      ],
+      "lte_reject_fraction": 0.4933348063043158,
+      "actual_elementary_calls_per_day": 12007.714285714286,
+      "elementary_calls_per_accepted_proposal": 6.111684723333091,
+      "sample_inverse_cpu_ns_median": 6.556178689002991,
+      "sample_inverse_median_range_ns": [
+        6.555728197097778,
+        6.913136601448059
+      ],
+      "sample_complete_elementary_cpu_ns_median": 526.4035835266113,
+      "sample_complete_elementary_median_range_ns": [
+        518.7712631225586,
+        572.1611175537109
+      ],
+      "sample_outcomes": [
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete"
+      ],
+      "prior_ground_cpu_us_per_day": 7954.628017857142,
+      "generous_ground_budget_us_per_day": 250,
+      "prior_cost_over_budget": 31.818512071428568,
+      "inverse_count_times_sample_median_us_per_day_ESTIMATE": 236.16011255657673,
+      "fine_only_count_times_minimum_complete_sample_us_per_day_ESTIMATE": 2038.474623349871
+    },
+    {
+      "case_id": "frozen_ground",
+      "counts": {
+        "accepted_proposals": 10760,
+        "cfl_limit_evaluations": 21206,
+        "elementary_coarse": 21198,
+        "elementary_fine": 42405,
+        "elementary_localization": 3396,
+        "litter_inverse_calls": 66985,
+        "proposal_limited_by_cap": 0,
+        "proposal_limited_by_carried": 20059,
+        "proposal_limited_by_cfl": 870,
+        "proposal_limited_by_remaining": 277,
+        "proposals": 21206,
+        "rejected_coarse_support": 7,
+        "rejected_fine_support": 8,
+        "rejected_localization_support": 0,
+        "rejected_lte": 10431,
+        "soil_inverse_bisection_iterations": 8006625,
+        "soil_inverse_calls": 200955,
+        "soil_phase_evaluations": 8930013
+      },
+      "reconciliation": "PASS",
+      "samples": [
+        {
+          "hour": 0,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5431.732971191406,
+            "cpu_ns_range": [
+              5370.109130859375,
+              5553.913330078125
+            ],
+            "wall_ns_median": 5412.51953125,
+            "wall_ns_range": [
+              5390.130126953125,
+              5521.287536621094
+            ],
+            "minimum_cpu_batch_ns": 87983868,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 87.65350195114613
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1586.8302917480469,
+              "cpu_ns_range": [
+                1586.7126159667969,
+                1617.3504028320312
+              ],
+              "wall_ns_median": 1593.5822143554688,
+              "wall_ns_range": [
+                1590.1899719238281,
+                1613.5287780761719
+              ],
+              "minimum_cpu_batch_ns": 51993399,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79817169089701
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1556.2473449707031,
+              "cpu_ns_range": [
+                1525.7987060546875,
+                1556.3153076171875
+              ],
+              "wall_ns_median": 1551.0408325195312,
+              "wall_ns_range": [
+                1546.6709594726562,
+                1556.9127197265625
+              ],
+              "minimum_cpu_batch_ns": 49997372,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.80963946884194
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1556.1643371582031,
+              "cpu_ns_range": [
+                1525.8001403808594,
+                1586.7661743164062
+              ],
+              "wall_ns_median": 1551.1062316894531,
+              "wall_ns_range": [
+                1535.5731201171875,
+                1587.25048828125
+              ],
+              "minimum_cpu_batch_ns": 49997419,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.80968629236408
+            }
+          ]
+        },
+        {
+          "hour": 6,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5431.839111328125,
+            "cpu_ns_range": [
+              5430.994140625,
+              5492.6488037109375
+            ],
+            "wall_ns_median": 5425.7701416015625,
+            "wall_ns_range": [
+              5417.3507080078125,
+              5492.448181152344
+            ],
+            "minimum_cpu_batch_ns": 88981408,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 88.64729634009419
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1647.85595703125,
+              "cpu_ns_range": [
+                1586.8385925292969,
+                1769.9294128417969
+              ],
+              "wall_ns_median": 1637.8542785644531,
+              "wall_ns_range": [
+                1601.6382141113281,
+                1779.8884582519531
+              ],
+              "minimum_cpu_batch_ns": 51997527,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.802284190884556
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1647.8623352050781,
+              "cpu_ns_range": [
+                1617.2286987304688,
+                1678.2951965332031
+              ],
+              "wall_ns_median": 1633.7427062988281,
+              "wall_ns_range": [
+                1622.4739685058594,
+                1684.8680725097656
+              ],
+              "minimum_cpu_batch_ns": 52993350,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79436802690659
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1556.2692565917969,
+              "cpu_ns_range": [
+                1525.7474365234375,
+                1584.1668090820312
+              ],
+              "wall_ns_median": 1541.9180603027344,
+              "wall_ns_range": [
+                1538.8721618652344,
+                1632.0895080566406
+              ],
+              "minimum_cpu_batch_ns": 49995692,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.807965776986535
+            }
+          ]
+        },
+        {
+          "hour": 12,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5553.838195800781,
+            "cpu_ns_range": [
+              5492.501953125,
+              5675.930419921875
+            ],
+            "wall_ns_median": 5543.599853515625,
+            "wall_ns_range": [
+              5535.959167480469,
+              5638.174499511719
+            ],
+            "minimum_cpu_batch_ns": 89989152,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 89.65125641457347
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1586.8122863769531,
+              "cpu_ns_range": [
+                1586.7097778320312,
+                1617.1744995117188
+              ],
+              "wall_ns_median": 1589.122314453125,
+              "wall_ns_range": [
+                1583.7660217285156,
+                1610.0012512207031
+              ],
+              "minimum_cpu_batch_ns": 51993306,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79807904009787
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1586.7803649902344,
+              "cpu_ns_range": [
+                1556.3152770996094,
+                1647.7721862792969
+              ],
+              "wall_ns_median": 1588.5126647949219,
+              "wall_ns_range": [
+                1579.4702758789062,
+                1646.3435668945312
+              ],
+              "minimum_cpu_batch_ns": 50997339,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 50.805851744773946
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1556.3134765625,
+              "cpu_ns_range": [
+                1552.4258422851562,
+                1556.3176574707031
+              ],
+              "wall_ns_median": 1554.0779113769531,
+              "wall_ns_range": [
+                1549.9392700195312,
+                1559.0019226074219
+              ],
+              "minimum_cpu_batch_ns": 50869890,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 50.67888129639389
+            }
+          ]
+        },
+        {
+          "hour": 18,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5370.808349609375,
+            "cpu_ns_range": [
+              5353.575866699219,
+              5431.7767333984375
+            ],
+            "wall_ns_median": 5378.788391113281,
+            "wall_ns_range": [
+              5371.858703613281,
+              5408.102233886719
+            ],
+            "minimum_cpu_batch_ns": 87712987,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 87.38363806812126
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1556.3126220703125,
+              "cpu_ns_range": [
+                1525.7986450195312,
+                1586.8184509277344
+              ],
+              "wall_ns_median": 1556.6211853027344,
+              "wall_ns_range": [
+                1540.7633361816406,
+                1603.6781616210938
+              ],
+              "minimum_cpu_batch_ns": 49997370,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.80963747635163
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1556.2561340332031,
+              "cpu_ns_range": [
+                1525.7460632324219,
+                1556.3157958984375
+              ],
+              "wall_ns_median": 1547.5552978515625,
+              "wall_ns_range": [
+                1544.4349975585938,
+                1552.8179016113281
+              ],
+              "minimum_cpu_batch_ns": 49995647,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.8079209459547
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1639.10546875,
+              "cpu_ns_range": [
+                1616.6921691894531,
+                1647.8681335449219
+              ],
+              "wall_ns_median": 1627.3475036621094,
+              "wall_ns_range": [
+                1623.7958984375,
+                1668.0235595703125
+              ],
+              "minimum_cpu_batch_ns": 52975769,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.77685304088889
+            }
+          ]
+        },
+        {
+          "hour": 48,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5492.473815917969,
+            "cpu_ns_range": [
+              5419.052001953125,
+              5553.893859863281
+            ],
+            "wall_ns_median": 5473.7193603515625,
+            "wall_ns_range": [
+              5451.988586425781,
+              5583.7503662109375
+            ],
+            "minimum_cpu_batch_ns": 88785748,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 88.45237101364955
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1556.2056884765625,
+              "cpu_ns_range": [
+                1525.7862548828125,
+                1556.3113403320312
+              ],
+              "wall_ns_median": 1548.2288208007812,
+              "wall_ns_range": [
+                1546.5081176757812,
+                1555.7404174804688
+              ],
+              "minimum_cpu_batch_ns": 49996964,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.80923300081991
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1556.2676086425781,
+              "cpu_ns_range": [
+                1525.6007690429688,
+                1586.8072204589844
+              ],
+              "wall_ns_median": 1550.8905334472656,
+              "wall_ns_range": [
+                1542.0092468261719,
+                1587.2257995605469
+              ],
+              "minimum_cpu_batch_ns": 49990886,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.80317782278592
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1556.3107299804688,
+              "cpu_ns_range": [
+                1556.1571655273438,
+                1586.8326721191406
+              ],
+              "wall_ns_median": 1555.2423400878906,
+              "wall_ns_range": [
+                1546.9978637695312,
+                1594.9880981445312
+              ],
+              "minimum_cpu_batch_ns": 50992158,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 50.80069019864132
+            }
+          ]
+        },
+        {
+          "hour": 84,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5370.5841064453125,
+            "cpu_ns_range": [
+              5309.5711669921875,
+              5431.8251953125
+            ],
+            "wall_ns_median": 5343.27099609375,
+            "wall_ns_range": [
+              5337.771789550781,
+              5431.74267578125
+            ],
+            "minimum_cpu_batch_ns": 86992014,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 86.66537221213247
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3474731445312,
+              "cpu_ns_range": [
+                1617.2848510742188,
+                1647.8223266601562
+              ],
+              "wall_ns_median": 1628.6904602050781,
+              "wall_ns_range": [
+                1623.3536376953125,
+                1635.2649841308594
+              ],
+              "minimum_cpu_batch_ns": 52995190,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79620111798631
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1586.8350219726562,
+              "cpu_ns_range": [
+                1586.7305297851562,
+                1647.8641662597656
+              ],
+              "wall_ns_median": 1594.105224609375,
+              "wall_ns_range": [
+                1586.4486389160156,
+                1641.9916687011719
+              ],
+              "minimum_cpu_batch_ns": 51993986,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.798756486801246
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.7832946777344,
+              "cpu_ns_range": [
+                1556.3186645507812,
+                1586.8305053710938
+              ],
+              "wall_ns_median": 1579.6636962890625,
+              "wall_ns_range": [
+                1578.80224609375,
+                1585.7857971191406
+              ],
+              "minimum_cpu_batch_ns": 50997450,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 50.805962327985824
+            }
+          ]
+        },
+        {
+          "hour": 120,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5370.6090087890625,
+            "cpu_ns_range": [
+              5309.6724853515625,
+              5370.8126220703125
+            ],
+            "wall_ns_median": 5356.3585205078125,
+            "wall_ns_range": [
+              5348.306396484375,
+              5366.860107421875
+            ],
+            "minimum_cpu_batch_ns": 86993674,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 86.66702597908483
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1556.2081909179688,
+              "cpu_ns_range": [
+                1516.7286376953125,
+                1556.3159790039062
+              ],
+              "wall_ns_median": 1546.2215576171875,
+              "wall_ns_range": [
+                1538.3732604980469,
+                1552.5479125976562
+              ],
+              "minimum_cpu_batch_ns": 49700164,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.51354743969977
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1586.8251953125,
+              "cpu_ns_range": [
+                1586.548828125,
+                1586.8367919921875
+              ],
+              "wall_ns_median": 1585.7388000488281,
+              "wall_ns_range": [
+                1584.9197387695312,
+                1590.5545349121094
+              ],
+              "minimum_cpu_batch_ns": 51988032,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79282484316611
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.8271484375,
+              "cpu_ns_range": [
+                1586.7087097167969,
+                1608.7417602539062
+              ],
+              "wall_ns_median": 1585.9152221679688,
+              "wall_ns_range": [
+                1583.1050415039062,
+                1599.8966979980469
+              ],
+              "minimum_cpu_batch_ns": 51993271,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79804417151755
+            }
+          ]
+        },
+        {
+          "hour": 167,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5353.859375,
+            "cpu_ns_range": [
+              5309.5367431640625,
+              5431.837219238281
+            ],
+            "wall_ns_median": 5325.0244140625,
+            "wall_ns_range": [
+              5320.441650390625,
+              5438.390930175781
+            ],
+            "minimum_cpu_batch_ns": 86991450,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 86.66481032986674
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3350524902344,
+              "cpu_ns_range": [
+                1586.7271423339844,
+                1647.7286682128906
+              ],
+              "wall_ns_median": 1599.0007934570312,
+              "wall_ns_range": [
+                1592.4224853515625,
+                1632.1915893554688
+              ],
+              "minimum_cpu_batch_ns": 51993875,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.798645903589374
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1586.8306579589844,
+              "cpu_ns_range": [
+                1586.6719055175781,
+                1617.3959350585938
+              ],
+              "wall_ns_median": 1592.7431030273438,
+              "wall_ns_range": [
+                1590.3431091308594,
+                1598.2734069824219
+              ],
+              "minimum_cpu_batch_ns": 51992065,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.796842699864214
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1617.2471923828125,
+              "cpu_ns_range": [
+                1617.0626220703125,
+                1739.2655639648438
+              ],
+              "wall_ns_median": 1618.9698181152344,
+              "wall_ns_range": [
+                1613.5253295898438,
+                1715.3890075683594
+              ],
+              "minimum_cpu_batch_ns": 52987908,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.78894646078928
+            }
+          ]
+        }
+      ],
+      "lte_reject_fraction": 0.49188908799396397,
+      "actual_elementary_calls_per_day": 9571.285714285714,
+      "elementary_calls_per_accepted_proposal": 6.2266728624535315,
+      "sample_inverse_cpu_ns_median": 1586.7977905273438,
+      "sample_inverse_median_range_ns": [
+        1556.1643371582031,
+        1647.8623352050781
+      ],
+      "sample_complete_elementary_cpu_ns_median": 5401.270660400391,
+      "sample_complete_elementary_median_range_ns": [
+        5353.859375,
+        5553.838195800781
+      ],
+      "sample_outcomes": [
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete"
+      ],
+      "prior_ground_cpu_us_per_day": 55062.255562499995,
+      "generous_ground_budget_us_per_day": 750,
+      "prior_cost_over_budget": 73.41634074999999,
+      "inverse_count_times_sample_median_us_per_day_ESTIMATE": 45553.56428506034,
+      "fine_only_count_times_minimum_complete_sample_us_per_day_ESTIMATE": 16459.29339285714
+    },
+    {
+      "case_id": "freeze_thaw",
+      "counts": {
+        "accepted_proposals": 11399,
+        "cfl_limit_evaluations": 22115,
+        "elementary_coarse": 22114,
+        "elementary_fine": 44229,
+        "elementary_localization": 9156,
+        "litter_inverse_calls": 75499,
+        "proposal_limited_by_cap": 0,
+        "proposal_limited_by_carried": 21019,
+        "proposal_limited_by_cfl": 851,
+        "proposal_limited_by_remaining": 245,
+        "proposals": 22115,
+        "rejected_coarse_support": 0,
+        "rejected_fine_support": 1,
+        "rejected_localization_support": 0,
+        "rejected_lte": 10715,
+        "soil_inverse_bisection_iterations": 9182615,
+        "soil_inverse_calls": 226497,
+        "soil_phase_evaluations": 10198436
+      },
+      "reconciliation": "PASS",
+      "samples": [
+        {
+          "hour": 0,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5492.7037353515625,
+            "cpu_ns_range": [
+              5486.404052734375,
+              5675.9764404296875
+            ],
+            "wall_ns_median": 5499.1805419921875,
+            "wall_ns_range": [
+              5488.016357421875,
+              5658.270202636719
+            ],
+            "minimum_cpu_batch_ns": 89889244,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 89.55172355392526
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3445129394531,
+              "cpu_ns_range": [
+                1617.2112121582031,
+                1647.525146484375
+              ],
+              "wall_ns_median": 1620.1406860351562,
+              "wall_ns_range": [
+                1615.6603393554688,
+                1626.0512084960938
+              ],
+              "minimum_cpu_batch_ns": 52992777,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79379717843448
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1617.3224792480469,
+              "cpu_ns_range": [
+                1586.765625,
+                1678.3682250976562
+              ],
+              "wall_ns_median": 1621.5741271972656,
+              "wall_ns_range": [
+                1616.7392883300781,
+                1692.318359375
+              ],
+              "minimum_cpu_batch_ns": 51995136,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79990216872607
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1617.3457336425781,
+              "cpu_ns_range": [
+                1617.062255859375,
+                1647.8181457519531
+              ],
+              "wall_ns_median": 1618.4643249511719,
+              "wall_ns_range": [
+                1617.3187866210938,
+                1620.677734375
+              ],
+              "minimum_cpu_batch_ns": 52987896,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.78893450584746
+            }
+          ]
+        },
+        {
+          "hour": 6,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5370.804748535156,
+            "cpu_ns_range": [
+              5370.438232421875,
+              5553.6768798828125
+            ],
+            "wall_ns_median": 5390.3912353515625,
+            "wall_ns_range": [
+              5382.253112792969,
+              5538.09716796875
+            ],
+            "minimum_cpu_batch_ns": 87989260,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 87.65887370500583
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3467407226562,
+              "cpu_ns_range": [
+                1617.2361145019531,
+                1647.8517761230469
+              ],
+              "wall_ns_median": 1628.1379699707031,
+              "wall_ns_range": [
+                1623.5025329589844,
+                1630.1837463378906
+              ],
+              "minimum_cpu_batch_ns": 52993593,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79461011447853
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1647.6792602539062,
+              "cpu_ns_range": [
+                1617.0445556640625,
+                1678.3791809082031
+              ],
+              "wall_ns_median": 1629.4104614257812,
+              "wall_ns_range": [
+                1624.4457397460938,
+                1676.1761779785156
+              ],
+              "minimum_cpu_batch_ns": 52987316,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.78835668365929
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.8312377929688,
+              "cpu_ns_range": [
+                1586.5755615234375,
+                1617.3459777832031
+              ],
+              "wall_ns_median": 1588.8076171875,
+              "wall_ns_range": [
+                1585.0132141113281,
+                1595.1360168457031
+              ],
+              "minimum_cpu_batch_ns": 51988908,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79369755391928
+            }
+          ]
+        },
+        {
+          "hour": 12,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5370.6361083984375,
+            "cpu_ns_range": [
+              5309.8092041015625,
+              5431.84521484375
+            ],
+            "wall_ns_median": 5365.387878417969,
+            "wall_ns_range": [
+              5358.684875488281,
+              5389.040222167969
+            ],
+            "minimum_cpu_batch_ns": 86995914,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 86.66925756822536
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1647.7252502441406,
+              "cpu_ns_range": [
+                1617.0923461914062,
+                1708.7909545898438
+              ],
+              "wall_ns_median": 1633.1293640136719,
+              "wall_ns_range": [
+                1626.6367797851562,
+                1697.1515502929688
+              ],
+              "minimum_cpu_batch_ns": 52988882,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.78991680356735
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1556.2318725585938,
+              "cpu_ns_range": [
+                1525.7942199707031,
+                1556.3171691894531
+              ],
+              "wall_ns_median": 1545.1343994140625,
+              "wall_ns_range": [
+                1542.3750305175781,
+                1564.4710083007812
+              ],
+              "minimum_cpu_batch_ns": 49997225,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 49.80949302080459
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.7391967773438,
+              "cpu_ns_range": [
+                1586.5158386230469,
+                1647.7587280273438
+              ],
+              "wall_ns_median": 1591.0652465820312,
+              "wall_ns_range": [
+                1587.1284484863281,
+                1655.3875427246094
+              ],
+              "minimum_cpu_batch_ns": 51986951,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79174790215677
+            }
+          ]
+        },
+        {
+          "hour": 18,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5431.606506347656,
+            "cpu_ns_range": [
+              5370.779846191406,
+              5553.391052246094
+            ],
+            "wall_ns_median": 5424.017150878906,
+            "wall_ns_range": [
+              5410.028503417969,
+              5567.836853027344
+            ],
+            "minimum_cpu_batch_ns": 87994857,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 87.6644496891217
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3544616699219,
+              "cpu_ns_range": [
+                1616.9219055175781,
+                1678.3062744140625
+              ],
+              "wall_ns_median": 1618.5057373046875,
+              "wall_ns_range": [
+                1617.5561218261719,
+                1688.422119140625
+              ],
+              "minimum_cpu_batch_ns": 52983297,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.78435277439331
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1617.3492431640625,
+              "cpu_ns_range": [
+                1617.2290649414062,
+                1647.8594665527344
+              ],
+              "wall_ns_median": 1626.0351867675781,
+              "wall_ns_range": [
+                1623.1892700195312,
+                1627.791748046875
+              ],
+              "minimum_cpu_batch_ns": 52993362,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.794379981848415
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.8302917480469,
+              "cpu_ns_range": [
+                1586.5908203125,
+                1678.4337158203125
+              ],
+              "wall_ns_median": 1589.2865600585938,
+              "wall_ns_range": [
+                1583.5401306152344,
+                1661.6256713867188
+              ],
+              "minimum_cpu_batch_ns": 51989408,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79419567649529
+            }
+          ]
+        },
+        {
+          "hour": 48,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5492.7794189453125,
+            "cpu_ns_range": [
+              5431.633117675781,
+              5614.456481933594
+            ],
+            "wall_ns_median": 5486.826171875,
+            "wall_ns_range": [
+              5480.997375488281,
+              5630.908142089844
+            ],
+            "minimum_cpu_batch_ns": 88991877,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 88.65772603059071
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3345642089844,
+              "cpu_ns_range": [
+                1617.2456970214844,
+                1647.8611755371094
+              ],
+              "wall_ns_median": 1621.1405029296875,
+              "wall_ns_range": [
+                1618.3025817871094,
+                1625.3644104003906
+              ],
+              "minimum_cpu_batch_ns": 52993907,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79492293545626
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1647.8683166503906,
+              "cpu_ns_range": [
+                1647.7031860351562,
+                1739.2939147949219
+              ],
+              "wall_ns_median": 1661.9745788574219,
+              "wall_ns_range": [
+                1657.4356689453125,
+                1719.2223510742188
+              ],
+              "minimum_cpu_batch_ns": 53991938,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 53.78920648077396
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.8302917480469,
+              "cpu_ns_range": [
+                1556.3150939941406,
+                1586.8338317871094
+              ],
+              "wall_ns_median": 1582.9489440917969,
+              "wall_ns_range": [
+                1582.391357421875,
+                1586.4438781738281
+              ],
+              "minimum_cpu_batch_ns": 50997333,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 50.80584576730303
+            }
+          ]
+        },
+        {
+          "hour": 84,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5431.739807128906,
+            "cpu_ns_range": [
+              5370.457458496094,
+              5431.851623535156
+            ],
+            "wall_ns_median": 5422.459167480469,
+            "wall_ns_range": [
+              5416.537780761719,
+              5432.178894042969
+            ],
+            "minimum_cpu_batch_ns": 87989575,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 87.65918752222872
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1678.2604675292969,
+              "cpu_ns_range": [
+                1647.77001953125,
+                1678.37841796875
+              ],
+              "wall_ns_median": 1669.3673095703125,
+              "wall_ns_range": [
+                1661.1148376464844,
+                1687.3665771484375
+              ],
+              "minimum_cpu_batch_ns": 53994128,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 53.79138825765689
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1617.3442687988281,
+              "cpu_ns_range": [
+                1617.1306457519531,
+                1647.8630065917969
+              ],
+              "wall_ns_median": 1626.2421875,
+              "wall_ns_range": [
+                1623.3085632324219,
+                1629.818359375
+              ],
+              "minimum_cpu_batch_ns": 52990137,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79116709123314
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1586.781005859375,
+              "cpu_ns_range": [
+                1556.1007690429688,
+                1617.232421875
+              ],
+              "wall_ns_median": 1581.9279479980469,
+              "wall_ns_range": [
+                1579.2672424316406,
+                1599.6678771972656
+              ],
+              "minimum_cpu_batch_ns": 50990310,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 50.798849137600385
+            }
+          ]
+        },
+        {
+          "hour": 120,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5553.908630371094,
+            "cpu_ns_range": [
+              5553.305603027344,
+              5798.038635253906
+            ],
+            "wall_ns_median": 5587.5316162109375,
+            "wall_ns_range": [
+              5551.231262207031,
+              5754.424072265625
+            ],
+            "minimum_cpu_batch_ns": 90985359,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 90.64372280873388
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.349609375,
+              "cpu_ns_range": [
+                1617.2505798339844,
+                1678.3773498535156
+              ],
+              "wall_ns_median": 1628.436279296875,
+              "wall_ns_range": [
+                1621.432373046875,
+                1679.2719116210938
+              ],
+              "minimum_cpu_batch_ns": 52994067,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.795082334680586
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1586.8338928222656,
+              "cpu_ns_range": [
+                1586.7256774902344,
+                1617.3463745117188
+              ],
+              "wall_ns_median": 1595.2047119140625,
+              "wall_ns_range": [
+                1588.517578125,
+                1599.8219604492188
+              ],
+              "minimum_cpu_batch_ns": 51993827,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79859808382207
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1647.7655334472656,
+              "cpu_ns_range": [
+                1616.9889526367188,
+                1708.8967895507812
+              ],
+              "wall_ns_median": 1634.0701293945312,
+              "wall_ns_range": [
+                1629.4127502441406,
+                1692.0374755859375
+              ],
+              "minimum_cpu_batch_ns": 52985494,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.7865415249923
+            }
+          ]
+        },
+        {
+          "hour": 167,
+          "elementary_outcome": "Complete",
+          "elementary": {
+            "cpu_ns_median": 5553.905090332031,
+            "cpu_ns_range": [
+              5553.6663818359375,
+              5675.634216308594
+            ],
+            "wall_ns_median": 5553.94287109375,
+            "wall_ns_range": [
+              5545.561340332031,
+              5656.57421875
+            ],
+            "minimum_cpu_batch_ns": 90991270,
+            "empty_loop_cpu_ns_median": 0.0,
+            "minimum_cpu_batch_over_largest_observed_clock_update": 90.64961161382749
+          },
+          "inverse": [
+            {
+              "layer": 0,
+              "cpu_ns_median": 1617.3704223632812,
+              "cpu_ns_range": [
+                1617.1377563476562,
+                1647.9335327148438
+              ],
+              "wall_ns_median": 1630.9770202636719,
+              "wall_ns_range": [
+                1626.0884094238281,
+                1633.4517822265625
+              ],
+              "minimum_cpu_batch_ns": 52990370,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 52.79139921635356
+            },
+            {
+              "layer": 1,
+              "cpu_ns_median": 1586.8217163085938,
+              "cpu_ns_range": [
+                1586.5530700683594,
+                1647.7660217285156
+              ],
+              "wall_ns_median": 1587.080810546875,
+              "wall_ns_range": [
+                1579.8864440917969,
+                1661.6240844726562
+              ],
+              "minimum_cpu_batch_ns": 51988171,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 51.79296332124224
+            },
+            {
+              "layer": 2,
+              "cpu_ns_median": 1678.1073913574219,
+              "cpu_ns_range": [
+                1647.6692199707031,
+                1678.3803405761719
+              ],
+              "wall_ns_median": 1665.1344604492188,
+              "wall_ns_range": [
+                1661.1933898925781,
+                1668.49072265625
+              ],
+              "minimum_cpu_batch_ns": 53990825,
+              "empty_loop_cpu_ns_median": 0.0,
+              "minimum_cpu_batch_over_largest_observed_clock_update": 53.788097659919764
+            }
+          ]
+        }
+      ],
+      "lte_reject_fraction": 0.48451277413520233,
+      "actual_elementary_calls_per_day": 10785.57142857143,
+      "elementary_calls_per_accepted_proposal": 6.6233002894990785,
+      "sample_inverse_cpu_ns_median": 1617.3451232910156,
+      "sample_inverse_median_range_ns": [
+        1556.2318725585938,
+        1678.2604675292969
+      ],
+      "sample_complete_elementary_cpu_ns_median": 5462.221771240234,
+      "sample_complete_elementary_median_range_ns": [
+        5370.6361083984375,
+        5553.908630371094
+      ],
+      "sample_outcomes": [
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete",
+        "Complete"
+      ],
+      "prior_ground_cpu_us_per_day": 62730.90689732142,
+      "generous_ground_budget_us_per_day": 2500,
+      "prior_cost_over_budget": 25.09236275892857,
+      "inverse_count_times_sample_median_us_per_day_ESTIMATE": 52331.97405572074,
+      "fine_only_count_times_minimum_complete_sample_us_per_day_ESTIMATE": 17491.394571323937
+    }
+  ]
+}

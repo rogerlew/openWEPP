@@ -1,0 +1,7 @@
+PASS: entire approved core transformations and both runner import rewires
+fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f  /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/inputs/practical-7day-protocol.json
+7c1fd23d7ce1d5fedf0ba083530940f36039a61ad23d68bd81b34004c37ad79a  /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/baseline/native_ground.rs
+0fb603a0379c5a38581b125aa39fc8285b2f73653a9795b64250634d14c1ab9d  /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/control-api.patch
+6e77b5105abbab0d7c1099f0ba029c9548d652d3e8795c3d6df71b40c6b12d3b  /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/instrumentation.patch
+6a5a1bcfa4816b6c9a92e5799977ab4343fe4d948779c434545e904eb5c27263  /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/runner-rewire.patch
+19504243b0350ba14edcb0e3ee6e5d66aa2ef409c1c396c2a66de09daa81c360  /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-method-cost-feasibility-001/source/harness/native_ground_campaign.rs

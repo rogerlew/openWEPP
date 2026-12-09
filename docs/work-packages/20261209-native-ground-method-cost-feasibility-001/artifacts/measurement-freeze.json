@@ -1,0 +1,30 @@
+{
+  "utc": "2026-12-09T08:00:05.116033+00:00",
+  "base": "95f9fb687d4fb225ea0109e547a75da692b85263",
+  "host": "Linux-7.0.0-38-generic-x86_64-with-glibc2.42",
+  "sha256": {
+    "Cargo.toml": "36f5f7bc105b784cd6220b368d61874a8dbcc6dc32baaacc2631a47b7607f774",
+    "Cargo.lock": "280cd36b3fe57538df502d3bee1eb9023834a21be97874f95f40e7b3f4ff23c0",
+    "artifacts/binaries/native_ground_cost_driver": "a84b7a0d8d558273b620468419cd88ee168794d7b0003f22ec0f5d6562f53559",
+    "src/bin/native_ground_cost_driver.rs": "dd530ec3a9cd280a0c5bd45d8352b3182ad21782ceb899033cd5a0fe305796b1",
+    "src/lib.rs": "4ffce0e321c82ad56d8b5a080a7ea3625ab6cacce9fdf5ac6931661fa3becfef",
+    "source/baseline/native_ground.rs": "7c1fd23d7ce1d5fedf0ba083530940f36039a61ad23d68bd81b34004c37ad79a",
+    "source/baseline/runner_native_ground.rs": "eba427d66621e1c3fdca297e1c802db15fceec9c3b1863e7ebc6092ad51c8347",
+    "source/control/native_ground.rs": "4a6201dc267e038f86fc882e81b3c8f40adc6fd41f68bcffc29b14c66f067e4e",
+    "source/control/runner_native_ground.rs": "5f41ba45f7a4a1d629b0892098e742fd8893039a3f488ad3189d0514f32ae341",
+    "source/control-api.patch": "0fb603a0379c5a38581b125aa39fc8285b2f73653a9795b64250634d14c1ab9d",
+    "source/harness/native_ground_campaign.rs": "19504243b0350ba14edcb0e3ee6e5d66aa2ef409c1c396c2a66de09daa81c360",
+    "source/instrumentation.patch": "6e77b5105abbab0d7c1099f0ba029c9548d652d3e8795c3d6df71b40c6b12d3b",
+    "source/instrumented/native_ground.rs": "501a4a986290093c06f46524dc225eaa3526a4c590e1ef3bcaab9a38bb3f001d",
+    "source/instrumented/runner_native_ground.rs": "74bf7eaeb369b76bc7938e46b3ca6fd902819feb54b709d6a2ba959ce8bd33d2",
+    "source/runner-rewire.patch": "6a5a1bcfa4816b6c9a92e5799977ab4343fe4d948779c434545e904eb5c27263",
+    "inputs/diagnostic-protocol.json": "54b2914201f74778b68cb75927587fff3637f52e24a5676a923b6514cef8d3ad",
+    "inputs/practical-7day-protocol.json": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+    "tools/source-identity.sh": "a89786cf56e74ebb3c4552358ab590031f1612a74d3d82e67ea07f133b771148"
+  },
+  "command_sequence": [
+    "artifacts/binaries/native_ground_cost_driver paired inputs/practical-7day-protocol.json",
+    "artifacts/binaries/native_ground_cost_driver primitive inputs/practical-7day-protocol.json"
+  ],
+  "review": "regime_correctness static PASS; ground_cost_qa measurement design PASS; fmt/clippy/release/source identity PASS;73testsPASS"
+}
