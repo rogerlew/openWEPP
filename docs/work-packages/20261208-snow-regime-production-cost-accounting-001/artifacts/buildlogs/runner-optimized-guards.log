@@ -1,0 +1,19 @@
+Ran Python -O; six valid functional outputs accepted,18 malformed records rejected.
+snow_free/off/missing-day: rejected
+snow_free/off/wrong-reset: rejected
+snow_free/off/wrong-duration: rejected
+snow_free/on/missing-day: rejected
+snow_free/on/wrong-reset: rejected
+snow_free/on/wrong-duration: rejected
+persistent_snow/off/missing-day: rejected
+persistent_snow/off/wrong-reset: rejected
+persistent_snow/off/wrong-duration: rejected
+persistent_snow/on/missing-day: rejected
+persistent_snow/on/wrong-reset: rejected
+persistent_snow/on/wrong-duration: rejected
+transition/off/missing-day: rejected
+transition/off/wrong-reset: rejected
+transition/off/wrong-duration: rejected
+transition/on/missing-day: rejected
+transition/on/wrong-reset: rejected
+transition/on/wrong-duration: rejected

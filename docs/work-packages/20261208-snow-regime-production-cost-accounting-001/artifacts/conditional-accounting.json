@@ -1,0 +1,252 @@
+{
+  "evidence": "MEASURED_SYNTHETIC_COMPONENT_COSTS_WITH_ASSUMED_WEIGHTS",
+  "representative_production": "NOT_QUALIFIED",
+  "observed_native_workload_weights": "UNESTABLISHED",
+  "model_only_cpu": "NOT_SEPARATELY_MEASURED",
+  "century_ofe_days": 365250,
+  "costs": {
+    "snow_free": {
+      "cpu_us_per_day": 669.4374999999774,
+      "internal_wall_us_per_day": 635.4149375,
+      "process_wall_us_per_day": 676.04309375
+    },
+    "persistent_snow": {
+      "cpu_us_per_day": 24304.624999999967,
+      "internal_wall_us_per_day": 24271.6688125,
+      "process_wall_us_per_day": 24316.33990625
+    },
+    "transition": {
+      "cpu_us_per_day": 79560.28124999999,
+      "internal_wall_us_per_day": 79532.9183125,
+      "process_wall_us_per_day": 79574.84259375
+    }
+  },
+  "synthetic_case_bounds": {
+    "cpu_us_per_day": {
+      "min": 669.4374999999774,
+      "max": 79560.28124999999
+    },
+    "internal_wall_us_per_day": {
+      "min": 635.4149375,
+      "max": 79532.9183125
+    },
+    "process_wall_us_per_day": {
+      "min": 676.04309375,
+      "max": 79574.84259375
+    }
+  },
+  "conditional_mixtures": [
+    {
+      "assumed_weights": {
+        "snow_free": 1,
+        "persistent_snow": 0,
+        "transition": 0
+      },
+      "mean": {
+        "cpu_us_per_day": 669.4374999999774,
+        "internal_wall_us_per_day": 635.4149375,
+        "process_wall_us_per_day": 676.04309375
+      },
+      "century_seconds": {
+        "cpu_us_per_day": 244.51204687499174,
+        "internal_wall_us_per_day": 232.08530592187498,
+        "process_wall_us_per_day": 246.9247399921875
+      },
+      "margin_to_mean_target_us": {
+        "cpu_us_per_day": -169.43749999997738,
+        "internal_wall_us_per_day": -85.41493749999995,
+        "process_wall_us_per_day": -126.04309375000003
+      },
+      "margin_to_century_target_s": {
+        "cpu_us_per_day": -61.88704687499174,
+        "internal_wall_us_per_day": -22.085305921874976,
+        "process_wall_us_per_day": -36.92473999218751
+      }
+    },
+    {
+      "assumed_weights": {
+        "snow_free": 0.9,
+        "persistent_snow": 0.09,
+        "transition": 0.01
+      },
+      "mean": {
+        "cpu_us_per_day": 3585.5128124999765,
+        "internal_wall_us_per_day": 3551.65282,
+        "process_wall_us_per_day": 3592.657801875
+      },
+      "century_seconds": {
+        "cpu_us_per_day": 1309.6085547656164,
+        "internal_wall_us_per_day": 1297.2411925049998,
+        "process_wall_us_per_day": 1312.2182621348438
+      },
+      "margin_to_mean_target_us": {
+        "cpu_us_per_day": -3085.5128124999765,
+        "internal_wall_us_per_day": -3001.65282,
+        "process_wall_us_per_day": -3042.657801875
+      },
+      "margin_to_century_target_s": {
+        "cpu_us_per_day": -1126.9835547656164,
+        "internal_wall_us_per_day": -1087.2411925049998,
+        "process_wall_us_per_day": -1102.2182621348438
+      }
+    },
+    {
+      "assumed_weights": {
+        "snow_free": 0.75,
+        "persistent_snow": 0.2,
+        "transition": 0.05
+      },
+      "mean": {
+        "cpu_us_per_day": 9341.017187499976,
+        "internal_wall_us_per_day": 9307.54088125,
+        "process_wall_us_per_day": 9349.04243125
+      },
+      "century_seconds": {
+        "cpu_us_per_day": 3411.8065277343662,
+        "internal_wall_us_per_day": 3399.5793068765624,
+        "process_wall_us_per_day": 3414.7377480140626
+      },
+      "margin_to_mean_target_us": {
+        "cpu_us_per_day": -8841.017187499976,
+        "internal_wall_us_per_day": -8757.54088125,
+        "process_wall_us_per_day": -8799.04243125
+      },
+      "margin_to_century_target_s": {
+        "cpu_us_per_day": -3229.1815277343662,
+        "internal_wall_us_per_day": -3189.5793068765624,
+        "process_wall_us_per_day": -3204.7377480140626
+      }
+    },
+    {
+      "assumed_weights": {
+        "snow_free": 0.5,
+        "persistent_snow": 0.45,
+        "transition": 0.05
+      },
+      "mean": {
+        "cpu_us_per_day": 15249.814062499972,
+        "internal_wall_us_per_day": 15216.604350000001,
+        "process_wall_us_per_day": 15259.116634375
+      },
+      "century_seconds": {
+        "cpu_us_per_day": 5569.994586328115,
+        "internal_wall_us_per_day": 5557.8647388375,
+        "process_wall_us_per_day": 5573.392350705468
+      },
+      "margin_to_mean_target_us": {
+        "cpu_us_per_day": -14749.814062499972,
+        "internal_wall_us_per_day": -14666.604350000001,
+        "process_wall_us_per_day": -14709.116634375
+      },
+      "margin_to_century_target_s": {
+        "cpu_us_per_day": -5387.369586328115,
+        "internal_wall_us_per_day": -5347.8647388375,
+        "process_wall_us_per_day": -5363.392350705468
+      }
+    },
+    {
+      "assumed_weights": {
+        "snow_free": 0,
+        "persistent_snow": 1,
+        "transition": 0
+      },
+      "mean": {
+        "cpu_us_per_day": 24304.624999999967,
+        "internal_wall_us_per_day": 24271.6688125,
+        "process_wall_us_per_day": 24316.33990625
+      },
+      "century_seconds": {
+        "cpu_us_per_day": 8877.264281249989,
+        "internal_wall_us_per_day": 8865.227033765625,
+        "process_wall_us_per_day": 8881.543150757812
+      },
+      "margin_to_mean_target_us": {
+        "cpu_us_per_day": -23804.624999999967,
+        "internal_wall_us_per_day": -23721.6688125,
+        "process_wall_us_per_day": -23766.33990625
+      },
+      "margin_to_century_target_s": {
+        "cpu_us_per_day": -8694.639281249989,
+        "internal_wall_us_per_day": -8655.227033765625,
+        "process_wall_us_per_day": -8671.543150757812
+      }
+    },
+    {
+      "assumed_weights": {
+        "snow_free": 0,
+        "persistent_snow": 0,
+        "transition": 1
+      },
+      "mean": {
+        "cpu_us_per_day": 79560.28124999999,
+        "internal_wall_us_per_day": 79532.9183125,
+        "process_wall_us_per_day": 79574.84259375
+      },
+      "century_seconds": {
+        "cpu_us_per_day": 29059.392726562495,
+        "internal_wall_us_per_day": 29049.398413640625,
+        "process_wall_us_per_day": 29064.711257367187
+      },
+      "margin_to_mean_target_us": {
+        "cpu_us_per_day": -79060.28124999999,
+        "internal_wall_us_per_day": -78982.9183125,
+        "process_wall_us_per_day": -79024.84259375
+      },
+      "margin_to_century_target_s": {
+        "cpu_us_per_day": -28876.767726562495,
+        "internal_wall_us_per_day": -28839.398413640625,
+        "process_wall_us_per_day": -28854.711257367187
+      }
+    }
+  ],
+  "edge_feasibility": {
+    "persistent_snow": {
+      "cpu_us_per_day": {
+        "target_us": 500,
+        "feasible_other_weight_interval": null
+      },
+      "internal_wall_us_per_day": {
+        "target_us": 550,
+        "feasible_other_weight_interval": null
+      },
+      "process_wall_us_per_day": {
+        "target_us": 550,
+        "feasible_other_weight_interval": null
+      }
+    },
+    "transition": {
+      "cpu_us_per_day": {
+        "target_us": 500,
+        "feasible_other_weight_interval": null
+      },
+      "internal_wall_us_per_day": {
+        "target_us": 550,
+        "feasible_other_weight_interval": null
+      },
+      "process_wall_us_per_day": {
+        "target_us": 550,
+        "feasible_other_weight_interval": null
+      }
+    }
+  },
+  "allocation_comparison": {
+    "snow_free": {
+      "cpu_us": 669.4374999999774,
+      "reference_us": 500,
+      "ratio": 1.3388749999999547,
+      "meaning": "Descriptive comparison to representative completed-OFE-day mean; no separate snow-free hard ceiling is adopted."
+    },
+    "persistent_snow": {
+      "cpu_us": 24304.624999999967,
+      "reference_us": 750,
+      "ratio": 32.40616666666662,
+      "meaning": "Strictly frozen CPU allocation, conditional on verified no-phase-change cold thin-snow fixture."
+    },
+    "transition": {
+      "cpu_us": 79560.28124999999,
+      "reference_us": 2500,
+      "ratio": 31.824112499999995,
+      "meaning": "Retained transition CPU allocation; actual phase-change classification verified."
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "snow-regime-experiment-custody-v1",
+  "frozen_utc": "2026-12-09T00:45:59.906763+00:00",
+  "base_commit": "b759621c35e157eff4ef5fbb9e47b71c6158c38d",
+  "repository": "/workdir/openWEPP-ecohydrology-reset",
+  "scope": "isolated diagnostic; no production changes",
+  "prior_transition_source_sha256": "6435afb858de329436f030681a58acbe228f25c354c5666973d9dd848a59b0ff",
+  "build_identity": "artifacts/build-identity.json",
+  "timing_command": ".venv/bin/python docs/work-packages/20261208-snow-regime-production-cost-accounting-001/artifacts/run_timing.py",
+  "files": [
+    {
+      "package_path": "probes/thin_snow_regime_cost_diagnostic.rs",
+      "sha256": "75f9768b4df5f1fefa785034d84905befacf850dae006656cdf7019662205664"
+    },
+    {
+      "package_path": "artifacts/snow-regime-diagnostic",
+      "sha256": "f84f38b7703c924f9585266c87500f68bdda1a959ec59a5696a4a0ae9d36dbb9"
+    },
+    {
+      "package_path": "artifacts/snow-regime-diagnostic-observed",
+      "sha256": "b3ed7a0a9a042b30b2ff049687fde209362afced51a33f2c053329256bc56a44"
+    },
+    {
+      "package_path": "artifacts/scenario-matrix.json",
+      "sha256": "a52a785b75c55953e670a62e643584e484236cf99c0fa2627c3735d44ec005ad"
+    },
+    {
+      "package_path": "artifacts/timing-protocol.json",
+      "sha256": "ab680953eb6f84ea2953859e48ea57aa0c47cb094cc52af8f9ed1d1a8785d2d6"
+    },
+    {
+      "package_path": "artifacts/run_timing.py",
+      "sha256": "c4739c800f1dd6591bfaa2a762799ff670ec3099f0314b0c917fb3f168ed3fd9"
+    },
+    {
+      "package_path": "artifacts/account_costs.py",
+      "sha256": "6ccf316311b858ce4fd0f816e006402a6335e1b9163531c3d2d9faf7a6eb57a1"
+    },
+    {
+      "package_path": "artifacts/build-identity.json",
+      "sha256": "17eeea78a8e8c1d07d72cbbc0f88de6f7c2e7ca5387419171d9ce9164486b8b2"
+    },
+    {
+      "package_path": "artifacts/host.json",
+      "sha256": "3e1aba500051e7c432dc93d68a858058f400a1f545cb0b69a0c31a5828c603eb"
+    },
+    {
+      "package_path": "artifacts/workload-evidence.json",
+      "sha256": "117554127c8ba3391254321714cab5189fc4edf982b38252d46fdb7f8dc6213b"
+    },
+    {
+      "package_path": "../../../tools/dev/nix-toolchain/flake.nix",
+      "sha256": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+    },
+    {
+      "package_path": "../../../tools/dev/nix-toolchain/flake.lock",
+      "sha256": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6"
+    },
+    {
+      "package_path": "../../../tools/dev/develop",
+      "sha256": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a"
+    }
+  ],
+  "retention": "Package evidence source/binaries retained for reproducibility; repository owner; release only when superseded evidence and explicit retention review permit. Shared pinned dev flake, no new package GC root."
+}

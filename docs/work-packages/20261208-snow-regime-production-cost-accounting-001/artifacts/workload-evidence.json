@@ -1,0 +1,35 @@
+{
+  "evidence_class": "Static retained records; Ran JSON row extraction",
+  "scope": "Recent 20261208 packages and reset-baseline qualification completion artifacts, targeted read-only extraction",
+  "trace": {
+    "repository_path": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/hold-p313-daily-snow.jsonl",
+    "sha256": "219a27cb1516022e5e7c1a24092f6c06df196d6bcb36716289689a157e3b846a",
+    "schema": "openwepp-r7h-direct-production-snow-trace-v4",
+    "rows": 73,
+    "first_day_index": 0,
+    "last_day_index": 72,
+    "snow_after_positive_days": 73,
+    "snow_before_zero_days": 1,
+    "active_coupling_days": 73,
+    "accumulation_days": 34,
+    "raw_melt_days": 2,
+    "routed_melt_days": 27,
+    "swe_after_range_m": [
+      0.00379999999999937,
+      0.30113956392604424
+    ],
+    "admissibility": "Not representative native regime weights: 73-day legacy/diagnostic trace, no linked completed-run cost distribution; all end with snow. Do not equate positive end storage with no within-day phase transition."
+  },
+  "prior_completed_run": {
+    "repository_path": "docs/work-packages/20261126-reset-baseline-qualification-001/artifacts/completion/et-canonical-repair-20261203/trajectory-cost/trajectory-cost-result.json",
+    "sha256": "998d70202cae9c7202be9c6887296737409a99dcece63f1cb5e60fb3800d1f7d",
+    "source_commit": "e2569c675250c9018f9a111936fc91e0bbe637f7",
+    "admissibility": "Historical selected single-OFE inactive-router cost evidence. No native regime-frequency/cost join. Not available headroom or additive base cost.",
+    "completed_days_per_process": 2191,
+    "measured_processes": 5,
+    "mean_cpu_us_per_completed_ofe_day": 39.96147877681424,
+    "selected_lane": "inactive_single_ofe_v2"
+  },
+  "production_weights": "UNESTABLISHED; no qualifying native multi-climate joint snow-state/cost records found in inspected scope",
+  "accounting": "Conditional mixtures of measured synthetic cases only; require actual native chronological per-completed-day state/cost records for representative production qualification."
+}

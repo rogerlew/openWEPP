@@ -1,0 +1,358 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:107:
+     persistent_snow: bool,
+ }
+ #[derive(Clone, Copy, Debug)]
+-struct D { c: C, o: O, checksum: u64 }
++struct D {
++    c: C,
++    o: O,
++    checksum: u64,
++}
+ impl O {
+     fn new(s: S) -> Self {
+-        Self { snow_free_s: 0., snow_covered_s: 0., cover_seconds: 0., phase_events: 0, creation_boundaries: 0, exhaustion_boundaries: 0, min_snow: s.m.s, max_snow: s.m.s, persistent_snow: s.m.s > 0. }
++        Self {
++            snow_free_s: 0.,
++            snow_covered_s: 0.,
++            cover_seconds: 0.,
++            phase_events: 0,
++            creation_boundaries: 0,
++            exhaustion_boundaries: 0,
++            min_snow: s.m.s,
++            max_snow: s.m.s,
++            persistent_snow: s.m.s > 0.,
++        }
+     }
+     fn observe(&mut self, q: Q) {
+-        self.snow_free_s += q.free_s; self.snow_covered_s += q.covered_s; self.cover_seconds += q.cover_s;
+-        self.phase_events += q.phase_events; self.creation_boundaries += q.creation_boundaries; self.exhaustion_boundaries += q.exhaustion_boundaries;
+-        self.min_snow = self.min_snow.min(q.min_snow); self.max_snow = self.max_snow.max(q.max_snow);
++        self.snow_free_s += q.free_s;
++        self.snow_covered_s += q.covered_s;
++        self.cover_seconds += q.cover_s;
++        self.phase_events += q.phase_events;
++        self.creation_boundaries += q.creation_boundaries;
++        self.exhaustion_boundaries += q.exhaustion_boundaries;
++        self.min_snow = self.min_snow.min(q.min_snow);
++        self.max_snow = self.max_snow.max(q.max_snow);
+         self.persistent_snow &= q.persistent_snow;
+     }
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:122:
+ fn phase_change(before: M, after: M, known_source: f64) -> bool {
+-    (after.s - before.s - known_source).abs() > MA || (after.i - before.i).abs() > MA || (after.l - before.l).abs() > MA
++    (after.s - before.s - known_source).abs() > MA
++        || (after.i - before.i).abs() > MA
++        || (after.l - before.l).abs() > MA
+ }
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+-enum R { SnowFree, PersistentSnow, Transition }
++enum R {
++    SnowFree,
++    PersistentSnow,
++    Transition,
++}
+ impl R {
+-    fn id(self) -> &'static str { match self { Self::SnowFree => "snow_free", Self::PersistentSnow => "persistent_snow", Self::Transition => "transition" } }
++    fn id(self) -> &'static str {
++        match self {
++            Self::SnowFree => "snow_free",
++            Self::PersistentSnow => "persistent_snow",
++            Self::Transition => "transition",
++        }
++    }
+ }
+ fn close(a: f64, b: f64, a0: f64) -> bool {
+     (a - b).abs() <= a0 + REL * a.abs().max(b.abs())
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:254:
+ }
+ fn reconcile(s: &mut S, a: &mut A) -> Result<(), E> {
+     if s.m.s == 0. {
+-        if OBSERVE { a.reconcile_zero += 1; }
++        if OBSERVE {
++            a.reconcile_zero += 1;
++        }
+         s.f = 0.;
+         s.wmax = 0.;
+         return Ok(());
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:261:
+     }
+-    if OBSERVE { a.reconcile_positive += 1; }
++    if OBSERVE {
++        a.reconcile_positive += 1;
++    }
+     if s.m.s < 0. || s.wmax <= 0. || !s.wmax.is_finite() {
+         return Err(E::Domain("snow/history"));
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:345:
+     }
+     // Dormant snowfall temperature is not evaluated when the source rate is zero.
+     if p.snow_rate > 0. {
+-        if OBSERVE { a.source += 1; }
++        if OBSERVE {
++            a.source += 1;
++        }
+         source_amount = p.snow_rate * dt;
+         source(&mut s, source_amount, p.snow_t, p, a)?
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:352:
+     let post_source = s;
+     let mut q = Q::default();
+-    if OBSERVE { q = Q { free_s: if s.m.s == 0. { dt } else { 0. }, covered_s: if s.m.s > 0. { dt } else { 0. }, cover_s: s.f * dt, phase_events: u64::from(phase_change(before.m, post_source.m, source_amount)), creation_boundaries: u64::from(before.m.s == 0. && post_source.m.s > 0.), exhaustion_boundaries: u64::from(before.m.s > 0. && post_source.m.s == 0.), min_snow: before.m.s.min(post_source.m.s), max_snow: before.m.s.max(post_source.m.s), persistent_snow: post_source.m.s > 0. }; }
++    if OBSERVE {
++        q = Q {
++            free_s: if s.m.s == 0. { dt } else { 0. },
++            covered_s: if s.m.s > 0. { dt } else { 0. },
++            cover_s: s.f * dt,
++            phase_events: u64::from(phase_change(before.m, post_source.m, source_amount)),
++            creation_boundaries: u64::from(before.m.s == 0. && post_source.m.s > 0.),
++            exhaustion_boundaries: u64::from(before.m.s > 0. && post_source.m.s == 0.),
++            min_snow: before.m.s.min(post_source.m.s),
++            max_snow: before.m.s.max(post_source.m.s),
++            persistent_snow: post_source.m.s > 0.,
++        };
++    }
+     let qe = if s.f == 0. {
+         p.qex
+     } else {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:358:
+         (1. - s.f) * p.qex + s.f * p.qcov
+     };
+     if s.f > 0.0 {
+-        if OBSERVE { a.snow_flux += 1; }
++        if OBSERVE {
++            a.snow_flux += 1;
++        }
+         s.snow_surface_h += s.f * p.qcov * dt;
+     }
+     let g = conductance(s.m, p)? * (s.m.t - s.soil_t);
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:370:
+     s.ext_h += ext;
+     s.soil_h += down;
+     reconcile(&mut s, a)?;
+-    if OBSERVE { q.phase_events += u64::from(phase_change(post_source.m, s.m, 0.)); q.creation_boundaries += u64::from(post_source.m.s == 0. && s.m.s > 0.); q.exhaustion_boundaries += u64::from(post_source.m.s > 0. && s.m.s == 0.); q.min_snow = q.min_snow.min(s.m.s); q.max_snow = q.max_snow.max(s.m.s); q.persistent_snow &= s.m.s > 0.; a.last = q; }
++    if OBSERVE {
++        q.phase_events += u64::from(phase_change(post_source.m, s.m, 0.));
++        q.creation_boundaries += u64::from(post_source.m.s == 0. && s.m.s > 0.);
++        q.exhaustion_boundaries += u64::from(post_source.m.s > 0. && s.m.s == 0.);
++        q.min_snow = q.min_snow.min(s.m.s);
++        q.max_snow = q.max_snow.max(s.m.s);
++        q.persistent_snow &= s.m.s > 0.;
++        a.last = q;
++    }
+     if !close(h(s.m, p) + soil_h(s, p), old + ext, HA) {
+         return Err(E::Domain("carrier H closure"));
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:397:
+     .into_iter()
+     .all(|(x, y, z)| close(x, y, z))
+ }
+-fn interval(mut s: S, mut t: f64, end: f64, p: P, c: &mut C, a: &mut A, o: &mut O, cap: f64) -> Result<(S, f64), E> {
++fn interval(
++    mut s: S,
++    mut t: f64,
++    end: f64,
++    p: P,
++    c: &mut C,
++    a: &mut A,
++    o: &mut O,
++    cap: f64,
++) -> Result<(S, f64), E> {
+     let mut dt = cap.min(MAX).min(end - t);
+     let mut rej = 0u8;
+     while t < end {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:412:
+         let two_q = a.last;
+         if agree(full, two, p) {
+             // Only the selected fine path is physical time; rejected candidates stay in `a`.
+-            if OBSERVE { o.observe(half_q); o.observe(two_q); }
++            if OBSERVE {
++                o.observe(half_q);
++                o.observe(two_q);
++            }
+             s = two;
+             t += dt;
+             c.accepted += 1;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:471:
+     match r {
+         R::Transition => {}
+         R::SnowFree => {
+-            s.m = M { s: 0., i: 0., l: 0.8, t: TF + 2. };
+-            s.soil_t = TF + 1.; s.f = 0.; s.wmax = 0.; p.snow_rate = 0.;
++            s.m = M {
++                s: 0.,
++                i: 0.,
++                l: 0.8,
++                t: TF + 2.,
++            };
++            s.soil_t = TF + 1.;
++            s.f = 0.;
++            s.wmax = 0.;
++            p.snow_rate = 0.;
+         }
+-        R::PersistentSnow => { s.f = 0.25; }
++        R::PersistentSnow => {
++            s.f = 0.25;
++        }
+     }
+     (s, p)
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:489:
+         if t >= 43200. {
+             q.qex = 4.;
+             match r {
+-                R::SnowFree => { q.snow_rate = 0.; }
+-                R::PersistentSnow => { q.qcov = -6.; q.snow_rate = 5e-9; q.snow_t = TF - 5.; }
+-                R::Transition => { q.qcov = 14.; q.snow_rate = 5e-9; q.snow_t = TF - 5.; }
++                R::SnowFree => {
++                    q.snow_rate = 0.;
++                }
++                R::PersistentSnow => {
++                    q.qcov = -6.;
++                    q.snow_rate = 5e-9;
++                    q.snow_t = TF - 5.;
++                }
++                R::Transition => {
++                    q.qcov = 14.;
++                    q.snow_rate = 5e-9;
++                    q.snow_t = TF - 5.;
++                }
+             }
+         }
+         (s, t) = interval(s, t, end, q, &mut c, &mut a, &mut o, cap)?
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:534:
+         [rflag, name, nflag, n] if rflag == "--regime" && nflag == "--iterations" => (name.as_str(), n.as_str()),
+         _ => return Err(E::Cli("usage: thin-snow-regime-cost-diagnostic --regime snow_free|persistent_snow|transition --iterations N".into())),
+     };
+-    let r = match name { "snow_free" => R::SnowFree, "persistent_snow" => R::PersistentSnow, "transition" => R::Transition, _ => return Err(E::Cli("--regime must be snow_free, persistent_snow, or transition".into())) };
+-    let n = n.parse()
++    let r = match name {
++        "snow_free" => R::SnowFree,
++        "persistent_snow" => R::PersistentSnow,
++        "transition" => R::Transition,
++        _ => {
++            return Err(E::Cli(
++                "--regime must be snow_free, persistent_snow, or transition".into(),
++            ))
++        }
++    };
++    let n = n
++        .parse()
+         .ok()
+         .filter(|n: &u64| *n > 0)
+         .ok_or_else(|| E::Cli("N must be positive u64".into()))?;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:568:
+         all.carrier += c.carrier;
+         all.accepted += c.accepted;
+         all.rejected += c.rejected;
+-        if OBSERVE { attempted.source += a.source; attempted.snow_flux += a.snow_flux; attempted.reconcile_positive += a.reconcile_positive; attempted.reconcile_zero += a.reconcile_zero; observations.snow_free_s += o.snow_free_s; observations.snow_covered_s += o.snow_covered_s; observations.cover_seconds += o.cover_seconds; observations.phase_events += o.phase_events; observations.creation_boundaries += o.creation_boundaries; observations.exhaustion_boundaries += o.exhaustion_boundaries; observations.min_snow = observations.min_snow.min(o.min_snow); observations.max_snow = observations.max_snow.max(o.max_snow); observations.persistent_snow &= o.persistent_snow; }
++        if OBSERVE {
++            attempted.source += a.source;
++            attempted.snow_flux += a.snow_flux;
++            attempted.reconcile_positive += a.reconcile_positive;
++            attempted.reconcile_zero += a.reconcile_zero;
++            observations.snow_free_s += o.snow_free_s;
++            observations.snow_covered_s += o.snow_covered_s;
++            observations.cover_seconds += o.cover_seconds;
++            observations.phase_events += o.phase_events;
++            observations.creation_boundaries += o.creation_boundaries;
++            observations.exhaustion_boundaries += o.exhaustion_boundaries;
++            observations.min_snow = observations.min_snow.min(o.min_snow);
++            observations.max_snow = observations.max_snow.max(o.max_snow);
++            observations.persistent_snow &= o.persistent_snow;
++        }
+         let physical_checksum = checksum(black_box(s), c);
+         sum = sum
+             .wrapping_mul(0x517cc1b727220a95)
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:575:
+             .wrapping_add(physical_checksum);
+-        completed.push(D { c, o, checksum: physical_checksum });
++        completed.push(D {
++            c,
++            o,
++            checksum: physical_checksum,
++        });
+         final_s = s
+     }
+     let internal_wall_ns = start.elapsed().as_nanos();
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:704:
+                     snow_rate: rate,
+                     ..p
+                 },
+-                &mut C::default(), &mut A::default()
++                &mut C::default(),
++                &mut A::default()
+             )
+             .is_err());
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:711:
+-        assert!(carrier(s, 1.0, P { cd: f64::NAN, ..p }, &mut C::default(), &mut A::default()).is_err());
+-        assert!(carrier(s, 1.0, P { qex: f64::NAN, ..p }, &mut C::default(), &mut A::default()).is_err());
+         assert!(carrier(
+             s,
+             1.0,
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:716:
++            P { cd: f64::NAN, ..p },
++            &mut C::default(),
++            &mut A::default()
++        )
++        .is_err());
++        assert!(carrier(
++            s,
++            1.0,
++            P { qex: f64::NAN, ..p },
++            &mut C::default(),
++            &mut A::default()
++        )
++        .is_err());
++        assert!(carrier(
++            s,
++            1.0,
+             P {
+                 snow_rate: 0.0,
+                 snow_t: f64::NAN,
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:719:
+                 ..p
+             },
+-                &mut C::default(), &mut A::default()
++            &mut C::default(),
++            &mut A::default()
+         )
+         .is_ok());
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:813:
+             s.soil_h = 0.0;
+             let initial_energy = h(s.m, p) + soil_h(s, p);
+             for _ in 0..n {
+-                s = carrier(s, 1.0 / f64::from(n), p, &mut C::default(), &mut A::default()).unwrap();
++                s = carrier(
++                    s,
++                    1.0 / f64::from(n),
++                    p,
++                    &mut C::default(),
++                    &mut A::default(),
++                )
++                .unwrap();
+                 assert_eq!(s.m.s, 0.0);
+                 assert_eq!(s.f, 0.0);
+             }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:849:
+         let (_, free_c, free_a, free_o) = day(free_s, free_p, R::SnowFree).unwrap();
+         assert_eq!(free_c.carrier, 3 * (free_c.accepted + free_c.rejected));
+         assert_eq!((free_a.source, free_a.snow_flux), (0, 0));
+-        assert_eq!((free_o.snow_free_s, free_o.snow_covered_s, free_o.cover_seconds), (DAY, 0., 0.));
++        assert_eq!(
++            (
++                free_o.snow_free_s,
++                free_o.snow_covered_s,
++                free_o.cover_seconds
++            ),
++            (DAY, 0., 0.)
++        );
+         let (cold_s, cold_p) = base(R::PersistentSnow);
+         let (_, cold_c, _, cold_o) = day(cold_s, cold_p, R::PersistentSnow).unwrap();
+         assert_eq!(cold_c.carrier, 3 * (cold_c.accepted + cold_c.rejected));

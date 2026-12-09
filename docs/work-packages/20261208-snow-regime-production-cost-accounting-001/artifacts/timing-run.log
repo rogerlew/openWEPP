@@ -1,0 +1,17 @@
+{
+  "snow_free": {
+    "cpu_us_per_day": 669.4374999999774,
+    "internal_wall_us_per_day": 635.4149375,
+    "process_wall_us_per_day": 676.04309375
+  },
+  "persistent_snow": {
+    "cpu_us_per_day": 24304.624999999967,
+    "internal_wall_us_per_day": 24271.6688125,
+    "process_wall_us_per_day": 24316.33990625
+  },
+  "transition": {
+    "cpu_us_per_day": 79560.28124999999,
+    "internal_wall_us_per_day": 79532.9183125,
+    "process_wall_us_per_day": 79574.84259375
+  }
+}

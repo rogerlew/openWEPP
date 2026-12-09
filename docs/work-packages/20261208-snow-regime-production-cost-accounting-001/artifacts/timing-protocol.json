@@ -1,0 +1,247 @@
+{
+  "schema": "openwepp-snow-regime-cost-accounting-v1",
+  "status": "PREFROZEN_PROTOCOL",
+  "case_duration_simulated_s": 86400,
+  "completed_days_per_process": 32,
+  "warmup_days": 0,
+  "fresh_initial_state_each_day": true,
+  "cpu": {
+    "clock": "resource.getrusage(RUSAGE_CHILDREN) before/after sequential subprocess",
+    "operand": "delta ru_utime + delta ru_stime",
+    "includes": [
+      "process startup",
+      "initialization",
+      "32 completed diagnostic days",
+      "output serialization"
+    ],
+    "normalization": "seconds * 1e6 / 32",
+    "claim": "launch-inclusive CPU per completed diagnostic component-day",
+    "model_cpu": "NOT_SEPARATELY_MEASURED; exact process CPU includes startup/setup/output; never relabel it pure model CPU or a rigorous model-only lower bound."
+  },
+  "wall": {
+    "process_clock": "time.perf_counter_ns around subprocess",
+    "internal_clock": "Rust std::time::Instant around exactly 32 day computations before output",
+    "normalization": "nanoseconds / 1000 / 32",
+    "claim": "internal compute wall and launch-inclusive process wall reported separately"
+  },
+  "counters": {
+    "accepted": "accepted full-vs-two-half trials summed over all completed days",
+    "rejected": "all rejected trials summed over completed days",
+    "carrier": "all coarse and fine carrier evaluations, including rejected trials",
+    "source": "rejection rolls back source consumption; exact forcing boundaries split",
+    "normalization": "report raw totals and per completed day",
+    "validation": "Require nonnegative integers, accepted>0, carrier=3*(accepted+rejected), totals divisible by32 identical days; summarize raw and per-day counts"
+  },
+  "acceptance": {
+    "correctness_required_before_timing": true,
+    "transition_cpu_ceiling_us": 2500,
+    "decision": "Retain per-regime budget comparisons as diagnostics. Primary production criterion is representative completed-run cost; no observed workload weights or whole-model implementation exists in this diagnostic. Conditional mixture projection is not production qualification.",
+    "representative_cpu_target_us": 500,
+    "representative_wall_target_us": 550,
+    "representative_decision": "report comparison only; this single transition case cannot adjudicate representative multi-OFE mean",
+    "retained_tolerances": {
+      "mass_abs_kg_m2": 1e-09,
+      "energy_abs_j_m2": 1e-06,
+      "relative": 1e-08,
+      "maximum_step_s": 60,
+      "minimum_step_s": 1e-09,
+      "maximum_consecutive_rejections": 64,
+      "cover_abs_fraction": 1e-10,
+      "cover_abs_basis": "K_accum*mass_abs = 0.1 m2/kg * 1e-9 kg/m2; diagnostic controller completeness correction before measurement",
+      "history_abs_kg_m2": 1e-09
+    },
+    "error_operands": [
+      "snow ice",
+      "litter ice",
+      "litter liquid",
+      "snow enthalpy",
+      "litter enthalpy",
+      "soil enthalpy",
+      "cumulative external mass and enthalpy",
+      "cumulative source mass and enthalpy",
+      "persistent snow fraction",
+      "persistent Wmax mass history",
+      "cumulative covered surface heat"
+    ],
+    "regime_allocation_comparison": {
+      "snow_free": {
+        "reference_cpu_us": 500,
+        "meaning": "Descriptive comparison to representative completed-OFE-day mean; no separate snow-free hard ceiling is adopted."
+      },
+      "persistent_snow": {
+        "reference_cpu_us": 750,
+        "meaning": "Strictly frozen CPU allocation, conditional on verified no-phase-change cold thin-snow fixture."
+      },
+      "transition": {
+        "reference_cpu_us": 2500,
+        "meaning": "Retained transition CPU allocation; actual phase-change classification verified."
+      },
+      "mixed": {
+        "reference_cpu_us": 1500,
+        "meaning": "Retained but not separately benchmarked in this three-fixture campaign."
+      },
+      "authority": "docs/specifications/ecohydrology-incremental-delivery.md#cost-contract"
+    }
+  },
+  "integrity": {
+    "all_five_samples_retained": true,
+    "deterministic_nonclock_outputs": true,
+    "check_exact_completed_seconds": true,
+    "freeze": "source, fixture/scenario matrix, protocol, toolchain/build command, binary and runner hashes before execution",
+    "retry": "No scientific retry; preserve first failed process and diagnose. Infrastructure-only retry requires explicit classification, bounded one retry.",
+    "old_transition_control": "Prior physical state, forcing, ledgers and original adaptive counters must reproduce exactly; extra observation fields are excluded from controller and never change acceptance.",
+    "per_day_evidence": "Emit one completed-day record after timing with day index, regime/reset identity, completed seconds, original adaptive counts, deterministic physical-result checksum and observed support/phase counters when enabled. Each process must contain exactly32 valid day rows. Fresh state reset must also be inspected in source."
+  },
+  "limitations": [
+    "prescribed external heat",
+    "one litter/common unresolved snow thermal node",
+    "one finite dry-soil receiver",
+    "no nonlinear canopy solve",
+    "no complete optics or vapor/resolved transport",
+    "synthetic inputs ASSUMED_FOR_EXECUTION, DIAGNOSTIC_ONLY",
+    "not a production or release qualification",
+    "Fresh initial state on every repeated day; not a chronological annual simulation",
+    "Persistent case is unresolved cold thin snow, not resolved/deep snowpack",
+    "Prescribed heat cases are controlled synthetic examples, not a representative distribution of all days in each regime",
+    "Workload frequencies unavailable from qualified native production records; all mixture weights explicitly assumed"
+  ],
+  "memory": {
+    "source": "resource.getrusage(RUSAGE_CHILDREN).ru_maxrss on Linux",
+    "units": "KiB",
+    "row_semantics": "cumulative maximum child high-water; NOT per-process RSS",
+    "summary": "maximum across all five sequential children",
+    "target": "128 MiB + 16 MiB/OFE retained for representative full model",
+    "qualification": "NOT_QUALIFIED: isolated component only; no full-model RSS acceptance"
+  },
+  "regimes": [
+    "snow_free",
+    "persistent_snow",
+    "transition"
+  ],
+  "processes_per_regime": 5,
+  "argv_template": [
+    "artifacts/snow-regime-diagnostic",
+    "--regime",
+    "REGIME",
+    "--iterations",
+    "32"
+  ],
+  "process_order": [
+    [
+      "snow_free",
+      "persistent_snow",
+      "transition"
+    ],
+    [
+      "persistent_snow",
+      "transition",
+      "snow_free"
+    ],
+    [
+      "transition",
+      "snow_free",
+      "persistent_snow"
+    ],
+    [
+      "snow_free",
+      "persistent_snow",
+      "transition"
+    ],
+    [
+      "persistent_snow",
+      "transition",
+      "snow_free"
+    ]
+  ],
+  "mixture_accounting": {
+    "formula_cpu_us": "sum(w_regime * median_cpu_us_regime)",
+    "formula_internal_wall_us": "sum(w_regime * median_internal_wall_us_regime)",
+    "weights": "nonnegative, sum exactly1; conditional scenarios, not observed frequencies",
+    "cases": [
+      {
+        "snow_free": 1,
+        "persistent_snow": 0,
+        "transition": 0
+      },
+      {
+        "snow_free": 0.9,
+        "persistent_snow": 0.09,
+        "transition": 0.01
+      },
+      {
+        "snow_free": 0.75,
+        "persistent_snow": 0.2,
+        "transition": 0.05
+      },
+      {
+        "snow_free": 0.5,
+        "persistent_snow": 0.45,
+        "transition": 0.05
+      },
+      {
+        "snow_free": 0,
+        "persistent_snow": 1,
+        "transition": 0
+      },
+      {
+        "snow_free": 0,
+        "persistent_snow": 0,
+        "transition": 1
+      }
+    ],
+    "century_ofe_days": 365250,
+    "day_count_basis": "10 OFEs * 100 years * 365.25 days/year; adopted scalar budget normalizer, not executed calendar/scaling workload",
+    "cpu_seconds": "weighted_cpu_us *365250/1e6",
+    "serial_component_compute_wall_seconds": "weighted_internal_wall_us *365250/1e6",
+    "retained_targets": {
+      "mean_cpu_us": 500,
+      "mean_wall_us": 550,
+      "century_cpu_s": 182.625,
+      "century_wall_s": 210
+    },
+    "bounds": "Report min/max of measured synthetic-case costs, feasible mixtures for these cases only, and snow-free/other-regime edge break-even weights where mathematically meaningful. Do not generalize this to unmeasured real-day distributions.",
+    "no_double_count": "Do not add historical default runtime to native component estimate; owners overlap and native model is not integrated.",
+    "formula_process_wall_us": "sum(w_regime * median_process_wall_us_regime)",
+    "serial_launch_inclusive_wall_seconds": "weighted_process_wall_us *365250/1e6",
+    "wall_comparison": "Report both internal compute and launch-inclusive process wall against550us/210s descriptively; neither is representative production qualification."
+  },
+  "observation_modes": [
+    "off",
+    "on"
+  ],
+  "processes_total": 30,
+  "mode_order_by_cycle": [
+    [
+      "off",
+      "on"
+    ],
+    [
+      "on",
+      "off"
+    ],
+    [
+      "off",
+      "on"
+    ],
+    [
+      "on",
+      "off"
+    ],
+    [
+      "off",
+      "on"
+    ]
+  ],
+  "binary_by_mode": {
+    "off": "artifacts/snow-regime-diagnostic",
+    "on": "artifacts/snow-regime-diagnostic-observed"
+  },
+  "observation_control": {
+    "switch": "rustc --cfg cost_observations enables new observation updates; omitted flag compiles them out",
+    "primary_cost_mode": "off",
+    "branch_time_accounting_mode": "on",
+    "existing_controller_counters": "Always on in both modes; unchanged prior implementation",
+    "equivalence": "All physical state, material/heat ledgers, completed seconds and original carrier/accepted/rejected counters must match exactly per regime; new observation fields excluded from adaptive error norm",
+    "overhead": "Report paired on-minus-off CPU/wall, both distributions; do not subtract one regime overhead from another"
+  }
+}

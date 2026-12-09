@@ -1,0 +1,67 @@
+{
+  "identity": "snow-regime-diagnostic-build-v1",
+  "repository_head": "b759621c35e157eff4ef5fbb9e47b71c6158c38d",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)",
+  "source": {
+    "path": "probes/thin_snow_regime_cost_diagnostic.rs",
+    "sha256": "75f9768b4df5f1fefa785034d84905befacf850dae006656cdf7019662205664"
+  },
+  "scenario_matrix": {
+    "path": "artifacts/scenario-matrix.json",
+    "sha256": "a52a785b75c55953e670a62e643584e484236cf99c0fa2627c3735d44ec005ad"
+  },
+  "binaries": [
+    {
+      "path": "artifacts/snow-regime-diagnostic",
+      "sha256": "f84f38b7703c924f9585266c87500f68bdda1a959ec59a5696a4a0ae9d36dbb9",
+      "flags": [
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on"
+      ]
+    },
+    {
+      "path": "artifacts/snow-regime-diagnostic-observed",
+      "sha256": "b3ed7a0a9a042b30b2ff049687fde209362afced51a33f2c053329256bc56a44",
+      "flags": [
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "--cfg",
+        "cost_observations"
+      ]
+    }
+  ],
+  "commands": {
+    "off_build": "tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs -o docs/work-packages/20261208-snow-regime-production-cost-accounting-001/artifacts/snow-regime-diagnostic",
+    "on_build": "tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on --cfg cost_observations docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs -o docs/work-packages/20261208-snow-regime-production-cost-accounting-001/artifacts/snow-regime-diagnostic-observed",
+    "off_clippy": "tools/dev/develop clippy-driver --edition=2021 -D warnings probes/thin_snow_regime_cost_diagnostic.rs",
+    "on_clippy": "tools/dev/develop clippy-driver --edition=2021 -D warnings --cfg cost_observations probes/thin_snow_regime_cost_diagnostic.rs"
+  },
+  "successful_gates": {
+    "rustfmt_check": "PASS",
+    "clippy_off": "PASS",
+    "clippy_on": "PASS",
+    "warnings_denied_test_off": "PASS; 10 tests",
+    "warnings_denied_test_on": "PASS; 11 tests",
+    "scenario_matrix_json": "PASS",
+    "transition_original_checksum_and_controller": "PASS; checksum=6521398806942098498 carrier/accepted/rejected=391650/65512/65038"
+  },
+  "excluded": "No timing campaign run and no production qualification claim."
+}

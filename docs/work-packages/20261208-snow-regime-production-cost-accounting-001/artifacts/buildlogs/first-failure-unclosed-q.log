@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error: this file contains an unclosed delimiter
+   --> docs/work-packages/20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs:826:3
+    |
+ 85 | struct Q {
+    |          - unclosed delimiter
+...
+826 | }
+    |  ^
+
+error: aborting due to 1 previous error
+

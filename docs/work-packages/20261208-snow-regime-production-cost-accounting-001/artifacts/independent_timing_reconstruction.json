@@ -1,0 +1,42 @@
+{
+  "all_checks_pass": true,
+  "allocation_ratios_cpu": {
+    "persistent_snow": 32.40616666666662,
+    "snow_free": 1.3388749999999547,
+    "transition": 31.824112499999995
+  },
+  "checks": {
+    "all_per_day_guards": true,
+    "all_processes_exit_zero_and_stderr_empty": true,
+    "all_regime_predicates": true,
+    "bounds_edges_and_allocation_ratios_recomputed": true,
+    "conditional_mixtures_and_century_arithmetic_recomputed": true,
+    "declared_process_and_mode_order": true,
+    "frozen_custody_unchanged": true,
+    "no_empirical_weight_or_production_claim": true,
+    "normalization_recomputed": true,
+    "paired_observation_overhead_recomputed": true,
+    "paired_on_off_physical_exact": true,
+    "raw_stdout_matches_measurement_json": true,
+    "summary_samples_and_medians_recomputed": true,
+    "thirty_measurements_and_960_day_rows": true
+  },
+  "identity": "independent-snow-regime-timing-reconstruction-v1",
+  "primary_off_medians_us_per_day": {
+    "persistent_snow": {
+      "cpu_us_per_day": 24304.624999999967,
+      "internal_wall_us_per_day": 24271.6688125,
+      "process_wall_us_per_day": 24316.33990625
+    },
+    "snow_free": {
+      "cpu_us_per_day": 669.4374999999774,
+      "internal_wall_us_per_day": 635.4149375,
+      "process_wall_us_per_day": 676.04309375
+    },
+    "transition": {
+      "cpu_us_per_day": 79560.28124999999,
+      "internal_wall_us_per_day": 79532.9183125,
+      "process_wall_us_per_day": 79574.84259375
+    }
+  }
+}

@@ -1,0 +1,448 @@
+{
+  "protocol": "timing-protocol.json",
+  "custody": "experiment-custody.json",
+  "processes": 30,
+  "completed_diagnostic_days": 960,
+  "primary_cost_mode": "off",
+  "model_only_cpu": "NOT_SEPARATELY_MEASURED",
+  "representative_production": "NOT_QUALIFIED",
+  "regimes": {
+    "snow_free": {
+      "off": {
+        "cpu_us_per_day": [
+          744.9374999999999,
+          681.8749999999919,
+          669.4374999999774,
+          634.2500000000584,
+          627.7187499998948
+        ],
+        "internal_wall_us_per_day": [
+          710.03796875,
+          647.2106875,
+          635.4149375,
+          597.96253125,
+          586.18734375
+        ],
+        "process_wall_us_per_day": [
+          750.26178125,
+          686.16184375,
+          676.04309375,
+          643.5331875,
+          634.50765625
+        ],
+        "medians": {
+          "cpu_us_per_day": 669.4374999999774,
+          "internal_wall_us_per_day": 635.4149375,
+          "process_wall_us_per_day": 676.04309375
+        },
+        "per_day_counters": {
+          "attempted_carrier_calls": 13365,
+          "accepted_trials": 2799,
+          "rejected_trials": 1656
+        }
+      },
+      "on": {
+        "cpu_us_per_day": [
+          685.15625,
+          779.1249999999942,
+          727.3750000000856,
+          851.9062499999843,
+          676.2500000001559
+        ],
+        "internal_wall_us_per_day": [
+          656.152,
+          745.70484375,
+          695.81959375,
+          817.85584375,
+          642.63053125
+        ],
+        "process_wall_us_per_day": [
+          691.87759375,
+          786.54625,
+          734.32521875,
+          858.099875,
+          681.54175
+        ],
+        "medians": {
+          "cpu_us_per_day": 727.3750000000856,
+          "internal_wall_us_per_day": 695.81959375,
+          "process_wall_us_per_day": 734.32521875
+        },
+        "per_day_counters": {
+          "attempted_carrier_calls": 13365,
+          "accepted_trials": 2799,
+          "rejected_trials": 1656
+        }
+      },
+      "paired_observation_cpu_overhead_us": [
+        -59.781249999999886,
+        97.25000000000227,
+        57.93750000010823,
+        217.65624999992588,
+        48.531250000261025
+      ],
+      "paired_observation_internal_wall_us_per_day": [
+        -53.88596874999996,
+        98.49415625000006,
+        60.404656250000016,
+        219.89331249999998,
+        56.44318750000002
+      ],
+      "paired_observation_process_wall_us_per_day": [
+        -58.38418750000005,
+        100.38440624999998,
+        58.28212499999995,
+        214.56668749999994,
+        47.03409375000001
+      ],
+      "observed_day": {
+        "day_index": "0",
+        "regime_id": "snow_free",
+        "reset_id": "snow_free_initial_fixture",
+        "completed_seconds": "86400",
+        "attempted_carrier_calls": "13365",
+        "accepted_trials": "2799",
+        "rejected_trials": "1656",
+        "checksum": "12790042392815950313",
+        "accepted_snow_free_seconds": "86400",
+        "accepted_snow_covered_seconds": "0",
+        "accepted_cover_seconds": "0",
+        "phase_events": "0",
+        "creation_boundaries": "0",
+        "exhaustion_boundaries": "0",
+        "min_snow_kg_m2": "0.00000000000000000e0",
+        "max_snow_kg_m2": "0.00000000000000000e0"
+      },
+      "observed_process_fields": {
+        "regime_id": "snow_free",
+        "observation_mode": "on",
+        "days": "32",
+        "completed_seconds_per_day": "86400",
+        "attempted_carrier_calls": "427680",
+        "accepted_trials": "89568",
+        "rejected_trials": "52992",
+        "attempted_source_calls": "0",
+        "attempted_snow_flux_evals": "0",
+        "attempted_reconcile_positive": "0",
+        "attempted_reconcile_zero": "427680",
+        "accepted_snow_free_seconds": "2764800",
+        "accepted_snow_covered_seconds": "0",
+        "accepted_cover_seconds": "0",
+        "phase_events": "0",
+        "creation_boundaries": "0",
+        "exhaustion_boundaries": "0",
+        "min_snow_kg_m2": "0.00000000000000000e0",
+        "max_snow_kg_m2": "0.00000000000000000e0",
+        "persistent_snow_at_observed_accepted_states": "false",
+        "checksum": "10838315079426360800",
+        "snow": "0.00000000000000000e0",
+        "litter_ice": "0.00000000000000000e0",
+        "litter_liquid": "8.00000000000000044e-1",
+        "common_t_k": "2.77173178920053033e2",
+        "soil_t_k": "2.75762847319679622e2",
+        "f": "0.00000000000000000e0",
+        "wmax": "0.00000000000000000e0",
+        "volume_m3_m2": "0.00000000000000000e0",
+        "external_mass": "0.00000000000000000e0",
+        "external_heat_j_m2": "3.02400000000000000e5",
+        "source_mass": "0.00000000000000000e0",
+        "source_heat_j_m2": "0.00000000000000000e0",
+        "surface_heat_j_m2": "3.02400000000000000e5",
+        "snow_surface_heat_j_m2": "0.00000000000000000e0",
+        "soil_heat_j_m2": "2.90312517542218673e5"
+      }
+    },
+    "persistent_snow": {
+      "off": {
+        "cpu_us_per_day": [
+          24273.71875,
+          24304.624999999967,
+          24355.96874999994,
+          24356.53124999999,
+          24035.249999999953
+        ],
+        "internal_wall_us_per_day": [
+          24231.72121875,
+          24271.6688125,
+          24321.002,
+          24326.50359375,
+          24000.598875
+        ],
+        "process_wall_us_per_day": [
+          24283.202875,
+          24316.33990625,
+          24365.1010625,
+          24367.608,
+          24045.0599375
+        ],
+        "medians": {
+          "cpu_us_per_day": 24304.624999999967,
+          "internal_wall_us_per_day": 24271.6688125,
+          "process_wall_us_per_day": 24316.33990625
+        },
+        "per_day_counters": {
+          "attempted_carrier_calls": 108531,
+          "accepted_trials": 18576,
+          "rejected_trials": 17601
+        }
+      },
+      "on": {
+        "cpu_us_per_day": [
+          24910.0,
+          24514.187500000025,
+          24516.500000000007,
+          24684.562499999953,
+          24439.12500000008
+        ],
+        "internal_wall_us_per_day": [
+          24876.11546875,
+          24477.33315625,
+          24481.63075,
+          24653.84309375,
+          24404.879125
+        ],
+        "process_wall_us_per_day": [
+          24920.09303125,
+          24523.51028125,
+          24526.1899375,
+          24694.134625,
+          24448.5461875
+        ],
+        "medians": {
+          "cpu_us_per_day": 24516.500000000007,
+          "internal_wall_us_per_day": 24481.63075,
+          "process_wall_us_per_day": 24526.1899375
+        },
+        "per_day_counters": {
+          "attempted_carrier_calls": 108531,
+          "accepted_trials": 18576,
+          "rejected_trials": 17601
+        }
+      },
+      "paired_observation_cpu_overhead_us": [
+        636.28125,
+        209.5625000000582,
+        160.53125000006548,
+        328.0312499999636,
+        403.87500000012733
+      ],
+      "paired_observation_internal_wall_us_per_day": [
+        644.3942499999976,
+        205.6643437499988,
+        160.62874999999985,
+        327.33950000000186,
+        404.2802499999998
+      ],
+      "paired_observation_process_wall_us_per_day": [
+        636.8901562499996,
+        207.1703750000015,
+        161.08887499999764,
+        326.5266249999986,
+        403.48625000000175
+      ],
+      "observed_day": {
+        "day_index": "0",
+        "regime_id": "persistent_snow",
+        "reset_id": "persistent_snow_initial_fixture",
+        "completed_seconds": "86400",
+        "attempted_carrier_calls": "108531",
+        "accepted_trials": "18576",
+        "rejected_trials": "17601",
+        "checksum": "8434646426156918876",
+        "accepted_snow_free_seconds": "0",
+        "accepted_snow_covered_seconds": "86400",
+        "accepted_cover_seconds": "86374.01802612057",
+        "phase_events": "0",
+        "creation_boundaries": "0",
+        "exhaustion_boundaries": "0",
+        "min_snow_kg_m2": "2.50000000000000000e-1",
+        "max_snow_kg_m2": "2.50648000000143534e-1"
+      },
+      "observed_process_fields": {
+        "regime_id": "persistent_snow",
+        "observation_mode": "on",
+        "days": "32",
+        "completed_seconds_per_day": "86400",
+        "attempted_carrier_calls": "3472992",
+        "accepted_trials": "594432",
+        "rejected_trials": "563232",
+        "attempted_source_calls": "3472992",
+        "attempted_snow_flux_evals": "3472992",
+        "attempted_reconcile_positive": "6945984",
+        "attempted_reconcile_zero": "0",
+        "accepted_snow_free_seconds": "0",
+        "accepted_snow_covered_seconds": "2764800",
+        "accepted_cover_seconds": "2763968.5768358572",
+        "phase_events": "0",
+        "creation_boundaries": "0",
+        "exhaustion_boundaries": "0",
+        "min_snow_kg_m2": "2.50000000000000000e-1",
+        "max_snow_kg_m2": "2.50648000000143534e-1",
+        "persistent_snow_at_observed_accepted_states": "true",
+        "checksum": "16972327724052310144",
+        "snow": "2.50648000000143534e-1",
+        "litter_ice": "5.50000000000000044e-1",
+        "litter_liquid": "0.00000000000000000e0",
+        "common_t_k": "2.66514137214903542e2",
+        "soil_t_k": "2.68661902966958678e2",
+        "f": "9.99699290826613574e-1",
+        "wmax": "1.00258021634134264e0",
+        "volume_m3_m2": "2.50648000000143522e-3",
+        "external_mass": "6.48000000000016293e-4",
+        "external_heat_j_m2": "-6.47723750682611484e5",
+        "source_mass": "6.48000000000016293e-4",
+        "source_heat_j_m2": "-9.55281599999968911e0",
+        "surface_heat_j_m2": "-6.47714197866611532e5",
+        "snow_surface_heat_j_m2": "-6.47805134564634063e5",
+        "soil_heat_j_m2": "-6.27857465946696000e5"
+      }
+    },
+    "transition": {
+      "off": {
+        "cpu_us_per_day": [
+          79817.5625,
+          79428.59375000001,
+          79107.34375000001,
+          79657.18750000001,
+          79560.28124999999
+        ],
+        "internal_wall_us_per_day": [
+          79789.91509375,
+          79404.542125,
+          79080.49759375,
+          79630.6615625,
+          79532.9183125
+        ],
+        "process_wall_us_per_day": [
+          79834.50534375,
+          79446.49128125,
+          79121.504,
+          79671.73228125,
+          79574.84259375
+        ],
+        "medians": {
+          "cpu_us_per_day": 79560.28124999999,
+          "internal_wall_us_per_day": 79532.9183125,
+          "process_wall_us_per_day": 79574.84259375
+        },
+        "per_day_counters": {
+          "attempted_carrier_calls": 391650,
+          "accepted_trials": 65512,
+          "rejected_trials": 65038
+        }
+      },
+      "on": {
+        "cpu_us_per_day": [
+          81445.6875,
+          80835.0625,
+          80254.46874999997,
+          80036.56250000001,
+          80127.49999999997
+        ],
+        "internal_wall_us_per_day": [
+          81452.94975,
+          80803.39253125,
+          80226.85190625,
+          80012.89615625,
+          80103.90525
+        ],
+        "process_wall_us_per_day": [
+          81493.92990625,
+          80856.41040625,
+          80269.497375,
+          80055.22140625,
+          80144.62565625
+        ],
+        "medians": {
+          "cpu_us_per_day": 80254.46874999997,
+          "internal_wall_us_per_day": 80226.85190625,
+          "process_wall_us_per_day": 80269.497375
+        },
+        "per_day_counters": {
+          "attempted_carrier_calls": 391650,
+          "accepted_trials": 65512,
+          "rejected_trials": 65038
+        }
+      },
+      "paired_observation_cpu_overhead_us": [
+        1628.125,
+        1406.4687499999854,
+        1147.1249999999563,
+        379.375,
+        567.2187499999854
+      ],
+      "paired_observation_internal_wall_us_per_day": [
+        1663.0346562500054,
+        1398.8504062499997,
+        1146.3543124999997,
+        382.23459375000675,
+        570.986937499998
+      ],
+      "paired_observation_process_wall_us_per_day": [
+        1659.424562500004,
+        1409.9191250000003,
+        1147.9933750000055,
+        383.4891249999928,
+        569.783062500006
+      ],
+      "observed_day": {
+        "day_index": "0",
+        "regime_id": "transition",
+        "reset_id": "transition_initial_fixture",
+        "completed_seconds": "86400",
+        "attempted_carrier_calls": "391650",
+        "accepted_trials": "65512",
+        "rejected_trials": "65038",
+        "checksum": "6521398806942098498",
+        "accepted_snow_free_seconds": "0",
+        "accepted_snow_covered_seconds": "86400",
+        "accepted_cover_seconds": "62658.3406006314",
+        "phase_events": "73328",
+        "creation_boundaries": "0",
+        "exhaustion_boundaries": "0",
+        "min_snow_kg_m2": "3.76716798768966690e-5",
+        "max_snow_kg_m2": "2.50442948535633980e-1"
+      },
+      "observed_process_fields": {
+        "regime_id": "transition",
+        "observation_mode": "on",
+        "days": "32",
+        "completed_seconds_per_day": "86400",
+        "attempted_carrier_calls": "12532800",
+        "accepted_trials": "2096384",
+        "rejected_trials": "2081216",
+        "attempted_source_calls": "12532800",
+        "attempted_snow_flux_evals": "12532800",
+        "attempted_reconcile_positive": "25065600",
+        "attempted_reconcile_zero": "0",
+        "accepted_snow_free_seconds": "0",
+        "accepted_snow_covered_seconds": "2764800",
+        "accepted_cover_seconds": "2005066.8992202056",
+        "phase_events": "2346496",
+        "creation_boundaries": "0",
+        "exhaustion_boundaries": "0",
+        "min_snow_kg_m2": "3.76716798768966690e-5",
+        "max_snow_kg_m2": "2.50442948535633980e-1",
+        "persistent_snow_at_observed_accepted_states": "true",
+        "checksum": "9037175891501141440",
+        "snow": "3.76716798768966690e-5",
+        "litter_ice": "5.50006472397808421e-1",
+        "litter_liquid": "2.50603855922912344e-1",
+        "common_t_k": "2.73149999999999977e2",
+        "soil_t_k": "2.71520507851082925e2",
+        "f": "4.56989077938107432e-2",
+        "wmax": "2.79772915838850667e0",
+        "volume_m3_m2": "3.76716798768966665e-7",
+        "external_mass": "6.47999999999665987e-4",
+        "external_heat_j_m2": "-2.11403404672768847e4",
+        "source_mass": "6.47999999999665987e-4",
+        "source_heat_j_m2": "-9.55281599999220177e0",
+        "surface_heat_j_m2": "-2.11307876512768926e4",
+        "snow_surface_heat_j_m2": "-1.16084434051863238e5",
+        "soil_heat_j_m2": "-1.13308586803522878e5"
+      }
+    }
+  },
+  "max_child_peak_rss_kib": 23256,
+  "rss_scope": "Cumulative maximum child high-water across all regimes/modes; not per-regime or representative model memory."
+}

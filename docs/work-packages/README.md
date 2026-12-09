@@ -8,6 +8,8 @@ are prospective. The catalog below is historical evidence. Links to records not
 carried into this baseline point to exact archived main `dfd0926b`; that archive
 does not imply inclusion of local uncommitted evidence.
 
+- [20261208 Snow-regime production cost accounting](20261208-snow-regime-production-cost-accounting-001/package.md): paired snow-free/persistent/transition costs and conditional production projections; no production qualification.
+
 - [20261208 Fractional snow and thin-snow coupled feasibility](20261208-fractional-snow-thin-snow-coupled-feasibility-001/package.md): isolated thermal-model and cost study; retained source, independent reconstructions, and negative timing evidence.
 
 - [20261126 Reset baseline consumer and cost qualification](20261126-reset-baseline-qualification-001/package.md): fresh-agent R0 entry point; authentic baseline consumer/scientific/cost assessment, no new physics.

@@ -1,0 +1,129 @@
+{
+  "all_checks_pass": true,
+  "identity": "independent-snow-regime-endpoint-reconstruction-v1",
+  "inputs": {
+    "persistent_snow": {
+      "off_log_sha256": "0efb6f90d4f1ec8548e7cdbf7d30356b6758b6877b3edefd6ec585abaef1363a",
+      "on_log_sha256": "7e73188b8cdc045da466884af8c4ff89ed40f81d8110af06c57d291abe784630"
+    },
+    "snow_free": {
+      "off_log_sha256": "873350a37b3e2d6bc95e3acf4e8f1f5144f65ecb82f0142b9489fd4322db269f",
+      "on_log_sha256": "9e80a31bd4e2e44845434f27f894284cb0a0766650787bde6e539eb33884edb3"
+    },
+    "transition": {
+      "off_log_sha256": "5e4c3d8990b14835781f0c9abbecdf745c59b2266c1ba1c1b545b6c10402cf64",
+      "on_log_sha256": "5861fa3d475f5a6b2fa85709807fd615daccc818ef7ca56330d2097bce782730"
+    }
+  },
+  "regimes": {
+    "persistent_snow": {
+      "checks": {
+        "accepted_path_elapsed_seconds_exact": true,
+        "all_physical_time_snow_supported": true,
+        "carrier_equals_three_times_all_trials": true,
+        "cold_endpoint": true,
+        "cover_seconds_within_post_source_snow_support": true,
+        "endpoint_mass_closes": true,
+        "joint_enthalpy_closes_to_external_less_soil": true,
+        "no_observed_phase_change": true,
+        "off_on_physical_and_original_counts_exact": true,
+        "positive_snow_at_all_observed_accepted_states": true,
+        "soil_transfer_matches_temperature_endpoint": true,
+        "source_heat_matches_ci_receipt_schedule": true,
+        "source_mass_matches_physical_time_not_attempt_count": true,
+        "surface_plus_source_matches_external_ledger": true,
+        "system_enthalpy_closes_to_external": true
+      },
+      "observed": {
+        "attempted_snow_flux_evals": 108531,
+        "attempted_source_calls": 108531,
+        "cover_seconds_m2_s_per_m2_tile": "86374.01802612057",
+        "phase_events": 0,
+        "physical_seconds": "86400",
+        "snow_free_seconds": "0",
+        "snow_supported_seconds": "86400"
+      },
+      "residuals": {
+        "joint_enthalpy_j_m2": "1.53355736797119208316414688E-7",
+        "mass_kg_m2": "1.43561707E-13",
+        "soil_transfer_j_m2": "7.41960000E-7",
+        "source_heat_j_m2": "3.1089E-13",
+        "source_mass_kg_m2": "1.6293E-17",
+        "system_enthalpy_j_m2": "-5.88604263202880791683585312E-7"
+      }
+    },
+    "snow_free": {
+      "checks": {
+        "accepted_path_elapsed_seconds_exact": true,
+        "all_physical_time_snow_free": true,
+        "carrier_equals_three_times_all_trials": true,
+        "cover_seconds_within_post_source_snow_support": true,
+        "endpoint_mass_closes": true,
+        "genuine_zero_snow_flux_attempts": true,
+        "genuine_zero_source_attempts": true,
+        "joint_enthalpy_closes_to_external_less_soil": true,
+        "non_snow_floor_transfer_active": true,
+        "off_on_physical_and_original_counts_exact": true,
+        "snow_surface_heat_zero": true,
+        "soil_transfer_matches_temperature_endpoint": true,
+        "source_heat_matches_ci_receipt_schedule": true,
+        "source_mass_matches_physical_time_not_attempt_count": true,
+        "surface_plus_source_matches_external_ledger": true,
+        "system_enthalpy_closes_to_external": true
+      },
+      "observed": {
+        "attempted_snow_flux_evals": 0,
+        "attempted_source_calls": 0,
+        "cover_seconds_m2_s_per_m2_tile": "0",
+        "phase_events": 0,
+        "physical_seconds": "86400",
+        "snow_free_seconds": "86400",
+        "snow_supported_seconds": "0"
+      },
+      "residuals": {
+        "joint_enthalpy_j_m2": "7.5534083569822130482500536E-8",
+        "mass_kg_m2": "4.4E-17",
+        "soil_transfer_j_m2": "-1.13287000E-7",
+        "source_heat_j_m2": "0E-17",
+        "source_mass_kg_m2": "0E-17",
+        "system_enthalpy_j_m2": "1.88821083569822130482500536E-7"
+      }
+    },
+    "transition": {
+      "checks": {
+        "accepted_path_elapsed_seconds_exact": true,
+        "actual_observed_phase_change": true,
+        "all_physical_time_retains_positive_snow": true,
+        "carrier_equals_three_times_all_trials": true,
+        "cover_seconds_within_post_source_snow_support": true,
+        "endpoint_mass_closes": true,
+        "frozen_checksum": true,
+        "frozen_controller_tuple": true,
+        "joint_enthalpy_closes_to_external_less_soil": true,
+        "off_on_physical_and_original_counts_exact": true,
+        "soil_transfer_matches_temperature_endpoint": true,
+        "source_heat_matches_ci_receipt_schedule": true,
+        "source_mass_matches_physical_time_not_attempt_count": true,
+        "surface_plus_source_matches_external_ledger": true,
+        "system_enthalpy_closes_to_external": true
+      },
+      "observed": {
+        "attempted_snow_flux_evals": 391650,
+        "attempted_source_calls": 391650,
+        "cover_seconds_m2_s_per_m2_tile": "62658.3406006314",
+        "phase_events": 73328,
+        "physical_seconds": "86400",
+        "snow_free_seconds": "0",
+        "snow_supported_seconds": "86400"
+      },
+      "residuals": {
+        "joint_enthalpy_j_m2": "-3.625460990155306485165463267000E-7",
+        "mass_kg_m2": "5.979956820E-13",
+        "soil_transfer_j_m2": "0.000001550622000",
+        "source_heat_j_m2": "7.79823E-12",
+        "source_mass_kg_m2": "-3.34013E-16",
+        "system_enthalpy_j_m2": "-0.0000019131680990155306485165463267000"
+      }
+    }
+  }
+}
