@@ -1,0 +1,10 @@
+{
+  "identity": "zero-snow-minimum-step-trace-build-v1",
+  "repository_head": "f67e1ee4a",
+  "source": {"path": "artifacts/trace/trace_source.rs", "sha256": "d0320e52d0a1e1700300b353b38fc8433f99758bcbf6d656e9fcf346928ab29b"},
+  "binary": {"path": "artifacts/trace/trace_binary", "sha256": "b8aa654260d463351da04f1c55602c7b7c3178b4250735613c20c1d48220323b"},
+  "toolchain": "tools/dev/develop rustc",
+  "command": "tools/dev/develop rustc --edition=2021 -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on -D warnings --cfg cost_observations probes/zero_snow_timestep_diagnostic.rs -o artifacts/zero-snow-timestep-diagnostic",
+  "trace_command": "artifacts/trace/trace_binary --regime chronology --iterations 90 --multiplier 1 --trace-failure",
+  "result": "typed MinStep day_index=0 at t=68689.319945736788 s, dt=8.731149137020111e-10 s; bounded ring=12 trials"
+}

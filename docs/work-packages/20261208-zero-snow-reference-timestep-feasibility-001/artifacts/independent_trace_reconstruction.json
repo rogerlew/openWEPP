@@ -1,0 +1,43 @@
+{
+  "verdict": "PASS",
+  "trial_count": 12,
+  "decisions": [
+    "REJECT",
+    "ACCEPT",
+    "REJECT",
+    "ACCEPT",
+    "REJECT",
+    "ACCEPT",
+    "REJECT",
+    "ACCEPT",
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+  ],
+  "maximum_abs_normalized_error_reconstruction_delta": 0.0,
+  "terminal": {
+    "t_s": 68689.31994573679,
+    "attempted_dt_s": 1.7462298274040222e-09,
+    "next_dt_s": 8.731149137020111e-10,
+    "snow_kg_m2": 1.1330035231308507e-11,
+    "full_two_snow_difference_kg_m2": 5.551115123125783e-17,
+    "full_two_cover_difference": 1.0287906868777655e-10,
+    "cover_budget": 1.0041961216745779e-10,
+    "cover_normalized_error": 1.0244917946527958,
+    "wmax_difference_kg_m2": 3.70045327713342e-10,
+    "wmax_budget_kg_m2": 1.1421698289171151e-08,
+    "wmax_normalized_error": 0.03239845059330449,
+    "rejected_operands": [
+      "err_f"
+    ]
+  },
+  "earlier_raw_wmax_rejection_ratios": [
+    2.0201390096071337,
+    2.034892487602992,
+    2.0525438692691886,
+    2.0676645356993184,
+    2.0829528368097514
+  ],
+  "limitation": "snow_surface_h normalized error cannot be independently reconstructed because trace prints only its already-computed ratio"
+}

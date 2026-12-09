@@ -1,0 +1,11 @@
+wrong-failure-day: rejected by failed support identity
+domain-not-adaptive: rejected by unexpected failure taxonomy
+cli: rejected by unexpected execution failure
+nonfinite-support: rejected by unexpected failure taxonomy
+wrong-cap: rejected by maximum-step identity
+reset-chronology: rejected by carry/reset mode
+missing-day: rejected by header denominator
+false-completion: rejected by header denominator
+missing-metadata: rejected by missing exact failure metadata
+wrong-norm: rejected by missing exact failure metadata
+PASS: real90day schema, retained realreferencefailure,10 exact malformed/taxonomy probes; no subprocess launched

@@ -1,0 +1,1406 @@
+{
+  "regimes": [
+    "snow_free",
+    "persistent_snow",
+    "transition"
+  ],
+  "accuracy": {
+    "adaptive_base": {
+      "mass_kg_m2": 1e-09,
+      "heat_j_m2": 1e-06,
+      "relative": 1e-08,
+      "cover": 1e-10,
+      "history_kg_m2": 1e-09
+    },
+    "scale_scope": "adaptive full-vs-two-half comparison only; all operands retained",
+    "fixed_closure": {
+      "mass_kg_m2": 1e-09,
+      "heat_j_m2": 1e-06,
+      "relative": 1e-08
+    },
+    "max_step_s": "configuration max_step_s",
+    "min_step_s": 1e-09,
+    "max_consecutive_rejections": 64,
+    "history_admission": "Remaining-mass depletion consequence: compare Wa*rstar,Wb*rstar with mass tolerances, rstar=min(Sa/Wa,Sb/Wb); shared pair0 if eitherstore exactly0; allphase/cover/enthalpy guards retained.",
+    "caloric_arithmetic": "Same equations in reduced enthalpy B+credited heat relative to old liquid latent content; actual oldH+heat closure retained.",
+    "max_step_semantics": "Full trial support cap; accepted fine path consists of two half supports."
+  },
+  "chronology": {
+    "days": 90,
+    "initial_fixture": "transition",
+    "carried_state": true,
+    "cycles": 3,
+    "warm_days": 15,
+    "cold_days": 15,
+    "warm_qex_qcov": 3,
+    "cold_qex_qcov": -3,
+    "boundaries_s": [
+      21600,
+      43200,
+      64800,
+      86400
+    ],
+    "snow_rate_kg_m2_s": 1e-08,
+    "snow_temperature_k": 268.15,
+    "analytic_source_mass_kg_m2": 0.07776,
+    "analytic_source_heat_j_m2": -818.8128,
+    "analytic_surface_heat_j_m2": 0,
+    "analytic_combined_external_heat_j_m2": -818.8128,
+    "analytic_final_total_mass_kg_m2": 0.87776
+  },
+  "screens": [
+    {
+      "name": "tight",
+      "storage_mm": 0.01,
+      "temperature_k": 0.01,
+      "cover": 0.001,
+      "cumulative_phase_mm": 0.1
+    },
+    {
+      "name": "medium",
+      "storage_mm": 0.1,
+      "temperature_k": 0.1,
+      "cover": 0.01,
+      "cumulative_phase_mm": 1
+    },
+    {
+      "name": "coarse",
+      "storage_mm": 1,
+      "temperature_k": 1,
+      "cover": 0.1,
+      "cumulative_phase_mm": 10
+    }
+  ],
+  "comparison": {
+    "reference": "r2",
+    "reference_fraction_of_screen": 0.1,
+    "storage_fields": [
+      "snow",
+      "litter_liquid"
+    ],
+    "temperature_fields": [
+      "common_t_k",
+      "soil_t_k"
+    ],
+    "phase_fields": [
+      "phase_s_delta",
+      "phase_i_delta",
+      "phase_l_delta",
+      "gross_melt_mass",
+      "gross_refreeze_mass"
+    ],
+    "additional_fields": [
+      "litter_ice",
+      "wmax"
+    ],
+    "normalization": "abs water difference/(0.8 + reference cumulative source mass) *100 at matching day",
+    "events": "report exact topology match and matched interval separation; no event-time acceptance threshold adopted; absent/mismatch never numeric zero accuracy",
+    "selection": "full one-day and90day screens must pass; candidates with missing references UNRESOLVED;3regime CPU Pareto frontier without assumed weights",
+    "event_record_cap_per_day": 64,
+    "event_truncation": "Total counts/retained/omitted emitted per day; any truncation makes event timing/topology comparison UNRESOLVED. Numeric screens do not adopt an event threshold.",
+    "frontier_interpretation": "Observed median frontier only; three shared-host samples do not prove statistical dominance. Report sample ranges and equal-work plateaus; do not claim unique production optimum.",
+    "resolution_reference_pairs": [
+      [
+        "r0",
+        "r1"
+      ],
+      [
+        "r1",
+        "r2"
+      ]
+    ],
+    "reference_resolution": "BOTH admission-refinement and cap-refinement pair differences <=10% of each output screen; any missing pair unresolved."
+  },
+  "timing": {
+    "observation_mode": "on",
+    "scope": "Same observation-enabled corrected source across all configurations; all diagnostic overhead included; exact cap60 same-method control accompanies cap changes.",
+    "cpu": "RUSAGE_CHILDREN user+system deltas launch inclusive",
+    "wall": "perf_counter process and Rust internal; actual completed days denominator only on successful cells",
+    "warmup": 0,
+    "replicates": 3,
+    "reset_days": 16
+  },
+  "targets": {
+    "mean_cpu_us": 500,
+    "mean_wall_us": 550,
+    "frozen_cpu_us": 750,
+    "transition_cpu_us": 2500,
+    "century_cpu_s": 182.625,
+    "century_wall_s": 210
+  },
+  "failures": "Only explicit minimum-step or consecutive-rejection stop with failure day_index equal to completed rows and valid time support is a retained adaptive failure. CLI/domain/nonfinite/closure/parser/infrastructure failures halt with raw evidence preserved. No retuning or partial-day cost success.",
+  "integrity": "Source binary protocol runner analysis and fixture/control hashes verified before and after every process; no overwrite of results",
+  "qualification": "Synthetic component sensitivity only, not production/empirical/Fortran-equivalent accuracy",
+  "schema": "zero-snow-reference-timestep/v1",
+  "status": "FROZEN_FOR_REVIEW",
+  "candidate_configurations": [
+    {
+      "id": "m10000-c60",
+      "multiplier": 10000,
+      "max_step_s": 60
+    },
+    {
+      "id": "m10000-c300",
+      "multiplier": 10000,
+      "max_step_s": 300
+    },
+    {
+      "id": "m10000-c900",
+      "multiplier": 10000,
+      "max_step_s": 900
+    },
+    {
+      "id": "m10000-c3600",
+      "multiplier": 10000,
+      "max_step_s": 3600
+    },
+    {
+      "id": "m100000-c60",
+      "multiplier": 100000,
+      "max_step_s": 60
+    },
+    {
+      "id": "m100000-c300",
+      "multiplier": 100000,
+      "max_step_s": 300
+    },
+    {
+      "id": "m100000-c900",
+      "multiplier": 100000,
+      "max_step_s": 900
+    },
+    {
+      "id": "m100000-c3600",
+      "multiplier": 100000,
+      "max_step_s": 3600
+    },
+    {
+      "id": "m1000000-c60",
+      "multiplier": 1000000,
+      "max_step_s": 60
+    },
+    {
+      "id": "m1000000-c300",
+      "multiplier": 1000000,
+      "max_step_s": 300
+    },
+    {
+      "id": "m1000000-c900",
+      "multiplier": 1000000,
+      "max_step_s": 900
+    },
+    {
+      "id": "m1000000-c3600",
+      "multiplier": 1000000,
+      "max_step_s": 3600
+    }
+  ],
+  "reference_configurations": [
+    {
+      "id": "r0",
+      "multiplier": 0.1,
+      "max_step_s": 60
+    },
+    {
+      "id": "r1",
+      "multiplier": 0.01,
+      "max_step_s": 60
+    },
+    {
+      "id": "r2",
+      "multiplier": 0.01,
+      "max_step_s": 30
+    }
+  ],
+  "cells": [
+    {
+      "lane": "reference",
+      "configuration": "r0",
+      "regime": "snow_free",
+      "multiplier": 0.1,
+      "max_step_s": 60,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r0",
+      "regime": "persistent_snow",
+      "multiplier": 0.1,
+      "max_step_s": 60,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r0",
+      "regime": "transition",
+      "multiplier": 0.1,
+      "max_step_s": 60,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r0",
+      "regime": "chronology",
+      "multiplier": 0.1,
+      "max_step_s": 60,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r1",
+      "regime": "snow_free",
+      "multiplier": 0.01,
+      "max_step_s": 60,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r1",
+      "regime": "persistent_snow",
+      "multiplier": 0.01,
+      "max_step_s": 60,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r1",
+      "regime": "transition",
+      "multiplier": 0.01,
+      "max_step_s": 60,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r1",
+      "regime": "chronology",
+      "multiplier": 0.01,
+      "max_step_s": 60,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r2",
+      "regime": "snow_free",
+      "multiplier": 0.01,
+      "max_step_s": 30,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r2",
+      "regime": "persistent_snow",
+      "multiplier": 0.01,
+      "max_step_s": 30,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r2",
+      "regime": "transition",
+      "multiplier": 0.01,
+      "max_step_s": 30,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "configuration": "r2",
+      "regime": "chronology",
+      "multiplier": 0.01,
+      "max_step_s": 30,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "transition",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "transition",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m100000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c900",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m1000000-c3600",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c60",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "configuration": "m10000-c300",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m10000-c60",
+      "regime": "chronology",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m10000-c300",
+      "regime": "chronology",
+      "multiplier": 10000,
+      "max_step_s": 300,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m10000-c900",
+      "regime": "chronology",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m10000-c3600",
+      "regime": "chronology",
+      "multiplier": 10000,
+      "max_step_s": 3600,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m100000-c60",
+      "regime": "chronology",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m100000-c300",
+      "regime": "chronology",
+      "multiplier": 100000,
+      "max_step_s": 300,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m100000-c900",
+      "regime": "chronology",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m100000-c3600",
+      "regime": "chronology",
+      "multiplier": 100000,
+      "max_step_s": 3600,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m1000000-c60",
+      "regime": "chronology",
+      "multiplier": 1000000,
+      "max_step_s": 60,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m1000000-c300",
+      "regime": "chronology",
+      "multiplier": 1000000,
+      "max_step_s": 300,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m1000000-c900",
+      "regime": "chronology",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "configuration": "m1000000-c3600",
+      "regime": "chronology",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "days": 90,
+      "replicate": 0
+    }
+  ],
+  "binary": "artifacts/zero-snow-timestep-diagnostic-observed"
+}

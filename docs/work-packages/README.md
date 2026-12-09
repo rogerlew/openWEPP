@@ -8,6 +8,8 @@ are prospective. The catalog below is historical evidence. Links to records not
 carried into this baseline point to exact archived main `dfd0926b`; that archive
 does not imply inclusion of local uncommitted evidence.
 
+- [20261208 Zero-snow reference and timestep feasibility](20261208-zero-snow-reference-timestep-feasibility-001/package.md): stable phase projection and practical timestep costs; all candidate chronologies complete, tighter seasonal references unresolved.
+
 - [20261208 Snow integration tolerance versus cost](20261208-snow-tolerance-cost-frontier-001/package.md): broad tolerance sweep, output-error screens and chronological completion limits; production precision remains unadopted.
 
 - [20261208 Snow-regime production cost accounting](20261208-snow-regime-production-cost-accounting-001/package.md): paired snow-free/persistent/transition costs and conditional production projections; no production qualification.

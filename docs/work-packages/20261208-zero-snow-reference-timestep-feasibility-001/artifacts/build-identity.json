@@ -1,0 +1,243 @@
+{
+  "identity": "zero-snow-corrected-parent-final-build-v1",
+  "repository_head": "f67e1ee4a46b6bf227d07fbe3e06b48a168a7878",
+  "source": {
+    "path": "probes/zero_snow_timestep_diagnostic.rs",
+    "sha256": "5392bc1b27508ca189255424c9b47c1e95543fda4ace38d8b7c144fdc812e7a3"
+  },
+  "binaries": [
+    {
+      "path": "artifacts/zero-snow-timestep-diagnostic-observed",
+      "sha256": "3d42d879ffd956a1e607366cb11042e859a5084ca0817bd43995b998c285d459",
+      "flags": [
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "--cfg",
+        "cost_observations"
+      ]
+    },
+    {
+      "path": "artifacts/zero-snow-timestep-diagnostic",
+      "sha256": "c497e421c25c4f92510e7a99f93b932d1ffbb1e38802ac14c9a66162323f6798",
+      "flags": [
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "name": "parent-format",
+      "argv": [
+        "tools/dev/develop",
+        "rustfmt",
+        "--edition",
+        "2021",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-format-check",
+      "argv": [
+        "tools/dev/develop",
+        "rustfmt",
+        "--check",
+        "--edition",
+        "2021",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-tests-observed-build",
+      "argv": [
+        "tools/dev/develop",
+        "rustc",
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "--cfg",
+        "cost_observations",
+        "--test",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs",
+        "-o",
+        "/tmp/zero-snow-final-tests-observed"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-tests-observed-run",
+      "argv": [
+        "/tmp/zero-snow-final-tests-observed"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-clippy-observed",
+      "argv": [
+        "tools/dev/develop",
+        "clippy-driver",
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-W",
+        "clippy::all",
+        "--cfg",
+        "cost_observations",
+        "--emit=metadata",
+        "-o",
+        "/tmp/zero-snow-final-observed.rmeta",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-build-observed",
+      "argv": [
+        "tools/dev/develop",
+        "rustc",
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "--cfg",
+        "cost_observations",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs",
+        "-o",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/zero-snow-timestep-diagnostic-observed"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-tests-default-build",
+      "argv": [
+        "tools/dev/develop",
+        "rustc",
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "--test",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs",
+        "-o",
+        "/tmp/zero-snow-final-tests-default"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-tests-default-run",
+      "argv": [
+        "/tmp/zero-snow-final-tests-default"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-clippy-default",
+      "argv": [
+        "tools/dev/develop",
+        "clippy-driver",
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-W",
+        "clippy::all",
+        "--emit=metadata",
+        "-o",
+        "/tmp/zero-snow-final-default.rmeta",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    },
+    {
+      "name": "parent-build-default",
+      "argv": [
+        "tools/dev/develop",
+        "rustc",
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs",
+        "-o",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/zero-snow-timestep-diagnostic"
+      ],
+      "cwd": "/workdir/openWEPP-ecohydrology-reset",
+      "exit_code": 0
+    }
+  ],
+  "smoke": {
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/zero-snow-timestep-diagnostic-observed",
+      "--regime",
+      "chronology",
+      "--iterations",
+      "90",
+      "--multiplier",
+      "1",
+      "--max-step",
+      "60"
+    ],
+    "exit_code": 0,
+    "stdout": "artifacts/buildlogs/parent-chronology-scale1-cap60.stdout",
+    "stderr": "artifacts/buildlogs/parent-chronology-scale1-cap60.stderr"
+  },
+  "toolchain": "Pinned tools/dev/develop; rustc1.95.0(59807616e) inherited shared flake",
+  "scope": "Focused final correction verification, not the scientific cost matrix"
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "zero-snow-timestep-custody/v1",
+  "frozen_utc": "2026-12-09T01:52:47.617611+00:00",
+  "base_commit": "f67e1ee4a46b6bf227d07fbe3e06b48a168a7878",
+  "repository": "/workdir/openWEPP-ecohydrology-reset",
+  "files": [
+    {
+      "path": "probes/zero_snow_timestep_diagnostic.rs",
+      "sha256": "5392bc1b27508ca189255424c9b47c1e95543fda4ace38d8b7c144fdc812e7a3"
+    },
+    {
+      "path": "artifacts/zero-snow-timestep-diagnostic-observed",
+      "sha256": "3d42d879ffd956a1e607366cb11042e859a5084ca0817bd43995b998c285d459"
+    },
+    {
+      "path": "artifacts/zero-snow-timestep-diagnostic",
+      "sha256": "c497e421c25c4f92510e7a99f93b932d1ffbb1e38802ac14c9a66162323f6798"
+    },
+    {
+      "path": "artifacts/protocol.json",
+      "sha256": "198fd62b9455dab51bfe555918a0a05c62e73bd5f256dc6a53faef58500f322a"
+    },
+    {
+      "path": "artifacts/run_study.py",
+      "sha256": "916c2937a9aa271ce9eb27111d400e0b979bca9c73e3663717a1c5ce65493ba5"
+    },
+    {
+      "path": "artifacts/analyze_study.py",
+      "sha256": "1269f5b0ee8f34dbf7c6710a53c99eeeb988f70d9934e18d8171f368cd9a13a8"
+    },
+    {
+      "path": "artifacts/build-identity.json",
+      "sha256": "fee982ee1086cf8718d6daf6736a4e496c943cbe6e858501761869e4e2fbcabd"
+    },
+    {
+      "path": "artifacts/host.json",
+      "sha256": "bf2f2d6e493a66efb8fa84c3597fb6f7337da2c7065e7ea2c8061c0b10d450cd"
+    },
+    {
+      "path": "artifacts/science-advice.md",
+      "sha256": "07d3b80d534cc4b23ede23b1a0590d2703fee11757f1ab364d95daa5dfbcc3d3"
+    },
+    {
+      "path": "artifacts/trace/trace_source.rs",
+      "sha256": "d0320e52d0a1e1700300b353b38fc8433f99758bcbf6d656e9fcf346928ab29b"
+    },
+    {
+      "path": "artifacts/trace/trace_binary",
+      "sha256": "b8aa654260d463351da04f1c55602c7b7c3178b4250735613c20c1d48220323b"
+    },
+    {
+      "path": "artifacts/trace/protocol.json",
+      "sha256": "f0ab50b12e43bb0379e253d357ac215f96b96fed53e4d62a3cdde92443e23fb1"
+    },
+    {
+      "path": "artifacts/trace/chronology.stderr",
+      "sha256": "007d6fca161910b1949418201a4e27a90517cac5d06d1e7745296bc0196591ad"
+    },
+    {
+      "path": "artifacts/trace/summary.json",
+      "sha256": "6995291a2f539ea9cac112849b0a9096a29621c3cd5bbc127ebb425a887a640d"
+    },
+    {
+      "path": "../20261208-snow-tolerance-cost-frontier-001/artifacts/protocol.json",
+      "sha256": "b13a147373bd00826c2b77599525ad08c6a4d034cc97b024a45f37f27f91b16d"
+    },
+    {
+      "path": "../../../tools/dev/nix-toolchain/flake.nix",
+      "sha256": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+    },
+    {
+      "path": "../../../tools/dev/nix-toolchain/flake.lock",
+      "sha256": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6"
+    },
+    {
+      "path": "../../../tools/dev/develop",
+      "sha256": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a"
+    },
+    {
+      "path": "artifacts/check_build.py",
+      "sha256": "2a591ec16e7f3e3253b9caecae1c09bb4babb5d99f79cedac1e5a191158c3e04"
+    }
+  ],
+  "scope": "Corrected isolated diagnostic; old trace immutable; no production or canonical changes",
+  "retention": "Repository owner retains source, binaries and evidence until explicit superseding reproducibility review; existing shared pinned flake, no new GC root",
+  "prefreeze_corrections": "Parent added missing exact phase-boundary/tiny-increment regression and executed fresh final checks/builds with exact argv logs before any cost measurement."
+}

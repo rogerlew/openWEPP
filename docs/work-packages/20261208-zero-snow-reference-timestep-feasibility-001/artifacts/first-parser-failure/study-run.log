@@ -1,0 +1,14 @@
+1/132 reference snow_free x0.1 cap=60 COMPLETE completed=1
+2/132 reference persistent_snow x0.1 cap=60 COMPLETE completed=1
+3/132 reference transition x0.1 cap=60 COMPLETE completed=1
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/run_study.py", line 124, in <module>
+    main()
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/run_study.py", line 112, in main
+    days,events,header=validate(cell,dict(row,stdout=proc.stdout,stderr=proc.stderr))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/run_study.py", line 85, in validate
+    require(match is not None, 'unexpected failure taxonomy; raw evidence retained')
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/run_study.py", line 19, in require
+    raise RuntimeError(message)
+RuntimeError: unexpected failure taxonomy; raw evidence retained

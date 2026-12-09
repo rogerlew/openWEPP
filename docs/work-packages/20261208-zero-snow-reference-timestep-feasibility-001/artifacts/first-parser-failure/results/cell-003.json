@@ -1,0 +1,28 @@
+{
+  "index": 3,
+  "cell": {
+    "lane": "reference",
+    "configuration": "r0",
+    "regime": "chronology",
+    "multiplier": 0.1,
+    "max_step_s": 60,
+    "days": 90,
+    "replicate": 0
+  },
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/zero-snow-timestep-diagnostic-observed",
+    "--regime",
+    "chronology",
+    "--iterations",
+    "90",
+    "--multiplier",
+    "0.1",
+    "--max-step",
+    "60"
+  ],
+  "returncode": 1,
+  "user_cpu_s": 0.229381,
+  "system_cpu_s": 0.0,
+  "process_wall_ns": 229595264,
+  "cumulative_child_peak_rss_kib": 19992
+}

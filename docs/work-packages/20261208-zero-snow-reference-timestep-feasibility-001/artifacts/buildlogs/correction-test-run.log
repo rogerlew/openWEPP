@@ -1,0 +1,34 @@
+
+running 15 tests
+test tests::admission_tolerance_rejects_invalid_values_and_does_not_change_fixed_guards ... ok
+test tests::gross_liquid_preserves_opposing_source_and_heat_suboperations ... ok
+test tests::cover_endpoints_inverse_and_domain ... ok
+test tests::missing_guards ... ok
+test tests::chronology_schedule_carries_source_rate_and_balanced_flux ... ok
+test tests::partial_source_melt_reconciles_surviving_snow_before_flux ... ok
+test tests::observation_accumulates_only_committed_fine_substeps ... ok
+test tests::representation_boundary_and_cold_remap_roundtrip ... ok
+test tests::snow_first_phase_and_freezing ... ok
+test tests::immediate_source_melt_resets_f_before_flux ... ok
+test tests::unequal_t_collapse_entropy_and_tair_poison ... ok
+test tests::continuous_zero_store_refinement_rejects_full_cover_poison ... ok
+test tests::observed_regimes_have_declared_branch_predicates ... ok
+test tests::transition_retains_prior_nonclock_state_and_controller_counts ... FAILED
+test tests::actual_trajectory_refinement_and_unresolved_volume ... ok
+
+failures:
+
+---- tests::transition_retains_prior_nonclock_state_and_controller_counts stdout ----
+
+thread 'tests::transition_retains_prior_nonclock_state_and_controller_counts' (920753) panicked at docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:1359:9:
+assertion `left == right` failed
+  left: (358389, 59969, 59494)
+ right: (391650, 65512, 65038)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::transition_retains_prior_nonclock_state_and_controller_counts
+
+test result: FAILED. 14 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+

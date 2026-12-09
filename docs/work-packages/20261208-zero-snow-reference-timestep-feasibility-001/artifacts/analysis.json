@@ -1,0 +1,3975 @@
+{
+  "evidence": "SYNTHETIC_NUMERICAL_SENSITIVITY",
+  "production": "NOT_QUALIFIED",
+  "legacy_comparison": "NOT_COMPARABLE",
+  "study_counts": {
+    "cells": 132,
+    "complete": 129,
+    "typed_failures": 3,
+    "completed_days": 2817,
+    "rows": [
+      "cell-000.json",
+      "cell-001.json",
+      "cell-002.json",
+      "cell-003.json",
+      "cell-004.json",
+      "cell-005.json",
+      "cell-006.json",
+      "cell-007.json",
+      "cell-008.json",
+      "cell-009.json",
+      "cell-010.json",
+      "cell-011.json",
+      "cell-012.json",
+      "cell-013.json",
+      "cell-014.json",
+      "cell-015.json",
+      "cell-016.json",
+      "cell-017.json",
+      "cell-018.json",
+      "cell-019.json",
+      "cell-020.json",
+      "cell-021.json",
+      "cell-022.json",
+      "cell-023.json",
+      "cell-024.json",
+      "cell-025.json",
+      "cell-026.json",
+      "cell-027.json",
+      "cell-028.json",
+      "cell-029.json",
+      "cell-030.json",
+      "cell-031.json",
+      "cell-032.json",
+      "cell-033.json",
+      "cell-034.json",
+      "cell-035.json",
+      "cell-036.json",
+      "cell-037.json",
+      "cell-038.json",
+      "cell-039.json",
+      "cell-040.json",
+      "cell-041.json",
+      "cell-042.json",
+      "cell-043.json",
+      "cell-044.json",
+      "cell-045.json",
+      "cell-046.json",
+      "cell-047.json",
+      "cell-048.json",
+      "cell-049.json",
+      "cell-050.json",
+      "cell-051.json",
+      "cell-052.json",
+      "cell-053.json",
+      "cell-054.json",
+      "cell-055.json",
+      "cell-056.json",
+      "cell-057.json",
+      "cell-058.json",
+      "cell-059.json",
+      "cell-060.json",
+      "cell-061.json",
+      "cell-062.json",
+      "cell-063.json",
+      "cell-064.json",
+      "cell-065.json",
+      "cell-066.json",
+      "cell-067.json",
+      "cell-068.json",
+      "cell-069.json",
+      "cell-070.json",
+      "cell-071.json",
+      "cell-072.json",
+      "cell-073.json",
+      "cell-074.json",
+      "cell-075.json",
+      "cell-076.json",
+      "cell-077.json",
+      "cell-078.json",
+      "cell-079.json",
+      "cell-080.json",
+      "cell-081.json",
+      "cell-082.json",
+      "cell-083.json",
+      "cell-084.json",
+      "cell-085.json",
+      "cell-086.json",
+      "cell-087.json",
+      "cell-088.json",
+      "cell-089.json",
+      "cell-090.json",
+      "cell-091.json",
+      "cell-092.json",
+      "cell-093.json",
+      "cell-094.json",
+      "cell-095.json",
+      "cell-096.json",
+      "cell-097.json",
+      "cell-098.json",
+      "cell-099.json",
+      "cell-100.json",
+      "cell-101.json",
+      "cell-102.json",
+      "cell-103.json",
+      "cell-104.json",
+      "cell-105.json",
+      "cell-106.json",
+      "cell-107.json",
+      "cell-108.json",
+      "cell-109.json",
+      "cell-110.json",
+      "cell-111.json",
+      "cell-112.json",
+      "cell-113.json",
+      "cell-114.json",
+      "cell-115.json",
+      "cell-116.json",
+      "cell-117.json",
+      "cell-118.json",
+      "cell-119.json",
+      "cell-120.json",
+      "cell-121.json",
+      "cell-122.json",
+      "cell-123.json",
+      "cell-124.json",
+      "cell-125.json",
+      "cell-126.json",
+      "cell-127.json",
+      "cell-128.json",
+      "cell-129.json",
+      "cell-130.json",
+      "cell-131.json"
+    ],
+    "continuation": "first4 retained after parser failure; cells4..122 executed by QA continuation, interrupted; parent preserved0..122 and executed123..131 only"
+  },
+  "reference_differences": {
+    "snow_free": {
+      "r0-r1": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 7.105427357601002e-12,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0,
+        "water_error_percent_by_field": {
+          "snow": 0.0,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0
+        },
+        "by_field": {
+          "snow": 0.0,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0,
+          "common_t_k": 7.105427357601002e-12,
+          "soil_t_k": 6.821210263296962e-13,
+          "cover": 0.0,
+          "wmax": 0.0,
+          "source_mass": 0.0,
+          "source_heat_j_m2": 0.0,
+          "external_heat_j_m2": 0.0,
+          "snow_surface_heat_j_m2": 0.0,
+          "soil_heat_j_m2": 2.718297764658928e-08,
+          "phase_s_delta": 0.0,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "phase_cumulative_by_field": {
+          "phase_s_delta": 0.0,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "events": {
+          "status": "ABSENT_BOTH",
+          "time_error": "NOT_ASSESSED"
+        },
+        "terminal_phase_difference": {
+          "phase_s_delta": 0.0,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        }
+      },
+      "r1-r2": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 1.921307557495311e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0,
+        "water_error_percent_by_field": {
+          "snow": 0.0,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0
+        },
+        "by_field": {
+          "snow": 0.0,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0,
+          "common_t_k": 1.921307557495311e-11,
+          "soil_t_k": 3.0127011996228248e-12,
+          "cover": 0.0,
+          "wmax": 0.0,
+          "source_mass": 0.0,
+          "source_heat_j_m2": 0.0,
+          "external_heat_j_m2": 0.0,
+          "snow_surface_heat_j_m2": 0.0,
+          "soil_heat_j_m2": 1.0122312232851982e-07,
+          "phase_s_delta": 0.0,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "phase_cumulative_by_field": {
+          "phase_s_delta": 0.0,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "events": {
+          "status": "ABSENT_BOTH",
+          "time_error": "NOT_ASSESSED"
+        },
+        "terminal_phase_difference": {
+          "phase_s_delta": 0.0,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        }
+      }
+    },
+    "persistent_snow": {
+      "r0-r1": {
+        "status": "AVAILABLE",
+        "storage_mm": 1.7761347947953254e-12,
+        "temperature_k": 8.195348755180021e-08,
+        "cover": 1.5620837956475953e-12,
+        "cumulative_phase_mm": 1.776134794888073e-12,
+        "max_water_error_percent": 2.2183716124880423e-10,
+        "water_error_percent_by_field": {
+          "snow": 2.2183716124880423e-10,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0
+        },
+        "by_field": {
+          "snow": 1.7761347947953254e-12,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0,
+          "common_t_k": 8.195348755180021e-08,
+          "soil_t_k": 1.9554136088117957e-09,
+          "cover": 1.5620837956475953e-12,
+          "wmax": 9.375251686094543e-10,
+          "source_mass": 5.335358890801167e-16,
+          "source_heat_j_m2": 9.43245481721533e-12,
+          "external_heat_j_m2": 8.293427526950836e-07,
+          "snow_surface_heat_j_m2": 1.7962884157896042e-07,
+          "soil_heat_j_m2": 0.0003515101270750165,
+          "phase_s_delta": 1.776134794888073e-12,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "phase_cumulative_by_field": {
+          "phase_s_delta": 1.776134794888073e-12,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "events": {
+          "status": "ABSENT_BOTH",
+          "time_error": "NOT_ASSESSED"
+        },
+        "terminal_phase_difference": {
+          "phase_s_delta": 1.776134794888073e-12,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        }
+      },
+      "r1-r2": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.220446049250313e-16,
+        "temperature_k": 4.547473508864641e-13,
+        "cover": 3.1086244689504383e-15,
+        "cumulative_phase_mm": 2.220446049250313e-16,
+        "max_water_error_percent": 2.7733111795074915e-14,
+        "water_error_percent_by_field": {
+          "snow": 2.7733111795074915e-14,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0
+        },
+        "by_field": {
+          "snow": 2.220446049250313e-16,
+          "litter_liquid": 0.0,
+          "litter_ice": 0.0,
+          "common_t_k": 3.410605131648481e-13,
+          "soil_t_k": 4.547473508864641e-13,
+          "cover": 3.1086244689504383e-15,
+          "wmax": 1.879385536085465e-12,
+          "source_mass": 2.168404344971009e-19,
+          "source_heat_j_m2": 5.5067062021407764e-14,
+          "external_heat_j_m2": 1.1757947504520416e-08,
+          "snow_surface_heat_j_m2": 8.498318493366241e-09,
+          "soil_heat_j_m2": 2.7939677238464355e-09,
+          "phase_s_delta": 2.220446049250313e-16,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "phase_cumulative_by_field": {
+          "phase_s_delta": 2.220446049250313e-16,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        },
+        "events": {
+          "status": "ABSENT_BOTH",
+          "time_error": "NOT_ASSESSED"
+        },
+        "terminal_phase_difference": {
+          "phase_s_delta": 2.220446049250313e-16,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 0.0,
+          "gross_melt_mass": 0.0,
+          "gross_refreeze_mass": 0.0
+        }
+      }
+    },
+    "transition": {
+      "r0-r1": {
+        "status": "AVAILABLE",
+        "storage_mm": 1.088472346638474e-09,
+        "temperature_k": 1.8791514548865962e-06,
+        "cover": 5.173119142776184e-07,
+        "cumulative_phase_mm": 1.088792611625422e-09,
+        "max_water_error_percent": 1.3594892470080188e-07,
+        "water_error_percent_by_field": {
+          "snow": 1.3594892470080188e-07,
+          "litter_liquid": 1.358740548745297e-07,
+          "litter_ice": 4.722532942024339e-10
+        },
+        "by_field": {
+          "snow": 1.088472346638474e-09,
+          "litter_liquid": 1.0878729028718226e-09,
+          "litter_ice": 3.781086554965896e-12,
+          "common_t_k": 0.0,
+          "soil_t_k": 1.8791514548865962e-06,
+          "cover": 5.173119142776184e-07,
+          "wmax": 1.6063752070305526e-05,
+          "source_mass": 3.494817282789775e-15,
+          "source_heat_j_m2": 5.454658946746349e-11,
+          "external_heat_j_m2": 0.33861005195285543,
+          "snow_surface_heat_j_m2": 0.47405180128407665,
+          "soil_heat_j_m2": 0.33824335229292046,
+          "phase_s_delta": 1.0881467948919976e-09,
+          "phase_i_delta": 3.781086554965896e-12,
+          "phase_l_delta": 1.0878729028718226e-09,
+          "gross_melt_mass": 1.088792611625422e-09,
+          "gross_refreeze_mass": 9.190236699636086e-13
+        },
+        "phase_cumulative_by_field": {
+          "phase_s_delta": 1.0881467948919976e-09,
+          "phase_i_delta": 3.781086554965896e-12,
+          "phase_l_delta": 1.0878729028718226e-09,
+          "gross_melt_mass": 1.088792611625422e-09,
+          "gross_refreeze_mass": 9.190236699636086e-13
+        },
+        "events": {
+          "status": "ABSENT_BOTH",
+          "time_error": "NOT_ASSESSED"
+        },
+        "terminal_phase_difference": {
+          "phase_s_delta": 1.0881467948919976e-09,
+          "phase_i_delta": 3.781086554965896e-12,
+          "phase_l_delta": 1.0878729028718226e-09,
+          "gross_melt_mass": 1.088792611625422e-09,
+          "gross_refreeze_mass": 9.190236699636086e-13
+        }
+      },
+      "r1-r2": {
+        "status": "AVAILABLE",
+        "storage_mm": 8.881784197001252e-16,
+        "temperature_k": 2.8421709430404007e-13,
+        "cover": 7.779193955670394e-14,
+        "cumulative_phase_mm": 8.881784197001252e-16,
+        "max_water_error_percent": 1.1093244718029982e-13,
+        "water_error_percent_by_field": {
+          "snow": 7.803323081988253e-15,
+          "litter_liquid": 1.1093244718029982e-13,
+          "litter_ice": 0.0
+        },
+        "by_field": {
+          "snow": 6.247715018947719e-17,
+          "litter_liquid": 8.881784197001252e-16,
+          "litter_ice": 0.0,
+          "common_t_k": 0.0,
+          "soil_t_k": 2.8421709430404007e-13,
+          "cover": 7.779193955670394e-14,
+          "wmax": 5.100364575127969e-12,
+          "source_mass": 0.0,
+          "source_heat_j_m2": 1.7763568394002505e-15,
+          "external_heat_j_m2": 3.4902768675237894e-08,
+          "snow_surface_heat_j_m2": 4.984030965715647e-08,
+          "soil_heat_j_m2": 4.789035301655531e-08,
+          "phase_s_delta": 1.1102230246251565e-16,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 8.881784197001252e-16,
+          "gross_melt_mass": 8.326672684688674e-16,
+          "gross_refreeze_mass": 0.0
+        },
+        "phase_cumulative_by_field": {
+          "phase_s_delta": 1.1102230246251565e-16,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 8.881784197001252e-16,
+          "gross_melt_mass": 8.326672684688674e-16,
+          "gross_refreeze_mass": 0.0
+        },
+        "events": {
+          "status": "ABSENT_BOTH",
+          "time_error": "NOT_ASSESSED"
+        },
+        "terminal_phase_difference": {
+          "phase_s_delta": 1.1102230246251565e-16,
+          "phase_i_delta": 0.0,
+          "phase_l_delta": 8.881784197001252e-16,
+          "gross_melt_mass": 8.326672684688674e-16,
+          "gross_refreeze_mass": 0.0
+        }
+      }
+    },
+    "chronology": {
+      "r0-r1": {
+        "status": "UNAVAILABLE"
+      },
+      "r1-r2": {
+        "status": "UNAVAILABLE"
+      }
+    }
+  },
+  "candidates": {
+    "m10000-c60": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 4.388311936054379e-11,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 4.388311936054379e-11,
+            "soil_t_k": 4.831690603168681e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.5599729269742966e-07,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.793099085351969e-12,
+          "temperature_k": 8.19571255306073e-08,
+          "cover": 1.7073009672685657e-12,
+          "cumulative_phase_mm": 2.7930990853448344e-12,
+          "max_water_error_percent": 3.4885481327024735e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.4885481327024735e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.793099085351969e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 8.19571255306073e-08,
+            "soil_t_k": 1.9510935089783743e-09,
+            "cover": 1.7073009672685657e-12,
+            "wmax": 1.0212728440706087e-09,
+            "source_mass": 3.2721221565612524e-16,
+            "source_heat_j_m2": 1.0613732115416497e-11,
+            "external_heat_j_m2": 1.391163095831871e-06,
+            "snow_surface_heat_j_m2": 1.189298927783966e-06,
+            "soil_heat_j_m2": 0.0003496564459055662,
+            "phase_s_delta": 2.7930990853448344e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7930990853448344e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7930990853448344e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 1.1455406205751115e-07,
+          "temperature_k": 0.00014283246832746954,
+          "cover": 3.93136262568719e-05,
+          "cumulative_phase_mm": 1.1455366322188354e-07,
+          "max_water_error_percent": 1.430766854566693e-05,
+          "water_error_percent_by_field": {
+            "snow": 1.430766854566693e-05,
+            "litter_liquid": 1.4239098816515207e-05,
+            "litter_ice": 6.779538056877151e-08
+          },
+          "by_field": {
+            "snow": 1.1455406205751115e-07,
+            "litter_liquid": 1.1400505989245246e-07,
+            "litter_ice": 5.428023586162567e-10,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.00014283246832746954,
+            "cover": 3.93136262568719e-05,
+            "wmax": 0.003593318399091938,
+            "source_mass": 1.5036799930201461e-15,
+            "source_heat_j_m2": 7.664269219276321e-11,
+            "external_heat_j_m2": 25.74787757771992,
+            "snow_surface_heat_j_m2": 36.04702508273476,
+            "soil_heat_j_m2": 25.709840682640788,
+            "phase_s_delta": 1.1455366322188354e-07,
+            "phase_i_delta": 5.428023586162567e-10,
+            "phase_l_delta": 1.1400505989245246e-07,
+            "gross_melt_mass": 1.1455331966336857e-07,
+            "gross_refreeze_mass": 5.48259040424726e-10
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 1.1455366322188354e-07,
+            "phase_i_delta": 5.428023586162567e-10,
+            "phase_l_delta": 1.1400505989245246e-07,
+            "gross_melt_mass": 1.1455331966336857e-07,
+            "gross_refreeze_mass": 5.48259040424726e-10
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 1.1455366322188354e-07,
+            "phase_i_delta": 5.428023586162567e-10,
+            "phase_l_delta": 1.1400505989245246e-07,
+            "gross_melt_mass": 1.1455331966336857e-07,
+            "gross_refreeze_mass": 5.48259040424726e-10
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m10000-c300": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 2.106617102981545e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 2.106617102981545e-10,
+            "soil_t_k": 2.7284841053187847e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 1.2475065886974335e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.7711166694643907e-12,
+          "temperature_k": 5.191594141251699e-07,
+          "cover": 1.7102985694350537e-12,
+          "cumulative_phase_mm": 2.7711167151970354e-12,
+          "max_water_error_percent": 3.4610923520253493e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.4610923520253493e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.7711166694643907e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 5.191594141251699e-07,
+            "soil_t_k": 1.2293639883864671e-08,
+            "cover": 1.7102985694350537e-12,
+            "wmax": 1.0231737679333719e-09,
+            "source_mass": 3.5193202518879474e-16,
+            "source_heat_j_m2": 1.0794920513035322e-11,
+            "external_heat_j_m2": 1.31919514387846e-05,
+            "snow_surface_heat_j_m2": 9.52347181737423e-06,
+            "soil_heat_j_m2": 0.0022111349971964955,
+            "phase_s_delta": 2.7711167151970354e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7711167151970354e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7711167151970354e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 5.320770180237752e-07,
+          "temperature_k": 0.0008674928820937566,
+          "cover": 0.00023924341723109005,
+          "cumulative_phase_mm": 5.320766191529991e-07,
+          "max_water_error_percent": 6.645579805654622e-05,
+          "water_error_percent_by_field": {
+            "snow": 6.645579805654622e-05,
+            "litter_liquid": 6.639646691587123e-05,
+            "litter_ice": 5.856286125352029e-08
+          },
+          "by_field": {
+            "snow": 5.320770180237752e-07,
+            "litter_liquid": 5.316019844325837e-07,
+            "litter_ice": 4.688823773690842e-10,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0008674928820937566,
+            "cover": 0.00023924341723109005,
+            "wmax": 0.00974674625232197,
+            "source_mass": 1.538916563625925e-15,
+            "source_heat_j_m2": 7.623768283337995e-11,
+            "external_heat_j_m2": 156.32606242256952,
+            "snow_surface_heat_j_m2": 218.8564892107679,
+            "soil_heat_j_m2": 156.14871518147993,
+            "phase_s_delta": 5.320766191529991e-07,
+            "phase_i_delta": 4.688823773690842e-10,
+            "phase_l_delta": 5.316019844325837e-07,
+            "gross_melt_mass": 5.320762632154974e-07,
+            "gross_refreeze_mass": 4.742780796053317e-10
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 5.320766191529991e-07,
+            "phase_i_delta": 4.688823773690842e-10,
+            "phase_l_delta": 5.316019844325837e-07,
+            "gross_melt_mass": 5.320762632154974e-07,
+            "gross_refreeze_mass": 4.742780796053317e-10
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 5.320766191529991e-07,
+            "phase_i_delta": 4.688823773690842e-10,
+            "phase_l_delta": 5.316019844325837e-07,
+            "gross_melt_mass": 5.320762632154974e-07,
+            "gross_refreeze_mass": 4.742780796053317e-10
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m10000-c900": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 3.722107067005709e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 3.722107067005709e-10,
+            "soil_t_k": 7.503331289626658e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.2124149836599827e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.7702284910446906e-12,
+          "temperature_k": 1.612151777408144e-06,
+          "cover": 1.7083001679907284e-12,
+          "cumulative_phase_mm": 2.7702285370949727e-12,
+          "max_water_error_percent": 3.459983027553546e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.459983027553546e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.7702284910446906e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 1.612151777408144e-06,
+            "soil_t_k": 3.816376192844473e-08,
+            "cover": 1.7083001679907284e-12,
+            "wmax": 1.0219685098178388e-09,
+            "source_mass": 3.5214886562329184e-16,
+            "source_heat_j_m2": 1.0622613899613498e-11,
+            "external_heat_j_m2": 3.968318924307823e-05,
+            "snow_surface_heat_j_m2": 2.8181937523186207e-05,
+            "soil_heat_j_m2": 0.0068678612587973475,
+            "phase_s_delta": 2.7702285370949727e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7702285370949727e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7702285370949727e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 5.167088659984248e-07,
+          "temperature_k": 0.0008375079785309936,
+          "cover": 0.00023132465670508418,
+          "cumulative_phase_mm": 5.167084664026156e-07,
+          "max_water_error_percent": 6.45363338194095e-05,
+          "water_error_percent_by_field": {
+            "snow": 6.45363338194095e-05,
+            "litter_liquid": 6.447700350337141e-05,
+            "litter_ice": 5.8564858037569534e-08
+          },
+          "by_field": {
+            "snow": 5.167088659984248e-07,
+            "litter_liquid": 5.162338390096721e-07,
+            "litter_ice": 4.688983645806388e-10,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0008375079785309936,
+            "cover": 0.00023132465670508418,
+            "wmax": 0.009586388073786534,
+            "source_mass": 1.5279661216838214e-15,
+            "source_heat_j_m2": 7.649703093193239e-11,
+            "external_heat_j_m2": 150.92365296616117,
+            "snow_surface_heat_j_m2": 211.29312796979502,
+            "soil_heat_j_m2": 150.75143254284922,
+            "phase_s_delta": 5.167084664026156e-07,
+            "phase_i_delta": 4.688983645806388e-10,
+            "phase_l_delta": 5.162338390096721e-07,
+            "gross_melt_mass": 5.167081201795654e-07,
+            "gross_refreeze_mass": 4.742805160142893e-10
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 5.167084664026156e-07,
+            "phase_i_delta": 4.688983645806388e-10,
+            "phase_l_delta": 5.162338390096721e-07,
+            "gross_melt_mass": 5.167081201795654e-07,
+            "gross_refreeze_mass": 4.742805160142893e-10
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 5.167084664026156e-07,
+            "phase_i_delta": 4.688983645806388e-10,
+            "phase_l_delta": 5.162338390096721e-07,
+            "gross_melt_mass": 5.167081201795654e-07,
+            "gross_refreeze_mass": 4.742805160142893e-10
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m10000-c3600": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 4.076241566508543e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 4.076241566508543e-10,
+            "soil_t_k": 8.810729923425242e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.4257460609078407e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.770117468742228e-12,
+          "temperature_k": 6.530537746129994e-06,
+          "cover": 1.7006396291208148e-12,
+          "cumulative_phase_mm": 2.7701175135219607e-12,
+          "max_water_error_percent": 3.4598443619945706e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.4598443619945706e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.770117468742228e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 6.530537746129994e-06,
+            "soil_t_k": 1.5465769820366404e-07,
+            "cover": 1.7006396291208148e-12,
+            "wmax": 1.0173368814037076e-09,
+            "source_mass": 3.5410042953376575e-16,
+            "source_heat_j_m2": 1.0693668173189508e-11,
+            "external_heat_j_m2": 0.0001449529081583023,
+            "snow_surface_heat_j_m2": 0.00010222988203167915,
+            "soil_heat_j_m2": 0.02783670206554234,
+            "phase_s_delta": 2.7701175135219607e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7701175135219607e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7701175135219607e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 5.166988212449098e-07,
+          "temperature_k": 0.0008374704074753936,
+          "cover": 0.00023131436204022054,
+          "cumulative_phase_mm": 5.166984218263337e-07,
+          "max_water_error_percent": 6.453507924142828e-05,
+          "water_error_percent_by_field": {
+            "snow": 6.453507924142828e-05,
+            "litter_liquid": 6.447574882272741e-05,
+            "litter_ice": 5.8564858037569534e-08
+          },
+          "by_field": {
+            "snow": 5.166988212449098e-07,
+            "litter_liquid": 5.162237934341896e-07,
+            "litter_ice": 4.688983645806388e-10,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0008374704074753936,
+            "cover": 0.00023131436204022054,
+            "wmax": 0.00958692521408322,
+            "source_mass": 1.5279661216838214e-15,
+            "source_heat_j_m2": 7.647926736353838e-11,
+            "external_heat_j_m2": 150.91688709289883,
+            "snow_surface_heat_j_m2": 211.28370291941974,
+            "soil_heat_j_m2": 150.7446700164146,
+            "phase_s_delta": 5.166984218263337e-07,
+            "phase_i_delta": 4.688983645806388e-10,
+            "phase_l_delta": 5.162237934341896e-07,
+            "gross_melt_mass": 5.166980746040828e-07,
+            "gross_refreeze_mass": 4.742805160142893e-10
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 5.166984218263337e-07,
+            "phase_i_delta": 4.688983645806388e-10,
+            "phase_l_delta": 5.162237934341896e-07,
+            "gross_melt_mass": 5.166980746040828e-07,
+            "gross_refreeze_mass": 4.742805160142893e-10
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 5.166984218263337e-07,
+            "phase_i_delta": 4.688983645806388e-10,
+            "phase_l_delta": 5.162237934341896e-07,
+            "gross_melt_mass": 5.166980746040828e-07,
+            "gross_refreeze_mass": 4.742805160142893e-10
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m100000-c60": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 4.388311936054379e-11,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 4.388311936054379e-11,
+            "soil_t_k": 4.831690603168681e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.5599729269742966e-07,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.790545572395331e-12,
+          "temperature_k": 8.195735290428274e-08,
+          "cover": 1.7071899449661032e-12,
+          "cumulative_phase_mm": 2.7905455723881965e-12,
+          "max_water_error_percent": 3.48535882484604e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.48535882484604e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.790545572395331e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 8.195735290428274e-08,
+            "soil_t_k": 1.950922978721792e-09,
+            "cover": 1.7071899449661032e-12,
+            "wmax": 1.0212164447409577e-09,
+            "source_mass": 3.2721221565612524e-16,
+            "source_heat_j_m2": 1.0613732115416497e-11,
+            "external_heat_j_m2": 1.4289980754256248e-06,
+            "snow_surface_heat_j_m2": 1.2177042663097382e-06,
+            "soil_heat_j_m2": 0.00034961337223649025,
+            "phase_s_delta": 2.7905455723881965e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7905455723881965e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7905455723881965e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 6.103060260560545e-08,
+          "temperature_k": 5.4214276929087646e-05,
+          "cover": 1.4684640596618337e-05,
+          "cumulative_phase_mm": 6.103020400161085e-08,
+          "max_water_error_percent": 7.622650978408185e-06,
+          "water_error_percent_by_field": {
+            "snow": 7.622650978408185e-06,
+            "litter_liquid": 7.332321221922419e-06,
+            "litter_ice": 2.895553883005622e-07
+          },
+          "by_field": {
+            "snow": 6.103060260560545e-08,
+            "litter_liquid": 5.87060832168973e-08,
+            "litter_ice": 2.3183194253206807e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 5.4214276929087646e-05,
+            "cover": 1.4684640596618337e-05,
+            "wmax": 0.0063667183477704725,
+            "source_mass": 1.5035715728028975e-15,
+            "source_heat_j_m2": 7.66178231970116e-11,
+            "external_heat_j_m2": 9.738984272491507,
+            "snow_surface_heat_j_m2": 13.634581485690433,
+            "soil_heat_j_m2": 9.758573442100897,
+            "phase_s_delta": 6.103020400161085e-08,
+            "phase_i_delta": 2.3183194253206807e-09,
+            "phase_l_delta": 5.87060832168973e-08,
+            "gross_melt_mass": 6.102986266354193e-08,
+            "gross_refreeze_mass": 2.3237787392298235e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 6.103020400161085e-08,
+            "phase_i_delta": 2.3183194253206807e-09,
+            "phase_l_delta": 5.87060832168973e-08,
+            "gross_melt_mass": 6.102986266354193e-08,
+            "gross_refreeze_mass": 2.3237787392298235e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 6.103020400161085e-08,
+            "phase_i_delta": 2.3183194253206807e-09,
+            "phase_l_delta": 5.87060832168973e-08,
+            "gross_melt_mass": 6.102986266354193e-08,
+            "gross_refreeze_mass": 2.3237787392298235e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m100000-c300": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 2.106617102981545e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 2.106617102981545e-10,
+            "soil_t_k": 2.7284841053187847e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 1.2475065886974335e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.7745583608407287e-12,
+          "temperature_k": 5.191653826841502e-07,
+          "cover": 1.7083001679907284e-12,
+          "cumulative_phase_mm": 2.7745584065733734e-12,
+          "max_water_error_percent": 3.465390984353586e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.465390984353586e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.7745583608407287e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 5.191653826841502e-07,
+            "soil_t_k": 1.2287671324884286e-08,
+            "cover": 1.7083001679907284e-12,
+            "wmax": 1.0219511903386547e-09,
+            "source_mass": 3.505225623645636e-16,
+            "source_heat_j_m2": 1.0823342222465726e-11,
+            "external_heat_j_m2": 1.4196615666151047e-05,
+            "snow_surface_heat_j_m2": 1.0235118679702282e-05,
+            "soil_heat_j_m2": 0.002210158039815724,
+            "phase_s_delta": 2.7745584065733734e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7745584065733734e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7745584065733734e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 5.991627691391693e-07,
+          "temperature_k": 0.0008100719458639105,
+          "cover": 0.0002232223053856841,
+          "cumulative_phase_mm": 5.991623701073756e-07,
+          "max_water_error_percent": 7.483473001108731e-05,
+          "water_error_percent_by_field": {
+            "snow": 7.483473001108731e-05,
+            "litter_liquid": 7.454439839851769e-05,
+            "litter_ice": 2.8956287624074684e-07
+          },
+          "by_field": {
+            "snow": 5.991627691391693e-07,
+            "litter_liquid": 5.968382348897627e-07,
+            "litter_ice": 2.3183793773640105e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0008100719458639105,
+            "cover": 0.0002232223053856841,
+            "wmax": 0.016786663191755924,
+            "source_mass": 1.5278577014665728e-15,
+            "source_heat_j_m2": 7.636913323949557e-11,
+            "external_heat_j_m2": 146.01205704664972,
+            "snow_surface_heat_j_m2": 204.41688216329203,
+            "soil_heat_j_m2": 145.81294699221326,
+            "phase_s_delta": 5.991623701073756e-07,
+            "phase_i_delta": 2.3183793773640105e-09,
+            "phase_l_delta": 5.968382348897627e-07,
+            "gross_melt_mass": 5.991620123935171e-07,
+            "gross_refreeze_mass": 2.3237767840507764e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 5.991623701073756e-07,
+            "phase_i_delta": 2.3183793773640105e-09,
+            "phase_l_delta": 5.968382348897627e-07,
+            "gross_melt_mass": 5.991620123935171e-07,
+            "gross_refreeze_mass": 2.3237767840507764e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 5.991623701073756e-07,
+            "phase_i_delta": 2.3183793773640105e-09,
+            "phase_l_delta": 5.968382348897627e-07,
+            "gross_melt_mass": 5.991620123935171e-07,
+            "gross_refreeze_mass": 2.3237767840507764e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m100000-c900": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 3.750528776436113e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 3.750528776436113e-10,
+            "soil_t_k": 7.73070496506989e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.229528035968542e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.768563156507753e-12,
+          "temperature_k": 1.6121724684126093e-06,
+          "cover": 1.7053025658242404e-12,
+          "cumulative_phase_mm": 2.7685632019227602e-12,
+          "max_water_error_percent": 3.4579030441689156e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.4579030441689156e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.768563156507753e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 1.6121724684126093e-06,
+            "soil_t_k": 3.8143070923979394e-08,
+            "cover": 1.7053025658242404e-12,
+            "wmax": 1.0201621769567737e-09,
+            "source_mass": 3.526909667095346e-16,
+            "source_heat_j_m2": 1.0626166613292298e-11,
+            "external_heat_j_m2": 4.350789822638035e-05,
+            "snow_surface_heat_j_m2": 3.0888128094375134e-05,
+            "soil_heat_j_m2": 0.0068641239777207375,
+            "phase_s_delta": 2.7685632019227602e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7685632019227602e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7685632019227602e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 8.424552090984325e-07,
+          "temperature_k": 0.0017018445196868015,
+          "cover": 0.00046897196752721665,
+          "cumulative_phase_mm": 8.424548099128515e-07,
+          "max_water_error_percent": 0.00010522167158332176,
+          "water_error_percent_by_field": {
+            "snow": 0.00010522167158332176,
+            "litter_liquid": 0.00010502374064809365,
+            "litter_ice": 1.9716473113765769e-07
+          },
+          "by_field": {
+            "snow": 8.424552090984325e-07,
+            "litter_liquid": 8.408704790241472e-07,
+            "litter_ice": 1.5785954765590304e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0017018445196868015,
+            "cover": 0.00046897196752721665,
+            "wmax": 0.004256390684616029,
+            "source_mass": 1.531218728201278e-15,
+            "source_heat_j_m2": 7.651479450032639e-11,
+            "external_heat_j_m2": 306.6125292805882,
+            "snow_surface_heat_j_m2": 429.2575565902371,
+            "soil_heat_j_m2": 306.3320100683195,
+            "phase_s_delta": 8.424548099128515e-07,
+            "phase_i_delta": 1.5785954765590304e-09,
+            "phase_l_delta": 8.408704790241472e-07,
+            "gross_melt_mass": 8.424544571949966e-07,
+            "gross_refreeze_mass": 1.5839775192099336e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 8.424548099128515e-07,
+            "phase_i_delta": 1.5785954765590304e-09,
+            "phase_l_delta": 8.408704790241472e-07,
+            "gross_melt_mass": 8.424544571949966e-07,
+            "gross_refreeze_mass": 1.5839775192099336e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 8.424548099128515e-07,
+            "phase_i_delta": 1.5785954765590304e-09,
+            "phase_l_delta": 8.408704790241472e-07,
+            "gross_melt_mass": 8.424544571949966e-07,
+            "gross_refreeze_mass": 1.5839775192099336e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m100000-c3600": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 4.0745362639427185e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 4.0745362639427185e-10,
+            "soil_t_k": 8.981260180007666e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.4257460609078407e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.7684521342052903e-12,
+          "temperature_k": 6.530621476485976e-06,
+          "cover": 1.6965318039297017e-12,
+          "cumulative_phase_mm": 2.7684521787732648e-12,
+          "max_water_error_percent": 3.45776437860994e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.45776437860994e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.7684521342052903e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 6.530621476485976e-06,
+            "soil_t_k": 1.5457402469110093e-07,
+            "cover": 1.6965318039297017e-12,
+            "wmax": 1.0148590856573492e-09,
+            "source_mass": 3.548593710545056e-16,
+            "source_heat_j_m2": 1.0695444530028908e-11,
+            "external_heat_j_m2": 0.00016040215268731117,
+            "snow_surface_heat_j_m2": 0.00011326000094413757,
+            "soil_heat_j_m2": 0.02782161207869649,
+            "phase_s_delta": 2.7684521787732648e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7684521787732648e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7684521787732648e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 8.822205739444949e-07,
+          "temperature_k": 0.001850764308073849,
+          "cover": 0.0005098348785321366,
+          "cumulative_phase_mm": 8.822201752467507e-07,
+          "max_water_error_percent": 0.00011018831920450642,
+          "water_error_percent_by_field": {
+            "snow": 0.00011018831920450642,
+            "litter_liquid": 0.00010999038819847626,
+            "litter_ice": 1.971647034045459e-07
+          },
+          "by_field": {
+            "snow": 8.822205739444949e-07,
+            "litter_liquid": 8.806358433033346e-07,
+            "litter_ice": 1.5785952545144255e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.001850764308073849,
+            "cover": 0.0005098348785321366,
+            "wmax": 0.0021109002831605217,
+            "source_mass": 1.5310018877667808e-15,
+            "source_heat_j_m2": 7.649880728877179e-11,
+            "external_heat_j_m2": 333.4313569836413,
+            "snow_surface_heat_j_m2": 466.8039683960087,
+            "soil_heat_j_m2": 333.1375720484939,
+            "phase_s_delta": 8.822201752467507e-07,
+            "phase_i_delta": 1.5785952545144255e-09,
+            "phase_l_delta": 8.806358433033346e-07,
+            "gross_melt_mass": 8.822198214741839e-07,
+            "gross_refreeze_mass": 1.5839774636987824e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 8.822201752467507e-07,
+            "phase_i_delta": 1.5785952545144255e-09,
+            "phase_l_delta": 8.806358433033346e-07,
+            "gross_melt_mass": 8.822198214741839e-07,
+            "gross_refreeze_mass": 1.5839774636987824e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 8.822201752467507e-07,
+            "phase_i_delta": 1.5785952545144255e-09,
+            "phase_l_delta": 8.806358433033346e-07,
+            "gross_melt_mass": 8.822198214741839e-07,
+            "gross_refreeze_mass": 1.5839774636987824e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m1000000-c60": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 4.388311936054379e-11,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 4.388311936054379e-11,
+            "soil_t_k": 4.831690603168681e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.5599729269742966e-07,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.790545572395331e-12,
+          "temperature_k": 8.195735290428274e-08,
+          "cover": 1.7071899449661032e-12,
+          "cumulative_phase_mm": 2.7905455723881965e-12,
+          "max_water_error_percent": 3.48535882484604e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.48535882484604e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.790545572395331e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 8.195735290428274e-08,
+            "soil_t_k": 1.950922978721792e-09,
+            "cover": 1.7071899449661032e-12,
+            "wmax": 1.0212164447409577e-09,
+            "source_mass": 3.2721221565612524e-16,
+            "source_heat_j_m2": 1.0613732115416497e-11,
+            "external_heat_j_m2": 1.4289980754256248e-06,
+            "snow_surface_heat_j_m2": 1.2177042663097382e-06,
+            "soil_heat_j_m2": 0.00034961337223649025,
+            "phase_s_delta": 2.7905455723881965e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7905455723881965e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7905455723881965e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 4.530718966666569e-08,
+          "temperature_k": 0.00011129703710821559,
+          "cover": 3.0330089196797805e-05,
+          "cumulative_phase_mm": 4.530718966666569e-08,
+          "max_water_error_percent": 5.658815068128038e-06,
+          "water_error_percent_by_field": {
+            "snow": 5.653464807017699e-06,
+            "litter_liquid": 5.658815068128038e-06,
+            "litter_ice": 6.124622008492046e-09
+          },
+          "by_field": {
+            "snow": 4.526435290809098e-08,
+            "litter_liquid": 4.530718966666569e-08,
+            "litter_ice": 4.90366636185513e-11,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.00011129703710821559,
+            "cover": 3.0330089196797805e-05,
+            "wmax": 0.007150209813769681,
+            "source_mass": 1.5035715728028975e-15,
+            "source_heat_j_m2": 7.65538743507932e-11,
+            "external_heat_j_m2": 20.018350950187596,
+            "snow_surface_heat_j_m2": 28.025694834519527,
+            "soil_heat_j_m2": 20.033470246969955,
+            "phase_s_delta": 4.526395414039541e-08,
+            "phase_i_delta": 4.90366636185513e-11,
+            "phase_l_delta": 4.530718966666569e-08,
+            "gross_melt_mass": 4.5263612913348794e-08,
+            "gross_refreeze_mass": 4.357741876631063e-11
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 4.526395414039541e-08,
+            "phase_i_delta": 4.90366636185513e-11,
+            "phase_l_delta": 4.530718966666569e-08,
+            "gross_melt_mass": 4.5263612913348794e-08,
+            "gross_refreeze_mass": 4.357741876631063e-11
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 4.526395414039541e-08,
+            "phase_i_delta": 4.90366636185513e-11,
+            "phase_l_delta": 4.530718966666569e-08,
+            "gross_melt_mass": 4.5263612913348794e-08,
+            "gross_refreeze_mass": 4.357741876631063e-11
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m1000000-c300": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 2.106617102981545e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 2.106617102981545e-10,
+            "soil_t_k": 2.7284841053187847e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 1.2475065886974335e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.7745583608407287e-12,
+          "temperature_k": 5.191673153603915e-07,
+          "cover": 1.709077324107966e-12,
+          "cumulative_phase_mm": 2.7745584065733734e-12,
+          "max_water_error_percent": 3.465390984353586e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.465390984353586e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.7745583608407287e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 5.191673153603915e-07,
+            "soil_t_k": 1.2285738648643019e-08,
+            "cover": 1.709077324107966e-12,
+            "wmax": 1.0224214808118859e-09,
+            "source_mass": 3.505225623645636e-16,
+            "source_heat_j_m2": 1.0823342222465726e-11,
+            "external_heat_j_m2": 1.4653429388999939e-05,
+            "snow_surface_heat_j_m2": 1.0569696314632893e-05,
+            "soil_heat_j_m2": 0.0022097096079960465,
+            "phase_s_delta": 2.7745584065733734e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7745584065733734e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7745584065733734e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 4.770687431119946e-07,
+          "temperature_k": 0.0003658317451140647,
+          "cover": 0.00010110579998767744,
+          "cumulative_phase_mm": 4.770683439958567e-07,
+          "max_water_error_percent": 5.958532877269355e-05,
+          "water_error_percent_by_field": {
+            "snow": 5.958532877269355e-05,
+            "litter_liquid": 5.929499728825499e-05,
+            "litter_ice": 2.895631119721971e-07
+          },
+          "by_field": {
+            "snow": 4.770687431119946e-07,
+            "litter_liquid": 4.747442098884669e-07,
+            "litter_ice": 2.3183812647431523e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0003658317451140647,
+            "cover": 0.00010110579998767744,
+            "wmax": 0.022887016924333814,
+            "source_mass": 1.527098759945833e-15,
+            "source_heat_j_m2": 7.636913323949557e-11,
+            "external_heat_j_m2": 66.00809009149452,
+            "snow_surface_heat_j_m2": 92.41132869073772,
+            "soil_heat_j_m2": 65.84971060276439,
+            "phase_s_delta": 4.770683439958567e-07,
+            "phase_i_delta": 2.3183812647431523e-09,
+            "phase_l_delta": 4.747442098884669e-07,
+            "gross_melt_mass": 4.770679871146655e-07,
+            "gross_refreeze_mass": 2.3237765502866236e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 4.770683439958567e-07,
+            "phase_i_delta": 2.3183812647431523e-09,
+            "phase_l_delta": 4.747442098884669e-07,
+            "gross_melt_mass": 4.770679871146655e-07,
+            "gross_refreeze_mass": 2.3237765502866236e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 4.770683439958567e-07,
+            "phase_i_delta": 2.3183812647431523e-09,
+            "phase_l_delta": 4.747442098884669e-07,
+            "gross_melt_mass": 4.770679871146655e-07,
+            "gross_refreeze_mass": 2.3237765502866236e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m1000000-c900": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 3.750528776436113e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 3.750528776436113e-10,
+            "soil_t_k": 7.73070496506989e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.229528035968542e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.7695623572299155e-12,
+          "temperature_k": 1.6121878161357017e-06,
+          "cover": 1.7059686996390155e-12,
+          "cumulative_phase_mm": 2.7695624029625602e-12,
+          "max_water_error_percent": 3.4591510341996937e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.4591510341996937e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.7695623572299155e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 1.6121878161357017e-06,
+            "soil_t_k": 3.8127723200886976e-08,
+            "cover": 1.7059686996390155e-12,
+            "wmax": 1.020561191111824e-09,
+            "source_mass": 3.5214886562329184e-16,
+            "source_heat_j_m2": 1.0631495683810499e-11,
+            "external_heat_j_m2": 4.6356115490198135e-05,
+            "snow_surface_heat_j_m2": 3.290455788373947e-05,
+            "soil_heat_j_m2": 0.006861343281343579,
+            "phase_s_delta": 2.7695624029625602e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7695624029625602e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7695624029625602e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 9.116298052350486e-07,
+          "temperature_k": 0.0017035892789181162,
+          "cover": 0.00039086421744048,
+          "cumulative_phase_mm": 9.116294062416763e-07,
+          "max_water_error_percent": 0.00011386149784112997,
+          "water_error_percent_by_field": {
+            "snow": 0.00011386149784112997,
+            "litter_liquid": 0.00011338636714210865,
+            "litter_ice": 4.7436471306928424e-07
+          },
+          "by_field": {
+            "snow": 9.116298052350486e-07,
+            "litter_liquid": 9.078256807959484e-07,
+            "litter_ice": 3.7979915878949555e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.0017035892789181162,
+            "cover": 0.00039086421744048,
+            "wmax": 0.019321577765315734,
+            "source_mass": 1.5323029303737634e-15,
+            "source_heat_j_m2": 7.648637279089598e-11,
+            "external_heat_j_m2": 306.9489221670083,
+            "snow_surface_heat_j_m2": 429.728507964508,
+            "soil_heat_j_m2": 306.6460667010688,
+            "phase_s_delta": 9.116294062416763e-07,
+            "phase_i_delta": 3.7979915878949555e-09,
+            "phase_l_delta": 9.078256807959484e-07,
+            "gross_melt_mass": 9.116290546895556e-07,
+            "gross_refreeze_mass": 3.803373179368677e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 9.116294062416763e-07,
+            "phase_i_delta": 3.7979915878949555e-09,
+            "phase_l_delta": 9.078256807959484e-07,
+            "gross_melt_mass": 9.116290546895556e-07,
+            "gross_refreeze_mass": 3.803373179368677e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 9.116294062416763e-07,
+            "phase_i_delta": 3.7979915878949555e-09,
+            "phase_l_delta": 9.078256807959484e-07,
+            "gross_melt_mass": 9.116290546895556e-07,
+            "gross_refreeze_mass": 3.803373179368677e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    },
+    "m1000000-c3600": {
+      "differences": {
+        "snow_free": {
+          "status": "AVAILABLE",
+          "storage_mm": 0.0,
+          "temperature_k": 4.077378434885759e-10,
+          "cover": 0.0,
+          "cumulative_phase_mm": 0.0,
+          "max_water_error_percent": 0.0,
+          "water_error_percent_by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 0.0,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 4.077378434885759e-10,
+            "soil_t_k": 8.697043085703626e-12,
+            "cover": 0.0,
+            "wmax": 0.0,
+            "source_mass": 0.0,
+            "source_heat_j_m2": 0.0,
+            "external_heat_j_m2": 0.0,
+            "snow_surface_heat_j_m2": 0.0,
+            "soil_heat_j_m2": 2.427375875413418e-06,
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 0.0,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "persistent_snow": {
+          "status": "AVAILABLE",
+          "storage_mm": 2.769451334927453e-12,
+          "temperature_k": 6.530700261464517e-06,
+          "cover": 1.6966428262321642e-12,
+          "cumulative_phase_mm": 2.7694513802365812e-12,
+          "max_water_error_percent": 3.4590123686407186e-10,
+          "water_error_percent_by_field": {
+            "snow": 3.4590123686407186e-10,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0
+          },
+          "by_field": {
+            "snow": 2.769451334927453e-12,
+            "litter_liquid": 0.0,
+            "litter_ice": 0.0,
+            "common_t_k": 6.530700261464517e-06,
+            "soil_t_k": 1.5449523971255985e-07,
+            "cover": 1.6966428262321642e-12,
+            "wmax": 1.0149228124589627e-09,
+            "source_mass": 3.5453411040275995e-16,
+            "source_heat_j_m2": 1.0698997243707709e-11,
+            "external_heat_j_m2": 0.00017485173884779215,
+            "snow_surface_heat_j_m2": 0.0001234292285516858,
+            "soil_heat_j_m2": 0.0278074984671548,
+            "phase_s_delta": 2.7694513802365812e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 2.7694513802365812e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 2.7694513802365812e-12,
+            "phase_i_delta": 0.0,
+            "phase_l_delta": 0.0,
+            "gross_melt_mass": 0.0,
+            "gross_refreeze_mass": 0.0
+          }
+        },
+        "transition": {
+          "status": "AVAILABLE",
+          "storage_mm": 1.876815466738054e-06,
+          "temperature_k": 0.003817329659113966,
+          "cover": 0.0011974953962965648,
+          "cumulative_phase_mm": 1.8768150674697281e-06,
+          "max_water_error_percent": 0.00023441205957400226,
+          "water_error_percent_by_field": {
+            "snow": 0.00023441205957400226,
+            "litter_liquid": 0.00023393692871584055,
+            "litter_ice": 4.743646298699488e-07
+          },
+          "by_field": {
+            "snow": 1.876815466738054e-06,
+            "litter_liquid": 1.8730113410247995e-06,
+            "litter_ice": 3.797990921761141e-09,
+            "common_t_k": 0.0,
+            "soil_t_k": 0.003817329659113966,
+            "cover": 0.0011974953962965648,
+            "wmax": 0.008929051478301364,
+            "source_mass": 1.5327366112427576e-15,
+            "source_heat_j_m2": 7.647393829302018e-11,
+            "external_heat_j_m2": 687.7441765623771,
+            "snow_surface_heat_j_m2": 962.841922305277,
+            "soil_heat_j_m2": 687.1193351595575,
+            "phase_s_delta": 1.8768150674697281e-06,
+            "phase_i_delta": 3.797990921761141e-09,
+            "phase_l_delta": 1.8730113410247995e-06,
+            "gross_melt_mass": 1.8768147145298286e-06,
+            "gross_refreeze_mass": 3.803372801198959e-09
+          },
+          "phase_cumulative_by_field": {
+            "phase_s_delta": 1.8768150674697281e-06,
+            "phase_i_delta": 3.797990921761141e-09,
+            "phase_l_delta": 1.8730113410247995e-06,
+            "gross_melt_mass": 1.8768147145298286e-06,
+            "gross_refreeze_mass": 3.803372801198959e-09
+          },
+          "events": {
+            "status": "ABSENT_BOTH",
+            "time_error": "NOT_ASSESSED"
+          },
+          "terminal_phase_difference": {
+            "phase_s_delta": 1.8768150674697281e-06,
+            "phase_i_delta": 3.797990921761141e-09,
+            "phase_l_delta": 1.8730113410247995e-06,
+            "gross_melt_mass": 1.8768147145298286e-06,
+            "gross_refreeze_mass": 3.803372801198959e-09
+          }
+        },
+        "chronology": {
+          "status": "UNAVAILABLE"
+        }
+      },
+      "screens": {
+        "tight": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "FAIL",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "FAIL",
+          "full_90day": "FAIL",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "medium": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        },
+        "coarse": {
+          "by_regime": {
+            "snow_free": "PASS",
+            "persistent_snow": "PASS",
+            "transition": "PASS",
+            "chronology": "UNRESOLVED"
+          },
+          "one_day": "PASS",
+          "full_90day": "UNRESOLVED",
+          "event_acceptance": "NOT_ADOPTED; inspect separate topology/bracket evidence"
+        }
+      }
+    }
+  },
+  "costs": {
+    "m10000-c60": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            364.9999999999884,
+            353.43750000000307,
+            380.31249999997965
+          ],
+          "internal_wall_us_per_day": [
+            299.4995,
+            315.7105,
+            330.6993125
+          ],
+          "process_wall_us_per_day": [
+            376.3005,
+            368.6461875,
+            393.15525
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 364.9999999999884,
+          "internal_wall_us_per_day": 315.7105,
+          "process_wall_us_per_day": 376.3005
+        },
+        "counts": {
+          "carrier_calls": 4320,
+          "accepted_trials": 1440,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            1255.6250000000011,
+            1199.624999999982,
+            1288.312499999969
+          ],
+          "internal_wall_us_per_day": [
+            1197.31875,
+            1137.7456875,
+            1233.4510625
+          ],
+          "process_wall_us_per_day": [
+            1263.9454375,
+            1206.578875,
+            1298.1469375
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1255.6250000000011,
+          "internal_wall_us_per_day": 1197.31875,
+          "process_wall_us_per_day": 1263.9454375
+        },
+        "counts": {
+          "carrier_calls": 4530,
+          "accepted_trials": 1464,
+          "rejected_trials": 46
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            1547.5000000000073,
+            1469.3124999999864,
+            1457.2499999999777
+          ],
+          "internal_wall_us_per_day": [
+            1498.3094375,
+            1410.5579375,
+            1400.4506875
+          ],
+          "process_wall_us_per_day": [
+            1562.3031875,
+            1477.520125,
+            1470.1316875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1469.3124999999864,
+          "internal_wall_us_per_day": 1410.5579375,
+          "process_wall_us_per_day": 1477.520125
+        },
+        "counts": {
+          "carrier_calls": 6393,
+          "accepted_trials": 1738,
+          "rejected_trials": 393
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": false
+      }
+    },
+    "m10000-c300": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            160.1875000000197,
+            112.00000000000055,
+            108.68749999999551
+          ],
+          "internal_wall_us_per_day": [
+            95.170125,
+            58.14075,
+            66.7236875
+          ],
+          "process_wall_us_per_day": [
+            166.5136875,
+            119.2564375,
+            116.1209375
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 112.00000000000055,
+          "internal_wall_us_per_day": 66.7236875,
+          "process_wall_us_per_day": 119.2564375
+        },
+        "counts": {
+          "carrier_calls": 864,
+          "accepted_trials": 288,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            459.9375000000072,
+            474.6250000000063,
+            578.937500000043
+          ],
+          "internal_wall_us_per_day": [
+            410.6701875,
+            421.7294375,
+            526.481125
+          ],
+          "process_wall_us_per_day": [
+            472.395,
+            483.2511875,
+            584.748375
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 474.6250000000063,
+          "internal_wall_us_per_day": 421.7294375,
+          "process_wall_us_per_day": 483.2511875
+        },
+        "counts": {
+          "carrier_calls": 1635,
+          "accepted_trials": 400,
+          "rejected_trials": 145
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            1141.6250000000073,
+            1250.687500000012,
+            1035.8125000000107
+          ],
+          "internal_wall_us_per_day": [
+            1083.3304375,
+            1183.0070625,
+            980.02275
+          ],
+          "process_wall_us_per_day": [
+            1151.016,
+            1262.1360625,
+            1053.6498125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1141.6250000000073,
+          "internal_wall_us_per_day": 1083.3304375,
+          "process_wall_us_per_day": 1151.016
+        },
+        "counts": {
+          "carrier_calls": 3657,
+          "accepted_trials": 723,
+          "rejected_trials": 496
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": false
+      }
+    },
+    "m10000-c900": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            88.31249999999291,
+            92.43750000000007,
+            94.87499999999427
+          ],
+          "internal_wall_us_per_day": [
+            29.531875,
+            34.812875,
+            31.4394375
+          ],
+          "process_wall_us_per_day": [
+            98.3890625,
+            99.4405,
+            111.8061875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 92.43750000000007,
+          "internal_wall_us_per_day": 31.4394375,
+          "process_wall_us_per_day": 99.4405
+        },
+        "counts": {
+          "carrier_calls": 315,
+          "accepted_trials": 99,
+          "rejected_trials": 6
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            369.4999999999948,
+            331.93750000001796,
+            537.3750000000066
+          ],
+          "internal_wall_us_per_day": [
+            320.5634375,
+            278.532875,
+            482.03425
+          ],
+          "process_wall_us_per_day": [
+            381.7959375,
+            338.1956875,
+            546.6433125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 369.4999999999948,
+          "internal_wall_us_per_day": 320.5634375,
+          "process_wall_us_per_day": 381.7959375
+        },
+        "counts": {
+          "carrier_calls": 1224,
+          "accepted_trials": 243,
+          "rejected_trials": 165
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            1067.8749999999868,
+            905.4374999999948,
+            946.0624999999951
+          ],
+          "internal_wall_us_per_day": [
+            1007.1355625,
+            849.9649375,
+            890.3330625
+          ],
+          "process_wall_us_per_day": [
+            1074.281,
+            917.8004375,
+            958.56025
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 946.0624999999951,
+          "internal_wall_us_per_day": 890.3330625,
+          "process_wall_us_per_day": 958.56025
+        },
+        "counts": {
+          "carrier_calls": 4017,
+          "accepted_trials": 688,
+          "rejected_trials": 651
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      }
+    },
+    "m10000-c3600": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            73.0625,
+            61.56250000000085,
+            62.37499999999993
+          ],
+          "internal_wall_us_per_day": [
+            14.5050625,
+            14.3586875,
+            10.0525
+          ],
+          "process_wall_us_per_day": [
+            83.81875,
+            76.7006875,
+            75.409875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 62.37499999999993,
+          "internal_wall_us_per_day": 14.3586875,
+          "process_wall_us_per_day": 76.7006875
+        },
+        "counts": {
+          "carrier_calls": 153,
+          "accepted_trials": 36,
+          "rejected_trials": 15
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            348.7499999999888,
+            326.87499999999795,
+            342.31249999999716
+          ],
+          "internal_wall_us_per_day": [
+            297.0446875,
+            267.51175,
+            291.6270625
+          ],
+          "process_wall_us_per_day": [
+            357.4581875,
+            333.6901875,
+            356.020125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 342.31249999999716,
+          "internal_wall_us_per_day": 291.6270625,
+          "process_wall_us_per_day": 356.020125
+        },
+        "counts": {
+          "carrier_calls": 1080,
+          "accepted_trials": 189,
+          "rejected_trials": 171
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            907.3125000000159,
+            1070.4374999999932,
+            1025.6250000000127
+          ],
+          "internal_wall_us_per_day": [
+            849.9166875,
+            1015.4664375,
+            972.01925
+          ],
+          "process_wall_us_per_day": [
+            918.3906875,
+            1081.063125,
+            1032.98
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1025.6250000000127,
+          "internal_wall_us_per_day": 972.01925,
+          "process_wall_us_per_day": 1032.98
+        },
+        "counts": {
+          "carrier_calls": 3960,
+          "accepted_trials": 662,
+          "rejected_trials": 658
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      }
+    },
+    "m100000-c60": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            364.93750000001626,
+            378.6250000000213,
+            390.6875000000429
+          ],
+          "internal_wall_us_per_day": [
+            306.1830625,
+            334.325875,
+            334.240875
+          ],
+          "process_wall_us_per_day": [
+            377.1483125,
+            390.95475,
+            397.4871875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 378.6250000000213,
+          "internal_wall_us_per_day": 334.240875,
+          "process_wall_us_per_day": 390.95475
+        },
+        "counts": {
+          "carrier_calls": 4320,
+          "accepted_trials": 1440,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            1086.6874999999886,
+            1219.8749999999814,
+            1152.1874999999866
+          ],
+          "internal_wall_us_per_day": [
+            1030.172,
+            1160.4888125,
+            1093.2568125
+          ],
+          "process_wall_us_per_day": [
+            1100.9248125,
+            1226.5138125,
+            1166.251375
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1152.1874999999866,
+          "internal_wall_us_per_day": 1093.2568125,
+          "process_wall_us_per_day": 1166.251375
+        },
+        "counts": {
+          "carrier_calls": 4320,
+          "accepted_trials": 1440,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": true
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            1118.3124999999961,
+            1021.31250000001,
+            1077.0625000000102
+          ],
+          "internal_wall_us_per_day": [
+            1060.385875,
+            983.0974375,
+            1017.0538125
+          ],
+          "process_wall_us_per_day": [
+            1125.350625,
+            1029.5138125,
+            1089.9723125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1077.0625000000102,
+          "internal_wall_us_per_day": 1017.0538125,
+          "process_wall_us_per_day": 1089.9723125
+        },
+        "counts": {
+          "carrier_calls": 4614,
+          "accepted_trials": 1475,
+          "rejected_trials": 63
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": false
+      }
+    },
+    "m100000-c300": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            131.68749999997732,
+            132.25000000000043,
+            150.62499999999451
+          ],
+          "internal_wall_us_per_day": [
+            83.0030625,
+            82.4108125,
+            82.488875
+          ],
+          "process_wall_us_per_day": [
+            142.0346875,
+            142.286625,
+            164.844
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 132.25000000000043,
+          "internal_wall_us_per_day": 82.488875,
+          "process_wall_us_per_day": 142.286625
+        },
+        "counts": {
+          "carrier_calls": 864,
+          "accepted_trials": 288,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            314.3750000000156,
+            301.6875000000085,
+            414.0000000000324
+          ],
+          "internal_wall_us_per_day": [
+            253.05425,
+            241.511625,
+            349.57425
+          ],
+          "process_wall_us_per_day": [
+            320.8681875,
+            314.245125,
+            427.4625
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 314.3750000000156,
+          "internal_wall_us_per_day": 253.05425,
+          "process_wall_us_per_day": 320.8681875
+        },
+        "counts": {
+          "carrier_calls": 999,
+          "accepted_trials": 305,
+          "rejected_trials": 28
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            407.5624999999852,
+            522.8750000000025,
+            475.5624999999708
+          ],
+          "internal_wall_us_per_day": [
+            347.9774375,
+            455.7886875,
+            411.6175
+          ],
+          "process_wall_us_per_day": [
+            414.410375,
+            536.505875,
+            482.4871875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 475.5624999999708,
+          "internal_wall_us_per_day": 411.6175,
+          "process_wall_us_per_day": 482.4871875
+        },
+        "counts": {
+          "carrier_calls": 1611,
+          "accepted_trials": 400,
+          "rejected_trials": 137
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": false
+      }
+    },
+    "m100000-c900": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            72.81249999999996,
+            77.37499999999065,
+            81.68750000000016
+          ],
+          "internal_wall_us_per_day": [
+            19.6430625,
+            27.894625,
+            27.4094375
+          ],
+          "process_wall_us_per_day": [
+            79.4434375,
+            87.3554375,
+            93.020875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 77.37499999999065,
+          "internal_wall_us_per_day": 27.4094375,
+          "process_wall_us_per_day": 87.3554375
+        },
+        "counts": {
+          "carrier_calls": 288,
+          "accepted_trials": 96,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            242.68750000000506,
+            179.43750000001205,
+            233.24999999996265
+          ],
+          "internal_wall_us_per_day": [
+            188.2683125,
+            122.5523125,
+            168.4775
+          ],
+          "process_wall_us_per_day": [
+            249.25625,
+            191.1970625,
+            244.961875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 233.24999999996265,
+          "internal_wall_us_per_day": 168.4775,
+          "process_wall_us_per_day": 244.961875
+        },
+        "counts": {
+          "carrier_calls": 531,
+          "accepted_trials": 131,
+          "rejected_trials": 46
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            507.5000000000086,
+            398.3125000000137,
+            433.1250000000455
+          ],
+          "internal_wall_us_per_day": [
+            442.7834375,
+            324.39875,
+            375.6241875
+          ],
+          "process_wall_us_per_day": [
+            517.5781875,
+            410.3289375,
+            444.6405625
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 433.1250000000455,
+          "internal_wall_us_per_day": 375.6241875,
+          "process_wall_us_per_day": 444.6405625
+        },
+        "counts": {
+          "carrier_calls": 1464,
+          "accepted_trials": 272,
+          "rejected_trials": 216
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      }
+    },
+    "m100000-c3600": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            62.12500000000001,
+            62.874999999990024,
+            71.43749999999989
+          ],
+          "internal_wall_us_per_day": [
+            9.060375,
+            8.9358125,
+            7.4011875
+          ],
+          "process_wall_us_per_day": [
+            69.458,
+            74.0806875,
+            76.5175
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 62.874999999990024,
+          "internal_wall_us_per_day": 8.9358125,
+          "process_wall_us_per_day": 74.0806875
+        },
+        "counts": {
+          "carrier_calls": 93,
+          "accepted_trials": 27,
+          "rejected_trials": 4
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            151.18749999998295,
+            171.4999999999911,
+            176.68749999999454
+          ],
+          "internal_wall_us_per_day": [
+            98.15075,
+            118.234375,
+            124.725375
+          ],
+          "process_wall_us_per_day": [
+            158.2460625,
+            178.731875,
+            188.0565
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 171.4999999999911,
+          "internal_wall_us_per_day": 118.234375,
+          "process_wall_us_per_day": 178.731875
+        },
+        "counts": {
+          "carrier_calls": 372,
+          "accepted_trials": 72,
+          "rejected_trials": 52
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            408.3125000000076,
+            489.6249999999935,
+            514.937499999979
+          ],
+          "internal_wall_us_per_day": [
+            359.0864375,
+            433.0273125,
+            461.590375
+          ],
+          "process_wall_us_per_day": [
+            426.2881875,
+            501.8880625,
+            523.543125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 489.6249999999935,
+          "internal_wall_us_per_day": 433.0273125,
+          "process_wall_us_per_day": 501.8880625
+        },
+        "counts": {
+          "carrier_calls": 1428,
+          "accepted_trials": 242,
+          "rejected_trials": 234
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      }
+    },
+    "m1000000-c60": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            390.00000000001967,
+            373.93750000000966,
+            434.8749999999774
+          ],
+          "internal_wall_us_per_day": [
+            340.77625,
+            315.489125,
+            373.7329375
+          ],
+          "process_wall_us_per_day": [
+            399.511125,
+            380.747875,
+            441.7080625
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 390.00000000001967,
+          "internal_wall_us_per_day": 340.77625,
+          "process_wall_us_per_day": 399.511125
+        },
+        "counts": {
+          "carrier_calls": 4320,
+          "accepted_trials": 1440,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            1204.937500000003,
+            1086.6250000000061,
+            1169.8750000000416
+          ],
+          "internal_wall_us_per_day": [
+            1144.1880625,
+            1036.512875,
+            1110.3509375
+          ],
+          "process_wall_us_per_day": [
+            1212.042,
+            1093.55025,
+            1180.919875
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 1169.8750000000416,
+          "internal_wall_us_per_day": 1110.3509375,
+          "process_wall_us_per_day": 1180.919875
+        },
+        "counts": {
+          "carrier_calls": 4320,
+          "accepted_trials": 1440,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": true
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            1169.562499999998,
+            957.1249999999823,
+            999.9374999999709
+          ],
+          "internal_wall_us_per_day": [
+            1106.2478125,
+            909.7123125,
+            936.9605
+          ],
+          "process_wall_us_per_day": [
+            1180.282,
+            969.16925,
+            1006.922125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 999.9374999999709,
+          "internal_wall_us_per_day": 936.9605,
+          "process_wall_us_per_day": 1006.922125
+        },
+        "counts": {
+          "carrier_calls": 4329,
+          "accepted_trials": 1441,
+          "rejected_trials": 2
+        },
+        "trial_cap_s": 60,
+        "minimum_trials_per_day": 1440,
+        "at_cap_work_floor": false
+      }
+    },
+    "m1000000-c300": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            152.37499999999127,
+            134.99999999999625,
+            137.75000000001026
+          ],
+          "internal_wall_us_per_day": [
+            83.213125,
+            84.194875,
+            83.5591875
+          ],
+          "process_wall_us_per_day": [
+            161.0605625,
+            141.5998125,
+            151.0063125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 137.75000000001026,
+          "internal_wall_us_per_day": 83.5591875,
+          "process_wall_us_per_day": 151.0063125
+        },
+        "counts": {
+          "carrier_calls": 864,
+          "accepted_trials": 288,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            256.5625000000016,
+            390.12499999998556,
+            319.87499999996083
+          ],
+          "internal_wall_us_per_day": [
+            196.9483125,
+            332.3544375,
+            257.0813125
+          ],
+          "process_wall_us_per_day": [
+            262.6318125,
+            400.6565,
+            326.1290625
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 319.87499999996083,
+          "internal_wall_us_per_day": 257.0813125,
+          "process_wall_us_per_day": 326.1290625
+        },
+        "counts": {
+          "carrier_calls": 864,
+          "accepted_trials": 288,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": true
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            320.12500000000443,
+            428.25000000002365,
+            429.6250000000146
+          ],
+          "internal_wall_us_per_day": [
+            262.3465,
+            371.199375,
+            371.351125
+          ],
+          "process_wall_us_per_day": [
+            329.6644375,
+            437.566,
+            439.883125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 428.25000000002365,
+          "internal_wall_us_per_day": 371.199375,
+          "process_wall_us_per_day": 437.566
+        },
+        "counts": {
+          "carrier_calls": 1044,
+          "accepted_trials": 312,
+          "rejected_trials": 36
+        },
+        "trial_cap_s": 300,
+        "minimum_trials_per_day": 288,
+        "at_cap_work_floor": false
+      }
+    },
+    "m1000000-c900": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            70.50000000000112,
+            98.37499999998388,
+            82.1874999999998
+          ],
+          "internal_wall_us_per_day": [
+            19.2223125,
+            28.6518125,
+            27.6993125
+          ],
+          "process_wall_us_per_day": [
+            83.9540625,
+            115.0461875,
+            90.317375
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 82.1874999999998,
+          "internal_wall_us_per_day": 27.6993125,
+          "process_wall_us_per_day": 90.317375
+        },
+        "counts": {
+          "carrier_calls": 288,
+          "accepted_trials": 96,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            126.81250000001754,
+            176.56250000001893,
+            185.68750000003132
+          ],
+          "internal_wall_us_per_day": [
+            84.9934375,
+            128.8776875,
+            128.884
+          ],
+          "process_wall_us_per_day": [
+            133.25025,
+            196.8083125,
+            195.06825
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 176.56250000001893,
+          "internal_wall_us_per_day": 128.8776875,
+          "process_wall_us_per_day": 195.06825
+        },
+        "counts": {
+          "carrier_calls": 333,
+          "accepted_trials": 102,
+          "rejected_trials": 9
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            263.6874999999983,
+            234.06249999999295,
+            269.5624999999868
+          ],
+          "internal_wall_us_per_day": [
+            202.8574375,
+            182.8059375,
+            215.4431875
+          ],
+          "process_wall_us_per_day": [
+            285.2113125,
+            241.60925,
+            282.2828125
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 263.6874999999983,
+          "internal_wall_us_per_day": 202.8574375,
+          "process_wall_us_per_day": 282.2828125
+        },
+        "counts": {
+          "carrier_calls": 774,
+          "accepted_trials": 165,
+          "rejected_trials": 93
+        },
+        "trial_cap_s": 900,
+        "minimum_trials_per_day": 96,
+        "at_cap_work_floor": false
+      }
+    },
+    "m1000000-c3600": {
+      "snow_free": {
+        "samples": {
+          "cpu_us_per_day": [
+            64.43749999999993,
+            71.75000000000931,
+            60.50000000001887
+          ],
+          "internal_wall_us_per_day": [
+            7.1159375,
+            7.9006875,
+            7.0188125
+          ],
+          "process_wall_us_per_day": [
+            72.3649375,
+            89.6968125,
+            70.1915
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 64.43749999999993,
+          "internal_wall_us_per_day": 7.1159375,
+          "process_wall_us_per_day": 72.3649375
+        },
+        "counts": {
+          "carrier_calls": 72,
+          "accepted_trials": 24,
+          "rejected_trials": 0
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": true
+      },
+      "persistent_snow": {
+        "samples": {
+          "cpu_us_per_day": [
+            122.37499999998013,
+            129.74999999999207,
+            99.37500000000051
+          ],
+          "internal_wall_us_per_day": [
+            61.2715,
+            69.9525625,
+            46.9118125
+          ],
+          "process_wall_us_per_day": [
+            132.99125,
+            136.34975,
+            110.6930625
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 122.37499999998013,
+          "internal_wall_us_per_day": 61.2715,
+          "process_wall_us_per_day": 132.99125
+        },
+        "counts": {
+          "carrier_calls": 156,
+          "accepted_trials": 37,
+          "rejected_trials": 15
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      },
+      "transition": {
+        "samples": {
+          "cpu_us_per_day": [
+            213.68749999997604,
+            286.93750000000074,
+            289.25000000001864
+          ],
+          "internal_wall_us_per_day": [
+            160.439375,
+            235.429125,
+            237.991375
+          ],
+          "process_wall_us_per_day": [
+            219.4031875,
+            299.6419375,
+            295.906
+          ]
+        },
+        "medians": {
+          "cpu_us_per_day": 286.93750000000074,
+          "internal_wall_us_per_day": 235.429125,
+          "process_wall_us_per_day": 295.906
+        },
+        "counts": {
+          "carrier_calls": 714,
+          "accepted_trials": 125,
+          "rejected_trials": 113
+        },
+        "trial_cap_s": 3600,
+        "minimum_trials_per_day": 24,
+        "at_cap_work_floor": false
+      }
+    }
+  },
+  "frontiers": {
+    "tight": {
+      "one_day": [
+        "m10000-c3600",
+        "m100000-c900",
+        "m100000-c3600",
+        "m1000000-c900"
+      ],
+      "full_90day": []
+    },
+    "medium": {
+      "one_day": [
+        "m10000-c3600",
+        "m100000-c3600",
+        "m1000000-c900",
+        "m1000000-c3600"
+      ],
+      "full_90day": []
+    },
+    "coarse": {
+      "one_day": [
+        "m10000-c3600",
+        "m100000-c3600",
+        "m1000000-c900",
+        "m1000000-c3600"
+      ],
+      "full_90day": []
+    }
+  }
+}

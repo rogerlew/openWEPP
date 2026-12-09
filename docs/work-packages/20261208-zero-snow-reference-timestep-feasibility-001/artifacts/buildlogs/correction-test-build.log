@@ -1,0 +1,177 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error[E0308]: mismatched types
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:944:21
+    |
+944 |                     Some(&mut trace)
+    |                     ^^^^^^^^^^^^^^^^ expected `Tol`, found `Option<&mut Trace>`
+    |
+    = note: expected struct `Tol`
+                 found enum `Option<&mut Trace>`
+
+error[E0308]: mismatched types
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:946:21
+    |
+946 |                     None
+    |                     ^^^^ expected `Tol`, found `Option<_>`
+    |
+    = note: expected struct `Tol`
+                 found enum `Option<_>`
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:938:13
+    |
+938 |               chronology_day(
+    |  _____________^^^^^^^^^^^^^^-
+939 | |                 black_box(input),
+940 | |                 black_box(p),
+941 | |                 index as u32,
+942 | |                 tol,
+    | |                 --- expected `f64`, found `Tol`
+...   |
+947 | |                 },
+948 | |             )
+    | |_____________- argument #6 of type `Option<&mut Trace>` is missing
+    |
+note: function defined here
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:820:4
+    |
+820 | fn chronology_day(
+    |    ^^^^^^^^^^^^^^
+...
+824 |     cap: f64,
+    |     --------
+825 |     tol: Tol,
+826 |     mut trace: Option<&mut Trace>,
+    |     -----------------------------
+help: provide the argument
+    |
+938 ~             chronology_day(
+939 +                 black_box(input),
+940 +                 black_box(p),
+941 +                 index as u32,
+942 +                 /* f64 */,
+943 +                 if trace_failure {
+944 +                     Some(&mut trace)
+945 +                 } else {
+946 +                     None
+947 +                 },
+948 +                 /* Option<&mut Trace> */,
+949 +             )
+    |
+
+error[E0308]: mismatched types
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:956:21
+    |
+956 |                     Some(&mut trace)
+    |                     ^^^^^^^^^^^^^^^^ expected `Tol`, found `Option<&mut Trace>`
+    |
+    = note: expected struct `Tol`
+                 found enum `Option<&mut Trace>`
+
+error[E0308]: mismatched types
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:958:21
+    |
+958 |                     None
+    |                     ^^^^ expected `Tol`, found `Option<_>`
+    |
+    = note: expected struct `Tol`
+                 found enum `Option<_>`
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:950:13
+    |
+950 |               day(
+    |  _____________^^^-
+951 | |                 black_box(input),
+952 | |                 black_box(p),
+953 | |                 r,
+954 | |                 tol,
+    | |                 --- expected `f64`, found `Tol`
+...   |
+959 | |                 },
+960 | |             )
+    | |_____________- argument #6 of type `Option<&mut Trace>` is missing
+    |
+note: function defined here
+   --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:814:4
+    |
+814 | fn day(s: S, p: P, r: R, cap: f64, tol: Tol, trace: Option<&mut Trace>) -> Result<(S, C, A, O), E> {
+    |    ^^^                   --------            -------------------------
+help: provide the argument
+    |
+950 ~             day(
+951 +                 black_box(input),
+952 +                 black_box(p),
+953 +                 r,
+954 +                 /* f64 */,
+955 +                 if trace_failure {
+956 +                     Some(&mut trace)
+957 +                 } else {
+958 +                     None
+959 +                 },
+960 +                 /* Option<&mut Trace> */,
+961 +             )
+    |
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+    --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:1356:30
+     |
+1356 |         let (out, c, _, _) = day(s, p, R::Transition, Tol::new(1.).unwrap(), None).unwrap();
+     |                              ^^^                      --------------------- argument #4 of type `f64` is missing
+     |
+note: function defined here
+    --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:814:4
+     |
+ 814 | fn day(s: S, p: P, r: R, cap: f64, tol: Tol, trace: Option<&mut Trace>) -> Result<(S, C, A, O), E> {
+     |    ^^^                   --------
+help: provide the argument
+     |
+1356 |         let (out, c, _, _) = day(s, p, R::Transition, /* f64 */, Tol::new(1.).unwrap(), None).unwrap();
+     |                                                       ++++++++++
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+    --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:1366:13
+     |
+1366 |             day(free_s, free_p, R::SnowFree, Tol::new(1.).unwrap(), None).unwrap();
+     |             ^^^                              --------------------- argument #4 of type `f64` is missing
+     |
+note: function defined here
+    --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:814:4
+     |
+ 814 | fn day(s: S, p: P, r: R, cap: f64, tol: Tol, trace: Option<&mut Trace>) -> Result<(S, C, A, O), E> {
+     |    ^^^                   --------
+help: provide the argument
+     |
+1366 |             day(free_s, free_p, R::SnowFree, /* f64 */, Tol::new(1.).unwrap(), None).unwrap();
+     |                                              ++++++++++
+
+error[E0061]: this function takes 6 arguments but 5 arguments were supplied
+    --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:1378:38
+     |
+1378 |         let (_, cold_c, _, cold_o) = day(
+     |                                      ^^^
+...
+1382 |             Tol::new(1.).unwrap(),
+     |             --------------------- argument #4 of type `f64` is missing
+     |
+note: function defined here
+    --> docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs:814:4
+     |
+ 814 | fn day(s: S, p: P, r: R, cap: f64, tol: Tol, trace: Option<&mut Trace>) -> Result<(S, C, A, O), E> {
+     |    ^^^                   --------
+help: provide the argument
+     |
+1378 |         let (_, cold_c, _, cold_o) = day(
+ ...
+1381 |             R::PersistentSnow,
+1382 ~             /* f64 */,
+1383 ~             Tol::new(1.).unwrap(),
+     |
+
+error: aborting due to 9 previous errors
+
+Some errors have detailed explanations: E0061, E0308.
+For more information about an error, try `rustc --explain E0061`.

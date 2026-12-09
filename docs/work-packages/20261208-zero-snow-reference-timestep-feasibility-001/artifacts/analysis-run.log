@@ -1,0 +1,111 @@
+{
+  "frontiers": {
+    "tight": {
+      "one_day": [
+        "m10000-c3600",
+        "m100000-c900",
+        "m100000-c3600",
+        "m1000000-c900"
+      ],
+      "full_90day": []
+    },
+    "medium": {
+      "one_day": [
+        "m10000-c3600",
+        "m100000-c3600",
+        "m1000000-c900",
+        "m1000000-c3600"
+      ],
+      "full_90day": []
+    },
+    "coarse": {
+      "one_day": [
+        "m10000-c3600",
+        "m100000-c3600",
+        "m1000000-c900",
+        "m1000000-c3600"
+      ],
+      "full_90day": []
+    }
+  },
+  "reference_status": {
+    "snow_free": {
+      "r0-r1": "AVAILABLE",
+      "r1-r2": "AVAILABLE"
+    },
+    "persistent_snow": {
+      "r0-r1": "AVAILABLE",
+      "r1-r2": "AVAILABLE"
+    },
+    "transition": {
+      "r0-r1": "AVAILABLE",
+      "r1-r2": "AVAILABLE"
+    },
+    "chronology": {
+      "r0-r1": "UNAVAILABLE",
+      "r1-r2": "UNAVAILABLE"
+    }
+  },
+  "costs": {
+    "m10000-c60": {
+      "snow_free": 364.9999999999884,
+      "persistent_snow": 1255.6250000000011,
+      "transition": 1469.3124999999864
+    },
+    "m10000-c300": {
+      "snow_free": 112.00000000000055,
+      "persistent_snow": 474.6250000000063,
+      "transition": 1141.6250000000073
+    },
+    "m10000-c900": {
+      "snow_free": 92.43750000000007,
+      "persistent_snow": 369.4999999999948,
+      "transition": 946.0624999999951
+    },
+    "m10000-c3600": {
+      "snow_free": 62.37499999999993,
+      "persistent_snow": 342.31249999999716,
+      "transition": 1025.6250000000127
+    },
+    "m100000-c60": {
+      "snow_free": 378.6250000000213,
+      "persistent_snow": 1152.1874999999866,
+      "transition": 1077.0625000000102
+    },
+    "m100000-c300": {
+      "snow_free": 132.25000000000043,
+      "persistent_snow": 314.3750000000156,
+      "transition": 475.5624999999708
+    },
+    "m100000-c900": {
+      "snow_free": 77.37499999999065,
+      "persistent_snow": 233.24999999996265,
+      "transition": 433.1250000000455
+    },
+    "m100000-c3600": {
+      "snow_free": 62.874999999990024,
+      "persistent_snow": 171.4999999999911,
+      "transition": 489.6249999999935
+    },
+    "m1000000-c60": {
+      "snow_free": 390.00000000001967,
+      "persistent_snow": 1169.8750000000416,
+      "transition": 999.9374999999709
+    },
+    "m1000000-c300": {
+      "snow_free": 137.75000000001026,
+      "persistent_snow": 319.87499999996083,
+      "transition": 428.25000000002365
+    },
+    "m1000000-c900": {
+      "snow_free": 82.1874999999998,
+      "persistent_snow": 176.56250000001893,
+      "transition": 263.6874999999983
+    },
+    "m1000000-c3600": {
+      "snow_free": 64.43749999999993,
+      "persistent_snow": 122.37499999998013,
+      "transition": 286.93750000000074
+    }
+  }
+}

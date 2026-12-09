@@ -1,0 +1,9 @@
+wrong-failure-day: rejected
+domain-not-adaptive: rejected
+cli: rejected
+nonfinite-support: rejected
+wrong-cap: rejected
+reset-chronology: rejected
+missing-day: rejected
+false-completion: rejected
+PASS: real90day schema, synthetic original failure metadata,8 malformed/taxonomy cases under optimized Python

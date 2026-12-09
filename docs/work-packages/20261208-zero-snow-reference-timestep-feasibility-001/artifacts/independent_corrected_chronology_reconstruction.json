@@ -1,0 +1,30 @@
+{
+  "verdict": "PASS",
+  "completed_days": 90,
+  "maximum_abs_residuals": {
+    "mass_kg_m2": 7.2524208860613726e-12,
+    "source_mass_increment_kg_m2": 1.3502718908264821e-13,
+    "source_heat_increment_j_m2": 2.102911622614556e-09,
+    "prescribed_heat_increment_j_m2": 5.820475053042173e-07,
+    "system_energy_j_m2": 1.7039361409842968e-05,
+    "soil_ledger_j_m2": 2.685701474547386e-06,
+    "phase_kg_m2": 8.345436971687881e-13,
+    "gross_liquid_kg_m2": 2.6645352591003757e-15
+  },
+  "terminal": {
+    "snow": 0.002238674999999345,
+    "litter_ice": 0.8755213249927247,
+    "litter_liquid": 0.0,
+    "source_mass": 0.07775999999972436,
+    "source_heat_j_m2": -818.8127999991004,
+    "external_heat_j_m2": -818.8128163776322,
+    "soil_heat_j_m2": -157.48419813936232
+  },
+  "events": {
+    "creation_boundaries": 139835,
+    "exhaustion_boundaries": 139835,
+    "retained_records": 387,
+    "omitted_records": 279283,
+    "truncated_days": 6
+  }
+}

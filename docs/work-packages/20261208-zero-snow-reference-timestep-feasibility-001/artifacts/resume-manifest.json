@@ -1,0 +1,68 @@
+{
+  "scope": "One parser-only continuation; no source/binary/protocol/input change and no rerun of cells0-3",
+  "prefix_count": 4,
+  "files": [
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-000.json",
+      "live_path": "artifacts/results/cell-000.json",
+      "sha256": "4ccbd36d7c265b66545270bedf9d33393d318449172c1ce1dbb40d8aac99e596"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-000.stdout",
+      "live_path": "artifacts/results/cell-000.stdout",
+      "sha256": "9b963769e2090481ea5d5b83e33d983c0b53e01cfb5b166bca41c943e52ffb1d"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-000.stderr",
+      "live_path": "artifacts/results/cell-000.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-001.json",
+      "live_path": "artifacts/results/cell-001.json",
+      "sha256": "ba07399e0f0f65b67c5b136764347601ce72ee237623235d089f38182c0d8ad7"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-001.stdout",
+      "live_path": "artifacts/results/cell-001.stdout",
+      "sha256": "907eceef13e7b1e946039a40a22ba714011d282c997189f09582b74e9b01a934"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-001.stderr",
+      "live_path": "artifacts/results/cell-001.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-002.json",
+      "live_path": "artifacts/results/cell-002.json",
+      "sha256": "b61cabc42bb252cf0666f39d9d275948b6ec7c7a9a8c1f7931338331f08c8ea9"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-002.stdout",
+      "live_path": "artifacts/results/cell-002.stdout",
+      "sha256": "52cf0ac8f9dead03bdad29f0aa52b81dffa11e43e57e77d7af67fb96c8baa973"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-002.stderr",
+      "live_path": "artifacts/results/cell-002.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-003.json",
+      "live_path": "artifacts/results/cell-003.json",
+      "sha256": "0af9a4b2679e222592177ae526cf682a784218df0eb4f0417c4bf395b1867b80"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-003.stdout",
+      "live_path": "artifacts/results/cell-003.stdout",
+      "sha256": "f2117e1992ca9cd280996bb411800c9aa2c9bcb37944e9c87f5064356d2de1f3"
+    },
+    {
+      "archive_path": "artifacts/first-parser-failure/results/cell-003.stderr",
+      "live_path": "artifacts/results/cell-003.stderr",
+      "sha256": "a5e5325ce1f300613073a5582071dc0028e99992cb20f666e465907fb383e54a"
+    }
+  ],
+  "old_custody": "artifacts/first-parser-failure/custody.json",
+  "first_unexecuted_cell": 4
+}

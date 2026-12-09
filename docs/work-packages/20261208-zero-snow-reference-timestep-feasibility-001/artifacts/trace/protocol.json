@@ -1,0 +1,11 @@
+{
+  "identity": "zero-snow-minimum-step-bounded-trace-v1",
+  "source": "artifacts/trace/trace_source.rs",
+  "binary": "artifacts/trace/trace_binary",
+  "command": "artifacts/trace/trace_binary --regime chronology --iterations 90 --multiplier 1 --trace-failure",
+  "fixture": "frozen inherited 90-day carried chronology; scale=1; maximum support=60 s",
+  "flags": ["--edition=2021", "-C opt-level=3", "-C codegen-units=1", "-C debuginfo=0", "-C overflow-checks=on", "-D warnings", "--cfg cost_observations"],
+  "trace": "stderr only on typed failure; bounded ring of the final 12 full-vs-two-half trials; includes state, history, cumulative external/source ledgers, and normalized admission operands",
+  "controls": "snow_free, persistent_snow, transition; one scale-1 day each",
+  "status": "frozen before focused reproduction"
+}
