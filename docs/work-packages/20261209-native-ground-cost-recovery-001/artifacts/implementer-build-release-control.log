@@ -1,0 +1,9 @@
+   Compiling zmij v1.0.21
+   Compiling serde_core v1.0.228
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.0
+   Compiling itoa v1.0.18
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/prototype)
+   Compiling native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate)
+    Finished `release` profile [optimized] target(s) in 4.82s

@@ -1,0 +1,9 @@
+    Checking serde_core v1.0.228
+    Checking zmij v1.0.21
+    Checking memchr v2.8.0
+    Checking itoa v1.0.18
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/prototype)
+    Checking serde_json v1.0.157
+    Checking native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.82s

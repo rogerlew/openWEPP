@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "status": "FROZEN_PREMEASUREMENT",
+  "scope": "unchanged NG-JM-EXP-001 diagnostic accounting; no scientific qualification",
+  "files": {
+    "Cargo.lock": "b8fdf87926f7f80fce13c00cb6b3c22e38a05930eab418cfd69edde04676a5d0",
+    "crates/openwepp-unit-boundary/Cargo.toml": "f9c95eca8b9d5888cb6220258392d279329194916513173b0746522ecad96610",
+    "crates/openwepp-unit-boundary/src/lib.rs": "7db71c0a069cbd1a1e393c61cf0b4a9ea76349c75029f104a738f9cb66f33064",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/native-ground-control/native-ground-joint-campaign": "754284ea9b0bb32b3ae5c619217ddfeb81b3f477838e2e03e1ca8289f8511107",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/native-ground-diagnostics/native-ground-joint-campaign": "9c267eb9b7cdff61b24e038eee1b41c5981241131c1a5fdab4818c7744ed61a0",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/inputs/candidate-protocol.json": "e731cac53e373b800c151fe43a43cb095c2002ca927f4a8c319c6e6da57c595f",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/inputs/retrospective.json": "4178c47564dfe5e06d66c9935048fe9a3ae61398d8cb3dd10f21c6a7a7f6a6e4",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/prototype/Cargo.lock": "1e0aa90e6f2cc04ff9c5a3e60bbf1d28bd3619902eba7faaa6f3244f0763211f",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/prototype/Cargo.toml": "e32d0293895033a57aab42696f959e934ca7cc2f0ec4872b9e5f436a0a2045f4",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/prototype/src/lib.rs": "9cd64b9e86a5027bdc2460537e259c2ceebe31f9c4e6758b806e72c139324078",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/Cargo.lock": "6fea0e70d5a0c5e9b490bb602ef5f28dcf97c5980c1f494e7edfd22de67f9d04",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/Cargo.toml": "384801fdae7b0647a1daf0ce9b52e23d00736cd0070e4aaa2502218ba70a821e",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs": "0056b465a24d398fed48dc0aa1ebcdc55b0a34cfeea1bc31511535a2f98d200b",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/joint.rs": "168c2a93284da3983a40f364f4379a7d2e61216df1897bd8cb175cca9d2527ad",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/native_ground_campaign.rs": "04280dd28438ac2f8685dd280298b228b63b66fafbff322dc8c3266391f35aa6",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/native_ground_joint.rs": "5002b2af2556bb63c7b177edcf801eefbab8489a9a23db29dd95ba0b5a301060",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/runner_native_ground_joint.rs": "3a955d39d295d807be4e3742494151bb5070227a054941a328d0629b34b61454",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/tools/analyze_trace.py": "21a1c29373bfab0d1a8ec78c57e58f4709e2697e7999cad60c411c6827d76649",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/tools/check_accounting.py": "fe4f3ec5ed566e72bb7bb4b966ecffb3c64b7b61ffb9fd350f0e2dbd7b5b7f00",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/tools/run_accounting.py": "7f9bb1795cc6a53cb84cdab9ab5e16be1ead0a0bbc626d1f75acae9be22b6b4c",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-correctness.jsonl.gz": "9f8fa5a7417002999f96e96c5e53536c22597ef55f09bca11fb055a4efe59ae7",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-correctness.run.json": "f3dcf595737ba60e8d3149699dcf89e81776f7619cef374764c2a07b0f9b5c9c",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-timing-summary.json": "4024b67210782087086f398c67c0c2adb2d40929d406ce4b2b9c25689f7dff77",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/candidate-protocol.json": "e731cac53e373b800c151fe43a43cb095c2002ca927f4a8c319c6e6da57c595f",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/freeze.json": "230d1fff0349beadf5eed22a28822cb37512dfb0445bd730449607a4aad42277",
+    "tools/dev/nix-toolchain/flake.lock": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6",
+    "tools/dev/nix-toolchain/flake.nix": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+  },
+  "runs": {
+    "control": [
+      "native-ground-control/native-ground-joint-campaign",
+      "correctness"
+    ],
+    "instrumented": [
+      "native-ground-diagnostics/native-ground-joint-campaign",
+      "correctness"
+    ],
+    "accounting": [
+      "native-ground-diagnostics/native-ground-joint-campaign",
+      "diagnostics"
+    ]
+  }
+}

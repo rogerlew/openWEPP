@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "checks": [
+    "valid partial-prefix accounting",
+    "inflated accepted count rejected",
+    "negative cancelling class rejected",
+    "noninteger total rejected"
+  ]
+}

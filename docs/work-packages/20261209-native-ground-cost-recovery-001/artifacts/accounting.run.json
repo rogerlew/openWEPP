@@ -1,0 +1,13 @@
+{
+  "mode": "accounting",
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/native-ground-diagnostics/native-ground-joint-campaign",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/candidate-protocol.json",
+    "diagnostics"
+  ],
+  "exit_code": 0,
+  "freeze_sha256": "b365d3cd2424fe9a803db05696691a85ea4cd730a77a842e6ed645474b6be5eb",
+  "raw_sha256": "5f9cd0ccc26d1abb089b7536c0627b7d48cbcace69cc562617560848b9d52a6b",
+  "raw_bytes": 8485,
+  "postrun_identity_failure": null
+}

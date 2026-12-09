@@ -1,0 +1,150 @@
+{
+  "scope": "retained committed prefixes only; rejected work and failed interval attempts absent; no new trajectory or CPU measurement",
+  "raw_sha256": "f3032b7ebf0171eab336ab2afefc198a652d015fd48bf63534f4f1c8b61b3684",
+  "cases": {
+    "dry_warm": {
+      "terminal_status": "TYPED_FAILURE",
+      "completed_hours": 67,
+      "accepted_steps_in_committed_prefix": 3088,
+      "observed_events": 0,
+      "minimum_accepted_step_s": 2.144368026048596,
+      "steps_below_threshold_s": {
+        "1e-06": 0,
+        "0.001": 0,
+        "1.0": 0,
+        "10.0": 5
+      },
+      "most_steps_per_hour": [
+        [
+          1,
+          51
+        ],
+        [
+          4,
+          50
+        ],
+        [
+          18,
+          50
+        ],
+        [
+          20,
+          50
+        ],
+        [
+          26,
+          50
+        ]
+      ]
+    },
+    "wet_warm": {
+      "terminal_status": "SUCCESS",
+      "completed_hours": 168,
+      "accepted_steps_in_committed_prefix": 4470,
+      "observed_events": 0,
+      "minimum_accepted_step_s": 1.6781896542606765e-09,
+      "steps_below_threshold_s": {
+        "1e-06": 21,
+        "0.001": 54,
+        "1.0": 141,
+        "10.0": 176
+      },
+      "most_steps_per_hour": [
+        [
+          40,
+          60
+        ],
+        [
+          64,
+          58
+        ],
+        [
+          16,
+          40
+        ],
+        [
+          2,
+          38
+        ],
+        [
+          160,
+          38
+        ]
+      ],
+      "accepted_steps_per_complete_day": 638.5714285714286,
+      "generous_post_et_budget_ns_per_accepted_step": 391.49888143176736
+    },
+    "frozen_ground": {
+      "terminal_status": "SUCCESS",
+      "completed_hours": 168,
+      "accepted_steps_in_committed_prefix": 5772,
+      "observed_events": 0,
+      "minimum_accepted_step_s": 1.607561794403904e-09,
+      "steps_below_threshold_s": {
+        "1e-06": 28,
+        "0.001": 58,
+        "1.0": 112,
+        "10.0": 142
+      },
+      "most_steps_per_hour": [
+        [
+          137,
+          82
+        ],
+        [
+          65,
+          75
+        ],
+        [
+          113,
+          49
+        ],
+        [
+          89,
+          46
+        ],
+        [
+          1,
+          45
+        ]
+      ],
+      "accepted_steps_per_complete_day": 824.5714285714286,
+      "generous_post_et_budget_ns_per_accepted_step": 606.3756063756064
+    },
+    "freeze_thaw": {
+      "terminal_status": "TYPED_FAILURE",
+      "completed_hours": 7,
+      "accepted_steps_in_committed_prefix": 279,
+      "observed_events": 0,
+      "minimum_accepted_step_s": 3.5311310159250766,
+      "steps_below_threshold_s": {
+        "1e-06": 0,
+        "0.001": 0,
+        "1.0": 0,
+        "10.0": 7
+      },
+      "most_steps_per_hour": [
+        [
+          1,
+          50
+        ],
+        [
+          2,
+          45
+        ],
+        [
+          4,
+          39
+        ],
+        [
+          3,
+          38
+        ],
+        [
+          5,
+          38
+        ]
+      ]
+    }
+  }
+}

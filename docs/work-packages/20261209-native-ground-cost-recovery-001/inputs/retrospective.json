@@ -1,0 +1,10 @@
+{
+  "source_commit": "ec64e9471",
+  "raw_path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-correctness.jsonl.gz",
+  "raw_uncompressed_sha256": "f3032b7ebf0171eab336ab2afefc198a652d015fd48bf63534f4f1c8b61b3684",
+  "files": {
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/freeze.json": "230d1fff0349beadf5eed22a28822cb37512dfb0445bd730449607a4aad42277",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-correctness.run.json": "f3dcf595737ba60e8d3149699dcf89e81776f7619cef374764c2a07b0f9b5c9c",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-timing-summary.json": "4024b67210782087086f398c67c0c2adb2d40929d406ce4b2b9c25689f7dff77"
+  }
+}

@@ -1,0 +1,168 @@
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/native_ground_campaign.rs:412:
+         let initial = match seed(protocol, case, &params) {
+             Ok(state) => state,
+             Err(HarnessError::Native(error)) => {
+-                emit(&json!({"record_kind":"diagnostic_accounting","schema_version":1,"execution_mode":"diagnostics_trace_off","trace_enabled":false,"case_id":case_id,"status":"TYPED_FAILURE","completed_s":0.0,"completed_intervals":0,"failed_interval_work":false,"failure":{"code":error.code(),"message":error.to_string(),"stage":"initialization","rollback_equal":true},"diagnostics":native_ground_diagnostics_snapshot()}))?;
++                emit(
++                    &json!({"record_kind":"diagnostic_accounting","schema_version":1,"execution_mode":"diagnostics_trace_off","trace_enabled":false,"case_id":case_id,"status":"TYPED_FAILURE","completed_s":0.0,"completed_intervals":0,"failed_interval_work":false,"failure":{"code":error.code(),"message":error.to_string(),"stage":"initialization","rollback_equal":true},"diagnostics":native_ground_diagnostics_snapshot()}),
++                )?;
+                 continue;
+             }
+             Err(error) => return Err(error),
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/native_ground_campaign.rs:419:
+         };
+         let calls = requests(protocol, case, false)?;
+         let setting = &array(protocol, "profiles")?[0];
+-        let mut consumer = NativeGroundConsumer::new_with_profile(params.clone(), initial, profile(setting)?)?;
++        let mut consumer =
++            NativeGroundConsumer::new_with_profile(params.clone(), initial, profile(setting)?)?;
+         let mut completed_s = 0.0;
+         let mut completed_intervals = 0_u64;
+         let mut failure = Value::Null;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/native_ground_campaign.rs:436:
+                 }
+             }
+         }
+-        emit(&json!({"record_kind":"diagnostic_accounting","schema_version":1,"execution_mode":"diagnostics_trace_off","trace_enabled":false,"case_id":case_id,"status":if failure.is_null(){"SUCCESS"}else{"TYPED_FAILURE"},"completed_s":completed_s,"completed_intervals":completed_intervals,"failed_interval_work":!failure.is_null(),"failure":failure,"diagnostics":native_ground_diagnostics_snapshot()}))?;
++        emit(
++            &json!({"record_kind":"diagnostic_accounting","schema_version":1,"execution_mode":"diagnostics_trace_off","trace_enabled":false,"case_id":case_id,"status":if failure.is_null(){"SUCCESS"}else{"TYPED_FAILURE"},"completed_s":completed_s,"completed_intervals":completed_intervals,"failed_interval_work":!failure.is_null(),"failure":failure,"diagnostics":native_ground_diagnostics_snapshot()}),
++        )?;
+     }
+     Ok(())
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/native_ground_campaign.rs:473:
+     let args: Vec<_> = std::env::args().collect();
+     if args.len() != 3 {
+         return Err(HarnessError::Input(
+-            "usage: native-ground-joint-campaign PROTOCOL.json correctness|timing|diagnostics".into(),
++            "usage: native-ground-joint-campaign PROTOCOL.json correctness|timing|diagnostics"
++                .into(),
+         ));
+     }
+     let protocol: Value = serde_json::from_slice(&fs::read(&args[1])?)?;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:106:
+     impl Scope {
+         pub(crate) fn enter(category: Category) -> Self {
+             STATE.with(|state| state.borrow_mut().totals[category.index()].calls += 1);
+-            Self { category, started: Instant::now() }
++            Self {
++                category,
++                started: Instant::now(),
++            }
+         }
+     }
+     impl Drop for Scope {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:113:
+         fn drop(&mut self) {
+             let elapsed = self.started.elapsed().as_nanos();
+-            STATE.with(|state| state.borrow_mut().totals[self.category.index()].inclusive_wall_ns += elapsed);
++            STATE.with(|state| {
++                state.borrow_mut().totals[self.category.index()].inclusive_wall_ns += elapsed
++            });
+         }
+     }
+-    pub(crate) fn reset() { STATE.with(|state| *state.borrow_mut() = State::default()); }
++    pub(crate) fn reset() {
++        STATE.with(|state| *state.borrow_mut() = State::default());
++    }
+     pub(crate) fn events(count: usize) {
+         STATE.with(|state| state.borrow_mut().events += u64::try_from(count).unwrap_or(u64::MAX));
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:122:
+-    pub(crate) fn replay() { STATE.with(|state| state.borrow_mut().replays += 1); }
+-    pub(crate) fn accepted_step() { STATE.with(|state| state.borrow_mut().accepted_steps += 1); }
++    pub(crate) fn replay() {
++        STATE.with(|state| state.borrow_mut().replays += 1);
++    }
++    pub(crate) fn accepted_step() {
++        STATE.with(|state| state.borrow_mut().accepted_steps += 1);
++    }
+     fn support(state: &mut State, support_s: f64) {
+         if support_s.is_finite() && support_s >= 0.0 {
+-            state.min_attempted_support_s = Some(state.min_attempted_support_s.map_or(support_s, |old| old.min(support_s)));
++            state.min_attempted_support_s = Some(
++                state
++                    .min_attempted_support_s
++                    .map_or(support_s, |old| old.min(support_s)),
++            );
+         }
+     }
+-    pub(crate) fn attempted_support(support_s: f64) { STATE.with(|state| support(&mut state.borrow_mut(), support_s)); }
++    pub(crate) fn attempted_support(support_s: f64) {
++        STATE.with(|state| support(&mut state.borrow_mut(), support_s));
++    }
+     pub(crate) fn inverse_evaluations(evaluations: u8) {
+         STATE.with(|state| state.borrow_mut().inverse_evaluations += u64::from(evaluations));
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:151:
+     pub(crate) fn root_failure(context: &'static str, subtype: &'static str) {
+         STATE.with(|state| {
+             let mut state = state.borrow_mut();
+-            if state.root_failure.is_none() { state.root_failure = Some(format!("{context}:{subtype}")); }
++            if state.root_failure.is_none() {
++                state.root_failure = Some(format!("{context}:{subtype}"));
++            }
+         });
+     }
+     pub(crate) fn snapshot_json() -> serde_json::Value {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:184:
+         #[test]
+         fn nesting_counts_and_reset_are_observable() {
+             reset();
+-            { let _outer = Scope::enter(Category::Advance); { let _inner = Scope::enter(Category::Probe); } }
++            {
++                let _outer = Scope::enter(Category::Advance);
++                {
++                    let _inner = Scope::enter(Category::Probe);
++                }
++            }
+             let snapshot = snapshot_json();
+             let categories = snapshot["categories"].as_array().unwrap();
+             let advance = categories.iter().find(|x| x["name"] == "advance").unwrap();
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:191:
+             let probe = categories.iter().find(|x| x["name"] == "probe").unwrap();
+             assert_eq!(advance["calls"], 1);
+             assert_eq!(probe["calls"], 1);
+-            assert!(advance["inclusive_wall_ns"].as_u64().unwrap() >= probe["inclusive_wall_ns"].as_u64().unwrap());
++            assert!(
++                advance["inclusive_wall_ns"].as_u64().unwrap()
++                    >= probe["inclusive_wall_ns"].as_u64().unwrap()
++            );
+             reset();
+             assert_eq!(snapshot_json()["categories"][0]["calls"], 0);
+         }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:204:
+ #[cfg(not(feature = "diagnostics"))]
+ #[allow(dead_code)]
+ pub(crate) enum Category {
+-    Advance, Probe, Proposal, Project, Rhs, Cfl, DenseDomain, PhaseTotals,
+-    Events, Replay, FullLte, SoilInverse, Closure,
++    Advance,
++    Probe,
++    Proposal,
++    Project,
++    Rhs,
++    Cfl,
++    DenseDomain,
++    PhaseTotals,
++    Events,
++    Replay,
++    FullLte,
++    SoilInverse,
++    Closure,
+ }
+ 
+ #[cfg(not(feature = "diagnostics"))]
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-cost-recovery-001/source/candidate/diagnostics.rs:212:
+ #[allow(dead_code)]
+ pub(crate) struct Scope;
+ #[cfg(not(feature = "diagnostics"))]
+-impl Scope { pub(crate) fn enter(_: Category) -> Self { Self } }
++impl Scope {
++    pub(crate) fn enter(_: Category) -> Self {
++        Self
++    }
++}
+ #[cfg(not(feature = "diagnostics"))]
+ #[allow(dead_code)]
+ pub(crate) fn reset() {}

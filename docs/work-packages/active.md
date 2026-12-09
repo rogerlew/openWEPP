@@ -6,6 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Native ground cost recovery decision | [reviewed cost-accounting decision](20261209-native-ground-cost-recovery-001/package.md) | Exact replay preserved; no credible implementation-only cost recovery established. Cost-first numerical design remains a separate direction. |
 | Native ground joint numerical-method feasibility | [negative feasibility study](20261209-native-ground-joint-method-feasibility-001/package.md) | Candidate misses production cost; two cases incomplete and independent reconstruction fails. No default activation. |
 | Native ground method cost feasibility | [reviewed method-cost study](20261209-native-ground-method-cost-feasibility-001/package.md) | Isolated unchanged-method cost attribution and feasibility decision; no default activation or replacement solver implementation. |
 | Native coupled consumer admission | [reviewed consumer and cost study](20261208-native-coupled-consumer-admission-001/package.md) | Canonical continuous-cover/numerical admission and first typed coupled native consumer; default activation remains separate. |

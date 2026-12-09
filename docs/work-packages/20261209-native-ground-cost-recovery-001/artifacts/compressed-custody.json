@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "files": [
+    {
+      "mode": "control",
+      "original_bytes": 59987135,
+      "compressed_bytes": 6812618,
+      "original_sha256": "f3032b7ebf0171eab336ab2afefc198a652d015fd48bf63534f4f1c8b61b3684",
+      "compressed_sha256": "c7e42a1d72f8307724f6114cb7713b27f4fc84cc603dbf7e56d2facdd96c8408"
+    },
+    {
+      "mode": "instrumented",
+      "original_bytes": 59987135,
+      "compressed_bytes": 6812618,
+      "original_sha256": "f3032b7ebf0171eab336ab2afefc198a652d015fd48bf63534f4f1c8b61b3684",
+      "compressed_sha256": "c7e42a1d72f8307724f6114cb7713b27f4fc84cc603dbf7e56d2facdd96c8408"
+    }
+  ]
+}

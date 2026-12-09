@@ -1,0 +1,10 @@
+[package]
+name = "native-ground-joint-method-prototype"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+# Deliberately standalone: this package is not a root-workspace member and has
+# no dependencies beyond the root-pinned Rust toolchain.
+[workspace]

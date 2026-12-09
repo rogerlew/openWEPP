@@ -1,0 +1,44 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests native_ground_joint.rs (/workdir/.cache/openwepp/native-ground-cost-recovery-20261209/debug/deps/native_ground_joint_candidate-d81613caf7592a41)
+
+running 37 tests
+test joint::tests::capacity_tangent_contact_is_not_outward_overflow ... ok
+test joint::tests::dense_capacity_is_physical_but_stage_capacity_is_support ... ok
+test joint::tests::dense_interior_return_is_visible_with_equal_endpoints ... ok
+test joint::tests::dense_reversal_counts_both_litter_and_soil_directions ... ok
+test joint::tests::group_membership_uses_first_time_without_transitive_chaining ... ok
+test joint::tests::group_priority_is_not_input_order ... ok
+test joint::tests::event_screen_retains_empty_endpoint_excursion_and_tangent_but_not_dry_roots ... ok
+test joint::tests::fsal_cached_rhs_rechecks_new_support_and_preserves_receipts ... ok
+test joint::tests::onset_range_includes_exact_lower_boundary ... ok
+test joint::tests::tiny_positive_soil_mass_has_no_out_of_domain_onset_overflow ... ok
+test runner_native_ground_joint::tests::constructor_rejects_invalid_caloric_seed ... ok
+test runner_native_ground_joint::tests::profile_constructor_rejects_looser_than_practical_admission ... ok
+test runner_native_ground_joint::tests::batch_failure_rolls_back_state_identity_and_replay_history ... ok
+test runner_native_ground_joint::tests::negative_matrix_capacity_without_receiver_is_atomic ... ok
+test runner_native_ground_joint::tests::committed_state_persists_across_contiguous_requests ... ok
+test tests::aggregate_face_and_soil_mass_poison_are_rejected ... ok
+test tests::all_layer_cfl_selects_thin_deep_layer ... ok
+test tests::cold_three_layer_inverse_requires_width_and_residual ... ok
+test tests::equal_and_opposite_owner_error_is_not_hidden_by_system_total ... ok
+test runner_native_ground_joint::tests::replay_gap_and_provider_changes_are_rejected_without_mutation ... ok
+test tests::equal_temperature_conduction_is_zero ... ok
+test joint::tests::group_replay_completes_below_equal_and_above_window_cases ... ok
+test tests::finite_subnormal_wind_underflow_is_numerical_not_unsupported ... ok
+test tests::invalid_pretrial_state_fails_before_mutation ... ok
+test tests::lte_rejects_soil_phase_difference_when_total_water_and_enthalpy_match ... ok
+test tests::external_canopy_provenance_is_required_and_uses_real_boundary ... ok
+test joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support ... ok
+test tests::mass_temperature_seed_and_phase_projection_use_canonical_calorics ... ok
+test tests::mixed_litter_interval_assigns_liquid_then_ice ... ok
+test tests::outward_thermal_boundary_tendency_is_hard_and_preserves_state ... ok
+test tests::poisoned_paired_top_face_fails_before_system_cancellation ... ok
+test tests::simultaneous_soil_crossings_retain_each_layer_identity ... ok
+test joint::tests::integrated_proposal_obeys_tableau_order_and_component_quadrature ... ok
+test tests::zero_start_stationary_dry_ground_has_no_zero_time_event_loop ... ok
+test runner_native_ground_joint::tests::negative_matrix_atomic_batches_discard_state_lineage_and_traces ... ok
+test tests::advance_localizes_one_real_melt_start_and_completes_support ... ok
+test tests::protocol_dry_first_interval_completes_with_trace_equivalence ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
