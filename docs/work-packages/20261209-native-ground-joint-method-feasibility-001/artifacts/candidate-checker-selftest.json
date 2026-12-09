@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "checks": [
+    "interior return roots",
+    "closely spaced roots",
+    "gross reversal",
+    "four-stage physical reconstruction",
+    "perturbed face rejected",
+    "perturbed physical receipt rejected",
+    "altered stage/post/vapor/gross rejected",
+    "low receipt LTE rejected",
+    "interval receipt sum rejected",
+    "dense interior capacity/thermal rejected",
+    "event time rejected"
+  ]
+}

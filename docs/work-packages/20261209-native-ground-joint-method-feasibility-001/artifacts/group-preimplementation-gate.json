@@ -1,0 +1,10 @@
+{
+  "status": "EXPECTED_RED",
+  "non_group_tests_passed": 16,
+  "group_tests_failed": 4,
+  "files": {
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/group-preimplementation-joint.rs": "fa6b56e7b996d6598758ef329a83f9d97e3cd34261f42005f12770531d1c21f7",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "9e69f078112c5b2602a1af29edb047a364066c186b0bdb16d692ca67ecd906a1",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/group-red-final.log": "a38a9a2cdf57a550c98819161209929073cfce85a06336c5e6a80e6201642d4e"
+  }
+}

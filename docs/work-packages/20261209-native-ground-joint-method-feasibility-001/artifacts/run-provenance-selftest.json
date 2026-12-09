@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "bound control",
+    "lossless compressed raw matches original byte identity",
+    "raw/source/protocol/executable/freeze drift rejected",
+    "alternate valid freeze rejected",
+    "omitted candidate implementation rejected"
+  ]
+}

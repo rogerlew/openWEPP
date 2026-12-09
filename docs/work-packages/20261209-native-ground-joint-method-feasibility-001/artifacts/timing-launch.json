@@ -1,0 +1,15 @@
+{
+  "mode": "timing",
+  "argv": [
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/native-ground-joint-campaign",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/candidate-protocol.json",
+    "timing"
+  ],
+  "exit_code": 0,
+  "freeze_path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/freeze.json",
+  "freeze_sha256": "230d1fff0349beadf5eed22a28822cb37512dfb0445bd730449607a4aad42277",
+  "raw_path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-timing.jsonl",
+  "raw_sha256": "071e3c14fa97ed0e3e629a054c8a41c26ae732c31ab9c4f68cd0a16bef683e13",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "postrun_identity_failure": null
+}

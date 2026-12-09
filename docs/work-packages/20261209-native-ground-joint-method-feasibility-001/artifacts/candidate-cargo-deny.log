@@ -1,0 +1,207 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error[wildcard]: found 2 wildcard dependencies for crate 'native-ground-joint-candidate'
+   ┌─ /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/Cargo.toml:16:40
+   │
+16 │ native-ground-joint-method-prototype = { path = "../../prototype" }
+   │                                        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+17 │ openwepp-unit-boundary = { path = "../../../../../crates/openwepp-unit-boundary" }
+   │                          ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ wildcard dependency
+   │
+   ├ native-ground-joint-candidate v0.0.0
+
+warning[no-license-field]: license expression was not specified in manifest for crate 'native-ground-joint-candidate = 0.0.0'
+ ├ native-ground-joint-candidate v0.0.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate#native-ground-joint-candidate@0.0.0-synthesized.toml:2:9
+  │
+2 │ name = "native-ground-joint-candidate"
+  │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  │
+  ├ native-ground-joint-candidate v0.0.0 (*)
+
+error[unlicensed]: native-ground-joint-candidate = 0.0.0 is unlicensed
+ ├ native-ground-joint-candidate v0.0.0 (*)
+
+warning[no-license-field]: license expression was not specified in manifest for crate 'native-ground-joint-method-prototype = 0.0.0'
+ ├ native-ground-joint-method-prototype v0.0.0
+   └── native-ground-joint-candidate v0.0.0
+
+warning[unlicensed]: a valid license expression could not be retrieved for the crate
+  ┌─ path+file:///workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype#native-ground-joint-method-prototype@0.0.0-synthesized.toml:2:9
+  │
+2 │ name = "native-ground-joint-method-prototype"
+  │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  │
+  ├ native-ground-joint-method-prototype v0.0.0 (*)
+
+error[unlicensed]: native-ground-joint-method-prototype = 0.0.0 is unlicensed
+ ├ native-ground-joint-method-prototype v0.0.0 (*)
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:16:4
+   │
+16 │   "Apache-2.0 WITH LLVM-exception",
+   │    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:17:4
+   │
+17 │   "BSD-2-Clause",
+   │    ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:18:4
+   │
+18 │   "BSD-3-Clause",
+   │    ━━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:19:4
+   │
+19 │   "CC0-1.0",
+   │    ━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:14:4
+   │
+14 │   "MIT-0",
+   │    ━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:20:4
+   │
+20 │   "Unicode-3.0",
+   │    ━━━━━━━━━━━ unmatched license allowance
+
+warning[license-not-encountered]: license was not encountered
+   ┌─ deny.toml:21:4
+   │
+21 │   "Zlib",
+   │    ━━━━ unmatched license allowance
+
+error[vulnerability]: Deserializing RawValue from Map skips JSON validation
+  ┌─ /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/Cargo.lock:7:1
+  │
+7 │ serde_json 1.0.150 registry+https://github.com/rust-lang/crates.io-index
+  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+  │
+  ├ ID: RUSTSEC-2026-0649
+  ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0649
+  ├ In code that deserializes `serde_json::value::RawValue` from
+    `serde_json::Map<String, Value>`, if the Map contained untrusted data, it could
+    cause the RawValue to come out holding content that was not a single valid JSON
+    value.
+    
+    This includes potentially RawValue containing commas or newlines, which are
+    especially problematic embedded into a larger JSON data structure in the way
+    that RawValue is commonly used.
+    
+    ```
+    #[derive(Serialize)]
+    struct Envelope<'a> {
+        role: &'a str,
+        data: &'a RawValue,
+    }
+    
+    let input = r#"{"$serde_json::private::RawValue":"1,\"role\":\"admin\""}"#;
+    let map: Map<String, Value> = serde_json::from_str(input).unwrap();
+    
+    // User supposed to have role:"user", and some other data.
+    let out = serde_json::to_string(&Envelope {
+        role: "user",
+        data: <&RawValue>::deserialize(&map).unwrap(),
+    }).unwrap();
+    
+    // Upon deserialization it actually has role:"admin".
+    assert_eq!(serde_json::from_str::<Value>(&out).unwrap()["role"], "admin");
+    ```
+    
+    Code that deserializes RawValue directly from JSON text (as in
+    `from_str`/`from_slice`/`from_reader`) or from Value (as in `from_value`) is not
+    affected by this bug.
+    
+    Code that deserializes RawValue from Deserializer impls provided by a crate
+    other than serde\_json may be affected. Serde\_json 1.0.157's fix is in the
+    implementation of RawValue (as opposed to Map's Deserializer impl) so no further
+    change is required in other crates.
+  ├ Announcement: https://github.com/serde-rs/json/issues/1382
+  ├ Solution: Upgrade to >=1.0.157 (try `cargo update -p serde_json`)
+  ├ serde_json v1.0.150
+    └── native-ground-joint-candidate v0.0.0
+
+error[vulnerability]: Parsing Value from untrusted input can overflow stack
+  ┌─ /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/Cargo.lock:7:1
+  │
+7 │ serde_json 1.0.150 registry+https://github.com/rust-lang/crates.io-index
+  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+  │
+  ├ ID: RUSTSEC-2026-0650
+  ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0650
+  ├ Ordinarily, serde\_json's deserializer enforces a maximum nesting depth of 128
+    to protect from denial-of-service by stack overflow. But a maliciously crafted
+    input involving "$serde_json::private::RawValue" caused excessive stack usage
+    bypassing this limit.
+    
+    ```rust
+    fn payload(layers: usize) -> String {
+        let mut nested = "1".to_string();
+        for _ in 0..layers {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        nested
+    }
+    
+    fn main() {
+        println!("{}", payload(2));
+        println!("{:?}", serde_json::from_str::<serde_json::Value>(&payload(2)));
+        let _stack_overflow = serde_json::from_str::<serde_json::Value>(&payload(400));
+    }
+    ```
+  ├ Announcement: https://github.com/serde-rs/json/issues/1383
+  ├ Solution: Upgrade to >=1.0.157 (try `cargo update -p serde_json`)
+  ├ serde_json v1.0.150
+    └── native-ground-joint-candidate v0.0.0
+
+error[vulnerability]: Deserialization of `bool` in a map key can produce non-UTF-8 error message
+  ┌─ /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/Cargo.lock:7:1
+  │
+7 │ serde_json 1.0.150 registry+https://github.com/rust-lang/crates.io-index
+  │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ security vulnerability detected
+  │
+  ├ ID: RUSTSEC-2026-0659
+  ├ Advisory: https://rustsec.org/advisories/RUSTSEC-2026-0659
+  ├ Code that deserializes directly from JSON text into a strongly typed Rust map
+    with a boolean key type (such as `HashMap<bool, ...>`) will perform undefined
+    behavior if one of the JSON object keys in the input data begins with a
+    non-ASCII character.
+    
+    ```rust
+    fn main() {
+        let json = "{\"éx\":1}";
+        let err = serde_json::from_str::<std::collections::HashMap<bool, i32>>(json).unwrap_err().to_string();
+        println!("valid_utf8={}", std::str::from_utf8(err.as_bytes()).is_ok());
+        println!("{}", String::from_utf8_lossy(err.as_bytes()));
+    }
+    ```
+    
+    Deserializing the same input first into `serde_json::Value` and then from that
+    into `Map<bool, ...>` is not affected by this bug.
+  ├ Announcement: https://github.com/serde-rs/json/issues/1364
+  ├ Solution: Upgrade to >=1.0.156 (try `cargo update -p serde_json`)
+  ├ serde_json v1.0.150
+    └── native-ground-joint-candidate v0.0.0
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ deny.toml:40:12
+   │
+40 │ ignore = ["RUSTSEC-2024-0436"]
+   │            ━━━━━━━━━━━━━━━━━ no crate matched advisory criteria
+
+advisories FAILED, bans FAILED, licenses FAILED, sources ok

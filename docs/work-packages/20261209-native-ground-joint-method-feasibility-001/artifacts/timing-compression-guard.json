@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "exit_code": 1,
+  "stderr": "Traceback (most recent call last):\n  File \"/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_timing.py\", line 94, in <module>\n    require(args.timing.suffix != '.gz','timing evidence must remain uncompressed JSONL')\n  File \"/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/compare_reference.py\", line 21, in require\n    raise ValueError(message)\nValueError: timing evidence must remain uncompressed JSONL\n"
+}

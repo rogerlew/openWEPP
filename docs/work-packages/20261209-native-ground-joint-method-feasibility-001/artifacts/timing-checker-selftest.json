@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "complete control",
+    "denominator mutation",
+    "partial success",
+    "missing/duplicate repetitions",
+    "failed attempt excluded from cost"
+  ]
+}

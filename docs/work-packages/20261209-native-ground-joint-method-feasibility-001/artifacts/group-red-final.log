@@ -1,0 +1,88 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+warning: struct `Occurrence` is never constructed
+   --> joint.rs:730:8
+    |
+730 | struct Occurrence {key:NativeGroundEventKey, ordinal:usize}
+    |        ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `earliest_group` is never used
+   --> joint.rs:731:4
+    |
+731 | fn earliest_group(_events:&[(f64,NativeGroundEventKey)],_h:f64)->Vec<Occurrence>{Vec::new()}
+    |    ^^^^^^^^^^^^^^
+
+warning: function `group_replay` is never used
+   --> joint.rs:732:4
+    |
+732 | fn group_replay<F>(_h:f64,_initial:Probe,_run:F)->Trial<(f64,Probe)> where F:FnMut(f64)->Trial<Probe>{Err(numerical("group replay n...
+    |    ^^^^^^^^^^^^
+
+warning: `native-ground-joint-candidate` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+     Running unittests native_ground_joint.rs (/workdir/.cache/openwepp/native-ground-joint-20261209/debug/deps/native_ground_joint_candidate-1c9479dc44727385)
+
+running 20 tests
+test joint::tests::dense_capacity_is_physical_but_stage_capacity_is_support ... ok
+test joint::tests::capacity_tangent_contact_is_not_outward_overflow ... ok
+test joint::tests::dense_interior_return_is_visible_with_equal_endpoints ... ok
+test joint::tests::dense_reversal_counts_both_litter_and_soil_directions ... ok
+test joint::tests::group_membership_uses_first_time_without_transitive_chaining ... FAILED
+test joint::tests::fsal_cached_rhs_rechecks_new_support_and_preserves_receipts ... ok
+test joint::tests::event_screen_retains_empty_endpoint_excursion_and_tangent_but_not_dry_roots ... ok
+test joint::tests::group_replay_completes_below_equal_and_above_window_cases ... FAILED
+test joint::tests::group_priority_is_not_input_order ... FAILED
+test joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support ... FAILED
+test joint::tests::onset_range_includes_exact_lower_boundary ... ok
+test joint::tests::tiny_positive_soil_mass_has_no_out_of_domain_onset_overflow ... ok
+test runner_native_ground_joint::tests::constructor_rejects_invalid_caloric_seed ... ok
+test runner_native_ground_joint::tests::batch_failure_rolls_back_state_identity_and_replay_history ... ok
+test runner_native_ground_joint::tests::profile_constructor_rejects_looser_than_practical_admission ... ok
+test runner_native_ground_joint::tests::negative_matrix_capacity_without_receiver_is_atomic ... ok
+test joint::tests::integrated_proposal_obeys_tableau_order_and_component_quadrature ... ok
+test runner_native_ground_joint::tests::replay_gap_and_provider_changes_are_rejected_without_mutation ... ok
+test runner_native_ground_joint::tests::committed_state_persists_across_contiguous_requests ... ok
+test runner_native_ground_joint::tests::negative_matrix_atomic_batches_discard_state_lineage_and_traces ... ok
+
+failures:
+
+---- joint::tests::group_membership_uses_first_time_without_transitive_chaining stdout ----
+
+thread 'joint::tests::group_membership_uses_first_time_without_transitive_chaining' (1781178) panicked at joint.rs:1098:306:
+assertion `left == right` failed
+  left: []
+ right: [Occurrence { key: SoilFreezeTransition { layer: 0 }, ordinal: 0 }, Occurrence { key: SoilFreezeTransition { layer: 1 }, ordinal: 0 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- joint::tests::group_replay_completes_below_equal_and_above_window_cases stdout ----
+
+thread 'joint::tests::group_replay_completes_below_equal_and_above_window_cases' (1781180) panicked at joint.rs:1102:194:
+called `Result::unwrap()` on an `Err` value: Hard(Numerical("group replay not implemented"))
+
+---- joint::tests::group_priority_is_not_input_order stdout ----
+
+thread 'joint::tests::group_priority_is_not_input_order' (1781179) panicked at joint.rs:1114:305:
+assertion `left == right` failed
+  left: []
+ right: [LitterFreezeTransition, LitterMeltTransition, SoilIceOnset { layer: 2 }, LitterCapacity]
+
+---- joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support stdout ----
+
+thread 'joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support' (1781181) panicked at joint.rs:1109:2:
+assertion failed: matches!(result,Err(Failure::Cfl))
+
+
+failures:
+    joint::tests::group_membership_uses_first_time_without_transitive_chaining
+    joint::tests::group_priority_is_not_input_order
+    joint::tests::group_replay_completes_below_equal_and_above_window_cases
+    joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support
+
+test result: FAILED. 16 passed; 4 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

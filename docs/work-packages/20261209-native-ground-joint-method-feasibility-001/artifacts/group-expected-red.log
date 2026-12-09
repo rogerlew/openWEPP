@@ -1,0 +1,63 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+warning: struct `Occurrence` is never constructed
+   --> joint.rs:722:8
+    |
+722 | struct Occurrence {key:NativeGroundEventKey, ordinal:usize}
+    |        ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `earliest_group` is never used
+   --> joint.rs:723:4
+    |
+723 | fn earliest_group(_events:&[(f64,NativeGroundEventKey)],_h:f64)->Vec<Occurrence>{Vec::new()}
+    |    ^^^^^^^^^^^^^^
+
+warning: function `group_replay` is never used
+   --> joint.rs:724:4
+    |
+724 | fn group_replay<F>(_h:f64,_initial:Probe,_run:F)->Trial<(f64,Probe)> where F:FnMut(f64)->Trial<Probe>{Err(numerical("group replay n...
+    |    ^^^^^^^^^^^^
+
+warning: `native-ground-joint-candidate` (lib) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+     Running unittests native_ground_joint.rs (/workdir/.cache/openwepp/native-ground-joint-20261209/debug/deps/native_ground_joint_candidate-1c9479dc44727385)
+
+running 3 tests
+test joint::tests::group_membership_uses_first_time_without_transitive_chaining ... FAILED
+test joint::tests::group_replay_completes_below_equal_and_above_window_cases ... FAILED
+test joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support ... FAILED
+
+failures:
+
+---- joint::tests::group_membership_uses_first_time_without_transitive_chaining stdout ----
+
+thread 'joint::tests::group_membership_uses_first_time_without_transitive_chaining' (1776492) panicked at joint.rs:1090:259:
+assertion `left == right` failed
+  left: []
+ right: [Occurrence { key: SoilFreezeTransition { layer: 0 }, ordinal: 0 }, Occurrence { key: SoilFreezeTransition { layer: 1 }, ordinal: 0 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- joint::tests::group_replay_completes_below_equal_and_above_window_cases stdout ----
+
+thread 'joint::tests::group_replay_completes_below_equal_and_above_window_cases' (1776493) panicked at joint.rs:1094:194:
+called `Result::unwrap()` on an `Err` value: Hard(Numerical("group replay not implemented"))
+
+---- joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support stdout ----
+
+thread 'joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support' (1776494) panicked at joint.rs:1099:44:
+assertion failed: matches!(group_replay(2.,initial,|_|Err(Failure::Cfl)),Err(Failure::Cfl))
+
+
+failures:
+    joint::tests::group_membership_uses_first_time_without_transitive_chaining
+    joint::tests::group_replay_completes_below_equal_and_above_window_cases
+    joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 31 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

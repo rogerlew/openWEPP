@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "method": "NG-JM-EXP-001",
+  "status": "FROZEN_PREMEASUREMENT",
+  "base_commit": "d4eabefafbb50f2bc260863788dd01aec2d7ef3a",
+  "source_files": {
+    "Cargo.lock": "b8fdf87926f7f80fce13c00cb6b3c22e38a05930eab418cfd69edde04676a5d0",
+    "crates/openwepp-unit-boundary/Cargo.toml": "f9c95eca8b9d5888cb6220258392d279329194916513173b0746522ecad96610",
+    "crates/openwepp-unit-boundary/src/lib.rs": "7db71c0a069cbd1a1e393c61cf0b4a9ea76349c75029f104a738f9cb66f33064",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype/Cargo.lock": "1e0aa90e6f2cc04ff9c5a3e60bbf1d28bd3619902eba7faaa6f3244f0763211f",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype/Cargo.toml": "e32d0293895033a57aab42696f959e934ca7cc2f0ec4872b9e5f436a0a2045f4",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype/src/lib.rs": "9cd64b9e86a5027bdc2460537e259c2ceebe31f9c4e6758b806e72c139324078",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/Cargo.lock": "6fea0e70d5a0c5e9b490bb602ef5f28dcf97c5980c1f494e7edfd22de67f9d04",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/Cargo.toml": "e260d7cd849af9e16eb548ed141e11902cdf7b6772c535a8784bc5ef303e1d0d",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/joint.rs": "23e1b8a20aef06f457eab582b603612338112b4234d9daf20bfeaf8241b7ea92",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/native_ground_campaign.rs": "2bf2e597cf988c70c69f54c84222ff2965b136f36c2937853ecdcb50b0b5e188",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/native_ground_joint.rs": "9137e49a46e1b39184e1b554385086cb60cc617c0c962a429d8d9f2711af340e",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate/runner_native_ground_joint.rs": "3a955d39d295d807be4e3742494151bb5070227a054941a328d0629b34b61454",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/harness/native_ground_campaign_v2.rs": "19504243b0350ba14edcb0e3ee6e5d66aa2ef409c1c396c2a66de09daa81c360",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/reference/native_ground_v2.rs": "7c1fd23d7ce1d5fedf0ba083530940f36039a61ad23d68bd81b34004c37ad79a",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/reference/runner_native_ground_v2.rs": "eba427d66621e1c3fdca297e1c802db15fceec9c3b1863e7ebc6092ad51c8347",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py": "265fc1caf714c675a76ddeb2b5b66a2c460c6a66e6f091462e11701fd4cc6ef2",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_timing.py": "1abc380893a37179e4f7b52a88a413998172a99f071453acf97d9c35638fc00f",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/compare_reference.py": "a10f61b9fd2a0c23cb76d11e5a395b03c9e4f85c3271bba325ff9703fbd5f929",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/extract_reference.py": "95c4b8136d29dc096cb86d2172e470789a8c7a385c5e141a258697daaebb7db2",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/run_candidate.py": "2b298f4b782fdb5c0aadcaa5dceefce9746dc60de6915c3549d0ed69c3e800ca",
+    "tools/dev/nix-toolchain/flake.lock": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6",
+    "tools/dev/nix-toolchain/flake.nix": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+  },
+  "protocol": {
+    "path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/candidate-protocol.json",
+    "sha256": "e731cac53e373b800c151fe43a43cb095c2002ca927f4a8c319c6e6da57c595f"
+  },
+  "executable": {
+    "path": "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/native-ground-joint-campaign",
+    "sha256": "fc1b3de61932297b5216be629b55ca76b069249c992bb548604c9465b511d774"
+  }
+}

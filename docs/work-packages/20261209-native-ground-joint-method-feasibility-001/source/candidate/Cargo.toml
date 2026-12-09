@@ -1,0 +1,20 @@
+[package]
+name = "native-ground-joint-candidate"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+path = "native_ground_joint.rs"
+
+[[bin]]
+name = "native-ground-joint-campaign"
+path = "native_ground_campaign.rs"
+
+[dependencies]
+serde_json = "=1.0.157"
+native-ground-joint-method-prototype = { path = "../../prototype", version = "=0.0.0" }
+openwepp-unit-boundary = { path = "../../../../../crates/openwepp-unit-boundary", version = "=0.1.0" }
+
+[workspace]

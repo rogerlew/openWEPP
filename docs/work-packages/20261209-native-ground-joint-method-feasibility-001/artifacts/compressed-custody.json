@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "original_bytes": 59987135,
+  "compressed_bytes": 6812646,
+  "compressed_sha256": "9f8fa5a7417002999f96e96c5e53536c22597ef55f09bca11fb055a4efe59ae7",
+  "provenance": {
+    "freeze_sha256": "230d1fff0349beadf5eed22a28822cb37512dfb0445bd730449607a4aad42277",
+    "raw_sha256": "f3032b7ebf0171eab336ab2afefc198a652d015fd48bf63534f4f1c8b61b3684",
+    "mode": "correctness"
+  }
+}

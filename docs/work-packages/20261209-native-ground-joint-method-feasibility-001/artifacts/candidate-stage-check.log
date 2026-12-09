@@ -1,0 +1,177 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error: failed to load manifest for dependency `openwepp-unit-boundary`
+
+Caused by:
+  failed to read `/workdir/openWEPP-ecohydrology-reset/docs/crates/openwepp-unit-boundary/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+     Locking 2 packages to latest Rust 1.95.0 compatible versions
+    Checking native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+    Checking native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+error: float literals must have an integer part
+   --> native_ground_joint.rs:931:83
+    |
+931 |  let w=s.litter.liquid.as_kg_m2(); let ice=s.litter.ice.as_kg_m2(); let cap=1000.*.12*p.litter_depth_m; let den=w+ice; let pl=if de...
+    |                                                                                   ^^^
+    |
+help: must have an integer part
+    |
+931 |  let w=s.litter.liquid.as_kg_m2(); let ice=s.litter.ice.as_kg_m2(); let cap=1000.*0.12*p.litter_depth_m; let den=w+ice; let pl=if den==0.{if lt>=TF{1.}else{0.}}else{w/den}; let pi=1.-pl;
+    |                                                                                   +
+
+error: float literals must have an integer part
+   --> native_ground_joint.rs:932:37
+    |
+932 |  let vapor=|qs,share,theta| { let a=.5*(1.-(std::f64::consts::PI*theta).cos()); let e=if f.specific_humidity_kg_kg<a*qs {a*qs-f.spe...
+    |                                     ^^
+    |
+help: must have an integer part
+    |
+932 |  let vapor=|qs,share,theta| { let a=0.5*(1.-(std::f64::consts::PI*theta).cos()); let e=if f.specific_humidity_kg_kg<a*qs {a*qs-f.specific_humidity_kg_kg}else if f.specific_humidity_kg_kg<=qs{0.}else{qs-f.specific_humidity_kg_kg};rho*g*share*e};
+    |                                     +
+
+error: float literals must have an integer part
+   --> native_ground_joint.rs:935:9
+    |
+935 |  let kl=.1+.03*w/(1000.*p.litter_depth_m); let mut faces=vec![(lt-s.soil[0].temperature.as_kelvin())/(p.litter_depth_m/kl+p.soil_de...
+    |         ^^
+    |
+help: must have an integer part
+    |
+935 |  let kl=0.1+.03*w/(1000.*p.litter_depth_m); let mut faces=vec![(lt-s.soil[0].temperature.as_kelvin())/(p.litter_depth_m/kl+p.soil_depth_m[0]/k[0])]; for j in 0..s.soil.len()-1{faces.push((s.soil[j].temperature.as_kelvin()-s.soil[j+1].temperature.as_kelvin())/(p.soil_depth_m[j]/(2.*k[j])+p.soil_depth_m[j+1]/(2.*k[j+1])))}
+    |         +
+
+error: float literals must have an integer part
+   --> native_ground_joint.rs:935:12
+    |
+935 |  let kl=.1+.03*w/(1000.*p.litter_depth_m); let mut faces=vec![(lt-s.soil[0].temperature.as_kelvin())/(p.litter_depth_m/kl+p.soil_de...
+    |            ^^^
+    |
+help: must have an integer part
+    |
+935 |  let kl=.1+0.03*w/(1000.*p.litter_depth_m); let mut faces=vec![(lt-s.soil[0].temperature.as_kelvin())/(p.litter_depth_m/kl+p.soil_depth_m[0]/k[0])]; for j in 0..s.soil.len()-1{faces.push((s.soil[j].temperature.as_kelvin()-s.soil[j+1].temperature.as_kelvin())/(p.soil_depth_m[j]/(2.*k[j])+p.soil_depth_m[j+1]/(2.*k[j+1])))}
+    |            +
+
+error: float literals must have an integer part
+   --> native_ground_joint.rs:940:253
+    |
+940 | ...hs(initial,p,b,f)?;let k2=joint_rhs(&apply_stage(initial,&k1,h,.5)?,p,b,f)?;let k3=joint_rhs(&apply_stage(initial,&k2,h,.75)?,p,...
+    |                                                                   ^^
+    |
+help: must have an integer part
+    |
+940 | pub fn joint_bs32_proposal(initial:&NativeGroundState,p:&NativeGroundParameters,b:&NativeGroundBoundary,f:&NativeGroundForcing,h:f64)->Result<JointProposal,NativeGroundError>{let k1=joint_rhs(initial,p,b,f)?;let k2=joint_rhs(&apply_stage(initial,&k1,h,0.5)?,p,b,f)?;let k3=joint_rhs(&apply_stage(initial,&k2,h,.75)?,p,b,f)?;let mut high=initial.clone();for(k,c)in [(&k1,2./9.),(&k2,1./3.),(&k3,4./9.)]{high=apply_stage(&high,k,h,c)?}let k4=joint_rhs(&high,p,b,f)?;let mut low=initial.clone();for(k,c)in [(&k1,7./24.),(&k2,1./4.),(&k3,1./3.),(&k4,1./8.)]{low=apply_stage(&low,k,h,c)?}let mut rh=zero_receipt(initial.soil.len());let mut rl=zero_receipt(initial.soil.len());for(k,c)in [(&k1,2./9.),(&k2,1./3.),(&k3,4./9.)]{let mut q=k.receipt_rate.clone();scale_receipt(&mut q,h*c);add(&mut rh,&q)}for(k,c)in [(&k1,7./24.),(&k2,1./4.),(&k3,1./3.),(&k4,1./8.)]{let mut q=k.receipt_rate.clone();scale_receipt(&mut q,h*c);add(&mut rl,&q)}Ok(JointProposal{stages:[k1,k2,k3,k4],high:project_joint(&high,p)?,low:project_joint(&low,p)?,receipt_high:rh,receipt_low:rl})}
+    |                                                                                                                                                                                                                                                             +
+
+error: float literals must have an integer part
+   --> native_ground_joint.rs:940:310
+    |
+940 | ...k1,h,.5)?,p,b,f)?;let k3=joint_rhs(&apply_stage(initial,&k2,h,.75)?,p,b,f)?;let mut high=initial.clone();for(k,c)in [(&k1,2./9.)...
+    |                                                                  ^^^
+    |
+help: must have an integer part
+    |
+940 | pub fn joint_bs32_proposal(initial:&NativeGroundState,p:&NativeGroundParameters,b:&NativeGroundBoundary,f:&NativeGroundForcing,h:f64)->Result<JointProposal,NativeGroundError>{let k1=joint_rhs(initial,p,b,f)?;let k2=joint_rhs(&apply_stage(initial,&k1,h,.5)?,p,b,f)?;let k3=joint_rhs(&apply_stage(initial,&k2,h,0.75)?,p,b,f)?;let mut high=initial.clone();for(k,c)in [(&k1,2./9.),(&k2,1./3.),(&k3,4./9.)]{high=apply_stage(&high,k,h,c)?}let k4=joint_rhs(&high,p,b,f)?;let mut low=initial.clone();for(k,c)in [(&k1,7./24.),(&k2,1./4.),(&k3,1./3.),(&k4,1./8.)]{low=apply_stage(&low,k,h,c)?}let mut rh=zero_receipt(initial.soil.len());let mut rl=zero_receipt(initial.soil.len());for(k,c)in [(&k1,2./9.),(&k2,1./3.),(&k3,4./9.)]{let mut q=k.receipt_rate.clone();scale_receipt(&mut q,h*c);add(&mut rh,&q)}for(k,c)in [(&k1,7./24.),(&k2,1./4.),(&k3,1./3.),(&k4,1./8.)]{let mut q=k.receipt_rate.clone();scale_receipt(&mut q,h*c);add(&mut rl,&q)}Ok(JointProposal{stages:[k1,k2,k3,k4],high:project_joint(&high,p)?,low:project_joint(&low,p)?,receipt_high:rh,receipt_low:rl})}
+    |                                                                                                                                                                                                                                                                                                                      +
+
+error[E0282]: type annotations needed
+   --> native_ground_joint.rs:932:44
+    |
+932 |  let vapor=|qs,share,theta| { let a=.5*(1.-(std::f64::consts::PI*theta).cos()); let e=if f.specific_humidity_kg_kg<a*qs {a*qs-f.spe...
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ cannot infer type
+
+For more information about this error, try `rustc --explain E0282`.
+error: could not compile `native-ground-joint-candidate` (lib) due to 7 previous errors
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+   Compiling native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running unittests native_ground_joint.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/native_ground_joint_candidate-0fd7ccaab381883a)
+
+running 28 tests
+test tests::all_layer_cfl_selects_thin_deep_layer ... ok
+test tests::empty_dry_litter_undersaturation_has_zero_vapor_exchange ... ok
+test tests::cold_three_layer_inverse_requires_width_and_residual ... FAILED
+test tests::aggregate_face_and_soil_mass_poison_are_rejected ... ok
+test tests::equal_temperature_conduction_is_zero ... ok
+test tests::equal_and_opposite_owner_error_is_not_hidden_by_system_total ... ok
+test tests::finite_dry_first_interval_overshoot_is_thermal_support_before_inversion ... ok
+test tests::external_canopy_provenance_is_required_and_uses_real_boundary ... ok
+test tests::finite_subnormal_wind_underflow_is_numerical_not_unsupported ... ok
+test tests::extreme_finite_flux_input_is_guard_failure_before_support_retries ... ok
+test tests::invalid_pretrial_state_fails_before_mutation ... ok
+test tests::later_soil_bound_arithmetic_precedes_early_litter_thermal_support ... ok
+test tests::later_soil_bound_arithmetic_precedes_withdrawal_support ... ok
+test tests::joint_bs32_physical_proposal_has_distinct_embedded_endpoint_and_receipts ... ok
+test tests::mass_temperature_seed_and_phase_projection_use_canonical_calorics ... ok
+test tests::mixed_freezing_vapor_ledger_keeps_opposing_phase_energy_gross ... ok
+test tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries ... ok
+test tests::mixed_litter_interval_assigns_liquid_then_ice ... ok
+test tests::poisoned_paired_top_face_fails_before_system_cancellation ... ok
+test tests::outward_thermal_boundary_tendency_is_hard_and_preserves_state ... ok
+test tests::simultaneous_soil_crossings_retain_each_layer_identity ... ok
+test tests::supersaturation_uses_boundary_temperature_for_donor_enthalpy ... ok
+test tests::thermal_support_routes_coarse_fine_and_localization_without_events ... ok
+test tests::thermal_support_scans_all_candidates_before_classification ... ok
+test tests::lte_rejects_soil_phase_difference_when_total_water_and_enthalpy_match ... ok
+test tests::zero_start_stationary_dry_ground_has_no_zero_time_event_loop ... ok
+test tests::advance_localizes_one_real_melt_start_and_completes_support ... ok
+test tests::protocol_dry_first_interval_completes_with_trace_equivalence ... ok
+
+failures:
+
+---- tests::cold_three_layer_inverse_requires_width_and_residual stdout ----
+
+thread 'tests::cold_three_layer_inverse_requires_width_and_residual' (1734627) panicked at native_ground_joint.rs:2170:75:
+cold inverse: Numerical("joint caloric inverse")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::cold_three_layer_inverse_requires_width_and_residual
+
+test result: FAILED. 27 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error: unexpected argument 'cold_three_layer_inverse_requires_width_and_residual' found
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+For more information, try '--help'.
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+    Checking native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+warning: enum `JointTrialFailure` is never used
+   --> native_ground_joint.rs:112:6
+    |
+112 | enum JointTrialFailure {
+    |      ^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `native-ground-joint-candidate` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s

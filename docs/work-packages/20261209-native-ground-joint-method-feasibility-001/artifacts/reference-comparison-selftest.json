@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "checks": [
+    "prior practical control",
+    "temperature perturbation",
+    "soil gross-phase perturbation",
+    "event topology perturbation",
+    "missing case"
+  ]
+}

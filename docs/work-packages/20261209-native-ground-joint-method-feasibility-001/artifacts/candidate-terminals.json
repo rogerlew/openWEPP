@@ -1,0 +1,71 @@
+{
+  "scope": "terminal extraction only; not independent scientific validation",
+  "cells": [
+    {
+      "case_id": "dry_warm",
+      "completed_s": 241200.0,
+      "execution_mode": "correctness_trace",
+      "failure": {
+        "code": "NG-E-004",
+        "committed_s": 241200.0,
+        "interval_id": 68,
+        "message": "NG-E-004 joint nonadvancing support",
+        "rollback_equal": true,
+        "start_s": 241200.0
+      },
+      "interval_count": 67,
+      "profile_id": "practical",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "TYPED_FAILURE",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    },
+    {
+      "case_id": "wet_warm",
+      "completed_s": 604800.0,
+      "execution_mode": "correctness_trace",
+      "failure": null,
+      "interval_count": 168,
+      "profile_id": "practical",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "SUCCESS",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    },
+    {
+      "case_id": "frozen_ground",
+      "completed_s": 604800.0,
+      "execution_mode": "correctness_trace",
+      "failure": null,
+      "interval_count": 168,
+      "profile_id": "practical",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "SUCCESS",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    },
+    {
+      "case_id": "freeze_thaw",
+      "completed_s": 25200.0,
+      "execution_mode": "correctness_trace",
+      "failure": {
+        "code": "NG-E-004",
+        "committed_s": 25200.0,
+        "interval_id": 8,
+        "message": "NG-E-004 dense root arithmetic",
+        "rollback_equal": true,
+        "start_s": 25200.0
+      },
+      "interval_count": 7,
+      "profile_id": "practical",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "TYPED_FAILURE",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    }
+  ]
+}

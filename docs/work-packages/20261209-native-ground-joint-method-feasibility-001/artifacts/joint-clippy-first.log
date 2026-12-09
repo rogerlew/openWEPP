@@ -1,0 +1,12 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.21
+    Checking itoa v1.0.18
+    Checking memchr v2.8.0
+    Checking native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+    Checking serde_json v1.0.150
+    Checking native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.23s

@@ -1,0 +1,19 @@
+{
+  "status": "ADMITTED",
+  "reviewer": "/root/regime_correctness",
+  "scope": "canonical experimental authority and meaningful expected-red tests only",
+  "expected_red": {
+    "exit": 101,
+    "passed": 0,
+    "failed": 8
+  },
+  "existing_authority_tests_passed": 32,
+  "sha256": {
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/preimplementation-lib.rs": "af2bc873726dd37f0d5b45c57238f820f56339410c0cb3927a3d900ea55edbfa",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/expected-red-v3.log": "8364bfeddb36e6479b238a03b55ac60b519898efc97635cb94109d5bf9c858b5",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "adfa110a2e4a165157af191c18948bbaf487c02e23a5f40ce22a92e36b70ae7c",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/authority-admission.log": "4f2c51762ce1dec03b765605b32d90f60d29a12b1ee52d059afb5c24de15e7d0",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/authority-contract-tests.log": "981e08a6273fce182961aa56412708454bbb7bab2c3d3532d1ac29bc78a7cb15",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/authority-units.log": "8b7cb5e42506defea3f986af17b397222e6a6c4f7cf9a7957e4f04d7a6770273"
+  }
+}

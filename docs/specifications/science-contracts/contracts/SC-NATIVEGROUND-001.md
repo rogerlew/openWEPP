@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 2
+contract_version: 3
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-09
 supersedes: []
 superseded_by: []
 ---
@@ -618,11 +618,13 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|
 | `NATIVE-GROUND-V2` | `20261208-native-coupled-consumer-admission-001` | `active` | `flagged-binding-addition` | `INV-NATIVEGROUND-001, INV-NATIVEGROUND-002, INV-NATIVEGROUND-003, INV-NATIVEGROUND-004, INV-NATIVEGROUND-005` | dual review |
+| `NG-JM-EXP-001` | `20261209-native-ground-joint-method-feasibility-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-EXP-001, INV-NATIVEGROUND-EXP-002, INV-NATIVEGROUND-EXP-003, INV-NATIVEGROUND-EXP-004` | dual review; no production promotion |
 
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-08 | 1 | Dual-reviewed bounded native snow-free receiving-ground authority; no default activation. |
 | 2026-12-08 | 2 | Thermal trial admissibility with explicit outward-boundary tendencies; conjunctive cold inverse termination; no tolerance or physical-law change. |
+| 2026-12-09 | 3 | Isolated BS3(2)/safeguarded-Newton feasibility authority; active approved production algorithm remains v2. |
 
 ## Amendment record
 
@@ -634,3 +636,272 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
   Dependent implementation is now admitted by approved/active v2; execution and cost acceptance remain separate. The named
   practical numerical profile remains OPENWEPP_NATIVE_GROUND_V1 with unchanged
   tolerances, physical laws and supported processes.
+
+## Isolated experimental method: NG-JM-EXP-001
+
+Status: experimental feasibility authority only, 2026-12-09. This section
+authorizes one package-local diagnostic candidate in
+`20261209-native-ground-joint-method-feasibility-001`. It is unreachable from
+production APIs, consumers, manifests, and admission/publication paths. It does
+not amend the active `NATIVE-GROUND-V2` equations, guards, profile, or
+production solver. A future production replacement needs a separately reviewed
+contract amendment, deletion of the v2 implementation, and the full solver
+architecture evidence; this experiment must never become a runtime fallback.
+
+The isolated invariants below apply only to this experiment. Production
+`INV-NATIVEGROUND-004` remains exclusively the approved v2 Euler step-doubling
+obligation and is not a binding requirement or permission for this prototype.
+
+| Experimental invariant | Obligation / guard | Required vectors |
+|---|---|---|
+| `INV-NATIVEGROUND-EXP-001` | Every stage projects its conserved state; BS3(2) state/component quadrature and dense coefficients follow this section; LTE/support failures cannot commit. | `NG-JM-V001` tableau/order/component closure; `NG-JM-V005` stage/support/nonfinite |
+| `INV-NATIVEGROUND-EXP-002` | Dense caloric events and gross conversion include all interior extrema; final replay is freshly admitted and atomic. | `NG-JM-V002` interior return/simultaneous events; `NG-JM-V003` gross reversal; `NG-JM-V006` rollback |
+| `INV-NATIVEGROUND-EXP-003` | One bounded Newton algorithm uses verified signed brackets, same-candidate residual/width and total96evaluations; no historical inverse fallback. | `NG-JM-V004` dry/warm/cold/kink and inverse admission |
+| `INV-NATIVEGROUND-EXP-004` | The candidate is disconnected from production; no cache may supply stale/rejected physics or publish tentative receipts. | `NG-JM-V007` isolation, FSAL identity and rejection invalidation |
+
+Method provenance: P. Bogacki and L. F. Shampine, *A 3(2) Pair of Runge-Kutta
+Formulas*, Applied Mathematics Letters2(4),321–325(1989). The printed tableau
+and cubic Hermite coefficients are the normative numerical definition here;
+SciPy's RK23 coefficient table is a secondary implementation cross-check, not
+a dependency or physical-law authority.
+
+The candidate conserves the state vector
+`y=(M_l,H_l,H_1,...,H_N)` where litter `M_l=W_l+I_l`, each soil `M_i` is fixed,
+and every other physical flux, caloric projection, units, component receipt,
+closure, and guard is the v2 printed authority. Every separate physical receipt
+is carried by direction and face; no net receipt may replace a directional
+component. Candidate arithmetic evaluates all owner finite operands before any
+support result. Hard invalid input, nonfinite arithmetic, in-bracket inversion
+failure, and closure failure remain immediate typed failures and never become an
+adaptive rejection.
+
+For each of k1,k2,k3,k4 and the low-order endpoint, first project that
+stage's litter(M,H) and each fixed-M soilH through the printed equilibrium
+calorics (using the candidate inverse specified below). Evaluate every flux
+from that projected stage alone, never from carried temperature/phase state.
+Augmented receipts start at zero for a proposal and are passive integrals; they
+never enter the physical RHS. For phase p, directional derivatives are
+m_in'=max(-E_p,0), m_out'=max(E_p,0), energy_in'=m_in'*hv(T_boundary), and
+energy_out'=m_out'*hv(T_litter). SW/LW/sensible derivatives are their signed
+physical fluxes. For every face with signed G, the owner's debit derivative is
+G and receiver's credit derivative is -G; retain both before summation. Bottom
+face derivative is zero. These signs use the existing owner/receiver convention.
+
+The signed augmented right-hand side is explicit: `dM_l=-(E_l+E_i)`,
+`dH_l=Q_SW+Q_LW-H_sens-G_0-E_l*h_v,donor,l-E_i*h_v,donor,i`, and
+`dH_i=G_(i-1)-G_i` for every soil layer. Every physical directional mass or
+energy receipt and every owner/receiver face derivative is an augmented
+component and is integrated with the same BS weights as its state derivative.
+The independent closure therefore replaces no component with an Euler `Q*h`:
+it reconstructs the full uncancelled, direction/face-resolved integrated
+operands and applies the v2 mass and energy scales unchanged.
+
+### BS3(2) proposal and admission
+
+For a proposed support `h`, use the single Bogacki--Shampine 3(2) pair:
+
+```text
+k1 = f(y)
+k2 = f(y + h*k1/2)
+k3 = f(y + 3*h*k2/4)
+y3 = y + h*(2*k1/9 + k2/3 + 4*k3/9)
+k4 = f(y3)
+y2 = y + h*(7*k1/24 + k2/4 + k3/3 + k4/8)
+```
+
+`f` is exactly the v2 physical tendency augmented by every separate mass and
+energy receipt component. LTE compares `y3` and `y2` componentwise, including
+projected litter `W/I` and every augmented directional/face receipt component, with v2 scales
+`1e-3 kg m^-2`, `1 J m^-2`, and relative `1e-2`. All components must be at
+most one. On accepted support,
+`h_next=h*clip(.9*err^(-1/3),.2,2)` (`err=0` gives factor two); a rejection
+cannot immediately grow the next proposal. Supports are bounded by 900 s,
+remaining interval, forcing boundary, and the existing all-layer CFL, checked
+at stages. Support halving, minimum `1e-9 s`, and one shared 64-rejection bound
+apply to LTE, explicit-RK own-phase support, stage-only capacity excursion, and
+the specifically enumerated RK support outcomes below. Exhaustion is `NG-E-004` with atomic
+rollback. This is one candidate, never a fallback chain.
+
+After valid caloric projection, define `err` as the maximum scaled discrepancy
+over litter `M/H/W/I`, every soil `M/H/W/I`, and every directional/face receipt
+component. Neither a projected value nor an omitted component may be replaced
+by a net value. A proposal support is fixed from its start through its final
+admission: no branch changes `h` mid-proposal.
+
+Gross melt/freeze is derived only from the accepted high-order dense trajectory;
+no low-order dense trajectory or low-order gross phase ledger is defined.
+These derived gross conversions are excluded from LTE, but remain required for
+high-trajectory phase closure and protected-output reference acceptance.
+
+FSAL reuse is permitted only when the complete RHS identity (parameters,
+forcing, committed state, and all branches) exactly matches and the controller
+explicitly elects reuse. It is invalidated by an event, forcing/parameter/state
+or branch change, and by every rejection; rejected `k4` or receipts are never
+reused. Stage and both endpoint states must be finite, project
+to caloric temperatures in 250..320 K, and satisfy saturation/capacity checks.
+The dense accepted path must also pass mass, thermal, and capacity extrema
+checks. A directional cumulative vapor cubic has nonnegative derivative on its
+entire support (bounded quadratic check); a negative derivative is a typed
+numerical support retry, never clipped.
+
+For each donor evaluated at a stage with positive phase mass `m`, require
+`h*E_out < m`; at zero phase mass, outward flux must be zero. This explicit-RK
+support rule is per evaluated stage and must not subtract all stage withdrawals
+from an initial phase pool. Stage-only capacity excursion is a support retry;
+only the continuous accepted path owns a physical capacity event.
+
+For each proposal, stage, endpoint, and dense probe, classify exhaustively in
+this order: invalid input/nonfinite arithmetic, in-bracket inverse failure,
+closure failure, and an admitted-boundary outward tendency are hard typed
+failures; own-phase support, stage-only capacity, thermal support, and dense
+vapor-monotonicity support outcomes halve the whole proposal; a completed
+admissible dense path may own a physical caloric/capacity event. CFL, temperature,
+mass, saturation, and capacity checks apply at stages and endpoints; dense
+mass/thermal/capacity extrema apply to the accepted path. Receiverless outward
+capacity is unsupported. No support result can mask an earlier hard outcome.
+
+Finite negative mass, out-of-envelope thermal enthalpy, stage capacity
+excursion, stage conductive CFL violation, or dense mass/thermal extrema
+outside the admitted domain are named RK support failures: discard the whole
+proposal and halve under the shared rejection bound. Check all conserved-state
+arithmetic and envelope operands for finiteness before returning support.
+A projected admissible stage's physical RHS must be entirely finite before its
+own-phase/CFL support result is returned. An in-bracket inverse failure or other
+generic projection/domain error is never converted into a retry. The exact
+admitted-boundary outward thermal tendencies remain immediate NG-E-004.
+Fixed-M soil pore-volume violation remains its original hard domain error.
+For dense litter capacity crossing, route to earliest physical boundary replay;
+if no admissible crossed endpoint exists because capacity is receiverless,
+return NG-E-003. Do not suppress that event as a generic dense-capacity retry.
+A proposal with no finite admissible dense representation for root screening
+returns its named stage support outcome; it never publishes a physical event.
+
+### Dense trajectory, phase accounting, and events
+
+The cubic continuous augmented trajectory is
+
+```text
+Y(theta) = y + h*sum_j b_j(theta)*k_j,  0 <= theta <= 1
+b1 = theta - 4*theta^2/3 + 5*theta^3/9
+b2 = theta^2 - 2*theta^3/3
+b3 = 4*theta^2/3 - 8*theta^3/9
+b4 = -theta^2 + theta^3
+```
+
+For litter, form gross conversion from
+`C(theta)=W_eq(M(theta),H(theta))-W0-[liquid_in(theta)-liquid_out(theta)]`.
+`W_eq` is the v2 litter caloric equilibrium. Partition all caloric roots and
+all roots of the quadratic `C'`; sum positive increments as melt and negative
+increments as freeze. Do not net, clamp, or apply a corrective remainder. For
+each soil layer, `W_eq(H,M_fixed)` is monotone: partition every quadratic
+`H'` extremum, evaluate/invert the endpoints, and sum both directional changes.
+
+Screen every dense interior physical crossing, including a return crossing.
+An isolated positive-time caloric root is also an observed boundary contact
+without a sign change; litter caloric roots require positive mass at that root,
+even when both proposal endpoints are dry. Contact alone implies no nonzero
+phase conversion. Zero-start disarming and identically-zero inactivity remain
+binding. Capacity events retain outward-boundary semantics, not caloric-contact
+semantics. Soil ice-onset thresholds outside 250..320 K are excluded by a
+log-domain range check before evaluating their exponential representation.
+Root screening must not promote a small nonzero critical value to an exact
+contact or merge distinct roots using a fixed normalized-time epsilon. At an
+interior derivative root, a nonzero Horner value with magnitude at most
+`64*eps_f64*sum_j(abs(c_j*theta^j))` is conservatively unresolved: return typed
+`NG-E-004` rather than inventing a contact or a multiplicity. This is a
+floating-point uncertainty guard, not state normalization or a rigorous interval
+certificate; a zero critical value retains the contact. Nonfinite bound/value
+arithmetic is also a hard numerical failure. Only identical computed roots may
+be deduplicated.
+For a soil freeze or ice-onset event, map the event to its same-caloric
+constant `H`, not the starting `H0`. Isolate the earliest crossing then replay
+the same integrator on the shortened support, refining to `1e-6 s` before LTE.
+Existing v2 grouping, priority, zero-start outgoing-branch selection, rearm,
+receiverless capacity treatment, 64 bound, and atomic rollback remain binding.
+
+The bounded event algorithm starts at the original immutable state. A dense
+probe reports `Complete`, `BoundaryLimited`, a named support outcome, or a hard
+failure. Sort its eligible occurrences by time and form the provisional earliest
+group using `t-t_first<=1e-6 s`, without transitive chaining. Occurrence identity
+is physical key plus its chronological ordinal for that key in this immutable-
+start trajectory; a crossing and return remain distinct even for the same key.
+Set `lo=0` for the empty prefix and `hi` to the full proposal containing the group.
+At every midpoint reintegrate the same BS proposal from the original state and
+recompute its dense path; never truncate the original polynomial. A complete
+replay containing every required group occurrence advances `hi`; a complete
+replay containing only part or none advances `lo`. A receiverless-capacity
+boundary advances `hi`; named support outcomes return through outer halving;
+hard failures return immediately. Thus localization finds completion of the
+group, not just its first member.
+
+Spend one maximum64 localization-iteration allowance for the whole group. Final
+admission requires `hi-lo<=1e-6 s`, `hi>=1e-9 s`, and a fresh BS replay at `hi`.
+Every required occurrence must be re-observed, and its earliest group must have
+the same occurrence membership and physical-priority order. Also require
+`hi-t_first_final<=1e-6 s`, so the common published endpoint is no more than the
+localization tolerance past any grouped member. Continue refinement within the
+same allowance when possible. Commit only that admissible group-complete `hi`,
+never pre-event `lo`; retain repeated keys for distinct grouped occurrences.
+Receiverless outward capacity is `NG-E-003` with atomic rollback. Unresolved
+membership/order, missing occurrences, exhaustion or no admissible endpoint is
+`NG-E-004`. Fresh LTE, closure and gross phase ledgers remain mandatory. Original
+dense roots are hints, never observations from the final replay. A named support
+or LTE failure on final replay commits nothing and charges the shared outer
+proposal rejection/halving budget.
+
+### Cold inverse candidate
+
+The cold inverse retains v2 dry and warm formulas. For cold soil,
+
+```text
+H = (Cd + ci*M)*dT + W*(Lf + (cw-ci)*dT)
+W' = W*Tf/(B*T*(Tf-T))
+H' = Cd + ci*M + (cw-ci)*W + (Lf + (cw-ci)*dT)*W'
+```
+
+and requires `H' >= Cd+ci*M`; the capped branch derivative is `Cd+cw*M`.
+Use one safeguarded Newton algorithm over bracket `[250,Tf]`, seeded from a
+previous temperature strictly inside the signed bracket, otherwise its midpoint.
+Each combined H/H' calculation consumes one caloric evaluation; every endpoint
+and enclosure probe consumes one, and reuse of an identical cached value consumes
+none. Maintain the signed bracket
+`F_lo<=0<=F_hi` for `F(T)=H(T)-target`, counting all initial endpoint
+evaluations in the budget; use the capped-branch derivative at the exact
+log-cap kink. If the computed Newton proposal is nonfinite or is not strictly
+inside the current signed bracket, do not evaluate or adopt that proposal:
+evaluate the current bracket midpoint instead, charge one caloric evaluation,
+and update the bracket by its sign. A finite interior Newton proposal is
+evaluated and updates the bracket. `F_old` is the residual at the current iterate before that Newton
+proposal. It is progress only if `abs(F_new)<=.5*abs(F_old)` or the updated
+width is at most `.75*old_width`; otherwise force a midpoint evaluation of the
+updated bracket before the next Newton proposal. This bounded component cycle
+guarantees residual or bracket contraction without an alternate solver. The full inverse
+has 96 total caloric evaluations, including endpoints and probes. At a
+residual-satisfied candidate, use radius
+`max(2*abs(residual)/(Cd+ci*M), 2.5e-11 K)`, outward-round and intersect with
+the current bracket, then evaluate signed endpoints before adopting that tight
+bracket. Accept only when one candidate simultaneously has width `<=1e-10 K`
+and the existing residual threshold `max(1e-6 J m^-2,1e-12 sumabs)`. On a
+residual-satisfied candidate, form probes
+`lo_probe=max(lo,next_down(T-r))`, `hi_probe=min(hi,next_up(T+r))`, with
+`r=max(2*abs(F)/(Cd+ci*M),2.5e-11 K)`; count both caloric evaluations and adopt
+only their verified signed enclosure. Otherwise retain valid signed probe
+information and continue the same algorithm; residual alone never promotes a
+candidate. Final acceptance requires that same candidate's residual and an
+inside verified width `<=1e-10 K`. Exhaustion or unrepresentable refinement is
+`NG-E-004`. The signed floating
+bracket is not a rigorous interval certificate; independent near-kink vectors
+remain required. Exact caches of forcing, geometry, bounds, all-liquid
+conductivity, and projections are allowed only while their identities remain
+unchanged.
+
+### Experimental obligations
+
+Before result-bearing execution, the isolated candidate must have expected-red
+tests for tableau/order, component quadrature, both cold-inverse conditions,
+dense interior and simultaneous events, gross reversal accounting, own-phase
+stage support, nonfinite precedence, and atomic rollback. Those tests name the
+future diagnostic API only and establish no scientific trajectory result. The
+prototype retains stage-budget hypotheses and all accuracy/cost evidence in its
+package record. Positive `PAI`, error precedence, rollback, and real-consumer
+interfaces preserve their v2 obligations.

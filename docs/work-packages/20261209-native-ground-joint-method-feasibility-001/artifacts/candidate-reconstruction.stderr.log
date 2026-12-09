@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py", line 632, in <module>
+    for key,value in parse_candidate(args.candidate,reference.PROTOCOL,G._parameters_from_protocol(reference.PROTOCOL),stats):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py", line 524, in parse_candidate
+    accumulator.observe_step(record.get("trace"))
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py", line 463, in observe_step
+    step_pre, step_post, step_receipt, dt = reconstruct_step(
+                                            ^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py", line 454, in reconstruct_step
+    reference.require(all(c[1]+2*c[2]*x+3*c[3]*x*x>=0 for x in probes),'nonmonotone directional vapor cubic')
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/compare_reference.py", line 21, in require
+    raise ValueError(message)
+ValueError: nonmonotone directional vapor cubic

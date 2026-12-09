@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+   Compiling native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.90s
+     Running unittests native_ground_joint.rs (/workdir/.cache/openwepp/native-ground-joint-20261209/debug/deps/native_ground_joint_candidate-1c9479dc44727385)
+
+running 4 tests
+test joint::tests::group_priority_is_not_input_order ... ok
+test joint::tests::group_membership_uses_first_time_without_transitive_chaining ... ok
+test joint::tests::group_replay_completes_below_equal_and_above_window_cases ... ok
+test joint::tests::group_replay_never_publishes_disappeared_hint_or_failed_final_support ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+     Running unittests native_ground_campaign.rs (/workdir/.cache/openwepp/native-ground-joint-20261209/debug/deps/native_ground_joint_campaign-aa19c0ba0b880fc8)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

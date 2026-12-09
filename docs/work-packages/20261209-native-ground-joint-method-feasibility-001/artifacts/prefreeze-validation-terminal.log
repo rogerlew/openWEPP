@@ -1,0 +1,79 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-joint-candidate v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/source/candidate)
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1211:41
+     |
+1211 |                 initial + h * stages[0].dinitial / 2.,
+     |                                         ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1212:46
+     |
+1212 |                 initial + 3. * h * stages[1].dinitial / 4.,
+     |                                              ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1214:43
+     |
+1214 |                     + h * (2. * stages[0].dinitial / 9.
+     |                                           ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1215:37
+     |
+1215 |                         + stages[1].dinitial / 3.
+     |                                     ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1216:42
+     |
+1216 |                         + 4. * stages[2].dinitial / 9.),
+     |                                          ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1222:39
+     |
+1222 |                 + h * (7. * stages[0].dinitial / 24.
+     |                                       ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1223:33
+     |
+1223 |                     + stages[1].dinitial / 4.
+     |                                 ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1224:33
+     |
+1224 |                     + stages[2].dinitial / 3.
+     |                                 ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+error[E0609]: no field `dinitial` on type `joint::Stage`
+    --> joint.rs:1225:33
+     |
+1225 |                     + stages[3].dinitial / 8.);
+     |                                 ^^^^^^^^ unknown field
+     |
+     = note: available fields are: `state`, `dy`, `receipt`
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `native-ground-joint-candidate` (lib test) due to 9 previous errors

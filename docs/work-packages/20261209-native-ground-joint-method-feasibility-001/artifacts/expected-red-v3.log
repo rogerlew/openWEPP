@@ -1,0 +1,79 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.30s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-ground-joint-20261209/debug/deps/native_ground_joint_method_prototype-d5d1c7beecd1cde5)
+
+running 8 tests
+test expected_red::cubic_variation_preserves_reversal_and_monotone_partition ... FAILED
+test expected_red::bs32_generic_rhs_has_fixed_tableau_and_third_order_outputs ... FAILED
+test expected_red::bs32_augmented_receipts_integrate_distinct_components_and_close ... FAILED
+test expected_red::staged_failure_rolls_back_a_mutable_snapshot_after_tentative_mutation ... FAILED
+test expected_red::dense_roots_and_same_time_distinct_event_ids_are_concrete ... FAILED
+test expected_red::own_phase_support_zero_case_and_nonfinite_precedence_are_typed ... FAILED
+test expected_red::inverse_uses_actual_dry_warm_cold_and_kink_operands ... FAILED
+test expected_red::bs32_halving_has_third_order_error_ratio ... FAILED
+
+failures:
+
+---- expected_red::cubic_variation_preserves_reversal_and_monotone_partition stdout ----
+
+thread 'expected_red::cubic_variation_preserves_reversal_and_monotone_partition' (1707442) panicked at src/lib.rs:233:69:
+expected-red reversal: NotImplemented
+
+---- expected_red::bs32_generic_rhs_has_fixed_tableau_and_third_order_outputs stdout ----
+
+thread 'expected_red::bs32_generic_rhs_has_fixed_tableau_and_third_order_outputs' (1707440) panicked at src/lib.rs:172:54:
+expected-red constant: NotImplemented
+
+---- expected_red::bs32_augmented_receipts_integrate_distinct_components_and_close stdout ----
+
+thread 'expected_red::bs32_augmented_receipts_integrate_distinct_components_and_close' (1707439) panicked at src/lib.rs:202:14:
+expected-red augmented: NotImplemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- expected_red::staged_failure_rolls_back_a_mutable_snapshot_after_tentative_mutation stdout ----
+
+thread 'expected_red::staged_failure_rolls_back_a_mutable_snapshot_after_tentative_mutation' (1707446) panicked at src/lib.rs:303:9:
+assertion `left == right` failed
+  left: Err(NotImplemented)
+ right: Err(StagedFailure)
+
+---- expected_red::dense_roots_and_same_time_distinct_event_ids_are_concrete stdout ----
+
+thread 'expected_red::dense_roots_and_same_time_distinct_event_ids_are_concrete' (1707443) panicked at src/lib.rs:212:46:
+expected-red roots: NotImplemented
+
+---- expected_red::own_phase_support_zero_case_and_nonfinite_precedence_are_typed stdout ----
+
+thread 'expected_red::own_phase_support_zero_case_and_nonfinite_precedence_are_typed' (1707445) panicked at src/lib.rs:279:9:
+assertion `left == right` failed
+  left: Err(NotImplemented)
+ right: Err(OutwardPhaseSupport)
+
+---- expected_red::inverse_uses_actual_dry_warm_cold_and_kink_operands stdout ----
+
+thread 'expected_red::inverse_uses_actual_dry_warm_cold_and_kink_operands' (1707444) panicked at src/lib.rs:257:44:
+expected-red inverse: NotImplemented
+
+---- expected_red::bs32_halving_has_third_order_error_ratio stdout ----
+
+thread 'expected_red::bs32_halving_has_third_order_error_ratio' (1707441) panicked at src/lib.rs:191:60:
+expected-red whole: NotImplemented
+
+
+failures:
+    expected_red::bs32_augmented_receipts_integrate_distinct_components_and_close
+    expected_red::bs32_generic_rhs_has_fixed_tableau_and_third_order_outputs
+    expected_red::bs32_halving_has_third_order_error_ratio
+    expected_red::cubic_variation_preserves_reversal_and_monotone_partition
+    expected_red::dense_roots_and_same_time_distinct_event_ids_are_concrete
+    expected_red::inverse_uses_actual_dry_warm_cold_and_kink_operands
+    expected_red::own_phase_support_zero_case_and_nonfinite_precedence_are_typed
+    expected_red::staged_failure_rolls_back_a_mutable_snapshot_after_tentative_mutation
+
+test result: FAILED. 0 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

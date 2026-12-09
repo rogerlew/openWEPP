@@ -1,0 +1,519 @@
+{
+  "status": "UNRESOLVED",
+  "scope": "ground-only single-threaded consumer; excludes native ET and other OFE work; not release/whole-run qualification",
+  "cases": {
+    "dry_warm": {
+      "status": "UNRESOLVED",
+      "attempted_batches": 9,
+      "completed_batches": 0,
+      "completed_days": 0,
+      "failed_repetitions": [
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 42983977,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 0,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 43173891
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 37998039,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 1,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 38161869
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 36997935,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 2,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 36978667
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 37998036,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 3,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 37359738
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 36980853,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 4,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 37273895
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 37998209,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 5,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 37681983
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 36980137,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 6,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 37416731
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 37998077,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 7,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 37836677
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "dry_warm",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 37986476,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 joint nonadvancing support"
+          },
+          "repetition": 8,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 37683829
+        }
+      ],
+      "engineering_ground_aim_us_cpu": 200.0,
+      "whole_ofe_budget_us_cpu": 500.0,
+      "et_reserved_us_cpu": 250.0
+    },
+    "freeze_thaw": {
+      "status": "UNRESOLVED",
+      "attempted_batches": 9,
+      "completed_batches": 0,
+      "completed_days": 0,
+      "failed_repetitions": [
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 5999626,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 0,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6208348
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 6999652,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 1,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6185004
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 5999699,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 2,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6190304
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 5999644,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 3,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6173048
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 5982705,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 4,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6222050
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 5999731,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 5,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6256767
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 6999562,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 6,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6172938
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 6000471,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 7,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6244110
+        },
+        {
+          "attempted_batches": 1,
+          "case_id": "freeze_thaw",
+          "completed_batches": 0,
+          "completed_days": 0,
+          "completed_intervals": 0,
+          "cpu_clock": "Linux /proc/thread-self/schedstat runtime",
+          "cpu_ns": 5998900,
+          "cpu_resolution": "nanosecond representation; scheduler-accounted runtime granularity",
+          "cpu_scope": "current thread; consumer is single-threaded",
+          "execution_mode": "timing",
+          "failure": {
+            "code": "NG-E-004",
+            "message": "NG-E-004 dense root arithmetic"
+          },
+          "repetition": 8,
+          "requested_batches": 32,
+          "requested_repetitions": 9,
+          "status": "TYPED_FAILURE",
+          "trace_enabled": false,
+          "wall_ns": 6204051
+        }
+      ],
+      "engineering_ground_aim_us_cpu": 2000.0,
+      "whole_ofe_budget_us_cpu": 2500.0,
+      "et_reserved_us_cpu": 250.0
+    },
+    "frozen_ground": {
+      "status": "COMPLETE",
+      "attempted_batches": 288,
+      "completed_batches": 288,
+      "completed_days": 2016,
+      "failed_repetitions": [],
+      "engineering_ground_aim_us_cpu": 450.0,
+      "whole_ofe_budget_us_cpu": 750.0,
+      "et_reserved_us_cpu": 250.0,
+      "cpu_us_per_completed_ground_day": {
+        "median": 15138.378120535714,
+        "min": 15069.268022321428,
+        "max": 15439.628825892856,
+        "all_repetitions": [
+          15439.628825892856,
+          15247.00215625,
+          15149.433151785715,
+          15138.378120535714,
+          15069.268022321428,
+          15114.657857142856,
+          15083.428629464284,
+          15123.348334821427,
+          15150.585142857144
+        ]
+      },
+      "wall_us_per_completed_ground_day": {
+        "median": 15144.278924107142,
+        "min": 15071.759955357144,
+        "max": 15446.167875,
+        "all_repetitions": [
+          15446.167875,
+          15251.700290178573,
+          15150.621642857144,
+          15144.278924107142,
+          15071.759955357144,
+          15114.773183035713,
+          15084.238598214286,
+          15126.10428125,
+          15150.780410714286
+        ]
+      },
+      "engineering_aim": "MISS",
+      "remaining_us_cpu_after_ground_and_et": -14638.378120535714,
+      "whole_ofe_qualified": false
+    },
+    "wet_warm": {
+      "status": "COMPLETE",
+      "attempted_batches": 288,
+      "completed_batches": 288,
+      "completed_days": 2016,
+      "failed_repetitions": [],
+      "engineering_ground_aim_us_cpu": 200.0,
+      "whole_ofe_budget_us_cpu": 500.0,
+      "et_reserved_us_cpu": 250.0,
+      "cpu_us_per_completed_ground_day": {
+        "median": 7217.999955357142,
+        "min": 7188.463339285714,
+        "max": 7453.899008928572,
+        "all_repetitions": [
+          7307.221700892857,
+          7188.463339285714,
+          7216.8714955357145,
+          7318.497120535714,
+          7314.278066964286,
+          7216.860625,
+          7193.853196428571,
+          7453.899008928572,
+          7217.999955357142
+        ]
+      },
+      "wall_us_per_completed_ground_day": {
+        "median": 7220.354178571428,
+        "min": 7192.449852678571,
+        "max": 7455.575035714285,
+        "all_repetitions": [
+          7312.481741071429,
+          7192.449852678571,
+          7218.294924107143,
+          7322.555383928571,
+          7314.502397321428,
+          7220.354178571428,
+          7194.506013392857,
+          7455.575035714285,
+          7218.378089285715
+        ]
+      },
+      "engineering_aim": "MISS",
+      "remaining_us_cpu_after_ground_and_et": -6967.999955357142,
+      "whole_ofe_qualified": false
+    }
+  },
+  "provenance": {
+    "freeze_sha256": "230d1fff0349beadf5eed22a28822cb37512dfb0445bd730449607a4aad42277",
+    "raw_sha256": "071e3c14fa97ed0e3e629a054c8a41c26ae732c31ab9c4f68cd0a16bef683e13",
+    "mode": "timing"
+  }
+}

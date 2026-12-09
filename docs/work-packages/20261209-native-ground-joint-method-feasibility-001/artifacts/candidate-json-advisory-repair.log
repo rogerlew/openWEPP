@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+    Updating serde_json v1.0.150 -> v1.0.157
+note: pass `--verbose` to see 10 unchanged dependencies behind latest

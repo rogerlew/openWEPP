@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-joint-method-prototype v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-joint-method-feasibility-001/prototype)
+error: this boolean expression can be simplified
+   --> src/lib.rs:330:12
+    |
+330 |           if !t.is_finite()
+    |  ____________^
+331 | |             || !residual.is_finite()
+332 | |             || residual.abs() > 1e-6_f64.max(1e-12 * scale)
+333 | |             || !(lo <= t && t <= hi && hi - lo <= 1e-10)
+    | |________________________________________________________^ help: try: `!(t.is_finite() && residual.is_finite() && residual.abs() <= 1e-6_f64.max(1e-12 * scale) && lo <= t && t <= hi && hi - lo <= 1e-10)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+    = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+
+error: this boolean expression can be simplified
+   --> src/lib.rs:362:12
+    |
+362 |           if !t.is_finite()
+    |  ____________^
+363 | |             || !residual.is_finite()
+364 | |             || residual.abs() > 1e-6_f64.max(1e-12 * scale)
+365 | |             || !(lo <= t && t <= hi && hi - lo <= 1e-10)
+    | |________________________________________________________^ help: try: `!(t.is_finite() && residual.is_finite() && residual.abs() <= 1e-6_f64.max(1e-12 * scale) && lo <= t && t <= hi && hi - lo <= 1e-10)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+
+error: could not compile `native-ground-joint-method-prototype` (lib) due to 2 previous errors
