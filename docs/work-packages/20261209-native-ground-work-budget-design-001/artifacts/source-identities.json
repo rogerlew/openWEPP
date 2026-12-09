@@ -1,0 +1,9 @@
+{
+  "base_commit": "d7bebe31e2db4a46dac1df3ca79824733ea2b5a9",
+  "files": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "0eed83be9459a0cffc6a601dd78d1e6c15cb4bbee61716a824a72a8296cefad7",
+    "docs/work-packages/20261209-native-ground-cost-recovery-001/artifacts/accounting-summary.json": "c5753d81b2c62b9ef8d466405396e72d5eab794cfba19a2693182ff588d543b6",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/artifacts/candidate-timing-summary.json": "4024b67210782087086f398c67c0c2adb2d40929d406ce4b2b9c25689f7dff77",
+    "docs/work-packages/20261209-native-ground-method-cost-feasibility-001/artifacts/cost-summary.json": "53882fd6810802021dbadb8eb82186323bef61637828ebe3e3b6ac3db3ffdd40"
+  }
+}

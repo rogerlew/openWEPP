@@ -8,6 +8,8 @@ are prospective. The catalog below is historical evidence. Links to records not
 carried into this baseline point to exact archived main `dfd0926b`; that archive
 does not imply inclusion of local uncommitted evidence.
 
+- [20261209 Native ground work-budget numerical design](20261209-native-ground-work-budget-design-001/package.md): reviewed caloric-coordinate Radau proposal, conditional work budget and explicit estimator/authority/cost proof gates.
+
 - [20261209 Native ground cost recovery decision](20261209-native-ground-cost-recovery-001/package.md): exact unchanged-method replay and measured work accounting; no credible implementation-only production-cost recovery established.
 
 - [20261209 Native ground joint numerical-method feasibility](20261209-native-ground-joint-method-feasibility-001/package.md): measured isolated BS3(2)/Newton candidate; negative feasibility result, with runtime misses and unresolved scientific acceptance.

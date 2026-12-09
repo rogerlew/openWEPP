@@ -1,0 +1,25 @@
+{
+  "status": "PASS_EXACT_ALGEBRA_ONLY",
+  "checks": [
+    "Radau order3 and stage consistency",
+    "dense stage interpolation and continuous order2 only",
+    "embedded order2",
+    "raw stiff-defect identity",
+    "two-filter scalar identity"
+  ],
+  "raw_estimator_blocker": "R-high minus R-low = -z^3/(24*(1-2*z/3+z^2/6)), grows as -z/4; no stiff controller admission",
+  "conditional_cost_allocation": {
+    "warm": {
+      "conditional_us_per_day": 236.16,
+      "remaining_before_other_ofe_work_us": 13.84,
+      "measured": false
+    },
+    "frozen": {
+      "conditional_us_per_day": 465.44,
+      "remaining_before_other_ofe_work_us": 34.56,
+      "measured": false
+    }
+  },
+  "filtered_estimator_limit": "scalar stiff decay does not prove reliability; filtered discrepancy underestimates Radau scalar local error by factor approaching 8 for z tending to negative infinity",
+  "cost_model_limit": "unmeasured allocations include 60 extra physical-Jacobian factorizations, 120 filtering solves and passive receipt coupling via 60 composite calls; no feasibility or runtime qualification"
+}
