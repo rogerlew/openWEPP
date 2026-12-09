@@ -1,0 +1,812 @@
+{
+  "geometry": {
+    "area_m2": 1.0,
+    "litter_depth_m": 0.02,
+    "litter_dry_density_kg_m3": 100.0,
+    "litter_dry_specific_heat_j_kg_k": 1500.0,
+    "soil_layer_depths_m": [
+      0.1,
+      0.2,
+      0.4
+    ],
+    "soil_porosity": 0.45,
+    "soil_solid_volumetric_heat_capacity_j_m3_k": 2000000.0,
+    "soil_saturated_suction_m": 0.2,
+    "soil_clapp_hornberger_b": 4.0,
+    "soil_solid_conductivity_w_m_k": 2.5,
+    "soil_dry_conductivity_w_m_k": 0.2,
+    "soil_total_water_kg_m2": [
+      20.0,
+      40.0,
+      80.0
+    ]
+  },
+  "boundary": {
+    "provider": "ASSUMED_BARE_ATMOSPHERE",
+    "pai": 0.0,
+    "pressure_pa": 101325.0,
+    "wind_m_s": 2.0,
+    "reference_height_m": 2.0,
+    "displacement_m": 0.0,
+    "momentum_roughness_m": 0.1,
+    "ground_roughness_m": 0.01,
+    "vis_albedo": 0.2,
+    "nir_albedo": 0.2,
+    "emissivity": 0.96,
+    "area_id": "assumed_tile_1",
+    "rain_kg_m2_s": 0.0,
+    "ground_snow_kg_m2": 0.0,
+    "terminal_packet": null,
+    "neutral": true
+  },
+  "samples": [
+    {
+      "case_id": "warm_00",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6,
+        238045.98000000013,
+        281.0,
+        282.0,
+        283.0
+      ],
+      "forcing": {
+        "interval_id": 1,
+        "start_s": 0,
+        "duration_s": 3600,
+        "temperature_k": 278.3044818699548,
+        "specific_humidity_kg_kg": 0.009,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 340.16728051593464
+      }
+    },
+    {
+      "case_id": "warm_01",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.61,
+        241949.56200000015,
+        281.05,
+        282.05,
+        283.05
+      ],
+      "forcing": {
+        "interval_id": 2,
+        "start_s": 3600,
+        "duration_s": 3600,
+        "temperature_k": 278.03422055450477,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 338.84785903765464
+      }
+    },
+    {
+      "case_id": "warm_02",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.62,
+        245857.36200000028,
+        281.1,
+        282.1,
+        283.1
+      ],
+      "forcing": {
+        "interval_id": 3,
+        "start_s": 7200,
+        "duration_s": 3600,
+        "temperature_k": 278.03422055450477,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 338.84785903765464
+      }
+    },
+    {
+      "case_id": "warm_03",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.63,
+        249769.38,
+        281.15,
+        282.15,
+        283.15
+      ],
+      "forcing": {
+        "interval_id": 4,
+        "start_s": 10800,
+        "duration_s": 3600,
+        "temperature_k": 278.3044818699548,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 340.16728051593464
+      }
+    },
+    {
+      "case_id": "warm_04",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.64,
+        253685.61600000004,
+        281.2,
+        282.2,
+        283.2
+      ],
+      "forcing": {
+        "interval_id": 5,
+        "start_s": 14400,
+        "duration_s": 3600,
+        "temperature_k": 278.82658663883507,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 342.727115177404
+      }
+    },
+    {
+      "case_id": "warm_05",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.65,
+        257606.07000000012,
+        281.25,
+        282.25,
+        283.25
+      ],
+      "forcing": {
+        "interval_id": 6,
+        "start_s": 18000,
+        "duration_s": 3600,
+        "temperature_k": 279.5649542839651,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 346.37189795123504
+      }
+    },
+    {
+      "case_id": "warm_06",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6599999999999999,
+        261530.74200000014,
+        281.3,
+        282.3,
+        283.3
+      ],
+      "forcing": {
+        "interval_id": 7,
+        "start_s": 21600,
+        "duration_s": 3600,
+        "temperature_k": 280.46926627053966,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 4.568416727701805,
+        "sw_diffuse_vis_w_m2": 1.9578928833007736,
+        "sw_direct_nir_w_m2": 4.568416727701805,
+        "sw_diffuse_nir_w_m2": 1.9578928833007736,
+        "lw_down_w_m2": 350.8753428784782
+      }
+    },
+    {
+      "case_id": "warm_07",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6699999999999999,
+        265459.6320000003,
+        281.35,
+        282.35,
+        283.35
+      ],
+      "forcing": {
+        "interval_id": 8,
+        "start_s": 25200,
+        "duration_s": 3600,
+        "temperature_k": 281.4778952311198,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 13.39392013277814,
+        "sw_diffuse_vis_w_m2": 5.740251485476346,
+        "sw_direct_nir_w_m2": 13.39392013277814,
+        "sw_diffuse_nir_w_m2": 5.740251485476346,
+        "lw_down_w_m2": 355.9499335814369
+      }
+    },
+    {
+      "case_id": "warm_08",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6799999999999999,
+        269392.74,
+        281.4,
+        282.4,
+        283.4
+      ],
+      "forcing": {
+        "interval_id": 9,
+        "start_s": 28800,
+        "duration_s": 3600,
+        "temperature_k": 282.5221047688802,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 21.306650015305223,
+        "sw_diffuse_vis_w_m2": 9.13142143513081,
+        "sw_direct_nir_w_m2": 21.306650015305223,
+        "sw_diffuse_nir_w_m2": 9.13142143513081,
+        "lw_down_w_m2": 361.2613236514997
+      }
+    },
+    {
+      "case_id": "warm_09",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.69,
+        273330.06600000005,
+        281.45,
+        282.45,
+        283.45
+      ],
+      "forcing": {
+        "interval_id": 10,
+        "start_s": 32400,
+        "duration_s": 3600,
+        "temperature_k": 283.53073372946034,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 27.76736691019323,
+        "sw_diffuse_vis_w_m2": 11.900300104368528,
+        "sw_direct_nir_w_m2": 27.76736691019323,
+        "sw_diffuse_nir_w_m2": 11.900300104368528,
+        "lw_down_w_m2": 366.4479560823162
+      }
+    },
+    {
+      "case_id": "warm_10",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.7,
+        277271.6100000001,
+        281.5,
+        282.5,
+        283.5
+      ],
+      "forcing": {
+        "interval_id": 11,
+        "start_s": 36000,
+        "duration_s": 3600,
+        "temperature_k": 284.4350457160349,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 32.335783637895034,
+        "sw_diffuse_vis_w_m2": 13.858192987669302,
+        "sw_direct_nir_w_m2": 32.335783637895034,
+        "sw_diffuse_nir_w_m2": 13.858192987669302,
+        "lw_down_w_m2": 371.145465275496
+      }
+    },
+    {
+      "case_id": "warm_11",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.71,
+        281217.3720000002,
+        281.55,
+        282.55,
+        283.55
+      ],
+      "forcing": {
+        "interval_id": 12,
+        "start_s": 39600,
+        "duration_s": 3600,
+        "temperature_k": 285.17341336116493,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 34.70057014808336,
+        "sw_diffuse_vis_w_m2": 14.871672920607155,
+        "sw_direct_nir_w_m2": 34.70057014808336,
+        "sw_diffuse_nir_w_m2": 14.871672920607155,
+        "lw_down_w_m2": 375.0143377907238
+      }
+    },
+    {
+      "case_id": "warm_12",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.72,
+        285167.35200000025,
+        281.6,
+        282.6,
+        283.6
+      ],
+      "forcing": {
+        "interval_id": 13,
+        "start_s": 43200,
+        "duration_s": 3600,
+        "temperature_k": 285.6955181300452,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 34.70057014808336,
+        "sw_diffuse_vis_w_m2": 14.871672920607155,
+        "sw_direct_nir_w_m2": 34.70057014808336,
+        "sw_diffuse_nir_w_m2": 14.871672920607155,
+        "lw_down_w_m2": 377.7682430038109
+      }
+    },
+    {
+      "case_id": "warm_13",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.73,
+        289121.55,
+        281.65,
+        282.65,
+        283.65
+      ],
+      "forcing": {
+        "interval_id": 14,
+        "start_s": 46800,
+        "duration_s": 3600,
+        "temperature_k": 285.96577944549523,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 32.335783637895034,
+        "sw_diffuse_vis_w_m2": 13.858192987669302,
+        "sw_direct_nir_w_m2": 32.335783637895034,
+        "sw_diffuse_nir_w_m2": 13.858192987669302,
+        "lw_down_w_m2": 379.19971249562974
+      }
+    },
+    {
+      "case_id": "warm_14",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.74,
+        293079.9660000001,
+        281.7,
+        282.7,
+        283.7
+      ],
+      "forcing": {
+        "interval_id": 15,
+        "start_s": 50400,
+        "duration_s": 3600,
+        "temperature_k": 285.96577944549523,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 27.76736691019323,
+        "sw_diffuse_vis_w_m2": 11.900300104368528,
+        "sw_direct_nir_w_m2": 27.76736691019323,
+        "sw_diffuse_nir_w_m2": 11.900300104368528,
+        "lw_down_w_m2": 379.19971249562974
+      }
+    },
+    {
+      "case_id": "warm_15",
+      "regime": "warm",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.75,
+        297042.60000000015,
+        281.75,
+        282.75,
+        283.75
+      ],
+      "forcing": {
+        "interval_id": 16,
+        "start_s": 54000,
+        "duration_s": 3600,
+        "temperature_k": 285.6955181300452,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 21.30665001530523,
+        "sw_diffuse_vis_w_m2": 9.131421435130813,
+        "sw_direct_nir_w_m2": 21.30665001530523,
+        "sw_diffuse_nir_w_m2": 9.131421435130813,
+        "lw_down_w_m2": 377.7682430038109
+      }
+    },
+    {
+      "case_id": "frozen_00",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6,
+        -30484.739999999903,
+        267.0,
+        268.0,
+        269.0
+      ],
+      "forcing": {
+        "interval_id": 1,
+        "start_s": 0,
+        "duration_s": 3600,
+        "temperature_k": 265.15224093497744,
+        "specific_humidity_kg_kg": 0.004,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 280.28053917219
+      }
+    },
+    {
+      "case_id": "frozen_01",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.61,
+        -30421.085999999854,
+        267.05,
+        268.05,
+        269.05
+      ],
+      "forcing": {
+        "interval_id": 2,
+        "start_s": 3600,
+        "duration_s": 3600,
+        "temperature_k": 265.01711027725236,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 279.70961357713236
+      }
+    },
+    {
+      "case_id": "frozen_02",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.62,
+        -30355.325999999804,
+        267.1,
+        268.1,
+        269.1
+      ],
+      "forcing": {
+        "interval_id": 3,
+        "start_s": 7200,
+        "duration_s": 3600,
+        "temperature_k": 265.01711027725236,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 279.70961357713236
+      }
+    },
+    {
+      "case_id": "frozen_03",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.63,
+        -30287.46,
+        267.15,
+        268.15,
+        269.15
+      ],
+      "forcing": {
+        "interval_id": 4,
+        "start_s": 10800,
+        "duration_s": 3600,
+        "temperature_k": 265.15224093497744,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 280.28053917219
+      }
+    },
+    {
+      "case_id": "frozen_04",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.64,
+        -30217.487999999954,
+        267.2,
+        268.2,
+        269.2
+      ],
+      "forcing": {
+        "interval_id": 5,
+        "start_s": 14400,
+        "duration_s": 3600,
+        "temperature_k": 265.4132933194175,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 281.38595738153606
+      }
+    },
+    {
+      "case_id": "frozen_05",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.65,
+        -30145.4099999999,
+        267.25,
+        268.25,
+        269.25
+      ],
+      "forcing": {
+        "interval_id": 6,
+        "start_s": 18000,
+        "duration_s": 3600,
+        "temperature_k": 265.78247714198255,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 0.0,
+        "sw_diffuse_vis_w_m2": 0.0,
+        "sw_direct_nir_w_m2": 0.0,
+        "sw_diffuse_nir_w_m2": 0.0,
+        "lw_down_w_m2": 282.95483272671476
+      }
+    },
+    {
+      "case_id": "frozen_06",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6599999999999999,
+        -30071.22599999985,
+        267.3,
+        268.3,
+        269.3
+      ],
+      "forcing": {
+        "interval_id": 7,
+        "start_s": 21600,
+        "duration_s": 3600,
+        "temperature_k": 266.2346331352698,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 1.3705250183105415,
+        "sw_diffuse_vis_w_m2": 0.5873678649902321,
+        "sw_direct_nir_w_m2": 1.3705250183105415,
+        "sw_diffuse_nir_w_m2": 0.5873678649902321,
+        "lw_down_w_m2": 284.8852320034521
+      }
+    },
+    {
+      "case_id": "frozen_07",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6699999999999999,
+        -29994.935999999798,
+        267.35,
+        268.35,
+        269.35
+      ],
+      "forcing": {
+        "interval_id": 8,
+        "start_s": 25200,
+        "duration_s": 3600,
+        "temperature_k": 266.7389476155599,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 4.018176039833443,
+        "sw_diffuse_vis_w_m2": 1.722075445642904,
+        "sw_direct_nir_w_m2": 4.018176039833443,
+        "sw_diffuse_nir_w_m2": 1.722075445642904,
+        "lw_down_w_m2": 287.0499464392257
+      }
+    },
+    {
+      "case_id": "frozen_08",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.6799999999999999,
+        -29916.54,
+        267.4,
+        268.4,
+        269.4
+      ],
+      "forcing": {
+        "interval_id": 9,
+        "start_s": 28800,
+        "duration_s": 3600,
+        "temperature_k": 267.2610523844401,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 6.391995004591566,
+        "sw_diffuse_vis_w_m2": 2.739426430539243,
+        "sw_direct_nir_w_m2": 6.391995004591566,
+        "sw_diffuse_nir_w_m2": 2.739426430539243,
+        "lw_down_w_m2": 289.3039966561557
+      }
+    },
+    {
+      "case_id": "frozen_09",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.69,
+        -29836.03799999995,
+        267.45,
+        268.45,
+        269.45
+      ],
+      "forcing": {
+        "interval_id": 10,
+        "start_s": 32400,
+        "duration_s": 3600,
+        "temperature_k": 267.7653668647302,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 8.33021007305797,
+        "sw_diffuse_vis_w_m2": 3.570090031310558,
+        "sw_direct_nir_w_m2": 8.33021007305797,
+        "sw_diffuse_nir_w_m2": 3.570090031310558,
+        "lw_down_w_m2": 291.4938208423241
+      }
+    },
+    {
+      "case_id": "frozen_10",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.7,
+        -29753.4299999999,
+        267.5,
+        268.5,
+        269.5
+      ],
+      "forcing": {
+        "interval_id": 11,
+        "start_s": 36000,
+        "duration_s": 3600,
+        "temperature_k": 268.21752285801745,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 9.70073509136851,
+        "sw_diffuse_vis_w_m2": 4.15745789630079,
+        "sw_direct_nir_w_m2": 9.70073509136851,
+        "sw_diffuse_nir_w_m2": 4.15745789630079,
+        "lw_down_w_m2": 293.46771162630534
+      }
+    },
+    {
+      "case_id": "frozen_11",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.71,
+        -29668.715999999848,
+        267.55,
+        268.55,
+        269.55
+      ],
+      "forcing": {
+        "interval_id": 12,
+        "start_s": 39600,
+        "duration_s": 3600,
+        "temperature_k": 268.5867066805825,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 10.410171044425008,
+        "sw_diffuse_vis_w_m2": 4.4615018761821466,
+        "sw_direct_nir_w_m2": 10.410171044425008,
+        "sw_diffuse_nir_w_m2": 4.4615018761821466,
+        "lw_down_w_m2": 295.0868068651285
+      }
+    },
+    {
+      "case_id": "frozen_12",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.72,
+        -29581.895999999793,
+        267.6,
+        268.6,
+        269.6
+      ],
+      "forcing": {
+        "interval_id": 13,
+        "start_s": 43200,
+        "duration_s": 3600,
+        "temperature_k": 268.84775906502256,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 10.410171044425008,
+        "sw_diffuse_vis_w_m2": 4.4615018761821466,
+        "sw_direct_nir_w_m2": 10.410171044425008,
+        "sw_diffuse_nir_w_m2": 4.4615018761821466,
+        "lw_down_w_m2": 296.2357169745735
+      }
+    },
+    {
+      "case_id": "frozen_13",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.73,
+        -29492.97,
+        267.65,
+        268.65,
+        269.65
+      ],
+      "forcing": {
+        "interval_id": 14,
+        "start_s": 46800,
+        "duration_s": 3600,
+        "temperature_k": 268.98288972274764,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 9.700735091368513,
+        "sw_diffuse_vis_w_m2": 4.157457896300791,
+        "sw_direct_nir_w_m2": 9.700735091368513,
+        "sw_diffuse_nir_w_m2": 4.157457896300791,
+        "lw_down_w_m2": 296.8317527128809
+      }
+    },
+    {
+      "case_id": "frozen_14",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.74,
+        -29401.93799999995,
+        267.7,
+        268.7,
+        269.7
+      ],
+      "forcing": {
+        "interval_id": 15,
+        "start_s": 50400,
+        "duration_s": 3600,
+        "temperature_k": 268.98288972274764,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 8.33021007305797,
+        "sw_diffuse_vis_w_m2": 3.570090031310558,
+        "sw_direct_nir_w_m2": 8.33021007305797,
+        "sw_diffuse_nir_w_m2": 3.570090031310558,
+        "lw_down_w_m2": 296.8317527128809
+      }
+    },
+    {
+      "case_id": "frozen_15",
+      "regime": "frozen",
+      "role": "smooth_timing_pool",
+      "z": [
+        0.75,
+        -29308.799999999894,
+        267.75,
+        268.75,
+        269.75
+      ],
+      "forcing": {
+        "interval_id": 16,
+        "start_s": 54000,
+        "duration_s": 3600,
+        "temperature_k": 268.84775906502256,
+        "specific_humidity_kg_kg": 0.001,
+        "sw_direct_vis_w_m2": 6.3919950045915686,
+        "sw_diffuse_vis_w_m2": 2.7394264305392437,
+        "sw_direct_nir_w_m2": 6.3919950045915686,
+        "sw_diffuse_nir_w_m2": 2.7394264305392437,
+        "lw_down_w_m2": 296.2357169745735
+      }
+    }
+  ]
+}

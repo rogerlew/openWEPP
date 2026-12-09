@@ -1,0 +1,81 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.150
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.228
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.33s
+     Running tests/numerical_expected_red.rs (/workdir/.cache/openwepp/native-ground-radau-proof-20261209/debug/deps/numerical_expected_red-a7450103628027f4)
+
+running 15 tests
+test filter_five_by_five_core_matches_independent_dense_solve ... ok
+test dry_freezing_intersection_is_a_typed_nondifferentiable_stage ... FAILED
+test block_tridiagonal_ten_by_ten_matches_independent_dense_solve ... ok
+test radau_residual_is_interleaved_and_uses_evaluated_stages ... ok
+test filter_uses_explicit_diagonal_and_passive_fixture ... ok
+test pivot_failures_are_typed_and_unimplemented_is_not_accepted ... ok
+test residual_nonpositive_h_and_finite_source_overflow_are_typed ... ok
+test invalid_input_is_typed_and_unimplemented_is_not_accepted ... FAILED
+test scalar_linear_diagnostic_has_frozen_radau_and_passive_identity ... ok
+test litter_capacity_stage_is_typed_invalid_input ... FAILED
+test singular_filter_is_typed_and_unimplemented_is_not_accepted ... ok
+test smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian ... FAILED
+test threshold_pivot_failure_preserves_fixed_row_scale ... ok
+test selected_sides_are_bound_to_independent_fixture_not_candidate_fd ... FAILED
+test physical_packets_cover_warm_frozen_mixed_and_dry_values ... FAILED
+
+failures:
+
+---- dry_freezing_intersection_is_a_typed_nondifferentiable_stage stdout ----
+
+thread 'dry_freezing_intersection_is_a_typed_nondifferentiable_stage' (2238342) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- invalid_input_is_typed_and_unimplemented_is_not_accepted stdout ----
+
+thread 'invalid_input_is_typed_and_unimplemented_is_not_accepted' (2238345) panicked at tests/numerical_expected_red.rs:603:13:
+expected-red: PreparedForcing::new intentionally unimplemented
+
+---- litter_capacity_stage_is_typed_invalid_input stdout ----
+
+thread 'litter_capacity_stage_is_typed_invalid_input' (2238346) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+---- smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian stdout ----
+
+thread 'smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian' (2238354) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+---- selected_sides_are_bound_to_independent_fixture_not_candidate_fd stdout ----
+
+thread 'selected_sides_are_bound_to_independent_fixture_not_candidate_fd' (2238352) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+---- physical_packets_cover_warm_frozen_mixed_and_dry_values stdout ----
+
+thread 'physical_packets_cover_warm_frozen_mixed_and_dry_values' (2238347) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+
+failures:
+    dry_freezing_intersection_is_a_typed_nondifferentiable_stage
+    invalid_input_is_typed_and_unimplemented_is_not_accepted
+    litter_capacity_stage_is_typed_invalid_input
+    physical_packets_cover_warm_frozen_mixed_and_dry_values
+    selected_sides_are_bound_to_independent_fixture_not_candidate_fd
+    smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian
+
+test result: FAILED. 9 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test numerical_expected_red`

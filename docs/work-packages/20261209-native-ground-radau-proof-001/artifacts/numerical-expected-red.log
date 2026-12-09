@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running tests/numerical_expected_red.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/numerical_expected_red-a1cb0ef5dfa70865)
+
+running 5 tests
+test linear_diagnostic_has_explicit_false_admission_predicate_and_passive_shape ... FAILED
+test factor_eight_augmented_filter_has_explicit_scalar_and_passive_expectations ... FAILED
+test residual_and_block_banded_result_are_checked_against_test_side_dense_math ... FAILED
+test stage_arrays_and_smooth_finite_difference_are_frozen ... FAILED
+test selected_kink_branches_and_same_side_differences_are_frozen ... FAILED
+
+failures:
+
+---- linear_diagnostic_has_explicit_false_admission_predicate_and_passive_shape stdout ----
+
+thread 'linear_diagnostic_has_explicit_false_admission_predicate_and_passive_shape' (2172038) panicked at tests/numerical_expected_red.rs:65:10:
+expected-red: linear Radau/filter diagnostic is intentionally unimplemented: Unimplemented { operation: "linear_eval" }
+
+---- factor_eight_augmented_filter_has_explicit_scalar_and_passive_expectations stdout ----
+
+thread 'factor_eight_augmented_filter_has_explicit_scalar_and_passive_expectations' (2172037) panicked at tests/numerical_expected_red.rs:75:10:
+expected-red: augmented filter is intentionally unimplemented: Unimplemented { operation: "augmented_double_filter" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- residual_and_block_banded_result_are_checked_against_test_side_dense_math stdout ----
+
+thread 'residual_and_block_banded_result_are_checked_against_test_side_dense_math' (2172039) panicked at tests/numerical_expected_red.rs:53:10:
+expected-red: Radau residual is intentionally unimplemented: Unimplemented { operation: "radau_residual" }
+
+---- stage_arrays_and_smooth_finite_difference_are_frozen stdout ----
+
+thread 'stage_arrays_and_smooth_finite_difference_are_frozen' (2172041) panicked at tests/numerical_expected_red.rs:27:10:
+expected-red: physical stage is intentionally unimplemented: Unimplemented { operation: "evaluate_stage" }
+
+---- selected_kink_branches_and_same_side_differences_are_frozen stdout ----
+
+thread 'selected_kink_branches_and_same_side_differences_are_frozen' (2172040) panicked at tests/numerical_expected_red.rs:44:10:
+expected-red: selected one-sided branches require implementation: Unimplemented { operation: "evaluate_stage" }
+
+
+failures:
+    factor_eight_augmented_filter_has_explicit_scalar_and_passive_expectations
+    linear_diagnostic_has_explicit_false_admission_predicate_and_passive_shape
+    residual_and_block_banded_result_are_checked_against_test_side_dense_math
+    selected_kink_branches_and_same_side_differences_are_frozen
+    stage_arrays_and_smooth_finite_difference_are_frozen
+
+test result: FAILED. 0 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test numerical_expected_red`

@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 3
+contract_version: 4
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -619,12 +619,14 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 |---|---|---|---|---|---|
 | `NATIVE-GROUND-V2` | `20261208-native-coupled-consumer-admission-001` | `active` | `flagged-binding-addition` | `INV-NATIVEGROUND-001, INV-NATIVEGROUND-002, INV-NATIVEGROUND-003, INV-NATIVEGROUND-004, INV-NATIVEGROUND-005` | dual review |
 | `NG-JM-EXP-001` | `20261209-native-ground-joint-method-feasibility-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-EXP-001, INV-NATIVEGROUND-EXP-002, INV-NATIVEGROUND-EXP-003, INV-NATIVEGROUND-EXP-004` | dual review; no production promotion |
+| `NG-RADAU-EXP-002` | `20261209-native-ground-radau-proof-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-001, INV-NATIVEGROUND-RADAU-002, INV-NATIVEGROUND-RADAU-003, INV-NATIVEGROUND-RADAU-004` | dual review; no production promotion |
 
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-08 | 1 | Dual-reviewed bounded native snow-free receiving-ground authority; no default activation. |
 | 2026-12-08 | 2 | Thermal trial admissibility with explicit outward-boundary tendencies; conjunctive cold inverse termination; no tolerance or physical-law change. |
 | 2026-12-09 | 3 | Isolated BS3(2)/safeguarded-Newton feasibility authority; active approved production algorithm remains v2. |
+| 2026-12-09 | 4 | Isolated two-stage Radau forward/residual/block-solve and augmented double-filter proof authority; no runtime or trajectory admission. |
 
 ## Amendment record
 
@@ -636,6 +638,9 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
   Dependent implementation is now admitted by approved/active v2; execution and cost acceptance remain separate. The named
   practical numerical profile remains OPENWEPP_NATIVE_GROUND_V1 with unchanged
   tolerances, physical laws and supported processes.
+- v4: isolates a two-stage Radau forward/residual/block-solve and augmented
+  double-filter proof. It is not a support, trajectory, or production-solver
+  authorization; `NATIVE-GROUND-V2` remains the only approved production method.
 
 ## Isolated experimental method: NG-JM-EXP-001
 
@@ -905,3 +910,247 @@ future diagnostic API only and establish no scientific trajectory result. The
 prototype retains stage-budget hypotheses and all accuracy/cost evidence in its
 package record. Positive `PAI`, error precedence, rollback, and real-consumer
 interfaces preserve their v2 obligations.
+
+## Isolated experimental method: NG-RADAU-EXP-002
+
+Status: experimental proof authority only, 2026-12-09. This section authorizes
+only the source-local forward primitive, residual/block-solve, and algebraic
+estimator proof in `20261209-native-ground-radau-proof-001`. It is not a
+trajectory integrator: it has no support controller, event localization, commit,
+runtime manifest, consumer, or publication path. It is unreachable from all
+production APIs. `NATIVE-GROUND-V2` remains the sole approved production
+algorithm. This experiment is neither a replacement nor a fallback for v2.
+
+The physical laws, units, branch guards, and individual flux definitions are
+exactly those printed above. In particular the primitive evaluates the same
+`M,H` litter caloric law, soil `H(T;M)`/`W(T;M)`/`I(T;M)` law, Murphy--Koop,
+direct caloric litter inversion, full-thickness litter/top-soil conduction,
+half-cell interior conduction, and all directional vapor/face receipts. It
+must not use a temperature-only litter state, a finite-difference physical
+Jacobian, approximate phase physics, or a net receipt in place of a directional
+component.
+
+| Experimental invariant | Obligation / typed guard | Required proof vectors |
+|---|---|---|
+| `INV-NATIVEGROUND-RADAU-001` | A forward stage uses the printed physical branches and returns every physical tendency, directional/passive receipt tendency, and analytic derivative at one same `(M_l,H_l,T_1,T_2,T_3)` coordinate. | warm, frozen, mixed, dry, and each caloric/conductivity kink |
+| `INV-NATIVEGROUND-RADAU-002` | The only candidate nonlinear solve is the named two-stage Radau residual with the named block-banded partial-pivot factor/solve; a nonfinite, singular, or pivot-threshold failure is typed and is not a dense or alternate-solver retry. | residual zero, block coupling, pivot failure, and dense-reference comparison |
+| `INV-NATIVEGROUND-RADAU-003` | Embedded defect and augmented double-filter operands are finite, passive receipts are coupled, and a singular filter is typed; filtering never changes the accepted state or receipts. | scalar rational identity, passive-coupled matrix, singular filter, nonnormal matrix |
+| `INV-NATIVEGROUND-RADAU-004` | All prepared geometry/fixed material/forcing cache entries have exact identity and are immutable; no rejected or other-branch value supplies a stage. The proof remains disconnected from production. | cache identity, branch transition, and isolation |
+
+### Coordinates, prepared inputs, and physical forward stage
+
+For the fixed proof shape `N=3`, the nonlinear coordinate is
+`z=(M_l,H_l,T_1,T_2,T_3)` and its conserved projection is
+`y(z)=(M_l,H_l,H_1(T_1),H_2(T_2),H_3(T_3))`. `M_l` and `H_l` are retained
+explicitly so the litter latent plateau is determinate. Soil masses are fixed
+prepared inputs. A `PreparedGeometry` owns only exact immutable `dz`, `phi`,
+litter capacity `B_l`, dry capacities, fixed soil masses `M_i`, layer material constants, and all
+top/interior resistance layout. A `PreparedForcing` owns only exact immutable
+forcing identity plus atmospheric density, neutral conductance, absorbed band
+shortwave, donor-air enthalpies, and other values proven unchanged by that
+forcing identity. A cache hit requires equality of every listed source operand
+and physical branch selector; it is an exact reuse, not a tolerance match.
+
+At a stage, project litter from `(M_l,H_l)` using the printed direct caloric
+intervals, and evaluate every soil forward caloric branch from its stage
+temperature. Then compute all `Q_SW,Q_LW,H_sens,E_l,E_i,G_0,G_1,G_2` and the
+same signed directional vapor and paired-face derivative ledgers required by
+v2. Define the physical tendency
+
+```text
+f_y = (-(E_l+E_i),
+       Q_SW+Q_LW-H_sens-G_0-E_l*h_v,donor,l-E_i*h_v,donor,i,
+       G_0-G_1, G_1-G_2, G_2).
+```
+
+`f_a` is the appended vector of every separate vapor phase/direction energy and
+mass tendency, SW/LW/sensible contribution, and owner debit/receiver credit;
+it is passive (`a` never enters `f_y`). The forward result contains
+`f=(f_y,f_a)`, all projected physical values, and `J_z=df/dz`. Its derivatives
+are analytic branch derivatives. A fixed five-tangent forward-mode dual
+implementation is permitted as the transparent calculation of those analytic
+derivatives: it may use no numerical perturbation and no new dependency. Its
+cost must be counted separately from a hand-derived derivative implementation;
+a slow dual implementation cannot establish that the physical architecture is
+infeasible.
+
+At a kink, the primitive selects its declared physical branch from the exact
+stage coordinate and returns that branch's one-sided derivative plus a branch
+tag. It must not report a fabricated two-sided derivative. The expected-red
+tests compare central finite differences only strictly inside a smooth branch.
+At `H_l=0` and `H_l=Lf*M_l` use the mixed caloric branch; at soil `T=Tf` and
+the capped-soil-water onset use the capped branch; at both vapor dead-band
+boundaries use derivative zero; and at dry `M=0` use the dry branch's one-sided
+derivative. Each same-side finite-difference test must name this selection.
+For `M_l=0,H_l!=0`, the dry one-sided derivative is the adjacent
+`M_l->0+` caloric interval at fixed `H_l`, not a zero derivative inferred from
+the mass-independent dry-only formula.
+When a phase fraction is zero but its unmultiplied availability exchange
+`e_phase` is nonzero, the admissible positive-phase derivative selects direction
+and donor from `sign(e_phase)`: negative uses incoming and boundary vapor
+enthalpy; positive uses outgoing and litter vapor enthalpy. This preserves the
+zero flux value without discarding its one-sided derivative. At `e_phase=0`,
+the declared deadband zero-side derivative takes precedence.
+Additional selected derivatives are: `Sr=1e-7` selects `k_dry`; warm
+`max(0,1+log10(Sr))` selects its zero branch at `Sr=.1`; `M=0` takes the dry
+law without a mass division; and `T=Tf` selects warm conductivity.
+The exact litter intersection `M_l=0,H_l=0` is not Jacobian-bearing: dry-phase
+selection and the fixed-enthalpy positive-mass caloric limit disagree, so it
+fails `NondifferentiableStage { stage: 0, branch:
+"dry_freezing_intersection" }` before dual arithmetic. No epsilon
+canonicalization is permitted; value-only dry stages away from that intersection
+retain the printed calorics.
+
+Before forward arithmetic, validate every source geometry/material/forcing
+operand listed in the parent v2 equations, fixed soil mass, stage coordinate,
+cache identity member, and all derived projection/flux/derivative quantities
+for finiteness and their stated domains. The exact cache key is the complete
+prepared geometry list (`dz,phi,litter_capacity,Cdry,M,psi_sat,soil_exponent,k_solid,k_dry` and face
+layout) plus complete forcing list (interval/provider identity, `SW` bands,
+`LW,P,u,zref,d,z0m,z0g,PAI,T_boundary,q_boundary` and donor enthalpies).
+Invalid source/domain uses `InvalidInput`; a nonfinite projection, flux, or
+gradient uses `NonFiniteResidual {stage,operand}`. Neither is a catch-all
+support/other-values route.
+
+### Two-stage Radau residual and canonical block solve
+
+For support `h>0`, stage coordinates `z_1,z_2`, and immutable start `y_0`,
+the standard two-stage Radau IIA stage residual is
+
+```text
+R_1 = y(z_1)-y_0-h*(5*f_y(z_1)/12 - f_y(z_2)/12)
+R_2 = y(z_2)-y_0-h*(3*f_y(z_1)/4  + f_y(z_2)/4).
+```
+
+The residual has ten entries. Its Jacobian is obtained by chain rule from the
+same forward stage derivatives, including `dy/dz=diag(1,1,dH_1/dT_1,
+dH_2/dT_2,dH_3/dT_3)`; it is not re-evaluated by finite differences. The
+final high state and every passive receipt use the positive final weights
+`a_21=3/4,a_22=1/4` only after a future, separately-authorized admission.
+
+For this fixed `N=3` proof, order unknowns as the two litter coordinates at
+both stages followed by the two stage temperatures for soil layer 1, then 2,
+then 3. The canonical candidate factorization is a fixed block-banded
+elimination: a four-coordinate litter block followed by three two-coordinate
+nearest-neighbor soil blocks. Within each named diagonal block it uses scaled
+partial pivoting. A row scale is `s_i=max_j(abs(A_i,j))` in the current diagonal/Schur block,
+computed once after its Schur block is formed and before its first local pivot;
+it travels with row swaps and is never recomputed during local elimination.
+choose the row maximizing `abs(A_i,k)/s_i`, carrying its row swap through the
+block/elimination. A selected pivot is admissible only when finite and
+`abs(pivot)>64*eps_f64*s_selected`; zero/nonfinite scales fail. Every Schur
+update and back-solve value is finite. A pivot below this frozen criterion,
+nonfinite entry, or failed back solve
+returns `RadauProofError::{NonFiniteResidual,BlockPivotFailure,BlockSolveFailure}`.
+It does not select dense factorization, reordering, regularization, or another
+nonlinear method. A bounded dense 10x10 partial-pivot solver is allowed only in
+tests as an independent reference comparison and is never callable by the
+candidate solve or a failure route. The source must contain no production
+`unwrap`/`expect`; diagnostic errors retain stage, block, pivot index, and
+finite/pivot reason.
+
+Newton/globalization limits, residual-to-closure allocation, support retry,
+and any acceptance rule are deliberately not defined here. A residual/block
+solve success is proof-local algebra, not a physical support admission.
+
+### Embedded defect and augmented double-filter estimator
+
+For the algebraic endpoint only, compute the raw embedded vector
+
+```text
+u_3 = y_0 + h*(3*f_y(z_1)/4 + f_y(z_2)/4)
+u_2 = y_0 + h*(f_y(z_0)/4 + 3*f_y(z_1)/8 + 3*f_y(z_2)/8)
+d_raw = u_3-u_2.
+```
+
+`z_0` is the same immutable physical start projected into forward-stage
+coordinates. The augmented vector uses this formula componentwise for every
+passive receipt as well as conserved state. Let `J_aug` be the endpoint
+physical-and-passive Jacobian in block lower-triangular form
+`[[J_y,0],[K,0]]`, evaluated at endpoint `z_2`, where
+`J_y=J_z*(dy/dz)^-1`; soil columns divide by finite positive `H'` and litter
+columns are identity. The proof estimator uses no explicit matrix inverse and
+is exactly the following two applications of the same *parameterized block-banded elimination*
+as the physical solve, applied to `F=I-h*J_aug`. The physical filter has a
+five-coordinate `2+1+1+1` block layout; the two-stage residual has the distinct
+ten-coordinate `4+2+2+2` layout. They share pivot policy and parameterized
+algorithm, not a fictitious common 10x10 factorization:
+
+```text
+x = (I-h*J_y)^-1 d_y
+u_a = d_a + h*K*x
+v_y = (I-h*J_y)^-1 x
+e_y = 8*v_y
+e_a = 8*(u_a + h*K*v_y).
+```
+
+The factorization includes the passive lower block (or its mathematically
+equivalent forward substitution using the already factored physical block); it
+may not filter state alone. Any nonfinite raw/filtered operand or singular/pivot
+failure is `RadauProofError::{NonFiniteEstimator,FilterPivotFailure}`. The
+filter is an estimator object only: it cannot project, repair, commit, or
+otherwise alter `u_3`, physical state, or receipts. It is not an error bound,
+does not establish tolerance reliability, and cannot license adaptive steps.
+
+For scalar `y'=lambda*y`, `z=h*lambda`, the expected-red algebra checks
+`D=1-2z/3+z^2/6`, `d_raw/y0=-z^3/(24D)`, and
+`e_filtered/y0=-z^3/(3D(1-z)^2)`. Factor eight is justified prospectively only
+by its negative-real scalar stiff asymptotic comparison; it is not a universal
+bound or coupled-system safety claim. Tests must include false-admission/gain
+counterexamples on frozen scalar, coupled, nonnormal, and passive-receipt
+matrices. The raw stiff growth and filtered stiff decay establish no estimator
+reliability without those later reference comparisons.
+
+### Proof-only test and cost obligations
+
+Before any result-bearing run, contract tests must be expected-red against a
+compilable detached prototype whose numerical operations return typed
+`Unimplemented`; missing imports/types are not an expected-red result. They
+must name concrete APIs for:
+`PreparedGeometry::new`, `PreparedForcing::new`,
+`ForwardStage::evaluate`, `RadauResidual::evaluate`,
+`BlockBandedRadau10::factor_solve`, and
+`AugmentedDoubleFilter::apply`. They must use numerical assertions for physical
+stage values, analytic derivative checks, residual/block identities, pivot
+failure, scalar estimator identities, passive coupling, and filter singularity;
+text-presence, identity, opaque self-certifying helper, or always-pass stub is
+not a test. The tests own explicit arrays, numeric expected values, independent
+finite differences, and a small independent dense reference solve. Required physical
+inputs are warm, frozen, mixed, dry, and each relevant litter/soil caloric or
+conductivity kink. This expected-red state proves only that the interface and
+predicates are frozen before implementation; it proves no physics, solve,
+performance, or trajectory result.
+
+The same isolated candidate factor/filter routines must later be exercised by
+the diagnostic linear path `linear-eval`, never by an external oracle alone.
+Its JSON input is `{case_id,h,a[5][5],b[5],k_receipts[P][5],c_receipts[P],y0[5],a0[P]}`
+for `y'=A*y+b, L'=K*y+c`. `a` embeds frozen scalar or 2x2 physical families in
+coordinates zero/one with coordinates two through four zero; `k_receipts` is
+the passive lower coupling. Its one-object JSONL output retains `high_y[5]`,
+`passive_receipts[P]`, `raw_defect_y[5]`, `raw_defect_passive[P]`,
+`estimated_error_y[5]`, `estimated_error_passive[P]`, and a typed error when
+applicable. This diagnostic validates only the solver/estimator algebra; it
+does not model a physical forward stage or constitute a trajectory path.
+`a0` is the initial passive vector: high passive output is `a0+integral`; raw
+and estimated defects cancel it. Constant `b,c` affect only right-hand sides,
+not the factored matrices.
+
+The frozen witness acceptance predicate is not a universal estimator bound.
+With parent-frozen component scales `1e-6+1e-3*max(abs(start),abs(reference))`,
+`eta=max_all_physical_and_passive(abs(estimate)/scale)`, and
+`E=max_all_physical_and_passive(abs(high-reference)/scale)`, with reference
+uncertainty at most `1e-8` norm, false admission is `eta<=1 && E>1+1e-8`;
+true admission is `eta<=1 && E<=1-1e-8`. Nonfinite or unresolved values cannot
+PASS; `eta>=E` is not required. A finite witness PASS requires zero false
+admissions across every resolved frozen witness; gain is reported separately.
+Every frozen finite family is exercised at amplitudes
+`{1e-9,1e-6,1e-3,1}`.
+
+The later cost witness must time the complete physical forward/derivative
+primitive and the intended block-banded factor/solve, including all flux,
+Jacobian, prepared-cache identity, and estimator filter work. Dense reference
+timing is forbidden as candidate cost evidence. It must report whether the
+fixed-five-tangent implementation inflates cost relative to a manually derived
+derivative baseline, or explicitly report `NOT_MEASURED` when no manual
+baseline exists in this package. No conclusion about architectural feasibility
+follows from an unqualified fixed-five-tangent implementation.

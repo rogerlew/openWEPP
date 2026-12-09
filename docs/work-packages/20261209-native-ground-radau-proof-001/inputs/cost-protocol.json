@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "scope": "primitive feasibility ledger, not measured trajectory cost",
+  "whole_ofe_cpu_budget_us": {
+    "representative": 500,
+    "frozen": 750,
+    "mixed": 1500,
+    "transition": 2500
+  },
+  "et_reserved_cpu_us": 250,
+  "generous_ground_remainder_us": {
+    "warm": 250,
+    "frozen": 500
+  },
+  "operations": [
+    "empty",
+    "prepare",
+    "stage",
+    "residual",
+    "block_factor_solve",
+    "filter"
+  ],
+  "timing_input_pool": "all 16 smooth_timing_pool samples per warm/frozen regime in physical.json",
+  "sample_support_s": 1800,
+  "repetitions": 7,
+  "minimum_batch_cpu_ns": 50000000,
+  "calibration_initial_iterations": 256,
+  "calibration_max_iterations": 1073741824,
+  "clock": "Linux process schedstat CPU with monotonic wall clock; report both",
+  "batch_selection": "double iterations until CPU>=100ms calibration target; retain every calibration observation; each measurement must independently meet50ms minimum",
+  "consumption": "vary input index modulo16; black_box inputs and consume complete output; no loop-invariant hoisting",
+  "preparation": "input parsing outside timing; prepared geometry/forcing construction separately measured; immutable exact prepared values used by stage",
+  "stage_scope": "forward calorics, all separate rates, dy/dz, analytic physical and passive derivatives, input/cache validation",
+  "block_scope": "actual 10-coordinate Radau residual Jacobians from physical pool; factor and solve prescribed 4+2+2+2 block algorithm",
+  "filter_scope": "endpoint conserved Jacobian conversion plus 2+1+1+1 factorization, two solves, all passive coupling",
+  "empty_subtraction": false,
+  "aggregation": "report median and maximum CPU/wall per operation; use maximum of seven CPU batches in conservative feasibility ledger",
+  "daily_counts": {
+    "stage": 480,
+    "residual": 192,
+    "block_factor_solve": 192,
+    "filter": 60,
+    "prepare": 24
+  },
+  "unmeasured_reserves_us": {
+    "warm": {
+      "support_admission": 48,
+      "exceptional_inversion": 4.8,
+      "consumer_and_initialization": 20,
+      "event_bookkeeping": 10
+    },
+    "frozen": {
+      "support_admission": 48,
+      "exceptional_inversion": 38.4,
+      "consumer_and_initialization": 20,
+      "event_bookkeeping": 30
+    }
+  },
+  "reserve_note": "20us inherited combined initialization/forcing/consumer allowance is retained conservatively; actual prepared-input daily cost replaces the preparation portion only when independently separable. Report unique measured subtotal separately. If only overlap causes failure classify UNRESOLVED, not infeasibility.",
+  "acceptance": "Unique measured subtotal above generous ground remainder => measured implementation cost failure. Otherwise total with reserves <= remainder is conditional PASS. If reserve/preparation overlap changes verdict, UNRESOLVED. No trajectory or architecture qualification.",
+  "residual_scope": "assembly ONLY from already evaluated StageOutputs; no evaluate_stage calls; two stage costs charged exclusively in stage count",
+  "raw_row_fields": [
+    "schema_version",
+    "regime",
+    "operation",
+    "kind",
+    "repetition",
+    "iterations",
+    "cpu_ns",
+    "wall_ns",
+    "pool_counts",
+    "checksum"
+  ],
+  "raw_row_rules": "schema_version1; kind calibration/measurement; nonnegative integer CPU during calibration, positive integer wall, measurement CPU at least50ms; checksum finite from consumed output; pool_counts length16 sum iterations each>=floor(iterations/16), sampled cyclically. Calibration begins256 and doubles to qualifyingbatch; all observations retained. Source reviewer separately verifies counts reflect actual calls and complete black_box consumption; receipt fields cannot self-certify implementation.",
+  "calibration_target_cpu_ns": 100000000
+}

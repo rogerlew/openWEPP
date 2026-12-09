@@ -1,0 +1,47 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.17s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-ground-radau-proof-20261209/debug/deps/native_ground_radau_proof-b56b9c326077d8ef)
+
+running 1 test
+test algebra::tests::forced_local_swaps_preserve_prior_lower_factors_for_two_rhs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-ground-radau-proof-20261209/debug/deps/native_ground_radau_proof-c05b158b5785d6f4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/numerical_expected_red.rs (/workdir/.cache/openwepp/native-ground-radau-proof-20261209/debug/deps/numerical_expected_red-4c534179ef67bd61)
+
+running 16 tests
+test filter_five_by_five_core_matches_independent_dense_solve ... ok
+test filter_uses_explicit_diagonal_and_passive_fixture ... ok
+test invalid_input_is_typed_and_unimplemented_is_not_accepted ... ok
+test dry_freezing_intersection_is_a_typed_nondifferentiable_stage ... ok
+test pivot_failures_are_typed_and_unimplemented_is_not_accepted ... ok
+test inherited_provenance_geometry_and_finite_capacity_guards ... ok
+test scalar_linear_diagnostic_has_frozen_radau_and_passive_identity ... ok
+test singular_filter_is_typed_and_unimplemented_is_not_accepted ... ok
+test threshold_pivot_failure_preserves_fixed_row_scale ... ok
+test residual_nonpositive_h_and_finite_source_overflow_are_typed ... ok
+test litter_capacity_stage_is_typed_invalid_input ... ok
+test radau_residual_is_interleaved_and_uses_evaluated_stages ... ok
+test block_tridiagonal_ten_by_ten_matches_independent_dense_solve ... ok
+test smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian ... ok
+test selected_sides_are_bound_to_independent_fixture_not_candidate_fd ... ok
+test physical_packets_cover_warm_frozen_mixed_and_dry_values ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests native_ground_radau_proof
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,20 @@
+{
+  "status": "PASS_WITH_EXPLICIT_SECURITY_PIN",
+  "registry_packages": 11,
+  "isolated_security_exception": [
+    {
+      "name": "serde_json",
+      "version": "1.0.157",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
+      "dependencies": [
+        "itoa",
+        "memchr",
+        "serde",
+        "serde_core",
+        "zmij"
+      ]
+    }
+  ],
+  "reason": "RustSec2026-0649/0650/0659 fixed in1.0.157; root lock intentionally unchanged; standalone cargo-deny PASS"
+}

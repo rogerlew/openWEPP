@@ -1,0 +1,30 @@
+{
+  "status": "ADMITTED",
+  "reviewer": "/root/regime_correctness",
+  "scope": "prospective authority and numerical predicates only",
+  "expected_red": {
+    "failed": 15,
+    "passed": 0
+  },
+  "archive": "docs/work-packages/20261209-native-ground-radau-proof-001/artifacts/preimplementation.tar.gz",
+  "archive_sha256": "9823b0dd1713bb94ac33f054d3a3781bed85236779592b403b6c291e5bdca2cb",
+  "files": {
+    "docs/work-packages/20261209-native-ground-radau-proof-001/prototype/Cargo.toml": "9ba8837c69500ed2c8dbdb8c9bd529b7eca3fdb0b246d7ab3dfcec98d0544903",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/prototype/Cargo.lock": "8b9d5ce0b940b233e9ffb64b2845971fab2ee18701fa9cccd0058b81ec0aeb8b",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/prototype/README.md": "997f8ff511c487abe6a4aef0a34a2c830fc2d47f96050f27995924231e43aeaf",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/prototype/src/lib.rs": "d263bf67cf4f1d4ce812eebf3f3556d91e38e6a8f86b6555f9edebcb3021f4d8",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/prototype/tests/numerical_expected_red.rs": "6b549eb949aff33ecfe2a692c219288a4ebcd041b709cc1d151983b2ec728b66",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/inputs/boundary-derivatives.json": "a2e92be0d433281ebe3b6b08a0483d8b5a75533cb998fecede96c7920272f568",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/inputs/timing.json": "28fb30d6c4eade78983d288ebcb1915ea994b6a6d901d773434881af951d7592",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/inputs/physical.json": "de1c681380d67893781a8af9125d7bc8760400222f51f901d3c475d9f6a0f680",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/inputs/linear.json": "9d3e119269626f511ccd6e7743b121e097f1619fca6b1a60265b55ef2e570948",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/inputs/cost-protocol.json": "7b7244812914b7f7b40ce2b0a79b49e70f618f0acd62cb5c761ae6a5b270f737",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/tests/run_numerical_expected_red.sh": "164d8bc20efee8bf835ae9bbd5a5f6f05c8f07e069418cbd974eb5f6653a6fe9",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/source/schema-and-cli.md": "7cc4989881fae1ba4a2a47b8b65599afb8707cad1aff8dcd6edd223ccdc7f3dd",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/source/README.md": "09ce000d13f9fed24a84243e23105daf0c2b53071b07e9cb0083657238e05ef8",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "97eaa13275e02659f4e2fb31e83fa09e35865bdd87518fbe372bd6e7f3153b60",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/artifacts/numerical-expected-red-scaffold-repair-v4.log": "4e9a842ad5140f9ea6e38c3b34425f2eb59e7e938c4645584a65050ee3306651",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/artifacts/authority-admission-v4.log": "e4b36f8a1e848bc70ac065616bd54cd4e8a243c9957a36d177be96be147d28f1",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/artifacts/authority-units-v4.log": "8b7cb5e42506defea3f986af17b397222e6a6c4f7cf9a7957e4f04d7a6770273"
+  }
+}

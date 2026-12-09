@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+error[E0432]: unresolved import `native_ground_radau_proof`
+ --> /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/tests/radau_expected_red.rs:7:5
+  |
+7 | use native_ground_radau_proof::{
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^ use of unresolved module or unlinked crate `native_ground_radau_proof`
+  |
+  = help: you might be missing a crate named `native_ground_radau_proof`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.

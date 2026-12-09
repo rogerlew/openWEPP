@@ -1,0 +1,112 @@
+{
+  "warm": {
+    "operations": {
+      "empty": {
+        "cpu_median_us": 0.001147305078804493,
+        "cpu_max_us": 0.001214367464184761,
+        "wall_median_us": 0.0011438475251197816,
+        "wall_max_us": 0.001210352025926113
+      },
+      "prepare": {
+        "cpu_median_us": 0.13730966186523438,
+        "cpu_max_us": 0.14304260063171387,
+        "wall_median_us": 0.13744663619995118,
+        "wall_max_us": 0.1433951644897461
+      },
+      "stage": {
+        "cpu_median_us": 0.7285175170898438,
+        "cpu_max_us": 0.7514138031005859,
+        "wall_median_us": 0.7304880142211914,
+        "wall_max_us": 0.7496597442626953
+      },
+      "residual": {
+        "cpu_median_us": 0.21551886177062987,
+        "cpu_max_us": 0.22123549270629883,
+        "wall_median_us": 0.21713023567199707,
+        "wall_max_us": 0.2202721652984619
+      },
+      "block_factor_solve": {
+        "cpu_median_us": 0.30706689262390136,
+        "cpu_max_us": 0.3108621940612793,
+        "wall_median_us": 0.3077268753051758,
+        "wall_max_us": 0.31084783363342283
+      },
+      "filter": {
+        "cpu_median_us": 0.3010474987030029,
+        "cpu_max_us": 0.30704933166503906,
+        "wall_median_us": 0.30086886596679685,
+        "wall_max_us": 0.30697420501708983
+      }
+    },
+    "daily_measured_components_us": {
+      "stage": 360.6786254882812,
+      "residual": 42.477214599609376,
+      "block_factor_solve": 59.68554125976563,
+      "filter": 18.422959899902345,
+      "prepare": 3.433022415161133
+    },
+    "measured_subtotal_us": 484.6973636627197,
+    "unmeasured_reserve_us": 82.8,
+    "conditional_total_us": 567.4973636627196,
+    "possible_preparation_reserve_overlap_us": 3.433022415161133,
+    "conditional_lower_total_us": 564.0643412475586,
+    "budget_us": 250,
+    "gap_us": 317.49736366271964,
+    "conditional_cost": "FAIL_MEASURED_SUBTOTAL"
+  },
+  "frozen": {
+    "operations": {
+      "empty": {
+        "cpu_median_us": 0.0011324144750833511,
+        "cpu_max_us": 0.0014520974010229111,
+        "wall_median_us": 0.001134051449596882,
+        "wall_max_us": 0.0014619005843997002
+      },
+      "prepare": {
+        "cpu_median_us": 0.13731815719604493,
+        "cpu_max_us": 0.1405743522644043,
+        "wall_median_us": 0.13668946266174317,
+        "wall_max_us": 0.140914776802063
+      },
+      "stage": {
+        "cpu_median_us": 0.7857854919433593,
+        "cpu_max_us": 0.7933974761962891,
+        "wall_median_us": 0.7875272598266602,
+        "wall_max_us": 0.7898944778442383
+      },
+      "residual": {
+        "cpu_median_us": 0.21742611503601075,
+        "cpu_max_us": 0.21932741165161132,
+        "wall_median_us": 0.21760754203796387,
+        "wall_max_us": 0.22002693939208984
+      },
+      "block_factor_solve": {
+        "cpu_median_us": 0.3089664154052734,
+        "cpu_max_us": 0.3127713222503662,
+        "wall_median_us": 0.3081528263092041,
+        "wall_max_us": 0.31262564849853514
+      },
+      "filter": {
+        "cpu_median_us": 0.30133316612243655,
+        "cpu_max_us": 0.30703508377075195,
+        "wall_median_us": 0.30085254096984865,
+        "wall_max_us": 0.3061130352020264
+      }
+    },
+    "daily_measured_components_us": {
+      "stage": 380.8307885742188,
+      "residual": 42.110863037109375,
+      "block_factor_solve": 60.05209387207031,
+      "filter": 18.422105026245116,
+      "prepare": 3.373784454345703
+    },
+    "measured_subtotal_us": 504.7896349639893,
+    "unmeasured_reserve_us": 136.4,
+    "conditional_total_us": 641.1896349639893,
+    "possible_preparation_reserve_overlap_us": 3.373784454345703,
+    "conditional_lower_total_us": 637.8158505096436,
+    "budget_us": 500,
+    "gap_us": 141.1896349639893,
+    "conditional_cost": "FAIL_MEASURED_SUBTOTAL"
+  }
+}

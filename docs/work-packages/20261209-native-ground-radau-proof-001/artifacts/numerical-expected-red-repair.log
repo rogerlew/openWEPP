@@ -1,0 +1,82 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-proof
+  scratch: /tmp/openwepp-roger-radau-proof
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/numerical_expected_red.rs (/workdir/.cache/openwepp/native-ground-radau-proof-20261209/debug/deps/numerical_expected_red-a1cb0ef5dfa70865)
+
+running 9 tests
+test invalid_and_nonfinite_inputs_must_be_typed ... FAILED
+test block_banded_nonsingular_numeric_expectation ... FAILED
+test filter_physical_and_passive_numeric_expectations ... FAILED
+test scalar_filter_and_passive_coupling_are_not_universal_bound_claims ... FAILED
+test smooth_fd_uses_frozen_coordinate_step_and_scale ... FAILED
+test residual_jacobian_numeric_expectations ... FAILED
+test singular_and_threshold_pivots_are_typed_not_fallbacks ... FAILED
+test selected_one_sided_branches_are_explicit ... FAILED
+test warm_00_literal_packet_and_outputs ... FAILED
+
+failures:
+
+---- invalid_and_nonfinite_inputs_must_be_typed stdout ----
+
+thread 'invalid_and_nonfinite_inputs_must_be_typed' (2195034) panicked at tests/numerical_expected_red.rs:14:200:
+expected-red: nonfinite guard intentionally unimplemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- block_banded_nonsingular_numeric_expectation stdout ----
+
+thread 'block_banded_nonsingular_numeric_expectation' (2195032) panicked at tests/numerical_expected_red.rs:8:212:
+expected-red: block solve intentionally unimplemented: Unimplemented { operation: "block_factor_solve" }
+
+---- filter_physical_and_passive_numeric_expectations stdout ----
+
+thread 'filter_physical_and_passive_numeric_expectations' (2195033) panicked at tests/numerical_expected_red.rs:9:206:
+expected-red: filter intentionally unimplemented: Unimplemented { operation: "augmented_double_filter" }
+
+---- scalar_filter_and_passive_coupling_are_not_universal_bound_claims stdout ----
+
+thread 'scalar_filter_and_passive_coupling_are_not_universal_bound_claims' (2195036) panicked at tests/numerical_expected_red.rs:13:340:
+expected-red: scalar passive filter intentionally unimplemented: Unimplemented { operation: "augmented_double_filter" }
+
+---- smooth_fd_uses_frozen_coordinate_step_and_scale stdout ----
+
+thread 'smooth_fd_uses_frozen_coordinate_step_and_scale' (2195039) panicked at tests/numerical_expected_red.rs:2:19:
+5.032580002364284 5.032580003764927
+
+---- residual_jacobian_numeric_expectations stdout ----
+
+thread 'residual_jacobian_numeric_expectations' (2195035) panicked at tests/numerical_expected_red.rs:7:170:
+expected-red: residual intentionally unimplemented: Unimplemented { operation: "radau_residual" }
+
+---- singular_and_threshold_pivots_are_typed_not_fallbacks stdout ----
+
+thread 'singular_and_threshold_pivots_are_typed_not_fallbacks' (2195038) panicked at tests/numerical_expected_red.rs:12:155:
+expected-red: singular pivot intentionally unimplemented
+
+---- selected_one_sided_branches_are_explicit stdout ----
+
+thread 'selected_one_sided_branches_are_explicit' (2195037) panicked at tests/numerical_expected_red.rs:11:402:
+expected-red: selected branch derivatives intentionally unimplemented: Unimplemented { operation: "evaluate_stage" }
+
+---- warm_00_literal_packet_and_outputs stdout ----
+
+thread 'warm_00_literal_packet_and_outputs' (2195040) panicked at tests/numerical_expected_red.rs:6:149:
+expected-red: physical stage intentionally unimplemented: Unimplemented { operation: "evaluate_stage" }
+
+
+failures:
+    block_banded_nonsingular_numeric_expectation
+    filter_physical_and_passive_numeric_expectations
+    invalid_and_nonfinite_inputs_must_be_typed
+    residual_jacobian_numeric_expectations
+    scalar_filter_and_passive_coupling_are_not_universal_bound_claims
+    selected_one_sided_branches_are_explicit
+    singular_and_threshold_pivots_are_typed_not_fallbacks
+    smooth_fd_uses_frozen_coordinate_step_and_scale
+    warm_00_literal_packet_and_outputs
+
+test result: FAILED. 0 passed; 9 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test numerical_expected_red`

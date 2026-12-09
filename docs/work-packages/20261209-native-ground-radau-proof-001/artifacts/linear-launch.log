@@ -1,0 +1,2 @@
+PASS: independent exponential scalar/nilpotent, dense solve and affine/passive consistency self-checks
+{"identities_unchanged": true, "cases": 187, "execution": "PASS", "false_admissions": 0, "scientific_outcome": "FINITE_WITNESS_PASS"}

@@ -1,0 +1,71 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.106
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.45
+   Compiling zmij v1.0.21
+    Checking itoa v1.0.18
+    Checking memchr v2.8.0
+    Checking serde_json v1.0.150
+   Compiling syn v2.0.117
+   Compiling serde_derive v1.0.228
+    Checking serde v1.0.228
+    Checking native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+error: the loop variable `entry` is only used to index `matrix`
+   --> tests/numerical_expected_red.rs:453:26
+    |
+453 |             for entry in column..N_STAGE {
+    |                          ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator
+    |
+453 -             for entry in column..N_STAGE {
+453 +             for <item> in matrix.iter_mut().take(N_STAGE).skip(column) {
+    |
+
+error: the loop variable `index` is used to index `reference`
+   --> tests/numerical_expected_red.rs:483:18
+    |
+483 |     for index in 0..N_STAGE {
+    |                  ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+483 -     for index in 0..N_STAGE {
+483 +     for (index, <item>) in reference.iter().enumerate().take(N_STAGE) {
+    |
+
+error: the loop variable `index` is used to index `reference`
+   --> tests/numerical_expected_red.rs:500:18
+    |
+500 |     for index in 0..5 {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+500 -     for index in 0..5 {
+500 +     for (index, <item>) in reference.iter().enumerate() {
+    |
+
+error: the loop variable `index` is used to index `threshold`
+   --> tests/numerical_expected_red.rs:522:18
+    |
+522 |     for index in 0..N_STAGE {
+    |                  ^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+help: consider using an iterator and enumerate()
+    |
+522 -     for index in 0..N_STAGE {
+522 +     for (index, <item>) in threshold.iter_mut().enumerate().take(N_STAGE) {
+    |
+
+error: could not compile `native-ground-radau-proof` (test "numerical_expected_red") due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...

@@ -1,0 +1,123 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/numerical_expected_red.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/numerical_expected_red-a7450103628027f4)
+
+running 15 tests
+test dry_freezing_intersection_is_a_typed_nondifferentiable_stage ... FAILED
+test block_tridiagonal_ten_by_ten_matches_independent_dense_solve ... FAILED
+test filter_five_by_five_core_matches_independent_dense_solve ... FAILED
+test filter_uses_explicit_diagonal_and_passive_fixture ... FAILED
+test radau_residual_is_interleaved_and_uses_evaluated_stages ... FAILED
+test pivot_failures_are_typed_and_unimplemented_is_not_accepted ... FAILED
+test residual_nonpositive_h_and_finite_source_overflow_are_typed ... FAILED
+test scalar_linear_diagnostic_has_frozen_radau_and_passive_identity ... FAILED
+test singular_filter_is_typed_and_unimplemented_is_not_accepted ... FAILED
+test litter_capacity_stage_is_typed_invalid_input ... FAILED
+test threshold_pivot_failure_preserves_fixed_row_scale ... FAILED
+test invalid_input_is_typed_and_unimplemented_is_not_accepted ... FAILED
+test smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian ... FAILED
+test selected_sides_are_bound_to_independent_fixture_not_candidate_fd ... FAILED
+test physical_packets_cover_warm_frozen_mixed_and_dry_values ... FAILED
+
+failures:
+
+---- dry_freezing_intersection_is_a_typed_nondifferentiable_stage stdout ----
+
+thread 'dry_freezing_intersection_is_a_typed_nondifferentiable_stage' (2230417) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- block_tridiagonal_ten_by_ten_matches_independent_dense_solve stdout ----
+
+thread 'block_tridiagonal_ten_by_ten_matches_independent_dense_solve' (2230416) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: BlockBandedRadau10::factor_solve intentionally unimplemented
+
+---- filter_five_by_five_core_matches_independent_dense_solve stdout ----
+
+thread 'filter_five_by_five_core_matches_independent_dense_solve' (2230418) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: BlockBanded::factor_solve intentionally unimplemented
+
+---- filter_uses_explicit_diagonal_and_passive_fixture stdout ----
+
+thread 'filter_uses_explicit_diagonal_and_passive_fixture' (2230419) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: AugmentedDoubleFilter::apply intentionally unimplemented
+
+---- radau_residual_is_interleaved_and_uses_evaluated_stages stdout ----
+
+thread 'radau_residual_is_interleaved_and_uses_evaluated_stages' (2230424) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: RadauResidual::evaluate intentionally unimplemented
+
+---- pivot_failures_are_typed_and_unimplemented_is_not_accepted stdout ----
+
+thread 'pivot_failures_are_typed_and_unimplemented_is_not_accepted' (2230423) panicked at tests/numerical_expected_red.rs:508:13:
+expected-red: BlockBandedRadau10::factor_solve intentionally unimplemented
+
+---- residual_nonpositive_h_and_finite_source_overflow_are_typed stdout ----
+
+thread 'residual_nonpositive_h_and_finite_source_overflow_are_typed' (2230425) panicked at tests/numerical_expected_red.rs:628:17:
+expected-red: RadauResidual::evaluate intentionally unimplemented
+
+---- scalar_linear_diagnostic_has_frozen_radau_and_passive_identity stdout ----
+
+thread 'scalar_linear_diagnostic_has_frozen_radau_and_passive_identity' (2230426) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: linear_eval intentionally unimplemented
+
+---- singular_filter_is_typed_and_unimplemented_is_not_accepted stdout ----
+
+thread 'singular_filter_is_typed_and_unimplemented_is_not_accepted' (2230428) panicked at tests/numerical_expected_red.rs:590:13:
+expected-red: AugmentedDoubleFilter::apply intentionally unimplemented
+
+---- litter_capacity_stage_is_typed_invalid_input stdout ----
+
+thread 'litter_capacity_stage_is_typed_invalid_input' (2230421) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+---- threshold_pivot_failure_preserves_fixed_row_scale stdout ----
+
+thread 'threshold_pivot_failure_preserves_fixed_row_scale' (2230430) panicked at tests/numerical_expected_red.rs:529:13:
+expected-red: BlockBandedRadau10::factor_solve intentionally unimplemented
+
+---- invalid_input_is_typed_and_unimplemented_is_not_accepted stdout ----
+
+thread 'invalid_input_is_typed_and_unimplemented_is_not_accepted' (2230420) panicked at tests/numerical_expected_red.rs:603:13:
+expected-red: PreparedForcing::new intentionally unimplemented
+
+---- smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian stdout ----
+
+thread 'smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian' (2230429) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+---- selected_sides_are_bound_to_independent_fixture_not_candidate_fd stdout ----
+
+thread 'selected_sides_are_bound_to_independent_fixture_not_candidate_fd' (2230427) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+---- physical_packets_cover_warm_frozen_mixed_and_dry_values stdout ----
+
+thread 'physical_packets_cover_warm_frozen_mixed_and_dry_values' (2230422) panicked at tests/numerical_expected_red.rs:82:13:
+expected-red: PreparedGeometry::new intentionally unimplemented
+
+
+failures:
+    block_tridiagonal_ten_by_ten_matches_independent_dense_solve
+    dry_freezing_intersection_is_a_typed_nondifferentiable_stage
+    filter_five_by_five_core_matches_independent_dense_solve
+    filter_uses_explicit_diagonal_and_passive_fixture
+    invalid_input_is_typed_and_unimplemented_is_not_accepted
+    litter_capacity_stage_is_typed_invalid_input
+    physical_packets_cover_warm_frozen_mixed_and_dry_values
+    pivot_failures_are_typed_and_unimplemented_is_not_accepted
+    radau_residual_is_interleaved_and_uses_evaluated_stages
+    residual_nonpositive_h_and_finite_source_overflow_are_typed
+    scalar_linear_diagnostic_has_frozen_radau_and_passive_identity
+    selected_sides_are_bound_to_independent_fixture_not_candidate_fd
+    singular_filter_is_typed_and_unimplemented_is_not_accepted
+    smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian
+    threshold_pivot_failure_preserves_fixed_row_scale
+
+test result: FAILED. 0 passed; 15 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test numerical_expected_red`

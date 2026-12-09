@@ -1,0 +1,68 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking serde_core v1.0.228
+    Checking zmij v1.0.23
+    Checking itoa v1.0.19
+    Checking memchr v2.8.4
+    Checking serde_json v1.0.150
+    Checking serde v1.0.228
+    Checking native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+error: the loop variable `c` is only used to index `lu`
+   --> src/algebra.rs:100:30
+    |
+100 |                     for c in k + 1..next_end {
+    |                              ^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator
+    |
+100 -                     for c in k + 1..next_end {
+100 +                     for <item> in lu.iter_mut().take(next_end).skip(k + 1) {
+    |
+
+error: suspicious use of `+` in `Mul` impl
+  --> src/dual.rs:74:56
+   |
+74 |             g: std::array::from_fn(|i| self.g[i] * r.v + self.v * r.g[i]),
+   |                                                        ^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#suspicious_arithmetic_impl
+   = note: `-D clippy::suspicious-arithmetic-impl` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::suspicious_arithmetic_impl)]`
+
+error: suspicious use of `-` in `Div` impl
+  --> src/dual.rs:84:51
+   |
+84 |             g: std::array::from_fn(|i| (self.g[i] - v * r.g[i]) / r.v),
+   |                                                   ^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#suspicious_arithmetic_impl
+
+error: suspicious use of `*` in `Div` impl
+  --> src/dual.rs:84:55
+   |
+84 |             g: std::array::from_fn(|i| (self.g[i] - v * r.g[i]) / r.v),
+   |                                                       ^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#suspicious_arithmetic_impl
+
+error: the loop variable `c` is only used to index `a`
+   --> src/algebra.rs:400:26
+    |
+400 |                 for c in k..10 {
+    |                          ^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+help: consider using an iterator
+    |
+400 -                 for c in k..10 {
+400 +                 for <item> in a.iter_mut().skip(k) {
+    |
+
+error: could not compile `native-ground-radau-proof` (lib) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `native-ground-radau-proof` (lib test) due to 5 previous errors
