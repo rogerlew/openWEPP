@@ -120,12 +120,10 @@ fn eb04w2b_contracts_bind_activation_and_independent_closure() {
         version.is_some_and(|version| version >= 51),
         "RUNOFFPART contract version must remain at least 51"
     );
-    for marker in ["INV-RUNOFFPART-033"] {
-        assert!(
-            runoff.contains(marker),
-            "missing runoff contract marker {marker}"
-        );
-    }
+    assert!(
+        runoff.contains("INV-RUNOFFPART-033"),
+        "missing runoff contract marker INV-RUNOFFPART-033"
+    );
 }
 
 #[test]

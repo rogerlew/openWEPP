@@ -1,0 +1,72 @@
+split cell 1/20 dry_warm/practical
+split cell 2/20 dry_warm/ref_1e-06_60
+split cell 3/20 dry_warm/ref_1e-06_225
+split cell 4/20 dry_warm/ref_1e-05_60
+split cell 5/20 dry_warm/ref_1e-05_225
+split cell 6/20 wet_warm/practical
+split cell 7/20 wet_warm/ref_1e-06_60
+split cell 8/20 wet_warm/ref_1e-06_225
+split cell 9/20 wet_warm/ref_1e-05_60
+split cell 10/20 wet_warm/ref_1e-05_225
+split cell 11/20 frozen_ground/practical
+split cell 12/20 frozen_ground/ref_1e-06_60
+split cell 13/20 frozen_ground/ref_1e-06_225
+split cell 14/20 frozen_ground/ref_1e-05_60
+split cell 15/20 frozen_ground/ref_1e-05_225
+split cell 16/20 freeze_thaw/practical
+split cell 17/20 freeze_thaw/ref_1e-06_60
+split cell 18/20 freeze_thaw/ref_1e-06_225
+split cell 19/20 freeze_thaw/ref_1e-05_60
+split cell 20/20 freeze_thaw/ref_1e-05_225
+reconstructed cell 1/20 dry_warm/practical
+reconstructed cell 2/20 dry_warm/ref_1e-06_60
+reconstructed cell 3/20 dry_warm/ref_1e-06_225
+reconstructed cell 4/20 dry_warm/ref_1e-05_60
+reconstructed cell 5/20 dry_warm/ref_1e-05_225
+reconstructed cell 6/20 wet_warm/practical
+reconstructed cell 7/20 wet_warm/ref_1e-06_60
+reconstructed cell 8/20 wet_warm/ref_1e-06_225
+reconstructed cell 9/20 wet_warm/ref_1e-05_60
+reconstructed cell 10/20 wet_warm/ref_1e-05_225
+reconstructed cell 11/20 frozen_ground/practical
+reconstructed cell 12/20 frozen_ground/ref_1e-06_60
+reconstructed cell 13/20 frozen_ground/ref_1e-06_225
+reconstructed cell 14/20 frozen_ground/ref_1e-05_60
+reconstructed cell 15/20 frozen_ground/ref_1e-05_225
+reconstructed cell 16/20 freeze_thaw/practical
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/concurrent/futures/process.py", line 264, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_parallel_reconstruction.py", line 81, in _worker
+    parsed = list(core._parse_schema2(shard_path, protocol, parameters, stats))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 1893, in _parse_schema2
+    accumulator.end_interval(record)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 1502, in end_interval
+    _require(
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 62, in _require
+    raise ReconstructionError(message)
+independent_ground_reconstruction.ReconstructionError: freeze_thaw/streaming: trace support mismatch
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_parallel_reconstruction.py", line 426, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_parallel_reconstruction.py", line 410, in main
+    result = reconstruct_parallel(
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_parallel_reconstruction.py", line 287, in reconstruct_parallel
+    key, record, stats = future.result()
+                         ^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/7arcs5m01sqm2sj7zk2yp4f5scym0mx3-python3-3.12.14/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+independent_ground_reconstruction.ReconstructionError: freeze_thaw/streaming: trace support mismatch

@@ -1,0 +1,26 @@
+[
+  {
+    "case_id": "dry_warm",
+    "profile_id": "practical"
+  },
+  {
+    "case_id": "dry_warm",
+    "profile_id": "ref_1e-06_60"
+  },
+  {
+    "case_id": "dry_warm",
+    "profile_id": "ref_1e-06_225"
+  },
+  {
+    "case_id": "dry_warm",
+    "profile_id": "ref_1e-05_60"
+  },
+  {
+    "case_id": "dry_warm",
+    "profile_id": "ref_1e-05_225"
+  },
+  {
+    "case_id": "wet_warm",
+    "profile_id": "practical"
+  }
+]

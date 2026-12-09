@@ -6,6 +6,7 @@ mod constants;
 mod errors;
 mod hillslope;
 mod launch;
+mod native_ground;
 mod policy;
 mod release;
 mod role;
@@ -47,6 +48,9 @@ pub use hillslope::{
     export_pysnobal_inputs,
 };
 pub use launch::{build_hillslope_argv, launch_hillslope};
+pub use native_ground::{
+    NativeGroundConsumer, NativeGroundIdentity, NativeGroundRunReport, NativeGroundRunRequest,
+};
 pub use policy::SidecarPolicy;
 pub use release::{
     lint_release_directory, validate_release_sidecar, write_release_sidecar_for_binary,

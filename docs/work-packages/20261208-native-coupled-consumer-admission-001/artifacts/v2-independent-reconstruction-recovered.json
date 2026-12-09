@@ -1,0 +1,1091 @@
+{
+  "accepted_fine_steps": 14646328,
+  "aggregate_residual_statistics": {
+    "reason": "the first sixteen successful worker results predated atomic per-cell result persistence",
+    "status": "UNAVAILABLE_FOR_REUSED_CELLS"
+  },
+  "cell_count": 20,
+  "cells": [
+    {
+      "case_id": "dry_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "practical",
+      "status": "PASS"
+    },
+    {
+      "case_id": "dry_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-06_60",
+      "status": "PASS"
+    },
+    {
+      "case_id": "dry_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-06_225",
+      "status": "PASS"
+    },
+    {
+      "case_id": "dry_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-05_60",
+      "status": "PASS"
+    },
+    {
+      "case_id": "dry_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-05_225",
+      "status": "PASS"
+    },
+    {
+      "case_id": "wet_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "practical",
+      "status": "PASS"
+    },
+    {
+      "case_id": "wet_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-06_60",
+      "status": "PASS"
+    },
+    {
+      "case_id": "wet_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-06_225",
+      "status": "PASS"
+    },
+    {
+      "case_id": "wet_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-05_60",
+      "status": "PASS"
+    },
+    {
+      "case_id": "wet_warm",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-05_225",
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_ground",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "practical",
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_ground",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-06_60",
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_ground",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-06_225",
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_ground",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-05_60",
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_ground",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "ref_1e-05_225",
+      "status": "PASS"
+    },
+    {
+      "case_id": "freeze_thaw",
+      "evidence": "reused_prior_worker_pass",
+      "profile_id": "practical",
+      "status": "PASS"
+    },
+    {
+      "case_id": "freeze_thaw",
+      "evidence": "fresh_persisted_worker_result",
+      "profile_id": "ref_1e-06_60",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-06_60.json",
+      "result_sha256": "5ec831fb7cdd03ccb86cc26b5b147b003ced20515b0408fb11ab4771aedadcf2",
+      "status": "PASS"
+    },
+    {
+      "case_id": "freeze_thaw",
+      "evidence": "fresh_persisted_worker_result",
+      "profile_id": "ref_1e-06_225",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-06_225.json",
+      "result_sha256": "c473edb40b004e05c81c7b3ad9baefd37044deace5e6ce1b62406a92abe6c4e2",
+      "status": "PASS"
+    },
+    {
+      "case_id": "freeze_thaw",
+      "evidence": "fresh_persisted_worker_result",
+      "profile_id": "ref_1e-05_60",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-05_60.json",
+      "result_sha256": "c973207613076aad70a04107bb95645fa1c66275ef0b9a5f9781c08c8b011d22",
+      "status": "PASS"
+    },
+    {
+      "case_id": "freeze_thaw",
+      "evidence": "fresh_persisted_worker_result",
+      "profile_id": "ref_1e-05_225",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-05_225.json",
+      "result_sha256": "931d7f00a96cda285ceb3266cc06847bad1ba3ad3d774a772d0a565fe92fb6d1",
+      "status": "PASS"
+    }
+  ],
+  "compensated_support_sha256": "f3f5e250acc681181ea1d4109f9699c0532b6afa8d6dfd479edfad20988582b5",
+  "event_keys": 140,
+  "event_step_records": 140,
+  "fresh_cell_count": 4,
+  "hourly_records": 3360,
+  "original_core_sha256": "da8bba775fc70a7e1c6a586bd5d531deca12a0d5b29cd4de9daa400af6b61fe0",
+  "original_driver_sha256": "963bd1e43d90be1b2992f3301ab75d8fdb4f38bc640a2be5285dfd8f635a4dc2",
+  "prior_log": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-independent-parallel.log",
+  "prior_log_sha256": "7823f6b33c2cee8fcbb4118d2f5a5bba708754c6335f76bf60d15231fb53fce9",
+  "protocol": "docs/work-packages/20261208-native-coupled-consumer-admission-001/inputs/protocol.json",
+  "protocol_sha256": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+  "raw": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-correctness.jsonl.gz",
+  "raw_sha256": "6c6154babb2ee35644f7e38908721b664ea33ea809b7232b4687bea29ddb2ce5",
+  "recovery_driver_sha256": "afda3a24adcebb7a9283dec2cb0eaf98a5d3dec095196ba94d8528eb9acc0139",
+  "recovery_manifest": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-manifest.json",
+  "recovery_manifest_sha256": "33f5a5afaa8826239a36549a7ad97526753591da06ace7486833da2b05209646",
+  "reference_screens": {
+    "dry_warm": {
+      "event_chronology": {
+        "practical": [],
+        "ref_1e-05_225": [],
+        "ref_1e-05_60": [],
+        "ref_1e-06_225": [],
+        "ref_1e-06_60": []
+      },
+      "event_counts": {
+        "practical": 0,
+        "ref_1e-05_225": 0,
+        "ref_1e-05_60": 0,
+        "ref_1e-06_225": 0,
+        "ref_1e-06_60": 0
+      },
+      "event_topology": "MATCH",
+      "max_error_plus_uncertainty_budget_fraction": 0.026233679715801372,
+      "max_reference_uncertainty_budget_fraction": 0.0007424039495163015,
+      "status": "PASS",
+      "violations": []
+    },
+    "freeze_thaw": {
+      "event_chronology": {
+        "practical": [
+          {
+            "event_time_s": 33.63156923477675,
+            "interval_id": 9,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 662.4791268941158,
+            "interval_id": 10,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.15254053588167,
+            "interval_id": 21,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 164.1307593227437,
+            "interval_id": 22,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.373940641590785,
+            "interval_id": 34,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2755.855404619309,
+            "interval_id": 34,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.479124465742046,
+            "interval_id": 45,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 175.20241701522005,
+            "interval_id": 46,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.487960830699215,
+            "interval_id": 58,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2759.9941203271283,
+            "interval_id": 58,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.61026435148206,
+            "interval_id": 69,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 177.68029069470077,
+            "interval_id": 70,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.3269333418215785,
+            "interval_id": 82,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2753.2926392407526,
+            "interval_id": 82,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.70443900938679,
+            "interval_id": 93,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 179.39154417060433,
+            "interval_id": 94,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.21092840639274,
+            "interval_id": 106,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2748.452301278945,
+            "interval_id": 106,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.783989280447386,
+            "interval_id": 117,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 180.72603364787062,
+            "interval_id": 118,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.116217989472628,
+            "interval_id": 130,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2744.3629025465966,
+            "interval_id": 130,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.83748952770631,
+            "interval_id": 141,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 181.80871664431288,
+            "interval_id": 142,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.041504500306854,
+            "interval_id": 154,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2741.1311781173113,
+            "interval_id": 154,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.88780423128246,
+            "interval_id": 165,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 182.7191278236188,
+            "interval_id": 166,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          }
+        ],
+        "ref_1e-05_225": [
+          {
+            "event_time_s": 33.81692300921323,
+            "interval_id": 9,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 662.5232739374042,
+            "interval_id": 10,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.386532487419785,
+            "interval_id": 21,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 164.37698890095567,
+            "interval_id": 22,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.497586716988247,
+            "interval_id": 34,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2760.462842115459,
+            "interval_id": 34,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.717804162720945,
+            "interval_id": 45,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 175.58293550065906,
+            "interval_id": 46,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.621284546677288,
+            "interval_id": 58,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2765.021571167577,
+            "interval_id": 58,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.85270589922554,
+            "interval_id": 69,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 178.06316186740926,
+            "interval_id": 70,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.464626245941242,
+            "interval_id": 82,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2758.092380775338,
+            "interval_id": 82,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.94831081312918,
+            "interval_id": 93,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 179.77734720468598,
+            "interval_id": 94,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.346162941012184,
+            "interval_id": 106,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2753.181776486019,
+            "interval_id": 106,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.02270570835289,
+            "interval_id": 117,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 181.1091441863913,
+            "interval_id": 118,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.25296286054541,
+            "interval_id": 130,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2749.153538547068,
+            "interval_id": 130,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.08337082462854,
+            "interval_id": 141,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 182.1934607050431,
+            "interval_id": 142,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.176670856927607,
+            "interval_id": 154,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2745.8418130881014,
+            "interval_id": 154,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.1343616675875,
+            "interval_id": 165,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 183.103095553289,
+            "interval_id": 166,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          }
+        ],
+        "ref_1e-05_60": [
+          {
+            "event_time_s": 33.816907577117654,
+            "interval_id": 9,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 662.5213569402695,
+            "interval_id": 10,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.38652820028449,
+            "interval_id": 21,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 164.37788844108582,
+            "interval_id": 22,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.497509053427898,
+            "interval_id": 34,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2760.47977423104,
+            "interval_id": 34,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.7178136721412,
+            "interval_id": 45,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 175.58407201768878,
+            "interval_id": 46,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.621183305374046,
+            "interval_id": 58,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2765.0546066184543,
+            "interval_id": 58,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.852721061393865,
+            "interval_id": 69,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 178.06510558071784,
+            "interval_id": 70,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.464513968020441,
+            "interval_id": 82,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2758.2852882381458,
+            "interval_id": 82,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.94832576064684,
+            "interval_id": 93,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 179.7789796462226,
+            "interval_id": 94,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.346038890707004,
+            "interval_id": 106,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2753.125886788914,
+            "interval_id": 106,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.022725309949074,
+            "interval_id": 117,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 181.11093878746033,
+            "interval_id": 118,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.2528601513379325,
+            "interval_id": 130,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2749.1204115570868,
+            "interval_id": 130,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.08339621208481,
+            "interval_id": 141,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 182.19524681568146,
+            "interval_id": 142,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.176568187225689,
+            "interval_id": 154,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2745.8348747686127,
+            "interval_id": 154,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.134395812993105,
+            "interval_id": 165,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 183.10497522354126,
+            "interval_id": 166,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          }
+        ],
+        "ref_1e-06_225": [
+          {
+            "event_time_s": 33.82936089436618,
+            "interval_id": 9,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 662.5232447897779,
+            "interval_id": 10,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.39825425462527,
+            "interval_id": 21,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 164.38739932418193,
+            "interval_id": 22,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.503013246946932,
+            "interval_id": 34,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2760.56523043138,
+            "interval_id": 34,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.72977465166283,
+            "interval_id": 45,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 175.59608865764656,
+            "interval_id": 46,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.626928352694054,
+            "interval_id": 58,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2765.143672223076,
+            "interval_id": 58,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.86478257450524,
+            "interval_id": 69,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 178.07712502173206,
+            "interval_id": 70,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.470079640594795,
+            "interval_id": 82,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2758.374839349434,
+            "interval_id": 82,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.960452787232235,
+            "interval_id": 93,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 179.79115577333383,
+            "interval_id": 94,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.351513774798812,
+            "interval_id": 106,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2753.2684646675275,
+            "interval_id": 106,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.034902997267494,
+            "interval_id": 117,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 181.12303887788664,
+            "interval_id": 118,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.258230776838263,
+            "interval_id": 130,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2749.23861827288,
+            "interval_id": 130,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.09562130738886,
+            "interval_id": 141,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 182.20733384411656,
+            "interval_id": 142,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.1818588108714065,
+            "interval_id": 154,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2745.9418273999127,
+            "interval_id": 154,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.146654274916294,
+            "interval_id": 165,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 183.11696717875884,
+            "interval_id": 166,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          }
+        ],
+        "ref_1e-06_60": [
+          {
+            "event_time_s": 33.829360370627484,
+            "interval_id": 9,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 662.5232192873955,
+            "interval_id": 10,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.39825237777572,
+            "interval_id": 21,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 164.3873225181855,
+            "interval_id": 22,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.503051189434018,
+            "interval_id": 34,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2760.5668214839957,
+            "interval_id": 34,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.72977364186085,
+            "interval_id": 45,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 175.59602569270513,
+            "interval_id": 46,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.626963588191194,
+            "interval_id": 58,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2765.1451646857167,
+            "interval_id": 58,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.86478093285949,
+            "interval_id": 69,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 178.07710881419845,
+            "interval_id": 70,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.470116745573705,
+            "interval_id": 82,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2758.376328512564,
+            "interval_id": 82,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 36.96045202931327,
+            "interval_id": 93,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 179.7911041601477,
+            "interval_id": 94,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.351551003020277,
+            "interval_id": 106,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2753.2700287407524,
+            "interval_id": 106,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.034902175989764,
+            "interval_id": 117,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 181.1229944229126,
+            "interval_id": 118,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.258269756553818,
+            "interval_id": 130,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2749.2401667373256,
+            "interval_id": 130,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.09562156013955,
+            "interval_id": 141,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 182.20732033252716,
+            "interval_id": 142,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 7.181896822667478,
+            "interval_id": 154,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 2745.9434140799076,
+            "interval_id": 154,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 37.14665563295699,
+            "interval_id": 165,
+            "kind": "litter_melt_transition",
+            "layer": null
+          },
+          {
+            "event_time_s": 183.11702638864517,
+            "interval_id": 166,
+            "kind": "litter_freeze_transition",
+            "layer": null
+          }
+        ]
+      },
+      "event_counts": {
+        "practical": 28,
+        "ref_1e-05_225": 28,
+        "ref_1e-05_60": 28,
+        "ref_1e-06_225": 28,
+        "ref_1e-06_60": 28
+      },
+      "event_topology": "MATCH",
+      "max_error_plus_uncertainty_budget_fraction": 0.213014927718973,
+      "max_reference_uncertainty_budget_fraction": 0.0023884999757406433,
+      "status": "PASS",
+      "violations": []
+    },
+    "frozen_ground": {
+      "event_chronology": {
+        "practical": [],
+        "ref_1e-05_225": [],
+        "ref_1e-05_60": [],
+        "ref_1e-06_225": [],
+        "ref_1e-06_60": []
+      },
+      "event_counts": {
+        "practical": 0,
+        "ref_1e-05_225": 0,
+        "ref_1e-05_60": 0,
+        "ref_1e-06_225": 0,
+        "ref_1e-06_60": 0
+      },
+      "event_topology": "MATCH",
+      "max_error_plus_uncertainty_budget_fraction": 0.26194566115634643,
+      "max_reference_uncertainty_budget_fraction": 0.0008583651288063265,
+      "status": "PASS",
+      "violations": []
+    },
+    "wet_warm": {
+      "event_chronology": {
+        "practical": [],
+        "ref_1e-05_225": [],
+        "ref_1e-05_60": [],
+        "ref_1e-06_225": [],
+        "ref_1e-06_60": []
+      },
+      "event_counts": {
+        "practical": 0,
+        "ref_1e-05_225": 0,
+        "ref_1e-05_60": 0,
+        "ref_1e-06_225": 0,
+        "ref_1e-06_60": 0
+      },
+      "event_topology": "MATCH",
+      "max_error_plus_uncertainty_budget_fraction": 0.31917012438043457,
+      "max_reference_uncertainty_budget_fraction": 0.0009150684371661555,
+      "status": "PASS",
+      "violations": []
+    }
+  },
+  "reused_cell_count": 16,
+  "scope": "20-cell independent reconstruction via 16 retained worker PASS results plus 4 fresh persisted results",
+  "status": "PASS",
+  "supplemental_phase": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-independent-hourly-phase-screen.json",
+  "supplemental_phase_sha256": "8e20dd5bab4f3209d24acff494a8cc5d64230cf9a9a5c8c823af3256c7bd99eb",
+  "supplemental_phase_status": "PASS"
+}

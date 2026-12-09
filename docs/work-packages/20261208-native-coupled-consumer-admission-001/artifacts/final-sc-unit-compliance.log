@@ -1,0 +1,68 @@
+docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md:1: SCUNIT-E-009: registry symbol 'Base' for SC-GWBASEFLOW-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Base' for canonical symbol 'Base' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Base:mm' for canonical symbol 'Base' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-INFILE-CHANINP-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-CHANINP-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-CLIMATE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-CLIMATE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-FROST-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-FROST-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-GWCOEFF-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-GWCOEFF-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-DEPLETION-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-DEPLETION-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-FIXEDDATE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-FIXEDDATE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-LCWB-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-LCWB-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-PHOSPHORUS-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-PHOSPHORUS-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-PMETPARA-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-PMETPARA-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-SLOPE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-SLOPE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-SNOW-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-SNOW-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-TC-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-TC-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-TCR-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-TCR-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-CHANNEL-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-CHANNEL-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-IMPOUNDMENT-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-IMPOUNDMENT-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-STRUCTURE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-STRUCTURE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WEPPUI-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WEPPUI-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_soil_water' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_pressure' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_energy_flux' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_humidity' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_rain_rate' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_snow_mass' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_wind' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_positive_geometry' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_displacement' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_fractions' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_pai' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_soil_exponent' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_density' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_specific_heat' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_volumetric_heat' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_conductivity' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_elapsed_time' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_numerical_cap' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_numerical_mass' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_numerical_energy' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_numerical_relative' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_receipt_energy' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_phase_energy' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md:1: SCUNIT-E-009: registry symbol 'native_ground_phase_mass' for SC-NATIVEGROUND-001 is not declared in Variables and Units
+FAIL: 67 SC unit compliance finding(s)

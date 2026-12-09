@@ -1,0 +1,32 @@
+{
+  "base_commit": "d167f2fa74c023729ed0f325b732a52468b1d4a5",
+  "source_patch": "artifacts/measurement-source-streaming.patch",
+  "source_patch_sha256": "1db84b1cbbda05ef203cc8d66eafb27208798903fc4b8ad60095c5035e375ddb",
+  "source_files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "0948610278dc04a37a7f6113c3692ac732add027193d6267e033e3c191db1ffb",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "049237f82877161cfde6d4f4a44fa7788895658c4aa2779c1c636ed3a385adc9",
+    "crates/openwepp-runner/src/native_ground.rs": "eba427d66621e1c3fdca297e1c802db15fceec9c3b1863e7ebc6092ad51c8347",
+    "crates/openwepp-runner/src/lib.rs": "e534d77edaba0b6b46f74f79de2978abaf5a74a8126775ef09f0335308b15bde",
+    "crates/openwepp-runner/examples/native_ground_campaign.rs": "7f18465be23ef65a82ecfd94484d5f841e208e0ff7f5a6d59c1030d9d10eec38",
+    "crates/openwepp-sim-contract/src/units_mod/types.rs": "e9fdeb8ca3b4b2a53e16a89213d9e0dd8c30fedcc41a4f15d7cc698c5b29b5d1",
+    "crates/openwepp-sim-contract/src/units_mod/boundary_catalog.rs": "d522462ca71f0f0e219cd2cb3064915b728837d386c0d773d057615c59f33eae",
+    "crates/openwepp-unit-boundary/src/lib.rs": "7db71c0a069cbd1a1e393c61cf0b4a9ea76349c75029f104a738f9cb66f33064",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "ad31516ba3bd2105860d5afcc50921896b56cd34bfe1883fe2543bfed0e2764f",
+    "docs/specifications/science-contracts/index.md": "d8d62652710d7eed229ddf5d13184f6a59fc3393d237d2c9deae040caec3a392",
+    "tools/release/authority-policy/gate-definitions.json": "980f794ee4d6ce2295e848380d759d4a17ed8da949bfb62ec6d7cf0a897b1d87",
+    "tools/release/authority-policy/impact-map.json": "34d764aaeaf0a06d2f6430948b82cf640bd1f4747dba713c07546d2e752646ad",
+    "tests/integration/land_surface_energy_balance_authority_contract.rs": "33e6b778303c5f5ad1ce02bec0e86e31a8550caa7c30fecce55b5567b49c3696"
+  },
+  "binary": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/binaries/native_ground_campaign-streaming",
+  "binary_sha256": "678c9472a61993dc86dab0c423af9dcd9fb7cd4641ed7bd3ea2a8d60e0ffa5b6",
+  "inputs": {
+    "protocol": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+    "raw-schema": "41f519f91c5e748942623e72504cbf8efc76c00d4aa9c92e040c6e4a61779662",
+    "negative-matrix": "38cc4bc15609aaebac56e5366943765c5702d727f90ea9c1d0f0d7d550fb950c"
+  },
+  "qualification": "premeasurement only; no workflow results yet",
+  "custody": "both original and streaming binaries retained under artifacts/binaries; original reconstructed byte-identically from preserved source patch after cache rebuild",
+  "skip_list_sha256": "5e57210c0f8c16111d9bf69f07064c6e15856f9634d493f974a523e91dada01a",
+  "retained_raw_sha256": "32b731bbfe9d032a156e803820c87bee711ace3bd6854739f7896086d3b90ff6",
+  "continuation": "one infrastructure-only continuation; retained6terminalcells plus remaining14; scientific source unchanged"
+}

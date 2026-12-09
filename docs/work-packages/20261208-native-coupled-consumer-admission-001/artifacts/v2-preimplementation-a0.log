@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+A0_ADMITTED contracts=45 science_surfaces=8 base=d167f2fa74c023729ed0f325b732a52468b1d4a5 head=WORKTREE authority_sha256=774c14ac6477b6a77b0330242d9256d5e7b93a9ff37dc5fd962cd871d5aa7545

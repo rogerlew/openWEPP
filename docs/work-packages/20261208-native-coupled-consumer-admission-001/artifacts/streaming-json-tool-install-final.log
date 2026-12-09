@@ -1,0 +1,8 @@
+Collecting ijson
+  Downloading ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (23 kB)
+Downloading ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (150 kB)
+Installing collected packages: ijson
+Successfully installed ijson-3.6.0
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: /workdir/openWEPP-ecohydrology-reset/.venv/bin/python -m pip install --upgrade pip

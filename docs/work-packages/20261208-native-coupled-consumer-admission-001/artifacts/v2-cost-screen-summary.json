@@ -1,0 +1,57 @@
+{
+  "evidence": "bounded3rep screen, not fulltiming/OFEqualification",
+  "cases": {
+    "dry_warm": {
+      "cpu_us_per_completed_ground_day_median": 4428.313571428572,
+      "cpu_range": [
+        4285.487714285715,
+        4854.125142857143
+      ],
+      "wall_us_per_completed_ground_day_median": 4390.951714285715,
+      "wall_range": [
+        4373.0968571428575,
+        4831.637
+      ],
+      "successful_completed_days": 21
+    },
+    "wet_warm": {
+      "cpu_us_per_completed_ground_day_median": 7999.583,
+      "cpu_range": [
+        7856.715428571428,
+        8713.872714285715
+      ],
+      "wall_us_per_completed_ground_day_median": 7915.039714285715,
+      "wall_range": [
+        7901.182714285715,
+        8738.898714285715
+      ],
+      "successful_completed_days": 21
+    },
+    "frozen_ground": {
+      "cpu_us_per_completed_ground_day_median": 55269.785142857145,
+      "cpu_range": [
+        54853.35785714286,
+        56993.38628571428
+      ],
+      "wall_us_per_completed_ground_day_median": 55220.78,
+      "wall_range": [
+        54827.90328571428,
+        56977.643
+      ],
+      "successful_completed_days": 21
+    },
+    "freeze_thaw": {
+      "cpu_us_per_completed_ground_day_median": 62423.519857142855,
+      "cpu_range": [
+        62422.79028571428,
+        63263.91785714286
+      ],
+      "wall_us_per_completed_ground_day_median": 62520.525428571425,
+      "wall_range": [
+        62454.65685714286,
+        63254.814
+      ],
+      "successful_completed_days": 21
+    }
+  }
+}

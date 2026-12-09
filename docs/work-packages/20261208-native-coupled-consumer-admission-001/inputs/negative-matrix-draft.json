@@ -1,0 +1,72 @@
+{
+  "status": "DRAFT_PENDING_IMPLEMENTATION_AND_REVIEW",
+  "scope": "direct real-runner negative integration vectors; outside20cell numerical matrix and all completed-day timing denominators",
+  "base": "dry_warm seed/geometry/boundary from protocol; one1s interval at start0, interval_id1, then failing interval at start1 id2 in one consume_batch",
+  "rollback": "compare entire consumer to pre-batch clone after failure (state, binding, time, history, identity, profile); Result has no reports or trace; then valid provider-b interval at start0/id1 succeeds with only its own trace",
+  "cases": [
+    {
+      "id": "terminal",
+      "override": {
+        "terminal_packet": true
+      },
+      "expected_code": "NG-E-003"
+    },
+    {
+      "id": "snow",
+      "override": {
+        "ground_snow_kg_m2": 0.01
+      },
+      "expected_code": "NG-E-003"
+    },
+    {
+      "id": "rain",
+      "override": {
+        "rain_kg_m2_s": 0.0001
+      },
+      "expected_code": "NG-E-003"
+    },
+    {
+      "id": "missing_canopy",
+      "override": {
+        "pai": 1.0,
+        "canopy_provider_id": null
+      },
+      "expected_code": "NG-E-003"
+    },
+    {
+      "id": "lineage_mismatch",
+      "override": {
+        "interval_provider_id": "wrong"
+      },
+      "expected_code": "NG-E-001"
+    },
+    {
+      "id": "replay",
+      "override": {
+        "interval_id": 1
+      },
+      "expected_code": "NG-E-001"
+    },
+    {
+      "id": "gap",
+      "override": {
+        "start_time_s": 2.0
+      },
+      "expected_code": "NG-E-001"
+    }
+  ],
+  "capacity_case": {
+    "id": "capacity_without_receiver",
+    "seed_override": {
+      "litter_mass_kg_m2": 2.4,
+      "litter_temperature_k": 280.0
+    },
+    "forcing_override": {
+      "boundary_temperature_k": 280.0,
+      "specific_humidity_kg_kg": 0.02
+    },
+    "sequence": "single1s traced consume at start0/id1; same complete pre-call consumer equality, no report/trace",
+    "expected_code": "NG-E-003"
+  },
+  "trace_posture": "Both requests in every batch are trace=true; post-failure provider-b verification also trace=true and must contain only that call."
+}

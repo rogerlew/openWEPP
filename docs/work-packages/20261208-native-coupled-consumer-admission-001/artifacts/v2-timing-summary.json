@@ -1,0 +1,58 @@
+{
+  "evidence": "Frozen9repetitions x32seven-day batches/case; actual ground constructor+atomicbatch+minimalreports, no ET/wholeOFE qualification",
+  "total_completed_days": 8064,
+  "cases": {
+    "dry_warm": {
+      "cpu_us_per_completed_ground_day_median": 4387.153526785714,
+      "cpu_range": [
+        4369.242098214286,
+        4506.781482142857
+      ],
+      "wall_us_per_completed_ground_day_median": 4389.986214285715,
+      "wall_range": [
+        4372.0196875,
+        4508.224553571429
+      ],
+      "successful_completed_days": 2016
+    },
+    "wet_warm": {
+      "cpu_us_per_completed_ground_day_median": 7954.628017857142,
+      "cpu_range": [
+        7936.654245535714,
+        8240.424116071428
+      ],
+      "wall_us_per_completed_ground_day_median": 7952.271866071429,
+      "wall_range": [
+        7937.467379464286,
+        8240.383589285715
+      ],
+      "successful_completed_days": 2016
+    },
+    "frozen_ground": {
+      "cpu_us_per_completed_ground_day_median": 55062.255562499995,
+      "cpu_range": [
+        54803.39616517857,
+        55236.13104464286
+      ],
+      "wall_us_per_completed_ground_day_median": 55075.590214285716,
+      "wall_range": [
+        54810.585299107144,
+        55242.148401785715
+      ],
+      "successful_completed_days": 2016
+    },
+    "freeze_thaw": {
+      "cpu_us_per_completed_ground_day_median": 62730.90689732142,
+      "cpu_range": [
+        62552.67213839286,
+        62928.65301785715
+      ],
+      "wall_us_per_completed_ground_day_median": 62734.94693303572,
+      "wall_range": [
+        62556.54970089286,
+        62947.012593750005
+      ],
+      "successful_completed_days": 2016
+    }
+  }
+}

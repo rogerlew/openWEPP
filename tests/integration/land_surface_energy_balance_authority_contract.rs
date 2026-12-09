@@ -248,3 +248,253 @@ fn schema_sections_test_vectors_and_registry_are_bound() {
         }
     }
 }
+
+#[test]
+fn native_ground_contract_binds_admitted_slice_and_holds() {
+    let contract = read("docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md");
+    for required in [
+        "OPENWEPP_NATIVE_GROUND_V1",
+        "Murphy & Koop",
+        "Q_SW=sum_b",
+        "Q_LW=epsilon_l",
+        "H_sens=",
+        "full litter/top-soil thickness",
+        "All-liquid",
+        "h<=.5 min",
+        "INV-NATIVEGROUND-001",
+        "INV-NATIVEGROUND-002",
+        "INV-NATIVEGROUND-003",
+        "INV-NATIVEGROUND-004",
+        "INV-NATIVEGROUND-005",
+        "NG-E-004",
+        "terminal/snow/rain reject",
+        "LTE is distinct",
+        "NATIVE-GROUND-V2",
+        "Thin-snow node is HOLD",
+        "Full C3/ET",
+        "kg vapor kg^-1 moist air",
+        "theta_l=W/(B_l-I)",
+        "I=M-W",
+        "log(1000*dz*phi)",
+        "H_i'=H_i+h*(G_{i-1}-G_i)",
+        "Numbered transaction",
+        "Closure operands are floor",
+    ] {
+        assert!(
+            contract.contains(required),
+            "native-ground missing {required}"
+        );
+    }
+}
+
+#[test]
+fn native_ground_registry_aliases_units_and_lifecycle_match_authority() {
+    use openwepp_sim_contract::units::{BoundaryUnitRegistry, TypedBoundaryRequirement};
+    let contract = read("docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md");
+    let registry = BoundaryUnitRegistry::canonical_registry().expect("canonical registry");
+    for (symbol, aliases, unit) in [
+        (
+            "native_ground_litter_mass",
+            [
+                "native_ground.litter_liquid_kg_m2",
+                "native_ground.litter_ice_kg_m2",
+            ],
+            "kg m^-2",
+        ),
+        (
+            "native_ground_enthalpy",
+            [
+                "native_ground.litter_enthalpy_j_m2",
+                "native_ground.soil_enthalpy_j_m2",
+            ],
+            "J m^-2",
+        ),
+        (
+            "native_ground_temperature",
+            [
+                "native_ground.litter_temperature_k",
+                "native_ground.soil_temperature_k",
+            ],
+            "K",
+        ),
+    ] {
+        for alias in aliases {
+            let entry = registry
+                .entry_for_boundary_alias(alias)
+                .expect("native alias");
+            assert_eq!(entry.canonical_symbol(), symbol);
+            assert_eq!(entry.unit_label(), unit);
+            assert_eq!(entry.contract_id(), "SC-NATIVEGROUND-001");
+            assert_eq!(
+                entry.typed_boundary(),
+                TypedBoundaryRequirement::TypedRequired
+            );
+            assert!(
+                contract.lines().any(
+                    |line| line.starts_with(&format!("| `{symbol}` |")) && line.contains(alias)
+                ),
+                "missing alias {alias}"
+            );
+        }
+    }
+    for heading in [
+        "## Variables and Units",
+        "## Symbol Alias Map",
+        "### Unit-governance map",
+        "### Calibration and identifiability readiness",
+    ] {
+        assert!(contract.contains(heading), "missing {heading}");
+    }
+    let index = read(INDEX);
+    let rows: Vec<_> = index
+        .lines()
+        .filter(|line| line.starts_with("| `SC-NATIVEGROUND-001` |"))
+        .collect();
+    assert_eq!(rows.len(), 1);
+    let cells: Vec<_> = rows[0].split('|').map(str::trim).collect();
+    for (name, cell) in [("status", cells[3]), ("maturity", cells[4])] {
+        assert!(
+            contract
+                .lines()
+                .any(|line| line == format!("{name}: {}", cell.trim_matches('`')))
+        );
+    }
+    assert_eq!(
+        cells[6],
+        "`docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md`"
+    );
+}
+
+#[test]
+fn native_ground_hard_invariants_have_guards_and_consumer_vectors() {
+    let contract = read("docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md");
+    for (id, error) in [
+        ("INV-NATIVEGROUND-001", "NG-E-001"),
+        ("INV-NATIVEGROUND-002", "NG-E-002"),
+        ("INV-NATIVEGROUND-003", "NG-E-003"),
+        ("INV-NATIVEGROUND-004", "NG-E-004"),
+        ("INV-NATIVEGROUND-005", "NG-E-002"),
+    ] {
+        assert!(row(&contract, id).contains(error), "missing guard {id}");
+    }
+    for (id, evidence) in [
+        ("NG-V001", "provider provenance"),
+        ("NG-V002", "NG-E-003, no mutation"),
+        ("NG-V003", "complete batch rollback"),
+        ("NG-V004", "every soil poststate"),
+        ("NG-V005", "no hidden hydrology"),
+        ("NG-V006", "actual donor enthalpy"),
+        ("NG-V007", "no fallback/clamp"),
+        ("NG-V008", "equal/opposite receipts"),
+    ] {
+        assert!(
+            contract
+                .lines()
+                .any(|line| line.starts_with(&format!("| {id} |")) && line.contains(evidence)),
+            "missing consumer obligation {id}"
+        );
+    }
+    let normalized = contract.split_whitespace().collect::<Vec<_>>().join(" ");
+    for tolerance in [
+        "1e-9 kg m^-2+1e-8 sum_abs_mass",
+        "1e-6 J m^-2+1e-8 sum_abs_energy",
+        "1e-3 kg m^-2, 1 J m^-2",
+        "relative 1e-2",
+    ] {
+        assert!(
+            normalized.contains(tolerance),
+            "missing independent tolerance {tolerance}"
+        );
+    }
+    assert!(normalized.contains("LTE is distinct from"));
+    assert!(normalized.contains("terminal/snow/rain reject"));
+    assert!(normalized.contains("no draft companion grants runtime permission"));
+}
+
+#[test]
+fn native_ground_coarse_feasibility_never_owns_physical_events() {
+    let contract = read("docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md");
+    let vector = contract
+        .lines()
+        .find(|line| line.starts_with("| NG-V009 |"))
+        .expect("NG-V009 vector obligation");
+    assert!(vector.contains("coarse-only boundary crossing while fine remains admissible"));
+    assert!(vector.contains("estimator support rejection shares budget; no false physical event or missing LTE component"));
+    let normalized = contract.split_whitespace().collect::<Vec<_>>().join(" ");
+    for required in [
+        "Only that trajectory owns physical event identities",
+        "coarse-only capacity excursion does not establish physical overflow",
+        "LTE requires both trajectories complete/admissible",
+        "support-feasibility rejections share the same64-rejection budget",
+        "Invalid immutable input, nonfinite arithmetic, failed inversion and closure failure retain immediate typed failure",
+        "NG-V009",
+    ] {
+        assert!(
+            normalized.contains(required),
+            "missing event/estimator rule {required}"
+        );
+    }
+}
+
+#[test]
+fn native_ground_withdrawal_support_is_not_physical_exhaustion() {
+    let contract = read("docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md");
+    let text = contract.split_whitespace().collect::<Vec<_>>().join(" ");
+    for requirement in [
+        "applies equally to coarse AND fine",
+        "Commit no withdrawal-limit event/receipt",
+        "Do not replace a positive remainder with zero",
+        "The original Euler integrals",
+        "Physical liquid exhaustion by freezing",
+        "physical ice exhaustion by melting",
+    ] {
+        assert!(
+            text.contains(requirement),
+            "missing support authority {requirement}"
+        );
+    }
+    let vector = contract
+        .lines()
+        .find(|line| line.starts_with("| NG-V010 |"))
+        .expect("withdrawal support vector");
+    assert!(vector.contains("either trial"));
+    assert!(vector.contains("no phase borrowing or false physical event"));
+    assert!(vector.contains("caloric conversion alone supplies finite physical exhaustion"));
+}
+
+#[test]
+fn native_ground_thermal_stage_admissibility_preserves_hard_guards() {
+    let contract = read("docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md");
+    let normalized = contract.split_whitespace().collect::<Vec<_>>().join(" ");
+    for required in [
+        "H_min(M')=(Cd+ci*M')*(250-Tf)",
+        "H_max(M')=Cd*(320-Tf)+M'*(Lf+cw*(320-Tf))",
+        "ThermalSupportLimited(owner,boundary)",
+        "candidate mass, not starting mass",
+        "including every owner's",
+        "separate integrated flux terms",
+        "shared64-rejection budget and1e-9 s minimum",
+        "An in-bracket inversion failure remains immediately hard",
+        "Hdot-H_max'(M)*Mdot>0",
+        "Hdot-H_min'(M)*Mdot<0",
+        "Both conditions must hold at the same candidate",
+        "meeting width alone does not terminate bisection while residual fails",
+        "ThermalSupportLimited(owner,boundary)` BEFORE inversion",
+        "Check all available candidate arithmetic",
+        "for finiteness before returning a support limitation",
+        "coarse, either fine half-stage, or localization replay rejects the whole proposal",
+        "Discard tentative state, receipts and event candidates",
+        "no temperature clipping or energy debit replacement",
+        "No error-string or generic Numerical catch/retry",
+        "No alternate solver or fallback is admitted",
+        "Mdot=-(E_l+E_i)",
+        "Hdot=Q_SW+Q_LW-H_sens-G-(E_l*h_v_donor_l+E_i*h_v_donor_i)",
+        "NG-V011",
+        "NG-V012",
+    ] {
+        assert!(
+            normalized.contains(required),
+            "missing thermal admission obligation: {required}"
+        );
+    }
+}

@@ -69,6 +69,11 @@ winter unit governance:
 - WB13 profile runtime aliases: `wb13_profile_depth_mm`,
   `wb13_profile_porosity_cap_mm`, `wb13_profile_fc_store_mm`,
   `wb13_profile_fc_tail_mm`, and `wb13_profile_wp_store_mm`.
+- Native-ground API aliases: `native_ground.litter_{liquid,ice}_kg_m2`,
+  `native_ground.{litter,soil}_enthalpy_j_m2`, and
+  `native_ground.{litter,soil}_temperature_k`. These require `AreaMass`,
+  `AreaEnergy`, and `TemperatureKelvin`; Celsius is admitted only through the
+  named `TemperatureKelvin::from_celsius` conversion and is never an alias.
 
 `prcp` and WAT `P` are intentionally separate rows: runtime climate
 precipitation is meters at the parser seam, while the WAT publication column is
@@ -149,3 +154,15 @@ The following gaps are explicit continuation work, not silent omissions:
   schemas with this registry.
 - Contract lint coverage for all `SC-*` unit sections remains follow-up work
   under HPHYS0279.
+
+## Native receiving-ground completion
+
+The native registry now covers typed soil water, seed and phase-projection state,
+forcing, material/geometry parameters, numerical configuration and all integrated
+receipt components. Compound forcing/configuration and receipt fields retain the
+canonical checked-scalar exceptions; radiation forcing is W m^-2, while integrated
+receipt energy is J m^-2. Exact aliases are enumerated in SC-NATIVEGROUND-001.
+Chronology/diagnostic time aliases use seconds and `FollowUpRequired`: the native
+owner retains a typed elapsed-time wrapper follow-up before broader default-path
+API admission. Current finite/domain/contiguity validation is mandatory and tested;
+registry coverage does not claim that optional wrapper migration is complete.

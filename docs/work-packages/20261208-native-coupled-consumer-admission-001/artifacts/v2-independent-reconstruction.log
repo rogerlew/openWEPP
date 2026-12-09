@@ -1,0 +1,29 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 2069, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 2059, in main
+    result = reconstruct_raw(args.protocol, args.raw)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 1919, in reconstruct_raw
+    for key, record in parser(raw_path, protocol, parameters, stats):
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 1887, in _parse_schema2
+    accumulator.observe_step(record.get("trace"))
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 1473, in observe_step
+    step_pre, step_post, step_receipt, dt = _reconstruct_step(
+                                            ^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 1059, in _reconstruct_step
+    pre = _state_from_json(row.get("pre"), f"{label}.pre", parameters, stats)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 891, in _state_from_json
+    _phase_state_from_json(
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 863, in _phase_state_from_json
+    temperature = _number(row.get("temperature_k"), f"{label}.temperature_k")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 724, in _number
+    _require(isinstance(value, (int, float)) and not isinstance(value, bool), f"{label} must be numeric")
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py", line 60, in _require
+    def _require(condition: bool, message: str) -> None:
+    
+KeyboardInterrupt

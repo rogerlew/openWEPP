@@ -1,0 +1,33 @@
+{
+  "base_commit": "d167f2fa74c023729ed0f325b732a52468b1d4a5",
+  "source_patch": "artifacts/measurement-source-v2.patch",
+  "source_patch_sha256": "7824638751f522f76f284e9d5facd9c294bc98678d00b419ff671fb379774ff2",
+  "source_files": {
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "7c1fd23d7ce1d5fedf0ba083530940f36039a61ad23d68bd81b34004c37ad79a",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "049237f82877161cfde6d4f4a44fa7788895658c4aa2779c1c636ed3a385adc9",
+    "crates/openwepp-runner/src/native_ground.rs": "eba427d66621e1c3fdca297e1c802db15fceec9c3b1863e7ebc6092ad51c8347",
+    "crates/openwepp-runner/src/lib.rs": "e534d77edaba0b6b46f74f79de2978abaf5a74a8126775ef09f0335308b15bde",
+    "crates/openwepp-runner/examples/native_ground_campaign.rs": "19504243b0350ba14edcb0e3ee6e5d66aa2ef409c1c396c2a66de09daa81c360",
+    "crates/openwepp-sim-contract/src/units_mod/types.rs": "e9fdeb8ca3b4b2a53e16a89213d9e0dd8c30fedcc41a4f15d7cc698c5b29b5d1",
+    "crates/openwepp-sim-contract/src/units_mod/boundary_catalog.rs": "d522462ca71f0f0e219cd2cb3064915b728837d386c0d773d057615c59f33eae",
+    "crates/openwepp-unit-boundary/src/lib.rs": "7db71c0a069cbd1a1e393c61cf0b4a9ea76349c75029f104a738f9cb66f33064",
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "1d95a69e90ce943ae55cc8e7e210b19d15991f159399dc0ff95b983a660ccb04",
+    "docs/specifications/science-contracts/index.md": "2da5b45a3772d92337b062d1e12182b81fc4e4c24c3b4605d412e3cd656f1888",
+    "tools/release/authority-policy/gate-definitions.json": "980f794ee4d6ce2295e848380d759d4a17ed8da949bfb62ec6d7cf0a897b1d87",
+    "tools/release/authority-policy/impact-map.json": "34d764aaeaf0a06d2f6430948b82cf640bd1f4747dba713c07546d2e752646ad",
+    "tests/integration/land_surface_energy_balance_authority_contract.rs": "205fcdd915e6340044ba617c1d682d4ad6639587ee41029e68c9e21c85503634"
+  },
+  "binary": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/binaries/native_ground_campaign-v2",
+  "binary_sha256": "2738ab8b0f7d523500a5bf2ff8d153eb34a130b29cfd48656c28329ab69cdf3c",
+  "inputs": {
+    "protocol": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+    "raw-schema": "41f519f91c5e748942623e72504cbf8efc76c00d4aa9c92e040c6e4a61779662",
+    "negative-matrix": "38cc4bc15609aaebac56e5366943765c5702d727f90ea9c1d0f0d7d550fb950c"
+  },
+  "qualification": "corrective v2 bounded practical cost screen; no prior v2 observations",
+  "custody": "local source+base/patch and package-retained executable; package Nix pin native-ground-consumer-20261208; no publication",
+  "contract_version": 2,
+  "cost_screen_sha256": "0224b9b32a1e299d35d62314be4f52daf89d8b21c450ce85099624280675a970",
+  "host": "Linux-7.0.0-38-generic-x86_64-with-glibc2.42",
+  "cpu_model": "13th Gen Intel(R) Core(TM) i7-13620H"
+}

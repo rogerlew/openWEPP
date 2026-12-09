@@ -1,0 +1,76 @@
+{
+  "cells": [
+    {
+      "accepted_fine_steps": 448968,
+      "cell": [
+        "freeze_thaw",
+        "ref_1e-05_225"
+      ],
+      "comparisons": 40866029,
+      "intervals": 168,
+      "max_abs_energy_residual_j_m2": 2.327561378479004e-05,
+      "max_abs_mass_residual_kg_m2": 5.5990767577895895e-12,
+      "max_abs_temperature_residual_k": 7.389644451905042e-13,
+      "max_ratio": 0.00015917897788385738,
+      "max_ratio_label": "freeze_thaw/streaming.intervals[117].trace[5].post.litter.litter_caloric",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-05_225.json",
+      "result_sha256": "931d7f00a96cda285ceb3266cc06847bad1ba3ad3d774a772d0a565fe92fb6d1"
+    },
+    {
+      "accepted_fine_steps": 445114,
+      "cell": [
+        "freeze_thaw",
+        "ref_1e-05_60"
+      ],
+      "comparisons": 40515315,
+      "intervals": 168,
+      "max_abs_energy_residual_j_m2": 2.3268163204193115e-05,
+      "max_abs_mass_residual_kg_m2": 5.5990767577895895e-12,
+      "max_abs_temperature_residual_k": 7.389644451905042e-13,
+      "max_ratio": 0.00014810873312492105,
+      "max_ratio_label": "freeze_thaw/streaming.intervals[81].trace[135].post.litter.litter_caloric",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-05_60.json",
+      "result_sha256": "c973207613076aad70a04107bb95645fa1c66275ef0b9a5f9781c08c8b011d22"
+    },
+    {
+      "accepted_fine_steps": 1652984,
+      "cell": [
+        "freeze_thaw",
+        "ref_1e-06_225"
+      ],
+      "comparisons": 150431485,
+      "intervals": 168,
+      "max_abs_energy_residual_j_m2": 2.327561378479004e-05,
+      "max_abs_mass_residual_kg_m2": 5.5990767577895895e-12,
+      "max_abs_temperature_residual_k": 7.389644451905042e-13,
+      "max_ratio": 0.0001858332671998512,
+      "max_ratio_label": "freeze_thaw/streaming.intervals[129].trace[536].post.litter.litter_caloric",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-06_225.json",
+      "result_sha256": "c473edb40b004e05c81c7b3ad9baefd37044deace5e6ce1b62406a92abe6c4e2"
+    },
+    {
+      "accepted_fine_steps": 1651778,
+      "cell": [
+        "freeze_thaw",
+        "ref_1e-06_60"
+      ],
+      "comparisons": 150321739,
+      "intervals": 168,
+      "max_abs_energy_residual_j_m2": 2.3286789655685425e-05,
+      "max_abs_mass_residual_kg_m2": 5.5990767577895895e-12,
+      "max_abs_temperature_residual_k": 7.389644451905042e-13,
+      "max_ratio": 0.0001726930195613232,
+      "max_ratio_label": "freeze_thaw/streaming.intervals[105].trace[536].post.litter.litter_caloric",
+      "result": "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-recovery-cell-results/freeze_thaw--ref_1e-06_60.json",
+      "result_sha256": "5ec831fb7cdd03ccb86cc26b5b147b003ced20515b0408fb11ab4771aedadcf2"
+    }
+  ],
+  "compensated_support_sha256": "f3f5e250acc681181ea1d4109f9699c0532b6afa8d6dfd479edfad20988582b5",
+  "original_core_sha256": "da8bba775fc70a7e1c6a586bd5d531deca12a0d5b29cd4de9daa400af6b61fe0",
+  "original_driver_sha256": "963bd1e43d90be1b2992f3301ab75d8fdb4f38bc640a2be5285dfd8f635a4dc2",
+  "protocol_sha256": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+  "raw_sha256": "6c6154babb2ee35644f7e38908721b664ea33ea809b7232b4687bea29ddb2ce5",
+  "recovery_driver_sha256": "afda3a24adcebb7a9283dec2cb0eaf98a5d3dec095196ba94d8528eb9acc0139",
+  "scope": "four transition reference cells only; full-list fsum support checker",
+  "status": "PASS"
+}

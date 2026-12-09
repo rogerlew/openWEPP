@@ -866,6 +866,84 @@ impl TemperatureCelsius {
     }
 }
 
+/// Absolute temperature at a native-ground runtime seam (`K`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TemperatureKelvin(f64);
+
+impl TemperatureKelvin {
+    /// Construct an absolute Kelvin temperature.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BoundaryError`] for non-finite or non-positive input.
+    pub fn try_new(value_k: f64) -> Result<Self, BoundaryError> {
+        validate_finite("temperature_k", value_k)?;
+        validate_minimum("temperature_k", value_k, f64::MIN_POSITIVE)?;
+        Ok(Self(value_k))
+    }
+
+    /// Convert an explicitly typed Celsius boundary value to Kelvin.
+    ///
+    /// This is the only temperature-scale conversion admitted at this seam.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BoundaryError`] if the converted Kelvin value is invalid.
+    pub fn from_celsius(value_c: TemperatureCelsius) -> Result<Self, BoundaryError> {
+        Self::try_new(value_c.as_celsius() + 273.15)
+    }
+
+    /// Raw value in Kelvin.
+    #[must_use]
+    pub const fn as_kelvin(self) -> f64 {
+        self.0
+    }
+}
+
+/// Mass normalized by horizontal area (`kg m^-2`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AreaMass(f64);
+
+impl AreaMass {
+    /// Construct a non-negative areal mass.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BoundaryError`] for non-finite or negative input.
+    pub fn try_new(value_kg_m2: f64) -> Result<Self, BoundaryError> {
+        validate_non_negative("area_mass_kg_m2", value_kg_m2)?;
+        Ok(Self(value_kg_m2))
+    }
+
+    /// Raw areal mass.
+    #[must_use]
+    pub const fn as_kg_m2(self) -> f64 {
+        self.0
+    }
+}
+
+/// Signed energy normalized by horizontal area (`J m^-2`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AreaEnergy(f64);
+
+impl AreaEnergy {
+    /// Construct finite signed areal energy.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BoundaryError`] for non-finite input.
+    pub fn try_new(value_j_m2: f64) -> Result<Self, BoundaryError> {
+        validate_finite("area_energy_j_m2", value_j_m2)?;
+        Ok(Self(value_j_m2))
+    }
+
+    /// Raw areal energy.
+    #[must_use]
+    pub const fn as_j_m2(self) -> f64 {
+        self.0
+    }
+}
+
 /// Direction angle at a runtime seam (`deg`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DirectionDegrees(f64);
@@ -1328,6 +1406,16 @@ mod tests {
     fn temperature_celsius_accepts_signed_finite_values() {
         let temperature = TemperatureCelsius::try_new(-17.5).expect("valid signed temperature");
         assert_close(temperature.as_celsius(), -17.5);
+    }
+
+    #[test]
+    fn native_ground_unit_wrappers_preserve_explicit_kelvin_and_areal_bases() {
+        let celsius = TemperatureCelsius::try_new(0.0).expect("finite Celsius");
+        let kelvin = TemperatureKelvin::from_celsius(celsius).expect("valid Kelvin conversion");
+        assert_close(kelvin.as_kelvin(), 273.15);
+        assert!(TemperatureKelvin::try_new(0.0).is_err());
+        assert_close(AreaMass::try_new(1.25).expect("mass").as_kg_m2(), 1.25);
+        assert_close(AreaEnergy::try_new(-12.5).expect("energy").as_j_m2(), -12.5);
     }
 
     #[test]

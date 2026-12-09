@@ -1,0 +1,3 @@
+intervals 168
+naive violations [{'interval_id': 106, 'steps': 34746, 'duration_s': 3600.0, 'naive_sum_s': 3599.999999997152, 'fsum_s': 3599.999999999746, 'naive_error_s': -2.8480826586019248e-09, 'fsum_error_s': -2.5420376914553344e-10, 'existing_checker_limit_s': 1e-09, 'positive_sum_forward_error_bound_s': 1.388729131695784e-08}, {'interval_id': 154, 'steps': 37630, 'duration_s': 3600.0, 'naive_sum_s': 3600.000000001854, 'fsum_s': 3600.0000000004484, 'naive_error_s': 1.8540049495641142e-09, 'fsum_error_s': 4.483808879740536e-10, 'existing_checker_limit_s': 1e-09, 'positive_sum_forward_error_bound_s': 1.503996927005678e-08}]
+fsum violations []

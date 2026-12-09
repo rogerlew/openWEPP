@@ -1,0 +1,157 @@
+{
+  "evidence": "Independent constitutive initial-state projection only; no timestep/model trajectory or cost run",
+  "cases": [
+    {
+      "case": "dry_warm",
+      "litter": {
+        "liquid_kg_m2": 0.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 29550.00000000007,
+        "temperature_k": 283.0
+      },
+      "soil": [
+        {
+          "state": {
+            "liquid_kg_m2": 20.0,
+            "ice_kg_m2": 0.0,
+            "enthalpy_j_m2": 8586446.000000004,
+            "temperature_k": 283.0
+          },
+          "conductivity_w_m_k": 0.903088165995418
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 40.0,
+            "ice_kg_m2": 0.0,
+            "enthalpy_j_m2": 17172892.000000007,
+            "temperature_k": 283.0
+          },
+          "conductivity_w_m_k": 0.903088165995418
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 80.0,
+            "ice_kg_m2": 0.0,
+            "enthalpy_j_m2": 34345784.000000015,
+            "temperature_k": 283.0
+          },
+          "conductivity_w_m_k": 0.903088165995418
+        }
+      ]
+    },
+    {
+      "case": "wet_warm",
+      "litter": {
+        "liquid_kg_m2": 0.8,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 310544.64000000013,
+        "temperature_k": 280.0
+      },
+      "soil": [
+        {
+          "state": {
+            "liquid_kg_m2": 20.0,
+            "ice_kg_m2": 0.0,
+            "enthalpy_j_m2": 8003366.000000005,
+            "temperature_k": 280.0
+          },
+          "conductivity_w_m_k": 0.903088165995418
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 40.0,
+            "ice_kg_m2": 0.0,
+            "enthalpy_j_m2": 16395452.00000001,
+            "temperature_k": 281.0
+          },
+          "conductivity_w_m_k": 0.903088165995418
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 80.0,
+            "ice_kg_m2": 0.0,
+            "enthalpy_j_m2": 33568344.000000015,
+            "temperature_k": 282.0
+          },
+          "conductivity_w_m_k": 0.903088165995418
+        }
+      ]
+    },
+    {
+      "case": "frozen_ground",
+      "litter": {
+        "liquid_kg_m2": 0.0,
+        "ice_kg_m2": 0.8,
+        "enthalpy_j_m2": -24126.719999999892,
+        "temperature_k": 268.0
+      },
+      "soil": [
+        {
+          "state": {
+            "liquid_kg_m2": 5.951413656486473,
+            "ice_kg_m2": 14.048586343513527,
+            "enthalpy_j_m2": 1137241.259745019,
+            "temperature_k": 268.0
+          },
+          "conductivity_w_m_k": 1.0590023771145707
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 12.574603140749687,
+            "ice_kg_m2": 27.425396859250313,
+            "enthalpy_j_m2": 2822077.72614606,
+            "temperature_k": 269.0
+          },
+          "conductivity_w_m_k": 1.0481622712266887
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 26.96879486472978,
+            "ice_kg_m2": 53.03120513527022,
+            "enthalpy_j_m2": 6900659.968397796,
+            "temperature_k": 270.0
+          },
+          "conductivity_w_m_k": 1.0336364188987825
+        }
+      ]
+    },
+    {
+      "case": "freeze_thaw",
+      "litter": {
+        "liquid_kg_m2": 0.0,
+        "ice_kg_m2": 0.8,
+        "enthalpy_j_m2": -5387.519999999894,
+        "temperature_k": 272.0
+      },
+      "soil": [
+        {
+          "state": {
+            "liquid_kg_m2": 8.689724582698418,
+            "ice_kg_m2": 11.310275417301582,
+            "enthalpy_j_m2": 2702848.5177217377,
+            "temperature_k": 272.0
+          },
+          "conductivity_w_m_k": 0.9734321306399019
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 17.379449165396835,
+            "ice_kg_m2": 22.620550834603165,
+            "enthalpy_j_m2": 5405697.0354434755,
+            "temperature_k": 272.0
+          },
+          "conductivity_w_m_k": 0.9734321306399019
+        },
+        {
+          "state": {
+            "liquid_kg_m2": 34.75889833079367,
+            "ice_kg_m2": 45.24110166920633,
+            "enthalpy_j_m2": 10811394.070886951,
+            "temperature_k": 272.0
+          },
+          "conductivity_w_m_k": 0.9734321306399019
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,279 @@
   "unknown_path_action": "ESCALATE_CRITICAL",
   "entries": [
     {
+      "entry_id": "native-ground-campaign-example",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/examples/native_ground_campaign.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-real-consumer-measurement",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-runtime-1",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/native_ground.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-physical-consumer",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-runtime-2",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/lib.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-physical-consumer",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-runtime-3",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/native_ground.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-physical-consumer",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-runtime-4",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/lib.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-physical-consumer",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-unit-boundary-1",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-unit-boundary/src/lib.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-typed-state",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-unit-boundary"
+      ],
+      "test_targets": [
+        "land_surface_energy_balance_authority_contract",
+        "sim_contract_boundary_unit_registry"
+      ],
+      "covering_test_targets": [
+        "land_surface_energy_balance_authority_contract",
+        "sim_contract_boundary_unit_registry"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-contract-v1",
+        "hard-invariant-native-ground-units-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-unit-boundary-2",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-sim-contract/src/units_mod/boundary_catalog.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-typed-state",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-sim-contract"
+      ],
+      "test_targets": [
+        "land_surface_energy_balance_authority_contract",
+        "sim_contract_boundary_unit_registry"
+      ],
+      "covering_test_targets": [
+        "land_surface_energy_balance_authority_contract",
+        "sim_contract_boundary_unit_registry"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-contract-v1",
+        "hard-invariant-native-ground-units-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "native-ground-unit-boundary-3",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-sim-contract/src/units_mod/types.rs"
+      },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-typed-state",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-sim-contract"
+      ],
+      "test_targets": [
+        "land_surface_energy_balance_authority_contract",
+        "sim_contract_boundary_unit_registry"
+      ],
+      "covering_test_targets": [
+        "land_surface_energy_balance_authority_contract",
+        "sim_contract_boundary_unit_registry"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-contract-v1",
+        "hard-invariant-native-ground-units-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
       "entry_id": "canopy-phenology-direct-core-frames",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs" },
       "owner": "openwepp-plant-process-owner", "semantic_surface": "native-forest-canopy-runtime", "risk_floor": "CRITICAL",

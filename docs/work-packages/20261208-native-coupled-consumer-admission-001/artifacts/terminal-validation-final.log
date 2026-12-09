@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: long literal lacking separators
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:331:9
+    |
+331 |         0.0010000001,
+    |         ^^^^^^^^^^^^ help: consider: `0.001_000_000_1`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unreadable_literal
+    = note: `-D clippy::unreadable-literal` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unreadable_literal)]`
+
+error: this function has too many lines (169/100)
+   --> tests/integration/frozen_hydraulic_producer_contract.rs:455:1
+    |
+455 | fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp` (test "frozen_hydraulic_producer_contract") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

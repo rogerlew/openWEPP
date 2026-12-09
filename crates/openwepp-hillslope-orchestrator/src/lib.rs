@@ -5,6 +5,7 @@ pub mod runtime_inputs;
 mod constants;
 mod direct_runtime;
 mod hydrology;
+mod native_ground;
 pub mod ofe_routing;
 mod winter_column;
 
@@ -12,6 +13,16 @@ mod winter_column;
 mod tests;
 
 use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductionStateSymbol};
+
+pub use native_ground::{
+    NativeGroundBoundary, NativeGroundError, NativeGroundEventKey, NativeGroundForcing,
+    NativeGroundInterval, NativeGroundLedger, NativeGroundLitter, NativeGroundMassTemperatureSeed,
+    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundReceipt, NativeGroundSeed,
+    NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState, NativeGroundStepTrace,
+    advance_native_ground, advance_native_ground_with_profile,
+    project_native_ground_mass_temperature_seed, project_native_ground_seed,
+    project_native_ground_soil_phases,
+};
 
 pub use direct_runtime::{
     CroplandResidueCustodyState, CroplandResidueCustodyUpdate, CroplandResidueWaterFactorGrid,

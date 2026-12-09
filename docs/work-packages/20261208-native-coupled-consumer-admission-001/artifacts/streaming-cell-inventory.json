@@ -1,0 +1,69 @@
+{
+  "terminal_cells": [
+    {
+      "case_id": "wet_warm",
+      "completed_s": 604800.0,
+      "execution_mode": "correctness_trace",
+      "failure": null,
+      "interval_count": 168,
+      "profile_id": "ref_1e-06_60",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "SUCCESS",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    },
+    {
+      "case_id": "wet_warm",
+      "completed_s": 604800.0,
+      "execution_mode": "correctness_trace",
+      "failure": null,
+      "interval_count": 168,
+      "profile_id": "ref_1e-06_225",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "SUCCESS",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    },
+    {
+      "case_id": "wet_warm",
+      "completed_s": 604800.0,
+      "execution_mode": "correctness_trace",
+      "failure": null,
+      "interval_count": 168,
+      "profile_id": "ref_1e-05_60",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "SUCCESS",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    },
+    {
+      "case_id": "wet_warm",
+      "completed_s": 604800.0,
+      "execution_mode": "correctness_trace",
+      "failure": null,
+      "interval_count": 168,
+      "profile_id": "ref_1e-05_225",
+      "record_kind": "cell_end",
+      "schema_version": 2,
+      "status": "SUCCESS",
+      "trace_enabled": true,
+      "trace_equivalence": true
+    }
+  ],
+  "last_cell_record": {
+    "case_id": "wet_warm",
+    "completed_s": 604800.0,
+    "execution_mode": "correctness_trace",
+    "failure": null,
+    "interval_count": 168,
+    "profile_id": "ref_1e-05_225",
+    "record_kind": "cell_end",
+    "schema_version": 2,
+    "status": "SUCCESS",
+    "trace_enabled": true,
+    "trace_equivalence": true
+  }
+}

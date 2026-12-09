@@ -1,0 +1,49 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+A0_ADMITTED contracts=45 science_surfaces=8 base=d167f2fa74c023729ed0f325b732a52468b1d4a5 head=WORKTREE authority_sha256=8d8b0a51a6a92da21607ea5fb64c97d1e4a3c9a6216e212fac1a5aec3daa6e47
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.01s
+────────────
+ Nextest run ID ab061b4e-d025-4409-a659-8e56e72eccf1 with nextest profile: default
+    Starting 10 tests across 2 binaries
+────────────
+     Summary [   0.022s] 10 tests run: 10 passed, 0 skipped
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: for loop over a single element
+   --> tests/integration/snow_surface_eb04w_accumulation_melt_diagnostics_contract.rs:123:5
+    |
+123 | /     for marker in ["INV-RUNOFFPART-033"] {
+124 | |         assert!(
+125 | |             runoff.contains(marker),
+126 | |             "missing runoff contract marker {marker}"
+127 | |         );
+128 | |     }
+    | |_____^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_element_loop
+    = note: `-D clippy::single-element-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+    |
+123 ~     {
+124 +         let marker = "INV-RUNOFFPART-033";
+125 +         assert!(
+126 +             runoff.contains(marker),
+127 +             "missing runoff contract marker {marker}"
+128 +         );
+129 +     }
+    |
+
+error: could not compile `openwepp` (test "snow_surface_eb04w_accumulation_melt_diagnostics_contract") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_hourly_phase_screen.py", line 344, in <module>
+    return 0
+             
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_hourly_phase_screen.py", line 337, in main
+    parser.add_argument("--raw", type=Path, required=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_hourly_phase_screen.py", line 112, in extract_hourly
+    require(line.endswith("\n"), f"{raw_path}:{line_number}: unterminated JSONL record")
+                                   ^^^^^^^^^^
+KeyboardInterrupt

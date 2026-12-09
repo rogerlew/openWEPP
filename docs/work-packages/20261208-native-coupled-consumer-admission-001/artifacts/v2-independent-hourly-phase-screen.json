@@ -1,0 +1,444 @@
+{
+  "aggregate_receipt_accepted_steps": 14646328,
+  "cases": {
+    "dry_warm": {
+      "max_error_plus_uncertainty_budget_fraction": 0.0,
+      "max_reference_uncertainty_budget_fraction": 0.0,
+      "metric_maxima": {
+        "litter.gross_condensation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_deposition": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.signed_condensation_minus_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.signed_deposition_minus_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[1].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[1].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[1].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        }
+      },
+      "status": "PASS",
+      "violations": []
+    },
+    "freeze_thaw": {
+      "max_error_plus_uncertainty_budget_fraction": 0.004756770531118448,
+      "max_reference_uncertainty_budget_fraction": 0.0008098603810502425,
+      "metric_maxima": {
+        "litter.gross_condensation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_deposition": {
+          "max_error_plus_uncertainty_budget_fraction": 2.0136658565483856e-05,
+          "max_reference_uncertainty_budget_fraction": 1.2400017176616984e-05
+        },
+        "litter.gross_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.003163769146042661,
+          "max_reference_uncertainty_budget_fraction": 6.517544663875441e-05
+        },
+        "litter.gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.001593214740230664,
+          "max_reference_uncertainty_budget_fraction": 3.620481680854937e-05
+        },
+        "litter.gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.004756770531118448,
+          "max_reference_uncertainty_budget_fraction": 0.00010116690827111086
+        },
+        "litter.gross_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.003393892681139654,
+          "max_reference_uncertainty_budget_fraction": 6.602804859889844e-05
+        },
+        "litter.signed_condensation_minus_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.003163769146042661,
+          "max_reference_uncertainty_budget_fraction": 6.517544663875441e-05
+        },
+        "litter.signed_deposition_minus_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0034062018527452054,
+          "max_reference_uncertainty_budget_fraction": 7.06005788151387e-05
+        },
+        "litter.signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0031637691460710826,
+          "max_reference_uncertainty_budget_fraction": 6.517544664585984e-05
+        },
+        "soil[0].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.004019966826541932,
+          "max_reference_uncertainty_budget_fraction": 0.0008098603810502425
+        },
+        "soil[0].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.00389265949451989,
+          "max_reference_uncertainty_budget_fraction": 0.0006392735528866211
+        },
+        "soil[0].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0002138663243052008,
+          "max_reference_uncertainty_budget_fraction": 0.00017058682816362136
+        },
+        "soil[1].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.00018170964104768927,
+          "max_reference_uncertainty_budget_fraction": 6.075640835234708e-05
+        },
+        "soil[1].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.00045574991763075445,
+          "max_reference_uncertainty_budget_fraction": 0.00017272780863564208
+        },
+        "soil[1].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0002740402765830652,
+          "max_reference_uncertainty_budget_fraction": 0.000111971400283295
+        },
+        "soil[2].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 5.653158531515601e-06,
+          "max_reference_uncertainty_budget_fraction": 3.1716066430931278e-06
+        },
+        "soil[2].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 4.8648939056761265e-05,
+          "max_reference_uncertainty_budget_fraction": 2.6770816951682264e-05
+        },
+        "soil[2].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 4.684020032641456e-05,
+          "max_reference_uncertainty_budget_fraction": 2.9777232036565238e-05
+        }
+      },
+      "status": "PASS",
+      "violations": []
+    },
+    "frozen_ground": {
+      "max_error_plus_uncertainty_budget_fraction": 0.002139904860242403,
+      "max_reference_uncertainty_budget_fraction": 0.00012554597196956507,
+      "metric_maxima": {
+        "litter.gross_condensation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_deposition": {
+          "max_error_plus_uncertainty_budget_fraction": 4.790509834862178e-05,
+          "max_reference_uncertainty_budget_fraction": 1.5393681160880135e-06
+        },
+        "litter.gross_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 8.422873115976337e-05,
+          "max_reference_uncertainty_budget_fraction": 4.088895530163228e-06
+        },
+        "litter.signed_condensation_minus_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.signed_deposition_minus_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 8.302284872707677e-05,
+          "max_reference_uncertainty_budget_fraction": 2.5549214252851282e-06
+        },
+        "litter.signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.002139904860242403,
+          "max_reference_uncertainty_budget_fraction": 0.00012554597196956507
+        },
+        "soil[0].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0019777126024997926,
+          "max_reference_uncertainty_budget_fraction": 0.00011220316854565482
+        },
+        "soil[0].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.00017634249795683843,
+          "max_reference_uncertainty_budget_fraction": 2.6613269001884987e-05
+        },
+        "soil[1].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0006768063387578849,
+          "max_reference_uncertainty_budget_fraction": 8.118381322397283e-05
+        },
+        "soil[1].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0007830894445461922,
+          "max_reference_uncertainty_budget_fraction": 9.26125035682901e-05
+        },
+        "soil[1].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.00015121630277370457,
+          "max_reference_uncertainty_budget_fraction": 2.3033007707340403e-05
+        },
+        "soil[2].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 6.984945768451212e-05,
+          "max_reference_uncertainty_budget_fraction": 5.958364653224635e-06
+        },
+        "soil[2].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 6.984945768451212e-05,
+          "max_reference_uncertainty_budget_fraction": 5.958364653224635e-06
+        }
+      },
+      "status": "PASS",
+      "violations": []
+    },
+    "wet_warm": {
+      "max_error_plus_uncertainty_budget_fraction": 6.416584869750608e-05,
+      "max_reference_uncertainty_budget_fraction": 3.0242626243293103e-06,
+      "metric_maxima": {
+        "litter.gross_condensation": {
+          "max_error_plus_uncertainty_budget_fraction": 6.416584869750608e-05,
+          "max_reference_uncertainty_budget_fraction": 2.2376874477814113e-06
+        },
+        "litter.gross_deposition": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 3.048311601894227e-05,
+          "max_reference_uncertainty_budget_fraction": 3.0242626243293103e-06
+        },
+        "litter.gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.gross_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.signed_condensation_minus_evaporation": {
+          "max_error_plus_uncertainty_budget_fraction": 3.678026731740447e-05,
+          "max_reference_uncertainty_budget_fraction": 8.043623881959228e-07
+        },
+        "litter.signed_deposition_minus_sublimation": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "litter.signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[0].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[1].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[1].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[1].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].gross_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].gross_melt": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        },
+        "soil[2].signed_melt_minus_freeze": {
+          "max_error_plus_uncertainty_budget_fraction": 0.0,
+          "max_reference_uncertainty_budget_fraction": 0.0
+        }
+      },
+      "status": "PASS",
+      "violations": []
+    }
+  },
+  "cells": 20,
+  "coverage_observations": {
+    "condensation_wet_warm": {
+      "all_profiles_observed": true,
+      "profiles_with_positive_liquid_in": [
+        "practical",
+        "ref_1e-06_60",
+        "ref_1e-06_225",
+        "ref_1e-05_60",
+        "ref_1e-05_225"
+      ]
+    },
+    "deposition_frozen_ground": {
+      "all_profiles_observed": true,
+      "profiles_with_positive_ice_in": [
+        "practical",
+        "ref_1e-06_60",
+        "ref_1e-06_225",
+        "ref_1e-05_60",
+        "ref_1e-05_225"
+      ]
+    }
+  },
+  "hourly_records": 3360,
+  "incoming_vapor_totals": {
+    "dry_warm": {
+      "practical": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-05_225": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-05_60": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-06_225": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-06_60": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 0.0
+      }
+    },
+    "freeze_thaw": {
+      "practical": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 7.097487808803839
+      },
+      "ref_1e-05_225": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 7.097483145582855
+      },
+      "ref_1e-05_60": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 7.097490972915012
+      },
+      "ref_1e-06_225": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 7.097495545600032
+      },
+      "ref_1e-06_60": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 7.097495545445228
+      }
+    },
+    "frozen_ground": {
+      "practical": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 3.696593198327967
+      },
+      "ref_1e-05_225": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 3.6966406593419436
+      },
+      "ref_1e-05_60": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 3.6966409740771846
+      },
+      "ref_1e-06_225": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 3.6966394347090685
+      },
+      "ref_1e-06_60": {
+        "condensation_liquid_in_kg_m2": 0.0,
+        "deposition_ice_in_kg_m2": 3.696639564058199
+      }
+    },
+    "wet_warm": {
+      "practical": {
+        "condensation_liquid_in_kg_m2": 4.564093082774384,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-05_225": {
+        "condensation_liquid_in_kg_m2": 4.564157248623082,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-05_60": {
+        "condensation_liquid_in_kg_m2": 4.564156753554016,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-06_225": {
+        "condensation_liquid_in_kg_m2": 4.564155052528428,
+        "deposition_ice_in_kg_m2": 0.0
+      },
+      "ref_1e-06_60": {
+        "condensation_liquid_in_kg_m2": 4.564155010935634,
+        "deposition_ice_in_kg_m2": 0.0
+      }
+    }
+  },
+  "metric_count": 18,
+  "observed_step_records": 14646328,
+  "phase_budget_kg_m2": 1.0,
+  "reference_spread_fraction": 0.2,
+  "status": "PASS"
+}

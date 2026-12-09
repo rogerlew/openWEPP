@@ -243,12 +243,31 @@ fn direct_authority_definitions_are_compact_and_schema_valid() {
         definitions["schema_version"],
         "openwepp-direct-authority-definitions-v1"
     );
+    let mut definition_ids = definitions["definitions"]
+        .as_array()
+        .expect("definitions")
+        .iter()
+        .map(|definition| {
+            definition["gate_definition_id"]
+                .as_str()
+                .expect("definition ID")
+        })
+        .collect::<Vec<_>>();
+    definition_ids.sort_unstable();
     assert_eq!(
-        definitions["definitions"]
-            .as_array()
-            .expect("definitions")
-            .len(),
-        6
+        definition_ids,
+        [
+            "hard-invariant-groundwater-v1",
+            "hard-invariant-native-canopy-management-v1",
+            "hard-invariant-native-canopy-plant-v1",
+            "hard-invariant-native-canopy-runtime-v1",
+            "hard-invariant-native-ground-contract-v1",
+            "hard-invariant-native-ground-runtime-v1",
+            "hard-invariant-native-ground-units-v1",
+            "hard-invariant-snow-phase-v1",
+            "hard-invariant-wat5-runtime-v1",
+        ],
+        "direct authority catalog must retain every admitted obligation exactly once"
     );
     assert!(
         definitions["definitions"]

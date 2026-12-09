@@ -1,0 +1,56 @@
+[
+  {
+    "interval_count": 0,
+    "case_id": "dry_warm",
+    "completed_s": 0.0,
+    "profile_id": "practical",
+    "schema_version": 1,
+    "status": "TYPED_FAILURE",
+    "trace_equivalence": true
+  },
+  {
+    "interval_count": 168,
+    "case_id": "dry_warm",
+    "completed_s": 604800.0,
+    "profile_id": "ref_1e-06_60",
+    "schema_version": 1,
+    "status": "SUCCESS",
+    "trace_equivalence": true
+  },
+  {
+    "interval_count": 168,
+    "case_id": "dry_warm",
+    "completed_s": 604800.0,
+    "profile_id": "ref_1e-06_225",
+    "schema_version": 1,
+    "status": "SUCCESS",
+    "trace_equivalence": true
+  },
+  {
+    "interval_count": 168,
+    "case_id": "dry_warm",
+    "completed_s": 604800.0,
+    "profile_id": "ref_1e-05_60",
+    "schema_version": 1,
+    "status": "SUCCESS",
+    "trace_equivalence": true
+  },
+  {
+    "interval_count": 168,
+    "case_id": "dry_warm",
+    "completed_s": 604800.0,
+    "profile_id": "ref_1e-05_225",
+    "schema_version": 1,
+    "status": "SUCCESS",
+    "trace_equivalence": true
+  },
+  {
+    "interval_count": 24,
+    "case_id": "wet_warm",
+    "completed_s": 86400.0,
+    "profile_id": "practical",
+    "schema_version": 1,
+    "status": "TYPED_FAILURE",
+    "trace_equivalence": true
+  }
+]

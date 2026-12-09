@@ -1,0 +1,13 @@
+{
+  "status": "FROZEN_BEFORE_ANY_V2_COST_OBSERVATION",
+  "mode": "screen",
+  "cases": "same4physicalcases/protocol.json; practicalprofile; sevencontinuousdays",
+  "repetitions_per_case": 3,
+  "batches_per_repetition": 1,
+  "completed_days_per_successful_repetition": 7,
+  "scope": "bounded native-ground subsystem feasibility screen; sameconstructor+atomicbatch/report cost boundaries as fulltiming",
+  "failure": "typed/partial failures never supply completed-day denominator",
+  "CPU_clock": "same Linux current-thread schedstat; nanosecondrepresentation, scheduleraccountedgranularity",
+  "interpretation": "cannot establish production or fulltiming qualification; sufficient to expose large budgetmisses. Near-budget/positive qualification stillrequires9x32 fullprotocol repeats plus absentET/OFE work. No thresholdchanges.",
+  "reason": "primary deployabilityconstraint; prevent expensive reference/qualification work from preceding first actual practicalcost observation after in-scope correction"
+}

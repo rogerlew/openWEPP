@@ -1,0 +1,16 @@
+{
+  "combined": {
+    "accepted_steps": 6,
+    "comparisons": 30,
+    "events": 8,
+    "intervals": 3,
+    "max_abs_energy_residual_j_m2": 2e-07,
+    "max_abs_mass_residual_kg_m2": 4e-12,
+    "max_abs_temperature_residual_k": 3e-13,
+    "max_ratio": 0.5,
+    "max_ratio_label": "first"
+  },
+  "status": "PASS"
+}
+
+exit_status=0

@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: called `map(<f>).unwrap_or(false)` on a `Result` value
+   --> tests/integration/snowfrost_fidelity_g0_pysnobal_bridge_contract.rs:144:34
+    |
+144 |                     .all(|value| value.parse::<f64>().map(f64::is_finite).unwrap_or(false))
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#map_unwrap_or
+    = note: `-D clippy::map-unwrap-or` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::map_unwrap_or)]`
+help: use `is_ok_and(<f>)` instead
+    |
+144 -                     .all(|value| value.parse::<f64>().map(f64::is_finite).unwrap_or(false))
+144 +                     .all(|value| value.parse::<f64>().is_ok_and(f64::is_finite))
+    |
+
+error: could not compile `openwepp` (test "snowfrost_fidelity_g0_pysnobal_bridge_contract") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

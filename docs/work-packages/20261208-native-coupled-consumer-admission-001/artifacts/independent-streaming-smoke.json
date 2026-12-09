@@ -1,0 +1,50 @@
+{
+  "evidence_class": "Ran: independent reconstruction of the first two retained schema-1 terminal records; no model execution",
+  "status": "PASS",
+  "script": {
+    "path": "artifacts/independent_ground_reconstruction.py",
+    "sha256": "63a7ca6ccce7b180d7ec0f51605ae4632de982d41c409511ac65b04bc66e8e76"
+  },
+  "protocol": {
+    "path": "inputs/protocol.json",
+    "sha256": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f"
+  },
+  "raw": {
+    "path": "artifacts/correctness-raw.jsonl.gz",
+    "sha256": "32b731bbfe9d032a156e803820c87bee711ace3bd6854739f7896086d3b90ff6"
+  },
+  "processed_cells": [
+    {
+      "case_id": "dry_warm",
+      "profile_id": "practical",
+      "status": "TYPED_FAILURE",
+      "completed_s": 0.0,
+      "interval_count": 0
+    },
+    {
+      "case_id": "dry_warm",
+      "profile_id": "ref_1e-06_60",
+      "status": "SUCCESS",
+      "completed_s": 604800.0,
+      "interval_count": 168
+    }
+  ],
+  "reconstruction": {
+    "accepted_fine_steps": 581580,
+    "intervals": 168,
+    "comparisons": 52933750,
+    "max_normalized_residual_ratio": 1.5796208170892494e-06,
+    "max_normalized_residual_label": "dry_warm/streaming.intervals[17].trace[3260].physical_receipt.q_lw",
+    "max_abs_mass_residual_kg_m2": 0.0,
+    "max_abs_energy_residual_j_m2": 2.9802322387695312e-08,
+    "max_abs_temperature_residual_k": 5.684341886080802e-14
+  },
+  "resource_use": {
+    "user_seconds": 280.60,
+    "system_seconds": 0.02,
+    "elapsed_seconds": 281.29,
+    "max_rss_kb": 22744,
+    "exit_status": 0
+  },
+  "scope_limit": "This is a bounded parser/reconstruction control, not a complete 20-cell matrix or accuracy/cost disposition."
+}

@@ -1,0 +1,3 @@
+{"above_E_plus_U": "FAIL", "above_U": "FAIL", "aggregate_mismatch": "REJECTED", "aggregate_receipt_accepted_steps": 3360, "exact_E_plus_U": "PASS", "exact_U": "PASS", "incoming_coverage": {"condensation_wet_warm": {"all_profiles_observed": true, "profiles_with_positive_liquid_in": ["practical", "ref_1e-06_60", "ref_1e-06_225", "ref_1e-05_60", "ref_1e-05_225"]}, "deposition_frozen_ground": {"all_profiles_observed": true, "profiles_with_positive_ice_in": ["practical", "ref_1e-06_60", "ref_1e-06_225", "ref_1e-05_60", "ref_1e-05_225"]}}, "metric_count": 18, "observed_step_records": 3360, "status": "PASS"}
+exit_status=0
+py_compile_exit_status=0

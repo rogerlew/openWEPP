@@ -2,6 +2,62 @@
   "schema_version": "openwepp-direct-authority-definitions-v1",
   "definitions": [
     {
+      "gate_definition_id": "hard-invariant-native-ground-runtime-v1",
+      "authority_class": "A1",
+      "executor": {
+        "kind": "NEXTEST_V1"
+      },
+      "outcome_policy": "BLOCKING",
+      "failure_classification": "HARD_FAIL",
+      "inventory_mode": "EXACT",
+      "inventory_source": "NEXTEST_PACKAGES",
+      "arguments_template": [
+        "cargo",
+        "nextest",
+        "run",
+        "-p",
+        "openwepp-hillslope-orchestrator",
+        "-p",
+        "openwepp-runner"
+      ]
+    },
+    {
+      "gate_definition_id": "hard-invariant-native-ground-contract-v1",
+      "authority_class": "A1",
+      "executor": {
+        "kind": "NEXTEST_V1"
+      },
+      "outcome_policy": "BLOCKING",
+      "failure_classification": "HARD_FAIL",
+      "inventory_mode": "EXACT",
+      "inventory_source": "NEXTEST_TEST_TARGET",
+      "arguments_template": [
+        "cargo",
+        "nextest",
+        "run",
+        "--test",
+        "land_surface_energy_balance_authority_contract"
+      ]
+    },
+    {
+      "gate_definition_id": "hard-invariant-native-ground-units-v1",
+      "authority_class": "A1",
+      "executor": {
+        "kind": "NEXTEST_V1"
+      },
+      "outcome_policy": "BLOCKING",
+      "failure_classification": "HARD_FAIL",
+      "inventory_mode": "EXACT",
+      "inventory_source": "NEXTEST_TEST_TARGET",
+      "arguments_template": [
+        "cargo",
+        "nextest",
+        "run",
+        "--test",
+        "sim_contract_boundary_unit_registry"
+      ]
+    },
+    {
       "gate_definition_id": "hard-invariant-groundwater-v1",
       "authority_class": "A1",
       "executor": {

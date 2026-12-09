@@ -328,7 +328,7 @@ fn frsoil_remaining_threshold_selector_and_guard_matrix() {
     let above_ice = compute_frozen_layer_conductivities(build(
         crop(0.0, 0.0, (0.5, 0.5, 0.5)),
         1e-6,
-        0.0010000001,
+        0.001_000_000_1,
     ))
     .unwrap();
     assert_close(above_ice.ssc_m_s, 1.101_626_579_899_975_2e-6);
@@ -451,9 +451,8 @@ fn frsoil_covers_varsm_and_kfactor_comparison_boundaries() {
     assert_close(above_epsilon.ssc_m_s, 1.15e-6);
 }
 
-#[test]
-fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
-    let base = || FrozenHydraulicLayerInput {
+fn frsoil_guard_base_input() -> FrozenHydraulicLayerInput {
+    FrozenHydraulicLayerInput {
         layer_index: 1,
         frozen_bottom_layer_index: 1,
         sand_fraction: 0.4,
@@ -477,14 +476,18 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
             slsw_theta: 0.2,
             sltime_s: 0.0,
         }],
-    };
+    }
+}
+
+#[test]
+fn frsoil_selectors_tsaxwp_are_specific() {
     for (grass, shrub, tree, expected) in [
         (0.0, 0.0, 0.0, 0.1e-6),
         (0.1, 0.0, 4.0, 0.2e-6),
         (0.0, 0.1, 4.0, 0.2e-6),
         (0.0, 0.0, 4.0, 0.3e-6),
     ] {
-        let mut input = base();
+        let mut input = frsoil_guard_base_input();
         input.kfactor_selector = FrozenHydraulicKfactorSelector::Range {
             grass_height_m: grass,
             shrub_height_m: shrub,
@@ -498,7 +501,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
             expected,
         );
     }
-    let mut crop = base();
+    let mut crop = frsoil_guard_base_input();
     crop.kfactor_selector = FrozenHydraulicKfactorSelector::Crop {
         stem_diameter_m: 0.10,
         perennial_root_mass_max: 0.0,
@@ -510,7 +513,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         compute_frozen_layer_conductivities(crop).unwrap().ssc_m_s,
         0.1e-6,
     );
-    let mut near_sand = base();
+    let mut near_sand = frsoil_guard_base_input();
     near_sand.sand_fraction = 0.99;
     near_sand.clay_fraction = 0.005;
     near_sand.orgmat_fraction = 0.0;
@@ -521,7 +524,10 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
             .ssc_m_s,
         0.067_090_803_658_416_76,
     );
-    let mut nonfinite = base();
+}
+
+fn frsoil_selector_guard_errors_are_specific() {
+    let mut nonfinite = frsoil_guard_base_input();
     nonfinite.kfactor_selector = FrozenHydraulicKfactorSelector::Crop {
         stem_diameter_m: f64::NAN,
         perennial_root_mass_max: 0.0,
@@ -533,7 +539,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         compute_frozen_layer_conductivities(nonfinite).unwrap_err(),
         "frsoil.crop.stem_diameter_m",
     );
-    let mut range_nonfinite = base();
+    let mut range_nonfinite = frsoil_guard_base_input();
     range_nonfinite.kfactor_selector = FrozenHydraulicKfactorSelector::Range {
         grass_height_m: f64::NAN,
         shrub_height_m: 0.0,
@@ -546,7 +552,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         compute_frozen_layer_conductivities(range_nonfinite).unwrap_err(),
         "frsoil.range.grass_height_m",
     );
-    let mut selected = base();
+    let mut selected = frsoil_guard_base_input();
     selected.kfactor_selector = FrozenHydraulicKfactorSelector::Crop {
         stem_diameter_m: 0.0,
         perennial_root_mass_max: 0.0,
@@ -559,7 +565,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         "frsoil.kfactor1",
         0.0,
     );
-    let mut unselected_nonfinite = base();
+    let mut unselected_nonfinite = frsoil_guard_base_input();
     unselected_nonfinite.kfactor_selector = FrozenHydraulicKfactorSelector::Crop {
         stem_diameter_m: 0.0,
         perennial_root_mass_max: 0.0,
@@ -571,7 +577,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         compute_frozen_layer_conductivities(unselected_nonfinite).unwrap_err(),
         "frsoil.kfactor2",
     );
-    let mut unselected_out_of_range = base();
+    let mut unselected_out_of_range = frsoil_guard_base_input();
     unselected_out_of_range.kfactor_selector = FrozenHydraulicKfactorSelector::Crop {
         stem_diameter_m: 0.0,
         perennial_root_mass_max: 0.0,
@@ -584,7 +590,7 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         "frsoil.kfactor3",
         1.1,
     );
-    let mut subnormal_factor = base();
+    let mut subnormal_factor = frsoil_guard_base_input();
     subnormal_factor.kfactor_selector = FrozenHydraulicKfactorSelector::Crop {
         stem_diameter_m: 0.0,
         perennial_root_mass_max: 0.0,
@@ -593,7 +599,10 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         kfactor3: 0.3,
     };
     assert!(compute_frozen_layer_conductivities(subnormal_factor).is_ok());
-    let mut texture = base();
+}
+
+fn frsoil_base_state_guard_errors_are_specific() {
+    let mut texture = frsoil_guard_base_input();
     texture.sand_fraction = 0.8;
     texture.clay_fraction = 0.3;
     assert_domain_guard(
@@ -601,25 +610,31 @@ fn frsoil_selectors_tsaxwp_and_typed_guards_are_specific() {
         "frsoil.sand_plus_clay_fraction",
         1.1,
     );
-    let mut geometry = base();
+    let mut geometry = frsoil_guard_base_input();
     geometry.fine_layers[0].slfsd_m = 0.051;
     assert_domain_guard(
         compute_frozen_layer_conductivities(geometry).unwrap_err(),
         "frsoil.slfsd_m",
         0.051,
     );
-    let mut flag = base();
+    let mut flag = frsoil_guard_base_input();
     flag.fine_layers[0].fgfrst = 1.5;
     assert_domain_guard(
         compute_frozen_layer_conductivities(flag).unwrap_err(),
         "frsoil.fgfrst",
         1.5,
     );
-    let mut theta = base();
+    let mut theta = frsoil_guard_base_input();
     theta.fine_layers[0].slsw_theta = 1.000_001;
     assert_domain_guard(
         compute_frozen_layer_conductivities(theta).unwrap_err(),
         "frsoil.slsw_theta",
         1.000_001,
     );
+}
+
+#[test]
+fn frsoil_typed_guards_are_specific() {
+    frsoil_selector_guard_errors_are_specific();
+    frsoil_base_state_guard_errors_are_specific();
 }

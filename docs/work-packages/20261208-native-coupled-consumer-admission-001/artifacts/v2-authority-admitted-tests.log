@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+────────────
+ Nextest run ID 16fa9718-40e6-4ebe-b25e-79efbd627204 with nextest profile: default
+    Starting 11 tests across 1 binary
+        FAIL [   0.007s] ( 7/11) openwepp::land_surface_energy_balance_authority_contract native_ground_contract_binds_admitted_slice_and_holds
+  stdout ───
+
+    running 1 test
+    test native_ground_contract_binds_admitted_slice_and_holds ... FAILED
+
+    failures:
+
+    failures:
+        native_ground_contract_binds_admitted_slice_and_holds
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground_contract_binds_admitted_slice_and_holds' (1230841) panicked at tests/integration/land_surface_energy_balance_authority_contract.rs:283:9:
+    native-ground missing NATIVE-GROUND-V1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 4 tests still running
+────────────
+     Summary [   0.014s] 11 tests run: 10 passed, 1 failed, 0 skipped
+        FAIL [   0.007s] ( 7/11) openwepp::land_surface_energy_balance_authority_contract native_ground_contract_binds_admitted_slice_and_holds
+  stdout ───
+
+    running 1 test
+    test native_ground_contract_binds_admitted_slice_and_holds ... FAILED
+
+    failures:
+
+    failures:
+        native_ground_contract_binds_admitted_slice_and_holds
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground_contract_binds_admitted_slice_and_holds' (1230841) panicked at tests/integration/land_surface_energy_balance_authority_contract.rs:283:9:
+    native-ground missing NATIVE-GROUND-V1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,104 @@
+{
+  "status": "FROZEN_PREMEASUREMENT_2026-12-09",
+  "format": "one JSON terminal record per line; exactly 20 case/profile records",
+  "top": [
+    "schema_version",
+    "case_id",
+    "profile_id",
+    "status",
+    "seed",
+    "completed_s",
+    "intervals",
+    "failure",
+    "execution_mode",
+    "trace_enabled",
+    "trace_equivalence"
+  ],
+  "status_values": [
+    "SUCCESS",
+    "TYPED_FAILURE"
+  ],
+  "failure": "null on success; otherwise {code,message,interval_id,start_s,committed_s,rollback_equal}; committed_s covers prior successful single-interval calls only. No failed support enters a completed-day timing denominator.",
+  "state": {
+    "litter": [
+      "liquid_kg_m2",
+      "ice_kg_m2",
+      "enthalpy_j_m2",
+      "temperature_k"
+    ],
+    "soil": "array in layer order; each {total_water_kg_m2,liquid_kg_m2,ice_kg_m2,enthalpy_j_m2,temperature_k}"
+  },
+  "interval": [
+    "interval_id",
+    "provider_id",
+    "area_id",
+    "start_s",
+    "duration_s",
+    "completed_s",
+    "forcing",
+    "poststate",
+    "receipt",
+    "trace"
+  ],
+  "receipt": {
+    "energy_j_m2": [
+      "q_sw",
+      "q_lw",
+      "sensible",
+      "top_conduction",
+      "top_litter_debit",
+      "top_soil_credit",
+      "internal_conduction[]",
+      "internal_owner_debits[]",
+      "internal_receiver_credits[]"
+    ],
+    "mass_kg_m2": [
+      "soil_melt[]",
+      "soil_freeze[]"
+    ],
+    "ledger_mass_kg_m2": [
+      "liquid_in",
+      "liquid_out",
+      "ice_in",
+      "ice_out",
+      "melt",
+      "freeze"
+    ],
+    "ledger_energy_j_m2": [
+      "vapor_energy_in",
+      "vapor_energy_out",
+      "liquid_energy_in",
+      "liquid_energy_out",
+      "ice_energy_in",
+      "ice_energy_out"
+    ],
+    "counts": [
+      "accepted_steps"
+    ]
+  },
+  "trace": "array of accepted fine half-steps {dt_s,event_keys,event_time_s,pre,post,receipt}; event_time_s is interval-elapsed, null if no event. Forcing inherited from containing interval.",
+  "events": "typed event key and layer index where applicable; no serialized Debug string as sole event identity",
+  "support": "sum trace dt_s equals interval duration within floating summation roundoff; every interval identity unique and contiguous; success has 168 intervals and 604800s",
+  "trace_equivalence": "same seed/forcing/profile through actual consumer with trace false must yield identical poststates and interval receipts; report observed comparison for every matrix cell",
+  "timing": "separate timing JSONL, all 9 repetitions/case; each 32 complete practical seven-day batches. Construct requests before clock; time actual consumer initialization and full batch API calls+minimal reports; exclude JSON and verbose trace. CPU clock must state measured scope and resolution; no failed partial denominator.",
+  "correctness_transaction": "Correctness advances one interval per consumer.consume call. Prior successful intervals are committed and retained on a later interval failure; failed interval state/identity must equal its own pre-call snapshot. No partial failed-interval trace/receipt is published. Whole-batch atomicity is separately exercised by the negative matrix and used in timed seven-day batches.",
+  "execution_modes": {
+    "correctness_trace": "trace_enabled=true; accepted halfsteps retained for reconstruction",
+    "equivalence": "trace_enabled=false; exact corresponding hourly poststate/receipt equality required; result embedded in correctness record",
+    "timing": "trace_enabled=false; separate timing records, minimal real batch reports, no diagnostic trace"
+  },
+  "timing_record": [
+    "case_id",
+    "repetition",
+    "status",
+    "completed_batches",
+    "completed_days",
+    "cpu_clock",
+    "cpu_scope",
+    "cpu_resolution",
+    "cpu_ns",
+    "wall_ns",
+    "trace_enabled",
+    "failure"
+  ]
+}

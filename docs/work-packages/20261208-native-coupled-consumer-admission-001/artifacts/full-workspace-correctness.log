@@ -1,0 +1,68 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.60s
+────────────
+ Nextest run ID d90a4d06-a9f1-4ebe-9811-32e961f26e0e with nextest profile: full
+    Starting 2579 tests across 217 binaries (38 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [   0.036s] (  36/2579) openwepp::advisory_linter_authority_contract direct_authority_definitions_are_compact_and_schema_valid
+  stdout ───
+
+    running 1 test
+    test direct_authority_definitions_are_compact_and_schema_valid ... FAILED
+
+    failures:
+
+    failures:
+        direct_authority_definitions_are_compact_and_schema_valid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'direct_authority_definitions_are_compact_and_schema_valid' (1323483) panicked at tests/integration/advisory_linter_authority_contract.rs:246:5:
+    assertion `left == right` failed
+      left: 9
+     right: 6
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract new_report_admission_checks_applies_and_repeats_as_no_op
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+────────────
+     Summary [ 749.978s] 2579 tests run: 2578 passed (4 slow), 1 failed, 38 skipped
+        FAIL [   0.036s] (  36/2579) openwepp::advisory_linter_authority_contract direct_authority_definitions_are_compact_and_schema_valid
+  stdout ───
+
+    running 1 test
+    test direct_authority_definitions_are_compact_and_schema_valid ... FAILED
+
+    failures:
+
+    failures:
+        direct_authority_definitions_are_compact_and_schema_valid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'direct_authority_definitions_are_compact_and_schema_valid' (1323483) panicked at tests/integration/advisory_linter_authority_contract.rs:246:5:
+    assertion `left == right` failed
+      left: 9
+     right: 6
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

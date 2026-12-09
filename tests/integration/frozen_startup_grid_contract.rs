@@ -4,16 +4,18 @@ use openwepp_hillslope_orchestrator::{
 };
 
 fn source_layer(
-    bottom_depth_m: f64,
-    sand: f64,
-    clay: f64,
-    orgmat: f64,
-    theta_fc: f64,
-    theta_dr: f64,
-    rock: f64,
-    cec: f64,
-    bulk_density: f64,
-    ssc_m_s: f64,
+    [
+        bottom_depth_m,
+        sand,
+        clay,
+        orgmat,
+        theta_fc,
+        theta_dr,
+        rock,
+        cec,
+        bulk_density,
+        ssc_m_s,
+    ]: [f64; 10],
 ) -> StartupSoilSourceLayer {
     StartupSoilSourceLayer {
         bottom_depth_m,
@@ -33,19 +35,19 @@ fn source_layer(
 
 fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
     let mut layers = vec![
-        source_layer(
+        source_layer([
             0.2,
             0.3875,
             0.215,
             0.0125,
-            0.306775,
+            0.306_775,
             0.1501,
             0.11,
             13.775,
             1460.0,
-            4.166666666666667e-6,
-        ),
-        source_layer(
+            4.166_666_666_666_667e-6,
+        ]),
+        source_layer([
             0.4,
             0.35,
             0.26,
@@ -55,10 +57,10 @@ fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
             0.169,
             21.11,
             1442.0,
-            9.999999999999997e-6,
-        ),
-        source_layer(
-            0.6000000000000001,
+            9.999_999_999_999_997e-6,
+        ]),
+        source_layer([
+            0.600_000_000_000_000_1,
             0.35,
             0.26,
             0.004,
@@ -68,23 +70,23 @@ fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
             20.3,
             1550.0,
             1e-5,
-        ),
-        source_layer(
+        ]),
+        source_layer([
             0.8, 0.35, 0.26, 0.004, 0.331, 0.1786, 0.16, 20.3, 1550.0, 1e-5,
-        ),
-        source_layer(
+        ]),
+        source_layer([
             1.0,
             0.54,
             0.1555,
-            0.001625,
-            0.218805,
+            0.001_625,
+            0.218_805,
             0.114,
             0.1505,
             12.32,
             1616.5,
-            2.727272727272727e-5,
-        ),
-        source_layer(
+            2.727_272_727_272_727e-5,
+        ]),
+        source_layer([
             1.2,
             0.55,
             0.15,
@@ -94,22 +96,26 @@ fn p313_normalized_source_grid() -> Vec<StartupSoilSourceLayer> {
             0.15,
             11.9,
             1620.0,
-            3.000000000000003e-5,
-        ),
+            3.000_000_000_000_003e-5,
+        ]),
     ];
     for (layer, lateral_ssh_m_s) in layers.iter_mut().zip([
-        4.1666666666666665e-5,
-        9.099999999999999e-5,
+        4.166_666_666_666_666_5e-5,
+        9.099_999_999_999_999e-5,
         1e-5,
         1e-5,
         2.9e-5,
-        2.9999999999999963e-5,
+        2.999_999_999_999_996_3e-5,
     ]) {
         layer.lateral_ssh_m_s = lateral_ssh_m_s;
     }
     layers
 }
 
+#[allow(
+    clippy::float_cmp,
+    reason = "this frozen producer contract intentionally asserts exact normalized grid identity"
+)]
 #[test]
 fn p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_inactive() {
     let output = project_default_startup_tillage_grid(StartupTillageGridInput {
@@ -124,7 +130,7 @@ fn p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_i
     assert_eq!(output.source_grid.layers.len(), 6);
     assert_eq!(
         output.source_grid.layers[2].bottom_depth_m,
-        0.6000000000000001
+        0.600_000_000_000_000_1
     );
     assert_eq!(output.pre_scon_simulation_grid.layers.len(), 7);
     assert_eq!(
@@ -145,8 +151,8 @@ fn p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_i
         assert!((layer.orgmat_fraction - 0.0125).abs() < 1e-15);
         assert!((layer.cec_meq_100g - 13.775).abs() < 1e-15);
         assert!((layer.bulk_density_kg_m3 - 1460.0).abs() < 1e-12);
-        assert!((layer.unfrozen_ssc_m_s - 4.166666666666667e-6).abs() < 1e-20);
-        assert!((layer.lateral_ssh_m_s - 4.1666666666666665e-5).abs() < 1e-20);
+        assert!((layer.unfrozen_ssc_m_s - 4.166_666_666_666_667e-6).abs() < 1e-20);
+        assert!((layer.lateral_ssh_m_s - 4.166_666_666_666_666_5e-5).abs() < 1e-20);
     }
     assert_eq!(
         output
@@ -155,21 +161,21 @@ fn p313_default_startup_projects_normalized_source_before_scon_and_keeps_frost_i
             .iter()
             .map(|layer| layer.bottom_depth_m)
             .collect::<Vec<_>>(),
-        vec![0.1, 0.2, 0.4, 0.6000000000000001, 0.8, 1.0, 1.2],
+        vec![0.1, 0.2, 0.4, 0.600_000_000_000_000_1, 0.8, 1.0, 1.2],
     );
     for layer in &output.pre_scon_simulation_grid.layers[..2] {
-        assert!((layer.theta_field_capacity - 0.306775).abs() < 1e-15);
+        assert!((layer.theta_field_capacity - 0.306_775).abs() < 1e-15);
         assert!((layer.theta_residual - 0.1501).abs() < 1e-15);
         assert!((layer.rock_fraction - 0.11).abs() < 1e-15);
     }
     let expected_lateral_ssh_m_s = [
-        4.1666666666666665e-5,
-        4.1666666666666665e-5,
-        9.099999999999999e-5,
+        4.166_666_666_666_666_5e-5,
+        4.166_666_666_666_666_5e-5,
+        9.099_999_999_999_999e-5,
         1e-5,
         1e-5,
         2.9e-5,
-        2.9999999999999963e-5,
+        2.999_999_999_999_996_3e-5,
     ];
     for (layer, expected) in output
         .pre_scon_simulation_grid
@@ -257,7 +263,7 @@ fn startup_projection_fail_closes_when_scon_would_estimate_conductivity() {
     let mut modern_selection = p313_normalized_source_grid();
     // `scon.for:394-395`: for solwpv >= 2006 the inclusive selector is
     // 0.00000010801 mm h^-1, before any .2 mm h^-1 estimated-value floor.
-    modern_selection[0].unfrozen_ssc_m_s = 0.00000010801 / 3.6e6;
+    modern_selection[0].unfrozen_ssc_m_s = 0.000_000_108_01 / 3.6e6;
     let modern_error = project_default_startup_tillage_grid(StartupTillageGridInput {
         normalized_source_layers: modern_selection,
         parsed_ksflag: 0,
@@ -336,7 +342,7 @@ fn startup_projection_rejects_multi_ofe_and_nonfinite_source_and_keeps_scon_sele
     }
 
     let mut above_modern_selector = p313_normalized_source_grid();
-    above_modern_selector[0].unfrozen_ssc_m_s = 0.00000010802 / 3.6e6;
+    above_modern_selector[0].unfrozen_ssc_m_s = 0.000_000_108_02 / 3.6e6;
     project_default_startup_tillage_grid(StartupTillageGridInput {
         normalized_source_layers: above_modern_selector,
         parsed_ksflag: 1,
