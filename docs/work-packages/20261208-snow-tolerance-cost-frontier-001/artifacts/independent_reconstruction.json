@@ -1,0 +1,1157 @@
+{
+  "verdict": "PASS",
+  "evidence": "independent endpoint-ledger/raw/error/cost reconstruction",
+  "study": {
+    "cells": 98,
+    "status_counts": {
+      "COMPLETE": 91,
+      "TYPED_FAILURE": 7
+    },
+    "completed_days": 1692,
+    "failure_map": [
+      {
+        "multiplier": 0.1,
+        "completed_days": 0,
+        "error": "error day_index=0 typed_error=adaptive timestep below minimum at t=68688.923094396014, dt=0.000000000873"
+      },
+      {
+        "multiplier": 0.01,
+        "completed_days": 0,
+        "error": "error day_index=0 typed_error=adaptive timestep below minimum at t=68688.822333777789, dt=0.000000000873"
+      },
+      {
+        "multiplier": 1,
+        "completed_days": 0,
+        "error": "error day_index=0 typed_error=adaptive timestep below minimum at t=68689.319945736788, dt=0.000000000873"
+      },
+      {
+        "multiplier": 10,
+        "completed_days": 0,
+        "error": "error day_index=0 typed_error=adaptive timestep below minimum at t=68690.605176093522, dt=0.000000000873"
+      },
+      {
+        "multiplier": 100,
+        "completed_days": 0,
+        "error": "error day_index=0 typed_error=adaptive timestep below minimum at t=68693.823164473870, dt=0.000000000873"
+      },
+      {
+        "multiplier": 1000,
+        "completed_days": 0,
+        "error": "error day_index=0 typed_error=adaptive timestep below minimum at t=68695.335163029958, dt=0.000000000873"
+      },
+      {
+        "multiplier": 10000,
+        "completed_days": 30,
+        "error": "error day_index=30 typed_error=adaptive timestep below minimum at t=6620.611627340550, dt=0.000000000873"
+      }
+    ]
+  },
+  "physical_reconstruction": {
+    "rows_checked": 1692,
+    "max_abs_mass_closure_kg_m2": 1.0787232218589793e-11,
+    "max_abs_source_increment_kg_m2": 1.5123102423131307e-14,
+    "max_abs_source_heat_increment_j_m2": 7.648459643405658e-11,
+    "max_abs_system_energy_closure_j_m2": 9.266543202102184e-06,
+    "max_abs_soil_ledger_closure_j_m2": 1.6998965293169022e-06,
+    "max_abs_phase_reconstruction_kg_m2": 2.7694332880363444e-12,
+    "max_abs_gross_liquid_reconstruction_kg_m2": 1.7763568394002505e-15,
+    "snow_range_kg_m2": [
+      0.0,
+      0.25064800000276943
+    ],
+    "truncated_days": 26,
+    "retained_event_records": 1677,
+    "omitted_event_records": 100293,
+    "creation_boundaries": 50985,
+    "exhaustion_boundaries": 50985
+  },
+  "reference_status": {
+    "snow_free": "AVAILABLE",
+    "persistent_snow": "AVAILABLE",
+    "transition": "AVAILABLE",
+    "chronology": "UNAVAILABLE"
+  },
+  "reference_numeric_differences": {
+    "snow_free": {
+      "status": "AVAILABLE",
+      "storage_mm": 0.0,
+      "temperature_k": 6.0254023992456496e-12,
+      "cover": 0.0,
+      "cumulative_phase_mm": 0.0,
+      "max_water_error_percent": 0.0,
+      "water_error_percent_by_field": {
+        "snow": 0.0,
+        "litter_liquid": 0.0,
+        "litter_ice": 0.0
+      },
+      "by_field": {
+        "snow": 0.0,
+        "litter_liquid": 0.0,
+        "litter_ice": 0.0,
+        "common_t_k": 6.0254023992456496e-12,
+        "soil_t_k": 4.547473508864641e-13,
+        "cover": 0.0,
+        "wmax": 0.0,
+        "source_mass": 0.0,
+        "source_heat_j_m2": 0.0,
+        "external_heat_j_m2": 0.0,
+        "snow_surface_heat_j_m2": 0.0,
+        "soil_heat_j_m2": 3.014574758708477e-07,
+        "phase_s_delta": 0.0,
+        "phase_i_delta": 0.0,
+        "phase_l_delta": 0.0,
+        "gross_melt_mass": 0.0,
+        "gross_refreeze_mass": 0.0
+      },
+      "phase_cumulative_by_field": {
+        "phase_s_delta": 0.0,
+        "phase_i_delta": 0.0,
+        "phase_l_delta": 0.0,
+        "gross_melt_mass": 0.0,
+        "gross_refreeze_mass": 0.0
+      }
+    },
+    "persistent_snow": {
+      "status": "AVAILABLE",
+      "storage_mm": 1.7761347947953254e-12,
+      "temperature_k": 8.195348755180021e-08,
+      "cover": 1.5623058402525203e-12,
+      "cumulative_phase_mm": 1.776134794888073e-12,
+      "max_water_error_percent": 2.2183716124880423e-10,
+      "water_error_percent_by_field": {
+        "snow": 2.2183716124880423e-10,
+        "litter_liquid": 0.0,
+        "litter_ice": 0.0
+      },
+      "by_field": {
+        "snow": 1.7761347947953254e-12,
+        "litter_liquid": 0.0,
+        "litter_ice": 0.0,
+        "common_t_k": 8.195348755180021e-08,
+        "soil_t_k": 1.955356765392935e-09,
+        "cover": 1.5623058402525203e-12,
+        "wmax": 9.376586174170143e-10,
+        "source_mass": 5.334274688628682e-16,
+        "source_heat_j_m2": 9.43245481721533e-12,
+        "external_heat_j_m2": 8.299248293042183e-07,
+        "snow_surface_heat_j_m2": 1.7974525690078735e-07,
+        "soil_heat_j_m2": 0.0003515317803248763,
+        "phase_s_delta": 1.776134794888073e-12,
+        "phase_i_delta": 0.0,
+        "phase_l_delta": 0.0,
+        "gross_melt_mass": 0.0,
+        "gross_refreeze_mass": 0.0
+      },
+      "phase_cumulative_by_field": {
+        "phase_s_delta": 1.776134794888073e-12,
+        "phase_i_delta": 0.0,
+        "phase_l_delta": 0.0,
+        "gross_melt_mass": 0.0,
+        "gross_refreeze_mass": 0.0
+      }
+    },
+    "transition": {
+      "status": "AVAILABLE",
+      "storage_mm": 8.115689786869495e-10,
+      "temperature_k": 1.7302943433605833e-06,
+      "cover": 4.7584271274658807e-07,
+      "cumulative_phase_mm": 8.115689786869495e-10,
+      "max_water_error_percent": 1.0136401748170947e-07,
+      "water_error_percent_by_field": {
+        "snow": 1.0096106341355181e-07,
+        "litter_liquid": 1.0136401748170947e-07,
+        "litter_ice": 3.9856641616292273e-10
+      },
+      "by_field": {
+        "snow": 8.083427349993267e-10,
+        "litter_liquid": 8.115689786869495e-10,
+        "litter_ice": 3.1911140396800874e-12,
+        "common_t_k": 0.0,
+        "soil_t_k": 1.7302943433605833e-06,
+        "cover": 4.7584271274658807e-07,
+        "wmax": 4.525811472255725e-07,
+        "source_mass": 4.458456173694891e-15,
+        "source_heat_j_m2": 8.602007994795713e-11,
+        "external_heat_j_m2": 0.3117265484506788,
+        "snow_surface_heat_j_m2": 0.4364146480947966,
+        "soil_heat_j_m2": 0.31145332207961474,
+        "phase_s_delta": 8.080020541534338e-10,
+        "phase_i_delta": 3.1911140396800874e-12,
+        "phase_l_delta": 8.115689786869495e-10,
+        "gross_melt_mass": 8.086643021876228e-10,
+        "gross_refreeze_mass": 2.9045311560963447e-12
+      },
+      "phase_cumulative_by_field": {
+        "phase_s_delta": 8.080020541534338e-10,
+        "phase_i_delta": 3.1911140396800874e-12,
+        "phase_l_delta": 8.115689786869495e-10,
+        "gross_melt_mass": 8.086643021876228e-10,
+        "gross_refreeze_mass": 2.9045311560963447e-12
+      }
+    },
+    "chronology": {
+      "status": "UNAVAILABLE"
+    }
+  },
+  "candidate_numeric_differences": {
+    "1": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 1.2448708730516955e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.6258994978434202e-12,
+        "temperature_k": 8.195388545573223e-08,
+        "cover": 1.8631762799259377e-12,
+        "cumulative_phase_mm": 2.6258994978536566e-12,
+        "max_water_error_percent": 3.279717800885559e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 3.549237681532702e-09,
+        "temperature_k": 7.550086706942238e-06,
+        "cover": 2.0754328081684648e-06,
+        "cumulative_phase_mm": 3.549237681532702e-09,
+        "max_water_error_percent": 4.4329564072260663e-07
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "10": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 1.7109869077103212e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.811861854468134e-12,
+        "temperature_k": 8.195053169401945e-08,
+        "cover": 1.6513457268274578e-12,
+        "cumulative_phase_mm": 2.811861854477543e-12,
+        "max_water_error_percent": 3.5119826121693115e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 1.058696899017866e-08,
+        "temperature_k": 2.1415585081285826e-05,
+        "cover": 5.898919911193068e-06,
+        "cumulative_phase_mm": 1.0586627630093659e-08,
+        "max_water_error_percent": 1.3223000607231593e-06
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "100": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.142996891052462e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.8055335832277706e-12,
+        "temperature_k": 8.195382861231337e-08,
+        "cover": 1.6890933096647132e-12,
+        "cumulative_phase_mm": 2.805533583220636e-12,
+        "max_water_error_percent": 3.5040786753077153e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 3.627937267044193e-08,
+        "temperature_k": 7.654189863615102e-05,
+        "cover": 2.105821427602489e-05,
+        "cumulative_phase_mm": 3.627904282543781e-08,
+        "max_water_error_percent": 4.53125127027636e-06
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "1000": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.3135271476348862e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.799205311987407e-12,
+        "temperature_k": 8.195576128855464e-08,
+        "cover": 1.7037482535897652e-12,
+        "cumulative_phase_mm": 2.7992053120067425e-12,
+        "max_water_error_percent": 3.496174738446119e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 9.297385787069326e-08,
+        "temperature_k": 0.00016398438208398147,
+        "cover": 4.513058157234323e-05,
+        "cumulative_phase_mm": 9.297352721038266e-08,
+        "max_water_error_percent": 1.161232624957461e-05
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "10000": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.3135271476348862e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.793321129956894e-12,
+        "temperature_k": 8.195678447009414e-08,
+        "cover": 1.7106316363424412e-12,
+        "cumulative_phase_mm": 2.7933211299497594e-12,
+        "max_water_error_percent": 3.488825463820424e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 1.1482488754208786e-07,
+        "temperature_k": 0.0001431125447766135,
+        "cover": 3.939176714277265e-05,
+        "cumulative_phase_mm": 1.1482455708478057e-07,
+        "max_water_error_percent": 1.4341494332351913e-05
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "100000": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.3135271476348862e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.790767617000256e-12,
+        "temperature_k": 8.195689815693186e-08,
+        "cover": 1.7105206140399787e-12,
+        "cumulative_phase_mm": 2.7907676169931216e-12,
+        "max_water_error_percent": 3.4856361559639904e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 6.130142807399367e-08,
+        "temperature_k": 5.3934200479943684e-05,
+        "cover": 1.4606499717170762e-05,
+        "cumulative_phase_mm": 6.130109758695212e-08,
+        "max_water_error_percent": 7.656476763071192e-06
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "1000000": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.3135271476348862e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.790767617000256e-12,
+        "temperature_k": 8.195689815693186e-08,
+        "cover": 1.7105206140399787e-12,
+        "cumulative_phase_mm": 2.7907676169931216e-12,
+        "max_water_error_percent": 3.4856361559639904e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 4.55810876265339e-08,
+        "temperature_k": 0.00011101696065907163,
+        "cover": 3.0251948310244803e-05,
+        "cumulative_phase_mm": 4.55810876265339e-08,
+        "max_water_error_percent": 5.693024603388047e-06
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "10000000": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.3135271476348862e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.790767617000256e-12,
+        "temperature_k": 8.195689815693186e-08,
+        "cover": 1.7105206140399787e-12,
+        "cumulative_phase_mm": 2.7907676169931216e-12,
+        "max_water_error_percent": 3.4856361559639904e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 4.431286393380418e-08,
+        "temperature_k": 0.00011574402446967724,
+        "cover": 3.154717985302119e-05,
+        "cumulative_phase_mm": 4.431286393380418e-08,
+        "max_water_error_percent": 5.5346249455197035e-06
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    },
+    "100000000": {
+      "snow_free": {
+        "status": "AVAILABLE",
+        "storage_mm": 0.0,
+        "temperature_k": 2.3135271476348862e-11,
+        "cover": 0.0,
+        "cumulative_phase_mm": 0.0,
+        "max_water_error_percent": 0.0
+      },
+      "persistent_snow": {
+        "status": "AVAILABLE",
+        "storage_mm": 2.790767617000256e-12,
+        "temperature_k": 8.195689815693186e-08,
+        "cover": 1.7105206140399787e-12,
+        "cumulative_phase_mm": 2.7907676169931216e-12,
+        "max_water_error_percent": 3.4856361559639904e-10
+      },
+      "transition": {
+        "status": "AVAILABLE",
+        "storage_mm": 4.431286393380418e-08,
+        "temperature_k": 0.00011574402446967724,
+        "cover": 3.154717985302119e-05,
+        "cumulative_phase_mm": 4.431286393380418e-08,
+        "max_water_error_percent": 5.5346249455197035e-06
+      },
+      "chronology": {
+        "status": "UNAVAILABLE"
+      }
+    }
+  },
+  "screens": {
+    "tight": {
+      "one_day": {
+        "1": "PASS",
+        "10": "PASS",
+        "100": "PASS",
+        "1000": "PASS",
+        "10000": "PASS",
+        "100000": "PASS",
+        "1000000": "PASS",
+        "10000000": "PASS",
+        "100000000": "PASS"
+      },
+      "full_90day": {
+        "1": "UNRESOLVED",
+        "10": "UNRESOLVED",
+        "100": "UNRESOLVED",
+        "1000": "UNRESOLVED",
+        "10000": "UNRESOLVED",
+        "100000": "UNRESOLVED",
+        "1000000": "UNRESOLVED",
+        "10000000": "UNRESOLVED",
+        "100000000": "UNRESOLVED"
+      }
+    },
+    "medium": {
+      "one_day": {
+        "1": "PASS",
+        "10": "PASS",
+        "100": "PASS",
+        "1000": "PASS",
+        "10000": "PASS",
+        "100000": "PASS",
+        "1000000": "PASS",
+        "10000000": "PASS",
+        "100000000": "PASS"
+      },
+      "full_90day": {
+        "1": "UNRESOLVED",
+        "10": "UNRESOLVED",
+        "100": "UNRESOLVED",
+        "1000": "UNRESOLVED",
+        "10000": "UNRESOLVED",
+        "100000": "UNRESOLVED",
+        "1000000": "UNRESOLVED",
+        "10000000": "UNRESOLVED",
+        "100000000": "UNRESOLVED"
+      }
+    },
+    "coarse": {
+      "one_day": {
+        "1": "PASS",
+        "10": "PASS",
+        "100": "PASS",
+        "1000": "PASS",
+        "10000": "PASS",
+        "100000": "PASS",
+        "1000000": "PASS",
+        "10000000": "PASS",
+        "100000000": "PASS"
+      },
+      "full_90day": {
+        "1": "UNRESOLVED",
+        "10": "UNRESOLVED",
+        "100": "UNRESOLVED",
+        "1000": "UNRESOLVED",
+        "10000": "UNRESOLVED",
+        "100000": "UNRESOLVED",
+        "1000000": "UNRESOLVED",
+        "10000000": "UNRESOLVED",
+        "100000000": "UNRESOLVED"
+      }
+    }
+  },
+  "costs": {
+    "1": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 796.4999999999778,
+          "internal_wall_us_per_day": 748.644125,
+          "process_wall_us_per_day": 804.16475
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            770.3124999999811,
+            910.8750000000011
+          ],
+          "internal_wall_us_per_day": [
+            713.8354375,
+            849.8401875
+          ],
+          "process_wall_us_per_day": [
+            777.0024375,
+            927.0569375
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 24619.874999999993,
+          "internal_wall_us_per_day": 24546.324875,
+          "process_wall_us_per_day": 24634.9308125
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            24509.625000000062,
+            24703.8125
+          ],
+          "internal_wall_us_per_day": [
+            24449.52825,
+            24642.9680625
+          ],
+          "process_wall_us_per_day": [
+            24523.395875,
+            24718.269875
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 80655.43749999999,
+          "internal_wall_us_per_day": 80596.3856875,
+          "process_wall_us_per_day": 80673.7270625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            80437.68750000004,
+            81219.43749999999
+          ],
+          "internal_wall_us_per_day": [
+            80377.060125,
+            81159.716875
+          ],
+          "process_wall_us_per_day": [
+            80458.284125,
+            81246.0505625
+          ]
+        }
+      }
+    },
+    "10": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 553.7500000000196,
+          "internal_wall_us_per_day": 499.435375,
+          "process_wall_us_per_day": 565.690125
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            480.1874999999468,
+            561.3125000000045
+          ],
+          "internal_wall_us_per_day": [
+            420.9448125,
+            499.6349375
+          ],
+          "process_wall_us_per_day": [
+            490.2615625,
+            567.97375
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 8143.499999999998,
+          "internal_wall_us_per_day": 8080.1149375,
+          "process_wall_us_per_day": 8159.201875
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            8022.687499999948,
+            8482.874999999998
+          ],
+          "internal_wall_us_per_day": [
+            7959.39775,
+            8410.02325
+          ],
+          "process_wall_us_per_day": [
+            8037.7158125,
+            8496.5235
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 27066.18750000004,
+          "internal_wall_us_per_day": 26995.91925,
+          "process_wall_us_per_day": 27082.7309375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            26966.874999999916,
+            27183.624999999996
+          ],
+          "internal_wall_us_per_day": [
+            26897.92375,
+            27121.726
+          ],
+          "process_wall_us_per_day": [
+            26992.409375,
+            27200.8159375
+          ]
+        }
+      }
+    },
+    "100": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 313.62499999999244,
+          "internal_wall_us_per_day": 247.014375,
+          "process_wall_us_per_day": 327.6384375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            285.6250000000758,
+            316.18749999999443
+          ],
+          "internal_wall_us_per_day": [
+            216.5295625,
+            251.876625
+          ],
+          "process_wall_us_per_day": [
+            299.6380625,
+            327.74175
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 3228.6874999999704,
+          "internal_wall_us_per_day": 3165.447375,
+          "process_wall_us_per_day": 3242.05375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            3157.8125000000236,
+            3359.56250000001
+          ],
+          "internal_wall_us_per_day": [
+            3102.832875,
+            3308.3930625
+          ],
+          "process_wall_us_per_day": [
+            3175.9300625,
+            3378.9734375
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 8549.562499999996,
+          "internal_wall_us_per_day": 8497.0951875,
+          "process_wall_us_per_day": 8563.157375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            8380.99999999995,
+            8598.750000000022
+          ],
+          "internal_wall_us_per_day": [
+            8337.31225,
+            8527.269875
+          ],
+          "process_wall_us_per_day": [
+            8390.38375,
+            8613.484375
+          ]
+        }
+      }
+    },
+    "1000": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 407.99999999999125,
+          "internal_wall_us_per_day": 342.741875,
+          "process_wall_us_per_day": 414.4553125
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            397.68750000001523,
+            408.06250000000045
+          ],
+          "internal_wall_us_per_day": [
+            339.6964375,
+            360.04725
+          ],
+          "process_wall_us_per_day": [
+            409.3373125,
+            420.223
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 1703.375,
+          "internal_wall_us_per_day": 1642.99875,
+          "process_wall_us_per_day": 1713.1940625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1623.6250000000052,
+            1704.7499999999798
+          ],
+          "internal_wall_us_per_day": [
+            1547.8885,
+            1648.133
+          ],
+          "process_wall_us_per_day": [
+            1631.98475,
+            1715.3061875
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 2964.812499999969,
+          "internal_wall_us_per_day": 2897.0011875,
+          "process_wall_us_per_day": 2980.236125
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            2935.374999999997,
+            3157.000000000021
+          ],
+          "internal_wall_us_per_day": [
+            2881.9104375,
+            3092.2643125
+          ],
+          "process_wall_us_per_day": [
+            2949.237375,
+            3168.42775
+          ]
+        }
+      }
+    },
+    "10000": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 310.4999999999951,
+          "internal_wall_us_per_day": 245.2598125,
+          "process_wall_us_per_day": 322.552375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            267.81249999996425,
+            412.81250000002603
+          ],
+          "internal_wall_us_per_day": [
+            208.59725,
+            358.185375
+          ],
+          "process_wall_us_per_day": [
+            274.706,
+            422.409625
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 1138.0625000000089,
+          "internal_wall_us_per_day": 1075.3345,
+          "process_wall_us_per_day": 1147.9595625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1134.3125000000236,
+            1424.1875000000095
+          ],
+          "internal_wall_us_per_day": [
+            1066.692625,
+            1364.207
+          ],
+          "process_wall_us_per_day": [
+            1142.1113125,
+            1434.9485625
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 1634.7500000000182,
+          "internal_wall_us_per_day": 1569.1425,
+          "process_wall_us_per_day": 1644.6204375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1474.749999999969,
+            1725.750000000026
+          ],
+          "internal_wall_us_per_day": [
+            1412.1281875,
+            1664.0094375
+          ],
+          "process_wall_us_per_day": [
+            1481.791875,
+            1736.7895625
+          ]
+        }
+      }
+    },
+    "100000": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 375.68749999999926,
+          "internal_wall_us_per_day": 318.7956875,
+          "process_wall_us_per_day": 383.2040625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            321.87499999997146,
+            378.68749999997755
+          ],
+          "internal_wall_us_per_day": [
+            270.1781875,
+            322.9014375
+          ],
+          "process_wall_us_per_day": [
+            335.0655,
+            405.5370625
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 1099.1874999999866,
+          "internal_wall_us_per_day": 1041.195375,
+          "process_wall_us_per_day": 1106.5510625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1079.9999999999604,
+            1370.3124999999845
+          ],
+          "internal_wall_us_per_day": [
+            1022.1246875,
+            1311.271
+          ],
+          "process_wall_us_per_day": [
+            1091.876375,
+            1382.183125
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 1047.6874999999957,
+          "internal_wall_us_per_day": 982.296,
+          "process_wall_us_per_day": 1058.311125
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1030.8749999999814,
+            1101.125000000037
+          ],
+          "internal_wall_us_per_day": [
+            966.829875,
+            1041.282125
+          ],
+          "process_wall_us_per_day": [
+            1043.4546875,
+            1110.617375
+          ]
+        }
+      }
+    },
+    "1000000": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 298.56250000000193,
+          "internal_wall_us_per_day": 242.4011875,
+          "process_wall_us_per_day": 309.001125
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            296.81249999999284,
+            306.0624999999687
+          ],
+          "internal_wall_us_per_day": [
+            228.5265625,
+            242.8535625
+          ],
+          "process_wall_us_per_day": [
+            305.473125,
+            313.9424375
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 1143.375000000002,
+          "internal_wall_us_per_day": 1077.7725625,
+          "process_wall_us_per_day": 1151.116375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1092.2500000000273,
+            1188.6249999999693
+          ],
+          "internal_wall_us_per_day": [
+            1022.99925,
+            1130.77125
+          ],
+          "process_wall_us_per_day": [
+            1105.156875,
+            1195.8498125
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 1057.7499999999684,
+          "internal_wall_us_per_day": 995.0545625,
+          "process_wall_us_per_day": 1069.6261875
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1046.3749999999875,
+            1139.3125000000443
+          ],
+          "internal_wall_us_per_day": [
+            984.0491875,
+            1083.9359375
+          ],
+          "process_wall_us_per_day": [
+            1053.5711875,
+            1151.0245
+          ]
+        }
+      }
+    },
+    "10000000": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 353.06249999999596,
+          "internal_wall_us_per_day": 289.0845,
+          "process_wall_us_per_day": 358.9175
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            346.75000000003064,
+            381.18750000004644
+          ],
+          "internal_wall_us_per_day": [
+            286.930875,
+            332.4295625
+          ],
+          "process_wall_us_per_day": [
+            353.45075,
+            392.9189375
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 1367.5625000000068,
+          "internal_wall_us_per_day": 1303.611125,
+          "process_wall_us_per_day": 1379.0349375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1065.5000000000055,
+            1663.812499999991
+          ],
+          "internal_wall_us_per_day": [
+            1001.862375,
+            1607.8700625
+          ],
+          "process_wall_us_per_day": [
+            1071.6150625,
+            1671.403875
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 1041.8124999999825,
+          "internal_wall_us_per_day": 974.0099375,
+          "process_wall_us_per_day": 1054.0265625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1018.5624999999483,
+            1197.9375000000236
+          ],
+          "internal_wall_us_per_day": [
+            957.348875,
+            1135.1431875
+          ],
+          "process_wall_us_per_day": [
+            1029.998,
+            1208.8661875
+          ]
+        }
+      }
+    },
+    "100000000": {
+      "snow_free": {
+        "medians": {
+          "cpu_us_per_day": 286.00000000000847,
+          "internal_wall_us_per_day": 236.6213125,
+          "process_wall_us_per_day": 298.7874375
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            283.4375000000389,
+            335.75000000000404
+          ],
+          "internal_wall_us_per_day": [
+            219.52175,
+            274.9051875
+          ],
+          "process_wall_us_per_day": [
+            296.2305,
+            343.02575
+          ]
+        }
+      },
+      "persistent_snow": {
+        "medians": {
+          "cpu_us_per_day": 1155.3125000000052,
+          "internal_wall_us_per_day": 1098.919,
+          "process_wall_us_per_day": 1166.6185625
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1053.8125000000223,
+            1350.312500000009
+          ],
+          "internal_wall_us_per_day": [
+            986.4595,
+            1284.9781875
+          ],
+          "process_wall_us_per_day": [
+            1060.773125,
+            1362.528625
+          ]
+        }
+      },
+      "transition": {
+        "medians": {
+          "cpu_us_per_day": 1065.5625000000139,
+          "internal_wall_us_per_day": 999.115875,
+          "process_wall_us_per_day": 1072.2136875
+        },
+        "ranges": {
+          "cpu_us_per_day": [
+            1003.250000000011,
+            1111.5625000000248
+          ],
+          "internal_wall_us_per_day": [
+            944.853,
+            1048.8750625
+          ],
+          "process_wall_us_per_day": [
+            1010.1740625,
+            1122.5165625
+          ]
+        }
+      }
+    }
+  },
+  "frontiers": {
+    "tight": {
+      "one_day": [
+        10000,
+        100000,
+        1000000,
+        10000000,
+        100000000
+      ],
+      "full_90day": []
+    },
+    "medium": {
+      "one_day": [
+        10000,
+        100000,
+        1000000,
+        10000000,
+        100000000
+      ],
+      "full_90day": []
+    },
+    "coarse": {
+      "one_day": [
+        10000,
+        100000,
+        1000000,
+        10000000,
+        100000000
+      ],
+      "full_90day": []
+    }
+  },
+  "custody": {
+    "protocol_sha256": "b13a147373bd00826c2b77599525ad08c6a4d034cc97b024a45f37f27f91b16d",
+    "analysis_sha256": "4dd7955af10a06db8d2e9fab54da8a93f4ac67d391d717a8c1776561870e4f8d",
+    "results_index_sha256": "400fe140a2c9646bcf188adde0663d271cef82be3863dc51edc2ca632eca9255"
+  }
+}

@@ -1,0 +1,827 @@
+{
+  "schema": "snow-tolerance-cost-frontier/v2",
+  "status": "PREFREEZE",
+  "candidate_multipliers": [
+    1,
+    10,
+    100,
+    1000,
+    10000,
+    100000,
+    1000000,
+    10000000,
+    100000000
+  ],
+  "references": [
+    0.1,
+    0.01
+  ],
+  "regimes": [
+    "snow_free",
+    "persistent_snow",
+    "transition"
+  ],
+  "binary": "artifacts/snow-tolerance-cost-diagnostic-observed",
+  "cells": [
+    {
+      "lane": "reference",
+      "regime": "snow_free",
+      "multiplier": 0.1,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "regime": "persistent_snow",
+      "multiplier": 0.1,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "regime": "transition",
+      "multiplier": 0.1,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "regime": "snow_free",
+      "multiplier": 0.01,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "regime": "persistent_snow",
+      "multiplier": 0.01,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "reference",
+      "regime": "transition",
+      "multiplier": 0.01,
+      "days": 1,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 0
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 1
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "transition",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "snow_free",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 100000000,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 1,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "timing",
+      "regime": "persistent_snow",
+      "multiplier": 10,
+      "days": 16,
+      "replicate": 2
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 0.1,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 0.01,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 1,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 10,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 100,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 1000,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 10000,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 100000,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 1000000,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 10000000,
+      "days": 90,
+      "replicate": 0
+    },
+    {
+      "lane": "chronology",
+      "regime": "chronology",
+      "multiplier": 100000000,
+      "days": 90,
+      "replicate": 0
+    }
+  ],
+  "accuracy": {
+    "adaptive_base": {
+      "mass_kg_m2": 1e-09,
+      "heat_j_m2": 1e-06,
+      "relative": 1e-08,
+      "cover": 1e-10,
+      "history_kg_m2": 1e-09
+    },
+    "scale_scope": "adaptive full-vs-two-half comparison only; all operands retained",
+    "fixed_closure": {
+      "mass_kg_m2": 1e-09,
+      "heat_j_m2": 1e-06,
+      "relative": 1e-08
+    },
+    "max_step_s": 60,
+    "min_step_s": 1e-09,
+    "max_consecutive_rejections": 64
+  },
+  "chronology": {
+    "days": 90,
+    "initial_fixture": "transition",
+    "carried_state": true,
+    "cycles": 3,
+    "warm_days": 15,
+    "cold_days": 15,
+    "warm_qex_qcov": 3,
+    "cold_qex_qcov": -3,
+    "boundaries_s": [
+      21600,
+      43200,
+      64800,
+      86400
+    ],
+    "snow_rate_kg_m2_s": 1e-08,
+    "snow_temperature_k": 268.15,
+    "analytic_source_mass_kg_m2": 0.07776,
+    "analytic_source_heat_j_m2": -818.8128,
+    "analytic_surface_heat_j_m2": 0,
+    "analytic_combined_external_heat_j_m2": -818.8128,
+    "analytic_final_total_mass_kg_m2": 0.87776
+  },
+  "screens": [
+    {
+      "name": "tight",
+      "storage_mm": 0.01,
+      "temperature_k": 0.01,
+      "cover": 0.001,
+      "cumulative_phase_mm": 0.1
+    },
+    {
+      "name": "medium",
+      "storage_mm": 0.1,
+      "temperature_k": 0.1,
+      "cover": 0.01,
+      "cumulative_phase_mm": 1
+    },
+    {
+      "name": "coarse",
+      "storage_mm": 1,
+      "temperature_k": 1,
+      "cover": 0.1,
+      "cumulative_phase_mm": 10
+    }
+  ],
+  "comparison": {
+    "reference": 0.01,
+    "resolution_reference": 0.1,
+    "reference_fraction_of_screen": 0.1,
+    "storage_fields": [
+      "snow",
+      "litter_liquid"
+    ],
+    "temperature_fields": [
+      "common_t_k",
+      "soil_t_k"
+    ],
+    "phase_fields": [
+      "phase_s_delta",
+      "phase_i_delta",
+      "phase_l_delta",
+      "gross_melt_mass",
+      "gross_refreeze_mass"
+    ],
+    "additional_fields": [
+      "litter_ice",
+      "wmax"
+    ],
+    "normalization": "abs water difference/(0.8 + reference cumulative source mass) *100 at matching day",
+    "events": "report exact topology match and matched interval separation; no event-time acceptance threshold adopted; absent/mismatch never numeric zero accuracy",
+    "selection": "full one-day and90day screens must pass; candidates with missing references UNRESOLVED;3regime CPU Pareto frontier without assumed weights",
+    "event_record_cap_per_day": 64,
+    "event_truncation": "Total counts/retained/omitted emitted per day; any truncation makes event timing/topology comparison UNRESOLVED. Numeric screens do not adopt an event threshold.",
+    "frontier_interpretation": "Observed median frontier only; three shared-host samples do not prove statistical dominance. Report sample ranges and equal-work plateaus; do not claim unique production optimum."
+  },
+  "timing": {
+    "observation_mode": "on",
+    "scope": "same observation-enabled source across all multipliers; diagnostic overhead included; prior campaign primary off/32day not directly equivalent",
+    "cpu": "RUSAGE_CHILDREN user+system deltas launch inclusive",
+    "wall": "perf_counter process and Rust internal; actual completed days denominator only on successful cells",
+    "warmup": 0,
+    "replicates": 3,
+    "reset_days": 16
+  },
+  "targets": {
+    "mean_cpu_us": 500,
+    "mean_wall_us": 550,
+    "frozen_cpu_us": 750,
+    "transition_cpu_us": 2500,
+    "century_cpu_s": 182.625,
+    "century_wall_s": 210
+  },
+  "failures": "Retain typed scientific failures per cell and continue independent cells; no retuning, no runtime/accuracy success derived from partial days. Unexpected CLI/parser/infrastructure failure halts with preserved evidence.",
+  "integrity": "Source binary protocol runner analysis and fixture/control hashes verified before and after every process; no overwrite of results",
+  "qualification": "Synthetic component sensitivity only, not production/empirical/Fortran-equivalent accuracy"
+}

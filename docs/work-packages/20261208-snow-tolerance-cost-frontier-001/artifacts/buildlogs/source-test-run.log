@@ -1,0 +1,16 @@
+
+running 11 tests
+test tests::immediate_source_melt_resets_f_before_flux ... ok
+test tests::cover_endpoints_inverse_and_domain ... ok
+test tests::missing_guards ... ok
+test tests::representation_boundary_and_cold_remap_roundtrip ... ok
+test tests::snow_first_phase_and_freezing ... ok
+test tests::unequal_t_collapse_entropy_and_tair_poison ... ok
+test tests::partial_source_melt_reconciles_surviving_snow_before_flux ... ok
+test tests::continuous_zero_store_refinement_rejects_full_cover_poison ... ok
+test tests::observed_regimes_have_declared_branch_predicates ... ok
+test tests::transition_retains_prior_nonclock_state_and_controller_counts ... ok
+test tests::actual_trajectory_refinement_and_unresolved_volume ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+

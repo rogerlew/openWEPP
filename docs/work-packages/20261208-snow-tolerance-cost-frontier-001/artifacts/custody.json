@@ -1,0 +1,72 @@
+{
+  "schema": "snow-tolerance-study-custody-v1",
+  "frozen_utc": "2026-12-09T01:19:52.116081+00:00",
+  "base_commit": "b64a3af389b9d16e8d7e8ca65d0e66abcff45664",
+  "repository": "/workdir/openWEPP-ecohydrology-reset",
+  "build_identity": "artifacts/build-identity.json",
+  "files": [
+    {
+      "path": "probes/snow_tolerance_cost_diagnostic.rs",
+      "sha256": "d3009cc36deddc97d21f2e9abe9be15f8ecc50750b4daae45d8ff065f19b35c4"
+    },
+    {
+      "path": "artifacts/snow-tolerance-cost-diagnostic-observed",
+      "sha256": "df184fbe14e1f31ba0a9544588879a12eb02d941ec145f4a12ba943719e1c6ef"
+    },
+    {
+      "path": "artifacts/snow-tolerance-cost-diagnostic",
+      "sha256": "2750246cedda8b4f5b9a9e00c63c57c540f65cd477c1d098b8139c08114ff0eb"
+    },
+    {
+      "path": "artifacts/protocol.json",
+      "sha256": "b13a147373bd00826c2b77599525ad08c6a4d034cc97b024a45f37f27f91b16d"
+    },
+    {
+      "path": "artifacts/run_study.py",
+      "sha256": "662a2d7f00f81f0bec65467c537226ef4eddff0e8b2d5e4df5c3ec37a5ab7476"
+    },
+    {
+      "path": "artifacts/analyze_study.py",
+      "sha256": "947d54ff25e941f26131f5f3db44beb8bc7e470540ab2e924c29a2bd1e109e72"
+    },
+    {
+      "path": "artifacts/build-identity.json",
+      "sha256": "9ec0125e2ad36cbe5931ef7d516b9c00bb62731638659076371ea150c80f3894"
+    },
+    {
+      "path": "artifacts/host.json",
+      "sha256": "8713cef3cdc1060572a0a766bc0c87446ca0505ebbfcfc81c4f03dcef4a41bb7"
+    },
+    {
+      "path": "artifacts/prior-controls.json",
+      "sha256": "0adace33a4a504037a64278950d4a6961ae2acd6661936aaa6e7843d2b02889a"
+    },
+    {
+      "path": "artifacts/legacy-comparability.json",
+      "sha256": "360d606e71206209d18c97a8f323276de5c57a788e677d28af0cc29b6c863735"
+    },
+    {
+      "path": "../20261208-snow-regime-production-cost-accounting-001/artifacts/scenario-matrix.json",
+      "sha256": "a52a785b75c55953e670a62e643584e484236cf99c0fa2627c3735d44ec005ad"
+    },
+    {
+      "path": "../20261208-snow-regime-production-cost-accounting-001/probes/thin_snow_regime_cost_diagnostic.rs",
+      "sha256": "75f9768b4df5f1fefa785034d84905befacf850dae006656cdf7019662205664"
+    },
+    {
+      "path": "../../../tools/dev/nix-toolchain/flake.nix",
+      "sha256": "3c7bd9792e51862a45830a7ecf269173c2966350e99dcd35b0f016a50e31a0bb"
+    },
+    {
+      "path": "../../../tools/dev/nix-toolchain/flake.lock",
+      "sha256": "35e40e33a476aebf22350340b8a6a493c62778a332813e62512d030a2f4aadd6"
+    },
+    {
+      "path": "../../../tools/dev/develop",
+      "sha256": "9ce97db67744267a756d32ea2e6c1e2de6ac414e17dc595f70bed16ae8a2387a"
+    }
+  ],
+  "scope": "Isolated diagnostic source/config/records; no production/canonical changes",
+  "retention": "Repository owner retains source/binaries/results through superseding reproducibility review; shared pinned flake, no newGCroot",
+  "prefreeze_correction": "QA carry/reset guard added before any measurement; final hash set governs sweep."
+}

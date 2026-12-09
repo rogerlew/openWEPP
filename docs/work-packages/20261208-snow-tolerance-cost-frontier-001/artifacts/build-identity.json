@@ -1,0 +1,65 @@
+{
+  "identity": "snow-tolerance-cost-diagnostic-build-v1",
+  "repository_head": "b64a3af389b9d16e8d7e8ca65d0e66abcff45664",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)",
+  "source": {
+    "path": "probes/snow_tolerance_cost_diagnostic.rs",
+    "sha256": "d3009cc36deddc97d21f2e9abe9be15f8ecc50750b4daae45d8ff065f19b35c4"
+  },
+  "binaries": [
+    {
+      "path": "artifacts/snow-tolerance-cost-diagnostic-observed",
+      "sha256": "df184fbe14e1f31ba0a9544588879a12eb02d941ec145f4a12ba943719e1c6ef",
+      "flags": [
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on",
+        "--cfg",
+        "cost_observations"
+      ],
+      "role": "frozen primary study binary"
+    },
+    {
+      "path": "artifacts/snow-tolerance-cost-diagnostic",
+      "sha256": "2750246cedda8b4f5b9a9e00c63c57c540f65cd477c1d098b8139c08114ff0eb",
+      "flags": [
+        "--edition=2021",
+        "-D",
+        "warnings",
+        "-C",
+        "opt-level=3",
+        "-C",
+        "codegen-units=1",
+        "-C",
+        "debuginfo=0",
+        "-C",
+        "overflow-checks=on"
+      ],
+      "role": "non-observation physical-control binary"
+    }
+  ],
+  "commands": {
+    "observed_build": "tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on --cfg cost_observations docs/work-packages/20261208-snow-tolerance-cost-frontier-001/probes/snow_tolerance_cost_diagnostic.rs -o docs/work-packages/20261208-snow-tolerance-cost-frontier-001/artifacts/snow-tolerance-cost-diagnostic-observed",
+    "default_build": "tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on docs/work-packages/20261208-snow-tolerance-cost-frontier-001/probes/snow_tolerance_cost_diagnostic.rs -o docs/work-packages/20261208-snow-tolerance-cost-frontier-001/artifacts/snow-tolerance-cost-diagnostic",
+    "observed_clippy": "tools/dev/develop clippy-driver --edition=2021 -D warnings -W clippy::all --emit=metadata -o /tmp/tolerance-final-observed.rmeta --cfg cost_observations docs/work-packages/20261208-snow-tolerance-cost-frontier-001/probes/snow_tolerance_cost_diagnostic.rs",
+    "default_clippy": "tools/dev/develop clippy-driver --edition=2021 -D warnings -W clippy::all --emit=metadata -o /tmp/tolerance-final-default.rmeta docs/work-packages/20261208-snow-tolerance-cost-frontier-001/probes/snow_tolerance_cost_diagnostic.rs"
+  },
+  "gates": {
+    "rustfmt_check": "PASS",
+    "clippy_observed": "PASS",
+    "clippy_default": "PASS",
+    "warnings_denied_observed_tests": "PASS; 15 tests",
+    "warnings_denied_default_tests": "PASS; 14 tests",
+    "scale1_prior_physical_and_legacy_controls": "PASS; snow_free, persistent_snow, transition",
+    "chronology_scale1": "RETAINED_TYPED_FAILURE; day_index=0 minimum-step branch at t=68689.319945736788 s"
+  },
+  "custody_note": "The preclassification log which mislabeled the minimum-step branch as 64 rejections is retained under artifacts/buildlogs/first-failure-preclassification/."
+}

@@ -1,0 +1,3 @@
+Command: tools/dev/develop rustc --edition=2021 -D warnings -C opt-level=3 -C codegen-units=1 -C debuginfo=0 -C overflow-checks=on docs/work-packages/20261208-snow-tolerance-cost-frontier-001/probes/snow_tolerance_cost_diagnostic.rs -o /tmp/openwepp-tolerance-build/snow-tolerance-cost-diagnostic
+Exit: 1
+Failure: chronology_day is never used; -D warnings implies -D dead-code (source line 608 before command-mode wiring).

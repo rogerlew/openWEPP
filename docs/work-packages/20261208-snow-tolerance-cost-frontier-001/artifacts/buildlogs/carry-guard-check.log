@@ -1,0 +1,2 @@
+Python -O valid reset accepted; malformed carry identity rejected: carry/reset mode identity
+Synthetic metadata unit probe under -O (not model evidence): chronology true accepted, false rejected: carry/reset mode identity

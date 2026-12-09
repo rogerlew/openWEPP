@@ -1,0 +1,26 @@
+{
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.42",
+  "machine": "x86_64",
+  "logical_cpu_count": 16,
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "python": "3.12.14",
+  "cpu_model": "13th Gen Intel(R) Core(TM) i7-13620H",
+  "timing_limitations": "shared host; no frequency or affinity pin; all3samples retained; diagnostic overhead included"
+}

@@ -1,0 +1,13 @@
+Python -O; pinned binaries; exact all3 prior physical/count/checksum controls PASS;12 malformed records rejected includingevent counts.
+snow_free/missing-day:rejected
+snow_free/duration:rejected
+snow_free/scale:rejected
+snow_free/event-count:rejected
+persistent_snow/missing-day:rejected
+persistent_snow/duration:rejected
+persistent_snow/scale:rejected
+persistent_snow/event-count:rejected
+transition/missing-day:rejected
+transition/duration:rejected
+transition/scale:rejected
+transition/event-count:rejected

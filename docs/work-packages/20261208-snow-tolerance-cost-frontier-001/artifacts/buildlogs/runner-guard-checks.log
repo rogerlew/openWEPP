@@ -1,0 +1,10 @@
+Python -O:3valid day outputs and retained zero-completed typedfailure accepted;9malformed cases rejected.
+snow_free/missing-day: rejected
+snow_free/bad-duration: rejected
+snow_free/bad-scale: rejected
+persistent_snow/missing-day: rejected
+persistent_snow/bad-duration: rejected
+persistent_snow/bad-scale: rejected
+transition/missing-day: rejected
+transition/bad-duration: rejected
+transition/bad-scale: rejected

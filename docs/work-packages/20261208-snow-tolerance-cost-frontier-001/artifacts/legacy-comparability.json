@@ -1,0 +1,58 @@
+{
+  "evidence_class": "STATIC source inspection; no new Fortran model run",
+  "extractor": "/root/tolerance_legacy",
+  "baseline_commit": "dac3c950d8b16cc73774bf5ce2e7e11f80baac70",
+  "comparison": "NOT_COMPARABLE",
+  "facts": [
+    {
+      "path": "src/winter.for",
+      "lines": "260-367",
+      "fact": "Fixed24hour loop with hourly snow/frost calls; no equivalent adaptive common-node enthalpy comparison."
+    },
+    {
+      "path": "src/winter.for",
+      "lines": "377-392",
+      "fact": "Winter water/depth output converted to mm and F6.1; output precision does not establish numerical accuracy."
+    },
+    {
+      "path": "src/melt.for",
+      "lines": "175-301",
+      "fact": "Algebraic hourly melt from weather/radiation/canopy; differs from prescribed covered/exposed heat flux diagnostic."
+    },
+    {
+      "path": "src/mltbtm.for and src/frzng.for",
+      "fact": "Soil-layer water/frozen-depth and latent transfers differ from finite sensible-soil receiver."
+    }
+  ],
+  "missing_equivalence": [
+    "common unresolved snow+litter enthalpy state",
+    "prescribed qcovered/qexposed forcing boundary",
+    "coverN20 history",
+    "finite-soil sensible enthalpy interface"
+  ],
+  "precision_claim": "Default REAL declarations do not alone establish compiled precision or numerical error; no orders-of-magnitude accuracy comparison supported.",
+  "existing_artifact": "docs/work-packages/20260625-snowfrost-fidelity-f-legacy-snow-depth-assessment-001/artifacts/legacy_snow_comparison.md",
+  "existing_artifact_scope": "Real-site observations versus daily winter depth/hour24 and WAT SWE; not a matched synthetic diagnostic comparator.",
+  "files": [
+    {
+      "path": "/workdir/wepp-forest_260430_baseline/src/winter.for",
+      "sha256": "4f27ec2227c3a05e3c903b993647f179ce57b72d9da75f243564ef2f74291508"
+    },
+    {
+      "path": "/workdir/wepp-forest_260430_baseline/src/melt.for",
+      "sha256": "475e6f89ccc6df1e103c1702d083cc47cef742bcba151ec4a05c32c49c04b7aa"
+    },
+    {
+      "path": "/workdir/wepp-forest_260430_baseline/src/stmtim.for",
+      "sha256": "b7449ab705dcb3f106a80af3adacc7728eb911eedc4de79aaf8901a319dca556"
+    },
+    {
+      "path": "/workdir/wepp-forest_260430_baseline/src/mltbtm.for",
+      "sha256": "6a6b280ae446b6389116bc079b161260a04d60ba7b0d72938eb1b56550db284a"
+    },
+    {
+      "path": "/workdir/wepp-forest_260430_baseline/src/frzng.for",
+      "sha256": "f77cb1fe79aa187f1f4aca303c50825b6e3972f918e7025505cd9b6e33f04135"
+    }
+  ]
+}
