@@ -1,0 +1,10 @@
+Reviewer: /root/radau_evidence_qa
+Original terminal response:
+
+PASS — no unresolved evidence blocker.
+
+- Candidate 81-file freeze and reference 18-file freeze both verify.
+- Correction is narrow: explicit ordered left-fold reproduces every Rust-reported closure; compensated Python sums differ only at tiny energy residuals. It retains the original frozen auditor, six poison controls, source hash, and unchanged comparator hash.
+- Candidate/cost raw hashes, freeze SHA 2809085f…36cda, binary custody, and cost receipt bind consistently.
+- Independent cost reconstruction confirms six pools, seven measurements each, ≥50 ms measurements, ≥100 ms calibrations, and maxima: warm-1800 15.002081 µs, frozen-1800 16.218348 µs.
+- comparison.json truthfully remains NOT_QUALIFIED; no production/day-advance claim is supported.

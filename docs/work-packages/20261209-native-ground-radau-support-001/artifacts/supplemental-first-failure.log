@@ -1,0 +1,16 @@
+{"operation": "verify", "status": "PASS", "files": 81, "freeze_sha256": "2809085f20d6a1cbd8529d1d7ed15d706c7213bae7f2ea22f2c4746e9ef36cda"}
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/tools/audit_support_evidence.py", line 91, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/tools/audit_support_evidence.py", line 87, in main
+    rows.append({'case_id':case['case_id'],'status':'PASS','diagnostics':audit(case,out)})
+                                                                         ^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/tools/audit_support_evidence.py", line 59, in audit
+    for reported,expected in zip(out['endpoint_closure'],closure,strict=True):near(reported,expected)
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/tools/audit_support_evidence.py", line 14, in near
+    require(math.isfinite(a) and math.isfinite(b) and abs(a-b)<=1e-12*max(1.,abs(a),abs(b)),'derived diagnostic discrepancy')
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/tools/metrics.py", line 9, in require
+    raise ValueError(message)
+ValueError: derived diagnostic discrepancy

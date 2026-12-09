@@ -1,0 +1,15 @@
+{"operation": "verify", "status": "PASS", "files": 81, "freeze_sha256": "2809085f20d6a1cbd8529d1d7ed15d706c7213bae7f2ea22f2c4746e9ef36cda"}
+warm_1800 EXECUTED
+warm_900 EXECUTED
+warm_450 EXECUTED
+frozen_1800 EXECUTED
+frozen_900 EXECUTED
+frozen_450 EXECUTED
+mixed_1800 EXECUTED
+litter_phase_crossing EXECUTED
+soil_cap_onset_crossing EXECUTED
+soil_freezing_conductivity_crossing EXECUTED
+vapor_zero EXECUTED
+forcing_jump_left EXECUTED
+forcing_jump_right EXECUTED
+{"operation": "verify", "status": "PASS", "files": 81, "freeze_sha256": "2809085f20d6a1cbd8529d1d7ed15d706c7213bae7f2ea22f2c4746e9ef36cda"}

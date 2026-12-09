@@ -1,0 +1,123 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/native_ground_radau_support-d325964e5bef6025)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/native_ground_radau_support-d7121ae21897907f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/support_contract-4c8cff545b6a010d)
+
+running 14 tests
+test forcing_interval_bounds_are_checked_before_candidate_work ... ok
+test equilibrium_support_preserves_coordinate_endpoint_and_zero_receipts ... FAILED
+test dry_origin_retains_typed_primitive_nondifferentiability ... FAILED
+test dense_vertex_rejects_phase_loss_between_nonnegative_nodes ... FAILED
+test dense_positive_path_is_admitted_by_interval_certificate ... FAILED
+test branch_fixed_pure_liquid_has_no_fictitious_gross_conversion ... FAILED
+test zero_donor_cannot_support_outward_withdrawal ... FAILED
+test dense_directional_reversal_rejects_positive_phase_path ... FAILED
+test dense_tangent_zero_without_certified_departure_is_unresolved ... FAILED
+test certificate_preserves_literal_zero_and_rejects_uncertain_boundary ... FAILED
+test forced_support_reaches_frozen_scaled_residual_allocation ... FAILED
+test soil_interior_extremum_uses_bounded_conjunctive_canonical_inverse ... FAILED
+test mixed_litter_extremum_reports_equal_gross_melt_and_freeze ... FAILED
+test invalid_interval_precedes_unimplemented_solver ... ok
+
+failures:
+
+---- equilibrium_support_preserves_coordinate_endpoint_and_zero_receipts stdout ----
+
+thread 'equilibrium_support_preserves_coordinate_endpoint_and_zero_receipts' (2354589) panicked at tests/support_contract.rs:86:40:
+fixed Radau equilibrium support: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 fixed nonlinear support" }
+
+---- dry_origin_retains_typed_primitive_nondifferentiability stdout ----
+
+thread 'dry_origin_retains_typed_primitive_nondifferentiability' (2354588) panicked at tests/support_contract.rs:346:5:
+assertion failed: matches!(solve_support(&value),
+    Err(SupportError::Primitive
+    {
+        error:
+        native_ground_radau_proof::RadauProofError::NondifferentiableStage
+        { stage: 0, branch: "dry_freezing_intersection" }
+    }))
+
+---- dense_vertex_rejects_phase_loss_between_nonnegative_nodes stdout ----
+
+thread 'dense_vertex_rejects_phase_loss_between_nonnegative_nodes' (2354587) panicked at tests/support_contract.rs:171:6:
+dense certificate: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 dense admission certificate" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- dense_positive_path_is_admitted_by_interval_certificate stdout ----
+
+thread 'dense_positive_path_is_admitted_by_interval_certificate' (2354585) panicked at tests/support_contract.rs:229:6:
+positive dense certificate: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 dense admission certificate" }
+
+---- branch_fixed_pure_liquid_has_no_fictitious_gross_conversion stdout ----
+
+thread 'branch_fixed_pure_liquid_has_no_fictitious_gross_conversion' (2354582) panicked at tests/support_contract.rs:214:6:
+pure-liquid gross conversion: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 litter gross conversion" }
+
+---- zero_donor_cannot_support_outward_withdrawal stdout ----
+
+thread 'zero_donor_cannot_support_outward_withdrawal' (2354595) panicked at tests/support_contract.rs:337:6:
+called `Result::unwrap()` on an `Err` value: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 dense admission certificate" }
+
+---- dense_directional_reversal_rejects_positive_phase_path stdout ----
+
+thread 'dense_directional_reversal_rejects_positive_phase_path' (2354584) panicked at tests/support_contract.rs:185:6:
+dense certificate: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 dense admission certificate" }
+
+---- dense_tangent_zero_without_certified_departure_is_unresolved stdout ----
+
+thread 'dense_tangent_zero_without_certified_departure_is_unresolved' (2354586) panicked at tests/support_contract.rs:243:6:
+tangent dense certificate: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 dense admission certificate" }
+
+---- certificate_preserves_literal_zero_and_rejects_uncertain_boundary stdout ----
+
+thread 'certificate_preserves_literal_zero_and_rejects_uncertain_boundary' (2354583) panicked at tests/support_contract.rs:322:10:
+called `Result::unwrap()` on an `Err` value: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 dense admission certificate" }
+
+---- forced_support_reaches_frozen_scaled_residual_allocation stdout ----
+
+thread 'forced_support_reaches_frozen_scaled_residual_allocation' (2354590) panicked at tests/support_contract.rs:103:40:
+forced nonlinear support: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 fixed nonlinear support" }
+
+---- soil_interior_extremum_uses_bounded_conjunctive_canonical_inverse stdout ----
+
+thread 'soil_interior_extremum_uses_bounded_conjunctive_canonical_inverse' (2354594) panicked at tests/support_contract.rs:274:10:
+canonical soil inverse at dense extremum: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 soil extremum inverse" }
+
+---- mixed_litter_extremum_reports_equal_gross_melt_and_freeze stdout ----
+
+thread 'mixed_litter_extremum_reports_equal_gross_melt_and_freeze' (2354593) panicked at tests/support_contract.rs:199:6:
+mixed gross conversion: Unimplemented { operation: "NG-RADAU-SUPPORT-EXP-003 litter gross conversion" }
+
+
+failures:
+    branch_fixed_pure_liquid_has_no_fictitious_gross_conversion
+    certificate_preserves_literal_zero_and_rejects_uncertain_boundary
+    dense_directional_reversal_rejects_positive_phase_path
+    dense_positive_path_is_admitted_by_interval_certificate
+    dense_tangent_zero_without_certified_departure_is_unresolved
+    dense_vertex_rejects_phase_loss_between_nonnegative_nodes
+    dry_origin_retains_typed_primitive_nondifferentiability
+    equilibrium_support_preserves_coordinate_endpoint_and_zero_receipts
+    forced_support_reaches_frozen_scaled_residual_allocation
+    mixed_litter_extremum_reports_equal_gross_melt_and_freeze
+    soil_interior_extremum_uses_bounded_conjunctive_canonical_inverse
+    zero_donor_cannot_support_outward_withdrawal
+
+test result: FAILED. 2 passed; 12 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test support_contract`

@@ -1,0 +1,35 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/native_ground_radau_support-d325964e5bef6025)
+
+running 8 tests
+test interval::tests::outward_products_cover_underflow_and_neighbors ... ok
+test solver::tests::convergence_scales_follow_interleaved_physical_ownership ... ok
+test interval::tests::interval_domain_and_cancellation_are_fail_closed ... ok
+test solver::tests::trial_pore_capacity_is_a_domain_rejection ... ok
+test dense::tests::energy_receipt_overflow_cannot_admit ... ok
+test caloric::tests::inverse_counts_each_iteration_across_calls ... ok
+test dense::tests::dense_overflow_is_unresolved_and_proven_violation_dominates ... ok
+test dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts ... FAILED
+
+failures:
+
+---- dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts stdout ----
+
+thread 'dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts' (2405153) panicked at src/dense.rs:505:29:
+assertion `left == right` failed: mixed_0_1_equal
+  left: Smooth
+ right: VaporDeadBandUpper
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`

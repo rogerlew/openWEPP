@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 4
+contract_version: 5
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -620,6 +620,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | `NATIVE-GROUND-V2` | `20261208-native-coupled-consumer-admission-001` | `active` | `flagged-binding-addition` | `INV-NATIVEGROUND-001, INV-NATIVEGROUND-002, INV-NATIVEGROUND-003, INV-NATIVEGROUND-004, INV-NATIVEGROUND-005` | dual review |
 | `NG-JM-EXP-001` | `20261209-native-ground-joint-method-feasibility-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-EXP-001, INV-NATIVEGROUND-EXP-002, INV-NATIVEGROUND-EXP-003, INV-NATIVEGROUND-EXP-004` | dual review; no production promotion |
 | `NG-RADAU-EXP-002` | `20261209-native-ground-radau-proof-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-001, INV-NATIVEGROUND-RADAU-002, INV-NATIVEGROUND-RADAU-003, INV-NATIVEGROUND-RADAU-004` | dual review; no production promotion |
+| `NG-RADAU-SUPPORT-EXP-003` | `20261209-native-ground-radau-support-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-SUPPORT-001, INV-NATIVEGROUND-RADAU-SUPPORT-002, INV-NATIVEGROUND-RADAU-SUPPORT-003` | dual review; no production promotion |
 
 | Date | Version | Change |
 |---|---:|---|
@@ -627,6 +628,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | 2026-12-08 | 2 | Thermal trial admissibility with explicit outward-boundary tendencies; conjunctive cold inverse termination; no tolerance or physical-law change. |
 | 2026-12-09 | 3 | Isolated BS3(2)/safeguarded-Newton feasibility authority; active approved production algorithm remains v2. |
 | 2026-12-09 | 4 | Isolated two-stage Radau forward/residual/block-solve and augmented double-filter proof authority; no runtime or trajectory admission. |
+| 2026-12-09 | 5 | Bounded disconnected Radau support experiment with fixed Newton globalization, dense-path physical admission, gross conversion diagnostics, and fixed reference matrix; no controller or production authorization. |
 
 ## Amendment record
 
@@ -641,6 +643,10 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 - v4: isolates a two-stage Radau forward/residual/block-solve and augmented
   double-filter proof. It is not a support, trajectory, or production-solver
   authorization; `NATIVE-GROUND-V2` remains the only approved production method.
+- v5: adds only the disconnected fixed-support consumer defined in
+  `NG-RADAU-SUPPORT-EXP-003`. It does not amend v2 physical laws, endpoint
+  ownership, default activation, or authorize support adaptation, event
+  localization, daily integration, or a fallback solver.
 
 ## Isolated experimental method: NG-JM-EXP-001
 
@@ -1154,3 +1160,176 @@ fixed-five-tangent implementation inflates cost relative to a manually derived
 derivative baseline, or explicitly report `NOT_MEASURED` when no manual
 baseline exists in this package. No conclusion about architectural feasibility
 follows from an unqualified fixed-five-tangent implementation.
+
+## Isolated experimental method: NG-RADAU-SUPPORT-EXP-003
+
+Status: experimental fixed-support authority only, 2026-12-09. This addition
+authorizes one detached consumer in `20261209-native-ground-radau-support-001`
+which path-depends on, but does not modify, the frozen EXP-002 proof crate. It
+is unreachable from production and has no adaptive controller, step halving,
+event localization, commit, daily engine, default activation, or fallback.
+Every attempted support has preselected `start_s,target_s`; a forcing jump is
+two supports, with the left forcing (including its endpoint stage) on the first
+and fresh right-forcing caches on the second. Forcing does not change stores.
+
+### Bounded nonlinear support
+
+`h=target_s-start_s` must be finite and positive. Project the immutable start
+`z0` to `y0`, initialize both Radau stages at `z0`, and use the EXP-002
+residual, analytic Jacobian, and only its block-banded solve. Freeze scales on
+entry: `tau_M=(1e-9+1e-8*abs(M_l,0))/64` and
+`tau_Hi=(1e-6+1e-8*abs(H_i,0))/64`, shared by both stages. Convergence means
+every scaled residual is at most one. At most eight Newton corrections are
+permitted. Solve `J*delta=-R` and form the trial `z+lambda*delta` in the
+EXP-002 interleaved coordinate ordering. For each correction, examine precisely
+`lambda={1,1/2,...,1/128}` in order and take the first physically-coordinate
+valid candidate that either converges or satisfies
+`Phi_trial <= (1-1e-4*lambda)*Phi`, where `Phi=sum((R/tau)^2)`.
+
+Trial coordinates outside mass/capacity/thermal domain are line-search
+rejections only. Invalid immutable inputs, nonfinite quantities, failed
+constitutive inversions and pivot failures preserve their typed EXP-002
+failure. A selected-side branch-tag change invalidates state-dependent reuse;
+it does not select another solver. Exhausted candidates or corrections return
+`NonlinearSupportFailure`; no retry is authorized. Charge all attempted work,
+up to 130 stage evaluations, 65 residual assemblies, eight nonlinear
+factor/solves, one filter factorization/two solves, and exceptional inversions.
+
+### Endpoint, receipts, diagnostics, and estimator
+
+The accepted algebraic endpoint is `y2=y(z2)`. Receipts retain positive Radau
+quadrature `A(theta)=h*((3theta/2-3theta^2/4)a1+
+(-theta/2+3theta^2/4)a2)` and are never changed to force closure. The dense
+conserved path is instead the quadratic through actual `y0,y1,y2`, with
+`L0=1-4theta+3theta^2`, `L1=9theta(1-theta)/2`, and
+`L2=3theta^2/2-theta/2`. Retain the discrepancy
+`D(theta)=L1*R1+L2*R2`, bounded by `9*abs(R1)/8+abs(R2)`, as residual
+evidence. Independent endpoint closure uses unchanged uncancelled operands.
+
+Retain the EXP-002 factor-eight augmented filter, including passive coupling,
+but report endpoint conserved indication as `abs(e_y)+abs(R2)` and passive
+indication as `abs(e_a)`. Do not filter/project an artificial endpoint. Soil
+conversion bounds use `eps_T<=eps_H/(Cd+ci*M)` and
+`eps_W=eps_I<=eps_H/Lstar`, with
+`Lstar=Lf+(cw-ci)*(250-Tf)>0`; litter uses
+`eps_W,eps_I<=eps_M+eps_H/Lf` and
+`eps_T<=(eps_H+hstar*eps_M)/Cd` over 250--320 K. These are conversions, not
+error bounds. The filter does not estimate interior gross conversion.
+
+### Dense physical admission and gross conversion
+
+Algebraic convergence is reported separately from physical admission; a
+nonadmitted converged support retains stages, endpoint, defect, residual,
+receipts, estimates, and work ledger. Admit only when a rigorous outward
+rounded interval/sign certificate proves the complete quadratic dense path
+stays in one litter caloric branch and one soil caloric/conductivity branch per
+layer. The sole certificate algorithm is fixed outward-rounded interval
+arithmetic: a represented scalar begins `[x,x]`; addition/subtraction round
+lower down and upper up; multiplication takes all four corner products then
+rounds every corner outward before its min/max; division requires a denominator interval strictly excluding zero,
+outward-rounds its reciprocal, then multiplies. Nonfinite operands, overflow,
+or a denominator containing zero are unresolved. Exact algebraic
+zero/identity shortcuts are permitted only for point zero, equal-point
+subtraction, and zero products.
+
+Construct coefficient intervals directly from represented nodes by those
+operations, never by treating already rounded point coefficients as exact.
+Diagnostic point coefficients never supply a certificate. Interval zero/identity
+is only a literal zero or tracked represented-source identity, never merely an
+interval containing zero. All cap, saturation-ratio, and inverse threshold
+decisions call this one canonical helper rather than separate arithmetic.
+Evaluate endpoints by interval Horner. If `c2` is strictly positive or
+strictly negative and `v=-c1/(2*c2)` is wholly in `(0,1)`, include Horner at
+`v`; if wholly outside skip it. An uncertain `c2` sign or vertex boundary is
+unresolved unless `c2` is exact zero, in which case use the linear range. The
+range min lower and max upper enclose the interpolant. For nonnegativity,
+`range.lo>=0` passes; a tested endpoint/vertex with `hi<0` rejects; all other
+cases are unresolved. Point-polynomial public test inputs are diagnostic only;
+actual interpolation includes this rounding enclosure. The ideal `D` bound is
+reported separately from its rounding enclosure. Linear receipt-rate conditions
+use the same endpoint interval comparisons. Unresolved floating comparisons,
+including equality departure direction, are `DenseAdmissionUnresolved`; epsilon
+canonicalization is forbidden.
+
+The certificate covers litter `0<=M_l<=B_l`, litter thermal branch bounds,
+all projected liquid/ice nonnegative, soil thermal and pore-volume bounds, and
+nonnegative outward/inward mass receipt rates. Signed energy receipts need only
+be finite. Own-phase donor proof requires nonnegative donor phase everywhere,
+zero outward rate wherever it is zero, no netting of directions, and no other-
+phase borrowing. An identically zero phase requires an identically zero outward
+rate; otherwise donor phase must be certified positive. Any ambiguous or
+interior phase-zero case is unresolved.
+Vapor uses no continuous nonlinear branch claim: select the
+unmultiplied-exchange mode `Incoming`, `Outgoing`, or `Deadband` at each of
+`z0,z1,z2` using the canonical equality rule (including when phase fraction is
+zero). All three modes must match, otherwise return typed rejection. Record
+both phase modes. Its sole dense vapor path is the receipt derivative
+`q(theta)=3(1-theta)a1/2+(3theta-1)a2/2`: certify active direction
+nonnegative with `q0=(3a1-a2)/2` and `q1=a2`, and certify the opposite
+direction exactly zero at both stages. Own-phase mass remains all-path
+nonnegative and outgoing `q` must be zero at every phase-zero location;
+incoming at zero is allowed. Boundary incoming and litter outgoing donor
+enthalpies remain the stage-selected values and energy remains finite. Equality
+uncertainty is typed. This is expressly not a continuous vapor-branch,
+controller, event, or production qualification.
+
+Litter crossings of `H=0` or `H=Lf*M` return
+`InteriorPhaseTransitionUnsupported`. Soil admission separately certifies
+`T=Tf`, capped-water onset, `Sr=1e-7`, and warm `Sr=.1`; any crossing rejects.
+At exact start/endpoint equality use the declared equality branch and certify
+outgoing direction, otherwise return typed uncertainty. Only the single
+outward-rounded interval algorithm above is authorized; no exact-rational
+alternate certificate or general root finder is authorized.
+
+For branch-fixed all-liquid/all-ice litter, both gross conversion receipts are
+zero. For branch-fixed mixed litter, form
+`C(theta)=H_l(theta)/Lf-W_l,0-(A_l,in(theta)-A_l,out(theta))`, split at its
+interior derivative vertex if present, and sum positive/negative increments as
+melt/freeze. For soil, split conserved enthalpy at its vertex and use monotonic
+`W(H)` endpoint displacement, with at most one exceptional canonical inverse
+per layer. Remaining mass residuals remain residuals, not fictitious phase
+conversion.
+
+### Fixed experimental assessment
+
+Local classification uses existing `1e-3 kg m^-2` / `1 J m^-2` plus 0.01
+relative component scales consistently for estimate and reference; protected
+output comparison remains 0.1 K, 0.1 kg m^-2 stores, and 1 kg m^-2 separate
+gross/signed receipts. Report admissions, false admissions, false rejections,
+and unresolved outcomes. A positive support proof requires actually admitted
+smooth warm and frozen 1800 s witnesses; shorter 900/450 s witnesses are
+diagnostic only and cannot substitute.
+
+Independent conserved-coordinate RK4 references use fixed 4, 2, and 1 s
+widths, canonical inversion, and separate receipts. For 1800 s this is
+450+900+1800 steps (12,600 RHS evaluations). Use the finest result and full
+three-width spread `U`, require `U<=0.2B` and `E+U<=B` per protected quantity,
+and report independent reference conservation. Minimum frozen matrix is smooth
+warm/frozen, a 900+900 forcing jump, litter phase crossing, soil cap-onset
+crossing, soil-Tf conductivity crossing, and vapor-zero/deadband crossing.
+Transition rejects remain diagnostic results with reference/error evidence.
+
+| Experimental invariant | Obligation |
+|---|---|
+| `INV-NATIVEGROUND-RADAU-SUPPORT-001` | One fixed bounded Newton/Radau candidate uses EXP-002 only; failure is typed, with no retry or substitute solver. |
+| `INV-NATIVEGROUND-RADAU-SUPPORT-002` | Endpoint, raw receipts, residual discrepancy, filter estimates, and every attempted-work counter remain distinct and retained on physical nonadmission. |
+| `INV-NATIVEGROUND-RADAU-SUPPORT-003` | Dense physical admission is an all-path branch/donor certificate with fail-closed unresolved/equality behavior; gross conversion is extrema-based, never endpoint net change. |
+
+### Canonical dense-extremum soil projection
+
+The detached EXP-003 helper reuses the printed soil forward caloric law and
+the v2 inverse policy without altering EXP-002. For fixed layer mass, use the
+exact affine all-liquid or dry inverse when its branch applies; otherwise
+bracket 250..320 K and bisect at most 96 times. A cold candidate must meet both
+width <=1e-10 K and residual <=max(1e-6 J m^-2,1e-12 sum_abs) at the same
+candidate; sum_abs is dry, ice, liquid and target enthalpy magnitude. Failure
+is typed and never another inverse. The helper reports its residual, bracket
+width and iteration count; each requested extremum inversion is charged once.
+It is one local copy necessitated by the frozen primitive's forward-only API,
+not a replacement or fallback solver. Independent forward-value inverse tests
+bind the duplication. Threshold calculations for this experiment use this one
+helper's forward caloric outputs as represented values: Tf; capped onset from
+X=(1000*dz*phi/M)^B and Tcap=Lf*Tf/(Lf+g*psi*X) for M>0; and saturation-ratio
+branches evaluated from projected W/I. Out-of-range onset or nonfinite arithmetic
+is typed, never silently replaced. Soil thermal/phase/conductivity bounds must
+be established from enthalpy extrema, with uncertainty reported separately.

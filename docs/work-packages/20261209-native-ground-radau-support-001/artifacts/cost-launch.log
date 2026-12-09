@@ -1,0 +1,8 @@
+{"operation": "verify", "status": "PASS", "files": 81, "freeze_sha256": "2809085f20d6a1cbd8529d1d7ed15d706c7213bae7f2ea22f2c4746e9ef36cda"}
+warm_1800 measured
+warm_900 measured
+warm_450 measured
+frozen_1800 measured
+frozen_900 measured
+frozen_450 measured
+{"operation": "verify", "status": "PASS", "files": 81, "freeze_sha256": "2809085f20d6a1cbd8529d1d7ed15d706c7213bae7f2ea22f2c4746e9ef36cda"}

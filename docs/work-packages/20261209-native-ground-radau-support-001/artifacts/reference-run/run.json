@@ -1,0 +1,21 @@
+{
+  "status": "EXECUTED",
+  "argv": [
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/reference.py",
+    "docs/work-packages/20261209-native-ground-radau-support-001/inputs/cases.json",
+    "--output",
+    "docs/work-packages/20261209-native-ground-radau-support-001/artifacts/reference-run"
+  ],
+  "raw_sha256": "deb3731ac0b343df0017864fafd0bde3d0bbac1ca406e837f5e1ac9cc23865c5",
+  "reference_freeze_sha256": "0d1ce9189814fec39c53c56c2cac96a943f6e0457153752db6cfc0e48594e234",
+  "inputs_sha256": "7dfcc08df624f951474e9d55ac80743336e4ea530e5a3794904d30171c942fbd",
+  "reference_source_sha256": "cf9ad645bb01ed188571cc8ed748854951000548c1d23c4e01b4a149f58fee06",
+  "physics_identities": {
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py": "265fc1caf714c675a76ddeb2b5b66a2c460c6a66e6f091462e11701fd4cc6ef2",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/compare_reference.py": "a10f61b9fd2a0c23cb76d11e5a395b03c9e4f85c3271bba325ff9703fbd5f929",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/run_candidate.py": "2b298f4b782fdb5c0aadcaa5dceefce9746dc60de6915c3549d0ed69c3e800ca",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/candidate-protocol.json": "e731cac53e373b800c151fe43a43cb095c2002ca927f4a8c319c6e6da57c595f",
+    "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py": "da8bba775fc70a7e1c6a586bd5d531deca12a0d5b29cd4de9daa400af6b61fe0"
+  },
+  "scope": "fixed RK4 support references; no rigorous global bound or production qualification"
+}

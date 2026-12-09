@@ -1,0 +1,1 @@
+{"status": "PASS", "checks": ["identity", "temperature perturbation", "opposed gross phase", "opposed vapor", "reference spread", "local true/false admission/rejection", "forcing chain sum"]}

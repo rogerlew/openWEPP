@@ -1,0 +1,7 @@
+753bc62e161e27202361f7082ff26fd4998f88cd12a3b891c4db418155bfafa7  docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+124252800d6c369d807d63b49916c7094878fa32672f9ce90a6e636a22eb4e3e  docs/specifications/science-contracts/index.md
+722ce5f5ac99432ae10b5c6c99881c0fcfb9825e38cb1e14c9e8484b522ec3cb  docs/work-packages/20261209-native-ground-radau-support-001/prototype/Cargo.toml
+3704315a5d42e32692090f5cd62a83feba8c9d9212e47b4abc5ba78f6277d20a  docs/work-packages/20261209-native-ground-radau-support-001/prototype/Cargo.lock
+c0cad1a42238d07aba9e98293133fdfbca7b81190ac1865d7ec0ae8703e08684  docs/work-packages/20261209-native-ground-radau-support-001/prototype/src/lib.rs
+594a6f87a7a4686da3838fbea08283053772d60cb2c19a9def00c6f4da463fe8  docs/work-packages/20261209-native-ground-radau-support-001/prototype/src/main.rs
+cc68c10e70164013144c31a5936b1ea47942cfee6c3526cc5436c226a88702f7  docs/work-packages/20261209-native-ground-radau-support-001/prototype/tests/support_contract.rs

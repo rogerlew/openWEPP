@@ -1,0 +1,24 @@
+[package]
+name = "native-ground-radau-support"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "Apache-2.0"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "native-ground-radau-support"
+path = "src/main.rs"
+
+[dependencies]
+native-ground-radau-proof = { version = "=0.0.0", path = "../../20261209-native-ground-radau-proof-001/prototype" }
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = "=1.0.157"
+
+[workspace]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

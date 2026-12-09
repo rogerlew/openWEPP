@@ -1,0 +1,8 @@
+72e1b0ec0f9abe936415d48ef64c0ee007a2bdeea999b1dd9e01dcec6f284407  docs/work-packages/20261209-native-ground-radau-support-001/prototype/src/lib.rs
+594a6f87a7a4686da3838fbea08283053772d60cb2c19a9def00c6f4da463fe8  docs/work-packages/20261209-native-ground-radau-support-001/prototype/src/main.rs
+18bb5d06c99f1e9a63c21f8e4e098e1f40ffe3f34b0690d8ee2d83ebabc4d80c  docs/work-packages/20261209-native-ground-radau-support-001/prototype/tests/support_contract.rs
+722ce5f5ac99432ae10b5c6c99881c0fcfb9825e38cb1e14c9e8484b522ec3cb  docs/work-packages/20261209-native-ground-radau-support-001/prototype/Cargo.toml
+3704315a5d42e32692090f5cd62a83feba8c9d9212e47b4abc5ba78f6277d20a  docs/work-packages/20261209-native-ground-radau-support-001/prototype/Cargo.lock
+95a7fac7844527df1c05ae41100ad86f1b53838a8a32603e83a358fd488c8094  docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+124252800d6c369d807d63b49916c7094878fa32672f9ce90a6e636a22eb4e3e  docs/specifications/science-contracts/index.md
+d2c7242c44c7f71301bde0eaefe91c67d3bba6ab81feb4aca47c46067ab299bd  docs/work-packages/20261209-native-ground-radau-support-001/artifacts/expected-red-admission-v4.log

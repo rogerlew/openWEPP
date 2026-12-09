@@ -1,0 +1,56 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/native_ground_radau_support-d325964e5bef6025)
+
+running 10 tests
+test interval::tests::interval_domain_and_cancellation_are_fail_closed ... ok
+test solver::tests::convergence_scales_follow_interleaved_physical_ownership ... ok
+test interval::tests::outward_products_cover_underflow_and_neighbors ... ok
+test dense::tests::energy_receipt_overflow_cannot_admit ... ok
+test dense::tests::native_threshold_equalities_and_neighbors_match_primitive_tags ... ok
+test caloric::tests::inverse_counts_each_iteration_across_calls ... ok
+test solver::tests::trial_pore_capacity_is_a_domain_rejection ... ok
+test dense::tests::saturation_interval_overflow_is_unresolved ... ok
+test dense::tests::dense_overflow_is_unresolved_and_proven_violation_dominates ... ok
+test dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/native_ground_radau_support-d7121ae21897907f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/native-ground-radau-support-20261209/debug/deps/support_contract-4c8cff545b6a010d)
+
+running 16 tests
+test dense_directional_reversal_rejects_positive_phase_path ... ok
+test certificate_preserves_literal_zero_and_rejects_uncertain_boundary ... ok
+test equilibrium_initial_primitive_is_independently_balanced ... ok
+test branch_fixed_pure_liquid_has_no_fictitious_gross_conversion ... ok
+test dense_vertex_rejects_phase_loss_between_nonnegative_nodes ... ok
+test dense_positive_path_is_admitted_by_interval_certificate ... ok
+test dense_tangent_zero_without_certified_departure_is_unresolved ... ok
+test forcing_interval_bounds_are_checked_before_candidate_work ... ok
+test invalid_interval_precedes_unimplemented_solver ... ok
+test dry_origin_retains_typed_primitive_nondifferentiability ... ok
+test mixed_litter_extremum_reports_equal_gross_melt_and_freeze ... ok
+test soil_interior_extremum_uses_bounded_conjunctive_canonical_inverse ... ok
+test zero_donor_cannot_support_outward_withdrawal ... ok
+test failed_newton_retains_last_iterate_and_skips_dense_work ... ok
+test equilibrium_support_preserves_coordinate_endpoint_and_zero_receipts ... ok
+test forced_support_reaches_frozen_scaled_residual_allocation ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests native_ground_radau_support
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,123 @@
+{
+  "case_id": "forcing_jump_right",
+  "source_kind": "candidate",
+  "start_s": 900.0,
+  "target_s": 1800.0,
+  "start_y": [
+    0.6,
+    238045.98000000013,
+    8003366.000000005,
+    16006732.00000001,
+    32013464.00000002
+  ],
+  "end_y": [
+    0.6,
+    239136.70418465033,
+    8003857.775086798,
+    16006738.524597555,
+    32013464.014541466
+  ],
+  "projected": {
+    "litter": {
+      "liquid_kg_m2": 0.6,
+      "ice_kg_m2": 0.0,
+      "enthalpy_j_m2": 239136.70418465033,
+      "temperature_k": 280.19720911706264
+    },
+    "soil": [
+      {
+        "liquid_kg_m2": 20.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 8003857.775086798,
+        "temperature_k": 280.0025302278596
+      },
+      {
+        "liquid_kg_m2": 40.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 16006738.524597555,
+        "temperature_k": 280.00001678482596
+      },
+      {
+        "liquid_kg_m2": 80.0,
+        "ice_kg_m2": 0.0,
+        "enthalpy_j_m2": 32013464.014541466,
+        "temperature_k": 280.00000001870427
+      }
+    ]
+  },
+  "receipts": {
+    "internal_conduction.0": 6.539139007213898,
+    "internal_conduction.1": 0.014541456260511652,
+    "internal_owner_debits.0": 6.539139007213898,
+    "internal_owner_debits.1": 0.014541456260511652,
+    "internal_receiver_credits.0": -6.539139007213898,
+    "internal_receiver_credits.1": -0.014541456260511652,
+    "ledger.ice_energy_in": 0.0,
+    "ledger.ice_energy_out": 0.0,
+    "ledger.ice_in": 0.0,
+    "ledger.ice_out": 0.0,
+    "ledger.liquid_energy_in": 0.0,
+    "ledger.liquid_energy_out": 0.0,
+    "ledger.liquid_in": 0.0,
+    "ledger.liquid_out": 0.0,
+    "ledger.vapor_energy_in": 0.0,
+    "ledger.vapor_energy_out": 0.0,
+    "q_lw": -741.779650324464,
+    "q_sw": 18000.0,
+    "sensible": 15669.181939227607,
+    "top_conduction": 498.3142257989941,
+    "top_litter_debit": 498.3142257989941,
+    "top_soil_credit": -498.3142257989941
+  },
+  "melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "estimated_y": [
+    0.0,
+    -82.26985925122398,
+    2.1542756830284806,
+    0.2711354372176286,
+    -0.029071238498800778
+  ],
+  "estimated_receipts": {
+    "internal_conduction.0": 0.24206419871882817,
+    "internal_conduction.1": -0.029071238498800778,
+    "internal_owner_debits.0": 0.24206419871882817,
+    "internal_owner_debits.1": -0.029071238498800778,
+    "internal_receiver_credits.0": -0.24206419871882817,
+    "internal_receiver_credits.1": 0.029071238498800778,
+    "ledger.ice_energy_in": 0.0,
+    "ledger.ice_energy_out": 0.0,
+    "ledger.ice_in": 0.0,
+    "ledger.ice_out": 0.0,
+    "ledger.liquid_energy_in": 0.0,
+    "ledger.liquid_energy_out": 0.0,
+    "ledger.liquid_in": 0.0,
+    "ledger.liquid_out": 0.0,
+    "ledger.vapor_energy_in": 0.0,
+    "ledger.vapor_energy_out": 0.0,
+    "q_lw": -1.9743980438727107,
+    "q_sw": 0.0,
+    "sensible": 77.8991213256013,
+    "top_conduction": 2.3963398817470747,
+    "top_litter_debit": 2.3963398817470747,
+    "top_soil_credit": -2.3963398817470747
+  },
+  "endpoint_residual": [
+    0.0,
+    1.2648797564907e-09,
+    1.3370708984439261e-09,
+    -4.867670710950733e-09,
+    -9.097883477832136e-09
+  ],
+  "physical_admission": "Admitted"
+}

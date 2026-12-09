@@ -1,0 +1,21 @@
+Reviewer: /root/regime_correctness
+Original terminal response:
+
+Static terminal review; inspected frozen summaries, raw-derived comparison records, cost accounting, supplemental correction, and updated package narrative. I did not rerun the campaign.
+
+Findings: none blocking.
+
+Verified:
+
+- 13/13 supports converged; 8 admitted, with 2 transition-unsupported, 2 rejected, and 1 unresolved.
+- Warm/frozen 1800-second protected screens pass, but the required local true admissions do not: warm is a false rejection and frozen a true rejection.
+- Shorter smooth witnesses do not rescue qualification.
+- Forcing-chain outputs/closure pass; all named transition/departure witnesses are sampled with the stated non-continuous-path limitation.
+- No false admission is reported.
+- CPU projections reproduce exactly: 720.100/778.481 µs ground per hypothetical day, exceeding 250/500 µs allowances before controller overhead.
+- The Python 3.12 sum correction only restores Rust left-fold reporting parity; it changes neither scientific predicates nor tolerances.
+- The maintained record now truthfully states the negative result and prohibits daily/controller or production qualification.
+
+Residual scope: this experiment does not establish continuous event localization, adaptive daily advancement, completed-day cost, wall/RSS scaling, or production suitability.
+
+Verdict: **PASS for closure as a correctly executed negative study.** Daily advancement remains not admitted; cost and local-estimator suitability remain unresolved blockers for any successor.

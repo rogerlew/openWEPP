@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/prototype)
+error: field `hi` is never read
+  --> src/interval.rs:92:9
+   |
+90 | pub(crate) struct Range {
+   |                   ----- field in this struct
+91 |     pub lo: f64,
+92 |     pub hi: f64,
+   |         ^^
+   |
+   = note: `Range` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: the loop variable `phase` is used to index `modes`
+   --> src/dense.rs:201:22
+    |
+201 |         for phase in 0..2 {
+    |                      ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+201 -         for phase in 0..2 {
+201 +         for (phase, <item>) in modes.iter_mut().enumerate().take(2) {
+    |
+
+error: could not compile `native-ground-radau-support` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `native-ground-radau-support` (lib test) due to 2 previous errors

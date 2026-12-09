@@ -26,3 +26,6 @@ docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/*.pa
 docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/*.log -whitespace
 # Frozen independent checker source is bound byte-for-byte by executed recovery results.
 docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_compensated_support.py -whitespace
+
+# Preserve frozen Radau support execution logs byte-for-byte.
+docs/work-packages/20261209-native-ground-radau-support-001/artifacts/*.log -whitespace
