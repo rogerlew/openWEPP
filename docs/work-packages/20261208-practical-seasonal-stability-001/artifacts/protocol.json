@@ -1,0 +1,137 @@
+{
+  "schema": "practical-seasonal-stability/v1",
+  "study": "Frozen 90-day carried chronology sensitivity; no production qualification.",
+  "binary": "../20261208-zero-snow-reference-timestep-feasibility-001/artifacts/zero-snow-timestep-diagnostic-observed",
+  "source": "../20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs",
+  "scientific_inputs": {
+    "forcing": "Synthetic carried transition chronology embedded in the unchanged diagnostic source; no external forcing file.",
+    "initial_state": "transition fixture, initial total mass 0.8 kg m-2, carried_state=true."
+  },
+  "prior_authority": {
+    "protocol": "../20261208-zero-snow-reference-timestep-feasibility-001/artifacts/protocol.json",
+    "build_identity": "../20261208-zero-snow-reference-timestep-feasibility-001/artifacts/build-identity.json",
+    "chronology": {
+      "cycles": 3,
+      "warm_days": 15,
+      "cold_days": 15,
+      "boundaries_s": [
+        21600,
+        43200,
+        64800,
+        86400
+      ],
+      "snow_rate_kg_m2_s": 1e-08,
+      "snow_temperature_k": 268.15
+    }
+  },
+  "days": 90,
+  "regime": "chronology",
+  "reference": {
+    "id": "m1000-c60",
+    "multiplier": 1000,
+    "max_step_s": 60
+  },
+  "inner_square": [
+    "m1000-c60",
+    "m1000-c225",
+    "m10000-c60",
+    "m10000-c225"
+  ],
+  "budgets": {
+    "snow_mm": 0.1,
+    "litter_liquid_mm": 0.1,
+    "litter_ice_mm": 0.1,
+    "common_t_k": 0.1,
+    "soil_t_k": 0.1,
+    "cover": 0.01,
+    "phase_s_delta_mm": 1.0,
+    "phase_i_delta_mm": 1.0,
+    "phase_l_delta_mm": 1.0,
+    "gross_melt_mass_mm": 1.0,
+    "gross_refreeze_mass_mm": 1.0
+  },
+  "cells": [
+    {
+      "id": "m1000-c60",
+      "multiplier": 1000,
+      "max_step_s": 60,
+      "origin": "fresh"
+    },
+    {
+      "id": "m1000-c225",
+      "multiplier": 1000,
+      "max_step_s": 225,
+      "origin": "fresh"
+    },
+    {
+      "id": "m1000-c900",
+      "multiplier": 1000,
+      "max_step_s": 900,
+      "origin": "fresh"
+    },
+    {
+      "id": "m10000-c60",
+      "multiplier": 10000,
+      "max_step_s": 60,
+      "origin": "reused",
+      "prior_cell": 120
+    },
+    {
+      "id": "m10000-c225",
+      "multiplier": 10000,
+      "max_step_s": 225,
+      "origin": "fresh"
+    },
+    {
+      "id": "m10000-c900",
+      "multiplier": 10000,
+      "max_step_s": 900,
+      "origin": "reused",
+      "prior_cell": 122
+    },
+    {
+      "id": "m100000-c60",
+      "multiplier": 100000,
+      "max_step_s": 60,
+      "origin": "reused",
+      "prior_cell": 124
+    },
+    {
+      "id": "m100000-c225",
+      "multiplier": 100000,
+      "max_step_s": 225,
+      "origin": "fresh"
+    },
+    {
+      "id": "m100000-c900",
+      "multiplier": 100000,
+      "max_step_s": 900,
+      "origin": "reused",
+      "prior_cell": 126
+    },
+    {
+      "id": "m1000000-c900",
+      "multiplier": 1000000,
+      "max_step_s": 900,
+      "origin": "reused",
+      "prior_cell": 130
+    },
+    {
+      "id": "m1000000-c3600",
+      "multiplier": 1000000,
+      "max_step_s": 3600,
+      "origin": "reused",
+      "prior_cell": 131
+    }
+  ],
+  "reuse": {
+    "prior_package": "../20261208-zero-snow-reference-timestep-feasibility-001",
+    "results": "artifacts/results",
+    "old_timing": "Retained only as old provenance; it must never populate a fresh timing sample."
+  },
+  "event_policy": "Endpoint cover classification only: covered iff cover >= 0.01; inner-square endpoint sequence mismatch is UNRESOLVED. Each candidate endpoint status is MATCH or DISAGREE. Subdaily event comparisons are separately UNRESOLVED when either trajectory reports events_truncated=true.",
+  "phase_metric": "For each ledger, calculate max_day(abs(increment_A-increment_B)) and max_day(abs(prefix_A-prefix_B)); never compare independently maximized values.",
+  "grid_trend": "For each axis at fixed other coordinate and each metric E versus R, levels are coarse,mid,fine: caps900,225,60 or multipliers100000,10000,1000; d1=E_mid-E_coarse,d2=E_fine-E_mid. Opposite signs REVERSAL, bothzero EXACT_PLATEAU, bothnonpositive NONINCREASING_ERROR_ON_REFINEMENT, otherwise bothnonnegative NONDECREASING_ERROR_ON_REFINEMENT. No statistical/extrapolation inference.",
+  "acceptance": "For each observable/metric, all inner-square cells must complete, U=max pairwise inner-square discrepancy must be <=0.2B, and candidate E=discrepancy to R must satisfy E+U<=B. Missing or failed references are UNRESOLVED. Numeric PASS cannot override endpoint DISAGREE or endpoint UNRESOLVED.",
+  "covered_endpoint_threshold": 0.01
+}

@@ -1,0 +1,123 @@
+{
+  "schema": "seasonal-input-custody/v1",
+  "base_commit": "1b3beb71c552f4a465f108cf7e314fab633401a4",
+  "freeze": "Before any new simulation; exact six raw reuses and unchanged numerical binary",
+  "files": [
+    {
+      "path": "docs/work-packages/20261208-practical-seasonal-stability-001/artifacts/protocol.json",
+      "sha256": "d894c8d781ed0d61e1b358c15ef82a05c1990d6baa51e4bf53e9ac6a069bd7cc"
+    },
+    {
+      "path": "docs/work-packages/20261208-practical-seasonal-stability-001/artifacts/run_study.py",
+      "sha256": "0a683ef5b5cbf614135324df96ea116aadedfe196406f4af4cc5383dab0ca624"
+    },
+    {
+      "path": "docs/work-packages/20261208-practical-seasonal-stability-001/artifacts/analyze_study.py",
+      "sha256": "e2b224ec8bcbad253792290d2ea921d5c2b626a7773f9d96762da76aded5246e"
+    },
+    {
+      "path": "docs/work-packages/20261208-practical-seasonal-stability-001/artifacts/check_tooling.py",
+      "sha256": "752bf5fd4e6d784f9e8c24e0a256095375477adbf84bd3769a7d76c554479362"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/probes/zero_snow_timestep_diagnostic.rs",
+      "sha256": "5392bc1b27508ca189255424c9b47c1e95543fda4ace38d8b7c144fdc812e7a3"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/zero-snow-timestep-diagnostic-observed",
+      "sha256": "3d42d879ffd956a1e607366cb11042e859a5084ca0817bd43995b998c285d459"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/protocol.json",
+      "sha256": "198fd62b9455dab51bfe555918a0a05c62e73bd5f256dc6a53faef58500f322a"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/build-identity.json",
+      "sha256": "fee982ee1086cf8718d6daf6736a4e496c943cbe6e858501761869e4e2fbcabd"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/host.json",
+      "sha256": "bf2f2d6e493a66efb8fa84c3597fb6f7337da2c7065e7ea2c8061c0b10d450cd"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/buildlogs/parent-tests-observed-run.log",
+      "sha256": "68e97c1aaf3c0f7c0b5e712d52d40d0b17ffc7953667094d63adcc32d88e7985"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/buildlogs/parent-tests-default-run.log",
+      "sha256": "4b47575dc47390ad7cb030c5c6686530fbe595bee22e7ea6df13e444fa0608af"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-120.json",
+      "sha256": "eaa592381daf814ab0f4fc7a9749ea777f6768dc86df9a1ff34bdf810af54ae1"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-120.stdout",
+      "sha256": "2eb8b25b0f72df4f3a22fe4f908e9a342a0f48c08bdb78dc475c0b1000152296"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-120.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-122.json",
+      "sha256": "40ba335ab0bed8159e96bd0f667a7bd0530a34025296d2b82d49d0cabf114d74"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-122.stdout",
+      "sha256": "e8d4b921eea1f32f1552494390653de0b7889f8806fd26713f7f179ef9232150"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-122.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-124.json",
+      "sha256": "9775665dee850009c5946a8f9db1c979a8df8e2be379bf83116367141ff5e44d"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-124.stdout",
+      "sha256": "57745ee6196583ddfc66c2a49ec39c1c89d7e5a23bfd4a8298bad83fe84c12e3"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-124.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-126.json",
+      "sha256": "be0e8c949fdcc2df075bbcc1b121d4a2258b64d09d92882c9a612d79ec81f504"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-126.stdout",
+      "sha256": "747ea6d0beffaaa29f76e4b4e1d61823525c444c2e3f52ec1e5ad24d27ad65a6"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-126.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-130.json",
+      "sha256": "579e9bf5dec09dcc156a6064adf7f99cf70cf7275db032ad963abf0d40d80d03"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-130.stdout",
+      "sha256": "dd76790d8a616a063875bb0a77c67a5351fe7d9b7891a85fa12b6a5bbd4d602b"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-130.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-131.json",
+      "sha256": "31c8a40ead298be6d500fb2024d56d0ea7a471a98985cc9814dd4b22027f11ea"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-131.stdout",
+      "sha256": "e98208bee301a70584e0e08d45a88148e97a199226858a55940bbee063cebcac"
+    },
+    {
+      "path": "docs/work-packages/20261208-zero-snow-reference-timestep-feasibility-001/artifacts/results/cell-131.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

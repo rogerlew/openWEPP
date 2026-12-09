@@ -1,0 +1,16 @@
+{
+  "inner_square_cover": "MATCH",
+  "combined": {
+    "m1000-c60": "PASS",
+    "m1000-c225": "PASS",
+    "m1000-c900": "PASS",
+    "m10000-c60": "PASS",
+    "m10000-c225": "PASS",
+    "m10000-c900": "PASS",
+    "m100000-c60": "PASS",
+    "m100000-c225": "PASS",
+    "m100000-c900": "PASS",
+    "m1000000-c900": "PASS",
+    "m1000000-c3600": "PASS"
+  }
+}

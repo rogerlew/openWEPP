@@ -1,0 +1,20 @@
+{
+  "inner_square_cover": "MATCH",
+  "combined": {
+    "m1000-c60": "PASS",
+    "m1000-c225": "PASS",
+    "m1000-c900": "PASS",
+    "m10000-c60": "PASS",
+    "m10000-c225": "PASS",
+    "m10000-c900": "PASS",
+    "m100000-c60": "PASS",
+    "m100000-c225": "PASS",
+    "m100000-c900": "PASS",
+    "m1000000-c900": "FAIL",
+    "m1000000-c3600": "PASS"
+  }
+}
+PASS: 6 immutable reuse validations, malformed stdout/failure/identity poison, and semantic phase/endpoint/missing checks; no subprocess launched
+PASS: protocol endpoint boundary and coarse-to-fine grid convention
+PASS: below/equal/above reference spread and candidate budget predicates
+PASS: 12 terminal poisons and retained real minimum-step failure

@@ -6,6 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Practical seasonal stability | [measured seasonal study](20261208-practical-seasonal-stability-001/package.md) | Practical seasonal output refinement and coupled-measurement readiness; no production/default activation. |
 | Zero-snow reference and timestep feasibility | [measured timestep study](20261208-zero-snow-reference-timestep-feasibility-001/package.md) | Owner-authorized failure localization, bounded numerical correction and timestep cost study; physical equations/guards and production defaults unchanged. |
 | Snow integration tolerance versus cost | [measured tolerance study](20261208-snow-tolerance-cost-frontier-001/package.md) | Owner-authorized tolerance sweep and chronological drift study; conservation/guards unchanged, no production precision adoption. |
 | Snow-regime production cost accounting | [measured cost accounting](20261208-snow-regime-production-cost-accounting-001/package.md) | Owner-authorized snow-free/persistent/transition accounting; practical completed-run cost primary, diagnostic versus production evidence separated. |
