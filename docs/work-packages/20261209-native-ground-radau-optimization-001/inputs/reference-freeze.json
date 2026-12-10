@@ -1,0 +1,23 @@
+{
+  "files": {
+    "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md": "95a7fac7844527df1c05ae41100ad86f1b53838a8a32603e83a358fd488c8094",
+    "docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/independent_ground_reconstruction.py": "da8bba775fc70a7e1c6a586bd5d531deca12a0d5b29cd4de9daa400af6b61fe0",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/inputs/candidate-protocol.json": "e731cac53e373b800c151fe43a43cb095c2002ca927f4a8c319c6e6da57c595f",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/check_candidate.py": "265fc1caf714c675a76ddeb2b5b66a2c460c6a66e6f091462e11701fd4cc6ef2",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/compare_reference.py": "a10f61b9fd2a0c23cb76d11e5a395b03c9e4f85c3271bba325ff9703fbd5f929",
+    "docs/work-packages/20261209-native-ground-joint-method-feasibility-001/tools/run_candidate.py": "2b298f4b782fdb5c0aadcaa5dceefce9746dc60de6915c3549d0ed69c3e800ca",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/inputs/physical.json": "de1c681380d67893781a8af9125d7bc8760400222f51f901d3c475d9f6a0f680",
+    "docs/work-packages/20261209-native-ground-radau-proof-001/tools/prepare_physical.py": "aa7b3633a2738a7b61f220a3467f3a42ab2e5ab2eb9dbb965a285f0c21626841",
+    "docs/work-packages/20261209-native-ground-radau-support-001/inputs/cases.json": "7dfcc08df624f951474e9d55ac80743336e4ea530e5a3794904d30171c942fbd",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/check_metrics.py": "ea4a5827c795ea0ecd8f9a0df95037fdfd377f8c87a4409d3897bffd3e1a82d8",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/check_reference.py": "cdc8910d08c8b691b6e8fd7d4a84c4f3a3e8c6e389923760ed5ab243405c1fb9",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/compare.py": "2226671046731d7bce91ce61e0d104c44077666a0987efe84bc5f471344a1930",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/freeze.py": "941b02d80185769beedef6c32dd8ce96646696d93627b090124aa43160c3f437",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/metrics.py": "b6ef0cccf70e1c9a6b7e5242c3f899418c415ec3c58b6c9ccc560c973d5dcc81",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/prepare_cases.py": "ccec1bdc3d43a6160bdb291bd137e71f1b5baa67167d900afff0096955258d19",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/reference.py": "cf9ad645bb01ed188571cc8ed748854951000548c1d23c4e01b4a149f58fee06",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/reference_freeze.py": "b803ac6d41d23b86d423e12f3d9d8f280e523cf900c2ccfc2be723cca2948a73",
+    "docs/work-packages/20261209-native-ground-radau-support-001/tools/run_supports.py": "401320f1411fc033eeca75b3d0efff23ed357408a9180bb4a07ce923738527e1"
+  },
+  "scope": "independent reference and comparison predicates before results"
+}

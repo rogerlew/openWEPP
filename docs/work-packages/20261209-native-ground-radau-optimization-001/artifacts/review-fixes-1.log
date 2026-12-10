@@ -1,0 +1,23 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/kernel)
+error: expected one of `async`, `const`, `default`, `extern`, `final`, `fn`, `safe`, `unsafe`, or `use`, found keyword `pub`
+ --> kernel/src/algebra.rs:4:12
+  |
+4 | pub(crate) pub const ORDER: [(usize, usize); 10] = [
+  |            ^^^
+  |            |
+  |            expected one of 9 possible tokens
+  |            help: there is already a visibility modifier, remove one
+  |
+note: explicit visibility first seen here
+ --> kernel/src/algebra.rs:4:1
+  |
+4 | pub(crate) pub const ORDER: [(usize, usize); 10] = [
+  | ^^^^^^^^^^
+
+error: could not compile `native-ground-radau-proof` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `native-ground-radau-proof` (lib test) due to 1 previous error

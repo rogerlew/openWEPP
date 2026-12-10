@@ -1,0 +1,25 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/radau-optimization-20261209/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 1 test
+test interval::tests::interval_multiplication_matches_literal_four_rounded_corners ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/radau-optimization-20261209/debug/deps/native_ground_radau_support-bf2ab027403edf51)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/radau-optimization-20261209/debug/deps/support_contract-82f456be31db48a2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+

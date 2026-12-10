@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 5
+contract_version: 6
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -622,6 +622,8 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | `NG-RADAU-EXP-002` | `20261209-native-ground-radau-proof-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-001, INV-NATIVEGROUND-RADAU-002, INV-NATIVEGROUND-RADAU-003, INV-NATIVEGROUND-RADAU-004` | dual review; no production promotion |
 | `NG-RADAU-SUPPORT-EXP-003` | `20261209-native-ground-radau-support-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-SUPPORT-001, INV-NATIVEGROUND-RADAU-SUPPORT-002, INV-NATIVEGROUND-RADAU-SUPPORT-003` | dual review; no production promotion |
 
+| `NG-RADAU-OPT-EXP-004` | `20261209-native-ground-radau-optimization-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-OPT-001, INV-NATIVEGROUND-RADAU-OPT-002` | dual review; no production promotion |
+
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-08 | 1 | Dual-reviewed bounded native snow-free receiving-ground authority; no default activation. |
@@ -629,6 +631,8 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | 2026-12-09 | 3 | Isolated BS3(2)/safeguarded-Newton feasibility authority; active approved production algorithm remains v2. |
 | 2026-12-09 | 4 | Isolated two-stage Radau forward/residual/block-solve and augmented double-filter proof authority; no runtime or trajectory admission. |
 | 2026-12-09 | 5 | Bounded disconnected Radau support experiment with fixed Newton globalization, dense-path physical admission, gross conversion diagnostics, and fixed reference matrix; no controller or production authorization. |
+
+| 2026-12-09 | 6 | Isolated integrated implementation optimization of EXP-003 with unchanged physical and numerical acceptance; historical sources immutable, no default/controller activation. |
 
 ## Amendment record
 
@@ -1333,3 +1337,53 @@ X=(1000*dz*phi/M)^B and Tcap=Lf*Tf/(Lf+g*psi*X) for M>0; and saturation-ratio
 branches evaluated from projected W/I. Out-of-range onset or nonfinite arithmetic
 is typed, never silently replaced. Soil thermal/phase/conductivity bounds must
 be established from enthalpy extrema, with uncertainty reported separately.
+
+
+## Isolated implementation optimization: NG-RADAU-OPT-EXP-004
+
+Status: experimental only, 2026-12-09. One detached candidate in
+`20261209-native-ground-radau-optimization-001` implements the same equations,
+selected-side derivatives, fixed Newton/Radau algorithm, error filter and dense
+admission specified in EXP-002/003. All production authority remains v2.
+
+The candidate may replace generic five-tangent arithmetic with explicit analytic
+derivatives or physically sparse derivative blocks; use fixed arrays and typed
+receipt indices; share exact stage projection, vapor thresholds/modes and other
+constitutive operands; and retain immutable geometry/forcing caches. Validate
+cache owners and all dependencies before reuse. State-dependent quantities may
+be reused only for the identical evaluated coordinates/forcing or a proven
+state-independent physical branch. Trial pore/thermal guards remain fail-closed;
+sharing their calculation does not authorize their removal or delayed invalid
+arithmetic. Historical experimental crates may be test/comparison oracles, never
+runtime fallback. The new candidate owns one implementation per operation.
+
+No approximate transcendental, finite-difference production derivative,
+unchecked domain normalization, loosened residual/closure, new predictor or
+modified controller is authorized by implementation equivalence alone.
+Algebraic reorganizations need dimensional-tolerance and independent-derivative
+evidence; exact branch/equality/owner/receipt-inventory semantics stay binding.
+The initial guesses, correction/damping bounds and estimator factor remain
+EXP-003. This fixes a complete combined optimization envelope before timing.
+
+All candidate outputs, including nonadmission/error and attempted-work evidence,
+remain available. Rich diagnostic materialization may be outside an internal
+numeric core, but like-for-like complete-call measurement includes it and consumes
+all outputs. Separately measured core/prepared-call costs must declare omitted
+setup/materialization and cannot establish completed-day/whole-run feasibility.
+
+| Experimental invariant | Obligation |
+|---|---|
+| `INV-NATIVEGROUND-RADAU-OPT-001` | Optimized physical values, selected-side derivatives, conservation and branch ownership satisfy unchanged canonical physics and independent controls. |
+| `INV-NATIVEGROUND-RADAU-OPT-002` | All savings are measured with explicit workload boundaries; full support admission/estimator/error and actual work remain separate, and no historical fallback is reachable. |
+
+
+EXP-004 interval-product implementation equivalence: after the unchanged
+validity and literal-zero checks, compute all four represented corner products
+and reject any nonfinite corner before extrema. It is equivalent to take the
+raw finite minimum and maximum and apply one next_down/next_up respectively:
+those outward successor functions are monotone, including both signed zeros.
+This produces the same interval as rounding every finite corner first and then
+taking extrema. This is an implementation of the same certificate, not a second
+certificate or changed tolerance. Bind the optimization to bitwise comparison
+with the literal four-rounded-corner algorithm across sign classes, zero,
+subnormal, overflow and deterministic finite intervals.

@@ -1,0 +1,41 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/kernel)
+error: this function has too many arguments (9/7)
+   --> kernel/src/physics.rs:770:1
+    |
+770 | fn expand_receipts(inner: [D; 2], energy_in: [D; 2], energy_out: [D; 2], mass_in: [D; 2], mass_out: [D; 2], qlw: D, qsw: D, sensible: D, top: D) -> [D; 22] {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: items after a test module
+   --> kernel/src/physics.rs:625:1
+    |
+625 | mod cache_tests {
+    | ^^^^^^^^^^^^^^^
+...
+770 | fn expand_receipts(inner: [D; 2], energy_in: [D; 2], energy_out: [D; 2], mass_in: [D; 2], mass_out: [D; 2], qlw: D, qsw: D, sensible: D, top: D) -> [D; 22] {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+797 | fn expand_compact(c: [D; 14]) -> [D; 22] {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+801 | impl StageCore {
+    | ^^^^^^^^^^^^^^
+...
+813 | impl ForwardStage {
+    | ^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: could not compile `native-ground-radau-proof` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `native-ground-radau-proof` (lib test) due to 2 previous errors

@@ -1,0 +1,1 @@
+{"identities_unchanged": true, "cases": 44, "status": "PASS_VALUES_AND_SMOOTH_DERIVATIVES", "required_complementary_evidence": "Full independent selected-side Rust branch tests and exact tag assertions; this script cannot establish full derivative proof alone"}

@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype)
+    Finished `release` profile [optimized] target(s) in 4.32s

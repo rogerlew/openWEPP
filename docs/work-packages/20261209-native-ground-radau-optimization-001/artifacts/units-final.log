@@ -1,0 +1,3 @@
+{"argv": ["bash", "tools/release/check_sc_unit_compliance.sh", "--path", "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]}
+PASS: SC unit compliance lint found no findings
+{"exit": 0}

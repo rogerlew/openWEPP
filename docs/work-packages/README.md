@@ -8,6 +8,8 @@ are prospective. The catalog below is historical evidence. Links to records not
 carried into this baseline point to exact archived main `dfd0926b`; that archive
 does not imply inclusion of local uncommitted evidence.
 
+- [20261209 Integrated native ground Radau optimization](20261209-native-ground-radau-optimization-001/package.md): same-method optimization: 34.4% warm and 27.3% frozen CPU reduction with 13-case equivalence PASS; both ground-cost budgets still fail and daily/controller qualification remains open.
+
 - [20261209 Native ground Radau nonlinear support proof](20261209-native-ground-radau-support-001/package.md): executed isolated nonlinear proof: smooth protected outputs pass; local estimator admission and repeated-support cost fail. No daily/default advancement.
 
 - [20261209 Native ground Radau primitive proof](20261209-native-ground-radau-proof-001/package.md): completed isolated numerical proof; warm/frozen primitive cost fails the production budget hypothesis, so conditional nonlinear work was not run.

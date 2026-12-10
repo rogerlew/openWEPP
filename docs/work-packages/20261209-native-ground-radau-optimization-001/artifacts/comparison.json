@@ -1,0 +1,3211 @@
+{
+  "status": "NOT_QUALIFIED",
+  "cases": [
+    {
+      "case_id": "warm_1800",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.98000000013,
+          "max": 373440.4476489827
+        },
+        "litter_upper": {
+          "min": 37885.98000000013,
+          "max": 64207.1343395242
+        },
+        "soil_tf.0": {
+          "min": 7.850000000026398,
+          "max": 7.943648738010438
+        },
+        "soil_cap.0": {
+          "min": 7.8911498991471944,
+          "max": 7.9847986371312345
+        },
+        "soil_tf.1": {
+          "min": 8.837594033121263,
+          "max": 8.850000000011846
+        },
+        "soil_cap.1": {
+          "min": 8.87874393224206,
+          "max": 8.891149899132643
+        },
+        "soil_tf.2": {
+          "min": 9.843009623082821,
+          "max": 9.849999999997294
+        },
+        "soil_cap.2": {
+          "min": 9.884159522203618,
+          "max": 9.89114989911809
+        },
+        "vapor_lower.liquid": {
+          "min": -0.00810502285907584,
+          "max": -0.006652602733929038
+        },
+        "vapor_upper.liquid": {
+          "min": -0.0028887138148856704,
+          "max": -0.0017789089861813007
+        },
+        "vapor_lower.ice": {
+          "min": -0.009,
+          "max": -0.009
+        },
+        "vapor_upper.ice": {
+          "min": -0.0024706001648954236,
+          "max": -0.0011009188482012967
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "PASS",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.058051697541770864,
+            "spread": 3.069544618483633e-12,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0001298063610486455,
+            "spread": 7.520911671221597e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 1.213836230817833e-05,
+            "spread": 2.546585164964199e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 7.643268418178195e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 3.648176516435342e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.00012980636104387155,
+            "spread": 7.520926104120917e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.00012980636104387155,
+            "spread": 7.520926104120917e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "FALSE_REJECTION",
+        "eta": 12.01351447928016,
+        "actual_error_lower": 0.12034962858418938,
+        "actual_error_upper": 0.12034977871318231,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "warm_900",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.98000000013,
+          "max": 313024.9781191297
+        },
+        "litter_upper": {
+          "min": 37885.98000000013,
+          "max": 57851.91324070582
+        },
+        "soil_tf.0": {
+          "min": 7.850000000026398,
+          "max": 7.897410175156097
+        },
+        "soil_cap.0": {
+          "min": 7.8911498991471944,
+          "max": 7.938560074276893
+        },
+        "soil_tf.1": {
+          "min": 8.84341483872106,
+          "max": 8.850000000011846
+        },
+        "soil_cap.1": {
+          "min": 8.884564737841856,
+          "max": 8.891149899132643
+        },
+        "soil_tf.2": {
+          "min": 9.846509522913607,
+          "max": 9.849999999997294
+        },
+        "soil_cap.2": {
+          "min": 9.887659422034403,
+          "max": 9.89114989911809
+        },
+        "vapor_lower.liquid": {
+          "min": -0.00810502285907584,
+          "max": -0.007336476152823852
+        },
+        "vapor_upper.liquid": {
+          "min": -0.0028887138148856704,
+          "max": -0.0017792089690358307
+        },
+        "vapor_lower.ice": {
+          "min": -0.009,
+          "max": -0.009
+        },
+        "vapor_upper.ice": {
+          "min": -0.0024706001648954236,
+          "max": -0.0011012937446894522
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "FAIL",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.10556822755705753,
+            "spread": 2.9558577807620168e-12,
+            "budget": 0.1,
+            "status": "FAIL"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.00018011434749509725,
+            "spread": 7.522521494607304e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 3.2660584395216574e-05,
+            "spread": 2.546585164964199e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 1.970938114936871e-07,
+            "spread": 6.366462912410498e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 2.722742920013843e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.00018011434749096167,
+            "spread": 7.522531209058769e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.00018011434749096167,
+            "spread": 7.522531209058769e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "FALSE_REJECTION",
+        "eta": 13.428804114532674,
+        "actual_error_lower": 0.23138772055918852,
+        "actual_error_upper": 0.2313878996898594,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "warm_450",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.98000000013,
+          "max": 282813.61996721494
+        },
+        "litter_upper": {
+          "min": 37885.98000000013,
+          "max": 54674.14858524621
+        },
+        "soil_tf.0": {
+          "min": 7.850000000026398,
+          "max": 7.873487789993874
+        },
+        "soil_cap.0": {
+          "min": 7.8911498991471944,
+          "max": 7.91463768911467
+        },
+        "soil_tf.1": {
+          "min": 8.846609108605321,
+          "max": 8.850000000011846
+        },
+        "soil_cap.1": {
+          "min": 8.887759007726117,
+          "max": 8.891149899132643
+        },
+        "soil_tf.2": {
+          "min": 9.848256109171984,
+          "max": 9.849999999997294
+        },
+        "soil_cap.2": {
+          "min": 9.88940600829278,
+          "max": 9.89114989911809
+        },
+        "vapor_lower.liquid": {
+          "min": -0.00810502285907584,
+          "max": -0.007647481404166823
+        },
+        "vapor_upper.liquid": {
+          "min": -0.0028887138148856704,
+          "max": -0.0017793640384222353
+        },
+        "vapor_lower.ice": {
+          "min": -0.009,
+          "max": -0.009
+        },
+        "vapor_upper.ice": {
+          "min": -0.0024706001648954236,
+          "max": -0.0011014875380415297
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "FAIL",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.17394929848865104,
+            "spread": 6.0822458181064576e-12,
+            "budget": 0.1,
+            "status": "FAIL"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.00025102958943223896,
+            "spread": 7.38722194526531e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 6.142344926729493e-05,
+            "spread": 2.546585164964199e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 1.2152526096542715e-07,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 2.6790303309098817e-10,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.000251029588572968,
+            "spread": 7.387232353606166e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.000251029588572968,
+            "spread": 7.387232353606166e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "FALSE_REJECTION",
+        "eta": 14.984853670878351,
+        "actual_error_lower": 0.597163492997347,
+        "actual_error_upper": 0.5971689463442744,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "frozen_1800",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": -30484.739999999903,
+          "max": -18618.06208412462
+        },
+        "litter_upper": {
+          "min": -309510.2977076969,
+          "max": -222992.75585705735
+        },
+        "soil_tf.0": {
+          "min": -6.1500000000086175,
+          "max": -6.055262989390826
+        },
+        "soil_cap.0": {
+          "min": -6.108850100887821,
+          "max": -6.01411309027003
+        },
+        "soil_tf.1": {
+          "min": -5.161039583417164,
+          "max": -5.149999999991337
+        },
+        "soil_cap.1": {
+          "min": -5.119889684296368,
+          "max": -5.108850100870541
+        },
+        "soil_tf.2": {
+          "min": -4.155452531383048,
+          "max": -4.149999999989973
+        },
+        "soil_cap.2": {
+          "min": -4.114302632262252,
+          "max": -4.1088501008691765
+        },
+        "vapor_lower.liquid": {
+          "min": -0.004,
+          "max": -0.004
+        },
+        "vapor_upper.liquid": {
+          "min": -0.001800409410276104,
+          "max": -0.001267948063608889
+        },
+        "vapor_lower.ice": {
+          "min": -0.0036995364563496822,
+          "max": -0.0032455360661920157
+        },
+        "vapor_upper.ice": {
+          "min": -0.0019483065885408089,
+          "max": -0.0013802053675866016
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "PASS",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.06707700481638312,
+            "spread": 4.604316927725449e-12,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 9.062860291919606e-05,
+            "spread": 8.234251058780728e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 8.376492417028203e-06,
+            "spread": 2.864908310584724e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 2.019649601336937e-06,
+            "spread": 6.907452387849844e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 2.019649601336937e-06,
+            "spread": 6.907363570007874e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 2.6949294351652497e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 1.5828787169880343e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 1.5828788946237182e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 2.438463297949056e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 3.745200771732016e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 3.745200416460648e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 2.0196516441473022e-06,
+            "spread": 6.907452387849844e-11,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 2.0196516441473022e-06,
+            "spread": 6.907452387849844e-11,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 1.5833872879511546e-08,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 1.5833872879511546e-08,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 3.746739807297672e-08,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 3.746739807297672e-08,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 9.062860292052832e-05,
+            "spread": 8.234233295212334e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 9.062860292052832e-05,
+            "spread": 8.234233295212334e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 12.352023830386363,
+        "actual_error_lower": 1.0550429592389905,
+        "actual_error_upper": 1.0550430079714066,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "frozen_900",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": -30484.739999999903,
+          "max": -18618.06208412462
+        },
+        "litter_upper": {
+          "min": -264292.6294310776,
+          "max": -222992.75585705735
+        },
+        "soil_tf.0": {
+          "min": -6.1500000000086175,
+          "max": -6.102029421851398
+        },
+        "soil_cap.0": {
+          "min": -6.108850100887821,
+          "max": -6.060879522730602
+        },
+        "soil_tf.1": {
+          "min": -5.155854680378411,
+          "max": -5.149999999991337
+        },
+        "soil_cap.1": {
+          "min": -5.114704781257615,
+          "max": -5.108850100870541
+        },
+        "soil_tf.2": {
+          "min": -4.1527219243954505,
+          "max": -4.149999999989973
+        },
+        "soil_cap.2": {
+          "min": -4.111572025274654,
+          "max": -4.1088501008691765
+        },
+        "vapor_lower.liquid": {
+          "min": -0.004,
+          "max": -0.004
+        },
+        "vapor_upper.liquid": {
+          "min": -0.001800409410276104,
+          "max": -0.0012681293367320392
+        },
+        "vapor_lower.ice": {
+          "min": -0.0036995364563496822,
+          "max": -0.0034412197348251176
+        },
+        "vapor_upper.ice": {
+          "min": -0.0019483065885408089,
+          "max": -0.001380401601230082
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "FAIL",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.12214908862358698,
+            "spread": 4.661160346586257e-12,
+            "budget": 0.1,
+            "status": "FAIL"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.00011617801208563261,
+            "spread": 8.235350179575107e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 2.8389639226134022e-05,
+            "spread": 3.0240698833949864e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 6.780367826308975e-06,
+            "spread": 7.222400455475508e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 6.780367826308975e-06,
+            "spread": 7.222489273317478e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 1.8625127040650113e-07,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 1.0953146301062588e-07,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 1.0953146301062588e-07,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 1.838088792283088e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 2.8253808181943896e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 2.8253808181943896e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 6.78036986911934e-06,
+            "spread": 7.222400455475508e-11,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 6.78036986911934e-06,
+            "spread": 7.222400455475508e-11,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 1.0953654872025709e-07,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 1.0953654872025709e-07,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 2.8407711738509533e-09,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 2.8407711738509533e-09,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.00011617801208710365,
+            "spread": 8.235339077344861e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.00011617801208710365,
+            "spread": 8.235339077344861e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 13.18694279456824,
+        "actual_error_lower": 1.811738042962753,
+        "actual_error_upper": 1.8117380917176027,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "frozen_450",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": -30484.739999999903,
+          "max": -18618.06208412462
+        },
+        "litter_upper": {
+          "min": -241681.23146093966,
+          "max": -222992.75585705735
+        },
+        "soil_tf.0": {
+          "min": -6.1500000000086175,
+          "max": -6.126219051167823
+        },
+        "soil_cap.0": {
+          "min": -6.108850100887821,
+          "max": -6.085069152047026
+        },
+        "soil_tf.1": {
+          "min": -5.153013339519816,
+          "max": -5.149999999991337
+        },
+        "soil_cap.1": {
+          "min": -5.11186344039902,
+          "max": -5.108850100870541
+        },
+        "soil_tf.2": {
+          "min": -4.15135976096451,
+          "max": -4.149999999989973
+        },
+        "soil_cap.2": {
+          "min": -4.110209861843714,
+          "max": -4.1088501008691765
+        },
+        "vapor_lower.liquid": {
+          "min": -0.004,
+          "max": -0.004
+        },
+        "vapor_upper.liquid": {
+          "min": -0.001800409410276104,
+          "max": -0.0012682231084150575
+        },
+        "vapor_lower.ice": {
+          "min": -0.0036995364563496822,
+          "max": -0.003531017690641281
+        },
+        "vapor_upper.ice": {
+          "min": -0.0019483065885408089,
+          "max": -0.001380503111198716
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "FAIL",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.20186027650566984,
+            "spread": 7.275957614183426e-12,
+            "budget": 0.1,
+            "status": "FAIL"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0001519647052431461,
+            "spread": 8.086730174383661e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 5.70787037190712e-05,
+            "spread": 2.7057467377744615e-10,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 1.3565879626753485e-05,
+            "spread": 6.430767029996787e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 1.3565879626753485e-05,
+            "spread": 6.430767029996787e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 1.08342362636904e-07,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 6.37578612128209e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 6.375785943646406e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 1.724060894048307e-10,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 2.651177055668086e-10,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 2.651177055668086e-10,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 1.356588166956385e-05,
+            "spread": 6.430767029996787e-11,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 1.356588166956385e-05,
+            "spread": 6.430767029996787e-11,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 6.37629469224521e-08,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 6.37629469224521e-08,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 2.8050806122337235e-10,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 2.8050806122337235e-10,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.00015196470506743942,
+            "spread": 8.086722125266732e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.00015196470506743942,
+            "spread": 8.086722125266732e-10,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 14.39903064701419,
+        "actual_error_lower": 2.903542837282804,
+        "actual_error_upper": 2.903542885089832,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "mixed_1800",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 106752.00000000001,
+          "max": 349102.83223666984
+        },
+        "litter_upper": {
+          "min": -160128.0,
+          "max": 81321.06970755366
+        },
+        "soil_tf.0": {
+          "min": -5.149999999991337,
+          "max": -4.685846192120948
+        },
+        "soil_cap.0": {
+          "min": -5.108850100870541,
+          "max": -4.644696293000152
+        },
+        "soil_tf.1": {
+          "min": -3.1647872258412235,
+          "max": -3.1500000000045247
+        },
+        "soil_cap.1": {
+          "min": -3.123637326720427,
+          "max": -3.1088501008837284
+        },
+        "soil_tf.2": {
+          "min": -1.15374680371076,
+          "max": -1.1499999999938382
+        },
+        "soil_cap.2": {
+          "min": -1.1125969045899637,
+          "max": -1.1088501008730418
+        },
+        "vapor_lower.liquid": {
+          "min": -0.0037480873374318366,
+          "max": -0.0017139980560941016
+        },
+        "vapor_upper.liquid": {
+          "min": -0.00023939657690263657,
+          "max": 0.005088252207298614
+        },
+        "vapor_lower.ice": {
+          "min": -0.004,
+          "max": -0.003640929133772545
+        },
+        "vapor_upper.ice": {
+          "min": -0.00023976107138662384,
+          "max": 0.006276895041790595
+        }
+      },
+      "physical_admission": "InteriorPhaseTransitionUnsupported",
+      "protected": {
+        "status": "FAIL",
+        "scope": "ENDPOINT_AND_VAPOR_ONLY_GROSS_NOT_QUALIFIED",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 1.9718135126575476,
+            "spread": 4.961862032359932e-10,
+            "budget": 0.1,
+            "status": "FAIL"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.002703125087278657,
+            "spread": 1.483366108834261e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 0.002119247681150682,
+            "spread": 4.063394953846e-08,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0007011161319327996,
+            "spread": 1.3446793900584453e-08,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0007011161319336878,
+            "spread": 1.3446793900584453e-08,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 2.251759110549756e-05,
+            "spread": 1.0982148523908108e-09,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 2.4237835642537675e-05,
+            "spread": 1.182122844056721e-09,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 2.423783564609039e-05,
+            "spread": 1.182122844056721e-09,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 4.633704975276487e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 3.501930478932991e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 3.501930478932991e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0019063575380997004,
+            "spread": 1.1805194454058907e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0019063575380997004,
+            "spread": 1.1805194454058907e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0007967675491797868,
+            "spread": 3.0284665534781145e-08,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0007967675491797868,
+            "spread": 3.0284665534781145e-08,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 6138.617492639147,
+        "actual_error_lower": 98.7166076824951,
+        "actual_error_upper": 98.72744261619401,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": false,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "litter_phase_crossing",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": -1000.0,
+          "max": 351092.1431213931
+        },
+        "litter_upper": {
+          "min": -267880.0,
+          "max": 82734.1149991579
+        },
+        "soil_tf.0": {
+          "min": 0.8500000000009322,
+          "max": 1.202157380885751
+        },
+        "soil_cap.0": {
+          "min": 0.8911498991217286,
+          "max": 1.2433072800065474
+        },
+        "soil_tf.1": {
+          "min": 1.8406021611650658,
+          "max": 1.8499999999863803
+        },
+        "soil_cap.1": {
+          "min": 1.8817520602858622,
+          "max": 1.8911498991071767
+        },
+        "soil_tf.2": {
+          "min": 2.843015471035528,
+          "max": 2.8499999999718284
+        },
+        "soil_cap.2": {
+          "min": 2.8841653701563246,
+          "max": 2.8911498990926248
+        },
+        "vapor_lower.liquid": {
+          "min": -0.004,
+          "max": -0.001673639869806216
+        },
+        "vapor_upper.liquid": {
+          "min": -0.00029746582770797097,
+          "max": 0.005212742830556236
+        },
+        "vapor_lower.ice": {
+          "min": -0.004,
+          "max": -0.0030628425468589198
+        },
+        "vapor_upper.ice": {
+          "min": -0.0003054804746216353,
+          "max": 0.00643840807411598
+        }
+      },
+      "physical_admission": "InteriorPhaseTransitionUnsupported",
+      "protected": {
+        "status": "FAIL",
+        "scope": "ENDPOINT_AND_VAPOR_ONLY_GROSS_NOT_QUALIFIED",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 2.866275623559943,
+            "spread": 1.6140120351337828e-08,
+            "budget": 0.1,
+            "status": "FAIL"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.004430539934757727,
+            "spread": 2.148200142437773e-06,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 0.0042168840157614795,
+            "spread": 7.905873644631356e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 9.161451447425861e-05,
+            "spread": 1.4515535440295935e-08,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 3.5532758602130343e-07,
+            "spread": 6.366462912410498e-11,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.002231686809495069,
+            "spread": 2.594749144960336e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.002231686809495069,
+            "spread": 2.594749144960336e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.00219885312526319,
+            "spread": 1.888725227611708e-06,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.00219885312526319,
+            "spread": 1.888725227611708e-06,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 4853.656000617397,
+        "actual_error_lower": 99.16828161872591,
+        "actual_error_upper": 99.26449411727278,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": false,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "soil_cap_onset_crossing",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.98000000013,
+          "max": 376152.34247332765
+        },
+        "litter_upper": {
+          "min": 37885.98000000013,
+          "max": 63823.26580409362
+        },
+        "soil_tf.0": {
+          "min": -0.04124989912071442,
+          "max": 0.24501116466183248
+        },
+        "soil_cap.0": {
+          "min": -9.999999991805453e-05,
+          "max": 0.28616106378262884
+        },
+        "soil_tf.1": {
+          "min": 0.843408503060914,
+          "max": 0.8500000000009322
+        },
+        "soil_cap.1": {
+          "min": 0.8845584021817103,
+          "max": 0.8911498991217286
+        },
+        "soil_tf.2": {
+          "min": 1.8430279502086933,
+          "max": 1.8499999999863803
+        },
+        "soil_cap.2": {
+          "min": 1.8841778493294896,
+          "max": 1.8911498991071767
+        },
+        "vapor_lower.liquid": {
+          "min": -0.00810502285907584,
+          "max": -0.006628760965548489
+        },
+        "vapor_upper.liquid": {
+          "min": -0.0028887138148856704,
+          "max": -0.00182634471113756
+        },
+        "vapor_lower.ice": {
+          "min": -0.009,
+          "max": -0.009
+        },
+        "vapor_upper.ice": {
+          "min": -0.0024706001648954236,
+          "max": -0.0011601703236735414
+        }
+      },
+      "physical_admission": "DenseAdmissionRejected",
+      "protected": {
+        "status": "PASS",
+        "scope": "ENDPOINT_AND_VAPOR_ONLY_GROSS_NOT_QUALIFIED",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.05566692620629965,
+            "spread": 1.1898617913175258e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.00036728258030105376,
+            "spread": 3.1994354054987184e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 0.006548335397042138,
+            "spread": 8.520619303453714e-06,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 0.0003495884487847434,
+            "spread": 4.297362465877086e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 2.633233179949457e-06,
+            "spread": 2.864908310584724e-09,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0003672825801474544,
+            "spread": 3.1994353916209306e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0003672825801474544,
+            "spread": 3.1994353916209306e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 16.90016138471967,
+        "actual_error_lower": 2.187770432941758,
+        "actual_error_upper": 2.193510628395266,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": false,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "soil_freezing_conductivity_crossing",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.98000000013,
+          "max": 376222.5288678642
+        },
+        "litter_upper": {
+          "min": 37885.98000000013,
+          "max": 63836.10556542297
+        },
+        "soil_tf.0": {
+          "min": -0.00010000000600030035,
+          "max": 0.308503916349423
+        },
+        "soil_cap.0": {
+          "min": 0.04104989911479606,
+          "max": 0.34965381547021934
+        },
+        "soil_tf.1": {
+          "min": 0.8446826115056183,
+          "max": 0.8500000000009322
+        },
+        "soil_cap.1": {
+          "min": 0.8858325106264147,
+          "max": 0.8911498991217286
+        },
+        "soil_tf.2": {
+          "min": 1.8430309762521802,
+          "max": 1.8499999999863803
+        },
+        "soil_cap.2": {
+          "min": 1.8841808753729765,
+          "max": 1.8911498991071767
+        },
+        "vapor_lower.liquid": {
+          "min": -0.00810502285907584,
+          "max": -0.0066278590857929785
+        },
+        "vapor_upper.liquid": {
+          "min": -0.0028887138148856704,
+          "max": -0.0018308907201903162
+        },
+        "vapor_lower.ice": {
+          "min": -0.009,
+          "max": -0.009
+        },
+        "vapor_upper.ice": {
+          "min": -0.0024706001648954236,
+          "max": -0.0011658454992538956
+        }
+      },
+      "physical_admission": "DenseAdmissionRejected",
+      "protected": {
+        "status": "PASS",
+        "scope": "ENDPOINT_AND_VAPOR_ONLY_GROSS_NOT_QUALIFIED",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.05559506798664415,
+            "spread": 9.162653213934391e-08,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0001229738941371794,
+            "spread": 2.307073279084193e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 9.1215866859784e-07,
+            "spread": 6.560003384947777e-06,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 1.8389566776022548e-06,
+            "spread": 4.271896614227444e-07,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 9.751812513059122e-08,
+            "spread": 3.6925484891980886e-09,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0001229738941396219,
+            "spread": 2.3070732430019447e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0001229738941396219,
+            "spread": 2.3070732430019447e-07,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "FALSE_REJECTION",
+        "eta": 16.20063859277432,
+        "actual_error_lower": 0.11482284721332148,
+        "actual_error_upper": 0.11486883926380664,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": false,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "vapor_zero",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 229105.3442670096,
+          "max": 238045.98000000013
+        },
+        "litter_upper": {
+          "min": 28945.344267009612,
+          "max": 37885.98000000013
+        },
+        "soil_tf.0": {
+          "min": 7.829148572218969,
+          "max": 7.850239584732321
+        },
+        "soil_cap.0": {
+          "min": 7.8702984713397655,
+          "max": 7.891389483853118
+        },
+        "soil_tf.1": {
+          "min": 8.836028272808676,
+          "max": 8.850000000011846
+        },
+        "soil_cap.1": {
+          "min": 8.877178171929472,
+          "max": 8.891149899132643
+        },
+        "soil_tf.2": {
+          "min": 9.843006021765746,
+          "max": 9.849999999997294
+        },
+        "soil_cap.2": {
+          "min": 9.884155920886542,
+          "max": 9.89114989911809
+        },
+        "vapor_lower.liquid": {
+          "min": -9.500511856950838e-05,
+          "max": 0.0
+        },
+        "vapor_upper.liquid": {
+          "min": 0.00456757351556041,
+          "max": 0.005216309044190169
+        },
+        "vapor_lower.ice": {
+          "min": -0.0008949771409241601,
+          "max": -0.0008949771409241601
+        },
+        "vapor_upper.ice": {
+          "min": 0.004850880640832266,
+          "max": 0.0056344226941804154
+        }
+      },
+      "physical_admission": "DenseAdmissionUnresolved",
+      "protected": {
+        "status": "PASS",
+        "scope": "ENDPOINT_AND_VAPOR_ONLY_GROSS_NOT_QUALIFIED",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.07429246104305776,
+            "spread": 2.2737367544323206e-13,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 6.262818874347431e-05,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 1.192006493511144e-08,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 3.161915174132446e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_REJECTION",
+        "eta": 22.94333450787931,
+        "actual_error_lower": 1.6693746493959152,
+        "actual_error_upper": 1.6693746612457872,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": false,
+      "status": "NOT_QUALIFIED"
+    },
+    {
+      "case_id": "forcing_jump_left",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.97999999713,
+          "max": 238045.98000000013
+        },
+        "litter_upper": {
+          "min": 37885.97999999713,
+          "max": 37885.98000000013
+        },
+        "soil_tf.0": {
+          "min": 6.849999999977285,
+          "max": 6.849999999977285
+        },
+        "soil_cap.0": {
+          "min": 6.891149899098082,
+          "max": 6.891149899098082
+        },
+        "soil_tf.1": {
+          "min": 6.849999999977285,
+          "max": 6.849999999977285
+        },
+        "soil_cap.1": {
+          "min": 6.891149899098082,
+          "max": 6.891149899098082
+        },
+        "soil_tf.2": {
+          "min": 6.849999999977285,
+          "max": 6.849999999977285
+        },
+        "soil_cap.2": {
+          "min": 6.891149899098082,
+          "max": 6.891149899098082
+        },
+        "vapor_lower.liquid": {
+          "min": -0.0026081545220951238,
+          "max": -0.0026081545220950847
+        },
+        "vapor_upper.liquid": {
+          "min": 0.0026081545220948163,
+          "max": 0.0026081545220950843
+        },
+        "vapor_lower.ice": {
+          "min": -0.0035031316630192446,
+          "max": -0.0035031316630192446
+        },
+        "vapor_upper.ice": {
+          "min": 0.003026268172085058,
+          "max": 0.003026268172085331
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "PASS",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 5.684341886080801e-13,
+            "spread": 1.1368683772161603e-13,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 2.2737367544323206e-11,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 2.2737367544323206e-11,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 2.2737367544323206e-11,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_ADMISSION",
+        "eta": 0.0,
+        "actual_error_lower": 6.435823462054199e-08,
+        "actual_error_upper": 6.493075239325127e-08,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "PASS"
+    },
+    {
+      "case_id": "forcing_jump_right",
+      "execution": "EXECUTED",
+      "sampled_reference_events": {
+        "litter_lower": {
+          "min": 238045.97999999713,
+          "max": 239060.41367811195
+        },
+        "litter_upper": {
+          "min": 37885.97999999713,
+          "max": 38900.413678111945
+        },
+        "soil_tf.0": {
+          "min": 6.849999999977285,
+          "max": 6.852541896051321
+        },
+        "soil_cap.0": {
+          "min": 6.891149899098082,
+          "max": 6.893691795172117
+        },
+        "soil_tf.1": {
+          "min": 6.849999999977285,
+          "max": 6.850016777389669
+        },
+        "soil_cap.1": {
+          "min": 6.891149899098082,
+          "max": 6.8911666765104655
+        },
+        "soil_tf.2": {
+          "min": 6.849999999977285,
+          "max": 6.850000018567357
+        },
+        "soil_cap.2": {
+          "min": 6.891149899098082,
+          "max": 6.891149917688153
+        },
+        "vapor_lower.liquid": {
+          "min": -0.0026081545220951238,
+          "max": -0.002596767052909704
+        },
+        "vapor_upper.liquid": {
+          "min": 0.0026081545220948163,
+          "max": 0.00268591302556275
+        },
+        "vapor_lower.ice": {
+          "min": -0.0035031316630192446,
+          "max": -0.0035031316630192446
+        },
+        "vapor_upper.ice": {
+          "min": 0.003026268172085058,
+          "max": 0.0031210661430873007
+        }
+      },
+      "physical_admission": "Admitted",
+      "protected": {
+        "status": "PASS",
+        "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+        "fields": {
+          "state.0.temperature_k": {
+            "error": 0.013793756154313996,
+            "spread": 5.684341886080802e-14,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.0.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.temperature_k": {
+            "error": 1.1668191689295782e-05,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.1.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.temperature_k": {
+            "error": 7.436312898789765e-09,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.2.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.temperature_k": {
+            "error": 1.369357960356865e-10,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.liquid_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "state.3.ice_kg_m2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 0.1,
+            "status": "PASS"
+          },
+          "melt.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.0": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.1": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.2": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "melt.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "freeze.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_phase.3": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.liquid_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.liquid": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_in": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "ledger.ice_out": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          },
+          "net_vapor.ice": {
+            "error": 0.0,
+            "spread": 0.0,
+            "budget": 1.0,
+            "status": "PASS"
+          }
+        }
+      },
+      "local_estimator": {
+        "classification": "TRUE_ADMISSION",
+        "eta": 0.49179220301587073,
+        "actual_error_lower": 0.44610781623633144,
+        "actual_error_upper": 0.44610781644202624,
+        "scope": "conserved and passive endpoint only; no gross phase controller qualification"
+      },
+      "gross_available": true,
+      "status": "PASS"
+    }
+  ],
+  "forcing_chain": {
+    "protected": {
+      "status": "PASS",
+      "scope": "ALL_PROTECTED_SUPPORT_OUTPUTS",
+      "fields": {
+        "state.0.temperature_k": {
+          "error": 0.013793756154313996,
+          "spread": 5.684341886080802e-14,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.0.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.0.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.1.temperature_k": {
+          "error": 1.1668191689295782e-05,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.1.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.1.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.2.temperature_k": {
+          "error": 7.436312898789765e-09,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.2.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.2.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.3.temperature_k": {
+          "error": 1.369357960356865e-10,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.3.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "state.3.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "status": "PASS"
+        },
+        "melt.0": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "freeze.0": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "net_phase.0": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "melt.1": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "freeze.1": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "net_phase.1": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "melt.2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "freeze.2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "net_phase.2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "melt.3": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "freeze.3": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "net_phase.3": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "ledger.liquid_in": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "ledger.liquid_out": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "net_vapor.liquid": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "ledger.ice_in": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "ledger.ice_out": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        },
+        "net_vapor.ice": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "status": "PASS"
+        }
+      }
+    },
+    "closure": {
+      "status": "PASS",
+      "checks": {
+        "litter_mass": {
+          "residual": 0.0,
+          "limit": 1.3e-08,
+          "normalized": 0.0
+        },
+        "litter_energy": {
+          "residual": 1.2648229130718391e-09,
+          "limit": 0.005121919600000016,
+          "normalized": 2.469431408239667e-07
+        },
+        "soil_energy.0": {
+          "residual": 1.337050470340273e-09,
+          "limit": 0.1600782862845161,
+          "normalized": 8.35247866137109e-09
+        },
+        "soil_energy.1": {
+          "residual": -4.867671456881828e-09,
+          "limit": 0.32013577078278027,
+          "normalized": 1.5205022059795556e-08
+        },
+        "soil_energy.2": {
+          "residual": -9.097883477832136e-09,
+          "limit": 0.6402702802908294,
+          "normalized": 1.4209442102637674e-08
+        },
+        "top_face": {
+          "residual": 0.0,
+          "limit": 1.0966284515979883e-05,
+          "normalized": 0.0
+        },
+        "face.0": {
+          "residual": 0.0,
+          "limit": 1.130782780144278e-06,
+          "normalized": 0.0
+        },
+        "face.1": {
+          "residual": 0.0,
+          "limit": 1.0002908291252102e-06,
+          "normalized": 0.0
+        },
+        "phase_liquid.0": {
+          "residual": 0.0,
+          "limit": 1.3e-08,
+          "normalized": 0.0
+        },
+        "phase_ice.0": {
+          "residual": 0.0,
+          "limit": 1e-09,
+          "normalized": 0.0
+        },
+        "phase_liquid.1": {
+          "residual": 0.0,
+          "limit": 4.01e-07,
+          "normalized": 0.0
+        },
+        "phase_ice.1": {
+          "residual": 0.0,
+          "limit": 1e-09,
+          "normalized": 0.0
+        },
+        "phase_liquid.2": {
+          "residual": 0.0,
+          "limit": 8.009999999999999e-07,
+          "normalized": 0.0
+        },
+        "phase_ice.2": {
+          "residual": 0.0,
+          "limit": 1e-09,
+          "normalized": 0.0
+        },
+        "phase_liquid.3": {
+          "residual": 0.0,
+          "limit": 1.601e-06,
+          "normalized": 0.0
+        },
+        "phase_ice.3": {
+          "residual": 0.0,
+          "limit": 1e-09,
+          "normalized": 0.0
+        },
+        "system_energy": {
+          "residual": -1.1363681551301852e-08,
+          "limit": 1.1256032569581258,
+          "normalized": 1.0095636700635984e-08
+        }
+      }
+    },
+    "status": "PASS"
+  },
+  "sampled_transition_coverage": {
+    "litter_phase_crossing": {
+      "status": "SAMPLED_CROSSING",
+      "crossings": [
+        "litter_lower",
+        "litter_upper"
+      ],
+      "departures": [],
+      "scope": "sampled independent RK stages/endpoints, not exact event localization"
+    },
+    "soil_cap_onset_crossing": {
+      "status": "SAMPLED_CROSSING",
+      "crossings": [
+        "soil_cap.0"
+      ],
+      "departures": [],
+      "scope": "sampled independent RK stages/endpoints, not exact event localization"
+    },
+    "soil_freezing_conductivity_crossing": {
+      "status": "SAMPLED_CROSSING",
+      "crossings": [
+        "soil_tf.0"
+      ],
+      "departures": [],
+      "scope": "sampled independent RK stages/endpoints, not exact event localization"
+    },
+    "vapor_zero": {
+      "status": "SAMPLED_BOUNDARY_DEPARTURE",
+      "crossings": [],
+      "departures": [
+        "vapor_lower.liquid"
+      ],
+      "scope": "sampled independent RK stages/endpoints, not exact event localization"
+    }
+  },
+  "false_admissions": [],
+  "scope": "fixed-support witnesses only; no adaptive day/controller or production qualification"
+}

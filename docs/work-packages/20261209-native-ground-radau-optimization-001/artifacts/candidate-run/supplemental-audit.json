@@ -1,0 +1,1087 @@
+{
+  "status": "PASS",
+  "scope": "diagnostic integrity; scientific proof requires original comparison PASS too",
+  "raw_sha256": "dd223758284f7ce089e0548c4027f7891f5323a79cb332828b363adda4a72dcb",
+  "freeze_sha256": "78f8af5cb5c70236e0ca952d150c3ee719060e422aa0091e8f460d5ff12aa07b",
+  "cases": [
+    {
+      "case_id": "warm_1800",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -5.5740619186831475e-15,
+            5.5740619186831475e-15
+          ],
+          [
+            -2.6762711195784004e-09,
+            2.6762711195784004e-09
+          ],
+          [
+            -5.620295062921816e-08,
+            5.620295062921816e-08
+          ],
+          [
+            -1.2205026480780067e-07,
+            1.2205026480780067e-07
+          ],
+          [
+            -2.487008255168218e-07,
+            2.487008255168218e-07
+          ]
+        ],
+        "endpoint_closure": [
+          2.7200464103316335e-15,
+          -2.3283064365386963e-10,
+          4.3164618546143174e-09,
+          1.5752448234707117e-09,
+          7.477865437977016e-09
+        ],
+        "dense_residual_bound": [
+          2.79810896675059e-15,
+          4.232788342051208e-09,
+          7.601101970067248e-09,
+          4.402693321026163e-09,
+          3.288576522209041e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.005467432286784641,
+            0.0004499893487913546,
+            3.583788555643996e-06
+          ],
+          "soil_phase_kg_m2": [
+            0.002921267180688368,
+            0.000480861599131605,
+            7.659320383672272e-06
+          ],
+          "litter_temperature_k": 4.30716293188147,
+          "litter_phase_kg_m2": 0.029947673568775073
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 9,
+          "residual_assemblies": 5,
+          "nonlinear_factor_solves": 4,
+          "damping_candidates": 4,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "warm_900",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -4.966671391697174e-15,
+            4.966671391697174e-15
+          ],
+          [
+            -2.316729421164848e-09,
+            2.316729421164848e-09
+          ],
+          [
+            -5.6167118223030585e-08,
+            5.6167118223030585e-08
+          ],
+          [
+            -1.2203862153701865e-07,
+            1.2203862153701865e-07
+          ],
+          [
+            -2.4869070317517657e-07,
+            2.4869070317517657e-07
+          ]
+        ],
+        "endpoint_closure": [
+          2.6922908347160046e-15,
+          5.878973752260208e-09,
+          -2.4501787265762687e-09,
+          2.546585164964199e-09,
+          7.084054232109338e-09
+        ],
+        "dense_residual_bound": [
+          3.0279598273175168e-15,
+          6.201844371389598e-09,
+          2.757133188424632e-09,
+          1.3558008049585624e-08,
+          1.1109761999250622e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.0033457257310042276,
+            0.00011196371135589744,
+            5.389762804209723e-07
+          ],
+          "soil_phase_kg_m2": [
+            0.0017876323401739154,
+            0.00011964516367312885,
+            1.1519072475531113e-06
+          ],
+          "litter_temperature_k": 2.0266211088575665,
+          "litter_phase_kg_m2": 0.013762774627997321
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 9,
+          "residual_assemblies": 5,
+          "nonlinear_factor_solves": 4,
+          "damping_candidates": 4,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "warm_450",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -4.604221269869767e-15,
+            4.604221269869767e-15
+          ],
+          [
+            -2.1547726997609974e-09,
+            2.1547726997609974e-09
+          ],
+          [
+            -5.614967033054671e-08,
+            5.614967033054671e-08
+          ],
+          [
+            -1.2296448192812162e-07,
+            1.2296448192812162e-07
+          ],
+          [
+            -2.4868565103296185e-07,
+            2.4868565103296185e-07
+          ]
+        ],
+        "endpoint_closure": [
+          8.578554533400506e-13,
+          2.1866580937057734e-06,
+          3.728928277269006e-09,
+          6.760956239304505e-09,
+          6.925574780325405e-09
+        ],
+        "dense_residual_bound": [
+          1.17765823134941e-12,
+          3.0011874514457304e-06,
+          6.173053179736598e-09,
+          1.562757034889728e-08,
+          9.031474235143833e-09
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.001906510799317026,
+            2.763149905933026e-05,
+            7.438503751011615e-08
+          ],
+          "soil_phase_kg_m2": [
+            0.0010186550350398792,
+            2.9527202943271668e-05,
+            1.5897668771339628e-07
+          ],
+          "litter_temperature_k": 0.7457025890732574,
+          "litter_phase_kg_m2": 0.004510410046976611
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 7,
+          "residual_assemblies": 4,
+          "nonlinear_factor_solves": 3,
+          "damping_candidates": 3,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "frozen_1800",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -5.328581998528908e-15,
+            5.328581998528908e-15
+          ],
+          [
+            -4.822547070443982e-10,
+            4.822547070443982e-10
+          ],
+          [
+            -5.6866048731285544e-09,
+            5.6866048731285544e-09
+          ],
+          [
+            -1.6023079905560366e-08,
+            1.6023079905560366e-08
+          ],
+          [
+            -3.9633243280342e-08,
+            3.9633243280342e-08
+          ]
+        ],
+        "endpoint_closure": [
+          8.881784197001252e-16,
+          6.402842700481415e-09,
+          6.912159733474255e-09,
+          -6.6984284785576165e-09,
+          -1.2522832548711449e-08
+        ],
+        "dense_residual_bound": [
+          1.7312540290248535e-15,
+          1.0982830644934438e-08,
+          1.2024997886328492e-08,
+          1.2801081084035104e-08,
+          3.8907103316887515e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.007690185314114326,
+            0.0005652395407546871,
+            3.381789152624866e-06
+          ],
+          "soil_phase_kg_m2": [
+            0.004108891485649365,
+            0.0006040187177535586,
+            7.227604583196975e-06
+          ],
+          "litter_temperature_k": 3.065552042310072,
+          "litter_phase_kg_m2": 0.017872449683542194
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 9,
+          "residual_assemblies": 5,
+          "nonlinear_factor_solves": 4,
+          "damping_candidates": 4,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "frozen_900",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -4.830276915330441e-15,
+            4.830276915330441e-15
+          ],
+          [
+            -4.606022788385078e-10,
+            4.606022788385078e-10
+          ],
+          [
+            -5.642513057639392e-09,
+            5.642513057639392e-09
+          ],
+          [
+            -1.6009373191066685e-08,
+            1.6009373191066685e-08
+          ],
+          [
+            -3.962152611521845e-08,
+            3.962152611521845e-08
+          ]
+        ],
+        "endpoint_closure": [
+          -4.440892098500626e-16,
+          -2.0372681319713593e-09,
+          -2.6057023205794394e-09,
+          2.2100721253082156e-09,
+          3.125478542642668e-08
+        ],
+        "dense_residual_bound": [
+          5.299580219109146e-16,
+          2.1764208213426173e-09,
+          5.250512913335115e-09,
+          2.395893261564197e-09,
+          5.877990361113916e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.004434741150852029,
+            0.00013703966599705732,
+            5.281419927200754e-07
+          ],
+          "soil_phase_kg_m2": [
+            0.0023694968861609766,
+            0.00014644149492160617,
+            1.1287520643324489e-06
+          ],
+          "litter_temperature_k": 1.701300856883355,
+          "litter_phase_kg_m2": 0.010340283811345372
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 9,
+          "residual_assemblies": 5,
+          "nonlinear_factor_solves": 4,
+          "damping_candidates": 4,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "frozen_450",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -4.523156219005187e-15,
+            4.523156219005187e-15
+          ],
+          [
+            -4.490643958379917e-10,
+            4.490643958379917e-10
+          ],
+          [
+            -5.620906108838153e-09,
+            5.620906108838153e-09
+          ],
+          [
+            -1.6002940956839207e-08,
+            1.6002940956839207e-08
+          ],
+          [
+            -3.961567956890537e-08,
+            3.961567956890537e-08
+          ]
+        ],
+        "endpoint_closure": [
+          1.7656709427882333e-13,
+          3.816676326096058e-07,
+          6.5847416408360004e-09,
+          -4.406047082738951e-09,
+          2.1395862859208137e-09
+        ],
+        "dense_residual_bound": [
+          2.793403529322003e-13,
+          5.777781098004198e-07,
+          8.792000016910606e-09,
+          1.9373914028619765e-08,
+          6.568171784238075e-09
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.0024582868445197363,
+            3.338926932091064e-05,
+            7.388737566810722e-08
+          ],
+          "soil_phase_kg_m2": [
+            0.0013134708036478958,
+            3.5679994387896937e-05,
+            1.5791307823100318e-07
+          ],
+          "litter_temperature_k": 1.070037835623599,
+          "litter_phase_kg_m2": 0.007125999963968672
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 7,
+          "residual_assemblies": 4,
+          "nonlinear_factor_solves": 3,
+          "damping_candidates": 3,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "mixed_1800",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -3.3972824553529934e-15,
+            3.3972824553529934e-15
+          ],
+          [
+            -7.078775335122421e-09,
+            7.078775335122421e-09
+          ],
+          [
+            -8.450875874596972e-09,
+            8.450875874596972e-09
+          ],
+          [
+            -2.209740231091405e-08,
+            2.209740231091405e-08
+          ],
+          [
+            -7.011903731079818e-08,
+            7.011903731079818e-08
+          ]
+        ],
+        "endpoint_closure": [
+          0.0,
+          3.41970007866621e-09,
+          9.931682143360376e-10,
+          -1.7938873497769237e-08,
+          7.380003808066249e-08
+        ],
+        "dense_residual_bound": [
+          0.0,
+          5.242327461019158e-09,
+          7.84257281338796e-09,
+          3.758469802050968e-08,
+          1.5800225128259626e-07
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.030979212888786772,
+            0.0020229310209537352,
+            4.463223697552469e-05
+          ],
+          "soil_phase_kg_m2": [
+            0.016552296059398015,
+            0.002161717490161697,
+            9.538860820824783e-05
+          ],
+          "litter_temperature_k": 27.404200724227927,
+          "litter_phase_kg_m2": 0.19606237697891285
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 15,
+          "residual_assemblies": 8,
+          "nonlinear_factor_solves": 6,
+          "damping_candidates": 13,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "litter_phase_crossing",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -3.3972824553529934e-15,
+            3.3972824553529934e-15
+          ],
+          [
+            -9.268839127721402e-09,
+            9.268839127721402e-09
+          ],
+          [
+            -4.409957808694175e-08,
+            4.409957808694175e-08
+          ],
+          [
+            -8.910762717307589e-08,
+            8.910762717307589e-08
+          ],
+          [
+            -1.8093788295539136e-07,
+            1.8093788295539136e-07
+          ]
+        ],
+        "endpoint_closure": [
+          0.0,
+          -8.585629984736443e-10,
+          2.0354491425678134e-09,
+          5.883521225769073e-09,
+          -2.009892341447994e-08
+        ],
+        "dense_residual_bound": [
+          0.0,
+          3.550667315721512e-09,
+          6.199570634635165e-09,
+          1.5374297390735592e-08,
+          2.212917138422199e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.03683918371363953,
+            0.004151075741880258,
+            8.389550002676711e-05
+          ],
+          "soil_phase_kg_m2": [
+            0.019683297881187563,
+            0.004435867037116201,
+            0.00017930257421058278
+          ],
+          "litter_temperature_k": 34.59695275199717,
+          "litter_phase_kg_m2": 0.24689746961481315
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 25,
+          "residual_assemblies": 13,
+          "nonlinear_factor_solves": 8,
+          "damping_candidates": 20,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "soil_cap_onset_crossing",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -5.605911874039781e-15,
+            5.605911874039781e-15
+          ],
+          [
+            -2.673041487377779e-09,
+            2.673041487377779e-09
+          ],
+          [
+            -4.3456967206363884e-08,
+            4.3456967206363884e-08
+          ],
+          [
+            -8.771966578220597e-08,
+            8.771966578220597e-08
+          ],
+          [
+            -1.7817586250437326e-07,
+            1.7817586250437326e-07
+          ]
+        ],
+        "endpoint_closure": [
+          1.5198953207118393e-13,
+          2.698507159948349e-07,
+          5.180481821298599e-09,
+          -5.470610631164163e-09,
+          -1.5549630916211754e-08
+        ],
+        "dense_residual_bound": [
+          1.631056401052433e-13,
+          2.7832538762595505e-07,
+          9.78070602286607e-09,
+          8.393271855311468e-09,
+          3.184379693266237e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.06409835180232665,
+            0.0031103120692270035,
+            8.174636372098344e-05
+          ],
+          "soil_phase_kg_m2": [
+            0.03424796168193122,
+            0.0033237000818441657,
+            0.0001747094116233941
+          ],
+          "litter_temperature_k": 4.433725953034135,
+          "litter_phase_kg_m2": 0.03084327522593042
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 9,
+          "residual_assemblies": 5,
+          "nonlinear_factor_solves": 4,
+          "damping_candidates": 4,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "soil_freezing_conductivity_crossing",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ],
+          [
+            "Incoming",
+            "Incoming"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -5.6056557361671004e-15,
+            5.6056557361671004e-15
+          ],
+          [
+            -2.67306387146704e-09,
+            2.67306387146704e-09
+          ],
+          [
+            -4.349593840029595e-08,
+            4.349593840029595e-08
+          ],
+          [
+            -8.771668941703601e-08,
+            8.771668941703601e-08
+          ],
+          [
+            -1.7817587791282708e-07,
+            1.7817587791282708e-07
+          ]
+        ],
+        "endpoint_closure": [
+          -5.495603971894525e-15,
+          -2.0605511963367462e-08,
+          3.1986928661353886e-09,
+          -8.082679414656013e-09,
+          -1.7074853531084955e-08
+        ],
+        "dense_residual_bound": [
+          9.351894258990967e-15,
+          3.518198354868218e-08,
+          7.188646122813225e-09,
+          1.2012776551273419e-08,
+          3.2022768436945626e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.05973307965505467,
+            0.0017378853244594129,
+            6.0955082260443976e-05
+          ],
+          "soil_phase_kg_m2": [
+            0.0319155823144863,
+            0.0018571157705654499,
+            0.00013027400941681468
+          ],
+          "litter_temperature_k": 4.421197477341852,
+          "litter_phase_kg_m2": 0.030755031991035284
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 9,
+          "residual_assemblies": 5,
+          "nonlinear_factor_solves": 4,
+          "damping_candidates": 4,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "vapor_zero",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -2.2981616609740834e-15,
+            2.2981616609740834e-15
+          ],
+          [
+            -1.671601663402194e-09,
+            1.671601663402194e-09
+          ],
+          [
+            -5.614745117231054e-08,
+            5.614745117231054e-08
+          ],
+          [
+            -1.2204817808893281e-07,
+            1.2204817808893281e-07
+          ],
+          [
+            -2.4870083734959127e-07,
+            2.4870083734959127e-07
+          ]
+        ],
+        "endpoint_closure": [
+          0.0,
+          1.426172093488276e-05,
+          -3.079549060203135e-09,
+          7.816197467036545e-09,
+          -1.4786564861424267e-08
+        ],
+        "dense_residual_bound": [
+          0.0,
+          1.7882024394566542e-05,
+          6.975085398153169e-09,
+          8.510056659360998e-09,
+          1.6788419543445343e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            5.0704300421688544e-06,
+            9.447479541539564e-06,
+            7.943693868786542e-08
+          ],
+          "soil_phase_kg_m2": [
+            2.7091475663935645e-06,
+            1.0095639224150272e-05,
+            1.6977367784443927e-07
+          ],
+          "litter_temperature_k": 0.14156651568862452,
+          "litter_phase_kg_m2": 0.001273080177055976
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 5,
+          "residual_assemblies": 3,
+          "nonlinear_factor_solves": 2,
+          "damping_candidates": 2,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "forcing_jump_left",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -2.2981616609740834e-15,
+            2.2981616609740834e-15
+          ],
+          [
+            -8.89364955014575e-10,
+            8.89364955014575e-10
+          ],
+          [
+            -2.983065172657021e-08,
+            2.983065172657021e-08
+          ],
+          [
+            -5.966130345314043e-08,
+            5.966130345314043e-08
+          ],
+          [
+            -1.1932260690628085e-07,
+            1.1932260690628085e-07
+          ]
+        ],
+        "endpoint_closure": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dense_residual_bound": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "soil_phase_kg_m2": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "litter_temperature_k": 0.0,
+          "litter_phase_kg_m2": 0.0
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 1,
+          "residual_assemblies": 1,
+          "nonlinear_factor_solves": 0,
+          "damping_candidates": 0,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 0,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    },
+    {
+      "case_id": "forcing_jump_right",
+      "status": "PASS",
+      "diagnostics": {
+        "vapor_modes": [
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ],
+          [
+            "Deadband",
+            "Deadband"
+          ]
+        ],
+        "dense_construction_enclosure": [
+          [
+            -2.2981616609740834e-15,
+            2.2981616609740834e-15
+          ],
+          [
+            -1.711874751296233e-09,
+            1.711874751296233e-09
+          ],
+          [
+            -5.5443833613419844e-08,
+            5.5443833613419844e-08
+          ],
+          [
+            -1.1088407296333577e-07,
+            1.1088407296333577e-07
+          ],
+          [
+            -2.2176809028869378e-07,
+            2.2176809028869378e-07
+          ]
+        ],
+        "endpoint_closure": [
+          0.0,
+          1.2652776604227256e-09,
+          1.337050470340273e-09,
+          -4.867671456881828e-09,
+          -9.097883477832136e-09
+        ],
+        "dense_residual_bound": [
+          0.0,
+          1.749100420056493e-09,
+          5.852403006656459e-09,
+          6.183067002840659e-09,
+          1.93422256375593e-08
+        ],
+        "converted_indicators": {
+          "soil_temperature_k": [
+            1.416168606603702e-05,
+            8.911893310718489e-07,
+            4.777683341553421e-08
+          ],
+          "soil_phase_kg_m2": [
+            7.566635773052283e-06,
+            9.523308229833993e-07,
+            1.0210928138341513e-07
+          ],
+          "litter_temperature_k": 0.027423286417496286,
+          "litter_phase_kg_m2": 0.00024661228792712485
+        },
+        "estimator_available": true,
+        "work": {
+          "stage_evaluations": 5,
+          "residual_assemblies": 3,
+          "nonlinear_factor_solves": 2,
+          "damping_candidates": 2,
+          "filter_factorizations": 1,
+          "filter_solves": 2,
+          "filter_solve_upper_bound": 0,
+          "exceptional_soil_inversions": 2,
+          "soil_inverse_iterations": 0,
+          "vapor_mode_evaluations": 0
+        }
+      }
+    }
+  ]
+}

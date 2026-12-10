@@ -6,6 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
+| Native ground integrated Radau optimization | [integrated execution](20261209-native-ground-radau-optimization-001/package.md) | Verified implementation gains; warm/frozen cost budgets still fail. Estimator/controller qualification remains open; no default activation. |
 | Native ground Radau nonlinear support proof | [executed negative support proof](20261209-native-ground-radau-support-001/package.md) | Smooth 1800 s protected outputs pass, local estimator admission and projected daily cost fail; no daily/default advancement. |
 | Native ground Radau primitive proof | [completed negative cost proof](20261209-native-ground-radau-proof-001/package.md) | Numerical primitives and finite estimator witnesses pass; warm/frozen projected cost fails. Conditional nonlinear support not run; no default activation. |
 | Native ground work-budget numerical design | [reviewed conditional design](20261209-native-ground-work-budget-design-001/package.md) | Caloric-coordinate Radau candidate ready only for bounded primitive/residual/estimator proof; cost unestablished, no solver/default activation. |

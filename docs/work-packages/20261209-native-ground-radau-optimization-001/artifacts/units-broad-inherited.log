@@ -1,0 +1,46 @@
+{"argv": ["bash", "tools/release/check_sc_unit_compliance.sh"]}
+docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md:1: SCUNIT-E-009: registry symbol 'Base' for SC-GWBASEFLOW-001 is not declared in Variables and Units
+docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Base' for canonical symbol 'Base' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md:1: SCUNIT-E-011: registered alias 'hillslope_wat.Base:mm' for canonical symbol 'Base' is missing from Symbol Alias Map
+docs/specifications/science-contracts/contracts/SC-INFILE-CHANINP-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-CHANINP-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-CLIMATE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-CLIMATE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-FROST-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-FROST-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-GWCOEFF-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-GWCOEFF-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-DEPLETION-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-DEPLETION-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-FIXEDDATE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-FIXEDDATE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-LCWB-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-LCWB-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-PHOSPHORUS-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-PHOSPHORUS-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-PMETPARA-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-PMETPARA-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-SLOPE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-SLOPE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-SNOW-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-SNOW-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-TC-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-TC-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-TCR-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-TCR-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-CHANNEL-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-CHANNEL-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-IMPOUNDMENT-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-IMPOUNDMENT-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-STRUCTURE-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-STRUCTURE-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+docs/specifications/science-contracts/contracts/SC-INFILE-WEPPUI-001.md:1: SCUNIT-E-001: missing Variables and Units section
+docs/specifications/science-contracts/contracts/SC-INFILE-WEPPUI-001.md:1: SCUNIT-E-005: missing Symbol Alias Map section
+FAIL: 43 SC unit compliance finding(s)
+{"exit": 1}

@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+    Updating crates.io index
+     Locking 13 packages to latest compatible versions
+      Adding serde v1.0.228 (available: v1.0.230)
+      Adding serde_core v1.0.228 (available: v1.0.230)
+      Adding serde_derive v1.0.228 (available: v1.0.230)
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/prototype)
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/prototype)
+   Compiling radau-baseline-driver v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/baseline)
+    Finished `release` profile [optimized] target(s) in 4.39s

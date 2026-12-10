@@ -1,0 +1,1281 @@
+{
+  "cases": [
+    {
+      "case_id": "warm_1800",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.0,
+        "independent_residual": [
+          [
+            6.938893903907228e-17,
+            -3.7107383832335472e-09,
+            -2.9212969820946455e-09,
+            2.5124791136477143e-09,
+            2.2584799808100797e-08
+          ],
+          [
+            2.7200464103316335e-15,
+            -5.820766091346741e-11,
+            4.3146428652107716e-09,
+            1.5761543181724846e-09,
+            7.477865437977016e-09
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 9,
+        "residual_assemblies": 5,
+        "nonlinear_factor_solves": 4,
+        "damping_candidates": 4,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 2.7200464103316335e-15,
+            "limit": 1.9541763591816776e-08,
+            "normalized": 1.3919145002197594e-07
+          },
+          "litter_energy": {
+            "residual": -1.9281287677586079e-10,
+            "limit": 0.023367448693144808,
+            "normalized": 8.251344821928521e-09
+          },
+          "soil_energy.0": {
+            "residual": 4.3164618546143174e-09,
+            "limit": 0.16431950419015218,
+            "normalized": 2.626871274890937e-08
+          },
+          "soil_energy.1": {
+            "residual": 1.5752448234707117e-09,
+            "limit": 0.33579313140536277,
+            "normalized": 4.691116869716753e-09
+          },
+          "soil_energy.2": {
+            "residual": 7.477865437977016e-09,
+            "limit": 0.6869166800000005,
+            "normalized": 1.088613168918392e-08
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 0.0001598432416689516,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 0.00020614094848308193,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 0.00010969140536263639,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 2.7200464103316335e-15,
+            "limit": 1.9541763591816776e-08,
+            "normalized": 1.3919145002197594e-07
+          },
+          "phase_ice.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.1": {
+            "residual": 0.0,
+            "limit": 4.01e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.1": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.2": {
+            "residual": 0.0,
+            "limit": 8.009999999999999e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.2": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.3": {
+            "residual": 0.0,
+            "limit": 1.601e-06,
+            "normalized": 0.0
+          },
+          "phase_ice.3": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "system_energy": {
+            "residual": 1.3176759239286184e-08,
+            "limit": 1.2103937642886602,
+            "normalized": 1.088634098097e-08
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "warm_900",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 4.027100770826953e-05,
+        "independent_residual": [
+          [
+            2.983724378680108e-16,
+            3.128661774098873e-10,
+            2.7284841053187847e-10,
+            -9.787527233129367e-09,
+            3.578406904125586e-09
+          ],
+          [
+            2.6922908347160046e-15,
+            5.8353180065751076e-09,
+            -2.4501787265762687e-09,
+            2.5470399123150855e-09,
+            7.084054232109338e-09
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 9,
+        "residual_assemblies": 5,
+        "nonlinear_factor_solves": 4,
+        "damping_candidates": 4,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 2.6922908347160046e-15,
+            "limit": 1.6301747663354185e-08,
+            "normalized": 1.6515350932392297e-07
+          },
+          "litter_energy": {
+            "residual": 5.858055374119431e-09,
+            "limit": 0.014152470228519242,
+            "normalized": 4.139245855691408e-07
+          },
+          "soil_energy.0": {
+            "residual": -2.4501787265762687e-09,
+            "limit": 0.16413968587464317,
+            "normalized": 1.4927399876027057e-08
+          },
+          "soil_energy.1": {
+            "residual": 2.546585164964199e-09,
+            "limit": 0.33573871268778605,
+            "normalized": 7.585020936600624e-09
+          },
+          "soil_energy.2": {
+            "residual": 7.084054232109338e-09,
+            "limit": 0.6869166800000004,
+            "normalized": 1.031282896218117e-08
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 7.969904129611869e-05,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 0.00010646683334697673,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 5.527268778591615e-05,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 2.6922908347160046e-15,
+            "limit": 1.6301747663354185e-08,
+            "normalized": 1.6515350932392297e-07
+          },
+          "phase_ice.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.1": {
+            "residual": 0.0,
+            "limit": 4.01e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.1": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.2": {
+            "residual": 0.0,
+            "limit": 8.009999999999999e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.2": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.3": {
+            "residual": 0.0,
+            "limit": 1.601e-06,
+            "normalized": 0.0
+          },
+          "phase_ice.3": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "system_energy": {
+            "residual": 1.30385160446167e-08,
+            "limit": 1.2009445487909487,
+            "normalized": 1.0856884323046579e-08
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "warm_450",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 8.970237334733302e-05,
+        "independent_residual": [
+          [
+            -2.842691360083194e-13,
+            -7.240305421873927e-07,
+            -2.1725554688600823e-09,
+            7.880828434281284e-09,
+            -1.8719106265052687e-09
+          ],
+          [
+            8.578554533400506e-13,
+            2.186643541790545e-06,
+            3.728928277269006e-09,
+            6.761638360330835e-09,
+            6.925574780325405e-09
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 7,
+        "residual_assemblies": 4,
+        "nonlinear_factor_solves": 3,
+        "damping_candidates": 3,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 8.578554533400506e-13,
+            "limit": 1.4682446933624715e-08,
+            "normalized": 5.8427281039609954e-05
+          },
+          "litter_energy": {
+            "residual": 2.186639449064387e-06,
+            "limit": 0.009546992452581797,
+            "normalized": 0.00022903961220510372
+          },
+          "soil_energy.0": {
+            "residual": 3.728928277269006e-09,
+            "limit": 0.16404658297203215,
+            "normalized": 2.273091099925404e-08
+          },
+          "soil_energy.1": {
+            "residual": 6.760956239304505e-09,
+            "limit": 0.3357115554055417,
+            "normalized": 2.0139182373800706e-08
+          },
+          "soil_energy.2": {
+            "residual": 6.925574780325405e-09,
+            "limit": 0.6869166800000004,
+            "normalized": 1.0082117645367705e-08
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 3.858636521740444e-05,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 5.447660681461349e-05,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 2.8115405541498892e-05,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 8.578554533400506e-13,
+            "limit": 1.4682446933624715e-08,
+            "normalized": 5.8427281039609954e-05
+          },
+          "phase_ice.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.1": {
+            "residual": 0.0,
+            "limit": 4.01e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.1": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.2": {
+            "residual": 0.0,
+            "limit": 8.009999999999999e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.2": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.3": {
+            "residual": 0.0,
+            "limit": 1.601e-06,
+            "normalized": 0.0
+          },
+          "phase_ice.3": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "system_energy": {
+            "residual": 2.204054908361286e-06,
+            "limit": 1.196218810830156,
+            "normalized": 1.842518181796279e-06
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "frozen_1800",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.00013783753559133973,
+        "independent_residual": [
+          [
+            7.494005416219807e-16,
+            4.216417437419295e-09,
+            4.544745024759322e-09,
+            -5.4237716540228575e-09,
+            2.3452685127267614e-08
+          ],
+          [
+            8.881784197001252e-16,
+            6.362824933603406e-09,
+            6.912159733474255e-09,
+            -6.699337973259389e-09,
+            -1.2522832548711449e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 9,
+        "residual_assemblies": 5,
+        "nonlinear_factor_solves": 4,
+        "damping_candidates": 4,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 8.881784197001252e-16,
+            "limit": 1.8311368245083202e-08,
+            "normalized": 4.8504208304511086e-08
+          },
+          "litter_energy": {
+            "residual": 6.408299668692052e-09,
+            "limit": 0.015387472651721223,
+            "normalized": 4.164621321341701e-07
+          },
+          "soil_energy.0": {
+            "residual": 6.912159733474255e-09,
+            "limit": 0.018218047178044375,
+            "normalized": 3.794127694325273e-07
+          },
+          "soil_energy.1": {
+            "residual": -6.6984284785576165e-09,
+            "limit": 0.04561724592999801,
+            "normalized": 1.468398265172934e-07
+          },
+          "soil_energy.2": {
+            "residual": -1.2522832548711449e-08,
+            "limit": 0.11288410904584227,
+            "normalized": 1.1093530041173398e-07
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 0.00021588705533741678,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 0.00024222341991477387,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 0.00012759554019731569,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_ice.0": {
+            "residual": 8.881784197001252e-16,
+            "limit": 1.8311368245083202e-08,
+            "normalized": 4.8504208304511086e-08
+          },
+          "phase_liquid.1": {
+            "residual": 4.4142467459096224e-12,
+            "limit": 1.1520922070001909e-07,
+            "normalized": 3.8315047346803996e-05
+          },
+          "phase_ice.1": {
+            "residual": -4.4142467459096224e-12,
+            "limit": 2.872432232473691e-07,
+            "normalized": 1.5367627114071708e-05
+          },
+          "phase_liquid.2": {
+            "residual": -6.988187806200585e-12,
+            "limit": 2.3905654625949076e-07,
+            "normalized": 2.9232363286195296e-05
+          },
+          "phase_ice.2": {
+            "residual": 6.991740519879386e-12,
+            "limit": 5.630733080442677e-07,
+            "normalized": 1.241710523300051e-05
+          },
+          "phase_liquid.3": {
+            "residual": -1.7056578371921205e-11,
+            "limit": 5.039841256301247e-07,
+            "normalized": 3.384348336486906e-05
+          },
+          "phase_ice.3": {
+            "residual": 1.7060131085600005e-11,
+            "limit": 1.0981834991521494e-06,
+            "normalized": 1.5534863798965516e-05
+          },
+          "system_energy": {
+            "residual": -5.900801625102758e-09,
+            "limit": 0.1921038748056059,
+            "normalized": 3.0716723601092945e-08
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "frozen_900",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.00013035629451827287,
+        "independent_residual": [
+          [
+            7.632783294297951e-17,
+            1.3096723705530167e-10,
+            -2.3501343093812466e-09,
+            -1.659827830735594e-10,
+            2.446677171974443e-08
+          ],
+          [
+            -4.440892098500626e-16,
+            -2.042725100181997e-09,
+            -2.6066118152812123e-09,
+            2.2091626306064427e-09,
+            3.125478542642668e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 9,
+        "residual_assemblies": 5,
+        "nonlinear_factor_solves": 4,
+        "damping_candidates": 4,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": -4.440892098500626e-16,
+            "limit": 1.567256460028799e-08,
+            "normalized": 2.8335452504174227e-08
+          },
+          "litter_energy": {
+            "residual": -2.029992174357176e-09,
+            "limit": 0.007917972107848073,
+            "normalized": 2.5637778798754596e-07
+          },
+          "soil_energy.0": {
+            "residual": -2.6057023205794394e-09,
+            "limit": 0.017992404629772345,
+            "normalized": 1.4482234999693916e-07
+          },
+          "soil_energy.1": {
+            "residual": 2.2100721253082156e-09,
+            "limit": 0.04555385915439361,
+            "normalized": 4.851558498738206e-08
+          },
+          "soil_energy.2": {
+            "residual": 3.125478542642668e-08,
+            "limit": 0.11288410904584271,
+            "normalized": 2.7687497992949544e-07
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 0.00010745517979046311,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 0.0001250127471897925,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 6.420876459282934e-05,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_ice.0": {
+            "residual": -4.440892098500626e-16,
+            "limit": 1.567256460028799e-08,
+            "normalized": 2.8335452504174227e-08
+          },
+          "phase_liquid.1": {
+            "residual": 3.3315572522951697e-12,
+            "limit": 1.1498467652461182e-07,
+            "normalized": 2.8973923769590887e-05
+          },
+          "phase_ice.1": {
+            "residual": -3.3315572522951697e-12,
+            "limit": 2.8724322324737996e-07,
+            "normalized": 1.1598384165971993e-05
+          },
+          "phase_liquid.2": {
+            "residual": -6.377121053446899e-13,
+            "limit": 2.390565462595543e-07,
+            "normalized": 2.66762034055448e-06
+          },
+          "phase_ice.2": {
+            "residual": 6.412648190234904e-13,
+            "limit": 5.630123608192355e-07,
+            "normalized": 1.1389888813282719e-06
+          },
+          "phase_liquid.3": {
+            "residual": -1.503508428868372e-11,
+            "limit": 5.039841256301449e-07,
+            "normalized": 2.9832456071676757e-05
+          },
+          "phase_ice.3": {
+            "residual": 1.503508428868372e-11,
+            "limit": 1.0980995876866869e-06,
+            "normalized": 1.369191324473348e-05
+          },
+          "system_energy": {
+            "residual": 2.882916305679828e-08,
+            "limit": 0.18434534493785676,
+            "normalized": 1.5638671574005113e-07
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "frozen_450",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 9.004458839701857e-05,
+        "independent_residual": [
+          [
+            9.135400769189062e-14,
+            1.7434285837225616e-07,
+            -1.9620074453996494e-09,
+            -1.3304770618560724e-08,
+            3.936520442948677e-09
+          ],
+          [
+            1.7656709427882333e-13,
+            3.8166945159900934e-07,
+            6.5847416408360004e-09,
+            -4.406047082738951e-09,
+            2.1395862859208137e-09
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 7,
+        "residual_assemblies": 4,
+        "nonlinear_factor_solves": 3,
+        "damping_candidates": 3,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 1.7656709427882333e-13,
+            "limit": 1.435348016610701e-08,
+            "normalized": 1.2301343802024589e-05
+          },
+          "litter_energy": {
+            "residual": 3.8165853766258806e-07,
+            "limit": 0.004179749016403973,
+            "normalized": 9.131135294600683e-05
+          },
+          "soil_energy.0": {
+            "residual": 6.5847416408360004e-09,
+            "limit": 0.01787588832155991,
+            "normalized": 3.6835884865616535e-07
+          },
+          "soil_energy.1": {
+            "residual": -4.406047082738951e-09,
+            "limit": 0.045522229774646705,
+            "normalized": 9.678891180310479e-08
+          },
+          "soil_energy.2": {
+            "residual": 2.1395862859208137e-09,
+            "limit": 0.11288410904584242,
+            "normalized": 1.8953830649909495e-08
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 5.207311173690461e-05,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 6.387850703082171e-05,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 3.257938484598505e-05,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_ice.0": {
+            "residual": 1.7656709427882333e-13,
+            "limit": 1.435348016610701e-08,
+            "normalized": 1.2301343802024589e-05
+          },
+          "phase_liquid.1": {
+            "residual": -4.556355293061642e-13,
+            "limit": 1.1486927661970048e-07,
+            "normalized": 3.966556965572648e-06
+          },
+          "phase_ice.1": {
+            "residual": 4.556355293061642e-13,
+            "limit": 2.872432232474178e-07,
+            "normalized": 1.5862359576493863e-06
+          },
+          "phase_liquid.2": {
+            "residual": -1.0373923942097463e-12,
+            "limit": 2.3905654625955026e-07,
+            "normalized": 4.339527239230759e-06
+          },
+          "phase_ice.2": {
+            "residual": 1.0373923942097463e-12,
+            "limit": 5.629789313891158e-07,
+            "normalized": 1.8426842220365947e-06
+          },
+          "phase_liquid.3": {
+            "residual": -1.127986593019159e-11,
+            "limit": 5.039841256301824e-07,
+            "normalized": 2.238139131086169e-05
+          },
+          "phase_ice.3": {
+            "residual": 1.127631321651279e-11,
+            "limit": 1.0980577026038894e-06,
+            "normalized": 1.0269326639003213e-05
+          },
+          "system_energy": {
+            "residual": 3.859768185066059e-07,
+            "limit": 0.180458976158453,
+            "normalized": 2.138861843966669e-06
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "mixed_1800",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.0003516884806482483,
+        "independent_residual": [
+          [
+            0.0,
+            1.6880221664905548e-09,
+            -6.104528438299894e-09,
+            -1.7464572010794654e-08,
+            -7.484641173505224e-08
+          ],
+          [
+            0.0,
+            3.4924596548080444e-09,
+            9.74978320300579e-10,
+            -1.793705450836569e-08,
+            7.380003808066249e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "InteriorPhaseTransitionUnsupported",
+      "reasons": [
+        "InteriorPhaseTransition",
+        "InteriorPhaseTransition",
+        "VaporModeMismatch",
+        "VaporModeMismatch",
+        "VaporZeroPhaseWithdrawal"
+      ],
+      "work": {
+        "stage_evaluations": 15,
+        "residual_assemblies": 8,
+        "nonlinear_factor_solves": 6,
+        "damping_candidates": 13,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "NOT_QUALIFIED_GROSS_PHASE"
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "litter_phase_crossing",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 8.496536510689113e-05,
+        "independent_residual": [
+          [
+            0.0,
+            -2.3283064365386963e-09,
+            -3.699824446812272e-09,
+            8.436245479970239e-09,
+            1.8046648619929329e-09
+          ],
+          [
+            0.0,
+            -9.313225746154785e-10,
+            2.0372681319713593e-09,
+            5.883521225769073e-09,
+            -2.009892341447994e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "InteriorPhaseTransitionUnsupported",
+      "reasons": [
+        "InteriorPhaseTransition",
+        "InteriorPhaseTransition",
+        "VaporModeMismatch",
+        "VaporModeMismatch"
+      ],
+      "work": {
+        "stage_evaluations": 25,
+        "residual_assemblies": 13,
+        "nonlinear_factor_solves": 8,
+        "damping_candidates": 20,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "NOT_QUALIFIED_GROSS_PHASE"
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "soil_cap_onset_crossing",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.0,
+        "independent_residual": [
+          [
+            -9.880984919163893e-15,
+            -7.610651664435863e-09,
+            4.089088179171085e-09,
+            2.597516868263483e-09,
+            -1.4483703125733882e-08
+          ],
+          [
+            1.5198953207118393e-13,
+            2.697634045034647e-07,
+            5.180481821298599e-09,
+            -5.47106537851505e-09,
+            -1.5549630916211754e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "DenseAdmissionRejected",
+      "reasons": [
+        "SoilBranchCrossing",
+        "SoilBranchCrossing"
+      ],
+      "work": {
+        "stage_evaluations": 9,
+        "residual_assemblies": 5,
+        "nonlinear_factor_solves": 4,
+        "damping_candidates": 4,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "NOT_QUALIFIED_GROSS_PHASE"
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "soil_freezing_conductivity_crossing",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 3.118023785271903e-05,
+        "independent_residual": [
+          [
+            -3.427813588530171e-15,
+            -1.3067619875073433e-08,
+            -3.550667315721512e-09,
+            3.493823896860704e-09,
+            -1.3287035471876152e-08
+          ],
+          [
+            -5.495603971894525e-15,
+            -2.0459992811083794e-08,
+            3.194145392626524e-09,
+            -8.082224667305127e-09,
+            -1.7074853531084955e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "DenseAdmissionRejected",
+      "reasons": [
+        "SoilBranchCrossing"
+      ],
+      "work": {
+        "stage_evaluations": 9,
+        "residual_assemblies": 5,
+        "nonlinear_factor_solves": 4,
+        "damping_candidates": 4,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "NOT_QUALIFIED_GROSS_PHASE"
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "vapor_zero",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.004688154302691232,
+        "independent_residual": [
+          [
+            0.0,
+            3.2181360438698903e-06,
+            3.4610820875968784e-09,
+            -6.159552867757156e-10,
+            -1.779426384018734e-09
+          ],
+          [
+            0.0,
+            1.4261866454035044e-05,
+            -3.081368049606681e-09,
+            7.817106961738318e-09,
+            -1.4786564861424267e-08
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "DenseAdmissionUnresolved",
+      "reasons": [
+        "DensePolynomialUnresolved"
+      ],
+      "work": {
+        "stage_evaluations": 5,
+        "residual_assemblies": 3,
+        "nonlinear_factor_solves": 2,
+        "damping_candidates": 2,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "NOT_QUALIFIED_GROSS_PHASE"
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "forcing_jump_left",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.0,
+        "independent_residual": [
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 1,
+        "residual_assemblies": 1,
+        "nonlinear_factor_solves": 0,
+        "damping_candidates": 0,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 0,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 0.0,
+            "limit": 1.3e-08,
+            "normalized": 0.0
+          },
+          "litter_energy": {
+            "residual": 0.0,
+            "limit": 0.004761919600000003,
+            "normalized": 0.0
+          },
+          "soil_energy.0": {
+            "residual": 0.0,
+            "limit": 0.1600683200000001,
+            "normalized": 0.0
+          },
+          "soil_energy.1": {
+            "residual": 0.0,
+            "limit": 0.32013564000000017,
+            "normalized": 0.0
+          },
+          "soil_energy.2": {
+            "residual": 0.0,
+            "limit": 0.6402702800000004,
+            "normalized": 0.0
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 1e-06,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 1e-06,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 1e-06,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 0.0,
+            "limit": 1.3e-08,
+            "normalized": 0.0
+          },
+          "phase_ice.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.1": {
+            "residual": 0.0,
+            "limit": 4.01e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.1": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.2": {
+            "residual": 0.0,
+            "limit": 8.009999999999999e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.2": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.3": {
+            "residual": 0.0,
+            "limit": 1.601e-06,
+            "normalized": 0.0
+          },
+          "phase_ice.3": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "system_energy": {
+            "residual": 0.0,
+            "limit": 1.1252331596000007,
+            "normalized": 0.0
+          }
+        }
+      },
+      "status": "EXECUTED"
+    },
+    {
+      "case_id": "forcing_jump_right",
+      "exit": 0,
+      "audit": {
+        "status": "PASS",
+        "max_normalized_physical_discrepancy": 0.0004943783090150645,
+        "independent_residual": [
+          [
+            0.0,
+            4.3439740693429485e-10,
+            4.013628540633363e-09,
+            1.1692411483466003e-09,
+            -9.10608191975748e-09
+          ],
+          [
+            0.0,
+            1.2528289516922086e-09,
+            1.3370708984439261e-09,
+            -4.867670710950733e-09,
+            -9.097883477832136e-09
+          ]
+        ]
+      },
+      "algebraic_status": "Converged",
+      "physical_admission": "Admitted",
+      "reasons": [],
+      "work": {
+        "stage_evaluations": 5,
+        "residual_assemblies": 3,
+        "nonlinear_factor_solves": 2,
+        "damping_candidates": 2,
+        "filter_factorizations": 1,
+        "filter_solves": 2,
+        "filter_solve_upper_bound": 0,
+        "exceptional_soil_inversions": 2,
+        "soil_inverse_iterations": 0,
+        "vapor_mode_evaluations": 0
+      },
+      "closure": {
+        "status": "PASS",
+        "checks": {
+          "litter_mass": {
+            "residual": 0.0,
+            "limit": 1.3e-08,
+            "normalized": 0.0
+          },
+          "litter_energy": {
+            "residual": 1.2648229130718391e-09,
+            "limit": 0.005121919600000016,
+            "normalized": 2.469431408239667e-07
+          },
+          "soil_energy.0": {
+            "residual": 1.337050470340273e-09,
+            "limit": 0.1600782862845161,
+            "normalized": 8.35247866137109e-09
+          },
+          "soil_energy.1": {
+            "residual": -4.867671456881828e-09,
+            "limit": 0.32013577078278027,
+            "normalized": 1.5205022059795556e-08
+          },
+          "soil_energy.2": {
+            "residual": -9.097883477832136e-09,
+            "limit": 0.6402702802908294,
+            "normalized": 1.4209442102637674e-08
+          },
+          "top_face": {
+            "residual": 0.0,
+            "limit": 1.0966284515979883e-05,
+            "normalized": 0.0
+          },
+          "face.0": {
+            "residual": 0.0,
+            "limit": 1.130782780144278e-06,
+            "normalized": 0.0
+          },
+          "face.1": {
+            "residual": 0.0,
+            "limit": 1.0002908291252102e-06,
+            "normalized": 0.0
+          },
+          "phase_liquid.0": {
+            "residual": 0.0,
+            "limit": 1.3e-08,
+            "normalized": 0.0
+          },
+          "phase_ice.0": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.1": {
+            "residual": 0.0,
+            "limit": 4.01e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.1": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.2": {
+            "residual": 0.0,
+            "limit": 8.009999999999999e-07,
+            "normalized": 0.0
+          },
+          "phase_ice.2": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "phase_liquid.3": {
+            "residual": 0.0,
+            "limit": 1.601e-06,
+            "normalized": 0.0
+          },
+          "phase_ice.3": {
+            "residual": 0.0,
+            "limit": 1e-09,
+            "normalized": 0.0
+          },
+          "system_energy": {
+            "residual": -1.1363681551301852e-08,
+            "limit": 1.1256032569581258,
+            "normalized": 1.0095636700635984e-08
+          }
+        }
+      },
+      "status": "EXECUTED"
+    }
+  ],
+  "binary_sha256": "041292406f7968685e9065da61eed1c295ee2f12b80d7a87936214c1b2d7406a",
+  "raw_sha256": "dd223758284f7ce089e0548c4027f7891f5323a79cb332828b363adda4a72dcb",
+  "freeze_sha256": "78f8af5cb5c70236e0ca952d150c3ee719060e422aa0091e8f460d5ff12aa07b",
+  "postrun_identity_unchanged": true
+}

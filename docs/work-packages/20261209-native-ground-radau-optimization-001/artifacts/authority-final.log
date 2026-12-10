@@ -1,0 +1,3 @@
+{"argv": ["bash", "tools/release/check_science_contract_admission.sh", "--base-ref", "61dd53ada", "--worktree"]}
+A0_ADMITTED contracts=45 science_surfaces=0 base=61dd53adacb7a1d3307e610d6358da3960e167db head=WORKTREE authority_sha256=583b643af286cb43ff413be97872f1dd4adb9bb02699baf2c1f4f394dce20ab4
+{"exit": 0}

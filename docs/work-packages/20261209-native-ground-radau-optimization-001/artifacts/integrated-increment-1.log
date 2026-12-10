@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+warning: profiles for the non root package will be ignored, specify profiles at the workspace root:
+package:   /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/kernel/Cargo.toml
+workspace: /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/Cargo.toml
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/kernel)
+warning: method `tanh` is never used
+  --> kernel/src/dual.rs:41:12
+   |
+ 8 | impl<const N: usize> D<N> {
+   | ------------------------- method in this implementation
+...
+41 |     pub fn tanh(self) -> Self {
+   |            ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype)
+warning: `native-ground-radau-proof` (lib) generated 1 warning
+warning: `native-ground-radau-proof` (lib test) generated 1 warning (1 duplicate)
+error[E0308]: mismatched types
+   --> kernel/tests/kernel_contract.rs:107:19
+    |
+107 |         receipts: vec![0.0],
+    |                   ^^^^^^^^^ expected `[f64; 22]`, found `Vec<{float}>`
+    |
+    = note: expected array `[f64; 22]`
+              found struct `Vec<{float}>`
+
+error[E0308]: mismatched types
+   --> kernel/tests/kernel_contract.rs:123:30
+    |
+123 |         passive_derivatives: vec![[1.0; 5]],
+    |                              ^^^^^^^^^^^^^^ expected `[[f64; 5]; 22]`, found `Vec<[{float}; 5]>`
+    |
+    = note: expected array `[[f64; 5]; 22]`
+              found struct `Vec<[{float}; 5]>`
+
+error[E0063]: missing field `vapor_modes` in initializer of `StageOutput`
+  --> kernel/tests/kernel_contract.rs:90:5
+   |
+90 |     StageOutput {
+   |     ^^^^^^^^^^^ missing `vapor_modes`
+
+Some errors have detailed explanations: E0063, E0308.
+For more information about an error, try `rustc --explain E0063`.
+error: could not compile `native-ground-radau-proof` (test "kernel_contract") due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...

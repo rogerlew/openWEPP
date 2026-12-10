@@ -1,0 +1,454 @@
+{
+  "identities": {
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/native-ground-radau-support": "041292406f7968685e9065da61eed1c295ee2f12b80d7a87936214c1b2d7406a",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/inputs/physical.json": "de1c681380d67893781a8af9125d7bc8760400222f51f901d3c475d9f6a0f680",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/tools/check_physical.py": "9b75a0c1d31437eb547123c20564241bdc517ab061828c73e9426d077cadb9d7",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-proof-001/tools/prepare_physical.py": "aa7b3633a2738a7b61f220a3467f3a42ab2e5ab2eb9dbb965a285f0c21626841"
+  },
+  "identities_unchanged": true,
+  "cases": 44,
+  "status": "PASS_VALUES_AND_SMOOTH_DERIVATIVES",
+  "required_complementary_evidence": "Full independent selected-side Rust branch tests and exact tag assertions; this script cannot establish full derivative proof alone",
+  "rows": [
+    {
+      "case_id": "warm_00",
+      "value_normalized": 0.0,
+      "derivative_normalized": 3.423732787985693e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_01",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_02",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_03",
+      "value_normalized": 5.412010985885181e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_04",
+      "value_normalized": 2.2225805587615357e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_05",
+      "value_normalized": 1.2480101958368402e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_06",
+      "value_normalized": 5.553514491199221e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_07",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_08",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.295556878101673e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_09",
+      "value_normalized": 5.3458780961267975e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_10",
+      "value_normalized": 3.1881257321094953e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_11",
+      "value_normalized": 2.9643642640940528e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_12",
+      "value_normalized": 5.1097653006481095e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_13",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_14",
+      "value_normalized": 5.567027217869867e-06,
+      "derivative_normalized": 1.2295548752950297e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "warm_15",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2888904792508099e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_00",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.6947922755918116e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_01",
+      "value_normalized": 5.882682786580863e-06,
+      "derivative_normalized": 1.2268924434968946e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_02",
+      "value_normalized": 5.370458564316654e-06,
+      "derivative_normalized": 2.5611571163498305e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_03",
+      "value_normalized": 5.374111780949541e-06,
+      "derivative_normalized": 1.4462641836211002e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_04",
+      "value_normalized": 6.086645438319023e-06,
+      "derivative_normalized": 1.3677857999014155e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_05",
+      "value_normalized": 0.0,
+      "derivative_normalized": 3.222489853283044e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_06",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2332176254460403e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_07",
+      "value_normalized": 5.96489005107559e-06,
+      "derivative_normalized": 1.2327569730538096e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_08",
+      "value_normalized": 5.423660344752461e-06,
+      "derivative_normalized": 1.690567285356741e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_09",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.233676374733653e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_10",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.2369992760727639e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_11",
+      "value_normalized": 5.4147064014863196e-06,
+      "derivative_normalized": 2.923791905710606e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_12",
+      "value_normalized": 0.0,
+      "derivative_normalized": 1.327215605578362e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_13",
+      "value_normalized": 5.552881102178464e-06,
+      "derivative_normalized": 1.3178310042402474e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_14",
+      "value_normalized": 7.361644504782025e-06,
+      "derivative_normalized": 1.5285828404049832e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "frozen_15",
+      "value_normalized": 8.68855079887947e-06,
+      "derivative_normalized": 1.2389126534967132e-05,
+      "derivative_checked": true,
+      "boundary_derivative_evidence": "NOT_APPLICABLE",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "dry",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "dry_frozen",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "mixed",
+      "value_normalized": 6.783983155729894e-06,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "litter_lower_kink",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 2.2737367544323206e-13,
+      "status": "PASS"
+    },
+    {
+      "case_id": "litter_upper_kink",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "soil_freezing_kink",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "soil_dry_mass",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "soil_dry_k_threshold",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "soil_warm_kersten_kink",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "soil_cap_onset",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 4.547473508864641e-13,
+      "status": "PASS"
+    },
+    {
+      "case_id": "vapor_lower_deadband",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": "vapor_upper_deadband",
+      "value_normalized": 0.0,
+      "derivative_normalized": 0.0,
+      "derivative_checked": false,
+      "boundary_derivative_evidence": "SEPARATE_RUST_CONTRACT_TESTS_REQUIRED",
+      "mass_closure": 0.0,
+      "energy_closure": 0.0,
+      "status": "PASS"
+    }
+  ]
+}

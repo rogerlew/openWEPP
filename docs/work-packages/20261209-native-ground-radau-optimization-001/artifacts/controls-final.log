@@ -1,0 +1,12 @@
+{"argv": ["/workdir/openWEPP-ecohydrology-reset/.venv/bin/python", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/tools/check_reference.py"]}
+{"status": "PASS", "controls": ["equilibrium_three_widths", "13_initial_physical_closures", "exact_affine_RK4_and_passive", "phase_conversion_control"]}
+{"exit": 0}
+{"argv": ["/workdir/openWEPP-ecohydrology-reset/.venv/bin/python", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/tools/check_metrics.py"]}
+{"status": "PASS", "checks": ["identity", "temperature perturbation", "opposed gross phase", "opposed vapor", "reference spread", "local true/false admission/rejection", "forcing chain sum"]}
+{"exit": 0}
+{"argv": ["/workdir/openWEPP-ecohydrology-reset/.venv/bin/python", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/tools/check_cost_controls.py"]}
+{"status": "PASS", "scope": "synthetic reducer controls; no measured CPU result"}
+{"exit": 0}
+{"argv": ["/workdir/openWEPP-ecohydrology-reset/.venv/bin/python", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/tools/check_supplemental.py"]}
+{"status": "PASS", "negative_controls": 6, "scope": "synthetic diagnostic audit"}
+{"exit": 0}

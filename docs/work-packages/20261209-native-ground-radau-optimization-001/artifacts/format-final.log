@@ -1,0 +1,4 @@
+{"argv": ["cargo", "fmt", "--manifest-path", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/Cargo.toml", "--all"]}
+{"exit": 0}
+{"argv": ["cargo", "fmt", "--manifest-path", "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/Cargo.toml", "--all", "--check"]}
+{"exit": 0}

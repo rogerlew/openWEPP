@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "intent": "integrated same-method implementation optimization",
+  "baseline_commit": "61dd53ada",
+  "unchanged_cases_sha256": "7dfcc08df624f951474e9d55ac80743336e4ea530e5a3794904d30171c942fbd",
+  "reference_raw_sha256": "deb3731ac0b343df0017864fafd0bde3d0bbac1ca406e837f5e1ac9cc23865c5",
+  "performance": {
+    "headline": "complete call including preparation, full diagnostic materialization and checksum",
+    "supports_per_day_hypothesis": 48,
+    "warm_ground_cpu_us": 250,
+    "frozen_ground_cpu_us": 500,
+    "repetitions": 7,
+    "calibration_cpu_ns": 100000000,
+    "minimum_measurement_cpu_ns": 50000000,
+    "subtract_overhead": false
+  },
+  "correctness": {
+    "independent_physical_vectors": 44,
+    "same_support_cases": 13,
+    "reference_widths": [
+      4,
+      2,
+      1
+    ],
+    "physical_and_local_classifications": "must match predecessor; local failure remains inherited",
+    "independent_closure": "required on every admitted support",
+    "raw_inventory_and_typed_guards": "required",
+    "endpoint_and_integral_equivalence": {
+      "mass_absolute": 1e-09,
+      "energy_absolute": 1e-06,
+      "relative": 1e-08,
+      "basis": "canonical dimensional closure scales; implementation equivalence only, not new physical accuracy requirement"
+    }
+  },
+  "protected_output_limits": "unchanged predecessor cases.json; no result-based tolerance tuning",
+  "qualification": "performance optimization can pass while inherited daily/controller qualification remains NOT_QUALIFIED",
+  "reference_run_sha256": "13b26fd796db348a3095a9175525c385bc4e4e91bd4d92f950110d70227ca2db",
+  "baseline_comparison_sha256": "6833612c55b7592c50be7fc40d37fcf0633ecdd8893e6a92a9986eec1412faa5",
+  "baseline_candidate_raw_sha256": "d317d59a9c13f20a4fefb40822da1f9314ebbebcdb36617d56efc0ca293adc0b",
+  "paired_cost_directories": {
+    "baseline": "artifacts/baseline-cost-run",
+    "candidate": "artifacts/cost-run"
+  }
+}

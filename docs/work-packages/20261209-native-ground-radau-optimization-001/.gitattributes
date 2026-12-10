@@ -1,0 +1,4 @@
+# Verbatim execution logs retain original whitespace.
+artifacts/*.log -whitespace
+# Preserve the inherited manifest bytes already bound by the source freeze.
+prototype/kernel/Cargo.toml whitespace=-blank-at-eof

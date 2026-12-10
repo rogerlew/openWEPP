@@ -1,0 +1,4 @@
+{"status": "PASS", "files": 18, "historical_base": "61dd53ada", "sha256": "0d1ce9189814fec39c53c56c2cac96a943f6e0457153752db6cfc0e48594e234"}
+{"status": "PASS", "files": 135, "operation": "verify", "sha256": "78f8af5cb5c70236e0ca952d150c3ee719060e422aa0091e8f460d5ff12aa07b"}
+NOT_QUALIFIED
+{"implementation_equivalence": "PASS", "scientific_support_qualification": "NOT_QUALIFIED", "completed_day_cost": "NOT_MEASURED"}

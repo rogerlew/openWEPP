@@ -1,0 +1,146 @@
+[
+  {
+    "case_id": "warm_1800",
+    "label": "baseline",
+    "command": "bench-core",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-baseline-driver",
+      "bench-core",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/warm_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "b105bc819b92c046ad1bce2b4d410a4f1209017f5b2a7646682fae5f77a8b3a7",
+    "input_sha256": "3549d755eaffcfafda879af38bbb008ccbb5a16d6be08953b53433e5d8fc088b",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":30378.825468810348,\"cpu_ns\":399958054,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"full solve and materialization; no synthetic checksum\",\"wall_ns\":399493132,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":6}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "warm_1800",
+    "label": "optimized",
+    "command": "bench-core",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-attribution",
+      "bench-core",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/warm_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "fed0826af3ca71ad53e330abaf1164f7ddc8e7ea535ca52b74d43199ad0397ab",
+    "input_sha256": "3549d755eaffcfafda879af38bbb008ccbb5a16d6be08953b53433e5d8fc088b",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":30378.825468810348,\"cpu_ns\":326945749,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"full solve and materialization; no synthetic checksum\",\"wall_ns\":326401533,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":0}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "warm_1800",
+    "label": "baseline",
+    "command": "bench-checksum",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-baseline-driver",
+      "bench-checksum",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/warm_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "b105bc819b92c046ad1bce2b4d410a4f1209017f5b2a7646682fae5f77a8b3a7",
+    "input_sha256": "3549d755eaffcfafda879af38bbb008ccbb5a16d6be08953b53433e5d8fc088b",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":20922343853130.83,\"cpu_ns\":57005531,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"synthetic checksum only; no solve\",\"wall_ns\":56147653,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":6}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "warm_1800",
+    "label": "optimized",
+    "command": "bench-checksum",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-attribution",
+      "bench-checksum",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/warm_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "fed0826af3ca71ad53e330abaf1164f7ddc8e7ea535ca52b74d43199ad0397ab",
+    "input_sha256": "3549d755eaffcfafda879af38bbb008ccbb5a16d6be08953b53433e5d8fc088b",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":20930081118450.71,\"cpu_ns\":60972369,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"synthetic checksum only; no solve\",\"wall_ns\":61579565,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":0}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "frozen_1800",
+    "label": "baseline",
+    "command": "bench-core",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-baseline-driver",
+      "bench-core",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/frozen_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "b105bc819b92c046ad1bce2b4d410a4f1209017f5b2a7646682fae5f77a8b3a7",
+    "input_sha256": "fabb38c85bdca2afb6da12d5e8e7f406acfd5d16d55e5b087332268fa247ae40",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":28362.9457327386,\"cpu_ns\":446997223,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"full solve and materialization; no synthetic checksum\",\"wall_ns\":446975021,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":6}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "frozen_1800",
+    "label": "optimized",
+    "command": "bench-core",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-attribution",
+      "bench-core",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/frozen_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "fed0826af3ca71ad53e330abaf1164f7ddc8e7ea535ca52b74d43199ad0397ab",
+    "input_sha256": "fabb38c85bdca2afb6da12d5e8e7f406acfd5d16d55e5b087332268fa247ae40",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":28362.9457327386,\"cpu_ns\":368942272,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"full solve and materialization; no synthetic checksum\",\"wall_ns\":369815731,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":0}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "frozen_1800",
+    "label": "baseline",
+    "command": "bench-checksum",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-baseline-driver",
+      "bench-checksum",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/frozen_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "b105bc819b92c046ad1bce2b4d410a4f1209017f5b2a7646682fae5f77a8b3a7",
+    "input_sha256": "fabb38c85bdca2afb6da12d5e8e7f406acfd5d16d55e5b087332268fa247ae40",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":3432801767668.145,\"cpu_ns\":56959858,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"synthetic checksum only; no solve\",\"wall_ns\":56782004,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":6}}\n",
+    "stderr": ""
+  },
+  {
+    "case_id": "frozen_1800",
+    "label": "optimized",
+    "command": "bench-checksum",
+    "argv": [
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/development-attribution",
+      "bench-checksum",
+      "--input",
+      "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-support-001/artifacts/candidate-run/frozen_1800.json",
+      "--iterations",
+      "32768"
+    ],
+    "binary_sha256": "fed0826af3ca71ad53e330abaf1164f7ddc8e7ea535ca52b74d43199ad0397ab",
+    "input_sha256": "fabb38c85bdca2afb6da12d5e8e7f406acfd5d16d55e5b087332268fa247ae40",
+    "exit": 0,
+    "stdout": "{\"algebraic_status\":\"Converged\",\"checksum\":3434061107902.7793,\"cpu_ns\":58979095,\"iterations\":32768,\"physical_admission\":\"Admitted\",\"scope\":\"synthetic checksum only; no solve\",\"wall_ns\":59372665,\"work\":{\"damping_candidates\":4,\"exceptional_soil_inversions\":0,\"filter_factorizations\":1,\"filter_solve_upper_bound\":0,\"filter_solves\":2,\"nonlinear_factor_solves\":4,\"residual_assemblies\":5,\"soil_inverse_iterations\":0,\"stage_evaluations\":9,\"vapor_mode_evaluations\":0}}\n",
+    "stderr": ""
+  }
+]

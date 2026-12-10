@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/radau-opt-parent
+  scratch: /tmp/openwepp-roger-radau-opt-parent
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype)
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/prototype/kernel)
+error[E0428]: the name `parse` is defined multiple times
+  --> src/main.rs:77:1
+   |
+15 | fn parse<T: serde::de::DeserializeOwned>(v: Value) -> Result<T, Error> {
+   | ---------------------------------------------------------------------- previous definition of the value `parse` here
+...
+77 | fn parse<T: serde::de::DeserializeOwned>(v: Value) -> Result<T, Error> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `parse` redefined here
+   |
+   = note: `parse` must be defined only once in the value namespace of this module
+
+error[E0428]: the name `required` is defined multiple times
+  --> src/main.rs:80:1
+   |
+18 | fn required<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Error> {
+   | -------------------------------------------------------------------- previous definition of the value `required` here
+...
+80 | fn required<'a>(v: &'a Value, key: &str) -> Result<&'a Value, Error> {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `required` redefined here
+   |
+   = note: `required` must be defined only once in the value namespace of this module
+
+error[E0252]: the name `Value` is defined multiple times
+ --> src/main.rs:6:5
+  |
+4 | use serde_json::Value;
+  |     ----------------- previous import of the type `Value` here
+5 | use native_ground_radau_proof::{PreparedGeometry,PreparedForcing,ForwardStage,StageCoordinate};
+6 | use serde_json::Value;
+  |     ^^^^^^^^^^^^^^^^^ `Value` reimported here
+  |
+  = note: `Value` must be defined only once in the type namespace of this module
+
+warning: unused import: `serde_json::Value`
+ --> src/main.rs:6:5
+  |
+6 | use serde_json::Value;
+  |     ^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0252, E0428.
+For more information about an error, try `rustc --explain E0252`.
+warning: `native-ground-radau-support` (bin "native-ground-radau-support" test) generated 1 warning
+error: could not compile `native-ground-radau-support` (bin "native-ground-radau-support" test) due to 3 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+warning: `native-ground-radau-support` (bin "native-ground-radau-support") generated 1 warning (1 duplicate)
+error: could not compile `native-ground-radau-support` (bin "native-ground-radau-support") due to 3 previous errors; 1 warning emitted

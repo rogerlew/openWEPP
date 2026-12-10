@@ -1,0 +1,29 @@
+{
+  "baseline": "61dd53ada",
+  "unchanged_finding_sources": [
+    "docs/specifications/science-contracts/contracts/SC-GWBASEFLOW-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-CHANINP-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-CLIMATE-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-FROST-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-GWCOEFF-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-HBP-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-DEPLETION-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-IRRIGATION-FIXEDDATE-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-LCWB-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-MANAGEMENT-YAML-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-PHOSPHORUS-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-PMETPARA-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SLOPE-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-SNOW-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-TC-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-TCR-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-CHANNEL-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-IMPOUNDMENT-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-WATERSHED-STRUCTURE-001.md",
+    "docs/specifications/science-contracts/contracts/SC-INFILE-WEPPUI-001.md",
+    "tools/release/check_sc_unit_compliance.py",
+    "crates/openwepp-sim-contract/src/units_mod/boundary_catalog.rs"
+  ],
+  "status": "PASS"
+}

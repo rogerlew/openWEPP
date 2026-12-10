@@ -1,0 +1,6 @@
+Reviewer: /root/radau_evidence_qa
+Evidence: Ran independent frozen-source and raw-result reconstruction; Static final record review.
+
+Terminal evidence/custody checks themselves PASS: full freeze 135/78f8af5c…07b and historical reference freeze verify; independently recomputed raw timing maxima/reps/calibration/profile-zero and payload/argv/receipt hashes match result (warm 15.6224056→10.2522186us; frozen 15.8488362→11.5246349us; 492.106/553.182 >250/500). Candidate raw 13/supplemental PASS/comparison NOT_QUALIFIED and logs substantiate scoped claims.
+
+Documentation fix PASS. Updated package.md accurately records frozen IDs, 13-case equivalence, paired raw cost maxima/gaps, inherited estimator NOT_QUALIFIED, unmeasured daily/controller scope, unit-lint limitation, retained artifacts, and no activation claim. No substantive record blocker remains. You may replace pending wording with terminal QA PASS / scoped negative-experiment disposition; my final QA evidence verdict is PASS.

@@ -1,0 +1,118 @@
+{
+  "implementation_equivalence": "PASS",
+  "cases": [
+    {
+      "case_id": "warm_1800",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 1.0291264588123754e-06
+    },
+    {
+      "case_id": "warm_900",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 0.0
+    },
+    {
+      "case_id": "warm_450",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 2.0493418139940432e-08
+    },
+    {
+      "case_id": "frozen_1800",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 1.7690812398593154e-08
+    },
+    {
+      "case_id": "frozen_900",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 1.9008302679584514e-08
+    },
+    {
+      "case_id": "frozen_450",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 5.994087388012587e-08
+    },
+    {
+      "case_id": "mixed_1800",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 0.0
+    },
+    {
+      "case_id": "litter_phase_crossing",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 0.0
+    },
+    {
+      "case_id": "soil_cap_onset_crossing",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 1.5448876408074456e-08
+    },
+    {
+      "case_id": "soil_freezing_conductivity_crossing",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 1.5449749632235042e-08
+    },
+    {
+      "case_id": "vapor_zero",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 0.0
+    },
+    {
+      "case_id": "forcing_jump_left",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 0.0
+    },
+    {
+      "case_id": "forcing_jump_right",
+      "status": "PASS",
+      "maximum_equivalence_ratio": 0.0
+    }
+  ],
+  "costs": {
+    "warm_1800": {
+      "speedup_cpu_max": 1.5238073051904077,
+      "baseline_cpu_max_us": 15.622405639648438,
+      "candidate_cpu_max_us": 10.252218627929688,
+      "candidate_cpu_median_us": 10.006145629882813,
+      "hypothetical_ground_cpu_us": 492.10649414062505,
+      "allowance_us": 250,
+      "cost_status": "FAIL",
+      "remaining_gap_us": 242.10649414062505
+    },
+    "warm_900": {
+      "speedup_cpu_max": 1.4852248535629515,
+      "baseline_cpu_max_us": 15.498888549804688,
+      "candidate_cpu_max_us": 10.435381896972656,
+      "candidate_cpu_median_us": 9.940296020507812
+    },
+    "warm_450": {
+      "speedup_cpu_max": 1.2352537024578685,
+      "baseline_cpu_max_us": 13.485037658691406,
+      "candidate_cpu_max_us": 10.916816223144531,
+      "candidate_cpu_median_us": 9.031821838378907
+    },
+    "frozen_1800": {
+      "speedup_cpu_max": 1.375213727128641,
+      "baseline_cpu_max_us": 15.848836181640625,
+      "candidate_cpu_max_us": 11.52463494873047,
+      "candidate_cpu_median_us": 11.216719909667969,
+      "hypothetical_ground_cpu_us": 553.1824775390626,
+      "allowance_us": 500,
+      "cost_status": "FAIL",
+      "remaining_gap_us": 53.182477539062575
+    },
+    "frozen_900": {
+      "speedup_cpu_max": 1.3595541954485455,
+      "baseline_cpu_max_us": 15.834815673828125,
+      "candidate_cpu_max_us": 11.647064697265625,
+      "candidate_cpu_median_us": 11.350435913085937
+    },
+    "frozen_450": {
+      "speedup_cpu_max": 1.4059688433278899,
+      "baseline_cpu_max_us": 14.242782836914062,
+      "candidate_cpu_max_us": 10.130226501464843,
+      "candidate_cpu_median_us": 9.824818237304687
+    }
+  },
+  "scientific_support_qualification": "NOT_QUALIFIED",
+  "completed_day_cost": "NOT_MEASURED"
+}

@@ -1,0 +1,11 @@
+{
+  "binary_sha256": "041292406f7968685e9065da61eed1c295ee2f12b80d7a87936214c1b2d7406a",
+  "identities": {
+    "docs/work-packages/20261209-native-ground-radau-optimization-001/artifacts/native-ground-radau-support": "041292406f7968685e9065da61eed1c295ee2f12b80d7a87936214c1b2d7406a",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/inputs/cases.json": "7dfcc08df624f951474e9d55ac80743336e4ea530e5a3794904d30171c942fbd",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261209-native-ground-radau-optimization-001/tools/cost.py": "3c1065bd1ff1f5ae7a451b864d1e59922223d227b5e5a3db1e1e535fc98834e8"
+  },
+  "raw_sha256": "427127bd9ecb95e9f4cc54cf970874eb60b5874b30b149c9ca98a02507afb780",
+  "freeze_sha256": "78f8af5cb5c70236e0ca952d150c3ee719060e422aa0091e8f460d5ff12aa07b",
+  "postrun_identity_verified": true
+}
