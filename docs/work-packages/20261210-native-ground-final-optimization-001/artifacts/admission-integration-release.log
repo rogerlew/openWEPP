@@ -1,0 +1,73 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-admission
+  scratch: /tmp/openwepp-roger-native-final-admission
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: multiple fields are never read
+  --> src/adaptive_admission.rs:50:16
+   |
+49 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ fields in this struct
+50 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+51 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+52 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+53 |     pub(crate) stages: [StageOutput; 2],
+   |                ^^^^^^
+54 |     pub(crate) endpoint_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^^
+55 |     pub(crate) receipt_integrals: [f64; 22],
+   |                ^^^^^^^^^^^^^^^^^
+56 |     pub(crate) gross_melt: [f64; 4],
+   |                ^^^^^^^^^^
+57 |     pub(crate) gross_freeze: [f64; 4],
+   |                ^^^^^^^^^^^^
+58 |     pub(crate) gross_enclosures: [(I, I); 4],
+   |                ^^^^^^^^^^^^^^^^
+59 |     pub(crate) closure: [f64; N_PHYSICAL],
+60 |     pub(crate) roots: Vec<RootEnclosure>,
+   |                ^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: multiple fields are never read
+  --> src/adaptive_admission.rs:67:16
+   |
+65 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+66 |     pub(crate) failure: AdmissionFailure,
+67 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+68 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+69 |     pub(crate) stages: [StageOutput; 2],
+   |                ^^^^^^
+70 |     pub(crate) receipt_integrals: [f64; 22],
+   |                ^^^^^^^^^^^^^^^^^
+71 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+72 |     pub(crate) roots: Vec<RootEnclosure>,
+   |                ^^^^^
+73 |     pub(crate) work: AdmissionWork,
+74 |     pub(crate) phase: PhaseDiagnostics,
+   |                ^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: `native-ground-radau-support` (lib test) generated 2 warnings
+    Finished `release` profile [optimized] target(s) in 7.54s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/native-final-admission/release/deps/native_ground_radau_support-40dcebec26923206)
+
+running 6 tests
+test adaptive_admission::tests::coarse_phase_discrepancy_is_diagnostic_fine_is_typed_failure ... ok
+test adaptive_admission::tests::scalar_midpoint_can_close_while_entire_gross_enclosure_fails ... ok
+test adaptive_admission::tests::stage_domain_poisons_reach_pore_partition_and_absent_phase_guards ... ok
+test adaptive_admission::tests::real_litter_crossing_exposes_role_dependent_phase_diagnostics ... ok
+test adaptive_admission::tests::actual_binding_mismatch_is_hard_before_admission ... ok
+test adaptive_admission::tests::real_warm_and_frozen_elementaries_are_physically_admitted ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.00s
+

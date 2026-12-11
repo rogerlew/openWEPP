@@ -1,0 +1,478 @@
+{
+  "status": "PASS",
+  "cases": {
+    "focused_soil_tf_warming": {
+      "status": "PASS",
+      "comparison": {
+        "0.temperature_k": {
+          "error": 1.5021582271401712e-06,
+          "spread": 9.438587085242034e-07,
+          "budget": 0.1,
+          "pass": true
+        },
+        "0.liquid_kg_m2": {
+          "error": 2.591063363865942e-09,
+          "spread": 1.0843521192072103e-08,
+          "budget": 0.1,
+          "pass": true
+        },
+        "0.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "0.melt": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "0.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "0.signed_phase": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "1.temperature_k": {
+          "error": 2.033317514360533e-08,
+          "spread": 3.5855919122695923e-07,
+          "budget": 0.1,
+          "pass": true
+        },
+        "1.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "1.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "1.melt": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "1.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "1.signed_phase": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "2.temperature_k": {
+          "error": 1.8346781871514395e-09,
+          "spread": 3.1641320674680173e-08,
+          "budget": 0.1,
+          "pass": true
+        },
+        "2.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "2.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "2.melt": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "2.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "2.signed_phase": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "3.temperature_k": {
+          "error": 2.4840574042173102e-11,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "3.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "3.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "3.melt": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "3.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "3.signed_phase": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "liquid_in": {
+          "error": 2.493629009878151e-09,
+          "spread": 1.084352306730818e-08,
+          "budget": 1.0,
+          "pass": true
+        },
+        "liquid_out": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "signed_liquid": {
+          "error": 2.493629009878151e-09,
+          "spread": 1.084352306730818e-08,
+          "budget": 1.0,
+          "pass": true
+        },
+        "ice_in": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "ice_out": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "signed_ice": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        }
+      },
+      "stage_audit": {
+        "status": "PASS",
+        "fine_closure": {
+          "status": "PASS",
+          "checks": 2392,
+          "maximum_ratio": 0.006687132156984746,
+          "failures": []
+        },
+        "checks": 4922,
+        "maximum_ratio": 0.006695722252290174,
+        "scope": "independent accepted-stage physical laws, Radau residuals, positive-weight receipt quadrature and entire phase-enclosure closure"
+      },
+      "controller_audit": {
+        "status": "PASS",
+        "accepted_macros": 46,
+        "scope": "30undivided scalar/enclosed indicators, upper-bound admission, metadata, daily reset and retained prefix"
+      },
+      "event_audit": {
+        "status": "PASS",
+        "events": 1,
+        "groups": 1,
+        "scope": "fine-root journal identity, immutable replay source/selection binding, chronology, first-window grouping, phase priority and ordinals; not independent root certification"
+      },
+      "work": {
+        "elementary_solves": 2820,
+        "stage_evaluations": 13583,
+        "residual_assemblies": 5381,
+        "matrix_builds": 2164,
+        "matrix_reuses": 339,
+        "linear_solves": 2503,
+        "damping_trials": 2561,
+        "correction_attempts": 2503,
+        "predictor_domain_backoffs": 0,
+        "inherited_factor_uses": 283,
+        "matrix_refreshes": 59,
+        "accepted_branch_changes": 214,
+        "root_isolations": 2666,
+        "root_brackets": 713,
+        "root_bisections": 11724,
+        "scalar_probes": 78930,
+        "inverse_calls": 36768,
+        "inverse_iterations": 1209173,
+        "threshold_bisections": 0,
+        "accepted_macro_supports": 46,
+        "rejected_macro_supports": 24,
+        "event_brackets": 25,
+        "event_bisections": 851,
+        "event_replays": 876,
+        "committed_s": 60.0,
+        "completed_days": 0
+      }
+    },
+    "focused_soil_tf_cooling": {
+      "status": "PASS",
+      "comparison": {
+        "0.temperature_k": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "0.liquid_kg_m2": {
+          "error": 2.9543380519747586e-09,
+          "spread": 1.3293613998488496e-07,
+          "budget": 0.1,
+          "pass": true
+        },
+        "0.ice_kg_m2": {
+          "error": 3.0082476509818434e-09,
+          "spread": 1.2837608098781317e-07,
+          "budget": 0.1,
+          "pass": true
+        },
+        "0.melt": {
+          "error": 3.373023749198012e-09,
+          "spread": 1.2796403903170273e-07,
+          "budget": 1.0,
+          "pass": true
+        },
+        "0.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "0.signed_phase": {
+          "error": 3.373023749198012e-09,
+          "spread": 1.2796403903170273e-07,
+          "budget": 1.0,
+          "pass": true
+        },
+        "1.temperature_k": {
+          "error": 8.317499577970011e-09,
+          "spread": 4.0102349885273725e-07,
+          "budget": 0.1,
+          "pass": true
+        },
+        "1.liquid_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "1.ice_kg_m2": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 0.1,
+          "pass": true
+        },
+        "1.melt": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "1.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "1.signed_phase": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "2.temperature_k": {
+          "error": 1.6192416296689771e-09,
+          "spread": 7.911921784398146e-08,
+          "budget": 0.1,
+          "pass": true
+        },
+        "2.liquid_kg_m2": {
+          "error": 1.7542287622518415e-09,
+          "spread": 8.571512033483941e-08,
+          "budget": 0.1,
+          "pass": true
+        },
+        "2.ice_kg_m2": {
+          "error": 1.7542269858950021e-09,
+          "spread": 8.571511855848257e-08,
+          "budget": 0.1,
+          "pass": true
+        },
+        "2.melt": {
+          "error": 1.7591537115890787e-09,
+          "spread": 8.571512033483941e-08,
+          "budget": 1.0,
+          "pass": true
+        },
+        "2.freeze": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "2.signed_phase": {
+          "error": 1.7591537115890787e-09,
+          "spread": 8.571512033483941e-08,
+          "budget": 1.0,
+          "pass": true
+        },
+        "3.temperature_k": {
+          "error": 7.844391802791506e-12,
+          "spread": 2.3874235921539366e-11,
+          "budget": 0.1,
+          "pass": true
+        },
+        "3.liquid_kg_m2": {
+          "error": 1.6981971384666394e-11,
+          "spread": 5.169198402654729e-11,
+          "budget": 0.1,
+          "pass": true
+        },
+        "3.ice_kg_m2": {
+          "error": 1.6981971384666394e-11,
+          "spread": 5.169908945390489e-11,
+          "budget": 0.1,
+          "pass": true
+        },
+        "3.melt": {
+          "error": 2.688516076432279e-11,
+          "spread": 5.169198402654729e-11,
+          "budget": 1.0,
+          "pass": true
+        },
+        "3.freeze": {
+          "error": 1.9717560917342785e-13,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "3.signed_phase": {
+          "error": 2.708233637349622e-11,
+          "spread": 5.169198402654729e-11,
+          "budget": 1.0,
+          "pass": true
+        },
+        "liquid_in": {
+          "error": 4.3042420929534364e-10,
+          "spread": 4.972100658279244e-09,
+          "budget": 1.0,
+          "pass": true
+        },
+        "liquid_out": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "signed_liquid": {
+          "error": 4.3042420929534364e-10,
+          "spread": 4.972100658279244e-09,
+          "budget": 1.0,
+          "pass": true
+        },
+        "ice_in": {
+          "error": 3.76322716044708e-10,
+          "spread": 1.7103567971632483e-09,
+          "budget": 1.0,
+          "pass": true
+        },
+        "ice_out": {
+          "error": 0.0,
+          "spread": 0.0,
+          "budget": 1.0,
+          "pass": true
+        },
+        "signed_ice": {
+          "error": 3.76322716044708e-10,
+          "spread": 1.7103567971632483e-09,
+          "budget": 1.0,
+          "pass": true
+        }
+      },
+      "stage_audit": {
+        "status": "PASS",
+        "fine_closure": {
+          "status": "PASS",
+          "checks": 2184,
+          "maximum_ratio": 0.011738827000579932,
+          "failures": []
+        },
+        "checks": 4498,
+        "maximum_ratio": 0.00295719451484062,
+        "scope": "independent accepted-stage physical laws, Radau residuals, positive-weight receipt quadrature and entire phase-enclosure closure"
+      },
+      "controller_audit": {
+        "status": "PASS",
+        "accepted_macros": 42,
+        "scope": "30undivided scalar/enclosed indicators, upper-bound admission, metadata, daily reset and retained prefix"
+      },
+      "event_audit": {
+        "status": "PASS",
+        "events": 2,
+        "groups": 2,
+        "scope": "fine-root journal identity, immutable replay source/selection binding, chronology, first-window grouping, phase priority and ordinals; not independent root certification"
+      },
+      "work": {
+        "elementary_solves": 501,
+        "stage_evaluations": 2604,
+        "residual_assemblies": 1051,
+        "matrix_builds": 381,
+        "matrix_reuses": 104,
+        "linear_solves": 485,
+        "damping_trials": 550,
+        "correction_attempts": 485,
+        "predictor_domain_backoffs": 0,
+        "inherited_factor_uses": 43,
+        "matrix_refreshes": 37,
+        "accepted_branch_changes": 54,
+        "root_isolations": 1262,
+        "root_brackets": 171,
+        "root_bisections": 2748,
+        "scalar_probes": 28432,
+        "inverse_calls": 12680,
+        "inverse_iterations": 602691,
+        "threshold_bisections": 0,
+        "accepted_macro_supports": 42,
+        "rejected_macro_supports": 31,
+        "event_brackets": 27,
+        "event_bisections": 86,
+        "event_replays": 113,
+        "committed_s": 60.0,
+        "completed_days": 0
+      }
+    }
+  },
+  "scope": "native development crossings; not full-day qualification"
+}

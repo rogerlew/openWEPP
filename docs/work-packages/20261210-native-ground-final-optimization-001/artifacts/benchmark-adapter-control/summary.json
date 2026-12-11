@@ -1,0 +1,5 @@
+{
+  "status": "PASS",
+  "scope": "Actual ten-second n=1/n=2 aggregate/digest and typed-failure controls; not a day benchmark",
+  "binary_sha256": "a2551fcd6e919ce32832cee5b576636df37e93f953424aa31a9f23c75c6d1a6b"
+}

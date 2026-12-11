@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "scope": "inherited hourly closure and mass/energy/interface/phase-energy poison controls; not new candidate evidence",
+  "cells": {
+    "('dry_warm', 'practical')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.9351865914044757e-07,
+      "failures": []
+    },
+    "('dry_warm', 'ref_1e-06_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 3.3323700794335666e-06,
+      "failures": []
+    },
+    "('dry_warm', 'ref_1e-06_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 3.0820684019795154e-06,
+      "failures": []
+    },
+    "('dry_warm', 'ref_1e-05_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.6112960401205444e-06,
+      "failures": []
+    },
+    "('dry_warm', 'ref_1e-05_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 8.080181508109306e-07,
+      "failures": []
+    },
+    "('wet_warm', 'practical')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 4.809908844666632e-07,
+      "failures": []
+    },
+    "('wet_warm', 'ref_1e-06_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 4.089678283564044e-05,
+      "failures": []
+    },
+    "('wet_warm', 'ref_1e-06_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 4.2445759048143666e-05,
+      "failures": []
+    },
+    "('wet_warm', 'ref_1e-05_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.3438539676349756e-05,
+      "failures": []
+    },
+    "('wet_warm', 'ref_1e-05_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 8.813575905153014e-06,
+      "failures": []
+    },
+    "('frozen_ground', 'practical')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.2264652367635977e-07,
+      "failures": []
+    },
+    "('frozen_ground', 'ref_1e-06_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.2176207752572317e-05,
+      "failures": []
+    },
+    "('frozen_ground', 'ref_1e-06_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 5.390974359010301e-06,
+      "failures": []
+    },
+    "('frozen_ground', 'ref_1e-05_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 2.3538778981741797e-06,
+      "failures": []
+    },
+    "('frozen_ground', 'ref_1e-05_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.3988518181687099e-06,
+      "failures": []
+    },
+    "('freeze_thaw', 'practical')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 3.148934612953516e-07,
+      "failures": []
+    },
+    "('freeze_thaw', 'ref_1e-06_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 2.674856983338114e-05,
+      "failures": []
+    },
+    "('freeze_thaw', 'ref_1e-06_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 6.086957765303156e-05,
+      "failures": []
+    },
+    "('freeze_thaw', 'ref_1e-05_60')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 8.76369036593901e-06,
+      "failures": []
+    },
+    "('freeze_thaw', 'ref_1e-05_225')": {
+      "status": "PASS",
+      "checks": 4368,
+      "maximum_ratio": 1.467826331832872e-05,
+      "failures": []
+    }
+  }
+}

@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.58s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 6 tests
+test trajectory::tests::metadata_is_exhaustive_and_prefix_mapping_is_stable ... ok
+test trajectory::tests::prefix_indications_survive_daily_reset ... ok
+test trajectory::tests::eta_rejects_nonfinite_and_underflowed_quotas ... ok
+test trajectory::tests::accepted_support_resets_streak_not_total_rejections ... ok
+test trajectory::tests::daily_reset_preserves_reported_cumulative_work ... ok
+test trajectory::tests::nested_attempted_work_is_charged ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-bf2ab027403edf51)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/support_contract-82f456be31db48a2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/trajectory_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/trajectory_contract-968814fd741843f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+

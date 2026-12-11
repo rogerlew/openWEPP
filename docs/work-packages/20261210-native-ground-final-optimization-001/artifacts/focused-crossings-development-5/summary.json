@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "cases": {
+    "focused_soil_tf_warming": {
+      "status": "FAIL",
+      "reason": "outward indication enclosure soil0.temperature_k",
+      "exit": 0,
+      "raw_output_retained": true
+    },
+    "focused_soil_tf_cooling": {
+      "status": "FAIL",
+      "reason": "independently reconstructed solver residual",
+      "exit": 0,
+      "raw_output_retained": true
+    }
+  },
+  "scope": "native development crossings; not full-day qualification"
+}

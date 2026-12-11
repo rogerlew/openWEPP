@@ -1,0 +1,143 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:705:33
+    |
+705 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:705:48
+    |
+705 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: fields `initial_stage`, `stage_z`, and `gross_enclosures` are never read
+  --> src/adaptive_admission.rs:59:16
+   |
+57 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ fields in this struct
+58 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+59 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+60 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+...
+66 |     pub(crate) gross_enclosures: [(I, I); 4],
+   |                ^^^^^^^^^^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:75:16
+   |
+73 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+74 |     pub(crate) failure: AdmissionFailure,
+75 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+76 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `elementary`, `start_s`, and `end_s` are never read
+   --> src/trajectory.rs:449:5
+    |
+448 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+449 |     elementary: crate::adaptive_solver::ElementaryOutput,
+    |     ^^^^^^^^^^
+...
+452 |     start_s: f64,
+    |     ^^^^^^^
+453 |     end_s: f64,
+    |     ^^^^^
+
+warning: enum `MacroLeg` is never used
+   --> src/trajectory.rs:455:6
+    |
+455 | enum MacroLeg {
+    |      ^^^^^^^^
+
+warning: enum `MacroScratch` is never used
+   --> src/trajectory.rs:459:6
+    |
+459 | enum MacroScratch {
+    |      ^^^^^^^^^^^^
+
+warning: enum `Localization` is never used
+   --> src/trajectory.rs:463:6
+    |
+463 | enum Localization { Localized { scratch: MacroScratch, h_s: f64, replays: u64, selected: Vec<crate::adaptive_dense::RootEnclosure>,...
+    |      ^^^^^^^^^^^^
+
+warning: function `leg_roots` is never used
+   --> src/trajectory.rs:483:4
+    |
+483 | fn leg_roots(leg: &MacroLeg, start: f64, end: f64) -> Result<Vec<crate::adaptive_dense::RootEnclosure>, SupportError> {
+    |    ^^^^^^^^^
+
+warning: function `macro_roots` is never used
+   --> src/trajectory.rs:515:4
+    |
+515 | fn macro_roots(scratch: &MacroScratch, start: f64, h: f64) -> Result<Vec<crate::adaptive_dense::RootEnclosure>, SupportError> {
+    |    ^^^^^^^^^^^
+
+warning: function `endpoint_side` is never used
+   --> src/trajectory.rs:552:4
+    |
+552 | fn endpoint_side(stage:&StageOutput,g:&GeometryInput,key:crate::adaptive_dense::BoundaryKey,work:&mut TrajectoryWork)->Result<i8,Su...
+    |    ^^^^^^^^^^^^^
+
+warning: function `endpoint_sides` is never used
+   --> src/trajectory.rs:576:4
+    |
+576 | fn endpoint_sides(scratch:&MacroScratch,g:&GeometryInput,selected:&[crate::adaptive_dense::RootEnclosure],work:&mut TrajectoryWork)...
+    |    ^^^^^^^^^^^^^^
+
+warning: function `fine_disposition` is never used
+   --> src/trajectory.rs:595:4
+    |
+595 | fn fine_disposition(scratch: &MacroScratch) -> (bool, bool) {
+    |    ^^^^^^^^^^^^^^^^
+
+warning: function `localize_event_group` is never used
+   --> src/trajectory.rs:605:4
+    |
+605 | fn localize_event_group(
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `run_macro` is never used
+   --> src/trajectory.rs:651:4
+    |
+651 | fn run_macro(
+    |    ^^^^^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 15 warnings (run `cargo fix --lib -p native-ground-radau-support --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 13 tests
+test trajectory::tests::accepted_support_resets_streak_not_total_rejections ... ok
+test trajectory::tests::charge_preserves_unequal_matrix_build_and_linear_solve_counts ... ok
+test trajectory::tests::daily_reset_preserves_reported_cumulative_work ... ok
+test trajectory::tests::metadata_is_exhaustive_and_prefix_mapping_is_stable ... ok
+test trajectory::tests::group_rejects_straddling_window_and_overlapping_repeats ... ok
+test trajectory::tests::rejected_admission_charges_litter_and_soil_helper_work ... ok
+test trajectory::tests::eta_rejects_nonfinite_and_underflowed_quotas ... ok
+test trajectory::tests::prefix_indications_survive_daily_reset ... ok
+test trajectory::tests::event_bracket_requires_side_proof_and_occurrence_ordinal ... ok
+test trajectory::tests::rejected_attempt_charges_elementary_once ... ok
+test trajectory::tests::root_group_priority_and_straddling_controls ... ok
+test trajectory::tests::first_event_window_is_nontransitive ... ok
+test trajectory::tests::root_time_shift_and_identity_controls ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.00s
+

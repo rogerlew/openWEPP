@@ -1,0 +1,5 @@
+Command: cargo run -- trajectory-eval --input artifacts/focused-crossings-development-3/focused_soil_tf_warming-input.json
+Result: FAIL, retained.
+NumericalFailure EventIdentityUnresolved{stage:"fresh_membership_or_side"};
+accepted_macro_supports=8; rejected_macro_supports=23; committed_s=0.79010009765625;
+elementary_solves=2703; event_replays=875; event_bisections=851.

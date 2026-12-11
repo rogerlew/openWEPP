@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "role": "DIAGNOSTIC_ONLY; ASSUMED_FOR_EXECUTION; development controls, not reserved evaluation",
+  "origin": "fixed13 warming seed; independent one-sided diagnostic cooling seed; both clipped to60s before candidate execution",
+  "reference_widths_s": [
+    0.2,
+    0.1,
+    0.05
+  ],
+  "reference_uncertainty": "full spread; empirical, not rigorous; U<=.2B and E+U<=B",
+  "budgets": {
+    "temperature_K": 0.1,
+    "store_kg_m2": 0.1,
+    "gross_and_directional_kg_m2": 1.0
+  },
+  "required_evidence": "actual accepted crossing in specified direction; retained stages/residuals/tau, all30indications, fine closures and attempted work; no success inferred from exact scalar diagnostic",
+  "cases": [
+    {
+      "direction": 1,
+      "initial_soil0_rate_W_m2": 24.4888303853703,
+      "support": {
+        "case_id": "focused_soil_tf_warming",
+        "role": "development_transverse_soil_Tf_crossing",
+        "geometry": {
+          "area_m2": 1.0,
+          "litter_depth_m": 0.02,
+          "litter_dry_density_kg_m3": 100.0,
+          "litter_dry_specific_heat_j_kg_k": 1500.0,
+          "soil_layer_depths_m": [
+            0.1,
+            0.2,
+            0.4
+          ],
+          "soil_porosity": 0.45,
+          "soil_solid_volumetric_heat_capacity_j_m3_k": 2000000.0,
+          "soil_saturated_suction_m": 0.2,
+          "soil_clapp_hornberger_b": 4.0,
+          "soil_solid_conductivity_w_m_k": 2.5,
+          "soil_dry_conductivity_w_m_k": 0.2,
+          "soil_total_water_kg_m2": [
+            20.0,
+            40.0,
+            80.0
+          ]
+        },
+        "forcing": {
+          "interval_id": 10,
+          "start_s": 0.0,
+          "duration_s": 60.0,
+          "temperature_k": 278.3044818699548,
+          "specific_humidity_kg_kg": 0.009,
+          "sw_direct_vis_w_m2": 0.0,
+          "sw_diffuse_vis_w_m2": 0.0,
+          "sw_direct_nir_w_m2": 0.0,
+          "sw_diffuse_nir_w_m2": 0.0,
+          "lw_down_w_m2": 340.16728051593464,
+          "pai": 0.0,
+          "pressure_pa": 101325.0,
+          "wind_m_s": 2.0,
+          "reference_height_m": 2.0,
+          "displacement_m": 0.0,
+          "momentum_roughness_m": 0.1,
+          "ground_roughness_m": 0.01,
+          "vis_albedo": 0.2,
+          "nir_albedo": 0.2,
+          "emissivity": 0.96,
+          "area_id": "assumed_tile_1",
+          "rain_kg_m2_s": 0.0,
+          "ground_snow_kg_m2": 0.0,
+          "neutral": true,
+          "provider_id": "ASSUMED_BARE_ATMOSPHERE",
+          "canopy_provider_id": null
+        },
+        "z0": [
+          0.6,
+          238045.98000000013,
+          273.1499,
+          274.0,
+          275.0
+        ],
+        "start_s": 0.0,
+        "target_s": 60.0
+      }
+    },
+    {
+      "direction": -1,
+      "initial_soil0_rate_W_m2": -30.846867190799294,
+      "support": {
+        "case_id": "focused_soil_tf_cooling",
+        "role": "development_transverse_soil_Tf_crossing",
+        "geometry": {
+          "area_m2": 1.0,
+          "litter_depth_m": 0.02,
+          "litter_dry_density_kg_m3": 100.0,
+          "litter_dry_specific_heat_j_kg_k": 1500.0,
+          "soil_layer_depths_m": [
+            0.1,
+            0.2,
+            0.4
+          ],
+          "soil_porosity": 0.45,
+          "soil_solid_volumetric_heat_capacity_j_m3_k": 2000000.0,
+          "soil_saturated_suction_m": 0.2,
+          "soil_clapp_hornberger_b": 4.0,
+          "soil_solid_conductivity_w_m_k": 2.5,
+          "soil_dry_conductivity_w_m_k": 0.2,
+          "soil_total_water_kg_m2": [
+            20.0,
+            40.0,
+            80.0
+          ]
+        },
+        "forcing": {
+          "interval_id": 1,
+          "start_s": 0.0,
+          "duration_s": 60.0,
+          "temperature_k": 278.3044818699548,
+          "specific_humidity_kg_kg": 0.009,
+          "sw_direct_vis_w_m2": 0.0,
+          "sw_diffuse_vis_w_m2": 0.0,
+          "sw_direct_nir_w_m2": 0.0,
+          "sw_diffuse_nir_w_m2": 0.0,
+          "lw_down_w_m2": 340.16728051593464,
+          "pai": 0.0,
+          "pressure_pa": 101325.0,
+          "wind_m_s": 2.0,
+          "reference_height_m": 2.0,
+          "displacement_m": 0.0,
+          "momentum_roughness_m": 0.1,
+          "ground_roughness_m": 0.01,
+          "vis_albedo": 0.2,
+          "nir_albedo": 0.2,
+          "emissivity": 0.96,
+          "area_id": "assumed_tile_1",
+          "rain_kg_m2_s": 0.0,
+          "ground_snow_kg_m2": 0.0,
+          "neutral": true,
+          "provider_id": "ASSUMED_BARE_ATMOSPHERE",
+          "canopy_provider_id": null
+        },
+        "z0": [
+          1.0,
+          -16083.899999999883,
+          273.15009999999995,
+          270.0,
+          270.0
+        ],
+        "start_s": 0.0,
+        "target_s": 60.0
+      }
+    }
+  ]
+}

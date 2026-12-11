@@ -1,0 +1,13 @@
+{
+  "source": "../../20261209-native-ground-radau-optimization-001/inputs/cases.json#/cases/0",
+  "trajectory_input": {
+    "case_id": "short_day_receipt_boundary",
+    "geometry": "source.geometry",
+    "z0": "source.z0",
+    "trace": true,
+    "forcing": [
+      {"source": "source.forcing", "interval_id": 1, "start_s": 0.0, "duration_s": 86399.0},
+      {"source": "source.forcing", "interval_id": 2, "start_s": 86399.0, "duration_s": 2.0}
+    ]
+  }
+}

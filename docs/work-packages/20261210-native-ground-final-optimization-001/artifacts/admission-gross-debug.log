@@ -1,0 +1,85 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-admission
+  scratch: /tmp/openwepp-roger-native-final-admission
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: enum `AdmissionFailure` is never used
+  --> src/adaptive_admission.rs:18:17
+   |
+18 | pub(crate) enum AdmissionFailure {
+   |                 ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `AdmissionWork` is never constructed
+  --> src/adaptive_admission.rs:25:19
+   |
+25 | pub(crate) struct AdmissionWork {
+   |                   ^^^^^^^^^^^^^
+
+warning: struct `AdmittedElementary` is never constructed
+  --> src/adaptive_admission.rs:31:19
+   |
+31 | pub(crate) struct AdmittedElementary {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: struct `RejectedElementary` is never constructed
+  --> src/adaptive_admission.rs:46:19
+   |
+46 | pub(crate) struct RejectedElementary {
+   |                   ^^^^^^^^^^^^^^^^^^
+
+warning: type alias `AdmissionResult` is never used
+  --> src/adaptive_admission.rs:56:17
+   |
+56 | pub(crate) type AdmissionResult = Result<AdmittedElementary, RejectedElementary>;
+   |                 ^^^^^^^^^^^^^^^
+
+warning: function `receipts` is never used
+  --> src/adaptive_admission.rs:58:4
+   |
+58 | fn receipts(h: f64, stage: &[StageOutput; 2]) -> Option<[f64; 22]> {
+   |    ^^^^^^^^
+
+warning: function `close` is never used
+  --> src/adaptive_admission.rs:65:4
+   |
+65 | fn close(terms: &[f64], mass: bool) -> Option<f64> {
+   |    ^^^^^
+
+warning: function `midpoint` is never used
+  --> src/adaptive_admission.rs:72:4
+   |
+72 | fn midpoint(x: I) -> Option<f64> {
+   |    ^^^^^^^^
+
+warning: function `dense_nonnegative` is never used
+  --> src/adaptive_admission.rs:75:4
+   |
+75 | fn dense_nonnegative(nodes: [f64; 3]) -> Option<bool> {
+   |    ^^^^^^^^^^^^^^^^^
+
+warning: function `rejected` is never used
+  --> src/adaptive_admission.rs:78:4
+   |
+78 | fn rejected(
+   |    ^^^^^^^^
+
+warning: function `admit_elementary` is never used
+  --> src/adaptive_admission.rs:92:15
+   |
+92 | pub(crate) fn admit_elementary(
+   |               ^^^^^^^^^^^^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 11 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.14s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/native-final-admission/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 4 tests
+test adaptive_gross::tests::nonfinite_and_unresolved_are_visible ... ok
+test adaptive_gross::tests::exact_endpoint_roots_and_zero_variation_are_not_uncertain ... ok
+test adaptive_gross::tests::retained_fixture_controls_are_consumed ... ok
+test adaptive_gross::tests::five_piecewise_controls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 53 filtered out; finished in 0.00s
+

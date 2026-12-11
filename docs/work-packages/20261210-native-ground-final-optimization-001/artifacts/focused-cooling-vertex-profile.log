@@ -1,0 +1,11 @@
+Command: cargo run --features profile -- trajectory-eval --input artifacts/focused-crossings-development-3/focused_soil_tf_cooling-input.json
+After certified vertex-piece orientation, cooling passed the previous layer-2
+soil-gross Unresolved and event-identity stage, then failed RejectedAtMinimum.
+Final controller rejections at start_s=0.641155016574564751 s:
+  h=3.70421970874446060e-9 s, eta=9.37423431299808918
+  h=1.85210979886107907e-9 s, eta=35.2181189165393107
+Largest listed indication at final rejection: 1.296740492762183e-13.
+For a 1 kg m^-2 controller budget the daily allocation is
+q_day=0.8*h/86400 = 1.714916480426925e-14 kg m^-2, producing the observed
+eta-scale ratio. This is the unchanged EXP-005 allocation, not a tolerance
+claim. Final attempted work: accepted=16, rejected=50, committed_s=0.6411550165745648.

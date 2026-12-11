@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-baseline v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/baseline)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.02s
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_baseline-64f7d51c7b274354)
+
+running 2 tests
+test tests::selection_and_iteration_guards_are_fail_closed ... ok
+test tests::frozen_protocol_builds_complete_transactions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

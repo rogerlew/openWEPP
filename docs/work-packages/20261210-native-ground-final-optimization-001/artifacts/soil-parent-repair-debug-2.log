@@ -1,0 +1,39 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/soil-parent-repair
+  scratch: /tmp/openwepp-roger-soil-parent-repair
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/kernel)
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.81s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 8 tests
+test adaptive_soil::tests::frozen_reversal_preserves_both_gross_directions ... ok
+test adaptive_soil::tests::threshold_limits_and_hypothetical_domain_are_unresolved ... ok
+test adaptive_soil::tests::source_tf_endpoint_is_not_a_duplicate_partition ... ok
+test adaptive_soil::tests::equality_is_a_side_not_a_point_threshold_and_inactive_is_explicit ... ok
+test adaptive_soil::tests::reversal_and_threshold_events ... ok
+test adaptive_soil::tests::failed_calls_preserve_exact_attempted_work ... ok
+test adaptive_soil::tests::warm_monotone_is_zero_and_bad_is_hard ... ok
+test adaptive_soil::tests::represented_threshold_brackets_and_primitive_parity ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-bf2ab027403edf51)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/support_contract-82f456be31db48a2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/trajectory_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/trajectory_contract-968814fd741843f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+

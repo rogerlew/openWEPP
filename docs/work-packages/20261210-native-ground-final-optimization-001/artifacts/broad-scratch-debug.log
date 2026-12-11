@@ -1,0 +1,77 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:723:33
+    |
+723 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:723:48
+    |
+723 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: field `stage_z` is never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ field in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:465:5
+    |
+461 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+465 |     start_s: f64,
+    |     ^^^^^^^
+466 |     end_s: f64,
+    |     ^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 5 warnings (run `cargo fix --lib -p native-ground-radau-support --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 14 tests
+test trajectory::tests::daily_reset_preserves_reported_cumulative_work ... ok
+test trajectory::tests::accepted_support_resets_streak_not_total_rejections ... ok
+test trajectory::tests::charge_preserves_unequal_matrix_build_and_linear_solve_counts ... ok
+test trajectory::tests::prefix_indications_survive_daily_reset ... ok
+test trajectory::tests::event_bracket_requires_side_proof_and_occurrence_ordinal ... ok
+test trajectory::tests::metadata_is_exhaustive_and_prefix_mapping_is_stable ... ok
+test trajectory::tests::rejected_admission_charges_litter_and_soil_helper_work ... ok
+test trajectory::tests::eta_rejects_nonfinite_and_underflowed_quotas ... ok
+test trajectory::tests::group_rejects_straddling_window_and_overlapping_repeats ... ok
+test trajectory::tests::broad_scalar_phase_scratch_is_post_evidence_only ... ok
+test trajectory::tests::first_event_window_is_nontransitive ... ok
+test trajectory::tests::rejected_attempt_charges_elementary_once ... ok
+test trajectory::tests::root_time_shift_and_identity_controls ... ok
+test trajectory::tests::root_group_priority_and_straddling_controls ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+

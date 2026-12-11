@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "status": "PREIMPLEMENTATION_WORKLOAD_RESERVATION",
+  "base_commit": "03f75e3f0",
+  "cases": [
+    {
+      "case_id": "dry_warm",
+      "path": "inputs/dry_warm-trajectory.json",
+      "sha256": "33374b0c0065a23ce8623c8f946640506bf79dbfb6826dbd452c147eca674f3f",
+      "role": "HELD_OUT_CHRONOLOGICAL_EVALUATION",
+      "horizon_s": 604800,
+      "days": 7,
+      "forcing_intervals": 168,
+      "reference_case_id": "dry_warm"
+    },
+    {
+      "case_id": "wet_warm",
+      "path": "inputs/wet_warm-trajectory.json",
+      "sha256": "5c74701170656b8ea7a4a863c91f12613b209ed6b59d2a4be7d67f4133c5d79b",
+      "role": "HELD_OUT_CHRONOLOGICAL_EVALUATION",
+      "horizon_s": 604800,
+      "days": 7,
+      "forcing_intervals": 168,
+      "reference_case_id": "wet_warm"
+    },
+    {
+      "case_id": "frozen_ground",
+      "path": "inputs/frozen_ground-trajectory.json",
+      "sha256": "402d671f804b3069ede55d367d6c8eece9ac0e006f3b5ed41d829faf93217a50",
+      "role": "HELD_OUT_CHRONOLOGICAL_EVALUATION",
+      "horizon_s": 604800,
+      "days": 7,
+      "forcing_intervals": 168,
+      "reference_case_id": "frozen_ground"
+    },
+    {
+      "case_id": "freeze_thaw",
+      "path": "inputs/freeze_thaw-trajectory.json",
+      "sha256": "97f4fe1413bb2f493a8ee06c0509477557e1ab1955a8555f64880bee3b09bec4",
+      "role": "HELD_OUT_CHRONOLOGICAL_EVALUATION",
+      "horizon_s": 604800,
+      "days": 7,
+      "forcing_intervals": 168,
+      "reference_case_id": "freeze_thaw"
+    }
+  ],
+  "development": {
+    "cases_path": "../20261209-native-ground-radau-optimization-001/inputs/cases.json",
+    "cases_sha256": "7dfcc08df624f951474e9d55ac80743336e4ea530e5a3794904d30171c942fbd",
+    "roles": "13 fixed supports and analytic synthetic controls; no full 7-day candidate evaluation before final freeze"
+  },
+  "reference": {
+    "status": "PASS",
+    "source": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-correctness.jsonl.gz",
+    "raw_sha256": "6c6154babb2ee35644f7e38908721b664ea33ea809b7232b4687bea29ddb2ce5",
+    "protocol_sha256": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+    "independent_reconstruction_sha256": "28382e774adf6bd46fee8bb9c5f767ea44796ef8e0804be950e05b81cd921ed1",
+    "extracted_sha256": "eba26f29a526e6e839dd317b60a8a593d80b202527591d878e64c35310e74f98",
+    "cells": 20,
+    "hourly_records": 3360,
+    "observed_step_records": 14646328,
+    "scope": "existing independently reconstructed Euler trajectories; reused, not rerun"
+  },
+  "reference_profiles": [
+    "ref_1e-06_60",
+    "ref_1e-06_225",
+    "ref_1e-05_60",
+    "ref_1e-05_225"
+  ],
+  "finest_reference_profile": "ref_1e-06_60",
+  "reference_uncertainty": "full four-profile spread per metric",
+  "protected_metrics": {
+    "daily_endpoint_temperature_K": 0.1,
+    "daily_endpoint_liquid_and_ice_kg_m2": 0.1,
+    "daily_increment_and_prefix_gross_melt_freeze_kg_m2": 1.0,
+    "daily_increment_and_prefix_directional_vapor_kg_m2": 1.0,
+    "reference_U_over_B_max": 0.2,
+    "E_plus_U_over_B_max": 1.0,
+    "daily_increment_and_prefix_signed_phase_and_vapor_kg_m2": 1.0
+  },
+  "reservation": "Candidate seven-day trajectories reserved until source/predicates freeze. Repeated forcing days are not independent empirical observations. Numerical defects may be repaired with failed evidence retained; no performance tuning on final cases.",
+  "snow": "All four cases are snow-free ground; frozen_ground and freeze_thaw are not persistent-snow claims. Positive-snow coupling unavailable under current authority; explicit unsupported-regime evidence and adoption integration work required."
+}

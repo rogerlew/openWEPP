@@ -1,0 +1,136 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:705:33
+    |
+705 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:705:48
+    |
+705 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: variable does not need to be mutable
+   --> src/trajectory.rs:528:29
+    |
+528 |     let mut lo = start; let mut hi = start+original_h; let mut proposal = selected.iter().map(|r| r.hi_s).fold(start, f64::max).min...
+    |                             ----^^
+    |                             |
+    |                             help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `fine_a`
+   --> src/trajectory.rs:525:34
+    |
+525 |     let MacroScratch::Complete { fine_a, fine_b, .. } = &observed else { return Ok(Localization::Retry) };
+    |                                  ^^^^^^ help: try ignoring the field: `fine_a: _`
+
+warning: unused variable: `fine_b`
+   --> src/trajectory.rs:525:42
+    |
+525 |     let MacroScratch::Complete { fine_a, fine_b, .. } = &observed else { return Ok(Localization::Retry) };
+    |                                          ^^^^^^ help: try ignoring the field: `fine_b: _`
+
+warning: fields `initial_stage`, `stage_z`, and `gross_enclosures` are never read
+  --> src/adaptive_admission.rs:59:16
+   |
+57 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ fields in this struct
+58 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+59 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+60 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+...
+66 |     pub(crate) gross_enclosures: [(I, I); 4],
+   |                ^^^^^^^^^^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:75:16
+   |
+73 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+74 |     pub(crate) failure: AdmissionFailure,
+75 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+76 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `elementary`, `start_s`, and `end_s` are never read
+   --> src/trajectory.rs:448:5
+    |
+447 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+448 |     elementary: crate::adaptive_solver::ElementaryOutput,
+    |     ^^^^^^^^^^
+...
+451 |     start_s: f64,
+    |     ^^^^^^^
+452 |     end_s: f64,
+    |     ^^^^^
+
+warning: enum `MacroLeg` is never used
+   --> src/trajectory.rs:454:6
+    |
+454 | enum MacroLeg {
+    |      ^^^^^^^^
+
+warning: enum `MacroScratch` is never used
+   --> src/trajectory.rs:458:6
+    |
+458 | enum MacroScratch {
+    |      ^^^^^^^^^^^^
+
+warning: enum `Localization` is never used
+   --> src/trajectory.rs:462:6
+    |
+462 | enum Localization { Localized { scratch: MacroScratch, h_s: f64, replays: u64 }, Retry }
+    |      ^^^^^^^^^^^^
+
+warning: function `leg_roots` is never used
+   --> src/trajectory.rs:482:4
+    |
+482 | fn leg_roots(leg: &MacroLeg, start: f64, end: f64) -> Result<Vec<crate::adaptive_dense::RootEnclosure>, SupportError> {
+    |    ^^^^^^^^^
+
+warning: function `macro_roots` is never used
+   --> src/trajectory.rs:514:4
+    |
+514 | fn macro_roots(scratch: &MacroScratch, start: f64, h: f64) -> Result<Vec<crate::adaptive_dense::RootEnclosure>, SupportError> {
+    |    ^^^^^^^^^^^
+
+warning: function `localize_event_group` is never used
+   --> src/trajectory.rs:521:4
+    |
+521 | fn localize_event_group(
+    |    ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `run_macro` is never used
+   --> src/trajectory.rs:550:4
+    |
+550 | fn run_macro(
+    |    ^^^^^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 15 warnings (run `cargo fix --lib -p native-ground-radau-support --tests` to apply 5 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.84s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 2 tests
+test trajectory::tests::root_time_shift_and_identity_controls ... ok
+test trajectory::tests::root_group_priority_and_straddling_controls ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+

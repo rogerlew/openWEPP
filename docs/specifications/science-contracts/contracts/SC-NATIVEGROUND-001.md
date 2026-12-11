@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 6
+contract_version: 7
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-10
 supersedes: []
 superseded_by: []
 ---
@@ -621,8 +621,9 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | `NG-JM-EXP-001` | `20261209-native-ground-joint-method-feasibility-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-EXP-001, INV-NATIVEGROUND-EXP-002, INV-NATIVEGROUND-EXP-003, INV-NATIVEGROUND-EXP-004` | dual review; no production promotion |
 | `NG-RADAU-EXP-002` | `20261209-native-ground-radau-proof-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-001, INV-NATIVEGROUND-RADAU-002, INV-NATIVEGROUND-RADAU-003, INV-NATIVEGROUND-RADAU-004` | dual review; no production promotion |
 | `NG-RADAU-SUPPORT-EXP-003` | `20261209-native-ground-radau-support-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-SUPPORT-001, INV-NATIVEGROUND-RADAU-SUPPORT-002, INV-NATIVEGROUND-RADAU-SUPPORT-003` | dual review; no production promotion |
-
 | `NG-RADAU-OPT-EXP-004` | `20261209-native-ground-radau-optimization-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-OPT-001, INV-NATIVEGROUND-RADAU-OPT-002` | dual review; no production promotion |
+
+| `NG-RADAU-ADAPT-EXP-005` | `20261210-native-ground-final-optimization-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-ADAPT-001, INV-NATIVEGROUND-RADAU-ADAPT-002, INV-NATIVEGROUND-RADAU-ADAPT-003` | dual review before implementation; no default activation |
 
 | Date | Version | Change |
 |---|---:|---|
@@ -631,8 +632,9 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | 2026-12-09 | 3 | Isolated BS3(2)/safeguarded-Newton feasibility authority; active approved production algorithm remains v2. |
 | 2026-12-09 | 4 | Isolated two-stage Radau forward/residual/block-solve and augmented double-filter proof authority; no runtime or trajectory admission. |
 | 2026-12-09 | 5 | Bounded disconnected Radau support experiment with fixed Newton globalization, dense-path physical admission, gross conversion diagnostics, and fixed reference matrix; no controller or production authorization. |
-
 | 2026-12-09 | 6 | Isolated integrated implementation optimization of EXP-003 with unchanged physical and numerical acceptance; historical sources immutable, no default/controller activation. |
+
+| 2026-12-10 | 7 | Final isolated adaptive Radau optimization: same-method step doubling, predictor and bounded matrix reuse, piecewise caloric admission, EXP-005-only derivative-hull range certification and transactional chronology; adoption handoff, no default activation. |
 
 ## Amendment record
 
@@ -1387,3 +1389,372 @@ taking extrema. This is an implementation of the same certificate, not a second
 certificate or changed tolerance. Bind the optimization to bitwise comparison
 with the literal four-rounded-corner algorithm across sign classes, zero,
 subnormal, overflow and deterministic finite intervals.
+
+
+## Final adaptive optimization: NG-RADAU-ADAPT-EXP-005
+
+Status: experimental authority independently admitted, 2026-12-10, for detached
+implementation after complementary correctness and QA review recorded in the
+package. This addition owns one detached
+candidate in `20261210-native-ground-final-optimization-001`. Production authority
+remains v2. Physics, units, constitutive guards and supplied-receipt ownership
+remain the printed native snow-free/rain-free equations; positive snow and
+terminal material require their separate coupled authority. No default activation
+or historical solver fallback follows this experiment. Owner direction is final
+optimization before adoption; measured cost misses are reported, not an adoption
+veto. Scientific correctness and truthful evidence remain required.
+
+### Estimator, temporal allocations and controller
+
+Use the EXP-002 two-stage Radau IIA tableau and analytic block algebra. Its third
+order follows directly from b·1=1, b·c=1/2, b·c²=1/3 and b·A·c=1/6 with
+c=(1/3,1), b=(3/4,1/4). From the same immutable start compute C=R_h(y) and
+F=R_(h/2)(R_(h/2)(y)). Only the fine two supports commit. For every controller
+observable use the undivided absolute difference abs(Q_C-Q_F) on every support.
+For smooth third-order evolution, C has leading local error a*h^4 and F has
+a*h^4/8; their difference is seven times the fine leading error. The optional
+asymptotic division by7 is deliberately NOT used for admission: the same
+undivided indication applies to smooth and nonsmooth supports without assuming
+continuous vapor-branch smoothness. This is still an indication, not a universal
+stiff/nonlinear error bound. Remove the EXP-002 factor-eight filter from candidate
+admission; it remains historical evidence, not a selectable alternate estimator.
+
+The complete controller vector is: projected temperature, liquid mass and ice
+mass for litter and each of three soil layers (12 fields); gross melt and gross
+freeze for those four owners (8 fields); litter liquid-in, liquid-out, ice-in and
+ice-out vapor mass (4 fields); signed melt-minus-freeze per owner and signed
+liquid/ice vapor inflow-minus-outflow (6 derived fields). Temperature B=0.1 K; all liquid/ice state B=0.1
+kg m^-2; gross/transfer/signed B=1 kg m^-2. M_l, conserved H, external energy and
+conductive face receipts are retained for strict independent closure/diagnostics,
+not extra LTE fields with unspecified energy budgets. Fixed soil M is an exact
+owner invariant, not a tunable error component. Retain conserved residuals and
+all separate energy receipts for independent closure; do not replace physical
+error scales with unnecessarily pessimistic global caloric bounds. Compute every coarse gross observable by the same piecewise reconstruction in
+private scratch; fine gross is the componentwise sum of its two elementary
+supports. Only fine ledgers can commit. Coarse conserved mass/energy closure,
+finite arithmetic, complete domain and actual stage donor/own-phase checks remain
+hard. Its derived gross/liquid/ice phase-balance discrepancy is private estimation
+evidence, not a committed phase ledger or a hard phase-admission constraint: the
+coarse event root need not coincide with the localized fine root. Retain and expose
+the numerical coarse phase residuals in diagnostic evidence; never repair, net,
+or commit them or assign them physical event identities. Coarse gross must still
+use the same complete piecewise/extrema reconstruction and participate in every
+applicable undivided controller indication. Every fine half and final event bridge
+retain strict phase, mass and energy closure; only the named fine-bridge phase
+mismatch may use bounded replay. Independent chronological reference acceptance
+remains mandatory. Event/topology disagreement prevents step growth;
+all supports already use the undivided difference. Independent refined
+chronological references must test estimator reliability, including stiffness,
+false admissions, false rejections and nonsmooth intervals.
+
+Protected acceptance remains B=0.1 K for temperature, 0.1 kg m^-2 for stores,
+and 1 kg m^-2 for each separate gross phase and directional vapor ledger.
+State metrics are maximum daily endpoint differences, not sums of state errors.
+Receipt metrics include maximum daily-increment and cumulative-prefix differences;
+report cycle/final signed differences. This preserves the adopted temporal
+interpretation in `20261208-practical-seasonal-stability-001`. Require reference
+spread U<=0.2B and measured E+U<=B; spread is not claimed a rigorous error bound.
+
+Runtime control reserves 0.8B for candidate indications. For every controller
+field j retain a daily sum S_day,j of absolute accepted indications, initialized
+to zero; gross/transfer/signed fields additionally retain S_prefix,j for the immutable
+requested horizon T. The proposal allocations are q_day,j=0.8B_j*h/86400 and,
+for gross/transfer/signed only, q_prefix,j=0.8B_j*h/T. Define eta as the maximum of
+all e_j/q_day,j and all applicable e_j/q_prefix,j. Accept only eta<=1 and all
+resulting daily/prefix sums <=0.8B_j, besides physical/closure guards. Commit
+these sums with fine state only. At each exact daily output boundary emit the
+state/receipt diagnostics then reset S_day for all fields; never reset S_prefix
+until a new independently declared comparison transaction. State daily indication
+sums are internal control bookkeeping, not reported cumulative physical state
+error. The caller cannot split a frozen comparison horizon to regain prefix
+allowance. Use the actual final proposal h after forcing/day/end clipping and
+any retry. Failed transactions restore both sums and cursor/event state.
+
+These allocations do not prove absence of nonlinear error amplification; actual
+chronological reference comparison governs physical acceptance. Horizon T and
+forcing boundaries are explicit validated inputs, never chosen after results.
+
+Start at h=1800 s; cap by 3600 s, next forcing boundary, next daily output boundary
+and remaining requested horizon. For smooth accepted supports choose
+h_next=h*clamp(0.9*eta^(-1/3),0.5,2), where eta is the maximum normalized local
+indication; eta=0 selects factor2. Hold h when the factor lies within [0.8,1.2].
+The exponent is motivated by smooth error/allocation=O(h^3), but bounded growth
+is a controller heuristic, not proof that stage agreement establishes smoothness.
+Reject failed numerical admission
+by halving and replaying this same method. After an event prohibit growth for one
+accepted macro-support. No remainder may be skipped; time must advance representably.
+
+### Predictor, modified Newton and reuse
+
+For c in {1/3,1}, initialize stage coordinates from
+z_pred=z_n+c*h*zdot_n+(c*h)^2*(zdot_n-zdot_previous)/(2*h_previous), where
+zdot=(dy/dz)^-1*f. Startup, forcing change and event reset the history-difference
+term to zero. Test displacements from z_n with multipliers
+{1,1/2,...,1/128,0} and select the first finite domain-valid pair. This bounds an
+initial guess only, never projects accepted physical state. Nonfinite constitutive
+or arithmetic operands remain typed hard failures, not a generic retry.
+
+Keep EXP-003 residual scales, eight total Newton corrections and eight damping
+candidates. Evaluate fresh physical residuals at every trial. Analytic stage
+Jacobians may be reused for at most four accepted macro-supports with identical
+geometry/forcing identity and selected-side regime signatures. Reuse a factored
+matrix only for identical h and cached matrix identity; changed h rebuilds it.
+Invalidate on rejected support, event, branch-tag change or domain failure.
+Use Phi=sum((R/tau)^2) from EXP-003. After an accepted correction from Phi_old>0,
+refresh before the next correction if sqrt(Phi_new/Phi_old)>0.5 and convergence
+has not occurred; if the current correction exhausts its eight damping candidates,
+refresh at the unchanged last accepted iterate before the next correction attempt.
+A correction attempt includes one linear solve and up to eight damping trials,
+whether accepted or rejected; refreshing does not reset the eight-attempt counter.
+A refreshed attempt counts as a new correction attempt. An initial build and at
+most one refresh are allowed per elementary solve. A rejected reused cache counts
+as the first matrix even if its factor was inherited: at most two matrix
+identities and two new builds per elementary solve. Branch invalidation also
+consumes this same refresh allowance. If refresh is requested after the allowance
+is spent, return typed NonlinearSupportFailure for canonical support halving.
+This is one specified modified Newton algorithm; no alternate factorization or
+solver is selected. Failure at the bound
+is typed and follows only the canonical adaptive support response.
+
+### Piecewise physical admission, events and gross phase
+
+The quadratic conserved-state interpolant through actual start and Radau stages
+remains the numerical state path. Apply the EXP-004 outward interval arithmetic
+to mass/capacity and global caloric thermal-envelope margins. Soil W(H) is the
+canonical monotone caloric projection; validate its complete thermal/pore domain.
+For EXP-005 only, a strictly signed outward derivative hull supplies an
+additional sufficient range certificate. For the same constructed coefficient
+intervals of P(theta)=c0+c1*theta+c2*theta^2, construct
+D=c1+c2*[0,2] using the same outward operations. If D.lo>0 or D.hi<0, every
+represented polynomial is monotone on [0,1], so the minimum lower and maximum
+upper endpoint Horner bounds enclose its complete range. This certificate may
+resolve an uncertain c2 sign or vertex location without division by c2. If the
+finite derivative hull contains zero and the exact-linear/quadratic-vertex rules
+do not provide a sharper certificate, outward Horner evaluation of P([0,1])
+provides a conservative complete range. This hull encloses every represented
+polynomial value without asserting monotonicity, a vertex location, or a zero
+coefficient. A strictly signed complete hull may certify root absence; a hull
+containing zero cannot establish absence or direction and retains the existing
+root-isolation rules and their unresolved cases. A negative lower hull bound
+alone is not a physical-violation witness: hard negative classification still
+requires a separately certified endpoint or vertex value whose upper bound is
+negative. Never treat a merely small coefficient as zero. Nonfinite arithmetic
+retains its typed disposition. This
+is an algebraic enclosure proof, not a tolerance, different physical law or
+additional numerical solver. The historical EXP-003/EXP-004 certificate remains
+unchanged. Require signed-slope almost-linear and nearly-constant domain controls,
+strictly signed hull root-absence and zero-containing hull non-absence controls,
+hard nonfinite controls, unchanged genuine-extremum controls and fixed-support
+regression.
+
+Litter uses its canonical three branches. Phase/conductivity threshold crossings
+are permitted as piecewise canonical calorics, replacing EXP-003's same-branch-only
+restriction. No epsilon mass, state clamp or fabricated heat receipt is permitted.
+
+For positive litter mass, partition H=0, H-Lf*M=0 and soil enthalpy minus constant transition
+enthalpies. Include Tf, capped-water onset and applicable conductivity thresholds.
+At M=0,H!=0 retain the existing adjacent one-sided dry derivative; dry caloric
+phase-root identities are inactive. At M=0,H=0 the Jacobian-bearing primitive
+retains typed NondifferentiableStage, never a manufactured derivative.
+Derived soil threshold enthalpies retain numerical construction uncertainty.
+Bracket the actual represented canonical cap predicate (logcap<ln(M) versus
+logcap>=ln(M)) or dry-conductivity predicate (Sr>1e-7 versus Sr<=1e-7) in the
+applicable cold thermal domain, using the same operands and operation order as
+the forward law. Equality selects its canonical side but never proves a point
+root. Use at most96 bracket iterations; retain both endpoint classifications and
+a temperature width at most1e-10 K, following the existing inverse precision.
+Further refinement within this bound may serve the downstream root certificate.
+No residual tolerance is introduced for these predicates. No representable
+progress before the required bracket is established is typed unresolved.
+Return explicit inactive/outside-domain evidence when endpoint predicates prove
+no applicable crossing; nonfinite operands remain hard failures. Enclose the
+whole bracket's caloric expression with outward arithmetic over its temperature
+and water ranges, including the represented endpoint enthalpies. A direct powf
+estimate or one output ULP around its result is not a threshold certificate.
+Do not infer capped-side identity from rounded W==M or equality to approximate
+cap enthalpy; retain the separate canonical Tf source identity. Centralize the
+probe or verify bit/tag parity with the forward primitive. Charge every probe,
+bracket iteration and subsequent inverse call/iteration, including failures.
+Split each quadratic at its derivative vertex and isolate roots on monotone
+pieces with outward sign/range checks and bounded bisection. Only sequential fine paths own committed phase/conductivity event identities;
+coarse roots are scratch estimation evidence. Inspect fine supports in time order,
+select the earliest root enclosure and form a nontransitive first-occurrence
+window: an occurrence belongs only when its certified occurrence time/enclosure
+is within1e-6s of that first occurrence, never by chaining overlap with a later
+member. Ambiguous membership requires refinement. Each occurrence identity is
+its physical event key (owner/layer, boundary and direction) plus chronological
+ordinal for that key, so repeated crossings cannot alias. A final fresh replay
+must reproduce exactly the selected membership and priority order before commit;
+a missing/extra/reordered occurrence requires recertification/refinement, never
+silent dropping or regrouping.
+Priority remains phase equilibrium, then capacity/receiver constraints; no
+simultaneous constraint is discarded. Preserve the actual represented state.
+
+Localize before final physical/error admission. Propose the earliest fine group's
+right endpoint as the shortened macro end; from the original immutable macro
+start recompute the complete coarse support and both equal fine half-supports.
+Never truncate/interpolate prior receipts. Recertify the fresh fine path: changing
+h changes that path, so an old root is only a proposal. Maintain the pre-event/
+post-event endpoint bracket from fresh replay results and bisect until the fresh
+fine path's earliest group is in its final<=1e-6s, with an admissible outgoing-side
+endpoint or canonical equality with certified outgoing direction. If a replay
+ends strictly before the event, retain it as the lower bracket, not an event
+commit. Replays use actual final h in every numerical allocation.
+
+The narrow event-containing support is an explicit numerical bridge with a
+continuous state path, not a state projection. Some canonical conductivity
+transitions (notably soil Tf) have a discontinuous RHS: the cold Kersten factor
+Sr and warm max(0,1+log10(Sr)) generally differ. Do not assume smooth Radau order
+or exact coarse collocation solvability across such a jump. Exact scalar branch
+inconsistency does not alone prove failure of this finite-residual algorithm;
+acceptance still requires the printed nonlinear, error, domain, closure and
+finite-work bounds. Focused transverse warming/cooling tests must retain actual
+coarse/fine stages, residual-to-tolerance ratios, component indications, closures
+and work, with independent physical reference checks. A failure under those
+existing bounds remains typed and unqualified; no one-sided branch extension,
+new bordered solver, saltation estimator or tolerance change is authorized here. Require domain,
+stage donor, undivided error and all independent endpoint mass/phase/energy
+closure checks. Conserved endpoint mass/energy closure failures and any nonfinite
+or domain violation remain immediate typed hard failures, not event retries.
+During localization, an otherwise hard-valid fresh C+2F scratch replay whose sole
+fine-admission defect is the explicitly named scalar gross/liquid/ice balance
+mismatch may establish or update the post-event upper bracket before its event
+group lies in the final1e-6s. This requires certified root membership, chronological
+ordinal and priority, and the actual outgoing-side endpoint or canonical equality
+with certified outgoing direction. Such scratch is localization evidence only:
+it cannot establish the pre-event lower bracket, satisfy error/eta admission,
+commit, or publish state, receipts or a phase ledger. Interval-only uncertainty
+supplies no bracket observation. The final fresh narrow bridge must independently
+reproduce the selected group in its final1e-6s and pass every nonlinear, finite,
+domain, donor, conserved mass/energy, scalar and entire-interval phase-closure,
+undivided error/eta and work guard. This sequencing uses the same immutable start,
+canonical C+2F method and shared64limit; it adds no acceptance tolerance.
+Pure-phase gross remains zero; never adjust state/receipts,
+turn a generic closure error into a retry, or relax closure. At most64
+event-localization replays per macro-proposal are permitted, all charged to the
+same solve/stage/day budgets. Unresolved root/direction and replay/work-limit
+exhaustion remain typed failures with complete rollback. One bounded numerical
+proposal-rejection case is admitted: if the event bracket's next midpoint equals
+an endpoint in represented arithmetic before the shared64replay limit is spent,
+and halving the original macro duration from its unchanged start yields a strictly
+shorter, representably advancing support of at least1e-9s, discard the complete
+coarse/fine/event scratch and reject that original macro-proposal. Charge every
+attempted solve/probe/bracket/replay, count the outer consecutive rejection,
+invalidate matrix reuse and retry the same canonical method at half the original
+macro duration. Preserve the prior committed state, receipts, cursor and predictor
+history; this rejection publishes no event or pre-side state. Do not reset daily
+work or the outer64consecutive-rejection bound. A later root-free shortened
+proposal may commit only through ordinary full admission. This exception does
+not apply to hard nonfinite/domain/closure failures, exhausted replay/work bounds,
+or unresolved membership/direction; all final bridge guards and the1e-6s window
+remain unchanged. If the original macro cannot be halved as specified, report a
+typed event-localization numerical failure with complete rollback; do not label
+a finite long support as having reached the1e-9s macro minimum merely because
+its event bracket can no longer be bisected.
+
+After admission commit the two fresh fine supports in order once, with their
+actual receipts and internal event journal. Only fine elapsed time advances the
+source cursor; bracket widths add no time/transfer. Invalidate predictor/matrix
+history. Rearm on strict outgoing interior; canonical equality uses certified
+outgoing direction without a new zero-time identity. Rejection discards both fine
+halves, all coarse/event scratch and uncommitted journals. Identically zero phase
+functions are inactive. Forcing jumps split supports exactly. Snow terminal,
+external material-source events and receiverless capacity crossing cannot use
+this bridge; they retain typed unsupported/ownership handling.
+
+Directional vapor receipts are the nonnegative stage fluxes with actual own-phase
+donors integrated by positive Radau endpoint weights. The derivative of the dense
+receipt polynomial is not physical instantaneous vapor; its sign is no longer an
+admission predicate. Retain endpoint phase/mass/energy closure and stage donor
+laws. Dense state checks, event accounting and independent coarse/fine reference
+acceptance remain mandatory; removing that reconstruction predicate does not
+permit negative stores, opposite-phase withdrawal or netting of directions.
+
+Vapor deadband thresholds are continuous constitutive kinks: adjoining canonical
+flux expressions reach zero at the same threshold. They cause no instantaneous
+state jump, material handoff or independent source consumption. Evaluate the
+unchanged vapor law at every actual stage and retain its selected-side derivatives.
+Continuous vapor-root isolation/certification is not required by this numerical
+method. There is no VaporEventUnresolved failure solely for unproved continuous
+root topology, and no new transcendental interval library.
+
+Record stage-observed unmultiplied vapor modes, including absent-phase cases, as
+diagnostics only; do not claim continuous root absence/count/uniqueness, exact
+time or duration from these observations. Such mode observations create no
+physical event identity and no separate commit. An observed mode/tag change
+invalidates reuse and prevents growth for the next accepted support. The universal
+undivided step-doubling indication and independent directional-receipt comparison
+remain mandatory. Actual vapor-domain, nonfinite, own-phase, closure, convergence
+and work-limit failures remain typed. Validate evaporation/deadband/condensation,
+absent phases, forcing changes and coincident phase/vapor transitions explicitly.
+
+Gross conversion is total variation over accepted fine pieces, not endpoint
+netting. On mixed litter branch pieces form
+C(theta)=W(theta)-W_start-[A_liquid,in(theta)-A_liquid,out(theta)] with canonical
+W=H/Lf; partition also at derivative roots and sum positive/negative increments.
+The litter reconstruction separately encloses variation across each root-time
+enclosure. An exactly zero-width open gap between those retained enclosures and
+the support endpoints contributes nothing; skip that gap only, retaining every
+root identity and its separately accumulated variation. Strictly overlapping
+enclosures remain unresolved. This rule does not apply to soil threshold-water
+variation, where touching time enclosures can retain distinct water intervals.
+Pure-liquid/pure-ice branch pieces have zero physical phase conversion; mass
+roundoff stays closure discrepancy, not fictitious melt/freeze. At branch changes
+use continuous canonical boundary values and independently verify the overall
+liquid/ice balance against the separate integrated vapor receipts. Soil partitions
+include enthalpy vertices and branch thresholds; project W(H) at partition
+endpoints and sum positive/negative changes. Preserve canonical bounded inverse
+failures. All committed fine phase/energy identities must pass independently;
+coarse phase residuals follow the explicit private-scratch diagnostic rule above,
+while coarse conserved mass/energy remains hard. Do not repair receipts or state
+to force closure.
+
+Gross reconstruction enclosures remain visible through admission. Require finite,
+ordered, nonnegative enclosures, preserving structural zeros. A deterministic
+midpoint inside an enclosure may represent its published scalar; no numerical
+uniqueness or collapse to one floating-point value is required. Certify the
+entire fine liquid/ice balance enclosure against the existing dimensional closure
+predicate, respecting known operand correlations. Mere overlap is insufficient;
+do not enlarge the tolerance with an upper bound on its variable denominator.
+Recheck scalar closure on the actual published operands. Never select a point to
+repair closure. Fine scalar gross is the sum of its two half-support scalars;
+retain the corresponding outward interval sum and derive signed values from
+those same gross operands. Evaluate the existing abs(Q_C-Q_F) expression outward
+where gross reconstruction has uncertainty, retaining both scalar indication and
+its enclosure. Use its certified upper bound for proposal and daily/prefix sum
+admission; refine or return unresolved if uncertainty prevents certification.
+This bounds the same undivided expression, not another estimator or a changed
+tolerance. Independent reference acceptance evaluates published scalars with
+unchanged E+U and U limits; reconstruction uncertainty is not reference spread U.
+
+### Finite work, transaction and required tests
+
+Engineering termination guards, not runtime targets: at most64 consecutive
+rejected macro-proposals, minimum h=1e-9 s with representable time advance,
+64 bisections per event bracket,64 event brackets and64 event-localization
+replays per macro-proposal,
+16,384 elementary solves and2,200,000 stage evaluations per OFE-day including
+replays. Existing bounded constitutive inverses remain. Typed work-limit failure
+retains attempted counts; no hidden work is excluded or reset on rejection.
+
+Snapshot state, source cursor, receipt ledgers, event identities and numerical
+quota ledgers before the caller transaction. All coarse/rejected/event probes
+use scratch. Commit accepted fine state, chronology and source consumption
+atomically exactly once. Terminal error restores the whole caller transaction,
+while retaining diagnostics of attempted work. Rejected scratch reuse tokens
+cannot become committed history. Forcing discontinuities rebuild caches; their
+left endpoint support uses left forcing through its endpoint stage.
+
+Required preimplementation tests: order/Richardson derivation and counterexamples;
+warm false-rejection recovery and frozen refinement against independent physical
+references; predictor-domain and matrix-invalidation guards; exact work bounds;
+piecewise phase/conductivity crossings and gross reversals; vapor deadband,
+directional changes and own-phase guards; capacity failure; forcing/day boundaries;
+transaction rollback including identity/event/quota history. Execution must verify
+independent complete-day/prefix physical limits and all original hard guards.
+
+| Experimental invariant | Source and obligation | Guard |
+|---|---|---|
+| `INV-NATIVEGROUND-RADAU-ADAPT-001` | EXP-002 tableau/order derivation above; accept fine-only doubled Radau with universal undivided indication, unchanged physics and physical limits. | Typed numerical rejection; independent reference qualification |
+| `INV-NATIVEGROUND-RADAU-ADAPT-002` | Printed caloric laws and conservation; piecewise admissible state, own-phase receipts and reconstructed gross variation preserve separate mass/energy balances. | Domain/closure/event-localization failures; receiverless-capacity failure |
+| `INV-NATIVEGROUND-RADAU-ADAPT-003` | Exact-one owner transaction and ADR-0044; bounded work, coherent reuse, complete rollback and one canonical solver. | Typed work/replay/identity errors; rollback and source-call-path tests |

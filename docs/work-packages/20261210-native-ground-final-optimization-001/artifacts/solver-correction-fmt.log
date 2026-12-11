@@ -1,0 +1,909 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/solver-correction
+  scratch: /tmp/openwepp-roger-solver-correction
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:56:
+         None
+     }
+ }
+-fn water(g: &GeometryInput, layer: usize, h: I, work: &mut SoilGrossWork) -> Result<I, SupportError> {
++fn water(
++    g: &GeometryInput,
++    layer: usize,
++    h: I,
++    work: &mut SoilGrossWork,
++) -> Result<I, SupportError> {
+     if !h.valid() {
+         return Err(nf());
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:114:
+     if !h.is_finite() || !w.is_finite() {
+         return Err(nf());
+     }
+-    Ok(I { lo: h.next_down(), hi: h.next_up() })
++    Ok(I {
++        lo: h.next_down(),
++        hi: h.next_up(),
++    })
+ }
+-pub(crate) fn analyse_soil_gross(input: SoilGrossInput, work: &mut SoilGrossWork) -> Result<SoilGrossAnalysis, SupportError> {
++pub(crate) fn analyse_soil_gross(
++    input: SoilGrossInput,
++    work: &mut SoilGrossWork,
++) -> Result<SoilGrossAnalysis, SupportError> {
+     if input.layer >= 3
+         || !input.duration_s.is_finite()
+         || input.duration_s <= 0.
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:170:
+     // path once for source-identical coincident endpoints.
+     let mut root_h = Vec::new();
+     for (threshold, kind) in thresholds {
+-        let threshold_poly = Poly { c: [threshold, I::p(0.0), I::p(0.0)] };
++        let threshold_poly = Poly {
++            c: [threshold, I::p(0.0), I::p(0.0)],
++        };
+         let event = EventPolynomial::from_enclosures(hp.sub(threshold_poly))?;
+         work.root_isolations = work.root_isolations.saturating_add(1);
+         match root_nodes(event, input.duration_s, input.layer, kind)? {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:178:
+                 root_h.extend(found.iter().copied().map(|root| (root, threshold)));
+                 roots.extend(found)
+             }
+-            Err(_) => return Ok(SoilGrossAnalysis::Uncertain { roots, inverse_iterations: 0 }),
++            Err(_) => {
++                return Ok(SoilGrossAnalysis::Uncertain {
++                    roots,
++                    inverse_iterations: 0,
++                })
++            }
+         }
+     }
+     roots.sort_by(|a, b| a.lo_s.total_cmp(&b.lo_s));
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:185:
+     if roots.windows(2).any(|p| p[0].hi_s > p[1].lo_s) {
+-        return Ok(SoilGrossAnalysis::Uncertain { roots, inverse_iterations: 0 });
++        return Ok(SoilGrossAnalysis::Uncertain {
++            roots,
++            inverse_iterations: 0,
++        });
+     }
+     let mut points = vec![Point {
+         theta: I::p(0.),
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:201:
+         let Some((_, threshold)) = root_h.iter().find(|(known, _)| known == root) else {
+             return Err(nf());
+         };
+-        if points.last().is_none_or(|prior| prior.theta.lo != theta.lo || prior.theta.hi != theta.hi) {
+-            points.push(Point { theta, h: *threshold });
++        if points
++            .last()
++            .is_none_or(|prior| prior.theta.lo != theta.lo || prior.theta.hi != theta.hi)
++        {
++            points.push(Point {
++                theta,
++                h: *threshold,
++            });
+         }
+     }
+     let derivative = hp.c[1].add(hp.c[2].mul(I { lo: 0., hi: 2. }));
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:221:
+             });
+         }
+     } else if sign(derivative).is_none() && !hp.c[2].zero() {
+-        return Ok(SoilGrossAnalysis::Uncertain { roots, inverse_iterations: 0 });
++        return Ok(SoilGrossAnalysis::Uncertain {
++            roots,
++            inverse_iterations: 0,
++        });
+     }
+     points.push(Point {
+         theta: I::p(1.),
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:231:
+     });
+     points.sort_by(|a, b| a.theta.lo.total_cmp(&b.theta.lo));
+     if points.windows(2).any(|p| p[0].theta.hi >= p[1].theta.lo) {
+-        return Ok(SoilGrossAnalysis::Uncertain { roots, inverse_iterations: 0 });
++        return Ok(SoilGrossAnalysis::Uncertain {
++            roots,
++            inverse_iterations: 0,
++        });
+     }
+     let waters: Result<Vec<_>, _> = points
+         .into_iter()
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:247:
+         match sign(d) {
+             Some(1) => melt = melt.add(d),
+             Some(-1) => freeze = freeze.add(d.neg()),
+-            None => return Ok(SoilGrossAnalysis::Uncertain { roots, inverse_iterations: work.inverse_iterations }),
++            None => {
++                return Ok(SoilGrossAnalysis::Uncertain {
++                    roots,
++                    inverse_iterations: work.inverse_iterations,
++                })
++            }
+             _ => unreachable!(),
+         }
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:276:
+                 .unwrap();
+         let nodes: [f64; 3] =
+             serde_json::from_value(fixture["soil"]["enthalpy_nodes_j_m2"].clone()).unwrap();
+-        match analyse_soil_gross(SoilGrossInput {
+-            geometry: g,
+-            layer: 0,
+-            enthalpy_nodes_j_m2: nodes,
+-            duration_s: 1.,
+-        }, &mut SoilGrossWork::default())
++        match analyse_soil_gross(
++            SoilGrossInput {
++                geometry: g,
++                layer: 0,
++                enthalpy_nodes_j_m2: nodes,
++                duration_s: 1.,
++            },
++            &mut SoilGrossWork::default(),
++        )
+         .unwrap()
+         {
+             SoilGrossAnalysis::Gross {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:307:
+     fn warm_monotone_is_zero_and_bad_is_hard() {
+         let g = geometry();
+         let h = fields(&g, 0, 280.).unwrap().0;
+-        match analyse_soil_gross(SoilGrossInput {
+-            geometry: g.clone(),
+-            layer: 0,
+-            enthalpy_nodes_j_m2: [h, h, h],
+-            duration_s: 1.,
+-        }, &mut SoilGrossWork::default())
++        match analyse_soil_gross(
++            SoilGrossInput {
++                geometry: g.clone(),
++                layer: 0,
++                enthalpy_nodes_j_m2: [h, h, h],
++                duration_s: 1.,
++            },
++            &mut SoilGrossWork::default(),
++        )
+         .unwrap()
+         {
+             SoilGrossAnalysis::Gross {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:326:
+             other => panic!("{other:?}"),
+         };
+         assert!(matches!(
+-            analyse_soil_gross(SoilGrossInput {
+-                geometry: g,
+-                layer: 0,
+-                enthalpy_nodes_j_m2: [f64::NAN, 0., 0.],
+-                duration_s: 1.
+-            }, &mut SoilGrossWork::default()),
++            analyse_soil_gross(
++                SoilGrossInput {
++                    geometry: g,
++                    layer: 0,
++                    enthalpy_nodes_j_m2: [f64::NAN, 0., 0.],
++                    duration_s: 1.
++                },
++                &mut SoilGrossWork::default()
++            ),
+             Err(SupportError::NonFinite { .. })
+         ));
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_soil.rs:341:
+         let h0 = fields(&g, 0, 270.).unwrap().0;
+         let peak = fields(&g, 0, 272.).unwrap().0;
+         let nodes = [h0, h0 + 8. * (peak - h0) / 9., h0];
+-        match analyse_soil_gross(SoilGrossInput {
+-            geometry: g,
+-            layer: 0,
+-            enthalpy_nodes_j_m2: nodes,
+-            duration_s: 1.,
+-        }, &mut SoilGrossWork::default())
++        match analyse_soil_gross(
++            SoilGrossInput {
++                geometry: g,
++                layer: 0,
++                enthalpy_nodes_j_m2: nodes,
++                duration_s: 1.,
++            },
++            &mut SoilGrossWork::default(),
++        )
+         .unwrap()
+         {
+             SoilGrossAnalysis::Gross {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:38:
+     NonlinearSupportFailure,
+ }
+ #[derive(Debug)]
+-pub(crate) struct AttemptedElementaryFailure { pub(crate) work: ElementaryWork, pub(crate) error: ElementaryFailure }
++pub(crate) struct AttemptedElementaryFailure {
++    pub(crate) work: ElementaryWork,
++    pub(crate) error: ElementaryFailure,
++}
+ 
+ #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+-struct BranchSignature { litter: BranchTag, soil: [BranchTag; 3], vapor: [BranchTag; 2], conductivity: [BranchTag; 3] }
++struct BranchSignature {
++    litter: BranchTag,
++    soil: [BranchTag; 3],
++    vapor: [BranchTag; 2],
++    conductivity: [BranchTag; 3],
++}
+ impl From<BranchMetadata> for BranchSignature {
+-    fn from(x: BranchMetadata) -> Self { Self { litter: x.litter, soil: x.soil, vapor: x.vapor, conductivity: x.conductivity } }
++    fn from(x: BranchMetadata) -> Self {
++        Self {
++            litter: x.litter,
++            soil: x.soil,
++            vapor: x.vapor,
++            conductivity: x.conductivity,
++        }
++    }
+ }
+ #[derive(Clone, Debug, Eq, PartialEq)]
+-struct GeometryBinding { scalars: [u64; 10], depths: [u64; 3], water: [u64; 3] }
++struct GeometryBinding {
++    scalars: [u64; 10],
++    depths: [u64; 3],
++    water: [u64; 3],
++}
+ impl From<&GeometryInput> for GeometryBinding {
+     fn from(g: &GeometryInput) -> Self {
+         Self {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:53:
+-            scalars: [g.area_m2, g.litter_depth_m, g.litter_dry_density_kg_m3, g.litter_dry_specific_heat_j_kg_k,
+-                g.soil_porosity, g.soil_solid_volumetric_heat_capacity_j_m3_k, g.soil_saturated_suction_m,
+-                g.soil_clapp_hornberger_b, g.soil_solid_conductivity_w_m_k, g.soil_dry_conductivity_w_m_k].map(f64::to_bits),
+-            depths: g.soil_layer_depths_m.map(f64::to_bits), water: g.soil_total_water_kg_m2.map(f64::to_bits),
++            scalars: [
++                g.area_m2,
++                g.litter_depth_m,
++                g.litter_dry_density_kg_m3,
++                g.litter_dry_specific_heat_j_kg_k,
++                g.soil_porosity,
++                g.soil_solid_volumetric_heat_capacity_j_m3_k,
++                g.soil_saturated_suction_m,
++                g.soil_clapp_hornberger_b,
++                g.soil_solid_conductivity_w_m_k,
++                g.soil_dry_conductivity_w_m_k,
++            ]
++            .map(f64::to_bits),
++            depths: g.soil_layer_depths_m.map(f64::to_bits),
++            water: g.soil_total_water_kg_m2.map(f64::to_bits),
+         }
+     }
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:60:
+ #[derive(Clone, Debug, Eq, PartialEq)]
+-struct ForcingBinding { provider: String, canopy: Option<String>, area: String, interval: u64, scalars: [u64; 21], neutral: bool }
++struct ForcingBinding {
++    provider: String,
++    canopy: Option<String>,
++    area: String,
++    interval: u64,
++    scalars: [u64; 21],
++    neutral: bool,
++}
+ impl From<&ForcingInput> for ForcingBinding {
+     fn from(f: &ForcingInput) -> Self {
+         Self {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:65:
+-            provider: f.provider_id.clone(), canopy: f.canopy_provider_id.clone(), area: f.area_id.clone(), interval: f.interval_id,
+-            scalars: [f.start_s, f.duration_s, f.temperature_k, f.specific_humidity_kg_kg, f.sw_direct_vis_w_m2,
+-                f.sw_diffuse_vis_w_m2, f.sw_direct_nir_w_m2, f.sw_diffuse_nir_w_m2, f.lw_down_w_m2, f.pressure_pa,
+-                f.wind_m_s, f.reference_height_m, f.displacement_m, f.momentum_roughness_m, f.ground_roughness_m,
+-                f.pai, f.vis_albedo, f.nir_albedo, f.emissivity, f.rain_kg_m2_s, f.ground_snow_kg_m2].map(f64::to_bits),
++            provider: f.provider_id.clone(),
++            canopy: f.canopy_provider_id.clone(),
++            area: f.area_id.clone(),
++            interval: f.interval_id,
++            scalars: [
++                f.start_s,
++                f.duration_s,
++                f.temperature_k,
++                f.specific_humidity_kg_kg,
++                f.sw_direct_vis_w_m2,
++                f.sw_diffuse_vis_w_m2,
++                f.sw_direct_nir_w_m2,
++                f.sw_diffuse_nir_w_m2,
++                f.lw_down_w_m2,
++                f.pressure_pa,
++                f.wind_m_s,
++                f.reference_height_m,
++                f.displacement_m,
++                f.momentum_roughness_m,
++                f.ground_roughness_m,
++                f.pai,
++                f.vis_albedo,
++                f.nir_albedo,
++                f.emissivity,
++                f.rain_kg_m2_s,
++                f.ground_snow_kg_m2,
++            ]
++            .map(f64::to_bits),
+             neutral: f.neutral,
+         }
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:73:
+ }
+ /// Exact operands plus the actual branch signature identify one factored matrix.
+ #[derive(Clone, Debug, Eq, PartialEq)]
+-struct MatrixIdentity { h_bits: u64, geometry: GeometryBinding, forcing: ForcingBinding, regime: u64, branches: [BranchSignature; 2] }
++struct MatrixIdentity {
++    h_bits: u64,
++    geometry: GeometryBinding,
++    forcing: ForcingBinding,
++    regime: u64,
++    branches: [BranchSignature; 2],
++}
+ 
+ #[derive(Default)]
+-pub(crate) struct ElementaryCache { identity: Option<MatrixIdentity>, factor: Option<Factor<10>>, accepted_same_identity: u8 }
++pub(crate) struct ElementaryCache {
++    identity: Option<MatrixIdentity>,
++    factor: Option<Factor<10>>,
++    accepted_same_identity: u8,
++}
+ impl ElementaryCache {
+-    pub(crate) fn invalidate(&mut self) { self.identity = None; self.factor = None; self.accepted_same_identity = 0; }
++    pub(crate) fn invalidate(&mut self) {
++        self.identity = None;
++        self.factor = None;
++        self.accepted_same_identity = 0;
++    }
+     pub(crate) fn record_accepted(&mut self) {
+         self.accepted_same_identity = self.accepted_same_identity.saturating_add(1);
+-        if self.accepted_same_identity >= MAX_ACCEPTED_CACHE { self.invalidate(); }
++        if self.accepted_same_identity >= MAX_ACCEPTED_CACHE {
++            self.invalidate();
++        }
+     }
+ }
+ pub(crate) struct ElementaryInput<'a> {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:88:
+-    pub(crate) geometry: &'a GeometryInput, pub(crate) forcing: &'a ForcingInput, pub(crate) z0: [f64; N_PHYSICAL],
++    pub(crate) geometry: &'a GeometryInput,
++    pub(crate) forcing: &'a ForcingInput,
++    pub(crate) z0: [f64; N_PHYSICAL],
+     pub(crate) h_s: f64,
+     /// Diagnostics only: exact operands below, not opaque caller tokens, bind reuse.
+-    pub(crate) geometry_identity: u64, pub(crate) forcing_identity: u64, pub(crate) regime_identity: u64,
++    pub(crate) geometry_identity: u64,
++    pub(crate) forcing_identity: u64,
++    pub(crate) regime_identity: u64,
+     pub(crate) history: Option<PredictorHistory>,
+ }
+ #[derive(Debug)]
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:95:
+ pub(crate) struct ElementaryOutput {
+-    pub(crate) initial_y: [f64; N_PHYSICAL], pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+-    pub(crate) stage_outputs: [StageOutput; 2], pub(crate) residual: [[f64; N_PHYSICAL]; 2],
+-    pub(crate) tau: [f64; N_PHYSICAL], pub(crate) work: ElementaryWork, pub(crate) cache_reusable: bool,
++    pub(crate) initial_y: [f64; N_PHYSICAL],
++    pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
++    pub(crate) stage_outputs: [StageOutput; 2],
++    pub(crate) residual: [[f64; N_PHYSICAL]; 2],
++    pub(crate) tau: [f64; N_PHYSICAL],
++    pub(crate) work: ElementaryWork,
++    pub(crate) cache_reusable: bool,
+ }
+ 
+-fn primitive(error: RadauProofError) -> ElementaryFailure { ElementaryFailure::Primitive { error } }
++fn primitive(error: RadauProofError) -> ElementaryFailure {
++    ElementaryFailure::Primitive { error }
++}
+ fn domain(z: [f64; 5], g: &GeometryInput) -> Result<bool, ElementaryFailure> {
+-    if z.iter().any(|x| !x.is_finite()) { return Err(ElementaryFailure::NonFinite { operand: "predictor_coordinate" }); }
++    if z.iter().any(|x| !x.is_finite()) {
++        return Err(ElementaryFailure::NonFinite {
++            operand: "predictor_coordinate",
++        });
++    }
+     let cap = 120.0 * g.litter_depth_m;
+-    if z[0] < 0.0 || z[0] > cap || !z[2..].iter().all(|x| (250.0..=320.0).contains(x)) { return Ok(false); }
++    if z[0] < 0.0 || z[0] > cap || !z[2..].iter().all(|x| (250.0..=320.0).contains(x)) {
++        return Ok(false);
++    }
+     let cd = g.litter_depth_m * g.litter_dry_density_kg_m3 * g.litter_dry_specific_heat_j_kg_k;
+     let lo = (cd + 2106.0 * z[0]) * (250.0 - 273.15);
+     let hi = cd * (320.0 - 273.15) + z[0] * (333_600.0 + 4218.0 * (320.0 - 273.15));
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:109:
+-    if !lo.is_finite() || !hi.is_finite() { return Err(ElementaryFailure::NonFinite { operand: "predictor_thermal_bounds" }); }
++    if !lo.is_finite() || !hi.is_finite() {
++        return Err(ElementaryFailure::NonFinite {
++            operand: "predictor_thermal_bounds",
++        });
++    }
+     Ok(z[1] >= lo && z[1] <= hi)
+ }
+ fn residual_norm(value: &[f64; 10], tau: &[f64; 5]) -> Result<(bool, f64), ElementaryFailure> {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:113:
+     let (mut done, mut phi) = (true, 0.0);
+-    for (r, (_, owner)) in value.iter().zip(ORDER) { let x = r / tau[owner]; done &= x.abs() <= 1.0; phi += x * x; }
+-    if !phi.is_finite() { return Err(ElementaryFailure::NonFinite { operand: "newton_merit" }); }
++    for (r, (_, owner)) in value.iter().zip(ORDER) {
++        let x = r / tau[owner];
++        done &= x.abs() <= 1.0;
++        phi += x * x;
++    }
++    if !phi.is_finite() {
++        return Err(ElementaryFailure::NonFinite {
++            operand: "newton_merit",
++        });
++    }
+     Ok((done, phi))
+ }
+ fn residual_array(v: [f64; 10]) -> [[f64; 5]; 2] {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:119:
+-    let mut out = [[0.0; 5]; 2]; for (i, (s, j)) in ORDER.into_iter().enumerate() { out[s][j] = v[i]; } out
++    let mut out = [[0.0; 5]; 2];
++    for (i, (s, j)) in ORDER.into_iter().enumerate() {
++        out[s][j] = v[i];
++    }
++    out
+ }
+ fn zdot_from(diagonal: [f64; 5], f: [f64; 5]) -> Result<[f64; 5], ElementaryFailure> {
+     let mut out = [0.0; 5];
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:123:
+     for i in 0..5 {
+-        if !diagonal[i].is_finite() || diagonal[i] <= 0.0 { return Err(ElementaryFailure::NonFinite { operand: "predictor_dydz_diagonal" }); }
++        if !diagonal[i].is_finite() || diagonal[i] <= 0.0 {
++            return Err(ElementaryFailure::NonFinite {
++                operand: "predictor_dydz_diagonal",
++            });
++        }
+         out[i] = f[i] / diagonal[i];
+-        if !out[i].is_finite() { return Err(ElementaryFailure::NonFinite { operand: "predictor_zdot" }); }
++        if !out[i].is_finite() {
++            return Err(ElementaryFailure::NonFinite {
++                operand: "predictor_zdot",
++            });
++        }
+     }
+     Ok(out)
+ }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:130:
+ fn zdot(s: &StageOutput) -> Result<[f64; 5], ElementaryFailure> {
+-    zdot_from([s.dy_dz[0][0], s.dy_dz[1][1], s.dy_dz[2][2], s.dy_dz[3][3], s.dy_dz[4][4]], s.f_y)
++    zdot_from(
++        [
++            s.dy_dz[0][0],
++            s.dy_dz[1][1],
++            s.dy_dz[2][2],
++            s.dy_dz[3][3],
++            s.dy_dz[4][4],
++        ],
++        s.f_y,
++    )
+ }
+-fn saturation_retry(e: RadauProofError) -> bool { matches!(e, RadauProofError::InvalidInput { field: "soil_saturation" }) }
++fn saturation_retry(e: RadauProofError) -> bool {
++    matches!(
++        e,
++        RadauProofError::InvalidInput {
++            field: "soil_saturation"
++        }
++    )
++}
+ /// The finite soil-saturation exception is classified only after both stages.
+-fn pair(g: &PreparedGeometry, f: &PreparedForcing, z: [[f64; 5]; 2], w: &mut ElementaryWork) -> Result<Option<[StageOutput; 2]>, ElementaryFailure> {
+-    let a = ForwardStage::evaluate(g, f, StageCoordinate { values: z[0] }); w.stage_evaluations += 1;
+-    let b = ForwardStage::evaluate(g, f, StageCoordinate { values: z[1] }); w.stage_evaluations += 1;
++fn pair(
++    g: &PreparedGeometry,
++    f: &PreparedForcing,
++    z: [[f64; 5]; 2],
++    w: &mut ElementaryWork,
++) -> Result<Option<[StageOutput; 2]>, ElementaryFailure> {
++    let a = ForwardStage::evaluate(g, f, StageCoordinate { values: z[0] });
++    w.stage_evaluations += 1;
++    let b = ForwardStage::evaluate(g, f, StageCoordinate { values: z[1] });
++    w.stage_evaluations += 1;
+     match (a, b) {
+         (Ok(a), Ok(b)) => Ok(Some([a, b])),
+         (a, b) => {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:141:
+-            for e in [a.err(), b.err()].into_iter().flatten() { if !saturation_retry(e) { return Err(primitive(e)); } }
++            for e in [a.err(), b.err()].into_iter().flatten() {
++                if !saturation_retry(e) {
++                    return Err(primitive(e));
++                }
++            }
+             Ok(None)
+         }
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:145:
+ }
+ fn matrix_id(i: &ElementaryInput<'_>, branches: [BranchSignature; 2]) -> MatrixIdentity {
+     let _tokens_are_not_authority = (i.geometry_identity, i.forcing_identity);
+-    MatrixIdentity { h_bits: i.h_s.to_bits(), geometry: i.geometry.into(), forcing: i.forcing.into(), regime: i.regime_identity, branches }
++    MatrixIdentity {
++        h_bits: i.h_s.to_bits(),
++        geometry: i.geometry.into(),
++        forcing: i.forcing.into(),
++        regime: i.regime_identity,
++        branches,
++    }
+ }
+ 
+-pub(crate) fn solve_elementary(i: ElementaryInput<'_>, cache: &mut ElementaryCache) -> Result<ElementaryOutput, AttemptedElementaryFailure> {
++pub(crate) fn solve_elementary(
++    i: ElementaryInput<'_>,
++    cache: &mut ElementaryCache,
++) -> Result<ElementaryOutput, AttemptedElementaryFailure> {
+     let mut w = ElementaryWork::default();
+     let outcome = (|| {
+-        if !i.h_s.is_finite() || i.h_s <= 0.0 { return Err(ElementaryFailure::InvalidInput { field: "h_s" }); }
+-        if i.z0.iter().any(|x| !x.is_finite()) { return Err(ElementaryFailure::InvalidInput { field: "z0" }); }
++        if !i.h_s.is_finite() || i.h_s <= 0.0 {
++            return Err(ElementaryFailure::InvalidInput { field: "h_s" });
++        }
++        if i.z0.iter().any(|x| !x.is_finite()) {
++            return Err(ElementaryFailure::InvalidInput { field: "z0" });
++        }
+         let g = PreparedGeometry::new(i.geometry.clone()).map_err(primitive)?;
+         let f = PreparedForcing::new(i.forcing.clone()).map_err(primitive)?;
+         w.stage_evaluations += 1;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:159:
+-        let initial = ForwardStage::evaluate(&g, &f, StageCoordinate { values: i.z0 }).map_err(primitive)?;
+-        let tau = std::array::from_fn(|j| ((if j == 0 { 1e-9 } else { 1e-6 }) + 1e-8 * initial.y[j].abs()) / 64.0);
++        let initial =
++            ForwardStage::evaluate(&g, &f, StageCoordinate { values: i.z0 }).map_err(primitive)?;
++        let tau = std::array::from_fn(|j| {
++            ((if j == 0 { 1e-9 } else { 1e-6 }) + 1e-8 * initial.y[j].abs()) / 64.0
++        });
+         let current_dot = zdot(&initial)?;
+         let previous = match i.history {
+             Some(h) if h.allow_difference => {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:164:
+-                if !h.previous_h_s.is_finite() || h.previous_h_s <= 0.0 || h.previous_zdot.iter().any(|x| !x.is_finite()) {
+-                    return Err(ElementaryFailure::NonFinite { operand: "predictor_history" });
++                if !h.previous_h_s.is_finite()
++                    || h.previous_h_s <= 0.0
++                    || h.previous_zdot.iter().any(|x| !x.is_finite())
++                {
++                    return Err(ElementaryFailure::NonFinite {
++                        operand: "predictor_history",
++                    });
+                 }
+                 Some(h)
+             }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:170:
+         };
+         let raw = std::array::from_fn(|s| {
+             let c = [1.0 / 3.0, 1.0][s];
+-            std::array::from_fn(|j| i.z0[j] + c * i.h_s * current_dot[j]
+-                + previous.map_or(0.0, |h| (c * i.h_s).powi(2) * (current_dot[j] - h.previous_zdot[j]) / (2.0 * h.previous_h_s)))
++            std::array::from_fn(|j| {
++                i.z0[j]
++                    + c * i.h_s * current_dot[j]
++                    + previous.map_or(0.0, |h| {
++                        (c * i.h_s).powi(2) * (current_dot[j] - h.previous_zdot[j])
++                            / (2.0 * h.previous_h_s)
++                    })
++            })
+         });
+         let mut predicted = None;
+-        for m in [1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.0] {
++        for m in [
++            1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.0,
++        ] {
+             let candidate = raw.map(|z| std::array::from_fn(|j| i.z0[j] + m * (z[j] - i.z0[j])));
+-            if !domain(candidate[0], i.geometry)? || !domain(candidate[1], i.geometry)? { continue; }
+-            if let Some(stages) = pair(&g, &f, candidate, &mut w)? { predicted = Some((candidate, stages)); break; }
++            if !domain(candidate[0], i.geometry)? || !domain(candidate[1], i.geometry)? {
++                continue;
++            }
++            if let Some(stages) = pair(&g, &f, candidate, &mut w)? {
++                predicted = Some((candidate, stages));
++                break;
++            }
+         }
+         let (mut z, mut stages) = predicted.ok_or(ElementaryFailure::DomainPredictionExhausted)?;
+         w.residual_assemblies += 1;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:184:
+-        let mut r = RadauResidual::evaluate(initial.y, i.h_s, &stages[0], &stages[1]).map_err(primitive)?;
++        let mut r =
++            RadauResidual::evaluate(initial.y, i.h_s, &stages[0], &stages[1]).map_err(primitive)?;
+         let (mut converged, mut phi) = residual_norm(&r.value, &tau)?;
+         let (mut local_factor, mut local_id) = (None, None);
+         let (mut factor_slots, mut refresh, mut domain_rejected) = (0u8, false, false);
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:188:
+         for _ in 0..MAX_CORRECTIONS {
+-            if converged { break; }
++            if converged {
++                break;
++            }
+             let wanted = matrix_id(&i, [stages[0].branches.into(), stages[1].branches.into()]);
+             let local = !refresh && local_id.as_ref() == Some(&wanted);
+-            let inherited = !refresh && local_factor.is_none() && cache.identity.as_ref() == Some(&wanted)
+-                && cache.factor.is_some() && cache.accepted_same_identity < MAX_ACCEPTED_CACHE;
++            let inherited = !refresh
++                && local_factor.is_none()
++                && cache.identity.as_ref() == Some(&wanted)
++                && cache.factor.is_some()
++                && cache.accepted_same_identity < MAX_ACCEPTED_CACHE;
+             let delta = if local {
+                 w.matrix_reuses += 1;
+-                local_factor.as_ref().ok_or(ElementaryFailure::NonlinearSupportFailure)?.solve(r.value.map(|x| -x)).map_err(primitive)?
++                local_factor
++                    .as_ref()
++                    .ok_or(ElementaryFailure::NonlinearSupportFailure)?
++                    .solve(r.value.map(|x| -x))
++                    .map_err(primitive)?
+             } else if inherited {
+                 // Inherited identity consumes the first of the two allowed slots.
+-                factor_slots = 1; w.matrix_reuses += 1;
+-                cache.factor.as_ref().ok_or(ElementaryFailure::NonlinearSupportFailure)?.solve(r.value.map(|x| -x)).map_err(primitive)?
++                factor_slots = 1;
++                w.matrix_reuses += 1;
++                cache
++                    .factor
++                    .as_ref()
++                    .ok_or(ElementaryFailure::NonlinearSupportFailure)?
++                    .solve(r.value.map(|x| -x))
++                    .map_err(primitive)?
+             } else {
+-                if factor_slots >= 2 { return Err(ElementaryFailure::NonlinearSupportFailure); }
++                if factor_slots >= 2 {
++                    return Err(ElementaryFailure::NonlinearSupportFailure);
++                }
+                 local_factor = Some(BlockBandedRadau10::factor(r.jacobian).map_err(primitive)?);
+-                local_id = Some(wanted); factor_slots += 1; w.matrix_builds += 1;
+-                local_factor.as_ref().ok_or(ElementaryFailure::NonlinearSupportFailure)?.solve(r.value.map(|x| -x)).map_err(primitive)?
++                local_id = Some(wanted);
++                factor_slots += 1;
++                w.matrix_builds += 1;
++                local_factor
++                    .as_ref()
++                    .ok_or(ElementaryFailure::NonlinearSupportFailure)?
++                    .solve(r.value.map(|x| -x))
++                    .map_err(primitive)?
+             };
+-            refresh = false; w.correction_attempts += 1; w.linear_solves += 1;
+-            let old_phi = phi; let mut accepted = None;
++            refresh = false;
++            w.correction_attempts += 1;
++            w.linear_solves += 1;
++            let old_phi = phi;
++            let mut accepted = None;
+             for d in 0..MAX_DAMPING {
+-                w.damping_trials += 1; let lambda = 2_f64.powi(-(d as i32)); let mut trial = z;
+-                for (k, (s, j)) in ORDER.into_iter().enumerate() { trial[s][j] += lambda * delta[k]; }
+-                if !domain(trial[0], i.geometry)? || !domain(trial[1], i.geometry)? { domain_rejected = true; continue; }
+-                let Some(next) = pair(&g, &f, trial, &mut w)? else { domain_rejected = true; continue; };
++                w.damping_trials += 1;
++                let lambda = 2_f64.powi(-(d as i32));
++                let mut trial = z;
++                for (k, (s, j)) in ORDER.into_iter().enumerate() {
++                    trial[s][j] += lambda * delta[k];
++                }
++                if !domain(trial[0], i.geometry)? || !domain(trial[1], i.geometry)? {
++                    domain_rejected = true;
++                    continue;
++                }
++                let Some(next) = pair(&g, &f, trial, &mut w)? else {
++                    domain_rejected = true;
++                    continue;
++                };
+                 w.residual_assemblies += 1;
+-                let candidate = RadauResidual::evaluate(initial.y, i.h_s, &next[0], &next[1]).map_err(primitive)?;
++                let candidate = RadauResidual::evaluate(initial.y, i.h_s, &next[0], &next[1])
++                    .map_err(primitive)?;
+                 let (done, merit) = residual_norm(&candidate.value, &tau)?;
+-                if done || merit <= (1.0 - 1e-4 * lambda) * old_phi { accepted = Some((trial, next, candidate, done, merit)); break; }
++                if done || merit <= (1.0 - 1e-4 * lambda) * old_phi {
++                    accepted = Some((trial, next, candidate, done, merit));
++                    break;
++                }
+             }
+             let Some((trial, next, candidate, done, merit)) = accepted else {
+-                if factor_slots >= 2 { return Err(ElementaryFailure::NonlinearSupportFailure); }
+-                refresh = true; continue;
++                if factor_slots >= 2 {
++                    return Err(ElementaryFailure::NonlinearSupportFailure);
++                }
++                refresh = true;
++                continue;
+             };
+-            z = trial; stages = next; r = candidate; converged = done;
+-            let branch_changed = local_id.as_ref().is_some_and(|old| old.branches != [stages[0].branches.into(), stages[1].branches.into()]);
++            z = trial;
++            stages = next;
++            r = candidate;
++            converged = done;
++            let branch_changed = local_id.as_ref().is_some_and(|old| {
++                old.branches != [stages[0].branches.into(), stages[1].branches.into()]
++            });
+             if !converged && (branch_changed || (old_phi > 0.0 && (merit / old_phi).sqrt() > 0.5)) {
+-                if factor_slots >= 2 { return Err(ElementaryFailure::NonlinearSupportFailure); }
++                if factor_slots >= 2 {
++                    return Err(ElementaryFailure::NonlinearSupportFailure);
++                }
+                 refresh = true;
+             }
+             phi = merit;
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:230:
+         }
+-        if !converged { return Err(ElementaryFailure::NonlinearSupportFailure); }
++        if !converged {
++            return Err(ElementaryFailure::NonlinearSupportFailure);
++        }
+         // Cache mutation is the commit point. Any failed/domain-rejected work is uncacheable.
+         let reusable = !domain_rejected;
+         if reusable {
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:235:
+-            if let Some(factor) = local_factor { cache.factor = Some(factor); cache.identity = local_id; cache.accepted_same_identity = 0; }
+-        } else { cache.invalidate(); }
+-        Ok(ElementaryOutput { initial_y: initial.y, stage_z: z, stage_outputs: stages, residual: residual_array(r.value), tau, work: w, cache_reusable: reusable })
++            if let Some(factor) = local_factor {
++                cache.factor = Some(factor);
++                cache.identity = local_id;
++                cache.accepted_same_identity = 0;
++            }
++        } else {
++            cache.invalidate();
++        }
++        Ok(ElementaryOutput {
++            initial_y: initial.y,
++            stage_z: z,
++            stage_outputs: stages,
++            residual: residual_array(r.value),
++            tau,
++            work: w,
++            cache_reusable: reusable,
++        })
+     })();
+-    if outcome.is_err() { cache.invalidate(); }
++    if outcome.is_err() {
++        cache.invalidate();
++    }
+     outcome.map_err(|error| AttemptedElementaryFailure { work: w, error })
+ }
+ 
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/adaptive_solver.rs:244:
+ mod tests {
+     use super::*;
+     fn input(h: f64) -> (GeometryInput, ForcingInput) {
+-        let g = GeometryInput { area_m2: 1.0, litter_depth_m: 0.01, litter_dry_density_kg_m3: 40.0, litter_dry_specific_heat_j_kg_k: 1500.0, soil_layer_depths_m: [0.1; 3], soil_porosity: 0.4, soil_solid_volumetric_heat_capacity_j_m3_k: 2e6, soil_saturated_suction_m: 0.1, soil_clapp_hornberger_b: 4.0, soil_solid_conductivity_w_m_k: 2.0, soil_dry_conductivity_w_m_k: 0.2, soil_total_water_kg_m2: [20.0; 3] };
+-        let f = ForcingInput { provider_id: "p".into(), canopy_provider_id: None, area_id: "a".into(), interval_id: 1, start_s: 0.0, duration_s: h, temperature_k: 280.0, specific_humidity_kg_kg: 0.005, sw_direct_vis_w_m2: 0.0, sw_diffuse_vis_w_m2: 0.0, sw_direct_nir_w_m2: 0.0, sw_diffuse_nir_w_m2: 0.0, lw_down_w_m2: 300.0, pressure_pa: 101325.0, wind_m_s: 1.0, reference_height_m: 2.0, displacement_m: 0.0, momentum_roughness_m: 0.01, ground_roughness_m: 0.01, pai: 0.0, vis_albedo: 0.2, nir_albedo: 0.2, emissivity: 0.95, rain_kg_m2_s: 0.0, ground_snow_kg_m2: 0.0, neutral: true };
++        let g = GeometryInput {
++            area_m2: 1.0,
++            litter_depth_m: 0.01,
++            litter_dry_density_kg_m3: 40.0,
++            litter_dry_specific_heat_j_kg_k: 1500.0,
++            soil_layer_depths_m: [0.1; 3],
++            soil_porosity: 0.4,
++            soil_solid_volumetric_heat_capacity_j_m3_k: 2e6,
++            soil_saturated_suction_m: 0.1,
++            soil_clapp_hornberger_b: 4.0,
++            soil_solid_conductivity_w_m_k: 2.0,
++            soil_dry_conductivity_w_m_k: 0.2,
++            soil_total_water_kg_m2: [20.0; 3],
++        };
++        let f = ForcingInput {
++            provider_id: "p".into(),
++            canopy_provider_id: None,
++            area_id: "a".into(),
++            interval_id: 1,
++            start_s: 0.0,
++            duration_s: h,
++            temperature_k: 280.0,
++            specific_humidity_kg_kg: 0.005,
++            sw_direct_vis_w_m2: 0.0,
++            sw_diffuse_vis_w_m2: 0.0,
++            sw_direct_nir_w_m2: 0.0,
++            sw_diffuse_nir_w_m2: 0.0,
++            lw_down_w_m2: 300.0,
++            pressure_pa: 101325.0,
++            wind_m_s: 1.0,
++            reference_height_m: 2.0,
++            displacement_m: 0.0,
++            momentum_roughness_m: 0.01,
++            ground_roughness_m: 0.01,
++            pai: 0.0,
++            vis_albedo: 0.2,
++            nir_albedo: 0.2,
++            emissivity: 0.95,
++            rain_kg_m2_s: 0.0,
++            ground_snow_kg_m2: 0.0,
++            neutral: true,
++        };
+         (g, f)
+     }
+-    fn solve(g: &GeometryInput, f: &ForcingInput, c: &mut ElementaryCache, history: Option<PredictorHistory>) -> Result<ElementaryOutput, AttemptedElementaryFailure> {
+-        solve_elementary(ElementaryInput { geometry: g, forcing: f, z0: [0.1, 100.0, 280.0, 280.0, 280.0], h_s: f.duration_s, geometry_identity: 1, forcing_identity: 2, regime_identity: 3, history }, c)
++    fn solve(
++        g: &GeometryInput,
++        f: &ForcingInput,
++        c: &mut ElementaryCache,
++        history: Option<PredictorHistory>,
++    ) -> Result<ElementaryOutput, AttemptedElementaryFailure> {
++        solve_elementary(
++            ElementaryInput {
++                geometry: g,
++                forcing: f,
++                z0: [0.1, 100.0, 280.0, 280.0, 280.0],
++                h_s: f.duration_s,
++                geometry_identity: 1,
++                forcing_identity: 2,
++                regime_identity: 3,
++                history,
++            },
++            c,
++        )
+     }
+-    #[test] fn smooth_output_retains_actual_stages_residual_and_tau() {
+-        let (g, f) = input(10.0); let mut c = ElementaryCache::default(); let out = solve(&g, &f, &mut c, None).unwrap();
+-        assert!(out.residual.iter().flatten().enumerate().all(|(k, r)| r.abs() <= out.tau[k % 5]));
++    #[test]
++    fn smooth_output_retains_actual_stages_residual_and_tau() {
++        let (g, f) = input(10.0);
++        let mut c = ElementaryCache::default();
++        let out = solve(&g, &f, &mut c, None).unwrap();
++        assert!(out
++            .residual
++            .iter()
++            .flatten()
++            .enumerate()
++            .all(|(k, r)| r.abs() <= out.tau[k % 5]));
+     }
+-    #[test] fn cache_binds_exact_operands_not_caller_tokens() {
+-        let (g, mut f) = input(10.0); let mut c = ElementaryCache::default(); solve(&g, &f, &mut c, None).unwrap(); c.record_accepted();
+-        f.temperature_k = f.temperature_k.next_up(); assert_eq!(solve(&g, &f, &mut c, None).unwrap().work.matrix_reuses, 0);
++    #[test]
++    fn cache_binds_exact_operands_not_caller_tokens() {
++        let (g, mut f) = input(10.0);
++        let mut c = ElementaryCache::default();
++        solve(&g, &f, &mut c, None).unwrap();
++        c.record_accepted();
++        f.temperature_k = f.temperature_k.next_up();
++        assert_eq!(solve(&g, &f, &mut c, None).unwrap().work.matrix_reuses, 0);
+     }
+-    #[test] fn invalid_history_is_hard_but_disabled_history_resets() {
+-        let (g, f) = input(10.0); let mut c = ElementaryCache::default();
+-        let bad = PredictorHistory { previous_zdot: [f64::NAN; 5], previous_h_s: 1.0, allow_difference: true };
+-        assert!(matches!(solve(&g, &f, &mut c, Some(bad)).unwrap_err().error, ElementaryFailure::NonFinite { operand: "predictor_history" }));
+-        let reset = PredictorHistory { previous_zdot: [f64::NAN; 5], previous_h_s: f64::NAN, allow_difference: false };
++    #[test]
++    fn invalid_history_is_hard_but_disabled_history_resets() {
++        let (g, f) = input(10.0);
++        let mut c = ElementaryCache::default();
++        let bad = PredictorHistory {
++            previous_zdot: [f64::NAN; 5],
++            previous_h_s: 1.0,
++            allow_difference: true,
++        };
++        assert!(matches!(
++            solve(&g, &f, &mut c, Some(bad)).unwrap_err().error,
++            ElementaryFailure::NonFinite {
++                operand: "predictor_history"
++            }
++        ));
++        let reset = PredictorHistory {
++            previous_zdot: [f64::NAN; 5],
++            previous_h_s: f64::NAN,
++            allow_difference: false,
++        };
+         assert!(solve(&g, &f, &mut c, Some(reset)).is_ok());
+     }
+-    #[test] fn tiny_positive_caloric_derivative_is_valid() {
++    #[test]
++    fn tiny_positive_caloric_derivative_is_valid() {
+         assert!(zdot_from([1e-300; 5], [1e-300; 5]).is_ok());
+         assert!(zdot_from([0.0; 5], [1.0; 5]).is_err());
+     }
+Diff in /workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/src/lib.rs:193:
+ }
+ 
+ pub mod adaptive_dense;
+-#[allow(dead_code)]
+-mod adaptive_solver;
+ mod adaptive_gross;
+ mod adaptive_soil;
++#[allow(dead_code)]
++mod adaptive_solver;
+ mod caloric;
+ mod dense;
+ mod interval;

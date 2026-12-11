@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-authority
+  scratch: /tmp/openwepp-roger-final-authority
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+────────────
+ Nextest run ID 7d33c38b-eb27-490f-9e3d-be771c99dfa3 with nextest profile: default
+    Starting 16 tests across 2 binaries
+────────────
+     Summary [   0.095s] 16 tests run: 16 passed, 0 skipped

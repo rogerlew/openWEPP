@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+    Finished `release` profile [optimized] target(s) in 0.04s

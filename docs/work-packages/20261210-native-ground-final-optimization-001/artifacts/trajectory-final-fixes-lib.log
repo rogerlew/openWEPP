@@ -1,0 +1,4 @@
+2026-12-10
+OPENWEPP_TASK_ID=native-final-optimization-20261210 tools/dev/develop env CARGO_TARGET_DIR=/workdir/.cache/openwepp/native-final-optimization-20261210 cargo test --manifest-path docs/work-packages/20261210-native-ground-final-optimization-001/prototype/Cargo.toml --lib
+Result: PASS — 87 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out.
+Warnings: pre-existing unused variables/fields in adaptive_admission and trajectory.

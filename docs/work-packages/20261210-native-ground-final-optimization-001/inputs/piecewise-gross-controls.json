@@ -1,0 +1,145 @@
+{
+  "scope": "development mathematical reconstruction controls from scientific adviser; not physical trajectory evidence",
+  "coordinate": "theta in[0,1]; litter arrays are actual start/Radau-1/endpoint nodes; soil fields explicitly distinguish coefficients/nodes; H_overLf, mass and gross in kg/m2",
+  "litter": [
+    {
+      "id": "ice_to_mixed",
+      "mass": [
+        1,
+        1,
+        1
+      ],
+      "enthalpy_over_Lf": [
+        -0.25,
+        0.08333333333333333,
+        0.75
+      ],
+      "net_liquid_vapor_stage_rates": [
+        0,
+        0
+      ],
+      "melt": 0.75,
+      "freeze": 0,
+      "canonical_w_start": 0.0
+    },
+    {
+      "id": "mixed_reversal",
+      "mass": [
+        1,
+        1,
+        1
+      ],
+      "enthalpy_over_Lf": [
+        0.2,
+        0.6444444444444444,
+        0.2
+      ],
+      "net_liquid_vapor_stage_rates": [
+        0,
+        0
+      ],
+      "melt": 0.5,
+      "freeze": 0.5,
+      "canonical_w_start": 0.2
+    },
+    {
+      "id": "two_liquid_crossings",
+      "mass": [
+        1,
+        1,
+        1
+      ],
+      "enthalpy_over_Lf": [
+        0.8,
+        1.1555555555555554,
+        0.8
+      ],
+      "net_liquid_vapor_stage_rates": [
+        0,
+        0
+      ],
+      "melt": 0.2,
+      "freeze": 0.2,
+      "canonical_w_start": 0.8
+    },
+    {
+      "id": "mixed_vapor_reversal",
+      "mass": [
+        1,
+        1.0333333333333334,
+        1.3
+      ],
+      "enthalpy_over_Lf": [
+        0.2,
+        0.6444444444444444,
+        0.2
+      ],
+      "net_liquid_vapor_stage_rates": [
+        0.2,
+        0.6
+      ],
+      "melt": 0.4347826086956522,
+      "freeze": 0.7347826086956522,
+      "canonical_w_start": 0.2
+    },
+    {
+      "id": "two_liquid_crossings_with_vapor",
+      "mass": [
+        1,
+        1.0333333333333334,
+        1.1
+      ],
+      "enthalpy_over_Lf": [
+        0.8,
+        1.1555555555555554,
+        0.8
+      ],
+      "net_liquid_vapor_stage_rates": [
+        0.1,
+        0.1
+      ],
+      "melt": 0.2,
+      "freeze": 0.3,
+      "canonical_w_start": 0.8
+    }
+  ],
+  "soil": {
+    "id": "soil_reversal_through_capped_plateau",
+    "geometry": {
+      "area_m2": 1.0,
+      "litter_depth_m": 0.02,
+      "litter_dry_density_kg_m3": 100.0,
+      "litter_dry_specific_heat_j_kg_k": 1500.0,
+      "soil_layer_depths_m": [
+        0.1,
+        0.2,
+        0.4
+      ],
+      "soil_porosity": 0.45,
+      "soil_solid_volumetric_heat_capacity_j_m3_k": 2000000.0,
+      "soil_saturated_suction_m": 0.2,
+      "soil_clapp_hornberger_b": 4.0,
+      "soil_solid_conductivity_w_m_k": 2.5,
+      "soil_dry_conductivity_w_m_k": 0.2,
+      "soil_total_water_kg_m2": [
+        20.0,
+        40.0,
+        80.0
+      ]
+    },
+    "layer": 0,
+    "melt": 13.257801283817555,
+    "freeze": 13.257801283817555,
+    "reference": "existing independent Python canonical soil mass/temperature projection, endpoints270K,peak274K",
+    "enthalpy_coefficients_j_m2": [
+      1725164.992099449,
+      20448164.031602222,
+      -20448164.031602222
+    ],
+    "enthalpy_nodes_j_m2": [
+      1725164.992099449,
+      6269201.443566609,
+      1725164.992099449
+    ]
+  }
+}

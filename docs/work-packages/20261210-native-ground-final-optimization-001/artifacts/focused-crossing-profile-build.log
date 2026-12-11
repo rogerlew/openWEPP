@@ -1,0 +1,80 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:720:33
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:720:48
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: fields `stage_z` and `closure` are never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ fields in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+...
+68 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y`, `initial_stage`, `receipt_integrals`, and `closure` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+78 |     pub(crate) stages: [StageOutput; 2],
+79 |     pub(crate) receipt_integrals: [f64; 22],
+   |                ^^^^^^^^^^^^^^^^^
+80 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `adaptive_range` is never used
+   --> src/interval.rs:241:12
+    |
+112 | impl Poly {
+    | --------- method in this implementation
+...
+241 |     pub fn adaptive_range(self) -> Option<Range> {
+    |            ^^^^^^^^^^^^^^
+
+warning: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:473:5
+    |
+469 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+473 |     start_s: f64,
+    |     ^^^^^^^
+474 |     end_s: f64,
+    |     ^^^^^
+
+warning: function `earliest_group` is never used
+    --> src/trajectory.rs:1024:4
+     |
+1024 | fn earliest_group(
+     |    ^^^^^^^^^^^^^^
+
+warning: `native-ground-radau-support` (lib) generated 7 warnings (run `cargo fix --lib -p native-ground-radau-support` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s

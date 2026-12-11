@@ -1,0 +1,2 @@
+{"status": "PASS", "scope": "analytic equilibrium and receipt/endpoint/stage poison controls; no candidate execution", "audit": {"status": "PASS", "fine_closure": {"status": "PASS", "checks": 52, "maximum_ratio": 1.7760621542322107e-07, "failures": []}, "checks": 106, "maximum_ratio": 1.7760621542322107e-07, "scope": "independent accepted-stage physical laws, Radau residuals and positive-weight receipt quadrature"}}
+{"status": "PASS", "scope": "analytic controller and indication/budget/prefix poison controls; no candidate execution"}

@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "status": "PROSPECTIVE_FINAL_MEASUREMENT_NOT_RUN",
+  "input_manifest": "inputs/workload-manifest.json",
+  "input_manifest_sha256": "dfb04983a2248319f52e47deb556891fcd8f46b5ce2a0808f862a0b599cb455b",
+  "workload": "four frozen 7-day chronological transactions; reset only between complete transactions",
+  "candidate": {
+    "binary": "artifacts/native-ground-radau-support",
+    "command": [
+      "trajectory-bench",
+      "--input",
+      "inputs/<case>-trajectory.json",
+      "--iterations",
+      "<n>"
+    ],
+    "scope": "package-local chronological driver; not authentic hillslope/watershed"
+  },
+  "baseline": {
+    "binary": "artifacts/native-ground-baseline",
+    "command": [
+      "inputs/baseline-protocol.json",
+      "<case>",
+      "<n>"
+    ],
+    "scope": "unchanged default-off NativeGroundConsumer.consume_batch, same host"
+  },
+  "binary_custody": "Exact release source/input/binary hashes in final freeze after checks, before final evaluation; profiling disabled.",
+  "timing": {
+    "cpu_clock": "Linux /proc/thread-self/schedstat current single thread",
+    "wall_clock": "std::time::Instant",
+    "calibration_start_transactions": 1,
+    "calibration_multiplier": 2,
+    "calibration_target_cpu_ns": 100000000,
+    "repetitions": 7,
+    "minimum_measurement_cpu_ns": 50000000,
+    "maximum_calibration_transactions": 65536,
+    "days_per_successful_transaction": 7,
+    "subtract_overhead": false,
+    "order": "dry_warm,wet_warm,frozen_ground,freeze_thaw; alternate baseline/candidate first by case; serialize benchmarks"
+  },
+  "included": "fresh consumer/controller construction, preparation within calls, all accepted/rejected/event work, physical admission/closure, complete output materialization and black_box consumption",
+  "excluded": "one-time input file/JSON decoding, process startup and final output formatting outside internal clocks; never claim end-to-end application time",
+  "observability": "trace=false omits per-stage archival only; state/receipts/guards identical. Traced/untraced equivalence required; work counters on, profiling off. Every timed complete output is black_box consumed; deterministic last complete output digest is computed after both timers stop and compared across batches, with per-transaction work invariant.",
+  "work_schema": {
+    "candidate": [
+      "elementary_solves",
+      "stage_evaluations",
+      "residual_assemblies",
+      "matrix_builds",
+      "matrix_reuses",
+      "linear_solves",
+      "damping_trials",
+      "correction_attempts",
+      "predictor_domain_backoffs",
+      "inherited_factor_uses",
+      "matrix_refreshes",
+      "accepted_branch_changes",
+      "root_isolations",
+      "root_brackets",
+      "root_bisections",
+      "scalar_probes",
+      "inverse_calls",
+      "inverse_iterations",
+      "threshold_bisections",
+      "accepted_macro_supports",
+      "rejected_macro_supports",
+      "event_brackets",
+      "event_bisections",
+      "event_replays",
+      "committed_s",
+      "completed_days"
+    ],
+    "baseline": "actual accepted steps; unexposed rejected/event counters NOT_EXPOSED"
+  },
+  "failures": "retain typed failure and attempted work; no completed-day denominator for incomplete transactions",
+  "claims": "workload-matched driver costs with explicit wrapper differences, not full OFE/ET/application cost; misses do not veto adoption",
+  "output_repeatability": "FNV-1a64 over complete last transaction output after both clocks: candidate serde JSON; baseline deterministic Debug reports. Per-binary repeatability only, not cross-method equality or cryptographic custody; freeze uses SHA256."
+}

@@ -1,0 +1,7 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/df0ea4e21df9520fd924ae5c258293ee842b93f00e378e9c2f1bac27855655e7.sqlite' is busy
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-baseline-describe
+  scratch: /tmp/openwepp-roger-final-baseline-describe
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-baseline v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/baseline)
+    Finished `release` profile [optimized] target(s) in 4.32s

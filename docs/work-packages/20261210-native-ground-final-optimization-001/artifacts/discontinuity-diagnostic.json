@@ -1,0 +1,122 @@
+{
+  "status": "PASS",
+  "scope": "exact scalar + finite-residual possibility + independent native limiting rates; NOT candidate crossing evidence",
+  "coarse_exact_patterns": [
+    {
+      "rates": [
+        "2",
+        "2"
+      ],
+      "stages": [
+        "-29/45",
+        "1/15"
+      ],
+      "branch_consistent": false
+    },
+    {
+      "rates": [
+        "2",
+        "1"
+      ],
+      "stages": [
+        "-3/5",
+        "-1/15"
+      ],
+      "branch_consistent": false
+    },
+    {
+      "rates": [
+        "1",
+        "2"
+      ],
+      "stages": [
+        "-13/15",
+        "-1/3"
+      ],
+      "branch_consistent": false
+    },
+    {
+      "rates": [
+        "1",
+        "1"
+      ],
+      "stages": [
+        "-37/45",
+        "-7/15"
+      ],
+      "branch_consistent": false
+    }
+  ],
+  "fine_exact_stages": [
+    [
+      "-37/45",
+      "-7/15"
+    ],
+    [
+      "-4/15",
+      "0"
+    ]
+  ],
+  "finite_residual_examples": [
+    {
+      "distance_J_m2": 1.0,
+      "h_s": 0.5333333333333333,
+      "approximate_coarse_stages": [
+        "-3/5",
+        "0"
+      ],
+      "residuals_J_m2": [
+        0.0,
+        0.06666666666666667
+      ],
+      "tau_J_m2": 0.001562515625,
+      "residual_test_passes": false,
+      "scope": "constructed approximate stage pair, not Newton execution"
+    },
+    {
+      "distance_J_m2": 0.01,
+      "h_s": 0.005333333333333333,
+      "approximate_coarse_stages": [
+        "-3/500",
+        "0"
+      ],
+      "residuals_J_m2": [
+        0.0,
+        0.0006666666666666666
+      ],
+      "tau_J_m2": 0.001562515625,
+      "residual_test_passes": true,
+      "scope": "constructed approximate stage pair, not Newton execution"
+    },
+    {
+      "distance_J_m2": 0.0001,
+      "h_s": 5.333333333333333e-05,
+      "approximate_coarse_stages": [
+        "-3/50000",
+        "0"
+      ],
+      "residuals_J_m2": [
+        0.0,
+        6.666666666666667e-06
+      ],
+      "tau_J_m2": 0.001562515625,
+      "residual_test_passes": true,
+      "scope": "constructed approximate stage pair, not Newton execution"
+    }
+  ],
+  "native_one_sided_limits": [
+    {
+      "side": "cold",
+      "temperature_K": 273.14999989999995,
+      "conductivity_W_m_K": 0.6823636874081983,
+      "cooling_normal_rate_W_m2": 27.616786751112244
+    },
+    {
+      "side": "warm",
+      "temperature_K": 273.1500001,
+      "conductivity_W_m_K": 0.903088165995418,
+      "cooling_normal_rate_W_m2": 30.84588893539498
+    }
+  ],
+  "conclusion": "Exact coarse nonsolvability and finite residual acceptance are both possible. Actual bounded coupled algorithm must be tested; no universal failure/success claim."
+}

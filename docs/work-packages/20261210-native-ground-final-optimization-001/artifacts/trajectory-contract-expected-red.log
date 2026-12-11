@@ -1,0 +1,39 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-native-impl
+  scratch: /tmp/openwepp-roger-final-native-impl
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.228
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.228
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.228
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/kernel)
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+error: couldn't read `tests/../../../inputs/dry_warm-trajectory.json`: No such file or directory (os error 2)
+  --> tests/trajectory_contract.rs:8:55
+   |
+ 8 |       let input: TrajectoryInput = serde_json::from_str(include_str!(
+   |  _______________________________________________________^
+ 9 | |         "../../../inputs/dry_warm-trajectory.json"
+10 | |     ))
+   | |_____^
+   |
+help: there is a file with the same name in a different directory
+   |
+ 9 -         "../../../inputs/dry_warm-trajectory.json"
+ 9 +         "../../inputs/dry_warm-trajectory.json"
+   |
+
+error[E0432]: unresolved imports `native_ground_radau_support::evaluate_trajectory`, `native_ground_radau_support::TrajectoryInput`
+ --> tests/trajectory_contract.rs:4:35
+  |
+4 | use native_ground_radau_support::{evaluate_trajectory, TrajectoryInput};
+  |                                   ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^ no `TrajectoryInput` in the root
+  |                                   |
+  |                                   no `evaluate_trajectory` in the root
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `native-ground-radau-support` (test "trajectory_contract") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...

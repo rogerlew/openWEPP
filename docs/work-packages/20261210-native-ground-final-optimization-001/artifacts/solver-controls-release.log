@@ -1,0 +1,30 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-controls
+  scratch: /tmp/openwepp-roger-native-final-controls
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `release` profile [optimized] target(s) in 7.04s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/release/deps/native_ground_radau_support-40dcebec26923206)
+
+running 18 tests
+test adaptive_solver::controls::cache_lifetime_is_exactly_four_accepted_macro_supports ... ok
+test adaptive_solver::controls::finite_soil_saturation_prediction_backs_off_through_the_canonical_primitive ... ok
+test adaptive_solver::controls::fixed13_development_crossing_keeps_attempted_work_bounded ... ok
+test adaptive_solver::controls::exact_geometry_operand_mutation_never_reuses_fixed13_factor ... ok
+test adaptive_solver::controls::actual_interior_regime_changes_never_inherit_a_cached_factor ... ok
+test adaptive_solver::tests::primitive_emits_each_actual_litter_regime_including_dry_sides ... ok
+test adaptive_solver::controls::serde_forcing_binding_covers_every_scalar_string_option_bool_and_u64 ... ok
+test adaptive_solver::tests::cache_binds_exact_operands_not_caller_tokens ... ok
+test adaptive_solver::tests::failed_attempt_removes_previously_published_cache ... ok
+test adaptive_solver::controls::serde_geometry_binding_covers_every_scalar_and_array_operand_at_one_ulp ... ok
+test adaptive_solver::tests::smooth_output_retains_actual_stages_residual_and_tau ... ok
+test adaptive_solver::tests::tiny_positive_caloric_derivative_is_valid ... ok
+test adaptive_solver::tests::invalid_history_is_hard_but_disabled_history_resets ... ok
+test adaptive_solver::controls::final_branch_identity_can_make_success_uncacheable ... ok
+test adaptive_solver::controls::failed_first_factor_build_charges_build_without_solve_or_cache ... ok
+test adaptive_solver::controls::near_capacity_cold_litter_predictor_uses_a_real_domain_backoff ... ok
+test adaptive_solver::controls::measured_multi_correction_and_refresh_controls ... ok
+test adaptive_solver::controls::diagnostic_old_case_work_grid ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.00s
+

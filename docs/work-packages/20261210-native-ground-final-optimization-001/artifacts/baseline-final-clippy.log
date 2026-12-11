@@ -1,0 +1,115 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling version_check v0.9.5
+    Checking cfg-if v1.0.5
+   Compiling serde_core v1.0.230
+   Compiling serde v1.0.230
+   Compiling zerocopy v0.8.66
+   Compiling libc v0.2.191
+    Checking typenum v1.20.1
+   Compiling getrandom v0.4.4
+    Checking equivalent v1.0.3
+    Checking ryu v1.0.23
+    Checking hashbrown v0.17.2
+    Checking bytes v1.12.2
+    Checking lexical-util v1.0.7
+    Checking arrow-schema v54.3.1
+    Checking once_cell v1.21.4
+   Compiling semver v1.0.28
+   Compiling generic-array v0.14.7
+   Compiling ahash v0.8.17
+    Checking itoa v1.0.19
+   Compiling crc32fast v1.5.6
+    Checking iana-time-zone v0.1.65
+   Compiling rustc_version v0.4.1
+   Compiling num-traits v0.2.19
+    Checking hashbrown v0.15.5
+    Checking unsafe-libyaml v0.2.11
+    Checking cpufeatures v0.2.17
+    Checking simd-adler32 v0.3.10
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking indexmap v2.14.2
+    Checking adler2 v2.0.1
+    Checking lexical-parse-integer v1.0.6
+    Checking lexical-write-integer v1.0.6
+    Checking openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+    Checking miniz_oxide v0.9.1
+    Checking lexical-parse-float v1.0.6
+   Compiling flatbuffers v24.12.23
+    Checking bitflags v1.3.2
+    Checking lexical-write-float v1.0.6
+   Compiling snap v1.1.2
+   Compiling paste v1.0.15
+    Checking integer-encoding v3.0.4
+    Checking static_assertions v1.1.0
+    Checking byteorder v1.5.1
+    Checking base64 v0.22.1
+   Compiling zmij v1.0.23
+    Checking twox-hash v1.6.3
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking lexical-core v1.0.6
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking flate2 v1.1.11
+   Compiling seq-macro v0.3.6
+   Compiling serde_json v1.0.157
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+   Compiling syn v2.0.119
+   Compiling syn v3.0.10
+    Checking digest v0.10.7
+    Checking winnow v0.7.15
+    Checking toml_write v0.1.2
+    Checking memchr v2.8.4
+    Checking openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+    Checking deranged v0.5.9
+    Checking sha2 v0.10.9
+    Checking powerfmt v0.2.1
+    Checking num-conv v0.2.2
+    Checking time-core v0.1.9
+    Checking openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+    Checking openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+    Checking openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+    Checking openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+    Checking num-integer v0.1.47
+    Checking num-complex v0.4.6
+    Checking chrono v0.4.46
+    Checking atoi v2.0.0
+    Checking ordered-float v2.10.1
+    Checking num-bigint v0.4.8
+    Checking num-iter v0.1.46
+    Checking thrift v0.17.0
+    Checking time v0.3.55
+   Compiling serde_derive v1.0.230
+    Checking num-rational v0.4.2
+    Checking num v0.4.3
+   Compiling zerocopy-derive v0.8.66
+    Checking serde_yaml v0.9.34+deprecated
+    Checking toml_datetime v0.6.11
+    Checking serde_spanned v0.6.9
+    Checking toml_edit v0.22.27
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking toml v0.8.23
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking half v2.7.1
+    Checking arrow-buffer v54.3.1
+    Checking arrow-data v54.3.1
+    Checking arrow-array v54.3.1
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking arrow-select v54.3.1
+    Checking arrow-ipc v54.3.1
+    Checking arrow-cast v54.3.1
+    Checking parquet v54.3.1
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking native-ground-baseline v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/baseline)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.83s

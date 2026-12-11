@@ -1,0 +1,152 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:720:33
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:720:48
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: field `stage_z` is never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ field in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:473:5
+    |
+469 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+473 |     start_s: f64,
+    |     ^^^^^^^
+474 |     end_s: f64,
+    |     ^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 5 warnings (run `cargo fix --lib -p native-ground-radau-support --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 89 tests
+test adaptive_admission::tests::coarse_phase_discrepancy_is_diagnostic_fine_is_typed_failure ... ok
+test adaptive_admission::tests::scalar_midpoint_can_close_while_entire_gross_enclosure_fails ... ok
+test adaptive_admission::tests::soil_dense_range_separates_nonfinite_and_finite_hulls ... ok
+test adaptive_admission::tests::dense_margin_classifies_nonfinite_negative_and_unresolved_certificates ... ok
+test adaptive_admission::tests::dense_margin_accepts_positive_nearly_linear_adaptive_hull ... ok
+test adaptive_dense::tests::constant_capacity_source_has_the_only_literal_inactive_proof ... ok
+test adaptive_admission::tests::prospective_horner_margin_is_not_a_false_negative_witness ... ok
+test adaptive_dense::tests::exact_final_endpoint_root_is_retained ... ok
+test adaptive_dense::tests::exhaustion_width_and_invalid_key_are_fail_closed ... ok
+test adaptive_dense::tests::no_root_literal_zero_and_uncertain_constant ... ok
+test adaptive_dense::tests::nonfinite_is_hard_error ... ok
+test adaptive_dense::tests::linear_root_from_actual_nodes ... ok
+test adaptive_dense::tests::prospective_horner_root_absence_requires_strict_full_hull ... ok
+test adaptive_dense::tests::rearm_keeps_later_root ... ok
+test adaptive_dense::tests::tangent_uncertainty_and_coefficient_uncertainty ... ok
+test adaptive_dense::tests::varying_rounded_capacity_equalities_do_not_suppress_uncertainty ... ok
+test adaptive_dense::tests::quadratic_two_roots_from_actual_nodes ... ok
+test adaptive_gross::tests::actual_litter_analysis_retains_two_boundary_identities_and_variation ... ok
+test adaptive_gross::tests::nonfinite_and_unresolved_are_visible ... ok
+test adaptive_gross::tests::production_partition_retains_exact_touching_roots_and_rejects_overlap ... ok
+test adaptive_gross::tests::exact_endpoint_roots_and_zero_variation_are_not_uncertain ... ok
+test adaptive_gross::tests::touching_time_partition_retains_both_roots ... ok
+test adaptive_gross::tests::root_precision_is_certified_after_outward_conversion ... ok
+test adaptive_gross::tests::prospective_zero_width_endpoint_gaps_retain_root_variation ... ok
+test adaptive_soil::tests::equality_is_a_side_not_a_point_threshold_and_inactive_is_explicit ... ok
+test adaptive_soil::tests::failed_calls_preserve_exact_attempted_work ... ok
+test adaptive_admission::tests::stage_domain_poisons_reach_pore_partition_and_absent_phase_guards ... ok
+test adaptive_gross::tests::five_piecewise_controls ... ok
+test adaptive_soil::tests::frozen_reversal_preserves_both_gross_directions ... ok
+test adaptive_soil::tests::threshold_limits_and_hypothetical_domain_are_unresolved ... ok
+test adaptive_soil::tests::warm_monotone_is_zero_and_bad_is_hard ... ok
+test adaptive_soil::tests::source_tf_endpoint_is_not_a_duplicate_partition ... ok
+test adaptive_gross::tests::retained_fixture_controls_are_consumed ... ok
+test adaptive_soil::tests::reversal_and_threshold_events ... ok
+test adaptive_admission::tests::whole_system_reconstruction_rejects_poisoned_external_operand ... ok
+test adaptive_admission::tests::controlled_gross_uncertainty_retains_payload_and_rejects_fine_interval_mismatch ... ok
+test adaptive_soil::tests::certified_warm_constant_water_ignores_enthalpy_roundoff_turns ... ok
+test adaptive_admission::tests::actual_binding_mismatch_is_hard_before_admission ... ok
+test adaptive_admission::tests::admission_stage_poisons_are_hard_domain_after_closure_reconstruction ... ok
+test adaptive_soil::tests::represented_threshold_brackets_and_primitive_parity ... ok
+test adaptive_solver::controls::failed_first_factor_build_charges_build_without_solve_or_cache ... ok
+test adaptive_admission::tests::real_litter_crossing_exposes_role_dependent_phase_diagnostics ... ok
+test adaptive_solver::controls::cache_lifetime_is_exactly_four_accepted_macro_supports ... ok
+test adaptive_solver::tests::primitive_emits_each_actual_litter_regime_including_dry_sides ... ok
+test adaptive_solver::tests::invalid_history_is_hard_but_disabled_history_resets ... ok
+test adaptive_solver::tests::failed_attempt_removes_previously_published_cache ... ok
+test adaptive_solver::tests::smooth_output_retains_actual_stages_residual_and_tau ... ok
+test adaptive_solver::tests::cache_binds_exact_operands_not_caller_tokens ... ok
+test adaptive_solver::controls::exact_geometry_operand_mutation_never_reuses_fixed13_factor ... ok
+test adaptive_admission::tests::real_warm_and_frozen_elementaries_are_physically_admitted ... ok
+test adaptive_solver::controls::fixed13_development_crossing_keeps_attempted_work_bounded ... ok
+test adaptive_solver::controls::serde_geometry_binding_covers_every_scalar_and_array_operand_at_one_ulp ... ok
+test adaptive_solver::controls::serde_forcing_binding_covers_every_scalar_string_option_bool_and_u64 ... ok
+test adaptive_solver::controls::finite_soil_saturation_prediction_backs_off_through_the_canonical_primitive ... ok
+test adaptive_solver::tests::tiny_positive_caloric_derivative_is_valid ... ok
+test interval::tests::adaptive_range_derivative_hull_controls_retrospective_contract_reds ... ok
+test interval::tests::adaptive_range_separates_finite_full_hull_from_derived_overflow ... ok
+test interval::tests::prospective_horner_nearly_constant_range_controls ... ok
+test solver::tests::convergence_scales_follow_interleaved_physical_ownership ... ok
+test interval::tests::interval_domain_and_cancellation_are_fail_closed ... ok
+test adaptive_solver::controls::final_branch_identity_can_make_success_uncacheable ... ok
+test trajectory::tests::broad_scalar_phase_scratch_is_post_evidence_only ... ok
+test trajectory::tests::charge_preserves_unequal_matrix_build_and_linear_solve_counts ... ok
+test trajectory::tests::accepted_support_resets_streak_not_total_rejections ... ok
+test trajectory::tests::daily_reset_preserves_reported_cumulative_work ... ok
+test trajectory::tests::day_receipt_is_fine_only_exact_sum_and_resets_at_exact_boundary ... ok
+test trajectory::tests::eta_rejects_nonfinite_and_underflowed_quotas ... ok
+test interval::tests::outward_products_cover_underflow_and_neighbors ... ok
+test trajectory::tests::event_bracket_requires_side_proof_and_occurrence_ordinal ... ok
+test trajectory::tests::group_rejects_straddling_window_and_overlapping_repeats ... ok
+test trajectory::tests::metadata_is_exhaustive_and_prefix_mapping_is_stable ... ok
+test trajectory::tests::prefix_indications_survive_daily_reset ... ok
+test trajectory::tests::rejected_admission_charges_litter_and_soil_helper_work ... ok
+test trajectory::tests::rejected_attempt_charges_elementary_once ... ok
+test trajectory::tests::root_group_priority_and_straddling_controls ... ok
+test trajectory::tests::root_time_shift_and_identity_controls ... ok
+test trajectory::tests::first_event_window_is_nontransitive ... ok
+test adaptive_solver::controls::actual_interior_regime_changes_never_inherit_a_cached_factor ... ok
+test adaptive_solver::controls::measured_multi_correction_and_refresh_controls ... ok
+test interval::tests::interval_multiplication_matches_literal_four_rounded_corners ... ok
+test caloric::tests::inverse_counts_each_iteration_across_calls ... ok
+test dense::tests::energy_receipt_overflow_cannot_admit ... ok
+test dense::tests::dense_overflow_is_unresolved_and_proven_violation_dominates ... ok
+test dense::tests::saturation_interval_overflow_is_unresolved ... ok
+test solver::tests::trial_pore_capacity_is_a_domain_rejection ... ok
+test dense::tests::native_threshold_equalities_and_neighbors_match_primitive_tags ... ok
+test adaptive_solver::controls::diagnostic_old_case_work_grid ... ok
+test adaptive_solver::controls::near_capacity_cold_litter_predictor_uses_a_real_domain_backoff ... ok
+test dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts ... ok
+
+test result: ok. 89 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

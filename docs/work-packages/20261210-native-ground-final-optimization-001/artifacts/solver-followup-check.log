@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/solver-correction
+  scratch: /tmp/openwepp-roger-solver-correction
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/kernel)
+    Checking native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.75s

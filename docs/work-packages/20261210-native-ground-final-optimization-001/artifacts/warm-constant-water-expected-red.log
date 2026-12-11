@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+error: couldn't read `src/../../../../20261209-native-ground-radau-optimization-001/inputs/cases.json`: No such file or directory (os error 2)
+   --> src/adaptive_soil.rs:881:57
+    |
+881 | ...de_json::from_str(include_str!("../../../../20261209-native-ground-radau-optimization-001/inputs/cases.json")).unwrap();
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a file with the same name in a different directory
+    |
+881 -         let rows:serde_json::Value=serde_json::from_str(include_str!("../../../../20261209-native-ground-radau-optimization-001/inputs/cases.json")).unwrap();
+881 +         let rows:serde_json::Value=serde_json::from_str(include_str!("../../../20261209-native-ground-radau-optimization-001/inputs/cases.json")).unwrap();
+    |
+
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:720:33
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:720:48
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: `native-ground-radau-support` (lib test) generated 2 warnings
+error: could not compile `native-ground-radau-support` (lib test) due to 1 previous error; 2 warnings emitted

@@ -1,0 +1,4 @@
+{"status": "PASS", "scope": "analytic equilibrium and receipt/endpoint/stage/hourly/phase-enclosure/tau/residual poison controls; no candidate execution", "audit": {"status": "PASS", "fine_closure": {"status": "PASS", "checks": 52, "maximum_ratio": 1.7760621542322107e-07, "failures": []}, "checks": 152, "maximum_ratio": 1.7760621542322107e-07, "scope": "independent accepted-stage physical laws, Radau residuals, positive-weight receipt quadrature and entire phase-enclosure closure"}}
+{"status": "PASS", "scope": "analytic controller and eight scalar/enclosure/budget/prefix poison controls; no candidate execution"}
+{"status": "PASS", "scope": "positive nonzero gross uncertainty and three upper-bound admission poisons; no candidate execution"}
+PASS: multi-macro daily ordered fine-only receipt/reset reconstruction and seven poison controls

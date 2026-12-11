@@ -1,0 +1,36 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/solver-correction
+  scratch: /tmp/openwepp-roger-solver-correction
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/kernel)
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `release` profile [optimized] target(s) in 10.31s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/release/deps/native_ground_radau_support-40dcebec26923206)
+
+running 5 tests
+test adaptive_solver::tests::tiny_positive_caloric_derivative_is_valid ... ok
+test adaptive_solver::tests::failed_attempt_removes_previously_published_cache ... ok
+test adaptive_solver::tests::cache_binds_exact_operands_not_caller_tokens ... ok
+test adaptive_solver::tests::invalid_history_is_hard_but_disabled_history_resets ... ok
+test adaptive_solver::tests::smooth_output_retains_actual_stages_residual_and_tau ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 32 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/release/deps/native_ground_radau_support-071fbade02912500)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/release/deps/support_contract-16d48eeb871b432d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+     Running tests/trajectory_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/release/deps/trajectory_contract-6228c8722bb36b12)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+

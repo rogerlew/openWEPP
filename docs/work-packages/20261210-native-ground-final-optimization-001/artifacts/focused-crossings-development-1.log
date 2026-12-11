@@ -1,0 +1,1 @@
+{"status": "FAIL", "cases": {"focused_soil_tf_warming": {"status": "FAIL", "reason": "candidate command failure", "exit": 1, "raw_output_retained": true}, "focused_soil_tf_cooling": {"status": "FAIL", "reason": "candidate command failure", "exit": 1, "raw_output_retained": true}}, "scope": "native development crossings; not full-day qualification"}

@@ -1,0 +1,26 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-native-impl
+  scratch: /tmp/openwepp-roger-final-native-impl
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running tests/trajectory_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/trajectory_contract-968814fd741843f1)
+
+running 1 test
+test phase_crossing_is_freshly_replayed_and_committed_once ... FAILED
+
+failures:
+
+---- phase_crossing_is_freshly_replayed_and_committed_once stdout ----
+
+thread 'phase_crossing_is_freshly_replayed_and_committed_once' (3595236) panicked at tests/trajectory_contract.rs:41:46:
+phase bridge must complete: Support { error: InvalidInput { field: "adaptive_support_admission" } }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    phase_crossing_is_freshly_replayed_and_committed_once
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test trajectory_contract`

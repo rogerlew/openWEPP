@@ -1,0 +1,101 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:723:33
+    |
+723 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:723:48
+    |
+723 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: field `stage_z` is never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ field in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:465:5
+    |
+461 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+465 |     start_s: f64,
+    |     ^^^^^^^
+466 |     end_s: f64,
+    |     ^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 5 warnings (run `cargo fix --lib -p native-ground-radau-support --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 4 tests
+test adaptive_dense::tests::prospective_horner_root_absence_requires_strict_full_hull ... FAILED
+test adaptive_admission::tests::prospective_horner_margin_is_not_a_false_negative_witness ... FAILED
+test adaptive_gross::tests::prospective_zero_width_endpoint_gaps_retain_root_variation ... FAILED
+test interval::tests::prospective_horner_nearly_constant_range_controls ... FAILED
+
+failures:
+
+---- adaptive_dense::tests::prospective_horner_root_absence_requires_strict_full_hull stdout ----
+
+thread 'adaptive_dense::tests::prospective_horner_root_absence_requires_strict_full_hull' (4000609) panicked at src/adaptive_dense.rs:643:13:
+assertion failed: matches!(isolate_event(event,1.,1e-6,key(),64).unwrap(),RootIsolation::Roots(r)
+    if r.is_empty())
+
+---- adaptive_admission::tests::prospective_horner_margin_is_not_a_false_negative_witness stdout ----
+
+thread 'adaptive_admission::tests::prospective_horner_margin_is_not_a_false_negative_witness' (4000608) panicked at src/adaptive_admission.rs:1281:9:
+assertion `left == right` failed
+  left: Err(Unresolved)
+ right: Ok(())
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- adaptive_gross::tests::prospective_zero_width_endpoint_gaps_retain_root_variation stdout ----
+
+thread 'adaptive_gross::tests::prospective_zero_width_endpoint_gaps_retain_root_variation' (4000610) panicked at src/adaptive_gross.rs:541:20:
+zero-width open gaps are empty: Uncertain { roots: [RootEnclosure { key: BoundaryKey { owner: Litter, boundary: EnthalpyZero }, lo_s: 0.0, hi_s: 1e-9, direction: 1 }] }
+
+---- interval::tests::prospective_horner_nearly_constant_range_controls stdout ----
+
+thread 'interval::tests::prospective_horner_nearly_constant_range_controls' (4000611) panicked at src/interval.rs:433:72:
+general finite hull missing
+
+
+failures:
+    adaptive_admission::tests::prospective_horner_margin_is_not_a_false_negative_witness
+    adaptive_dense::tests::prospective_horner_root_absence_requires_strict_full_hull
+    adaptive_gross::tests::prospective_zero_width_endpoint_gaps_retain_root_variation
+    interval::tests::prospective_horner_nearly_constant_range_controls
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 79 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

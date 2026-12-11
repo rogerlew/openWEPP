@@ -1,0 +1,75 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-admission-finish
+  scratch: /tmp/openwepp-roger-native-admission-finish
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:723:33
+    |
+723 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:723:48
+    |
+723 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: field `stage_z` is never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ field in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:465:5
+    |
+461 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+465 |     start_s: f64,
+    |     ^^^^^^^
+466 |     end_s: f64,
+    |     ^^^^^
+
+warning: `native-ground-radau-support` (lib test) generated 5 warnings (run `cargo fix --lib -p native-ground-radau-support --tests` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 12 tests
+test adaptive_admission::tests::coarse_phase_discrepancy_is_diagnostic_fine_is_typed_failure ... ok
+test adaptive_admission::tests::dense_margin_classifies_nonfinite_negative_and_unresolved_certificates ... ok
+test adaptive_admission::tests::scalar_midpoint_can_close_while_entire_gross_enclosure_fails ... ok
+test adaptive_admission::tests::soil_dense_range_separates_nonfinite_and_finite_unresolved_polynomials ... ok
+test adaptive_admission::tests::dense_margin_accepts_positive_nearly_linear_adaptive_hull ... ok
+test adaptive_admission::tests::whole_system_reconstruction_rejects_poisoned_external_operand ... ok
+test adaptive_admission::tests::stage_domain_poisons_reach_pore_partition_and_absent_phase_guards ... ok
+test adaptive_admission::tests::real_litter_crossing_exposes_role_dependent_phase_diagnostics ... ok
+test adaptive_admission::tests::real_warm_and_frozen_elementaries_are_physically_admitted ... ok
+test adaptive_admission::tests::actual_binding_mismatch_is_hard_before_admission ... ok
+test adaptive_admission::tests::controlled_gross_uncertainty_retains_payload_and_rejects_fine_interval_mismatch ... ok
+test adaptive_admission::tests::admission_stage_poisons_are_hard_domain_after_closure_reconstruction ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 66 filtered out; finished in 0.00s
+

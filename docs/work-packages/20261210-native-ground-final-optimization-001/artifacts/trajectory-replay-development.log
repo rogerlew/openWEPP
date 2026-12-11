@@ -1,0 +1,102 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:705:33
+    |
+705 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:705:48
+    |
+705 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+warning: fields `stage_z` and `closure` are never read
+  --> src/adaptive_admission.rs:60:16
+   |
+57 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ fields in this struct
+...
+60 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+...
+67 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `initial_y`, `initial_stage`, `receipt_integrals`, and `closure` are never read
+  --> src/adaptive_admission.rs:75:16
+   |
+73 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+74 |     pub(crate) failure: AdmissionFailure,
+75 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+76 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+77 |     pub(crate) stages: [StageOutput; 2],
+78 |     pub(crate) receipt_integrals: [f64; 22],
+   |                ^^^^^^^^^^^^^^^^^
+79 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `adaptive_range` is never used
+   --> src/interval.rs:230:12
+    |
+113 | impl Poly {
+    | --------- method in this implementation
+...
+230 |     pub fn adaptive_range(self) -> Option<Range> {
+    |            ^^^^^^^^^^^^^^
+
+warning: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:460:5
+    |
+456 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+460 |     start_s: f64,
+    |     ^^^^^^^
+461 |     end_s: f64,
+    |     ^^^^^
+
+warning: function `earliest_group` is never used
+   --> src/trajectory.rs:682:4
+    |
+682 | fn earliest_group(
+    |    ^^^^^^^^^^^^^^
+
+warning: `native-ground-radau-support` (lib) generated 7 warnings (run `cargo fix --lib -p native-ground-radau-support` to apply 2 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.77s
+     Running tests/trajectory_contract.rs (/workdir/.cache/openwepp/native-final-optimization-20261210/debug/deps/trajectory_contract-968814fd741843f1)
+
+running 3 tests
+test trajectory_api_owns_fine_only_commit_and_all_controller_fields ... ignored, reserved seven-day trajectory evaluation
+test lineage_is_prevalidated_before_any_support_attempt ... ok
+test phase_crossing_is_freshly_replayed_and_committed_once ... FAILED
+
+failures:
+
+---- phase_crossing_is_freshly_replayed_and_committed_once stdout ----
+
+thread 'phase_crossing_is_freshly_replayed_and_committed_once' (3980763) panicked at tests/trajectory_contract.rs:69:46:
+phase bridge must complete: RejectedAtMinimum { attempted_work: TrajectoryWork { elementary_solves: 185, stage_evaluations: 1009, residual_assemblies: 398, matrix_builds: 164, matrix_reuses: 42, linear_solves: 206, damping_trials: 219, correction_attempts: 206, predictor_domain_backoffs: 8, inherited_factor_uses: 9, matrix_refreshes: 6, accepted_branch_changes: 9, root_isolations: 459, root_brackets: 87, root_bisections: 1488, scalar_probes: 5071, inverse_calls: 918, inverse_iterations: 0, threshold_bisections: 0, accepted_macro_supports: 7, rejected_macro_supports: 48, event_brackets: 21, event_bisections: 2, event_replays: 23, committed_s: 0.6791353225708008, completed_days: 0 }, rollback: true }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    phase_crossing_is_freshly_replayed_and_committed_once
+
+test result: FAILED. 1 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--test trajectory_contract`

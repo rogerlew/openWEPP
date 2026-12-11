@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+error[E0283]: type annotations needed
+   --> src/caloric.rs:158:116
+    |
+158 |         assert!(fine.bracket_width_k<=1e-13);assert!(count>=old_count&&count<=96);assert_eq!(count,fine.iterations.into());
+    |                                                                                                                    ^^^^
+    |
+    = note: cannot satisfy `_: From<u8>`
+    = note: required for `u8` to implement `Into<_>`
+help: try using a fully qualified path to specify the expected types
+    |
+158 -         assert!(fine.bracket_width_k<=1e-13);assert!(count>=old_count&&count<=96);assert_eq!(count,fine.iterations.into());
+158 +         assert!(fine.bracket_width_k<=1e-13);assert!(count>=old_count&&count<=96);assert_eq!(count,<u8 as Into<T>>::into(fine.iterations));
+    |
+
+error[E0283]: type annotations needed
+   --> src/caloric.rs:158:116
+    |
+158 |         assert!(fine.bracket_width_k<=1e-13);assert!(count>=old_count&&count<=96);assert_eq!(count,fine.iterations.into());
+    |                                                                                   ---------------------------------^^^^--- type must be known at this point
+    |
+    = note: multiple `impl`s satisfying `u16: PartialEq<_>` found in the following crates: `core`, `serde_json`:
+            - impl PartialEq for u16;
+            - impl PartialEq<Value> for u16;
+help: try using a fully qualified path to specify the expected types
+    |
+158 -         assert!(fine.bracket_width_k<=1e-13);assert!(count>=old_count&&count<=96);assert_eq!(count,fine.iterations.into());
+158 +         assert!(fine.bracket_width_k<=1e-13);assert!(count>=old_count&&count<=96);assert_eq!(count,<u8 as Into<T>>::into(fine.iterations));
+    |
+
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:720:33
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:720:48
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+For more information about this error, try `rustc --explain E0283`.
+warning: `native-ground-radau-support` (lib test) generated 2 warnings
+error: could not compile `native-ground-radau-support` (lib test) due to 2 previous errors; 2 warnings emitted

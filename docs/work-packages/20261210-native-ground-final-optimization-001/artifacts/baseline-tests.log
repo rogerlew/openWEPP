@@ -1,0 +1,110 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-native-impl
+  scratch: /tmp/openwepp-roger-final-native-impl
+  cache:   /workdir/.cache/openwepp
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.228
+   Compiling zmij v1.0.23
+   Compiling serde v1.0.228
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.228
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/kernel)
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.15s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/final-native-impl/debug/deps/native_ground_radau_support-e99bdc85bb315cc2)
+
+running 11 tests
+test solver::tests::convergence_scales_follow_interleaved_physical_ownership ... ok
+test interval::tests::outward_products_cover_underflow_and_neighbors ... ok
+test interval::tests::interval_domain_and_cancellation_are_fail_closed ... ok
+test dense::tests::energy_receipt_overflow_cannot_admit ... ok
+test solver::tests::trial_pore_capacity_is_a_domain_rejection ... ok
+test dense::tests::saturation_interval_overflow_is_unresolved ... ok
+test dense::tests::native_threshold_equalities_and_neighbors_match_primitive_tags ... ok
+test interval::tests::interval_multiplication_matches_literal_four_rounded_corners ... ok
+test dense::tests::dense_overflow_is_unresolved_and_proven_violation_dominates ... ok
+test caloric::tests::inverse_counts_each_iteration_across_calls ... ok
+test dense::tests::diagnostic_modes_bound_to_independent_vectors_and_canonical_receipts ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/main.rs (/workdir/.cache/openwepp/targets/final-native-impl/debug/deps/native_ground_radau_support-bf2ab027403edf51)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/support_contract.rs (/workdir/.cache/openwepp/targets/final-native-impl/debug/deps/support_contract-82f456be31db48a2)
+
+running 16 tests
+test branch_fixed_pure_liquid_has_no_fictitious_gross_conversion ... ok
+test certificate_preserves_literal_zero_and_rejects_uncertain_boundary ... ok
+test dense_directional_reversal_rejects_positive_phase_path ... ok
+test dense_positive_path_is_admitted_by_interval_certificate ... ok
+test dense_tangent_zero_without_certified_departure_is_unresolved ... ok
+test dense_vertex_rejects_phase_loss_between_nonnegative_nodes ... ok
+test invalid_interval_precedes_unimplemented_solver ... ok
+test dry_origin_retains_typed_primitive_nondifferentiability ... ok
+test equilibrium_initial_primitive_is_independently_balanced ... ok
+test equilibrium_support_preserves_coordinate_endpoint_and_zero_receipts ... ok
+test mixed_litter_extremum_reports_equal_gross_melt_and_freeze ... ok
+test soil_interior_extremum_uses_bounded_conjunctive_canonical_inverse ... ok
+test forcing_interval_bounds_are_checked_before_candidate_work ... ok
+test zero_donor_cannot_support_outward_withdrawal ... ok
+test failed_newton_retains_last_iterate_and_skips_dense_work ... ok
+test forced_support_reaches_frozen_scaled_residual_allocation ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests native_ground_radau_support
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling native-ground-radau-proof v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype/kernel)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.92s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/final-native-impl/debug/deps/native_ground_radau_proof-4a582887bd96b5ef)
+
+running 5 tests
+test algebra::tests::forced_local_swaps_preserve_prior_lower_factors_for_two_rhs ... ok
+test physics::cache_tests::only_finite_saturation_excursions_are_retryable ... ok
+test receipt::tests::complete_unique_registry_roundtrips ... ok
+test physics::cache_tests::immutable_cache_owns_exact_input_bits_and_never_reuses_trial_state ... ok
+test physics::cache_tests::full_cache_source_identity_is_owned_without_aliasing ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kernel_contract.rs (/workdir/.cache/openwepp/targets/final-native-impl/debug/deps/kernel_contract-54a8d87137dd3e86)
+
+running 16 tests
+test block_tridiagonal_ten_by_ten_matches_independent_dense_solve ... ok
+test dry_freezing_intersection_is_a_typed_nondifferentiable_stage ... ok
+test pivot_failures_are_typed_and_unimplemented_is_not_accepted ... ok
+test filter_five_by_five_core_matches_independent_dense_solve ... ok
+test inherited_provenance_geometry_and_finite_capacity_guards ... ok
+test residual_nonpositive_h_and_finite_source_overflow_are_typed ... ok
+test filter_uses_explicit_diagonal_and_passive_fixture ... ok
+test invalid_input_is_typed_and_unimplemented_is_not_accepted ... ok
+test radau_residual_is_interleaved_and_uses_evaluated_stages ... ok
+test singular_filter_is_typed_and_unimplemented_is_not_accepted ... ok
+test threshold_pivot_failure_preserves_fixed_row_scale ... ok
+test litter_capacity_stage_is_typed_invalid_input ... ok
+test scalar_linear_diagnostic_has_frozen_radau_and_passive_identity ... ok
+test smooth_stage_fd_compares_returned_tendency_to_returned_analytic_jacobian ... ok
+test selected_sides_are_bound_to_independent_fixture_not_candidate_fd ... ok
+test physical_packets_cover_warm_frozen_mixed_and_dry_values ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests native_ground_radau_proof
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

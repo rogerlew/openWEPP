@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "cases": 4,
+  "reference_profiles": 4,
+  "validated_hour_pairs": 3360,
+  "observables_per_cell": 336,
+  "controls_rejected": [
+    "seed",
+    "forcing",
+    "chronology",
+    "owner"
+  ],
+  "raw_sha256": "eba26f29a526e6e839dd317b60a8a593d80b202527591d878e64c35310e74f98",
+  "normalized_sha256": "4f9a96834f46f3d20ff1c0cf4009f904506cf0feb4004ada4762cd6bfdf5156e",
+  "mapping": "Identity SI fields from interval_end; separate nonnegative gross/directional receipts; daily-local forcing validated against absolute enclosing chronology; all5profile seeds equal"
+}

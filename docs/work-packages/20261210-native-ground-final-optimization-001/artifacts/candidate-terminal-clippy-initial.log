@@ -1,0 +1,761 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+error: fields `stage_z` and `closure` are never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ fields in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+...
+68 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: fields `initial_y`, `initial_stage`, `receipt_integrals`, and `closure` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+78 |     pub(crate) stages: [StageOutput; 2],
+79 |     pub(crate) receipt_integrals: [f64; 22],
+   |                ^^^^^^^^^^^^^^^^^
+80 |     pub(crate) closure: [f64; N_PHYSICAL],
+   |                ^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+error: method `adaptive_range` is never used
+   --> src/interval.rs:261:12
+    |
+112 | impl Poly {
+    | --------- method in this implementation
+...
+261 |     pub fn adaptive_range(self) -> Option<Range> {
+    |            ^^^^^^^^^^^^^^
+
+error: fields `start_s` and `end_s` are never read
+   --> src/trajectory.rs:475:5
+    |
+471 | struct RejectedAdaptiveAttempt {
+    |        ----------------------- fields in this struct
+...
+475 |     start_s: f64,
+    |     ^^^^^^^
+476 |     end_s: f64,
+    |     ^^^^^
+
+error: function `earliest_group` is never used
+    --> src/trajectory.rs:1074:4
+     |
+1074 | fn earliest_group(
+     |    ^^^^^^^^^^^^^^
+
+error: this function has too many arguments (8/7)
+   --> src/adaptive_admission.rs:405:1
+    |
+405 | / fn rejected_after_phase(
+406 | |     failure: AdmissionFailure,
+407 | |     output: &ElementaryOutput,
+408 | |     receipts: [f64; 22],
+...   |
+413 | |     phase: PhaseDiagnostics,
+414 | | ) -> RejectedElementary {
+    | |_______________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: the `Err`-variant returned from this function is very large
+   --> src/adaptive_admission.rs:428:6
+    |
+428 | ) -> AdmissionResult {
+    |      ^^^^^^^^^^^^^^^ the `Err`-variant is at least 5720 bytes
+    |
+    = help: try reducing the size of `adaptive_admission::RejectedElementary`, for example by boxing large elements or replacing it with `Box<adaptive_admission::RejectedElementary>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+    = note: `-D clippy::result-large-err` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::result_large_err)]`
+
+error: this function has too many arguments (10/7)
+   --> src/adaptive_dense.rs:250:1
+    |
+250 | / fn bisect(
+251 | |     poly: Poly,
+252 | |     mut lo: f64,
+253 | |     mut hi: f64,
+...   |
+260 | |     work: &mut RootWork,
+261 | | ) -> Result<Option<(f64, f64)>, SupportError> {
+    | |_____________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: large size difference between variants
+   --> src/trajectory.rs:459:1
+    |
+459 | / enum SupportAttempt {
+460 | |     Retry,
+461 | |     Rejected(RejectedAdaptiveAttempt),
+    | |     --------------------------------- the largest variant contains at least 11360 bytes
+462 | |     Hard(TrajectoryError),
+    | |     --------------------- the second-largest variant contains at least 264 bytes
+463 | | }
+    | |_^ the entire enum is at least 11360 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+461 -     Rejected(RejectedAdaptiveAttempt),
+461 +     Rejected(Box<RejectedAdaptiveAttempt>),
+    |
+
+error: large size difference between variants
+   --> src/trajectory.rs:478:1
+    |
+478 | / enum MacroLeg {
+479 | |     Complete(AdaptiveAttempt),
+    | |     ------------------------- the largest variant contains at least 11592 bytes
+480 | |     Boundary(RejectedAdaptiveAttempt),
+    | |     --------------------------------- the second-largest variant contains at least 11360 bytes
+481 | | }
+    | |_^ the entire enum is at least 11592 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+479 -     Complete(AdaptiveAttempt),
+479 +     Complete(Box<AdaptiveAttempt>),
+    |
+
+error: large size difference between variants
+   --> src/trajectory.rs:482:1
+    |
+482 | /  enum MacroScratch {
+483 | |/     Complete {
+484 | ||         coarse: AdaptiveAttempt,
+485 | ||         fine_a: MacroLeg,
+486 | ||         fine_b: MacroLeg,
+487 | ||     },
+    | ||_____- the largest variant contains at least 34776 bytes
+488 | |      Retry,
+    | |      ----- the second-largest variant carries no data at all
+489 | |  }
+    | |__^ the entire enum is at least 34776 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+484 ~         coarse: Box<AdaptiveAttempt>,
+485 ~         fine_a: Box<MacroLeg>,
+486 ~         fine_b: Box<MacroLeg>,
+    |
+
+error: large size difference between variants
+   --> src/trajectory.rs:490:1
+    |
+490 | /  enum Localization {
+491 | |/     Localized {
+492 | ||         scratch: MacroScratch,
+493 | ||         h_s: f64,
+494 | ||         replays: u64,
+495 | ||         selected: Vec<crate::adaptive_dense::RootEnclosure>,
+496 | ||         fresh_group: Vec<crate::adaptive_dense::RootEnclosure>,
+497 | ||     },
+    | ||_____- the largest variant contains at least 34840 bytes
+498 | |      StagnationRetry,
+    | |      --------------- the second-largest variant carries no data at all
+499 | |      NumericalRetry,
+500 | |  }
+    | |__^ the entire enum is at least 34840 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+492 -         scratch: MacroScratch,
+492 +         scratch: Box<MacroScratch>,
+    |
+
+error: this function has too many arguments (8/7)
+   --> src/trajectory.rs:669:1
+    |
+669 | / fn event_observation(
+670 | |     roots: &[crate::adaptive_dense::RootEnclosure],
+671 | |     original: &[crate::adaptive_dense::RootEnclosure],
+672 | |     selected: &[crate::adaptive_dense::RootEnclosure],
+...   |
+677 | |     certified_outgoing: bool,
+678 | | ) -> EventObservation {
+    | |_____________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: the `Err`-variant returned from this function is very large
+   --> src/trajectory.rs:794:6
+    |
+404 | /     NumericalFailure {
+405 | |         error: AdaptiveFailure,
+406 | |         attempted_work: TrajectoryWork,
+407 | |         rollback: bool,
+408 | |     },
+    | |_____- the largest variant contains at least 257 bytes
+409 | /     WorkLimit {
+410 | |         limit: &'static str,
+411 | |         attempted_work: TrajectoryWork,
+412 | |         rollback: bool,
+413 | |     },
+    | |_____- the variant `WorkLimit` contains at least 225 bytes
+414 | /     RejectedAtMinimum {
+415 | |         attempted_work: TrajectoryWork,
+416 | |         rollback: bool,
+417 | |     },
+    | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+794 |   ) -> Result<(), TrajectoryError> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+   --> src/trajectory.rs:840:6
+    |
+404 | /     NumericalFailure {
+405 | |         error: AdaptiveFailure,
+406 | |         attempted_work: TrajectoryWork,
+407 | |         rollback: bool,
+408 | |     },
+    | |_____- the largest variant contains at least 257 bytes
+409 | /     WorkLimit {
+410 | |         limit: &'static str,
+411 | |         attempted_work: TrajectoryWork,
+412 | |         rollback: bool,
+413 | |     },
+    | |_____- the variant `WorkLimit` contains at least 225 bytes
+414 | /     RejectedAtMinimum {
+415 | |         attempted_work: TrajectoryWork,
+416 | |         rollback: bool,
+417 | |     },
+    | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+840 |   ) -> Result<EventObservation, TrajectoryError> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+   --> src/trajectory.rs:852:6
+    |
+404 | /     NumericalFailure {
+405 | |         error: AdaptiveFailure,
+406 | |         attempted_work: TrajectoryWork,
+407 | |         rollback: bool,
+408 | |     },
+    | |_____- the largest variant contains at least 257 bytes
+409 | /     WorkLimit {
+410 | |         limit: &'static str,
+411 | |         attempted_work: TrajectoryWork,
+412 | |         rollback: bool,
+413 | |     },
+    | |_____- the variant `WorkLimit` contains at least 225 bytes
+414 | /     RejectedAtMinimum {
+415 | |         attempted_work: TrajectoryWork,
+416 | |         rollback: bool,
+417 | |     },
+    | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+852 |   ) -> Result<Localization, TrajectoryError> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+   --> src/trajectory.rs:890:6
+    |
+404 | /     NumericalFailure {
+405 | |         error: AdaptiveFailure,
+406 | |         attempted_work: TrajectoryWork,
+407 | |         rollback: bool,
+408 | |     },
+    | |_____- the largest variant contains at least 257 bytes
+409 | /     WorkLimit {
+410 | |         limit: &'static str,
+411 | |         attempted_work: TrajectoryWork,
+412 | |         rollback: bool,
+413 | |     },
+    | |_____- the variant `WorkLimit` contains at least 225 bytes
+414 | /     RejectedAtMinimum {
+415 | |         attempted_work: TrajectoryWork,
+416 | |         rollback: bool,
+417 | |     },
+    | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+890 |   ) -> Result<Localization, TrajectoryError> {
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: this function has too many arguments (9/7)
+   --> src/trajectory.rs:880:1
+    |
+880 | / fn localize_event_group(
+881 | |     input: &TrajectoryInput,
+882 | |     forcing: &ForcingInput,
+883 | |     source: [f64; 5],
+...   |
+889 | |     budget: &mut EventBudget,
+890 | | ) -> Result<Localization, TrajectoryError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1009:6
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1009 |   ) -> Result<MacroScratch, TrajectoryError> {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: this function has too many arguments (9/7)
+    --> src/trajectory.rs:999:1
+     |
+ 999 | / fn run_macro(
+1000 | |     input: &TrajectoryInput,
+1001 | |     forcing: &ForcingInput,
+1002 | |     z0: [f64; 5],
+...    |
+1008 | |     history: Option<PredictorHistory>,
+1009 | | ) -> Result<MacroScratch, TrajectoryError> {
+     | |__________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1091:41
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1091 |   fn receipt(output: &AdaptiveAttempt) -> Result<ReceiptView, TrajectoryError> {
+     |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1122:44
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1122 |   fn observable(output: &AdaptiveAttempt) -> Result<[f64; N_FIELDS], TrajectoryError> {
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1176:6
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1176 |   ) -> Result<(), TrajectoryError> {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1202:66
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1202 |   fn check_daily_work(work: &TrajectoryWork, daily: &DailyWork) -> Result<(), TrajectoryError> {
+     |                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1230:6
+     |
+ 461 |     Rejected(RejectedAdaptiveAttempt),
+     |     --------------------------------- the largest variant contains at least 11360 bytes
+ 462 |     Hard(TrajectoryError),
+     |     --------------------- the variant `Hard` contains at least 264 bytes
+...
+1230 | ) -> Result<AdaptiveAttempt, SupportAttempt> {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::SupportAttempt`, for example by boxing large elements or replacing it with `Box<trajectory::SupportAttempt>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: this function has too many arguments (10/7)
+    --> src/trajectory.rs:1219:1
+     |
+1219 | / fn support(
+1220 | |     input: &TrajectoryInput,
+1221 | |     forcing: &ForcingInput,
+1222 | |     z0: [f64; 5],
+...    |
+1229 | |     history: Option<PredictorHistory>,
+1230 | | ) -> Result<AdaptiveAttempt, SupportAttempt> {
+     | |____________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: using `clone` on type `ElementaryFailure` which implements the `Copy` trait
+    --> src/trajectory.rs:1257:15
+     |
+1257 |         match failure.error.clone() {
+     |               ^^^^^^^^^^^^^^^^^^^^^ help: try removing the `clone` call: `failure.error`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#clone_on_copy
+     = note: `-D clippy::clone-on-copy` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::clone_on_copy)]`
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1309:6
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1309 |   ) -> Result<Indications, TrajectoryError> {
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1396:61
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1396 |   fn fine_trace(a: &AdaptiveAttempt, start: f64, end: f64) -> Result<FineHalfTrace, TrajectoryError> {
+     |                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1502:56
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1502 |   pub fn evaluate_trajectory(input: &TrajectoryInput) -> Result<TrajectoryOutput, TrajectoryError> {
+     |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: the `Err`-variant returned from this closure is very large
+    --> src/trajectory.rs:1659:34
+     |
+ 404 | /     NumericalFailure {
+ 405 | |         error: AdaptiveFailure,
+ 406 | |         attempted_work: TrajectoryWork,
+ 407 | |         rollback: bool,
+ 408 | |     },
+     | |_____- the largest variant contains at least 257 bytes
+ 409 | /     WorkLimit {
+ 410 | |         limit: &'static str,
+ 411 | |         attempted_work: TrajectoryWork,
+ 412 | |         rollback: bool,
+ 413 | |     },
+     | |_____- the variant `WorkLimit` contains at least 225 bytes
+ 414 | /     RejectedAtMinimum {
+ 415 | |         attempted_work: TrajectoryWork,
+ 416 | |         rollback: bool,
+ 417 | |     },
+     | |_____- the variant `RejectedAtMinimum` contains at least 209 bytes
+...
+1659 |                               .map(|r| {
+     |  __________________________________^
+1660 | |                                 Ok(EventMemberTrace {
+1661 | |                                     key: event_key(r.key),
+1662 | |                                     direction: r.direction,
+...    |
+1670 | |                                 })
+1671 | |                             })
+     | |_____________________________^
+     |
+     = help: try reducing the size of `trajectory::TrajectoryError`, for example by boxing large elements or replacing it with `Box<trajectory::TrajectoryError>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: could not compile `native-ground-radau-support` (lib) due to 31 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: field `stage_z` is never read
+  --> src/adaptive_admission.rs:61:16
+   |
+58 | pub(crate) struct AdmittedElementary {
+   |                   ------------------ field in this struct
+...
+61 |     pub(crate) stage_z: [[f64; N_PHYSICAL]; 2],
+   |                ^^^^^^^
+   |
+   = note: `AdmittedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: fields `initial_y` and `initial_stage` are never read
+  --> src/adaptive_admission.rs:76:16
+   |
+74 | pub(crate) struct RejectedElementary {
+   |                   ------------------ fields in this struct
+75 |     pub(crate) failure: AdmissionFailure,
+76 |     pub(crate) initial_y: [f64; N_PHYSICAL],
+   |                ^^^^^^^^^
+77 |     pub(crate) initial_stage: StageOutput,
+   |                ^^^^^^^^^^^^^
+   |
+   = note: `RejectedElementary` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+error: large size difference between variants
+   --> src/trajectory.rs:459:1
+    |
+459 | / enum SupportAttempt {
+460 | |     Retry,
+461 | |     Rejected(RejectedAdaptiveAttempt),
+    | |     --------------------------------- the largest variant contains at least 11432 bytes
+462 | |     Hard(TrajectoryError),
+    | |     --------------------- the second-largest variant contains at least 264 bytes
+463 | | }
+    | |_^ the entire enum is at least 11432 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+    = note: `-D clippy::large-enum-variant` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_enum_variant)]`
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+461 -     Rejected(RejectedAdaptiveAttempt),
+461 +     Rejected(Box<RejectedAdaptiveAttempt>),
+    |
+
+error: large size difference between variants
+   --> src/trajectory.rs:478:1
+    |
+478 | / enum MacroLeg {
+479 | |     Complete(AdaptiveAttempt),
+    | |     ------------------------- the largest variant contains at least 11664 bytes
+480 | |     Boundary(RejectedAdaptiveAttempt),
+    | |     --------------------------------- the second-largest variant contains at least 11432 bytes
+481 | | }
+    | |_^ the entire enum is at least 11664 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+479 -     Complete(AdaptiveAttempt),
+479 +     Complete(Box<AdaptiveAttempt>),
+    |
+
+error: large size difference between variants
+   --> src/trajectory.rs:482:1
+    |
+482 | /  enum MacroScratch {
+483 | |/     Complete {
+484 | ||         coarse: AdaptiveAttempt,
+485 | ||         fine_a: MacroLeg,
+486 | ||         fine_b: MacroLeg,
+487 | ||     },
+    | ||_____- the largest variant contains at least 34992 bytes
+488 | |      Retry,
+    | |      ----- the second-largest variant carries no data at all
+489 | |  }
+    | |__^ the entire enum is at least 34992 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+484 ~         coarse: Box<AdaptiveAttempt>,
+485 ~         fine_a: Box<MacroLeg>,
+486 ~         fine_b: Box<MacroLeg>,
+    |
+
+error: large size difference between variants
+   --> src/trajectory.rs:490:1
+    |
+490 | /  enum Localization {
+491 | |/     Localized {
+492 | ||         scratch: MacroScratch,
+493 | ||         h_s: f64,
+494 | ||         replays: u64,
+495 | ||         selected: Vec<crate::adaptive_dense::RootEnclosure>,
+496 | ||         fresh_group: Vec<crate::adaptive_dense::RootEnclosure>,
+497 | ||     },
+    | ||_____- the largest variant contains at least 35056 bytes
+498 | |      StagnationRetry,
+    | |      --------------- the second-largest variant carries no data at all
+499 | |      NumericalRetry,
+500 | |  }
+    | |__^ the entire enum is at least 35056 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_enum_variant
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+492 -         scratch: MacroScratch,
+492 +         scratch: Box<MacroScratch>,
+    |
+
+error: the `Err`-variant returned from this function is very large
+    --> src/trajectory.rs:1230:6
+     |
+ 461 |     Rejected(RejectedAdaptiveAttempt),
+     |     --------------------------------- the largest variant contains at least 11432 bytes
+ 462 |     Hard(TrajectoryError),
+     |     --------------------- the variant `Hard` contains at least 264 bytes
+...
+1230 | ) -> Result<AdaptiveAttempt, SupportAttempt> {
+     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: try reducing the size of `trajectory::SupportAttempt`, for example by boxing large elements or replacing it with `Box<trajectory::SupportAttempt>`
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: could not compile `native-ground-radau-support` (lib test) due to 29 previous errors

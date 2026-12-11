@@ -1,0 +1,40 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/native-final-optimization-20261210
+  scratch: /tmp/openwepp-roger-native-final-optimization-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+error[E0425]: cannot find function `gap_is_empty` in this scope
+   --> src/adaptive_gross.rs:616:20
+    |
+616 |         assert_eq!(gap_is_empty(a.hi_s,b.lo_s),Some(true));
+    |                    ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `gap_is_empty` in this scope
+   --> src/adaptive_gross.rs:617:20
+    |
+617 |         assert_eq!(gap_is_empty(a.hi_s,b.lo_s.next_down()),None);
+    |                    ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `gap_is_empty` in this scope
+   --> src/adaptive_gross.rs:618:20
+    |
+618 |         assert_eq!(gap_is_empty(a.hi_s,b.lo_s.next_up()),Some(false));
+    |                    ^^^^^^^^^^^^ not found in this scope
+
+warning: unused variable: `a`
+   --> src/adaptive_admission.rs:720:33
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                 ^ help: if this is intentional, prefix it with an underscore: `_a`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `b`
+   --> src/adaptive_admission.rs:720:48
+    |
+720 |                         (Ok((_, a, _)), Ok((_, b, _)))
+    |                                                ^ help: if this is intentional, prefix it with an underscore: `_b`
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `native-ground-radau-support` (lib test) generated 2 warnings
+error: could not compile `native-ground-radau-support` (lib test) due to 3 previous errors; 2 warnings emitted

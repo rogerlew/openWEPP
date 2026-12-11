@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "source": "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/v2-correctness.jsonl.gz",
+  "raw_sha256": "6c6154babb2ee35644f7e38908721b664ea33ea809b7232b4687bea29ddb2ce5",
+  "protocol_sha256": "fb03788cc2dd9896a1fc946dc59904735b3ae66cd4e7b283664e248045589f1f",
+  "independent_reconstruction_sha256": "28382e774adf6bd46fee8bb9c5f767ea44796ef8e0804be950e05b81cd921ed1",
+  "extracted_sha256": "eba26f29a526e6e839dd317b60a8a593d80b202527591d878e64c35310e74f98",
+  "cells": 20,
+  "hourly_records": 3360,
+  "observed_step_records": 14646328,
+  "scope": "existing independently reconstructed Euler trajectories; reused, not rerun"
+}

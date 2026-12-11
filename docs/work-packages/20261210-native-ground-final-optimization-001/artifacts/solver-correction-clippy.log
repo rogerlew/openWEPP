@@ -1,0 +1,127 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/solver-correction
+  scratch: /tmp/openwepp-roger-solver-correction
+  cache:   /workdir/.cache/openwepp
+    Checking native-ground-radau-support v0.0.0 (/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-final-optimization-001/prototype)
+error: this function has too many arguments (8/7)
+   --> src/adaptive_dense.rs:177:1
+    |
+177 | / fn bisect(
+178 | |     poly: Poly,
+179 | |     mut lo: f64,
+180 | |     mut hi: f64,
+...   |
+185 | |     budget: usize,
+186 | | ) -> Result<Option<(f64, f64)>, SupportError> {
+    | |_____________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: this `map_or` can be simplified
+   --> src/adaptive_gross.rs:240:12
+    |
+240 |           if points.last().map_or(true, |prior| {
+    |  ____________^
+241 | |             prior.lo != root.theta.lo || prior.hi != root.theta.hi
+242 | |         }) {
+    | |__________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_map_or
+    = note: `-D clippy::unnecessary-map-or` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnecessary_map_or)]`
+help: use `is_none_or` instead
+    |
+240 -         if points.last().map_or(true, |prior| {
+240 +         if points.last().is_none_or(|prior| {
+    |
+
+error: this `map_or` can be simplified
+   --> src/adaptive_gross.rs:247:8
+    |
+247 |       if points
+    |  ________^
+248 | |         .last()
+249 | |         .map_or(true, |prior| prior.lo != end.lo || prior.hi != end.hi)
+    | |_______________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_map_or
+help: use `is_none_or` instead
+    |
+249 -         .map_or(true, |prior| prior.lo != end.lo || prior.hi != end.hi)
+249 +         .is_none_or(|prior| prior.lo != end.lo || prior.hi != end.hi)
+    |
+
+error: for loop over a single element
+   --> src/adaptive_soil.rs:157:9
+    |
+157 | /         for (sr, kind) in [(1e-7, BoundaryKind::SoilSaturationDry)] {
+158 | |             let w = (sr
+159 | |                 * input.geometry.soil_layer_depths_m[input.layer]
+160 | |                 * input.geometry.soil_porosity
+...   |
+166 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_element_loop
+    = note: `-D clippy::single-element-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_element_loop)]`
+help: try
+    |
+157 ~         {
+158 +             let (sr, kind) = (1e-7, BoundaryKind::SoilSaturationDry);
+159 +             let w = (sr
+160 +                 * input.geometry.soil_layer_depths_m[input.layer]
+161 +                 * input.geometry.soil_porosity
+162 +                 - m / 917.)
+163 +                 / (1. / 1000. - 1. / 917.);
+164 +             if w.is_finite() && w > w250 && w < m {
+165 +                 thresholds.push((threshold_h(&input.geometry, input.layer, w)?, kind));
+166 +             }
+167 +         }
+    |
+
+error: the `Err`-variant returned from this function is very large
+   --> src/trajectory.rs:482:6
+    |
+333 |     Hard(TrajectoryError),
+    |     --------------------- the largest variant contains at least 128 bytes
+...
+482 | ) -> Result<SupportOutput, SupportAttempt> {
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try reducing the size of `trajectory::SupportAttempt`, for example by boxing large elements or replacing it with `Box<trajectory::SupportAttempt>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+    = note: `-D clippy::result-large-err` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::result_large_err)]`
+
+error: this function has too many arguments (8/7)
+   --> src/trajectory.rs:473:1
+    |
+473 | / fn support(
+474 | |     input: &TrajectoryInput,
+475 | |     forcing: &ForcingInput,
+476 | |     z0: [f64; 5],
+...   |
+481 | |     require_physical_admission: bool,
+482 | | ) -> Result<SupportOutput, SupportAttempt> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+
+error: the `Err`-variant returned from this closure is very large
+   --> src/trajectory.rs:760:24
+    |
+333 |     Hard(TrajectoryError),
+    |     --------------------- the largest variant contains at least 128 bytes
+...
+760 |                 (|| -> Result<(SupportOutput, SupportOutput, SupportOutput), SupportAttempt> {
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: try reducing the size of `trajectory::SupportAttempt`, for example by boxing large elements or replacing it with `Box<trajectory::SupportAttempt>`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#result_large_err
+
+error: could not compile `native-ground-radau-support` (lib) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `native-ground-radau-support` (lib test) due to 7 previous errors
