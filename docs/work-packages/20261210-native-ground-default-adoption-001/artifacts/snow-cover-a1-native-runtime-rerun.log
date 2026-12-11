@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-a1-rerun
+  scratch: /tmp/openwepp-roger-snow-cover-finish-a1-rerun
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.65s
+────────────
+ Nextest run ID 3dc6c6d5-bf8b-4cb8-a60d-2c335b98ff1e with nextest profile: default
+    Starting 913 tests across 16 binaries (5 tests skipped)
+────────────
+     Summary [  41.023s] 913 tests run: 913 passed, 5 skipped

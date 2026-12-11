@@ -1,0 +1,135 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-clippy
+  scratch: /tmp/openwepp-roger-snow-cover-finish-clippy
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking serde v1.0.228
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking serde_yaml v0.9.34+deprecated
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: unnested or-patterns
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:193:9
+    |
+193 | /         (SnowRepresentation::Absent, true)
+194 | |             | (SnowRepresentation::UnresolvedIce, false)
+195 | |             | (SnowRepresentation::ResolvedIceLiquid, false)
+    | |____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnested_or_patterns
+    = note: `-D clippy::unnested-or-patterns` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnested_or_patterns)]`
+help: nest the patterns
+    |
+193 ~         (SnowRepresentation::Absent, true) |
+194 + (SnowRepresentation::UnresolvedIce | SnowRepresentation::ResolvedIceLiquid,
+195 + false)
+    |
+
+error: 5 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:223:9
+    |
+223 |     let s = start.snow.get();
+    |         ^
+224 |     let p = start.snowfall.get();
+    |         ^
+225 |     let mut a = pre.history.get().max(s);
+    |             ^
+226 |     let mut f = if s == 0.0 { 0.0 } else { pre.fraction.get() };
+    |             ^
+...
+232 |         let r = (s / denominator).min(1.0);
+    |             ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+    = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: digits grouped inconsistently by underscores
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:411:44
+    |
+411 |         assert!((c.state.history().get() - 2449.486_286_157_477).abs() < 1e-9);
+    |                                            ^^^^^^^^^^^^^^^^^^^^ help: consider: `2_449.486_286_157_477`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#inconsistent_digit_grouping
+    = note: `-D clippy::inconsistent-digit-grouping` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::inconsistent_digit_grouping)]`
+
+error: this argument is passed by value, but not consumed in the function body
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:273:18
+    |
+273 |     observation: SnowCoverMaterialObservation,
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_pass_by_value
+    = note: `-D clippy::needless-pass-by-value` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_pass_by_value)]`
+help: consider taking a reference instead
+    |
+273 |     observation: &SnowCoverMaterialObservation,
+    |                  +
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:532:13
+    |
+532 |             assert_eq!(state(0.0, 0.0).shape_exponent(), 20.0);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:544:13
+    |
+544 |             assert_eq!(configured.shape_exponent(), expected_n);
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:597:9
+    |
+597 |         assert_eq!(candidate.state.history().get(), 12.0);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:651:9
+    |
+651 |         assert_eq!(capped_result.state.history().get(), 100_000_000.000_001);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:719:9
+    |
+719 |         assert_eq!(completed.state.history().get(), 14.0);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:804:9
+    |
+804 |         assert_eq!(exhausted.f_end.get(), 0.0);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:805:9
+    |
+805 |         assert_eq!(exhausted.state.history().get(), 0.0);
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 11 previous errors

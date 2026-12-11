@@ -1,0 +1,2008 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-a1
+  scratch: /tmp/openwepp-roger-snow-cover-finish-a1
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.69s
+────────────
+ Nextest run ID 9189cd20-4c38-4ea6-9c5b-da429fa87488 with nextest profile: default
+    Starting 913 tests across 16 binaries (5 tests skipped)
+        FAIL [   0.042s] (684/913) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes' (528425) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3913:13:
+    actual compatibility p313 execution must complete the full trajectory: CLIHILL-E-011 runtime surface failure for outputs.wat: OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (695/913) openwepp-runner hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer' (528452) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (701/913) openwepp-runner hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+    test hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe' (528467) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_laned_active_outputs.rs:747:23:
+    assertion failed: result.expect_err("active and disable selectors must conflict").to_string().contains("mutually exclusive")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths' (528463) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_laned_active_outputs.rs:813:9:
+    selector subprocess conflict failed
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (713/913) openwepp-runner hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set' (528497) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:122:5:
+    unexpected failure: CLIHILL-E-011 runtime surface failure for outputs.wat: OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (730/913) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (528533) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:700:10:
+    native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.014s] (734/913) openwepp-runner hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction' (528547) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:246:6:
+    create real WAT5 streaming sink: RuntimeSurfaceFailure { surface: "outputs.wat_subhourly", detail: "OHOUT-WAT5-E-003 WAT5-E-005 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (741/913) openwepp-runner hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges' (528563) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (747/913) openwepp-runner hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest' (528570) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] (748/913) openwepp-runner hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest' (528573) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (750/913) openwepp-runner hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_uses_direct_production_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_uses_direct_production_manifest' (528578) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (776/913) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys' (528630) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (777/913) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful' (528631) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (781/913) openwepp-runner hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes' (528638) panicked at crates/openwepp-runner/src/hillslope/tests03/stage3_evaluation_publication_parity.rs:70:14:
+    create Stage 3 parity WAT writer: UnitMetadata { detail: "boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.014s] (789/913) openwepp-runner hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set' (528647) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:41:5:
+    assertion failed: error.to_string().contains("lane 1 day 1")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.013s] (821/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+  stdout ───
+
+    running 1 test
+    test wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs' (528730) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:801:29:
+    two-channel watershed CLI fixture should route: fixture='w11d_creams_terminal_publication' ipeak=2 dtchr=3600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (822/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11c_hourly_routing_sanity_matrix
+  stdout ───
+
+    running 1 test
+    test wshedw11c_hourly_routing_sanity_matrix ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11c_hourly_routing_sanity_matrix
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11c_hourly_routing_sanity_matrix' (528726) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:801:29:
+    two-channel watershed CLI fixture should route: fixture='w11c_i3_dt3600_zero' ipeak=3 dtchr=3600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (823/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+  stdout ───
+
+    running 1 test
+    test wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting' (528728) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:116:9:
+    CLI should accept w11d_chaninp_zero_600 chan.inp: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.017s] (824/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+  stdout ───
+
+    running 1 test
+    test wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress' (528724) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:801:29:
+    two-channel watershed CLI fixture should route: fixture='w11b_cli_spike' ipeak=3 dtchr=600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.013s] (825/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed' (528739) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:284:37:
+    zero MC control executes no unstable recurrence: "fixture='w11d_mc_i4_dt3600_zero' ipeak=4 dtchr=3600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1\n"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.022s] (826/913) openwepp-runner::mt3_hbp_hourly_consumer_contract mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+  stdout ───
+
+    running 1 test
+    test mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer ... FAILED
+
+    failures:
+
+    failures:
+        mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer' (528732) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:673:5:
+    watershed CLI should consume schema-1.1 HBP hourly pair; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (827/913) openwepp-runner::simimpl04_runner_kernel_execution_contract simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_runner_kernel_execution_provenance_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_runner_kernel_execution_provenance_manifest' (528743) panicked at crates/openwepp-runner/tests/simimpl04_runner_kernel_execution_contract.rs:113:6:
+    fixture run should succeed before provenance assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (829/913) openwepp-runner::simimpl04_wb13_publication_contract simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_simulation_owned_wb13_publication_provenance ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_simulation_owned_wb13_publication_provenance' (528744) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:312:6:
+    fixture run should succeed before WB13 provenance assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (830/913) openwepp-runner::simimpl04_wb13_publication_contract simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+  stdout ───
+
+    running 1 test
+    test simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys ... FAILED
+
+    failures:
+
+    failures:
+        simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys' (528755) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:312:6:
+    fixture run should succeed before WB13 provenance assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (832/913) openwepp-runner::simimpl04_wepp_ui_mode_closure_contract simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest' (528761) panicked at crates/openwepp-runner/tests/simimpl04_wepp_ui_mode_closure_contract.rs:216:6:
+    fixture run should succeed before mode-closure assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.028s] (833/913) openwepp-runner::totalwatsed3_cli_contract aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+  stdout ───
+
+    running 1 test
+    test aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly ... FAILED
+
+    failures:
+
+    failures:
+        aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly' (528754) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1803:33:
+    empty PASS domain should default daily pass operands: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_aggregate_edge_paths_1796958344291213768/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (834/913) openwepp-runner::totalwatsed3_cli_contract alternate_column_names_and_optional_defaults_preserve_output_identity
+  stdout ───
+
+    running 1 test
+    test alternate_column_names_and_optional_defaults_preserve_output_identity ... FAILED
+
+    failures:
+
+    failures:
+        alternate_column_names_and_optional_defaults_preserve_output_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'alternate_column_names_and_optional_defaults_preserve_output_identity' (528753) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1439:33:
+    alternate columns should parse: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_alternate_columns_1796958344291069086/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (835/913) openwepp-runner::totalwatsed3_cli_contract optional_soil_element_outputs_are_independently_area_reconstructed
+  stdout ───
+
+    running 1 test
+    test optional_soil_element_outputs_are_independently_area_reconstructed ... FAILED
+
+    failures:
+
+    failures:
+        optional_soil_element_outputs_are_independently_area_reconstructed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'optional_soil_element_outputs_are_independently_area_reconstructed' (528769) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:995:47:
+    optional aggregation should succeed: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_optional_reconstruction_1796958344319393091/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.072s] (836/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.07s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid' (528737) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:733:5:
+    admitted ipeak=4 MC CLI route should succeed: sidecar-warning: chan.inp CHN-W-005 line 4 compatibility retained unknown ichnum id outside topology closure
+    CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.019s] (838/913) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery' (528773) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:788:5:
+    explicit inputs should override invalid discovered defaults; stderr=CLITW3-E-010 totalwatsed3 production failed: TW3-E-009 failed writing totalwatsed3 parquet /tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_explicit_input_precedence_1796958344338448821/totalwatsed3.parquet: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.050s] (839/913) openwepp-runner::totalwatsed3_cli_contract optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+  stdout ───
+
+    running 1 test
+    test optional_join_partial_coverage_uses_last_duplicate_wat_key_area ... FAILED
+
+    failures:
+
+    failures:
+        optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'optional_join_partial_coverage_uses_last_duplicate_wat_key_area' (528765) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1044:33:
+    partial optional join should aggregate: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_optional_partial_duplicate_key_1796958344314016859/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.050s] (840/913) openwepp-runner::totalwatsed3_cli_contract optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+  stdout ───
+
+    running 1 test
+    test optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions ... FAILED
+
+    failures:
+
+    failures:
+        optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions' (528766) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1707:33:
+    all-null optional QRain should mean absent: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_optional_value_matrix_1796958344316221298/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (844/913) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces' (528783) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:692:5:
+    totalwatsed3 CLI should consume per-hillslope native files; stderr=CLITW3-E-010 totalwatsed3 production failed: TW3-E-009 failed writing totalwatsed3 parquet /tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_openwepp_native_per_hill_1796958344357137249/totalwatsed3.parquet: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (845/913) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow' (528790) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:649:5:
+    totalwatsed3 CLI should succeed; stderr=CLITW3-E-010 totalwatsed3 production failed: TW3-E-009 failed writing totalwatsed3 parquet /tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_pass_runvol_1796958344364697523/totalwatsed3.parquet: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (846/913) openwepp-runner::totalwatsed3_cli_contract two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+  stdout ───
+
+    running 1 test
+    test two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases ... FAILED
+
+    failures:
+
+    failures:
+        two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases' (528793) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1074:47:
+    two-day oracle input should aggregate: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_two_day_independent_oracle_1796958344369584434/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (850/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+  stdout ───
+
+    running 1 test
+    test watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none' (528807) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1132:5:
+    watershed CLI should accept explicit jpond=0 when structure declares no impoundments; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (851/913) openwepp-runner::wshedw10_chaninp_absent_default_contract wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+  stdout ───
+
+    running 1 test
+    test wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults ... FAILED
+
+    failures:
+
+    failures:
+        wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults' (528802) panicked at crates/openwepp-runner/tests/wshedw10_chaninp_absent_default_contract.rs:23:5:
+    watershed CLI should apply typed WSHED-W10 chan.inp defaults; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw10_absent_chaninp_default_1796958344385984484/out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw10_absent_chaninp_default_1796958344385984484/out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (855/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_emits_watershed_output_parquet_files
+  stdout ───
+
+    running 1 test
+    test watershed_cli_emits_watershed_output_parquet_files ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_emits_watershed_output_parquet_files
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_emits_watershed_output_parquet_files' (528817) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:119:5:
+    watershed CLI should emit watershed parquet outputs; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (857/913) openwepp-runner::bin/openwepp-cli-hill tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+  stdout ───
+
+    running 1 test
+    test tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs ... FAILED
+
+    failures:
+
+    failures:
+        tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+
+  stderr ───
+    CLIHILL-E-011 runtime surface failure for outputs.wat: OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    thread 'tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs' (528826) panicked at crates/openwepp-runner/src/bin/openwepp-cli-hill.rs:418:9:
+    assertion `left == right` failed: real CLI execution
+      left: 1
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (860/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+  stdout ───
+
+    running 1 test
+    test watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior' (528827) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1744:5:
+    watershed CLI should succeed in legacy discovery mode and emit outputs; stderr=sidecar-warning: legacy-sidecar-discovery is active; ignoring configured inputs.chaninp and probing run_dir/chan.inp
+    sidecar-warning: legacy-sidecar-discovery is active; ignoring configured inputs.tcr and probing run_dir/tcr.txt
+    sidecar-warning: LSB-W-002 ignored unknown sidecar random_notes.txt at /tmp/openwepp-roger-snow-cover-finish-a1/ws_cli_legacy_sidecar_discovery_1796958344412750813/random_notes.txt
+    CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (868/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mf_accepts_valid_per_ofe_publication_metadata ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_mf_accepts_valid_per_ofe_publication_metadata' (528840) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1943:5:
+    watershed CLI should accept M-F per-OFE publication metadata; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (872/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs' (528855) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1905:5:
+    watershed CLI should proceed past metadata intake and emit watershed outputs; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (880/913) openwepp-runner::watershed_cli_behavior_contract wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+  stdout ───
+
+    running 1 test
+    test wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission ... FAILED
+
+    failures:
+
+    failures:
+        wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission' (528880) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1165:5:
+    watershed CLI should complete and emit non-placeholder parquet outputs once WSHED08 lands; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (882/913) openwepp-runner::watershed_cli_behavior_contract wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+  stdout ───
+
+    running 1 test
+    test wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature ... FAILED
+
+    failures:
+
+    failures:
+        wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature' (528883) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1216:5:
+    baseline-authoritative watershed CLI lane should complete successfully; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (889/913) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir' (528889) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:332:5:
+    generated watershed run should accept relative --output-dir; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_relative_output_dir_1796958344533808628/relative-out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_relative_output_dir_1796958344533808628/relative-out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (895/913) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes' (528921) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:273:5:
+    watershed CLI should execute generated hillslope job, validate pass inventory, and route; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_serial_supervisor_1796958344576963325/out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_serial_supervisor_1796958344576963325/out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (896/913) openwepp-runner::watershed_cli_behavior_contract wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+  stdout ───
+
+    running 1 test
+    test wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts' (528926) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1701:5:
+    generated multi-hillslope watershed run should complete for --jobs 1; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=2; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw3_jobs1_identity_1796958344588248887/out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw3_jobs1_identity_1796958344588248887/out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (902/913) openwepp-runner::watershed_cli_behavior_contract wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+  stdout ───
+
+    running 1 test
+    test wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir' (528962) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:370:5:
+    generated watershed run should accept relative --run-dir and canonicalize child inputs; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7_relative_run_dir_1796958345653410468/out-relative-run-dir/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7_relative_run_dir_1796958345653410468/out-relative-run-dir/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.055s] (903/913) openwepp-runner::watershed_cli_behavior_contract wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+  stdout ───
+
+    running 1 test
+    test wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity' (528967) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:399:9:
+    p102 sediment-active watershed run should complete for --jobs 1; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7r_p102_jobs1_1796958345671606180/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7r_p102_jobs1_1796958345671606180/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (904/913) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff' (528972) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:646:5:
+    watershed CLI should accept canonical latest NoEvent pass state; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (906/913) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload' (528978) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:710:5:
+    watershed CLI should route day-2 NoEvent instead of day-1 EVENT; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [  24.599s] 913 tests run: 863 passed, 50 failed, 5 skipped
+        FAIL [   0.042s] (684/913) openwepp-runner hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'hillslope::tests::baseline_idat_tlive_p313_actual_optin_trajectory_completes' (528425) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:3913:13:
+    actual compatibility p313 execution must complete the full trajectory: CLIHILL-E-011 runtime surface failure for outputs.wat: OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (695/913) openwepp-runner hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::cqr_laned_active_outputs::cqr_execute_direct_publication_stream_runs_real_fixture_consumer' (528452) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (701/913) openwepp-runner hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths
+  stdout ───
+
+    running 1 test
+
+    running 1 test
+    test hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+    test hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::cqr_laned_active_outputs::cqr_selector_subprocess_probe' (528467) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_laned_active_outputs.rs:747:23:
+    assertion failed: result.expect_err("active and disable selectors must conflict").to_string().contains("mutually exclusive")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+    thread 'hillslope::tests::cqr_laned_active_outputs::cqr_laned_active_selectors_cover_disable_conflict_shadow_and_profile_paths' (528463) panicked at crates/openwepp-runner/src/hillslope/tests03/cqr_laned_active_outputs.rs:813:9:
+    selector subprocess conflict failed
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (713/913) openwepp-runner hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::forced_wat5_close_failure_preserves_preexisting_sibling_output_set' (528497) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:122:5:
+    unexpected failure: CLIHILL-E-011 runtime surface failure for outputs.wat: OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (730/913) openwepp-runner hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::native_forest_yaml_executes_through_the_direct_production_consumer' (528533) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:700:10:
+    native GSI forest should execute through direct production: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.014s] (734/913) openwepp-runner hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::production_runner_publishes_positive_depression_storage_for_independent_reconstruction' (528547) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:246:6:
+    create real WAT5 streaming sink: RuntimeSurfaceFailure { surface: "outputs.wat_subhourly", detail: "OHOUT-WAT5-E-003 WAT5-E-005 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.007s] (741/913) openwepp-runner hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7c_direct_production_executor_reports_no_day_input_compatibility_edges' (528563) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (747/913) openwepp-runner hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_activation_selects_direct_runtime_manifest' (528570) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.009s] (748/913) openwepp-runner hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_legacy_sidecar_discovery_uses_direct_manifest' (528573) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (750/913) openwepp-runner hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::r7e_default_candidate_uses_direct_production_manifest ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::r7e_default_candidate_uses_direct_production_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::r7e_default_candidate_uses_direct_production_manifest' (528578) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (776/913) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_continuous_wb13_span_and_keys' (528630) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (777/913) openwepp-runner hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::simimpl::simimpl14_contract_gate_loss_output_is_run_span_truthful' (528631) panicked at crates/openwepp-runner/src/hillslope/03_tests.rs:143:10:
+    fixture run should complete: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.010s] (781/913) openwepp-runner hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::tests::stage3_evaluation_preserves_exact_wat_hbp_and_pass_bytes' (528638) panicked at crates/openwepp-runner/src/hillslope/tests03/stage3_evaluation_publication_parity.rs:70:14:
+    create Stage 3 parity WAT writer: UnitMetadata { detail: "boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.014s] (789/913) openwepp-runner hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+  stdout ───
+
+    running 1 test
+    test hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 221 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'hillslope::tests::wat5_day_two_source_failure_publishes_no_partial_output_set' (528647) panicked at crates/openwepp-runner/src/hillslope/tests03/wat5_output_transaction.rs:41:5:
+    assertion failed: error.to_string().contains("lane 1 day 1")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.013s] (821/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+  stdout ───
+
+    running 1 test
+    test wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11d_creams_serial_publication_uses_terminal_extensive_outputs' (528730) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:801:29:
+    two-channel watershed CLI fixture should route: fixture='w11d_creams_terminal_publication' ipeak=2 dtchr=3600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (822/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11c_hourly_routing_sanity_matrix
+  stdout ───
+
+    running 1 test
+    test wshedw11c_hourly_routing_sanity_matrix ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11c_hourly_routing_sanity_matrix
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11c_hourly_routing_sanity_matrix' (528726) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:801:29:
+    two-channel watershed CLI fixture should route: fixture='w11c_i3_dt3600_zero' ipeak=3 dtchr=3600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (823/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+  stdout ───
+
+    running 1 test
+    test wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11d_cli_accepts_three_record_zero_count_chaninp_without_defaulting' (528728) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:116:9:
+    CLI should accept w11d_chaninp_zero_600 chan.inp: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.017s] (824/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+  stdout ───
+
+    running 1 test
+    test wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11b_two_channel_cli_consumes_same_grid_sediment_egress' (528724) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:801:29:
+    two-channel watershed CLI fixture should route: fixture='w11b_cli_spike' ipeak=3 dtchr=600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.013s] (825/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_rejects_inadmissible_mc_grids_typed' (528739) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:284:37:
+    zero MC control executes no unstable recurrence: "fixture='w11d_mc_i4_dt3600_zero' ipeak=4 dtchr=3600: CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1\n"
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.022s] (826/913) openwepp-runner::mt3_hbp_hourly_consumer_contract mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+  stdout ───
+
+    running 1 test
+    test mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer ... FAILED
+
+    failures:
+
+    failures:
+        mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'mt3_watershed_cli_hbp_hourly_pair_reaches_channel_consumer' (528732) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:673:5:
+    watershed CLI should consume schema-1.1 HBP hourly pair; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (827/913) openwepp-runner::simimpl04_runner_kernel_execution_contract simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_runner_kernel_execution_provenance_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_runner_kernel_execution_provenance_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_runner_kernel_execution_provenance_manifest' (528743) panicked at crates/openwepp-runner/tests/simimpl04_runner_kernel_execution_contract.rs:113:6:
+    fixture run should succeed before provenance assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (829/913) openwepp-runner::simimpl04_wb13_publication_contract simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_simulation_owned_wb13_publication_provenance ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_simulation_owned_wb13_publication_provenance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_simulation_owned_wb13_publication_provenance' (528744) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:312:6:
+    fixture run should succeed before WB13 provenance assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (830/913) openwepp-runner::simimpl04_wb13_publication_contract simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+  stdout ───
+
+    running 1 test
+    test simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys ... FAILED
+
+    failures:
+
+    failures:
+        simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'simimpl14_contract_requires_continuous_wb13_span_and_simulation_year_row_keys' (528755) panicked at crates/openwepp-runner/tests/simimpl04_wb13_publication_contract.rs:312:6:
+    fixture run should succeed before WB13 provenance assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (832/913) openwepp-runner::simimpl04_wepp_ui_mode_closure_contract simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+  stdout ───
+
+    running 1 test
+    test simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest ... FAILED
+
+    failures:
+
+    failures:
+        simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'simimpl04_contract_requires_wepp_ui_requested_effective_lane_closure_manifest' (528761) panicked at crates/openwepp-runner/tests/simimpl04_wepp_ui_mode_closure_contract.rs:216:6:
+    fixture run should succeed before mode-closure assertions: RuntimeSurfaceFailure { surface: "outputs.wat", detail: "OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.028s] (833/913) openwepp-runner::totalwatsed3_cli_contract aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+  stdout ───
+
+    running 1 test
+    test aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly ... FAILED
+
+    failures:
+
+    failures:
+        aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'aggregated_area_overflow_and_zero_runoff_paths_fail_or_zero_exactly' (528754) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1803:33:
+    empty PASS domain should default daily pass operands: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_aggregate_edge_paths_1796958344291213768/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.037s] (834/913) openwepp-runner::totalwatsed3_cli_contract alternate_column_names_and_optional_defaults_preserve_output_identity
+  stdout ───
+
+    running 1 test
+    test alternate_column_names_and_optional_defaults_preserve_output_identity ... FAILED
+
+    failures:
+
+    failures:
+        alternate_column_names_and_optional_defaults_preserve_output_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.03s
+
+  stderr ───
+
+    thread 'alternate_column_names_and_optional_defaults_preserve_output_identity' (528753) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1439:33:
+    alternate columns should parse: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_alternate_columns_1796958344291069086/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (835/913) openwepp-runner::totalwatsed3_cli_contract optional_soil_element_outputs_are_independently_area_reconstructed
+  stdout ───
+
+    running 1 test
+    test optional_soil_element_outputs_are_independently_area_reconstructed ... FAILED
+
+    failures:
+
+    failures:
+        optional_soil_element_outputs_are_independently_area_reconstructed
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'optional_soil_element_outputs_are_independently_area_reconstructed' (528769) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:995:47:
+    optional aggregation should succeed: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_optional_reconstruction_1796958344319393091/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.072s] (836/913) openwepp-runner::mt3_hbp_hourly_consumer_contract wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+  stdout ───
+
+    running 1 test
+    test wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid ... FAILED
+
+    failures:
+
+    failures:
+        wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.07s
+
+  stderr ───
+
+    thread 'wshedw11d_release_cli_accepts_admissible_static_and_dynamic_mc_grid' (528737) panicked at crates/openwepp-runner/tests/mt3_hbp_hourly_consumer_contract.rs:733:5:
+    admitted ipeak=4 MC CLI route should succeed: sidecar-warning: chan.inp CHN-W-005 line 4 compatibility retained unknown ichnum id outside topology closure
+    CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.019s] (838/913) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_explicit_relative_and_absolute_inputs_override_default_discovery' (528773) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:788:5:
+    explicit inputs should override invalid discovered defaults; stderr=CLITW3-E-010 totalwatsed3 production failed: TW3-E-009 failed writing totalwatsed3 parquet /tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_explicit_input_precedence_1796958344338448821/totalwatsed3.parquet: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.050s] (839/913) openwepp-runner::totalwatsed3_cli_contract optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+  stdout ───
+
+    running 1 test
+    test optional_join_partial_coverage_uses_last_duplicate_wat_key_area ... FAILED
+
+    failures:
+
+    failures:
+        optional_join_partial_coverage_uses_last_duplicate_wat_key_area
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'optional_join_partial_coverage_uses_last_duplicate_wat_key_area' (528765) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1044:33:
+    partial optional join should aggregate: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_optional_partial_duplicate_key_1796958344314016859/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.050s] (840/913) openwepp-runner::totalwatsed3_cli_contract optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+  stdout ───
+
+    running 1 test
+    test optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions ... FAILED
+
+    failures:
+
+    failures:
+        optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.04s
+
+  stderr ───
+
+    thread 'optional_columns_cover_all_null_mixed_null_nonfinite_and_missing_partitions' (528766) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1707:33:
+    all-null optional QRain should mean absent: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_optional_value_matrix_1796958344316221298/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.025s] (844/913) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_reads_openwepp_per_hillslope_pass_and_wat_surfaces' (528783) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:692:5:
+    totalwatsed3 CLI should consume per-hillslope native files; stderr=CLITW3-E-010 totalwatsed3 production failed: TW3-E-009 failed writing totalwatsed3 parquet /tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_openwepp_native_per_hill_1796958344357137249/totalwatsed3.parquet: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (845/913) openwepp-runner::totalwatsed3_cli_contract totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+  stdout ───
+
+    running 1 test
+    test totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow ... FAILED
+
+    failures:
+
+    failures:
+        totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'totalwatsed3_cli_uses_pass_runvol_and_outlet_lateral_flow' (528790) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:649:5:
+    totalwatsed3 CLI should succeed; stderr=CLITW3-E-010 totalwatsed3 production failed: TW3-E-009 failed writing totalwatsed3 parquet /tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_pass_runvol_1796958344364697523/totalwatsed3.parquet: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (846/913) openwepp-runner::totalwatsed3_cli_contract two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+  stdout ───
+
+    running 1 test
+    test two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases ... FAILED
+
+    failures:
+
+    failures:
+        two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'two_day_water_storage_and_sediment_oracle_rejects_wrong_aliases' (528793) panicked at crates/openwepp-runner/tests/totalwatsed3_cli_contract.rs:1074:47:
+    two-day oracle input should aggregate: Write { path: "/tmp/openwepp-roger-snow-cover-finish-a1/openwepp_totalwatsed3_two_day_independent_oracle_1796958344369584434/direct-totalwatsed3.parquet", detail: "OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (850/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+  stdout ───
+
+    running 1 test
+    test watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_accepts_explicit_zero_impoundment_file_when_structure_has_none' (528807) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1132:5:
+    watershed CLI should accept explicit jpond=0 when structure declares no impoundments; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.016s] (851/913) openwepp-runner::wshedw10_chaninp_absent_default_contract wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+  stdout ───
+
+    running 1 test
+    test wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults ... FAILED
+
+    failures:
+
+    failures:
+        wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw10_watershed_cli_absent_chaninp_uses_typed_legacy_defaults' (528802) panicked at crates/openwepp-runner/tests/wshedw10_chaninp_absent_default_contract.rs:23:5:
+    watershed CLI should apply typed WSHED-W10 chan.inp defaults; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw10_absent_chaninp_default_1796958344385984484/out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw10_absent_chaninp_default_1796958344385984484/out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (855/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_emits_watershed_output_parquet_files
+  stdout ───
+
+    running 1 test
+    test watershed_cli_emits_watershed_output_parquet_files ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_emits_watershed_output_parquet_files
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_emits_watershed_output_parquet_files' (528817) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:119:5:
+    watershed CLI should emit watershed parquet outputs; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (857/913) openwepp-runner::bin/openwepp-cli-hill tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+  stdout ───
+
+    running 1 test
+    test tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs ... FAILED
+
+    failures:
+
+    failures:
+        tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.01s
+
+  stderr ───
+    CLIHILL-E-011 runtime surface failure for outputs.wat: OHOUT-WAT-E-003 unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    thread 'tests::execute_cli_runs_real_minimal_fixture_and_publishes_outputs' (528826) panicked at crates/openwepp-runner/src/bin/openwepp-cli-hill.rs:418:9:
+    assertion `left == right` failed: real CLI execution
+      left: 1
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (860/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+  stdout ───
+
+    running 1 test
+    test watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_legacy_discovery_matches_hillslope_unknown_sidecar_behavior' (528827) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1744:5:
+    watershed CLI should succeed in legacy discovery mode and emit outputs; stderr=sidecar-warning: legacy-sidecar-discovery is active; ignoring configured inputs.chaninp and probing run_dir/chan.inp
+    sidecar-warning: legacy-sidecar-discovery is active; ignoring configured inputs.tcr and probing run_dir/tcr.txt
+    sidecar-warning: LSB-W-002 ignored unknown sidecar random_notes.txt at /tmp/openwepp-roger-snow-cover-finish-a1/ws_cli_legacy_sidecar_discovery_1796958344412750813/random_notes.txt
+    CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (868/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mf_accepts_valid_per_ofe_publication_metadata ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mf_accepts_valid_per_ofe_publication_metadata
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_mf_accepts_valid_per_ofe_publication_metadata' (528840) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1943:5:
+    watershed CLI should accept M-F per-OFE publication metadata; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (872/913) openwepp-runner::watershed_cli_behavior_contract watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+  stdout ───
+
+    running 1 test
+    test watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs ... FAILED
+
+    failures:
+
+    failures:
+        watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'watershed_cli_mofe05_accepts_valid_multiofe_metadata_and_emits_outputs' (528855) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1905:5:
+    watershed CLI should proceed past metadata intake and emit watershed outputs; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (880/913) openwepp-runner::watershed_cli_behavior_contract wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+  stdout ───
+
+    running 1 test
+    test wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission ... FAILED
+
+    failures:
+
+    failures:
+        wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshed03_watershed_cli_end_to_end_vector_requires_non_stub_parquet_emission' (528880) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1165:5:
+    watershed CLI should complete and emit non-placeholder parquet outputs once WSHED08 lands; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.011s] (882/913) openwepp-runner::watershed_cli_behavior_contract wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+  stdout ───
+
+    running 1 test
+    test wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature ... FAILED
+
+    failures:
+
+    failures:
+        wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedimpl14_baseline_authoritative_cli_lane_replays_baseline_ebe_signature' (528883) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1216:5:
+    baseline-authoritative watershed CLI lane should complete successfully; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.015s] (889/913) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_generated_mode_accepts_relative_output_dir' (528889) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:332:5:
+    generated watershed run should accept relative --output-dir; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_relative_output_dir_1796958344533808628/relative-out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_relative_output_dir_1796958344533808628/relative-out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (895/913) openwepp-runner::watershed_cli_behavior_contract wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+  stdout ───
+
+    running 1 test
+    test wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes ... FAILED
+
+    failures:
+
+    failures:
+        wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw2_watershed_cli_serial_supervisor_generates_pass_inventory_and_routes' (528921) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:273:5:
+    watershed CLI should execute generated hillslope job, validate pass inventory, and route; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_serial_supervisor_1796958344576963325/out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw2_serial_supervisor_1796958344576963325/out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (896/913) openwepp-runner::watershed_cli_behavior_contract wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+  stdout ───
+
+    running 1 test
+    test wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts ... FAILED
+
+    failures:
+
+    failures:
+        wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw3_watershed_cli_worker_pool_matches_jobs1_outputs_and_isolates_artifacts' (528926) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:1701:5:
+    generated multi-hillslope watershed run should complete for --jobs 1; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=2; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw3_jobs1_identity_1796958344588248887/out/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw3_jobs1_identity_1796958344588248887/out/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.018s] (902/913) openwepp-runner::watershed_cli_behavior_contract wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+  stdout ───
+
+    running 1 test
+    test wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw7_watershed_cli_generated_mode_accepts_relative_run_dir' (528962) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:370:5:
+    generated watershed run should accept relative --run-dir and canonicalize child inputs; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7_relative_run_dir_1796958345653410468/out-relative-run-dir/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7_relative_run_dir_1796958345653410468/out-relative-run-dir/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.055s] (903/913) openwepp-runner::watershed_cli_behavior_contract wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+  stdout ───
+
+    running 1 test
+    test wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity ... FAILED
+
+    failures:
+
+    failures:
+        wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'wshedw7r_p102_sediment_active_fixture_publishes_nonzero_sediment_and_jobs_identity' (528967) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:399:9:
+    p102 sediment-active watershed run should complete for --jobs 1; stderr=CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 1 failed: CLIWAT-E-043 hillslope job 1 exited non-zero; stdout=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7r_p102_jobs1_1796958345671606180/hillslope-jobs/H1/H1.stdout.log, stderr=/tmp/openwepp-roger-snow-cover-finish-a1/wshedw7r_p102_jobs1_1796958345671606180/hillslope-jobs/H1/H1.stderr.log
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.012s] (904/913) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_accepts_latest_no_event_pass_as_zero_runoff' (528972) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:646:5:
+    watershed CLI should accept canonical latest NoEvent pass state; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   0.008s] (906/913) openwepp-runner::watershed_cli_behavior_contract wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+  stdout ───
+
+    running 1 test
+    test wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload ... FAILED
+
+    failures:
+
+    failures:
+        wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.01s
+
+  stderr ───
+
+    thread 'wshedw9_watershed_cli_uses_latest_no_event_not_stale_prior_event_payload' (528978) panicked at crates/openwepp-runner/tests/watershed_cli_behavior_contract.rs:710:5:
+    watershed CLI should route day-2 NoEvent instead of day-1 EVENT; stderr=CLIWAT-E-034 watershed output writer failure: OWOUT-UNIT-E-001 output unit metadata error: boundary unit registry lookup failed: dimensionless canonical symbol snow_cover_fraction at row 128 has dimensional unit 1
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

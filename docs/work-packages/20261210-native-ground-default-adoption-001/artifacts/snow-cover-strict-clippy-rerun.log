@@ -1,0 +1,26 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-clippy-rerun
+  scratch: /tmp/openwepp-roger-snow-cover-finish-clippy-rerun
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: unnested or-patterns
+   --> crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:195:9
+    |
+195 | /         (SnowRepresentation::Absent, true)
+196 | |             | (SnowRepresentation::UnresolvedIce, false)
+197 | |             | (SnowRepresentation::ResolvedIceLiquid, false)
+    | |____________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnested_or_patterns
+    = note: `-D clippy::unnested-or-patterns` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::unnested_or_patterns)]`
+help: nest the patterns
+    |
+195 ~         (SnowRepresentation::Absent, true) |
+196 + (SnowRepresentation::UnresolvedIce | SnowRepresentation::ResolvedIceLiquid,
+197 + false)
+    |
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error

@@ -1,0 +1,17 @@
+Static pre-implementation record — 2026-12-10
+
+Authority: approved active `SC-SNOWCOVER-001`, base `0d5c11af4` worktree.
+Input witness: `artifacts/snow-cover-correctness/independent-result.json`.
+
+Planned focused command:
+
+```text
+OPENWEPP_TASK_ID=snowcover-implementation-001 tools/dev/develop -- env \
+  CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority \
+  cargo nextest run -p openwepp-hillslope-orchestrator snow_cover
+```
+
+Pre-implementation obligation: port only pure checked begin/complete cover
+history proposals. Material/enthalpy closure and runtime integration remain
+coupling HOLD. The source inverse is guarded for finite positive arithmetic;
+no tolerance or fallback is introduced to force a tiny-snowfall witness match.

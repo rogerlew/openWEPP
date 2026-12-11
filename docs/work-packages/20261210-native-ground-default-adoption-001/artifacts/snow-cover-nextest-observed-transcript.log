@@ -1,0 +1,61 @@
+Observed terminal transcript, transcribed 2026-12-10
+
+This is not a raw redirected command log. It preserves only output bytes shown
+to the implementer in the tool transcript; omitted compiler/progress output is
+not reconstructed.
+
+All three invocations used:
+
+```text
+OPENWEPP_TASK_ID=snowcover-implementation-001 tools/dev/develop -- env \
+  CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority \
+  cargo nextest run -p openwepp-hillslope-orchestrator snow_cover --no-fail-fast
+```
+
+## Initial corrective red: nextest run ID 3fd5c0f3-0ba8-4a0e-aa57-9b49546ee164
+
+Observed result: 2/3 started, one failed, one was not run because fail-fast was
+in effect for that actual invocation. The failing test was
+`snow_cover::tests::rejects_overflow_before_cap_or_exhaustion_reset`.
+
+```text
+thread 'snow_cover::tests::rejects_overflow_before_cap_or_exhaustion_reset'
+panicked at crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:445:9:
+assertion failed: begin_cover_clock(&state(0.0, 0.0),
+    SnowCoverStartObservation { representation: SnowRepresentation::Absent,
+    snow: mass(0.0), snowfall: mass(f64::MAX), snowfall_id: id("overflow") }, 9).is_err()
+Summary: 2/3 tests run: 1 passed, 1 failed, 598 skipped
+```
+
+This red exposed that the then-current finite-input arithmetic did not reject
+the chosen large-snowfall case before the later correction. It was not a raw
+pre-implementation failure captured before the initial source edit.
+
+## Fixture-error red: nextest run ID 4dfcb2a2-3c79-44c6-a0e1-69097bfc1a46
+
+Observed result: 3/3 run, 1 passed, 2 failed, 598 skipped. This was a local
+test-fixture mis-target while altering the overflow test, not a scientific
+failure. The two observed failures were:
+
+```text
+rejects_overflow_before_cap_or_exhaustion_reset:
+same assertion as the initial corrective red above.
+
+rejects_bad_representation_and_duplicate_receipt:
+panicked at crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:419:10:
+begin: Arithmetic
+```
+
+The fixture had accidentally supplied `ResolvedIceLiquid`, `snow=f64::MAX`,
+and snowfall `1.0` to the duplicate-receipt setup. It was restored before the
+next run.
+
+## Corrected focused result: nextest run ID 919f6e8a-f5b3-4d6a-bb67-a3275f01f4c3
+
+```text
+Starting 3 tests across 1 binary (598 tests skipped)
+Summary [0.010s] 3 tests run: 3 passed, 598 skipped
+```
+
+Evidence limit: these are tool-output transcriptions, not retained raw stdout
+files. No old-source command was rerun to manufacture a raw log.

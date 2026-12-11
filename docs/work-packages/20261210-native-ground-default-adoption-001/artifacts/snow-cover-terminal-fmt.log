@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-terminal-fmt
+  scratch: /tmp/openwepp-roger-snow-cover-terminal-fmt
+  cache:   /workdir/.cache/openwepp

@@ -1,0 +1,4 @@
+docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md:58: SCUNIT-E-004: symbol 'snow_cover_fraction' declares units '`1`', but registry requires 'dimensionless'
+docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md:242: SCUNIT-E-008: alias row for 'snow_cover.fraction' does not mention registry unit 'dimensionless' in Units check
+docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md:250: SCUNIT-E-008: alias row for 'snow_cover_fraction' does not mention registry unit 'dimensionless' in Units check
+FAIL: 3 SC unit compliance finding(s)

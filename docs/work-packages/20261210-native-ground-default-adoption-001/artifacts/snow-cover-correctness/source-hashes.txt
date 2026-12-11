@@ -1,0 +1,8 @@
+Pinned CTSM commit: fdfc03a0abec838ec0b66663a6a2f5e619cd2611
+
+edc297a4eb102fd4f5498450bb4de5e1cb402925e200c3503b94de3732db4f90  ../../20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/CanopyHydrologyMod.F90
+21f5c2e8366770038453ce5adc44b1bbdc9d9712e104cfeece36513a5367b635  ../../20261208-fractional-snow-thin-snow-coupled-feasibility-001/artifacts/primary-sources/SnowHydrologyMod.F90
+ee8eb2227b56aa94a3f13b7ac2c328eda1fde92b224204615e0606c9afac5483  ../../20261210-native-ground-default-adoption-001/inputs/ctsm-cover/initVerticalMod.F90
+b31ab2d9e43b5ea33ed084756ae9c57ab0f9f1be4efd775763f05de355b485de  ../../20261210-native-ground-default-adoption-001/inputs/ctsm-cover/namelist_defaults_clm4_5.xml
+c881ca54a3883fbf765212e22251a0a8c9a226c48c4ebacd9231f0bb79fd2eb1  ../../20261210-native-ground-default-adoption-001/inputs/ctsm-cover/clm_driver.F90
+f97c0cea7efb032b13221dcbf726b6463b884ae0da5d90bf3a6c54306edb521d  ../../20261210-native-ground-default-adoption-001/inputs/ctsm-cover/HydrologyNoDrainageMod.F90

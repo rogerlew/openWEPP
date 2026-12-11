@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-module
+  scratch: /tmp/openwepp-roger-snow-cover-finish-module
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID b675dc7b-d184-4524-98a7-c193c40b9316 with nextest profile: default
+    Starting 8 tests across 2 binaries (601 tests skipped)
+────────────
+     Summary [   0.019s] 8 tests run: 8 passed, 601 skipped

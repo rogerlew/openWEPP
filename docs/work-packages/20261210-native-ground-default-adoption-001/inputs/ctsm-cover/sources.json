@@ -1,0 +1,48 @@
+{
+  "commit": "fdfc03a0abec838ec0b66663a6a2f5e619cd2611",
+  "scope": "Source-defined cover/history admission; no thermal or default promotion",
+  "sources": [
+    {
+      "path": "src/main/initVerticalMod.F90",
+      "file": "initVerticalMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/main/initVerticalMod.F90",
+      "bytes": 32183,
+      "sha256": "ee8eb2227b56aa94a3f13b7ac2c328eda1fde92b224204615e0606c9afac5483"
+    },
+    {
+      "path": "src/main/clm_driver.F90",
+      "file": "clm_driver.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/main/clm_driver.F90",
+      "bytes": 74025,
+      "sha256": "c881ca54a3883fbf765212e22251a0a8c9a226c48c4ebacd9231f0bb79fd2eb1"
+    },
+    {
+      "path": "src/biogeophys/SoilHydrologyMod.F90",
+      "file": "SoilHydrologyMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/SoilHydrologyMod.F90",
+      "bytes": 125372,
+      "sha256": "f6ffc83a41068960d0e1876588ee74d34551e79e21db862fe49f7706d5265b8a"
+    },
+    {
+      "path": "src/biogeophys/SoilFluxesMod.F90",
+      "file": "SoilFluxesMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/SoilFluxesMod.F90",
+      "bytes": 27026,
+      "sha256": "75f93021d9f59c21b823d982848b4c7794cf2b3b1edc680cbead4b3ceb8ca5b6"
+    },
+    {
+      "path": "bld/namelist_files/namelist_defaults_clm4_5.xml",
+      "file": "namelist_defaults_clm4_5.xml",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/bld/namelist_files/namelist_defaults_clm4_5.xml",
+      "bytes": 211234,
+      "sha256": "b31ab2d9e43b5ea33ed084756ae9c57ab0f9f1be4efd775763f05de355b485de"
+    },
+    {
+      "path": "src/biogeophys/HydrologyNoDrainageMod.F90",
+      "file": "HydrologyNoDrainageMod.F90",
+      "url": "https://raw.githubusercontent.com/ESCOMP/CTSM/fdfc03a0abec838ec0b66663a6a2f5e619cd2611/src/biogeophys/HydrologyNoDrainageMod.F90",
+      "bytes": 28417,
+      "sha256": "f97c0cea7efb032b13221dcbf726b6463b884ae0da5d90bf3a6c54306edb521d"
+    }
+  ]
+}

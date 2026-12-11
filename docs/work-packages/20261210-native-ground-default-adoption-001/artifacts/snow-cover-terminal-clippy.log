@@ -1,0 +1,9 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-terminal-clippy
+  scratch: /tmp/openwepp-roger-snow-cover-terminal-clippy
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Checking openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+    Checking openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.46s

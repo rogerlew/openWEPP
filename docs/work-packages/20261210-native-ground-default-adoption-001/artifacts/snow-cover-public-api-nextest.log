@@ -1,0 +1,11 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-public
+  scratch: /tmp/openwepp-roger-snow-cover-finish-public
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+────────────
+ Nextest run ID 3be67c19-17b8-4440-86d8-f649fb7c8976 with nextest profile: default
+    Starting 3 tests across 1 binary
+────────────
+     Summary [   0.004s] 3 tests run: 3 passed, 0 skipped

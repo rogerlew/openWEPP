@@ -15,13 +15,15 @@ NativeGroundConsumer, preserving native vegetation and snow/energy ownership in
 the intended release, with ecohydrology deferred.
 
 Current disposition: bounded material-transfer increment COMPLETE; overall
-cutover INCOMPLETE / SCIENCE HOLD. Implemented source is main03816e9c6, with
+cutover EXECUTING under the owner's continuation instruction. The remaining
+scientific and integration obligations below are not yet accepted. Implemented source for that material increment is `03816e9c6`, with
 2585/2585 full-profile tests PASS on that frozen clean commit. The persistent
 consumer now belongs to the orchestrator and accepts conservative soil liquid
 events. Actual lane/day integration and all-weather default activation are not
-implemented. The owner-approved snow-extension development was executed and
-independently reviewed: the proposed deposition rule was rejected, and complete
-cover-history/area-allocation authority remains unresolved. No new optimization
+implemented. The earlier inferred snow-deposition extension was rejected.
+The replacement source-defined cover/history component is now implemented and
+independently reviewed, pending the frozen full regression below; actual
+material/thermal/area-allocation coupling remains unresolved. No new optimization
 or tolerance sweep; no unsupported physical branch was activated.
 
 ## What already defaults to the retained implementation
@@ -465,3 +467,278 @@ surfaces; `artifacts/disposition-a0.log`), SC unit compliance PASS
 (`artifacts/disposition-units.log`), and no Rust diff from tested source03816e9c6.
 Raw command logs retain their original trailing blank lines; maintained source
 and documentation pass whitespace checks.
+
+## Authorized continuation after material increment
+
+Owner instruction: “continue”. Base0d5c11af4, clean main checkout. Continue the
+existing cutover scope, not another optimization attempt; preserve retained V2
+and all completed material evidence. Initial assignments are read-only:
+/snow_authority_resolution resolves the complete snow-cover model from pinned
+primary source; /forcing_join_plan extracts the exact continuous hydrology
+producer/time/receipt mapping for contract-first implementation. No new Rust
+physics or selector change is authorized by this note alone.
+
+Important source distinction being checked: CTSM retains independent snow cover
+and history state and uses process-specific, fixed-clock updates. The rejected
+all-times identity f=F(S/Wmax) is not a source invariant. A complete source-defined
+closure can be considered without preserving that extra assumption or pretending
+the prior all-loss proposal passed. Source constants, flags, time semantics and
+zero-store owner mappings must be pinned and reviewed before implementation.
+
+Shared-state implementation must identify actual per-layer WB17/WB18/WB19 and
+WB14 timing/operands. A second native column beside legacy subsurface writes, or
+a daily net water overwrite, is not a cutover. Genuine v8 discrete events remain
+distinct from continuous hydrology. The next admitted scope and checks will be
+recorded before edits; consequential changes retain complementary reviews and
+frozen-source full regression after source/test fixes finish.
+
+### Snow-cover source authority draft (awaiting independent review)
+
+Static: pinned CTSM commit `fdfc03a0abec838ec0b66663a6a2f5e619cd2611`
+provides the selected nonlake/nonurban `oldfflag=0`, `subgridflag=1`
+fractional-cover/history component on one fixed 1800-s physical clock. Draft
+canonical authority `SC-SNOWCOVER-001` retains source/hash custody in
+`inputs/ctsm-cover/` and the prior package's `artifacts/primary-sources/`.
+It separates tile snow material `S` from history `A`, preserves source
+drainage/snowfall order, and requires explicit `sigma_topo` for
+`N=200/max(10,sigma_topo)` rather than inventing `N=20`.
+
+This is contract-only. It does not implement Rust, select a continuous material
+operator, claim numerical-subdivision independence, or promote snow thermal/
+radiation, thin-snow vapor, litter geometry, solid overflow, default activation,
+or watershed qualification. Actual snowfall/other receipts retain one material
+owner; `A` is not a mass store or an instantaneous material event. Two
+independent reviews and required fix verification remain pending before any
+production implementation.
+
+### Native hourly hydrology coupling: source-supported direction
+
+Static: /root/snow_authority_resolution recommends the following bounded
+composition from SC-SOIL v31, SC-EVAP v41, SC-WATBAL INV-106 and pinned CTSM
+driver/SoilHydrology/HydrologyNoDrainage sources. This advice is not independent
+acceptance and not yet canonical implementation authority. No hydrology code
+has changed. Source additions and hashes are retained in inputs/ctsm-cover.
+
+Keep the selected 1800-s cover clock and existing 3600-s hydrology clock.
+Advance thermal processes first, then existing hourly ingress/percolation,
+hour-24 demand/publication, redistribution/drainage/lateral/saturation order;
+retain post-hour-24 SWU. Surface material integrals are transport operands,
+not a new pond or genuine v8 instantaneous event. The retained practical native
+profile has proposal_cap_s=900, mass_abs=1e-3, energy_abs=1, relative=1e-2;
+the adviser's initial <=60-s reference was stale and is not adopted.
+
+The proposed distinct native hydraulic view derives liquid L=W/rho_w,
+water-equivalent ice Z_mass=I/rho_w and pore-volume ice Z_pore=I/rho_i.
+Keep immutable source residual R0=theta_r*dz and above-residual FC0/UL0;
+actual residual R=min(L,R0), mobile s=L-R, translated FC=FC0+R0-R and
+UL=UL0+R0-R preserve the absolute thresholds. No liquid is manufactured when
+thermal equilibrium gives L<R0. Native pore capacity is phi*dz-Z_pore;
+source empirical frozen-water terms retain Z_mass, never the overloaded
+legacy frozen-front state. Rebuild after each accepted material/phase stage.
+Thermal freezing-induced overcapacity still fails typed: no new heave or
+expulsion physics is selected.
+
+Apply canonical native ice impedance once to vertical/horizontal source
+conductivities, retaining anisotropy and restrictive-bottom rules; WB14's
+effective surface conductivity needs explicit top-layer support. Disable the
+old frost writer for this route. Actual ingress includes I_GA+D_ret and must
+come from real litter/snow supply receipts, never duplicate raw rainfall.
+Every internal/deep/tile/lateral/saturation/plant export carries its actual
+liquid donor enthalpy; ingress preserves supplied enthalpy, and re-inversion
+phase changes belong to the phase ledger. No daily net overwrite is accepted.
+
+V2's explicit external-canopy scope permits retained PT/PMET plant demand and
+SWU distribution as an external liquid receiver; the C3-only v41 prohibition
+must not be silently broadened to require deferred ecohydrology. This needs
+an explicit EVAP composition amendment: native litter/snow owns floor vapor,
+legacy Es/Er makes no duplicate water mutation, actual Ep=sum(Ui), and soil
+exports liquid enthalpy rather than leaf vapor/latent energy. SWU's small-water
+cleanup/aggregate repair cannot enter native material ownership.
+
+Before dependent code: canonicalize this bounded composition, independently
+review it, and establish contract-derived warm-identity, below-residual frozen,
+ice-volume/mass distinction, once-only impedance, signed transfer/phase,
+hour-24 ordering, remaining-storage and late-failure rollback vectors. Actual
+lane/input integration and all-weather default qualification remain required.
+
+### Snow-cover authority admission and implementation intent
+
+Independent correctness /root/snow_cover_correctness and QA /root/snow_cover_qa
+accepted the bounded source contract after same-reviewer fixes. Correctness
+independently checked source hashes and arithmetic (retained witness and JSON in
+artifacts/snow-cover-correctness). Fixed issues: unconditional max-history
+persistence; exclusive zero/existing-snow branches; source begin/complete order;
+process-time rather than endpoint receipt representation; exact history caps;
+zero-start versus existing-snow tiny-P limits; integrated mass units; source
+chronology citations; typed transaction errors; complete clock-bound unique
+receipt sets; exact exhaustion representation; BEI schema. Both reviews are
+static admission, not implementation acceptance. Unit/BEI lints and whitespace
+check pass. Initial A0 draft rejection was expected and is not a final pass.
+
+Promote only SC-SNOWCOVER-001 to approved/active. Material/thermal/radiation
+coupling and default adoption remain HOLD. Next sole implementer writes the
+checked pure begin/complete cover-history component and contract-first tests,
+unit registrations and minimal source-to-existing-A1 bindings. No solver,
+physical clock, tolerance, dependency or default-selector change. Retain a
+pre-implementation failure, run focused contract/source/clock/restart/negative
+vectors and independent witness comparisons; then affected fmt, strict Clippy,
+doctests, A0/unit/BEI and complementary implementation reviews. Freeze source
+and run required full correctness regression after all accepted source/test
+fixes; no builds or source edits during that frozen run. Existing material
+implementation evidence remains reusable where unchanged.
+
+### Snow-cover pure-component implementation
+
+Implemented only the admitted pure `SC-SNOWCOVER-001` begin/complete proposal
+boundary in `openwepp-hillslope-orchestrator::snow_cover`, with typed mass and
+fraction constructors, immutable proposal state, sealed clock/provider/tile and
+receipt identities, and typed failures. `begin` applies prior drainage and the
+sealed snowfall update before exposing `f_pre_flux`; `complete` validates the
+same proposal/snowfall and process-time resolved receipt set, then returns a
+candidate state without material or enthalpy mutation. Boundary unit aliases
+were registered in `openwepp-sim-contract`. Runtime coupling, physical closure,
+and production/default activation remain HOLD. Focused test and static check
+results are retained with this increment; implementation review remains due.
+
+### Rain/receiving-capacity direction retained for the consumed hydrology join
+
+Static: /root/snow_authority_resolution verified retained Napoly2017 Appendix A
+pp1640–1641 and Boone source hashes. Napoly EqA2/A3/A11/A12 supplies ground
+liquid `(1-sigma_v)*Pr+Dc` (plus actual melt when present), a tipping bucket
+without below-capacity gravitational drainage, and B=rho_w*.12*dz. Its printed
+A12 excess has mass dimensions despite rate notation: no second dt multiplication.
+Existing native shared W+I<=B is the explicit LSEv3 composition, not a verbatim
+Napoly ice-adjustment equation. Actual already-routed ground receipts must not
+be canopy-partitioned again. Supplied enthalpy is retained, not inferred from air.
+
+The adviser recommends explicitly deriving a continuous active-capacity limit
+of the existing equilibrium-then-liquid-first finite overflow operator. This is
+NOT yet adopted canonical authority or independent review. Let a be net mass
+rate before drainage and b complete enthalpy tendency before drainage. Then
+Mdot=a-d and Hdot=b-d*h_l(T), with nonnegative liquid drainage d:
+- M<B: d=0 until the earliest actual capacity or phase event.
+- M=B,a<=0: d=0, permitting inward departure.
+- M=B,a>0,H>0: d=a, Mdot=0; integrate H and localize arrival at H=0.
+- M=B,a>0,H<0: unsupported solid overflow, atomic failure.
+- M=B,a>0,H=0: j=b-Lf*a; j>=0 permits d=a,Hdot=j; j<0 fails as solid overflow.
+
+The H=0 criterion follows from equilibrated W*=b*h/Lf versus excess a*h as
+h tends to zero. It admits exact Tf-rain flow-through at j=0 while rejecting
+cold-full-ice bypass. Compute j by nonmaterial heat plus each signed material
+rate times (h_donor-Lf), so Tf rain contributes exact zero rather than a
+subtract-large-totals artifact. No new acceptance tolerance or profile change.
+Constrain M=B on the active branch; do not project/clip an overcapacity accepted
+state or apply finite resets per numerical proposal. Keep fine-path event/replay
+classification; a failed coarse trial alone is not proof of physical overflow.
+
+Actual drainage retains mass/H/time/receiver identity and feeds the real WB14
+partition (soil I_GA+D_ret; runoff separate) once. No packet-only closure or
+second raw-rain ingress. Cold-solid overflow and thermal soil pore expansion
+can remain typed unsupported while normal rain/liquid drainage is admitted.
+Required distinctions: below/exact capacity, sustained drainage, warm-rain H,
+cold full ice, zero-liquid Tf flow-through, both j signs, liquid exhaustion,
+inward departure, independent gross mass/H, no receiver/late failure/replay,
+and forcing/hour boundary crossings. Scoped canonical amendment and independent
+review must precede code; frozen practical profile remains unchanged.
+
+### Implementation reassessment and completion assignment
+
+The first implementer returned repeatedly with executable checks/vector work
+unfinished. Initial two-test PASS did not meet contract acceptance. Parent
+inspection identified missing physical-clock/site binding and arithmetic
+masked by inverse caps or exhaustion reset. The requested initial executed
+pre-implementation failure was NOT RUN: the file with that name contains a
+static plan only. Do not reinterpret it as executed red evidence. A subsequent
+real overflow-negative test failed; a corrective fixture mis-edit caused another
+failure; the corrected three-test run passed, but broad vectors and terminal
+checks still remained. These are implementation/process gaps, not unavailable
+science or owner stop conditions.
+
+Internal reassessment: continue the authorized scope with fresh sole writer
+/root/snow_cover_finish, tasked to finish source invariants, test-first remaining
+corrections, retained logs and direct checks. /root/forcing_join_plan now only
+recovers its observed failed-run outputs without source writes. Same independent
+reviewers will review the completed implementation and verify their own fixes.
+No acceptance relaxation, new experiment budget or default claim follows this
+reassignment. Original scope and retained solver profile remain unchanged.
+
+Parent audit of the recovered observed transcript refines the initial-red
+classification: its S=0,P=f64::MAX case does not necessarily overflow (f=1,
+inverse denominator=1, S+P finite). That first failure is an incorrect fixture
+expectation, not executed proof of the static overflow defect. The real static
+defects were masking S+P or accumulated-history overflow behind cap/reset;
+corrective tests must actually produce those intermediates. The transcript's
+claim that all invocations used --no-fail-fast also conflicts with its first
+fail-fast summary; exact first invocation flags are therefore unestablished.
+Preserve the transcribed evidence and this qualification rather than fabricate
+raw logs or rewrite an invalid test as a valid red. Current writer has these
+corrections and will capture all new commands/output directly.
+
+Owner direction received: “Develop and independently review this rain-capacity
+coupling.” This explicitly authorizes development/review of the continuous
+capacity formulation above under bounded-agent-execution. Preserve the retained
+practical profile, actual liquid/enthalpy receivers, source first-law/phase
+constraints and typed solid-overflow/no-heave failures. Development authority
+is not independent acceptance or default activation. Complete the current
+snow-cover verification, then canonicalize/review the rain formulation and
+implement the consumed litter-to-hydrology transaction within the adopted scope.
+
+### Snow-cover implementation terminal evidence
+
+Ran: the pure SC-SNOWCOVER-001 component now retains provenance-qualified
+`SnowCoverSiteIdentity` (sigma, tile, provider) through restart state and rejects
+site/clock mismatch, malformed physical clocks, sealed receipt mismatch and
+nonfinite arithmetic with the contract error classes. The public seam tests
+cover site/clock binding, process-time receipt behavior, reset/retry and stale
+receipt failure. RED controls are retained in
+`artifacts/snow-cover-red-nonphysical-clock.log` and
+`artifacts/snow-cover-red-site-clock-binding.log`; the latter predates the
+tile/provider API fields as required.
+
+Terminal source identity is base `0d5c11af4` plus dirty worktree; module blob
+`26aa2c7b930b4051f3e179221fbfe6dde47c11f7`. Terminal evidence: module filter
+PASS 8/8 (`artifacts/snow-cover-terminal-module.log`), explicit public API PASS
+4/4 (`artifacts/snow-cover-terminal-public.log`), A1 native-runtime inventory
+PASS 913/913 with 5 skipped (`artifacts/snow-cover-a1-native-runtime-rerun.log`),
+fmt/strict two-crate Clippy/doctests PASS (`artifacts/snow-cover-terminal-*.log`),
+A0 admitted 46 contracts/4 science surfaces, scoped SC-unit PASS, BEI PASS and
+diff-check PASS (`artifacts/snow-cover-terminal-a0.log`, `-sc-units.log`,
+`-bei.log`, `-diff-check.log`). The earlier broad full-corpus SC-unit failure is
+retained as unrelated observational debt; scoped current-contract lint passes.
+
+Implementation acceptance remains subject to complementary reviewer fix
+verification and parent-owned frozen full regression. No runtime coupling,
+material/enthalpy mutation, solver/profile/default-selector or rain-capacity
+work was introduced.
+
+### Snow-cover independent acceptance and source freeze
+
+Correctness /root/snow_cover_correctness: final GO after same-reviewer site
+binding verification; accepted arithmetic/receipt semantics unchanged. QA
+/root/snow_cover_qa: no remaining bounded QA blocker; conditional on clean-commit
+full-workspace correctness. Both independently checked the public/site API and
+canonical scope, without promoting material/thermal coupling. Reviewed SHA-256:
+module `676b8b3c33f17eb2d233eb954c1ceba72c1bce076a0899fc52fa9ce54648d8c1`,
+public test `d2c387c4cbfdebb3b8e026ea86553396fcfcfdbbb926daf761ba6b2e6dcf4a0d`,
+contract `2f30ecaa8db2322d069d961042cfe6fdd7a5abf4a09903c325bf08827c6823a4`.
+Primary independently reconstructed source arithmetic and verified retained
+source hashes; its high-precision comparison documents approximately 0.11%
+history difference in the tiny zero-start P case from the literal source f64
+inverse. The accepted contract permits that literal port; no tighter acceptance,
+cardinality restriction or new solver was imposed. Physical phase closure remains
+caller-owned, explicitly outside this component.
+
+Final diff comprises the pure component/public tests, lib export, two unit
+families, one new canonical contract/index row, three minimal existing-A1 source
+bindings, pinned primary sources and package/evidence. No existing groundwater
+binding changed, no dependency/toolchain changes, no solver/default change, and
+no production caller was added. Unchanged material-event evidence remains valid.
+
+Freeze this reviewed source in a local clean commit before the required command:
+`OPENWEPP_TASK_ID=snow-cover-full tools/dev/develop env
+CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority cargo nextest run
+--workspace --profile full`. Retain complete output in
+`artifacts/snow-cover-full-frozen.log`. No source, contract, test or package edits
+and no other builds until completion. Full qualification is PENDING, not inferred
+from the 913-test A1 pass. Afterwards record exact commit, exit, full count and
+remaining whole-model obligations, then continue the owner-authorized rain work.

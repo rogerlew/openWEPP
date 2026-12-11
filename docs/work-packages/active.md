@@ -6,7 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Retained native-ground default adoption | [cutover prerequisites](20261210-native-ground-default-adoption-001/package.md) | Bounded soil material-event increment complete; frozen-source full profile 2585 PASS. Full cutover on science hold: snow-cover history/area allocation unresolved after reviewed counterexamples. Default unchanged; retained V2. |
+| Retained native-ground default adoption | [cutover prerequisites](20261210-native-ground-default-adoption-001/package.md) | Continuing cutover: material events complete; source-defined snow-cover component reviewed, frozen full regression pending; rain-capacity development authorized. Default unchanged; retained V2. |
 | Final native solver/controller optimization before adoption | [final optimization attempt](20261210-native-ground-final-optimization-001/package.md) | Final attempt concluded: four seven-day evaluations pass, adaptive runtime regresses, prior implementation retained. Workspace correctness passes; inherited dependency advisories prevent unconditional broader closure. Adoption handoff recorded; no further optimization round. |
 | Native ground integrated Radau optimization | [integrated execution](20261209-native-ground-radau-optimization-001/package.md) | Verified implementation gains; warm/frozen cost budgets still fail. Estimator/controller qualification remains open; no default activation. |
 | Native ground Radau nonlinear support proof | [executed negative support proof](20261209-native-ground-radau-support-001/package.md) | Smooth 1800 s protected outputs pass, local estimator admission and projected daily cost fail; no daily/default advancement. |

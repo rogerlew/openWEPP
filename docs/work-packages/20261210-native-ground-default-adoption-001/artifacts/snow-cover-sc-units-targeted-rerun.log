@@ -1,0 +1,2 @@
+docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md:239: SCUNIT-E-008: alias row for 'snow_cover.fraction' does not mention registry unit '1' in Units check
+FAIL: 1 SC unit compliance finding(s)

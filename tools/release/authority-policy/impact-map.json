@@ -700,6 +700,54 @@
       "assurance_watches": ["snow-domain"],
       "gate_definition_ids": ["hard-invariant-snow-phase-v1"],
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SNOWFREEZE-001.md"]
+    },
+    {
+      "entry_id": "snow-cover-pure-component",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs" },
+      "owner": "openwepp-snow-process-owner",
+      "semantic_surface": "ctsm-fractional-snow-cover-history",
+      "risk_floor": "BOUNDED_COMPONENT",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"],
+      "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"],
+      "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SNOWCOVER-001"],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"]
+    },
+    {
+      "entry_id": "snow-cover-public-api",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/lib.rs" },
+      "owner": "openwepp-snow-process-owner",
+      "semantic_surface": "ctsm-fractional-snow-cover-history",
+      "risk_floor": "BOUNDED_COMPONENT",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"],
+      "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"],
+      "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SNOWCOVER-001"],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"]
+    },
+    {
+      "entry_id": "snow-cover-public-api-tests",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/tests/snow_cover_contract.rs" },
+      "owner": "openwepp-snow-process-owner",
+      "semantic_surface": "ctsm-fractional-snow-cover-history",
+      "risk_floor": "BOUNDED_COMPONENT",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"],
+      "affected_packages": ["openwepp-hillslope-orchestrator"],
+      "test_targets": ["openwepp-hillslope-orchestrator"],
+      "covering_test_targets": ["openwepp-hillslope-orchestrator"],
+      "contracts": ["SC-SNOWCOVER-001"],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-SNOWCOVER-001.md"]
     }
   ]
 }

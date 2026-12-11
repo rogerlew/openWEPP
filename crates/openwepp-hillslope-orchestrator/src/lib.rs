@@ -7,6 +7,7 @@ mod direct_runtime;
 mod hydrology;
 mod native_ground;
 pub mod ofe_routing;
+pub mod snow_cover;
 mod winter_column;
 
 #[cfg(test)]

@@ -1,0 +1,24 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-site-red
+  scratch: /tmp/openwepp-roger-snow-cover-finish-site-red
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error[E0560]: struct `SnowCoverSiteIdentity` has no field named `tile`
+   --> crates/openwepp-hillslope-orchestrator/tests/snow_cover_contract.rs:224:9
+    |
+224 |         tile: 5,
+    |         ^^^^ `SnowCoverSiteIdentity` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+error[E0560]: struct `SnowCoverSiteIdentity` has no field named `provider`
+   --> crates/openwepp-hillslope-orchestrator/tests/snow_cover_contract.rs:225:9
+    |
+225 |         provider: 9,
+    |         ^^^^^^^^ `SnowCoverSiteIdentity` does not have this field
+    |
+    = note: all struct fields are already assigned
+
+For more information about this error, try `rustc --explain E0560`.
+error: could not compile `openwepp-hillslope-orchestrator` (test "snow_cover_contract") due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-hillslope-orchestrator --test snow_cover_contract` exited with code 101

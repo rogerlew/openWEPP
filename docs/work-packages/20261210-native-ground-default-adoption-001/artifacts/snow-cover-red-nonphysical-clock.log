@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-finish-red
+  scratch: /tmp/openwepp-roger-snow-cover-finish-red
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.74s
+────────────
+ Nextest run ID 0d3ef2b4-e508-4c54-8c25-3f57679c8599 with nextest profile: default
+    Starting 1 test across 1 binary (601 tests skipped)
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock
+  stdout ───
+
+    running 1 test
+    test snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock ... FAILED
+
+    failures:
+
+    failures:
+        snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 601 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock' (489282) panicked at crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:497:9:
+    assertion failed: matches!(SnowCoverState::new(frac(0.5), mass(0.0), mass(0.0), 10.0,
+        malformed_clock, SnowCoverSourceRegime::SelectedNonlakeNonurban,),
+        Err(SnowCoverError::InvalidDomain))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.007s] 1 test run: 0 passed, 1 failed, 601 skipped
+        FAIL [   0.004s] (1/1) openwepp-hillslope-orchestrator snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock
+  stdout ───
+
+    running 1 test
+    test snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock ... FAILED
+
+    failures:
+
+    failures:
+        snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 601 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'snow_cover::tests::initialization_rejects_a_nonphysical_cover_clock' (489282) panicked at crates/openwepp-hillslope-orchestrator/src/snow_cover.rs:497:9:
+    assertion failed: matches!(SnowCoverState::new(frac(0.5), mass(0.0), mass(0.0), 10.0,
+        malformed_clock, SnowCoverSourceRegime::SelectedNonlakeNonurban,),
+        Err(SnowCoverError::InvalidDomain))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
