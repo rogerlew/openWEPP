@@ -6,7 +6,7 @@ not rewrite historical outcomes.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Final native solver/controller optimization before adoption | [final optimization attempt](20261210-native-ground-final-optimization-001/package.md) | Final experiment measured: adaptive candidate passes four seven-day evaluations but regresses runtime; retain prior implementation for adoption. Repository closure checks and evidence disposition pending; no further optimization round. |
+| Final native solver/controller optimization before adoption | [final optimization attempt](20261210-native-ground-final-optimization-001/package.md) | Final attempt concluded: four seven-day evaluations pass, adaptive runtime regresses, prior implementation retained. Workspace correctness passes; inherited dependency advisories prevent unconditional broader closure. Adoption handoff recorded; no further optimization round. |
 | Native ground integrated Radau optimization | [integrated execution](20261209-native-ground-radau-optimization-001/package.md) | Verified implementation gains; warm/frozen cost budgets still fail. Estimator/controller qualification remains open; no default activation. |
 | Native ground Radau nonlinear support proof | [executed negative support proof](20261209-native-ground-radau-support-001/package.md) | Smooth 1800 s protected outputs pass, local estimator admission and projected daily cost fail; no daily/default advancement. |
 | Native ground Radau primitive proof | [completed negative cost proof](20261209-native-ground-radau-proof-001/package.md) | Numerical primitives and finite estimator witnesses pass; warm/frozen projected cost fails. Conditional nonlinear support not run; no default activation. |

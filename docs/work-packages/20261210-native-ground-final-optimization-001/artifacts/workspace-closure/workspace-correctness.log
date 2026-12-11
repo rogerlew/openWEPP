@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-authority
+  scratch: /tmp/openwepp-roger-final-authority
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+   Compiling openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-legacy-bridge v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-legacy-bridge)
+   Compiling openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+   Compiling openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+   Compiling openwepp-plant-phenology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-plant-phenology)
+   Compiling openwepp-summary-accumulator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-summary-accumulator)
+   Compiling openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+   Compiling openwepp-meteorology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-meteorology)
+   Compiling openwepp-kernel-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-kernel-contract)
+   Compiling openwepp-topology v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-topology)
+   Compiling openwepp-unit-boundary v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-unit-boundary)
+   Compiling openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+   Compiling openwepp-comparator-metadata v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-comparator-metadata)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 44.33s
+────────────
+ Nextest run ID fb87d917-7e66-4b9b-8baf-ba9d47869552 with nextest profile: full
+    Starting 2580 tests across 217 binaries (38 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_amendment_contract report_source_adoption_is_read_only_deterministic_and_invalidates_review_authority
+        SLOW [> 90.000s] (─────────) openwepp::assurance_v2_publication_contract authority_bound_byte_negative_matrix_is_fail_closed
+        SLOW [> 90.000s] (─────────) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+────────────
+     Summary [ 702.504s] 2580 tests run: 2580 passed (3 slow), 38 skipped

@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/final-authority
+  scratch: /tmp/openwepp-roger-final-authority
+  cache:   /workdir/.cache/openwepp

@@ -1,0 +1,97 @@
+{
+  "head": "dd42b1a519809fb78d82d2dc608364b8ea375b69",
+  "checks": [
+    {
+      "check": "workspace-format",
+      "command": [
+        "env",
+        "OPENWEPP_TASK_ID=final-authority",
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority",
+        "cargo",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit": 0,
+      "elapsed_s": 2.32753087207675,
+      "log": "/workdir/.cache/openwepp/native-final-closure-20261210/workspace-format.log"
+    },
+    {
+      "check": "workspace-clippy",
+      "command": [
+        "env",
+        "OPENWEPP_TASK_ID=final-authority",
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority",
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit": 0,
+      "elapsed_s": 23.68325008172542,
+      "log": "/workdir/.cache/openwepp/native-final-closure-20261210/workspace-clippy.log"
+    },
+    {
+      "check": "workspace-correctness",
+      "command": [
+        "env",
+        "OPENWEPP_TASK_ID=final-authority",
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority",
+        "cargo",
+        "nextest",
+        "run",
+        "--workspace",
+        "--profile",
+        "full"
+      ],
+      "exit": 0,
+      "elapsed_s": 748.8224149718881,
+      "log": "/workdir/.cache/openwepp/native-final-closure-20261210/workspace-correctness.log"
+    },
+    {
+      "check": "workspace-doctests",
+      "command": [
+        "env",
+        "OPENWEPP_TASK_ID=final-authority",
+        "tools/dev/develop",
+        "env",
+        "CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority",
+        "cargo",
+        "test",
+        "--workspace",
+        "--doc"
+      ],
+      "exit": 0,
+      "elapsed_s": 3.411332316696644,
+      "log": "/workdir/.cache/openwepp/native-final-closure-20261210/workspace-doctests.log"
+    }
+  ],
+  "complete": true,
+  "terminal_head": "dd42b1a519809fb78d82d2dc608364b8ea375b69",
+  "terminal_status": "",
+  "additional_checks": [
+    {
+      "check": "workspace-dependencies",
+      "exit": 1,
+      "result": "advisories FAIL; bans/licenses/sources PASS; inherited production dependency findings",
+      "log": "workspace-dependencies.log"
+    },
+    {
+      "check": "executable-placeholder-scan",
+      "result": "PASS; no todo!/unimplemented! macros found",
+      "log": "placeholder-scan.json"
+    }
+  ],
+  "doctest_inventory": "Command succeeded; zero doctests defined across workspace.",
+  "profile_exclusions": "38 skipped by existing full-profile/ignored inventory, including28tests and5binaries excluded by full default filter."
+}

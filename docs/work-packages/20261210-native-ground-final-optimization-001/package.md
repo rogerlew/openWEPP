@@ -2,11 +2,13 @@
 
 ## Status and owner boundary
 
-FINAL EXPERIMENT EXECUTED; repository closure checks pending, 2026-12-10, on main (base `03f75e3f0`) in
+FINAL OPTIMIZATION ATTEMPT CONCLUDED; prior implementation retained for adoption.
+Repository-wide closure remains blocked by inherited dependency advisories.
+2026-12-10, on main (base `03f75e3f0`) in
 `/workdir/openWEPP-ecohydrology-reset`. The owner explicitly requested execution.
-The only entry changes are this scaffold and its navigation entries. Execute
-through implementation, verification, measurement and adoption handoff; no push
-or default activation in this package.
+At entry, changes comprised the scaffold and navigation entries. Scope covered
+implementation, verification, measurement and adoption handoff; no push or
+default activation was authorized in this package.
 The owner adopted the integrated solver/controller direction and explicitly said:
 “this should be the last optimization attempt moving on.” The owner clarified:
 “this isn't a go or no-go work-package. this is a final attempt at optimization
@@ -31,43 +33,50 @@ optimization round. Keep measured costs and target misses explicit; do not label
 a missed target PASS or hide runtime limitations. This is the owner's specific
 direction for this final attempt, overriding a cost-gated adoption interpretation.
 
-## Current execution checkpoint
+## Execution outcome
 
 The elementary solver/admission and actual chronological C+2F replay are now
 integrated in the package prototype. Historical fixed-support admission is not
 used by the adaptive trajectory. Default production remains unchanged.
 
-Ran: focused-crossings-development-7 PASS for both actual60s warming/cooling
+Ran: focused-crossings-development-7 PASS for both actual 60-second warming/cooling
 crossings, including independent physical comparison, fine stage residuals,
 controller accounting, phase closure and event audit. Full debug/release prototype
-checks PASS100 library+16support+3trajectory tests; one reserved7day test remains
-assigned to the final evaluator. StrictClippy/rustfmt PASS. Final candidate exact
-fixed13 regression,44physical/selected-smooth derivative checks and actual adapter
-n1/n2/typedfailure controls PASS. Scientific evidence limits remain below.
+checks PASS: 100 library, 16 support and 3 trajectory tests. The duplicate seven-day
+libtest remains ignored; the declared external evaluator executed that campaign.
+Strict Clippy/rustfmt PASS. Final exact 13-case fixed-support regression, 44
+physical-value/smooth-derivative checks and actual adapter n=1/n=2/typed-failure
+controls PASS. Scientific evidence limits remain below.
 
-Candidate source is frozen, releaseSHA
+Candidate source is frozen, release SHA-256
 f293d1c2c3bb9ef215bd951518edea8457654730e2beb3a5a42dcd92a809547c.
-inputs/final-freeze.json binds115files, SHA
+inputs/final-freeze.json binds 115 files, SHA-256
 35e05d72fb2471d160c9c8d3c01c2ba1a2d12c155fddba3d65db30ed09563a8e.
-All4 reserved seven-day cases PASS including traced/untraced equivalence,
+All four final seven-day cases PASS including traced/untraced equivalence,
 independent error/reference uncertainty, stage/controller/event audits and closure.
-All8 baseline/candidate cost workloads MEASURED with7qualified batches each.
-The adaptive candidate is2.35–4.33times slower than the unchanged native consumer;
+The first 24 hours of freeze–thaw had prior development exposure; the other three
+cases had no chronological development execution. All eight baseline/candidate
+cost workloads were measured with seven qualified batches each.
+The adaptive candidate is 2.35–4.33 times slower than the unchanged native consumer;
 it is NOT SELECTED for adoption. Retain the previously verified implementation
 and proceed toward functional model adoption, with no further optimization round.
-Production source/default remains unchanged. Exact-head repository checks and
-terminal evidence review complete the record; no default activation or push.
+Production source/default remains unchanged. Exact-clean-commit workspace
+formatting, strict Clippy and 2,580 correctness tests PASS; doctest command succeeds with zero defined doctests. Terminal reviews
+accept the limited-domain evidence. Inherited dependency advisories remain FAIL;
+no release/default activation or push is claimed.
 
-Known implementation gap: general certified receiverless storage-capacity event /
-NG-E003 route remains absent. A failed near-cap numerical path must stay a failure,
-not be relabeled unsupported overflow without its crossing certificate. Full-day,
-positive-snow and authentic hillslope/watershed qualification are not established
-by focused crossing or historical support PASS. No default activation or push.
+Known discarded-prototype gap: EXP005 lacks its own certified receiverless
+storage-capacity/NG-E003 route. This is NOT a missing implementation in the
+selected unchanged production NativeGroundConsumer: V2 already handles capacity
+support/crossings, localization, typed NG-E003 and atomic rollback. Its exact-cap
+condensation control passes in the current full-workspace run. The final detached
+seven-day experiment establishes only its tested snow-free/rain-free domain;
+positive-snow and authentic hillslope/watershed integration remain unqualified.
 
 ## Final measured outcome and adoption handoff
 
 Median CPU milliseconds per completed ground-column day; seven-day transactions,
-7batches, same host, profiling off. These are package driver / unchanged consumer
+seven batches, same host, profiling off. These are package driver / unchanged consumer
 costs, not full OFE/ET/hillslope/watershed costs.
 
 | Workload | Unchanged native consumer | Adaptive candidate | Candidate / baseline |
@@ -77,23 +86,24 @@ costs, not full OFE/ET/hillslope/watershed costs.
 | Frozen ground | 54.9866 | 135.2634 | 2.460 |
 | Freeze–thaw | 62.9742 | 165.1249 | 2.622 |
 
-All recorded runtime targets remain missed by these ground-only costs even
+These ground-only costs exceed the recorded per-day CPU budget benchmarks even
 before ET. This is not a measured whole-application feasibility claim. Maximum
-(E+U)/B across each seven-day comparison is dry0.000657, wet0.001082,
-frozen0.000987, transition0.001911: all comfortably below1, with unchanged
+(E+U)/B across each seven-day comparison is dry 0.000657, wet 0.001082,
+frozen 0.000987, transition 0.001911: all comfortably below 1, with unchanged
 protected physical budgets. The new adaptive controller is accurate on the tested
 domain but is a runtime regression; do not replace the native consumer with it.
 This is selection among verified implementations, not a performance veto on the
-owner's adoption direction. The prior34.4%/27.3% fixed-support implementation gains
+owner's adoption direction. The prior 34.4%/27.3% fixed-support implementation gains
 remain valid only at their original measurement boundary.
 
 Adoption handoff retains the unchanged NativeGroundConsumer (base03f75e3f0) and
 the earlier verified fixed-support optimization evidence. No fallback chain or
 alternate production solver is introduced by retaining this isolated experiment.
 Remaining functional integration: wire persistent ground state/forcing/receipts
-into the hillslope day builder and watershed-owned hillslope runs; complete the
-certified receiverless-capacity/NG-E003 boundary; resolve and integrate the
-native positive-snow/zero-snow receiving boundary with exact-one vegetation and
+into the hillslope day builder and watershed-owned hillslope runs, preserving
+and re-verifying the selected consumer's existing receiverless-capacity/NG-E003
+guards and rollback; resolve and integrate the native positive-snow/zero-snow
+receiving boundary with exact-one vegetation and
 snow/energy ownership. Ecohydrology remains deferred. Authentic multi-OFE scaling,
 memory and whole-run costs are NOT_MEASURED because that native call path is not
 wired. These are explicit adoption/integration obligations, not another automatic
@@ -1240,3 +1250,41 @@ are nonbehavioral retained-byte findings, not Rustfmt failures; frozen source/ra
 evidence is deliberately not rewritten after measurement to silence them.
 All scoped Rust format/strictlint requirements pass. Full repository checks will
 retain their own results without claiming baseline dependency failures are fixed.
+
+### Final repository validation and retained-source handoff
+
+Ran against exact clean commit dd42b1a519809fb78d82d2dc608364b8ea375b69,
+with HEAD and clean status unchanged at completion (workspace-closure/summary.json):
+workspace rustfmtPASS, warnings-denied ClippyPASS, canonical full-profile nextest
+2580/2580PASS (3slow;38existing filtered/ignored exclusions), workspace doctest
+command successful with0defined doctests, executable-placeholder scanPASS.
+Full JUnit/raw logs are retained in artifacts/workspace-closure/. No production
+files/manifests/locks changed. Repository cargo-deny advisoriesFAIL on inherited
+production dependencies, while bans/licenses/sourcesPASS; isolated candidate
+dependency auditPASS. This outstanding gate prevents an unconditional broader
+campaign/release-closure claim; no exception or silent waiver was introduced.
+
+Adoption-scope correction, independently verified by primary: the high storage
+capacity finding above applies only to the discarded EXP005 prototype. Retained
+production native_ground.rs already maps CapacityLimited to LitterCapacity,
+detects B-M crossings, localizes with phase-before-capacity priority and returns
+NG-E003 when receiverless. Interval publication and runner batch rollback are
+transactional. The existing native_ground::tests::negative_matrix_capacity_without_receiver_is_atomic
+PASS is present in current full-junit.xml (exact-capacity condensation/rollback;
+not a distinct from-below competing-event qualification). Do not carry a missing
+capacity implementation task into adoption of that retained V2 consumer. Native
+positive-snow/default-path integration and authentic application cost remain
+separate unperformed obligations.
+
+Final scientific selection and evidence were independently accepted by
+/root/adaptive_primary_resume and /root/enclosure_qa_resume; no new optimization
+is authorized or proposed. The follow-up evidence-only commit records these
+checks/corrected handoff; it changes no frozen source, authority or measurement.
+Source/binaries/raw evidence are local Git-preserved; no remote publication was
+performed. Package executor retains the Nix pin native-final-optimization-20261210
+(toolchain8729918aaf36c29c9a7ebfb18ae205b109e499bb8f08b02a0ae38b631c736c49,
+confirmed present) for frozen-experiment recovery until adoption/archive custody
+explicitly releases that recovery obligation. Frozen binaries live in artifacts/;
+rebuild caches remain /workdir/.cache/openwepp/native-final-optimization-20261210,
+native-final-baseline-20261210 and targets/final-authority. External reference
+custody retains its previously recorded owners/paths; no cache/source was deleted.

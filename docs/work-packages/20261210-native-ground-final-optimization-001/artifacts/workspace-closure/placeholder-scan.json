@@ -1,0 +1,7 @@
+{
+  "scope": "production crates plus isolated candidate; executable todo!/unimplemented! scan",
+  "exit": 1,
+  "matches": "",
+  "stderr": "",
+  "status": "PASS"
+}
