@@ -54,6 +54,7 @@ returns `(f,A)` only; it cannot create a material event or a second `S` owner.
 | `N` | `1` | positive finite shape exponent |
 | `sigma_topo` | `m` | explicit finite site topographic standard deviation, `>=0` |
 | `dt_cover` | `s` | exactly `1800 s` |
+| `snow_cover_clock_time` | `s` | boundary-registry grouping for exact absolute physical-clock start/end supports |
 | `snow_cover_mass` | `kg m^-2` | boundary-registry grouping for concrete `snow_material.*` and `snow_cover.history_kg_m2` fields |
 | `snow_cover_fraction` | `dimensionless` | boundary-registry grouping for `snow_cover.fraction` |
 
@@ -78,8 +79,9 @@ eligibility: an absent or unresolved start may become resolved, and a resolved
 start may be combined to another representation. An unresolved process clock
 carries no such covered receipt; ground vapor remains another owner's process.
 `clock_identity` binds tile/provider identity and the next exact physical-clock
-boundary. All are candidate state until both owners commit. Runtime boundary registration is a gap pending implementation in
-`crates/openwepp-sim-contract/src/units_mod/boundary_catalog.rs`.
+boundary. All are candidate state until both owners commit. Runtime boundary
+registration is provided by `boundary_catalog.rs` for the persisted site input
+and exact clock supports.
 
 The bounded API is a pure checked proposal/completion pair:
 
@@ -245,6 +247,7 @@ that caller obligation remains a coupling HOLD and an integration-test requireme
 | `qflx_snow_drain*dtime` | `snow_material.prior_drainage_kg_m2` | joined material owner | integrated `kg m^-2` | SC-SNOWFREEZE-001 |
 | `newsnow` | `snow_material.snowfall_kg_m2` | joined material owner | integrated `kg m^-2` | SC-CLIMATE-001 |
 | `sigma_topo` | `snow_cover.site.sigma_topo_m` | persisted site identity | `m` | SC-SNOWCOVER-001 |
+| `snow_cover_clock_time` | `snow_cover.clock.exact_start_seconds`, `snow_cover.clock.exact_end_seconds` | persisted exact clock supports | `s` | SC-SNOWCOVER-001 |
 | `tile,provider` | `snow_cover.site.tile`, `snow_cover.site.provider` | persisted site/clock provenance | identity scalars | SC-SNOWCOVER-001 |
 | `snow_cover_mass` | `snow_material.snow_water_kg_m2`, `snow_material.snowfall_kg_m2`, `snow_material.prior_drainage_kg_m2`, `snow_material.current_drainage_kg_m2`, `snow_cover.history_kg_m2` | typed boundary grouping | `kg m^-2` | SC-SNOWCOVER-001 |
 | `snow_cover_fraction` | `snow_cover.fraction` | typed boundary grouping | `dimensionless` | SC-SNOWCOVER-001 |
@@ -267,7 +270,9 @@ that caller obligation remains a coupling HOLD and an integration-test requireme
 | `S,P,D_prev,D_current,A` | `kg m^-2` | `snow_cover_mass` (`snow_material.*`, `snow_cover.history_kg_m2`) | named CTSM-water input conversion required; no raw conversion in algorithm |
 | `f` | `1` | `snow_cover_fraction` (`snow_cover.fraction`) | none |
 | `N,R` | `1` | internal checked scalar, no runtime boundary | none |
-| `dt_cover` | `s` | fixed internal source clock, no runtime boundary | exactly `1800 s` |
+| `sigma_topo` | `m` | `sigma_topo` (`snow_cover.site.sigma_topo_m`) | checked SI-meter scalar parameter; no conversion/default |
+| `dt_cover` | `s` | fixed internal source constant | exactly `1800 s`; not an absolute clock support |
+| `snow_cover_clock_time` | `s` | `snow_cover_clock_time` (`snow_cover.clock.exact_{start,end}_seconds`) | exact `u64` physical-clock supports; no lossy conversion |
 
 ## Tolerance and numeric notes
 
@@ -293,7 +298,7 @@ turn `A` into material.
 
 `CALIBRATION_NOT_APPLICABLE` for this bounded source port: `N` is explicit site
 input derived from `sigma_topo`; other constants are source-selected. Science
-implementation status: `AUTHORITY_ADMITTED_IMPLEMENTATION_PENDING`; calibration evidence status:
+implementation status: `AUTHORITY_ADMITTED_BOUNDED_COMPONENT_IMPLEMENTED`; calibration evidence status:
 `NOT_CALIBRATION_READY`; identifiability status: `NOT_ASSESSED`. Arithmetic
 vectors and comparator agreement are not empirical snow-cover validation.
 

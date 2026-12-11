@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-metadata-clippy
+  scratch: /tmp/openwepp-roger-snow-cover-metadata-clippy
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-sim-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-sim-contract)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s

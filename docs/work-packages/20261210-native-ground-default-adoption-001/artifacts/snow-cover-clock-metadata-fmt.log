@@ -1,0 +1,17 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-clock-metadata-fmt
+  scratch: /tmp/openwepp-roger-snow-cover-clock-metadata-fmt
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/tests/integration/sim_contract_boundary_unit_registry.rs:123:
+             .entry_for_boundary_alias(alias)
+             .unwrap_or_else(|_| panic!("snow-cover alias {alias} should resolve"));
+         assert_eq!(entry.unit_label(), unit, "{alias} unit mismatch");
+-        assert_eq!(entry.canonical_symbol(), canonical, "{alias} canonical family");
++        assert_eq!(
++            entry.canonical_symbol(),
++            canonical,
++            "{alias} canonical family"
++        );
+         assert_eq!(
+             entry.dimension_class(),
+             dimension,

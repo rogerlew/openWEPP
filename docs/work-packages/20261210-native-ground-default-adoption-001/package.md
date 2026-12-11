@@ -22,7 +22,7 @@ consumer now belongs to the orchestrator and accepts conservative soil liquid
 events. Actual lane/day integration and all-weather default activation are not
 implemented. The earlier inferred snow-deposition extension was rejected.
 The replacement source-defined cover/history component is now implemented and
-independently reviewed, pending the frozen full regression below; actual
+independently reviewed, with 2597/2597 frozen full regression PASS; actual
 material/thermal/area-allocation coupling remains unresolved. No new optimization
 or tolerance sweep; no unsupported physical branch was activated.
 
@@ -742,3 +742,106 @@ CARGO_TARGET_DIR=/workdir/.cache/openwepp/targets/final-authority cargo nextest 
 and no other builds until completion. Full qualification is PENDING, not inferred
 from the 913-test A1 pass. Afterwards record exact commit, exit, full count and
 remaining whole-model obligations, then continue the owner-authorized rain work.
+
+### Frozen snow-cover regression result and final metadata audit
+
+Ran: clean frozen `860fc77466d015c1bb2d204e87b9be93ebd2b691`, nextest full
+run `f25555f2-9baa-409c-b836-a9009d6de81f`: exit 0, 2597/2597 PASS, 38 existing
+skips, 693.966 s (3 slow assurance/CQR tests). Complete raw output is retained in
+`artifacts/snow-cover-full-frozen.log`. No source/docs/test/package writes or
+other builds occurred during the run. This satisfies the required frozen
+correctness run for that exact component/source cut; it is not a model-default
+or release qualification claim.
+
+Parent's final unit audit and same QA reviewer identified a remaining metadata
+obligation: site sigma_topo_m and exact clock start/end need registry/unit-map
+coverage, beyond the already registered mass/fraction families. The frozen run
+was left unchanged. A minimal post-run metadata repair is assigned to
+/root/snow_cover_finish; no scientific equation or snow module/API change is
+needed. Its focused unit/catalog/lint checks and review will be recorded
+separately rather than pretending the old full run executed future metadata.
+
+### Owner-approved hourly soil-transport development
+
+Owner direction: “Develop and independently review this soil-transport method.”
+This explicitly covers the separately identified hourly frozen-transfer,
+evolving-enthalpy operator; the earlier rain-capacity approval alone was not
+interpreted as its adoption. Both developments now have owner direction.
+
+Static adviser /root/snow_authority_resolution found the saturated throughflow
+counterexample at frozen860fc: warm liquid100 kg/m2 at cap100, FC0.06m,
+residual0, hourly input1 kg/m2, K=0.001/3600 m/s. Existing WB18 computes
+min(86400K,0.101-0.06)/24=0.001m export, so the endpoint remains100, while
+literal ingress-first native projection would demand101 and fail. The source
+auxiliary bookkeeping intermediate cannot be an accepted physical state.
+
+The approved development direction preserves existing hydraulic amount/order
+calculation in an auxiliary view and seals its full gross directed transfer
+ledger. On operator coordinate lambda in[0,1], for each native soil owner:
+ dM_i/dlambda = sum_in m_e - sum_out m_e;
+ dH_i/dlambda = sum_external H_e + sum_internal_in m_e*h_l(Tdonor(lambda))
+               - sum_out m_e*h_l(T_i(lambda)).
+Internal heat debit/credit is the same integral. Invert actual native M/H to
+W/I/T throughout; preserve phase/liquid/pore/no-heave guards and atomic failure
+if the fixed transfer plan is infeasible. Do not trim flows or freeze donor T.
+Rebuild the hydraulic view after the operator; native liquid need not equal the
+auxiliary view because phase ownership is native. Keep opposing/redistribution
+edges distinct, source timestamps and original hourly bins.
+
+This chooses a uniform operator-progress mixing path, not a sourced physical
+within-hour schedule. Thermal/surface and transport refer to the SAME physical
+hour and advance the consumer cursor once; these are not v8 discrete events.
+Warm same-layer equal inflow/outflow has constant mass and the independent
+analytic witness T1=Tin+(T0-Tin)*exp[-cw*m/(Cdry+cw*M)]. Outlet heat integrates
+the evolving donor temperature. Tests must cover that witness, unequal-T
+internal edges, throughflow exceeding starting mobile water when feasible,
+phase infeasibility, uncancelled opposing transfers, exact gross totals,
+no double calendar advance and rollback. Retain the selected practical profile;
+canonical lambda/time scaling and coupled acceptance still need independent
+review before implementation. Actual WB14 receiver/data/lane integration is
+required, not another unused packet interface.
+
+### Snow-cover metadata completion after frozen full regression
+
+Ran: parent froze reviewed commit `860fc7746` and recorded full-workspace
+correctness PASS 2597/2597 with 38 skipped in 693.966 s (parent-owned evidence).
+This follow-up changes no snow-cover physics or API: it registers the already
+checked SI-meter `snow_cover.site.sigma_topo_m` as `Depth` with an explicit
+scalar exception, and exact `u64` clock start/end supports as `Time` with no
+lossy conversion. The contract aliases/unit map now expose those fields and
+the bounded pure-component status is current. The snow-cover source blob remains
+`26aa2c7b930b4051f3e179221fbfe6dde47c11f7`.
+
+Ran: unit registry integration PASS 22/22
+(`artifacts/snow-cover-metadata-unit-registry.log`), strict sim-contract Clippy
+PASS (`artifacts/snow-cover-metadata-strict-sim-contract-clippy.log`), scoped
+SC-unit PASS, BEI PASS, and A0 admission PASS 46 contracts/4 science surfaces
+(`artifacts/snow-cover-metadata-{sc-units,bei,a0}.log`). This is metadata-only;
+no new scalar default, conversion, numerical method, runtime coupling or
+default activation was introduced.
+
+QA correction: absolute clock supports are not the fixed `dt_cover=1800 s`
+duration. Their registry family is `snow_cover_clock_time`; `dt_cover` remains
+the internal fixed source constant. The focused registry assertion now verifies
+that exact start/end aliases resolve to this separate `Time` family. Reran PASS:
+registry 22/22 (`artifacts/snow-cover-clock-metadata-registry.log`), strict
+sim-contract Clippy (`-clippy.log`), scoped SC-unit, BEI, A0, fmt and diff-check
+(`artifacts/snow-cover-clock-metadata-{sc-units,bei,a0,fmt,diffcheck}.log`).
+The snow-cover source blob remains `26aa2c7b930b4051f3e179221fbfe6dde47c11f7`.
+
+Final metadata verification correction: the initially reported clock-metadata
+format PASS was inaccurate; its retained fmt log contains an unformatted
+registry assertion. Parent ran cargo fmt, then independently checked the actual
+exit codes for fmt --check and scoped diff-check: both exit 0. Corrected raw
+format log: artifacts/snow-cover-metadata-fmt-corrected.log. The original failed
+format log is preserved. This changes whitespace only in the registry test;
+no snow physics/API source changed.
+
+Same-reviewer QA /root/snow_cover_qa accepted the metadata correction after
+checking family separation, scalar exceptions and the corrected formatting.
+Its final disposition explicitly reuses the 860fc7746 full regression for the
+unchanged physics/API and accepts the focused 22-test registry/lint/authority
+checks for this metadata-only follow-up; no duplicate full run is required.
+The bounded snow-cover component is COMPLETE. Overall default adoption remains
+EXECUTING: next work is the owner-approved rain-capacity and conservative hourly
+soil-transport development, independent review and actual runtime integration.

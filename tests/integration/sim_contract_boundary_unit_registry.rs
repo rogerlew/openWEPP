@@ -93,6 +93,55 @@ fn hphys0290_registry_declares_post_winter_rain_flux_metadata() {
 }
 
 #[test]
+fn snow_cover_site_and_exact_clock_supports_have_dimensional_metadata() {
+    let registry = BoundaryUnitRegistry::canonical_registry()
+        .expect("canonical unit registry should construct");
+    for (alias, canonical, unit, dimension, invariant) in [
+        (
+            "snow_cover.site.sigma_topo_m",
+            "sigma_topo",
+            "m",
+            DimensionClass::Depth,
+            "SC-SNOWCOVER-001#INV-SNOWCOVER-004",
+        ),
+        (
+            "snow_cover.clock.exact_start_seconds",
+            "snow_cover_clock_time",
+            "s",
+            DimensionClass::Time,
+            "SC-SNOWCOVER-001#INV-SNOWCOVER-001",
+        ),
+        (
+            "snow_cover.clock.exact_end_seconds",
+            "snow_cover_clock_time",
+            "s",
+            DimensionClass::Time,
+            "SC-SNOWCOVER-001#INV-SNOWCOVER-001",
+        ),
+    ] {
+        let entry = registry
+            .entry_for_boundary_alias(alias)
+            .unwrap_or_else(|_| panic!("snow-cover alias {alias} should resolve"));
+        assert_eq!(entry.unit_label(), unit, "{alias} unit mismatch");
+        assert_eq!(
+            entry.canonical_symbol(),
+            canonical,
+            "{alias} canonical family"
+        );
+        assert_eq!(
+            entry.dimension_class(),
+            dimension,
+            "{alias} dimension mismatch"
+        );
+        assert_eq!(
+            entry.typed_boundary(),
+            TypedBoundaryRequirement::ScalarException
+        );
+        assert_eq!(entry.invariant_id(), invariant);
+    }
+}
+
+#[test]
 #[allow(clippy::too_many_lines)]
 fn canonical_registry_resolves_climate_soil_and_snow_runtime_aliases() {
     let registry = BoundaryUnitRegistry::canonical_registry()

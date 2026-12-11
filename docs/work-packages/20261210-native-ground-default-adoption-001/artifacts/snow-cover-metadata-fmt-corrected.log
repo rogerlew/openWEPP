@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/snow-cover-metadata-format-check
+  scratch: /tmp/openwepp-roger-snow-cover-metadata-format-check
+  cache:   /workdir/.cache/openwepp
