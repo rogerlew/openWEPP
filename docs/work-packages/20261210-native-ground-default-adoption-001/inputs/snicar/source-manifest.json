@@ -1,0 +1,20 @@
+{
+  "purpose": "Pinned primary tables for prospective snow radiation mapping; no production adoption",
+  "selection_commit": "fdfc03a0abec838ec0b66663a6a2f5e619cd2611",
+  "selection_path": "bld/namelist_files/namelist_defaults_clm4_5.xml",
+  "retrieved": "2026-12-10",
+  "datasets": [
+    {
+      "file": "snicar_optics_5bnd_c090915.nc",
+      "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/lnd/clm2/snicardata/snicar_optics_5bnd_c090915.nc",
+      "bytes": 375016,
+      "sha256": "a17f1b42616ce0b5c0534ccc0f92c33f0020db574bcc2888d326c7da6b69c305"
+    },
+    {
+      "file": "snicar_drdt_bst_fit_60_c070416.nc",
+      "url": "https://svn-ccsm-inputdata.cgd.ucar.edu/trunk/inputdata/lnd/clm2/snicardata/snicar_drdt_bst_fit_60_c070416.nc",
+      "bytes": 66576,
+      "sha256": "75aa2dbb5e770cca38915ed2ed4f9c31e076857fd56c701ced2fef6bdb78e5e6"
+    }
+  ]
+}

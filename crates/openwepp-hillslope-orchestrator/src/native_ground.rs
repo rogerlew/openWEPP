@@ -6,7 +6,7 @@
 // Canonical equations retain their published one-letter symbols (H, W, I, T, k).
 #![allow(clippy::many_single_char_names)]
 
-use std::fmt;
+use std::{collections::BTreeSet, fmt};
 
 use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 
@@ -152,6 +152,693 @@ impl fmt::Display for NativeGroundError {
     }
 }
 impl std::error::Error for NativeGroundError {}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NativeGroundIdentity {
+    pub interval_id: u64,
+    pub provider_id: String,
+    pub area_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundRunRequest {
+    pub interval: NativeGroundInterval,
+    /// Absolute support start, in seconds on the caller's interval clock.
+    pub start_time_s: f64,
+    pub duration_s: f64,
+    pub forcing: NativeGroundForcing,
+    pub boundary: NativeGroundBoundary,
+    pub trace: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundRunReport {
+    pub receipt: NativeGroundReceipt,
+    pub poststate: NativeGroundState,
+    pub trace: Vec<NativeGroundStepTrace>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NativeGroundLiquidCaloricModel {
+    V1,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum NativeGroundLiquidTransfer {
+    ExternalIngress {
+        donor_lineage: String,
+        receiver_layer: usize,
+        mass: AreaMass,
+        enthalpy: AreaEnergy,
+        donor_temperature: TemperatureKelvin,
+        caloric_model: NativeGroundLiquidCaloricModel,
+    },
+    Internal {
+        donor_layer: usize,
+        receiver_layer: usize,
+        donor_lineage: String,
+        receiver_lineage: String,
+        mass: AreaMass,
+    },
+    ExternalEgress {
+        donor_layer: usize,
+        donor_lineage: String,
+        receiver_lineage: String,
+        mass: AreaMass,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMaterialEvent {
+    pub event_id: u64,
+    pub provider_id: String,
+    pub area_id: String,
+    pub time_s: f64,
+    pub transfers: Vec<NativeGroundLiquidTransfer>,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMaterialTransferReceipt {
+    pub transfer: NativeGroundLiquidTransfer,
+    pub donor_layer: Option<usize>,
+    pub receiver_layer: Option<usize>,
+    pub donor_lineage: String,
+    pub receiver_lineage: String,
+    pub mass: AreaMass,
+    pub enthalpy: AreaEnergy,
+    pub donor_temperature: TemperatureKelvin,
+    /// Debits and credits are positive packet magnitudes; their transfer
+    /// direction is carried by the donor/receiver endpoints.
+    pub donor_debit_mass: Option<AreaMass>,
+    pub donor_debit_enthalpy: Option<AreaEnergy>,
+    pub receiver_credit_mass: Option<AreaMass>,
+    pub receiver_credit_enthalpy: Option<AreaEnergy>,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMaterialLayerReport {
+    pub layer: usize,
+    pub pre: NativeGroundSoilLayer,
+    pub post: NativeGroundSoilLayer,
+    pub pre_phase: NativeGroundSoilPhase,
+    pub post_phase: NativeGroundSoilPhase,
+    pub raw_liquid: AreaMass,
+    pub event_melt: AreaMass,
+    pub event_freeze: AreaMass,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMaterialClosure {
+    pub liquid_mass_residual: f64,
+    pub ice_mass_residual: f64,
+    pub total_mass_residual: f64,
+    pub energy_residual: f64,
+    pub liquid_mass_tolerance: f64,
+    pub ice_mass_tolerance: f64,
+    pub total_mass_tolerance: f64,
+    pub energy_tolerance: f64,
+}
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMaterialEventReport {
+    pub event: NativeGroundMaterialEvent,
+    pub prestate: NativeGroundState,
+    pub poststate: NativeGroundState,
+    pub transfers: Vec<NativeGroundMaterialTransferReceipt>,
+    pub layers: Vec<NativeGroundMaterialLayerReport>,
+    /// One closure for each layer, then each internal debit/credit pair, then
+    /// the final whole-column reconstruction.
+    pub closures: Vec<NativeGroundMaterialClosure>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+/// Persistent transactional owner for the SC-NATIVEGROUND-001 column.
+///
+/// It lives beside the kernel advance routine so eventual direct-frame
+/// integration can retain an atomic day commit without a runner dependency.
+pub struct NativeGroundConsumer {
+    parameters: NativeGroundParameters,
+    profile: NativeGroundNumericalProfile,
+    state: NativeGroundState,
+    binding: Option<NativeGroundBinding>,
+    last: Option<NativeGroundIdentity>,
+    last_end_time_s: Option<f64>,
+    consumed_interval_ids: BTreeSet<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct NativeGroundBinding {
+    provider_id: String,
+    area_id: String,
+}
+
+#[allow(clippy::float_cmp)] // The next request must reproduce the committed binary endpoint exactly.
+fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
+    start_time_s == prior_end_time_s
+}
+
+impl NativeGroundConsumer {
+    /// Constructs a consumer only from a fully valid persistent native column.
+    pub fn new(
+        parameters: NativeGroundParameters,
+        state: NativeGroundState,
+    ) -> Result<Self, NativeGroundError> {
+        Self::new_with_profile(parameters, state, NativeGroundNumericalProfile::practical())
+    }
+
+    /// Constructs a consumer using a profile that can only tighten V1 admission.
+    pub fn new_with_profile(
+        parameters: NativeGroundParameters,
+        state: NativeGroundState,
+        profile: NativeGroundNumericalProfile,
+    ) -> Result<Self, NativeGroundError> {
+        state.validate(&parameters)?;
+        profile.validate_tightening()?;
+        Ok(Self {
+            parameters,
+            profile,
+            state,
+            binding: None,
+            last: None,
+            last_end_time_s: None,
+            consumed_interval_ids: BTreeSet::new(),
+        })
+    }
+
+    #[must_use]
+    pub fn state(&self) -> &NativeGroundState {
+        &self.state
+    }
+
+    #[must_use]
+    pub fn last_identity(&self) -> Option<&NativeGroundIdentity> {
+        self.last.as_ref()
+    }
+
+    pub fn consume(
+        &mut self,
+        request: &NativeGroundRunRequest,
+    ) -> Result<NativeGroundRunReport, NativeGroundError> {
+        let mut reports = self.consume_batch(std::slice::from_ref(request))?;
+        reports
+            .pop()
+            .ok_or(NativeGroundError::Invalid("empty native-ground batch"))
+    }
+
+    #[allow(clippy::too_many_lines)] // The atomic reconstruction retains every contract operand together.
+    pub fn consume_material_event(
+        &mut self,
+        event: &NativeGroundMaterialEvent,
+    ) -> Result<NativeGroundMaterialEventReport, NativeGroundError> {
+        if self.last_end_time_s != Some(event.time_s)
+            || event.transfers.is_empty()
+            || !event.time_s.is_finite()
+            || event.provider_id.is_empty()
+            || event.area_id.is_empty()
+            || self.consumed_interval_ids.contains(&event.event_id)
+            || self
+                .binding
+                .as_ref()
+                .is_none_or(|b| b.provider_id != event.provider_id || b.area_id != event.area_id)
+        {
+            return Err(NativeGroundError::Invalid("material event lineage"));
+        }
+        let pre = self.state.clone();
+        let n = pre.soil.len();
+        let mut dm = vec![0.0; n];
+        let mut dh = vec![0.0; n];
+        let mut outgoing = vec![0.0; n];
+        let mut receipts = Vec::with_capacity(event.transfers.len());
+        for transfer in &event.transfers {
+            let (donor, receiver, donor_lineage, receiver_lineage, m, h, t) = match transfer {
+                NativeGroundLiquidTransfer::ExternalIngress {
+                    donor_lineage,
+                    receiver_layer,
+                    mass,
+                    enthalpy,
+                    donor_temperature,
+                    caloric_model,
+                } => {
+                    if donor_lineage.is_empty()
+                        || *receiver_layer >= n
+                        || *caloric_model != NativeGroundLiquidCaloricModel::V1
+                        || !(250.0..=320.0).contains(&donor_temperature.as_kelvin())
+                    {
+                        return Err(NativeGroundError::Invalid("material ingress"));
+                    }
+                    let expected =
+                        mass.as_kg_m2() * (LF + CW * (donor_temperature.as_kelvin() - TF));
+                    if (enthalpy.as_j_m2() - expected).abs()
+                        > 1e-6 + 1e-8 * (enthalpy.as_j_m2().abs() + expected.abs())
+                    {
+                        return Err(NativeGroundError::Invalid("material packet enthalpy"));
+                    }
+                    (
+                        None,
+                        Some(*receiver_layer),
+                        donor_lineage.clone(),
+                        format!("soil-layer:{receiver_layer}"),
+                        *mass,
+                        *enthalpy,
+                        *donor_temperature,
+                    )
+                }
+                NativeGroundLiquidTransfer::Internal {
+                    donor_layer,
+                    receiver_layer,
+                    donor_lineage,
+                    receiver_lineage,
+                    mass,
+                } => {
+                    if donor_lineage.is_empty()
+                        || receiver_lineage.is_empty()
+                        || donor_layer == receiver_layer
+                        || *donor_layer >= n
+                        || *receiver_layer >= n
+                    {
+                        return Err(NativeGroundError::Invalid("material internal lineage"));
+                    }
+                    let t = pre.soil[*donor_layer].temperature;
+                    let h = energy(mass.as_kg_m2() * (LF + CW * (t.as_kelvin() - TF)))?;
+                    (
+                        Some(*donor_layer),
+                        Some(*receiver_layer),
+                        donor_lineage.clone(),
+                        receiver_lineage.clone(),
+                        *mass,
+                        h,
+                        t,
+                    )
+                }
+                NativeGroundLiquidTransfer::ExternalEgress {
+                    donor_layer,
+                    donor_lineage,
+                    receiver_lineage,
+                    mass,
+                } => {
+                    if donor_lineage.is_empty() || receiver_lineage.is_empty() || *donor_layer >= n
+                    {
+                        return Err(NativeGroundError::Invalid("material egress lineage"));
+                    }
+                    let t = pre.soil[*donor_layer].temperature;
+                    let h = energy(mass.as_kg_m2() * (LF + CW * (t.as_kelvin() - TF)))?;
+                    (
+                        Some(*donor_layer),
+                        None,
+                        donor_lineage.clone(),
+                        receiver_lineage.clone(),
+                        *mass,
+                        h,
+                        t,
+                    )
+                }
+            };
+            if !valid(m.as_kg_m2()) || m.as_kg_m2() <= 0.0 {
+                return Err(NativeGroundError::Invalid("material mass"));
+            }
+            if let Some(i) = donor {
+                outgoing[i] += m.as_kg_m2();
+                dm[i] -= m.as_kg_m2();
+                dh[i] -= h.as_j_m2();
+            }
+            if let Some(i) = receiver {
+                dm[i] += m.as_kg_m2();
+                dh[i] += h.as_j_m2();
+            }
+            receipts.push(NativeGroundMaterialTransferReceipt {
+                transfer: transfer.clone(),
+                donor_layer: donor,
+                receiver_layer: receiver,
+                donor_lineage,
+                receiver_lineage,
+                mass: m,
+                enthalpy: h,
+                donor_temperature: t,
+                donor_debit_mass: donor.map(|_| m),
+                donor_debit_enthalpy: donor.map(|_| h),
+                receiver_credit_mass: receiver.map(|_| m),
+                receiver_credit_enthalpy: receiver.map(|_| h),
+            });
+        }
+        let mut post = pre.clone();
+        #[allow(clippy::needless_range_loop)] // Layer index is a contract-visible receipt identity.
+        #[allow(clippy::needless_range_loop)] // Index identifies the state/receipt layer.
+        for i in 0..n {
+            let total = pre.soil[i].total_water.as_kg_m2() + dm[i];
+            if outgoing[i]
+                > soil_phase(
+                    pre.soil[i].temperature.as_kelvin(),
+                    pre.soil[i].total_water.as_kg_m2(),
+                    &self.parameters,
+                    i,
+                )?
+                .0
+            {
+                return Err(NativeGroundError::Invalid("material donor overdraw"));
+            }
+            let h = pre.soil[i].enthalpy.as_j_m2() + dh[i];
+            let (t, _, _) = soil_inverse(h, total, &self.parameters, i)?;
+            let pore_capacity =
+                1000.0 * self.parameters.soil_depth_m[i] * self.parameters.soil_porosity[i];
+            if total > pore_capacity {
+                return Err(NativeGroundError::Invalid("material pore capacity"));
+            }
+            post.soil[i] = NativeGroundSoilLayer {
+                total_water: mass(total)?,
+                enthalpy: energy(h)?,
+                temperature: soil_temp(t)?,
+            };
+        }
+        post.validate(&self.parameters)?;
+        let mut layers = Vec::with_capacity(n);
+        let mut closures = Vec::with_capacity(n + receipts.len() + 1);
+        #[allow(clippy::needless_range_loop)] // Index is retained as the report's layer identity.
+        for i in 0..n {
+            let (pre_w, pre_i, _) = soil_phase(
+                pre.soil[i].temperature.as_kelvin(),
+                pre.soil[i].total_water.as_kg_m2(),
+                &self.parameters,
+                i,
+            )?;
+            let (post_w, post_i, _) = soil_phase(
+                post.soil[i].temperature.as_kelvin(),
+                post.soil[i].total_water.as_kg_m2(),
+                &self.parameters,
+                i,
+            )?;
+            let raw_w = pre_w + dm[i];
+            let melt = (post_w - raw_w).max(0.0);
+            let freeze = (raw_w - post_w).max(0.0);
+            let incoming: Vec<&NativeGroundMaterialTransferReceipt> = receipts
+                .iter()
+                .filter(|r| r.receiver_layer == Some(i))
+                .collect();
+            let outgoing_receipts: Vec<&NativeGroundMaterialTransferReceipt> = receipts
+                .iter()
+                .filter(|r| r.donor_layer == Some(i))
+                .collect();
+            let in_mass: f64 = incoming.iter().map(|r| r.mass.as_kg_m2()).sum();
+            let out_mass: f64 = outgoing_receipts.iter().map(|r| r.mass.as_kg_m2()).sum();
+            let in_energy: f64 = incoming.iter().map(|r| r.enthalpy.as_j_m2()).sum();
+            let out_energy: f64 = outgoing_receipts.iter().map(|r| r.enthalpy.as_j_m2()).sum();
+            let mut liquid_operands = vec![pre_w, post_w, melt, freeze];
+            liquid_operands.extend(incoming.iter().map(|r| r.mass.as_kg_m2()));
+            liquid_operands.extend(outgoing_receipts.iter().map(|r| r.mass.as_kg_m2()));
+            let mut total_operands = vec![
+                pre.soil[i].total_water.as_kg_m2(),
+                post.soil[i].total_water.as_kg_m2(),
+            ];
+            total_operands.extend(incoming.iter().map(|r| r.mass.as_kg_m2()));
+            total_operands.extend(outgoing_receipts.iter().map(|r| r.mass.as_kg_m2()));
+            let mut energy_operands = vec![
+                pre.soil[i].enthalpy.as_j_m2(),
+                post.soil[i].enthalpy.as_j_m2(),
+            ];
+            energy_operands.extend(incoming.iter().map(|r| r.enthalpy.as_j_m2()));
+            energy_operands.extend(outgoing_receipts.iter().map(|r| r.enthalpy.as_j_m2()));
+            let layer_closure = material_closure(
+                post_w - pre_w - in_mass + out_mass - melt + freeze,
+                post_i - pre_i - freeze + melt,
+                post.soil[i].total_water.as_kg_m2() - pre.soil[i].total_water.as_kg_m2() - in_mass
+                    + out_mass,
+                post.soil[i].enthalpy.as_j_m2() - pre.soil[i].enthalpy.as_j_m2() - in_energy
+                    + out_energy,
+                &liquid_operands,
+                &[pre_i, post_i, melt, freeze],
+                &total_operands,
+                &energy_operands,
+            );
+            material_require_closure(&layer_closure)?;
+            closures.push(layer_closure);
+            layers.push(NativeGroundMaterialLayerReport {
+                layer: i,
+                pre: pre.soil[i].clone(),
+                post: post.soil[i].clone(),
+                pre_phase: NativeGroundSoilPhase {
+                    liquid: mass(pre_w)?,
+                    ice: mass(pre_i)?,
+                },
+                post_phase: NativeGroundSoilPhase {
+                    liquid: mass(post_w)?,
+                    ice: mass(post_i)?,
+                },
+                raw_liquid: mass(raw_w)?,
+                event_melt: mass(melt)?,
+                event_freeze: mass(freeze)?,
+            });
+        }
+        for receipt in &receipts {
+            if receipt.donor_layer.is_some() && receipt.receiver_layer.is_some() {
+                let (Some(debit_mass), Some(debit_energy), Some(credit_mass), Some(credit_energy)) = (
+                    receipt.donor_debit_mass,
+                    receipt.donor_debit_enthalpy,
+                    receipt.receiver_credit_mass,
+                    receipt.receiver_credit_enthalpy,
+                ) else {
+                    return Err(NativeGroundError::Conservation(
+                        "internal material receipt endpoints",
+                    ));
+                };
+                let pair = material_closure(
+                    credit_mass.as_kg_m2() - debit_mass.as_kg_m2(),
+                    0.0,
+                    credit_mass.as_kg_m2() - debit_mass.as_kg_m2(),
+                    credit_energy.as_j_m2() - debit_energy.as_j_m2(),
+                    &[debit_mass.as_kg_m2(), credit_mass.as_kg_m2()],
+                    &[],
+                    &[debit_mass.as_kg_m2(), credit_mass.as_kg_m2()],
+                    &[debit_energy.as_j_m2(), credit_energy.as_j_m2()],
+                );
+                material_require_closure(&pair)?;
+                closures.push(pair);
+            }
+        }
+        let debit_mass: Vec<f64> = receipts
+            .iter()
+            .filter_map(|r| r.donor_debit_mass.map(AreaMass::as_kg_m2))
+            .collect();
+        let credit_mass: Vec<f64> = receipts
+            .iter()
+            .filter_map(|r| r.receiver_credit_mass.map(AreaMass::as_kg_m2))
+            .collect();
+        let debit_energy: Vec<f64> = receipts
+            .iter()
+            .filter_map(|r| r.donor_debit_enthalpy.map(AreaEnergy::as_j_m2))
+            .collect();
+        let credit_energy: Vec<f64> = receipts
+            .iter()
+            .filter_map(|r| r.receiver_credit_enthalpy.map(AreaEnergy::as_j_m2))
+            .collect();
+        let pre_w: f64 = layers.iter().map(|x| x.pre_phase.liquid.as_kg_m2()).sum();
+        let post_w: f64 = layers.iter().map(|x| x.post_phase.liquid.as_kg_m2()).sum();
+        let pre_i: f64 = layers.iter().map(|x| x.pre_phase.ice.as_kg_m2()).sum();
+        let post_i: f64 = layers.iter().map(|x| x.post_phase.ice.as_kg_m2()).sum();
+        let melt: f64 = layers.iter().map(|x| x.event_melt.as_kg_m2()).sum();
+        let freeze: f64 = layers.iter().map(|x| x.event_freeze.as_kg_m2()).sum();
+        let mut liquid_operands = vec![pre_w, post_w, melt, freeze];
+        liquid_operands.extend(debit_mass.iter().copied());
+        liquid_operands.extend(credit_mass.iter().copied());
+        let mut total_operands: Vec<f64> =
+            pre.soil.iter().map(|x| x.total_water.as_kg_m2()).collect();
+        total_operands.extend(post.soil.iter().map(|x| x.total_water.as_kg_m2()));
+        total_operands.extend(debit_mass.iter().copied());
+        total_operands.extend(credit_mass.iter().copied());
+        let mut energy_operands: Vec<f64> = pre.soil.iter().map(|x| x.enthalpy.as_j_m2()).collect();
+        energy_operands.extend(post.soil.iter().map(|x| x.enthalpy.as_j_m2()));
+        energy_operands.extend(debit_energy.iter().copied());
+        energy_operands.extend(credit_energy.iter().copied());
+        let whole = material_closure(
+            post_w - pre_w - credit_mass.iter().sum::<f64>() + debit_mass.iter().sum::<f64>()
+                - melt
+                + freeze,
+            post_i - pre_i - freeze + melt,
+            post.soil
+                .iter()
+                .map(|x| x.total_water.as_kg_m2())
+                .sum::<f64>()
+                - pre
+                    .soil
+                    .iter()
+                    .map(|x| x.total_water.as_kg_m2())
+                    .sum::<f64>()
+                - credit_mass.iter().sum::<f64>()
+                + debit_mass.iter().sum::<f64>(),
+            post.soil.iter().map(|x| x.enthalpy.as_j_m2()).sum::<f64>()
+                - pre.soil.iter().map(|x| x.enthalpy.as_j_m2()).sum::<f64>()
+                - credit_energy.iter().sum::<f64>()
+                + debit_energy.iter().sum::<f64>(),
+            &liquid_operands,
+            &[pre_i, post_i, melt, freeze],
+            &total_operands,
+            &energy_operands,
+        );
+        material_require_closure(&whole)?;
+        closures.push(whole);
+        self.state = post.clone();
+        self.consumed_interval_ids.insert(event.event_id);
+        Ok(NativeGroundMaterialEventReport {
+            event: event.clone(),
+            prestate: pre,
+            poststate: post,
+            transfers: receipts,
+            layers,
+            closures,
+        })
+    }
+
+    /// Atomically consumes a contiguous interval batch.
+    ///
+    /// On failure the persistent column, provider/area binding, replay history,
+    /// time cursor, and returned reports are all discarded.  Replay tracking is a
+    /// `BTreeSet`, so admission is logarithmic in retained interval count and does
+    /// not clone historical records per interval.
+    pub fn consume_batch(
+        &mut self,
+        requests: &[NativeGroundRunRequest],
+    ) -> Result<Vec<NativeGroundRunReport>, NativeGroundError> {
+        if requests.is_empty() {
+            return Ok(Vec::new());
+        }
+        let original_state = self.state.clone();
+        let original_binding = self.binding.clone();
+        let original_last = self.last.clone();
+        let original_end = self.last_end_time_s;
+        let mut inserted_ids = Vec::with_capacity(requests.len());
+        let mut reports = Vec::with_capacity(requests.len());
+        for request in requests {
+            match self.consume_staged(request, &mut inserted_ids) {
+                Ok(report) => reports.push(report),
+                Err(error) => {
+                    self.state = original_state;
+                    self.binding = original_binding;
+                    self.last = original_last;
+                    self.last_end_time_s = original_end;
+                    for id in inserted_ids {
+                        self.consumed_interval_ids.remove(&id);
+                    }
+                    return Err(error);
+                }
+            }
+        }
+        Ok(reports)
+    }
+
+    fn consume_staged(
+        &mut self,
+        request: &NativeGroundRunRequest,
+        inserted_ids: &mut Vec<u64>,
+    ) -> Result<NativeGroundRunReport, NativeGroundError> {
+        let id = NativeGroundIdentity {
+            interval_id: request.interval.interval_id,
+            provider_id: request.interval.provider_id.clone(),
+            area_id: request.interval.area_id.clone(),
+        };
+        if !request.start_time_s.is_finite() || request.start_time_s < 0.0 {
+            return Err(NativeGroundError::Invalid("interval start time"));
+        }
+        if self
+            .last_end_time_s
+            .is_some_and(|end| !strictly_contiguous(request.start_time_s, end))
+        {
+            return Err(NativeGroundError::Invalid("noncontiguous interval support"));
+        }
+        if self.consumed_interval_ids.contains(&id.interval_id) {
+            return Err(NativeGroundError::Invalid("replayed interval lineage"));
+        }
+        let requested_binding = NativeGroundBinding {
+            provider_id: id.provider_id.clone(),
+            area_id: id.area_id.clone(),
+        };
+        if self
+            .binding
+            .as_ref()
+            .is_some_and(|binding| binding != &requested_binding)
+        {
+            return Err(NativeGroundError::Invalid(
+                "immutable provider/area binding",
+            ));
+        }
+        if request.boundary.provider_id != id.provider_id || request.boundary.area_id != id.area_id
+        {
+            return Err(NativeGroundError::Invalid("boundary interval lineage"));
+        }
+        let mut trace = Vec::new();
+        let receipt = advance_native_ground_with_profile(
+            &mut self.state,
+            &self.parameters,
+            &request.boundary,
+            &request.forcing,
+            &request.interval,
+            request.duration_s,
+            self.profile,
+            if request.trace {
+                Some(&mut trace)
+            } else {
+                None
+            },
+        )?;
+        let end_time_s = request.start_time_s + request.duration_s;
+        if !end_time_s.is_finite() {
+            return Err(NativeGroundError::Invalid("interval end time"));
+        }
+        self.binding = Some(requested_binding);
+        self.last_end_time_s = Some(end_time_s);
+        self.consumed_interval_ids.insert(id.interval_id);
+        inserted_ids.push(id.interval_id);
+        self.last = Some(id);
+        Ok(NativeGroundRunReport {
+            receipt,
+            poststate: self.state.clone(),
+            trace,
+        })
+    }
+}
+
+#[allow(clippy::too_many_arguments)] // One closure report has four independent conservation families.
+fn material_closure(
+    liquid_mass_residual: f64,
+    ice_mass_residual: f64,
+    total_mass_residual: f64,
+    energy_residual: f64,
+    liquid_operands: &[f64],
+    ice_operands: &[f64],
+    total_operands: &[f64],
+    energy_operands: &[f64],
+) -> NativeGroundMaterialClosure {
+    let tolerance = |absolute: f64, operands: &[f64]| {
+        absolute + 1e-8 * operands.iter().map(|x| x.abs()).sum::<f64>()
+    };
+    NativeGroundMaterialClosure {
+        liquid_mass_residual,
+        ice_mass_residual,
+        total_mass_residual,
+        energy_residual,
+        liquid_mass_tolerance: tolerance(1e-9, liquid_operands),
+        ice_mass_tolerance: tolerance(1e-9, ice_operands),
+        total_mass_tolerance: tolerance(1e-9, total_operands),
+        energy_tolerance: tolerance(1e-6, energy_operands),
+    }
+}
+
+fn material_require_closure(
+    closure: &NativeGroundMaterialClosure,
+) -> Result<(), NativeGroundError> {
+    let values = [
+        closure.liquid_mass_residual,
+        closure.ice_mass_residual,
+        closure.total_mass_residual,
+        closure.energy_residual,
+        closure.liquid_mass_tolerance,
+        closure.ice_mass_tolerance,
+        closure.total_mass_tolerance,
+        closure.energy_tolerance,
+    ];
+    if values.iter().any(|value| !value.is_finite())
+        || closure.liquid_mass_residual.abs() > closure.liquid_mass_tolerance
+        || closure.ice_mass_residual.abs() > closure.ice_mass_tolerance
+        || closure.total_mass_residual.abs() > closure.total_mass_tolerance
+        || closure.energy_residual.abs() > closure.energy_tolerance
+    {
+        return Err(NativeGroundError::Conservation("material event closure"));
+    }
+    Ok(())
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundLitter {
@@ -1869,6 +2556,28 @@ mod tests {
         p.soil_solid_k_w_m_k = vec![2.5; 3];
         p.soil_dry_k_w_m_k = vec![0.2; 3];
         p
+    }
+
+    #[test]
+    fn material_closure_uses_uncancelled_directional_operands_and_separate_phase_scales() {
+        let closure =
+            material_closure(2.0e-9, 0.0, 0.0, 0.0, &[0.0], &[1.0e9], &[1.0e9], &[1.0e12]);
+        assert!(closure.liquid_mass_residual.abs() > closure.liquid_mass_tolerance);
+        assert!(closure.ice_mass_tolerance > closure.liquid_mass_tolerance);
+        assert!(material_require_closure(&closure).is_err());
+        let directional = material_closure(
+            0.0,
+            0.0,
+            0.0,
+            2.0e-6,
+            &[2.0, 2.0],
+            &[],
+            &[2.0, 2.0],
+            &[1.0, 1.0],
+        );
+        assert!(directional.energy_residual.abs() > directional.energy_tolerance);
+        let nonfinite = material_closure(0.0, 0.0, 0.0, 0.0, &[f64::MAX, f64::MAX], &[], &[], &[]);
+        assert!(material_require_closure(&nonfinite).is_err());
     }
 
     #[test]

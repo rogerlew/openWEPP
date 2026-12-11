@@ -15,9 +15,13 @@ mod tests;
 use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductionStateSymbol};
 
 pub use native_ground::{
-    NativeGroundBoundary, NativeGroundError, NativeGroundEventKey, NativeGroundForcing,
-    NativeGroundInterval, NativeGroundLedger, NativeGroundLitter, NativeGroundMassTemperatureSeed,
-    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundReceipt, NativeGroundSeed,
+    NativeGroundBoundary, NativeGroundConsumer, NativeGroundError, NativeGroundEventKey,
+    NativeGroundForcing, NativeGroundIdentity, NativeGroundInterval, NativeGroundLedger,
+    NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer, NativeGroundLitter,
+    NativeGroundMassTemperatureSeed, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
+    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
+    NativeGroundMaterialTransferReceipt, NativeGroundNumericalProfile, NativeGroundParameters,
+    NativeGroundReceipt, NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed,
     NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState, NativeGroundStepTrace,
     advance_native_ground, advance_native_ground_with_profile,
     project_native_ground_mass_temperature_seed, project_native_ground_seed,

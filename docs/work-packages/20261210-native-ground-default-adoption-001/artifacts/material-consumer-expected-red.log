@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-material-20261210
+  scratch: /tmp/openwepp-roger-cutover-material-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0433]: cannot find `NativeGroundLiquidTransfer` in `openwepp_hillslope_orchestrator`
+   --> crates/openwepp-runner/src/native_ground.rs:293:66
+    |
+293 |                 transfers: vec![openwepp_hillslope_orchestrator::NativeGroundLiquidTransfer::ExternalIngress {
+    |                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `NativeGroundLiquidTransfer` in `openwepp_hillslope_orchestrator`
+
+error[E0433]: cannot find `NativeGroundLiquidCaloricModel` in `openwepp_hillslope_orchestrator`
+   --> crates/openwepp-runner/src/native_ground.rs:299:69
+    |
+299 |                     caloric_model: openwepp_hillslope_orchestrator::NativeGroundLiquidCaloricModel::V1,
+    |                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ could not find `NativeGroundLiquidCaloricModel` in `openwepp_hillslope_orchestrator`
+
+error[E0422]: cannot find struct, variant or union type `NativeGroundMaterialEvent` in crate `openwepp_hillslope_orchestrator`
+   --> crates/openwepp-runner/src/native_ground.rs:288:71
+    |
+288 |             .consume_material_event(&openwepp_hillslope_orchestrator::NativeGroundMaterialEvent {
+    |                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+   ::: crates/openwepp-hillslope-orchestrator/src/native_ground.rs:456:1
+    |
+456 | pub struct NativeGroundInterval {
+    | ------------------------------- similarly named struct `NativeGroundInterval` defined here
+    |
+help: a struct with a similar name exists
+    |
+288 -             .consume_material_event(&openwepp_hillslope_orchestrator::NativeGroundMaterialEvent {
+288 +             .consume_material_event(&openwepp_hillslope_orchestrator::NativeGroundInterval {
+    |
+
+error[E0599]: no method named `consume_material_event` found for struct `openwepp_hillslope_orchestrator::NativeGroundConsumer` in the current scope
+   --> crates/openwepp-runner/src/native_ground.rs:288:14
+    |
+287 |           let report = consumer
+    |  ______________________-
+288 | |             .consume_material_event(&openwepp_hillslope_orchestrator::NativeGroundMaterialEvent {
+    | |             -^^^^^^^^^^^^^^^^^^^^^^ method not found in `openwepp_hillslope_orchestrator::NativeGroundConsumer`
+    | |_____________|
+    |
+
+Some errors have detailed explanations: E0422, E0433, E0599.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `openwepp-runner` (lib test) due to 4 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

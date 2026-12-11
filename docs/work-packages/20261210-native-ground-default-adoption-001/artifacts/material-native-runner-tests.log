@@ -1,0 +1,99 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-material-completion-20261210
+  scratch: /tmp/openwepp-roger-cutover-material-completion-20261210
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/openwepp_runner-3ae006630bd3c314)
+
+running 10 tests
+test native_ground::tests::constructor_rejects_invalid_caloric_seed ... ok
+test native_ground::tests::profile_constructor_rejects_looser_than_practical_admission ... ok
+test native_ground::tests::negative_matrix_capacity_without_receiver_is_atomic ... ok
+test native_ground::tests::replay_gap_and_provider_changes_are_rejected_without_mutation ... ok
+test native_ground::tests::batch_failure_rolls_back_state_identity_and_replay_history ... ok
+test native_ground::tests::material_event_external_ingress_uses_supplied_enthalpy_and_preserves_thermal_cursor ... ok
+test native_ground::tests::committed_state_persists_across_contiguous_requests ... ok
+test native_ground::tests::negative_matrix_atomic_batches_discard_state_lineage_and_traces ... ok
+test native_ground::tests::material_events_reject_incoming_financed_overdraw_and_rollback_late_failures ... ok
+test native_ground::tests::material_events_report_warm_cold_internal_external_and_uncancelled_closure ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 211 filtered out; finished in 0.02s
+
+     Running unittests src/bin/open_wepp_runner.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/open_wepp_runner-aa16d0917ae80335)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running unittests src/bin/openwepp-cli-hill.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/openwepp_cli_hill-7f7ef68f3036bab0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running unittests src/bin/openwepp-cli-totalwatsed3.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/openwepp_cli_totalwatsed3-def4595c721ee575)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/openwepp-cli-watershed.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/openwepp_cli_watershed-5e5bf0f226f6f0b1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running unittests src/bin/openwepp-snowbench.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/openwepp_snowbench-17a751746e3dcd0b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/mt3_hbp_hourly_consumer_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/mt3_hbp_hourly_consumer_contract-6cae52ec977b8cab)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+     Running tests/simimpl04_runner_kernel_execution_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/simimpl04_runner_kernel_execution_contract-66304fb78789247b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/simimpl04_wb13_publication_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/simimpl04_wb13_publication_contract-427acf111471bbe7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/simimpl04_wepp_ui_mode_closure_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/simimpl04_wepp_ui_mode_closure_contract-dbf5023b0e2bec22)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/snowbench_error_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/snowbench_error_contract-e2a3c593be7ba1f3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/totalwatsed3_cli_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/totalwatsed3_cli_contract-7d290e4cd2ec2243)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+     Running tests/watershed_cli_behavior_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/watershed_cli_behavior_contract-65220bffba09bdf2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.00s
+
+     Running tests/wshedw10_chaninp_absent_default_contract.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/wshedw10_chaninp_absent_default_contract-c0a373b626a7cfef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+

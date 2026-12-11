@@ -1,0 +1,92 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-material-completion-20261210
+  scratch: /tmp/openwepp-roger-cutover-material-completion-20261210
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-watershed-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-orchestrator)
+    Checking openwepp-watershed-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-watershed-output)
+error: this function has too many lines (331/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:344:5
+    |
+344 | /     pub fn consume_material_event(
+345 | |         &mut self,
+346 | |         event: &NativeGroundMaterialEvent,
+347 | |     ) -> Result<NativeGroundMaterialEventReport, NativeGroundError> {
+    | |___________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: the loop variable `i` is used to index `dm`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:508:18
+    |
+508 |         for i in 0..n {
+    |                  ^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_range_loop
+    = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and enumerate()
+    |
+508 -         for i in 0..n {
+508 +         for (i, <item>) in dm.iter().enumerate().take(n) {
+    |
+
+error: redundant closure
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:610:52
+    |
+610 |             .filter_map(|r| r.donor_debit_mass.map(|x| x.as_kg_m2()))
+    |                                                    ^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaMass::as_kg_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+    = note: `-D clippy::redundant-closure-for-method-calls` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_closure_for_method_calls)]`
+
+error: redundant closure
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:614:56
+    |
+614 |             .filter_map(|r| r.receiver_credit_mass.map(|x| x.as_kg_m2()))
+    |                                                        ^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaMass::as_kg_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: redundant closure
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:618:56
+    |
+618 |             .filter_map(|r| r.donor_debit_enthalpy.map(|x| x.as_j_m2()))
+    |                                                        ^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaEnergy::as_j_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: redundant closure
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:622:60
+    |
+622 |             .filter_map(|r| r.receiver_credit_enthalpy.map(|x| x.as_j_m2()))
+    |                                                            ^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaEnergy::as_j_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: this function has too many arguments (8/7)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:789:1
+    |
+789 | / fn material_closure(
+790 | |     liquid_mass_residual: f64,
+791 | |     ice_mass_residual: f64,
+792 | |     total_mass_residual: f64,
+...   |
+797 | |     energy_operands: &[f64],
+798 | | ) -> NativeGroundMaterialClosure {
+    | |________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_arguments
+    = note: `-D clippy::too-many-arguments` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_arguments)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 7 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 7 previous errors

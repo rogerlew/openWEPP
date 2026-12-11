@@ -1,0 +1,70 @@
+{
+  "accumulation_protocol": {
+    "arbitrary_exponential_subdivision": {
+      "difference_from_continuous": 1.1102230246251565e-16,
+      "f": 0.7240904191214184,
+      "parts_kg_m2": [
+        0.17,
+        2.83,
+        0.04,
+        6.96
+      ],
+      "sum_kg_m2": 10.0
+    },
+    "continuous_exponential": 0.7240904191214182,
+    "finite_tanh": [
+      {
+        "difference_from_continuous": 0.09710519784540539,
+        "f": 0.8211956169668236,
+        "partitions": 1
+      },
+      {
+        "difference_from_continuous": 0.05892111649304188,
+        "f": 0.7830115356144601,
+        "partitions": 2
+      },
+      {
+        "difference_from_continuous": 0.008483410297271066,
+        "f": 0.7325738294186893,
+        "partitions": 16
+      },
+      {
+        "difference_from_continuous": 0.00013468856800280538,
+        "f": 0.724225107689421,
+        "partitions": 1024
+      }
+    ],
+    "inputs": {
+      "accumulation_kg_m2": 10.0,
+      "f0": 0.25,
+      "k_m2_kg": 0.1
+    }
+  },
+  "covered_only_deposition_diagnostic": {
+    "f_new": 0.7310585786300049,
+    "geometric_area_delta": 0.2310585786300049,
+    "inputs": {
+      "d_kg_m2_covered_s": 0.1,
+      "f0": 0.5,
+      "k_m2_kg": 0.1,
+      "seconds": 100.0
+    },
+    "interpretation": "geometric footprint grows despite no declared spreading or exposed-tile deposition",
+    "rule": "df_dt = k*d*f*(1-f)"
+  },
+  "fixed_footprint_correction_diagnostic": {
+    "Snew": 20.0,
+    "Wmax_new": 40.0,
+    "arbitrary_diagnostic_inputs": {
+      "S": 10.0,
+      "Wmax": 20.0
+    },
+    "cover_fixed": 0.5,
+    "ratio_after": 0.5,
+    "ratio_before": 0.5,
+    "scale": 2.0,
+    "status": "proposed_not_adopted",
+    "zero_S_rule": "no covered-snow deposition; exposed deposition remains litter-owned"
+  },
+  "scope": "prospective arithmetic witness only; no calibration, default, or production claim"
+}

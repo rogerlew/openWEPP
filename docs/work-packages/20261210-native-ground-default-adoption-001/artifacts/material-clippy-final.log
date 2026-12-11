@@ -1,0 +1,8 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/b877de24c89be92909c419121c7e930281eaec59b0b431601db8d41886acb8f3.sqlite' is busy
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-clippy-final-20261210
+  scratch: /tmp/openwepp-roger-cutover-clippy-final-20261210
+  cache:   /workdir/.cache/openwepp
+    Blocking waiting for file lock on build directory
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.48s

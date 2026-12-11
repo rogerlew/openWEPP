@@ -1,0 +1,6 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/4618739197dace72230b0223f6079ab73925f29c3f49863c7025bf38c09ae2e8.sqlite' is busy
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-clippy-terminal-20261210
+  scratch: /tmp/openwepp-roger-cutover-clippy-terminal-20261210
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s

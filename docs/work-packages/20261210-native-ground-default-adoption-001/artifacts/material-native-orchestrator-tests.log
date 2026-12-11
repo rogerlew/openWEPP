@@ -1,0 +1,40 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-material-completion-20261210
+  scratch: /tmp/openwepp-roger-cutover-material-completion-20261210
+  cache:   /workdir/.cache/openwepp
+    Blocking waiting for file lock on artifact directory
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.63s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/final-authority/debug/deps/openwepp_hillslope_orchestrator-3f1d16122d5c94cb)
+
+running 28 tests
+test native_ground::tests::cold_three_layer_inverse_requires_width_and_residual ... ok
+test native_ground::tests::equal_temperature_conduction_is_zero ... ok
+test native_ground::tests::aggregate_face_and_soil_mass_poison_are_rejected ... ok
+test native_ground::tests::extreme_finite_flux_input_is_guard_failure_before_support_retries ... ok
+test native_ground::tests::equal_and_opposite_owner_error_is_not_hidden_by_system_total ... ok
+test native_ground::tests::all_layer_cfl_selects_thin_deep_layer ... ok
+test native_ground::tests::empty_dry_litter_undersaturation_has_zero_vapor_exchange ... ok
+test native_ground::tests::finite_dry_first_interval_overshoot_is_thermal_support_before_inversion ... ok
+test native_ground::tests::external_canopy_provenance_is_required_and_uses_real_boundary ... ok
+test native_ground::tests::finite_subnormal_wind_underflow_is_numerical_not_unsupported ... ok
+test native_ground::tests::invalid_pretrial_state_fails_before_mutation ... ok
+test native_ground::tests::later_soil_bound_arithmetic_precedes_early_litter_thermal_support ... ok
+test native_ground::tests::later_soil_bound_arithmetic_precedes_withdrawal_support ... ok
+test native_ground::tests::lte_rejects_soil_phase_difference_when_total_water_and_enthalpy_match ... ok
+test native_ground::tests::material_closure_uses_uncancelled_directional_operands_and_separate_phase_scales ... ok
+test native_ground::tests::mass_temperature_seed_and_phase_projection_use_canonical_calorics ... ok
+test native_ground::tests::mixed_litter_interval_assigns_liquid_then_ice ... ok
+test native_ground::tests::advance_localizes_one_real_melt_start_and_completes_support ... ok
+test native_ground::tests::poisoned_paired_top_face_fails_before_system_cancellation ... ok
+test native_ground::tests::mixed_freezing_vapor_ledger_keeps_opposing_phase_energy_gross ... ok
+test native_ground::tests::outward_thermal_boundary_tendency_is_hard_and_preserves_state ... ok
+test native_ground::tests::localizer_replays_fine_chain_for_equilibrium_and_raw_phase_boundaries ... ok
+test native_ground::tests::simultaneous_soil_crossings_retain_each_layer_identity ... ok
+test native_ground::tests::supersaturation_uses_boundary_temperature_for_donor_enthalpy ... ok
+test native_ground::tests::thermal_support_routes_coarse_fine_and_localization_without_events ... ok
+test native_ground::tests::thermal_support_scans_all_candidates_before_classification ... ok
+test native_ground::tests::zero_start_stationary_dry_ground_has_no_zero_time_event_loop ... ok
+test native_ground::tests::protocol_dry_first_interval_completes_with_trace_equivalence ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 570 filtered out; finished in 0.01s
+

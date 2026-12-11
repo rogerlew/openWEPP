@@ -1,0 +1,4 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-fmt-terminal-20261210
+  scratch: /tmp/openwepp-roger-cutover-fmt-terminal-20261210
+  cache:   /workdir/.cache/openwepp

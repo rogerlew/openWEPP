@@ -1,211 +1,20 @@
-//! Public, default-off owner for the SC-NATIVEGROUND-001 column.
+//! Compatibility reexports for the SC-NATIVEGROUND-001 transaction owner.
 
-use std::collections::BTreeSet;
-
-use openwepp_hillslope_orchestrator::{
-    NativeGroundBoundary, NativeGroundError, NativeGroundForcing, NativeGroundInterval,
-    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundReceipt, NativeGroundState,
-    NativeGroundStepTrace, advance_native_ground_with_profile,
+pub use openwepp_hillslope_orchestrator::{
+    NativeGroundConsumer, NativeGroundIdentity, NativeGroundLiquidCaloricModel,
+    NativeGroundLiquidTransfer, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
+    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
+    NativeGroundMaterialTransferReceipt, NativeGroundRunReport, NativeGroundRunRequest,
 };
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct NativeGroundIdentity {
-    pub interval_id: u64,
-    pub provider_id: String,
-    pub area_id: String,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct NativeGroundRunRequest {
-    pub interval: NativeGroundInterval,
-    /// Absolute support start, in seconds on the caller's interval clock.
-    pub start_time_s: f64,
-    pub duration_s: f64,
-    pub forcing: NativeGroundForcing,
-    pub boundary: NativeGroundBoundary,
-    pub trace: bool,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct NativeGroundRunReport {
-    pub receipt: NativeGroundReceipt,
-    pub poststate: NativeGroundState,
-    pub trace: Vec<NativeGroundStepTrace>,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct NativeGroundConsumer {
-    parameters: NativeGroundParameters,
-    profile: NativeGroundNumericalProfile,
-    state: NativeGroundState,
-    binding: Option<NativeGroundBinding>,
-    last: Option<NativeGroundIdentity>,
-    last_end_time_s: Option<f64>,
-    consumed_interval_ids: BTreeSet<u64>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct NativeGroundBinding {
-    provider_id: String,
-    area_id: String,
-}
-
-#[allow(clippy::float_cmp)] // The next request must reproduce the committed binary endpoint exactly.
-fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
-    start_time_s == prior_end_time_s
-}
-
-impl NativeGroundConsumer {
-    /// Constructs a consumer only from a fully valid persistent native column.
-    pub fn new(
-        parameters: NativeGroundParameters,
-        state: NativeGroundState,
-    ) -> Result<Self, NativeGroundError> {
-        Self::new_with_profile(parameters, state, NativeGroundNumericalProfile::practical())
-    }
-
-    /// Constructs a consumer using a profile that can only tighten V1 admission.
-    pub fn new_with_profile(
-        parameters: NativeGroundParameters,
-        state: NativeGroundState,
-        profile: NativeGroundNumericalProfile,
-    ) -> Result<Self, NativeGroundError> {
-        state.validate(&parameters)?;
-        profile.validate_tightening()?;
-        Ok(Self {
-            parameters,
-            profile,
-            state,
-            binding: None,
-            last: None,
-            last_end_time_s: None,
-            consumed_interval_ids: BTreeSet::new(),
-        })
-    }
-    #[must_use]
-    pub fn state(&self) -> &NativeGroundState {
-        &self.state
-    }
-    #[must_use]
-    pub fn last_identity(&self) -> Option<&NativeGroundIdentity> {
-        self.last.as_ref()
-    }
-    pub fn consume(
-        &mut self,
-        request: &NativeGroundRunRequest,
-    ) -> Result<NativeGroundRunReport, NativeGroundError> {
-        let mut reports = self.consume_batch(std::slice::from_ref(request))?;
-        reports
-            .pop()
-            .ok_or(NativeGroundError::Invalid("empty native-ground batch"))
-    }
-
-    /// Atomically consumes a contiguous interval batch.
-    ///
-    /// On failure the persistent column, provider/area binding, replay history,
-    /// time cursor, and returned reports are all discarded.  Replay tracking is a
-    /// `BTreeSet`, so admission is logarithmic in retained interval count and does
-    /// not clone historical records per interval.
-    pub fn consume_batch(
-        &mut self,
-        requests: &[NativeGroundRunRequest],
-    ) -> Result<Vec<NativeGroundRunReport>, NativeGroundError> {
-        if requests.is_empty() {
-            return Ok(Vec::new());
-        }
-        let original_state = self.state.clone();
-        let original_binding = self.binding.clone();
-        let original_last = self.last.clone();
-        let original_end = self.last_end_time_s;
-        let mut inserted_ids = Vec::with_capacity(requests.len());
-        let mut reports = Vec::with_capacity(requests.len());
-        for request in requests {
-            match self.consume_staged(request, &mut inserted_ids) {
-                Ok(report) => reports.push(report),
-                Err(error) => {
-                    self.state = original_state;
-                    self.binding = original_binding;
-                    self.last = original_last;
-                    self.last_end_time_s = original_end;
-                    for id in inserted_ids {
-                        self.consumed_interval_ids.remove(&id);
-                    }
-                    return Err(error);
-                }
-            }
-        }
-        Ok(reports)
-    }
-
-    fn consume_staged(
-        &mut self,
-        request: &NativeGroundRunRequest,
-        inserted_ids: &mut Vec<u64>,
-    ) -> Result<NativeGroundRunReport, NativeGroundError> {
-        let id = NativeGroundIdentity {
-            interval_id: request.interval.interval_id,
-            provider_id: request.interval.provider_id.clone(),
-            area_id: request.interval.area_id.clone(),
-        };
-        if !request.start_time_s.is_finite() || request.start_time_s < 0.0 {
-            return Err(NativeGroundError::Invalid("interval start time"));
-        }
-        if self
-            .last_end_time_s
-            .is_some_and(|end| !strictly_contiguous(request.start_time_s, end))
-        {
-            return Err(NativeGroundError::Invalid("noncontiguous interval support"));
-        }
-        if self.consumed_interval_ids.contains(&id.interval_id) {
-            return Err(NativeGroundError::Invalid("replayed interval lineage"));
-        }
-        let requested_binding = NativeGroundBinding {
-            provider_id: id.provider_id.clone(),
-            area_id: id.area_id.clone(),
-        };
-        if self
-            .binding
-            .as_ref()
-            .is_some_and(|binding| binding != &requested_binding)
-        {
-            return Err(NativeGroundError::Invalid(
-                "immutable provider/area binding",
-            ));
-        }
-        if request.boundary.provider_id != id.provider_id || request.boundary.area_id != id.area_id
-        {
-            return Err(NativeGroundError::Invalid("boundary interval lineage"));
-        }
-        let mut trace = Vec::new();
-        let receipt = advance_native_ground_with_profile(
-            &mut self.state,
-            &self.parameters,
-            &request.boundary,
-            &request.forcing,
-            &request.interval,
-            request.duration_s,
-            self.profile,
-            if request.trace {
-                Some(&mut trace)
-            } else {
-                None
-            },
-        )?;
-        let end_time_s = request.start_time_s + request.duration_s;
-        if !end_time_s.is_finite() {
-            return Err(NativeGroundError::Invalid("interval end time"));
-        }
-        self.binding = Some(requested_binding);
-        self.last_end_time_s = Some(end_time_s);
-        self.consumed_interval_ids.insert(id.interval_id);
-        inserted_ids.push(id.interval_id);
-        self.last = Some(id);
-        Ok(NativeGroundRunReport {
-            receipt,
-            poststate: self.state.clone(),
-            trace,
-        })
-    }
-}
+#[cfg(test)]
+use openwepp_hillslope_orchestrator::{
+    NativeGroundBoundary, NativeGroundError, NativeGroundForcing, NativeGroundInterval,
+    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundState,
+};
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)] // Exact packet/cursor identities are contract vectors.
 mod tests {
     use super::*;
     use openwepp_hillslope_orchestrator::{NativeGroundSeed, project_native_ground_seed};
@@ -277,6 +86,85 @@ mod tests {
             },
             trace: false,
         }
+    }
+
+    fn material_event(
+        event_id: u64,
+        time_s: f64,
+        transfers: Vec<NativeGroundLiquidTransfer>,
+    ) -> NativeGroundMaterialEvent {
+        NativeGroundMaterialEvent {
+            event_id,
+            provider_id: "provider-a".into(),
+            area_id: "area-a".into(),
+            time_s,
+            transfers,
+        }
+    }
+
+    fn ingress(layer: usize, mass_kg_m2: f64, donor_k: f64) -> NativeGroundLiquidTransfer {
+        let mass = AreaMass::try_new(mass_kg_m2).expect("mass");
+        let donor_temperature = TemperatureKelvin::try_new(donor_k).expect("temperature");
+        NativeGroundLiquidTransfer::ExternalIngress {
+            donor_lineage: "external-liquid-source".into(),
+            receiver_layer: layer,
+            mass,
+            enthalpy: AreaEnergy::try_new(mass_kg_m2 * (333_600.0 + 4218.0 * (donor_k - 273.15)))
+                .expect("enthalpy"),
+            donor_temperature,
+            caloric_model: NativeGroundLiquidCaloricModel::V1,
+        }
+    }
+
+    fn two_layer_consumer() -> NativeGroundConsumer {
+        use openwepp_hillslope_orchestrator::{
+            NativeGroundMassTemperatureSeed, project_native_ground_mass_temperature_seed,
+        };
+        let mut params = parameters();
+        params.soil_depth_m = vec![0.1, 0.2];
+        params.soil_porosity = vec![0.45; 2];
+        params.soil_solid_heat_capacity_j_m3_k = vec![2.0e6; 2];
+        params.soil_suction_m = vec![0.2; 2];
+        params.soil_b = vec![4.0; 2];
+        params.soil_solid_k_w_m_k = vec![2.5; 2];
+        params.soil_dry_k_w_m_k = vec![0.2; 2];
+        let seed = project_native_ground_mass_temperature_seed(
+            &params,
+            &NativeGroundMassTemperatureSeed {
+                litter_total_water: AreaMass::try_new(0.0).expect("mass"),
+                litter_temperature: TemperatureKelvin::try_new(273.15).expect("temperature"),
+                litter_liquid_fraction_at_freezing: Some(0.0),
+                soil_total_water: vec![
+                    AreaMass::try_new(20.0).expect("mass"),
+                    AreaMass::try_new(40.0).expect("mass"),
+                ],
+                soil_temperature: vec![
+                    TemperatureKelvin::try_new(280.0).expect("temperature"),
+                    TemperatureKelvin::try_new(265.0).expect("temperature"),
+                ],
+            },
+        )
+        .expect("seed");
+        NativeGroundConsumer::new(params, seed).expect("consumer")
+    }
+
+    fn frozen_consumer() -> NativeGroundConsumer {
+        use openwepp_hillslope_orchestrator::{
+            NativeGroundMassTemperatureSeed, project_native_ground_mass_temperature_seed,
+        };
+        let params = parameters();
+        let seed = project_native_ground_mass_temperature_seed(
+            &params,
+            &NativeGroundMassTemperatureSeed {
+                litter_total_water: AreaMass::try_new(0.0).expect("mass"),
+                litter_temperature: TemperatureKelvin::try_new(250.0).expect("temperature"),
+                litter_liquid_fraction_at_freezing: None,
+                soil_total_water: vec![AreaMass::try_new(40.0).expect("mass")],
+                soil_temperature: vec![TemperatureKelvin::try_new(250.0).expect("temperature")],
+            },
+        )
+        .expect("frozen seed");
+        NativeGroundConsumer::new(params, seed).expect("frozen consumer")
     }
     #[test]
     fn constructor_rejects_invalid_caloric_seed() {
@@ -466,5 +354,261 @@ mod tests {
         let error = consumer.consume(&call).expect_err("receiverless overflow");
         assert_eq!(error.code(), "NG-E-003");
         assert_eq!(consumer, before);
+    }
+
+    #[test]
+    fn material_event_external_ingress_uses_supplied_enthalpy_and_preserves_thermal_cursor() {
+        let mut consumer = NativeGroundConsumer::new(parameters(), state()).expect("consumer");
+        consumer.consume(&request(1, 0.0)).expect("thermal cursor");
+        let pre = consumer.state().clone();
+        let donor_temperature = TemperatureKelvin::try_new(280.0).expect("temperature");
+        let mass = AreaMass::try_new(0.5).expect("mass");
+        let enthalpy = AreaEnergy::try_new(
+            mass.as_kg_m2() * (333_600.0 + 4218.0 * (donor_temperature.as_kelvin() - 273.15)),
+        )
+        .expect("enthalpy");
+        let report = consumer
+            .consume_material_event(&openwepp_hillslope_orchestrator::NativeGroundMaterialEvent {
+                event_id: 2,
+                provider_id: "provider-a".into(),
+                area_id: "area-a".into(),
+                time_s: 1.0,
+                transfers: vec![openwepp_hillslope_orchestrator::NativeGroundLiquidTransfer::ExternalIngress {
+                    donor_lineage: "soil-event-source".into(),
+                    receiver_layer: 0,
+                    mass,
+                    enthalpy,
+                    donor_temperature,
+                    caloric_model: openwepp_hillslope_orchestrator::NativeGroundLiquidCaloricModel::V1,
+                }],
+            })
+            .expect("material event");
+        assert_eq!(report.poststate.litter, pre.litter);
+        assert_eq!(report.transfers[0].enthalpy, enthalpy);
+        assert_eq!(
+            report.poststate.soil[0].total_water.as_kg_m2(),
+            pre.soil[0].total_water.as_kg_m2() + mass.as_kg_m2()
+        );
+        consumer
+            .consume(&request(3, 1.0))
+            .expect("next thermal interval");
+    }
+
+    #[test]
+    fn material_events_report_warm_cold_internal_external_and_uncancelled_closure() {
+        let mut consumer = two_layer_consumer();
+        consumer.consume(&request(1, 0.0)).expect("thermal cursor");
+        let warm = consumer
+            .consume_material_event(&material_event(2, 1.0, vec![ingress(0, 0.25, 280.0)]))
+            .expect("warm ingress");
+        let cold = consumer
+            .consume_material_event(&material_event(3, 1.0, vec![ingress(1, 0.25, 260.0)]))
+            .expect("cold ingress");
+        let internal = consumer
+            .consume_material_event(&material_event(
+                4,
+                1.0,
+                vec![NativeGroundLiquidTransfer::Internal {
+                    donor_layer: 0,
+                    receiver_layer: 1,
+                    donor_lineage: "soil-0".into(),
+                    receiver_lineage: "soil-1".into(),
+                    mass: AreaMass::try_new(0.1).expect("mass"),
+                }],
+            ))
+            .expect("internal transfer");
+        let external = consumer
+            .consume_material_event(&material_event(
+                5,
+                1.0,
+                vec![NativeGroundLiquidTransfer::ExternalEgress {
+                    donor_layer: 1,
+                    donor_lineage: "soil-1".into(),
+                    receiver_lineage: "downstream-receiver".into(),
+                    mass: AreaMass::try_new(0.1).expect("mass"),
+                }],
+            ))
+            .expect("external egress");
+        assert_eq!(warm.event.time_s, 1.0);
+        assert_eq!(
+            warm.transfers[0].enthalpy.as_j_m2(),
+            0.25 * (333_600.0 + 4218.0 * (280.0 - 273.15))
+        );
+        assert_eq!(cold.transfers[0].donor_temperature.as_kelvin(), 260.0);
+        assert!(internal.transfers[0].donor_debit_mass.is_some());
+        assert!(internal.transfers[0].receiver_credit_enthalpy.is_some());
+        assert!(external.transfers[0].receiver_credit_mass.is_none());
+        let internal_h = 0.1
+            * (333_600.0 + 4218.0 * (internal.prestate.soil[0].temperature.as_kelvin() - 273.15));
+        assert_eq!(internal.transfers[0].enthalpy.as_j_m2(), internal_h);
+        assert_eq!(
+            internal.transfers[0]
+                .donor_debit_enthalpy
+                .expect("internal debit")
+                .as_j_m2(),
+            internal.transfers[0]
+                .receiver_credit_enthalpy
+                .expect("internal credit")
+                .as_j_m2()
+        );
+        let egress_h = 0.1
+            * (333_600.0 + 4218.0 * (external.prestate.soil[1].temperature.as_kelvin() - 273.15));
+        assert_eq!(external.transfers[0].enthalpy.as_j_m2(), egress_h);
+        for report in [&warm, &cold, &internal, &external] {
+            for closure in &report.closures {
+                assert!(closure.liquid_mass_residual.abs() <= closure.liquid_mass_tolerance);
+                assert!(closure.ice_mass_residual.abs() <= closure.ice_mass_tolerance);
+                assert!(closure.total_mass_residual.abs() <= closure.total_mass_tolerance);
+                assert!(closure.energy_residual.abs() <= closure.energy_tolerance);
+            }
+        }
+        let mut next = request(6, 1.0);
+        next.trace = true;
+        let next_report = consumer.consume(&next).expect("next thermal interval");
+        assert_eq!(
+            next_report.trace.first().expect("trace").pre,
+            external.poststate
+        );
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // One atomic rollback matrix retains all required guards together.
+    fn material_events_reject_incoming_financed_overdraw_and_rollback_late_failures() {
+        let mut unbound = two_layer_consumer();
+        assert!(
+            unbound
+                .consume_material_event(&material_event(9, 0.0, vec![ingress(0, 0.1, 280.0)]))
+                .is_err(),
+            "event cannot establish a cursor or binding"
+        );
+        let mut consumer = two_layer_consumer();
+        consumer.consume(&request(1, 0.0)).expect("thermal cursor");
+        let before = consumer.clone();
+        let error = consumer
+            .consume_material_event(&material_event(
+                2,
+                1.0,
+                vec![
+                    ingress(0, 1.0, 280.0),
+                    NativeGroundLiquidTransfer::ExternalEgress {
+                        donor_layer: 0,
+                        donor_lineage: "soil-0".into(),
+                        receiver_lineage: "receiver".into(),
+                        mass: AreaMass::try_new(20.5).expect("mass"),
+                    },
+                ],
+            ))
+            .expect_err("incoming mass cannot finance donor overdraw");
+        assert_eq!(error.code(), "NG-E-001");
+        assert_eq!(consumer, before);
+        assert!(
+            consumer
+                .consume_material_event(&material_event(
+                    2,
+                    1.0,
+                    vec![NativeGroundLiquidTransfer::ExternalEgress {
+                        donor_layer: 1,
+                        donor_lineage: "cold-soil".into(),
+                        receiver_lineage: "receiver".into(),
+                        mass: AreaMass::try_new(20.0).expect("mass")
+                    }]
+                ))
+                .is_err()
+        );
+        assert_eq!(
+            consumer, before,
+            "cold donor bound is liquid rather than total water"
+        );
+        let mut bad_packet = ingress(0, 0.1, 280.0);
+        if let NativeGroundLiquidTransfer::ExternalIngress { enthalpy, .. } = &mut bad_packet {
+            *enthalpy = AreaEnergy::try_new(0.0).expect("enthalpy");
+        }
+        assert!(
+            consumer
+                .consume_material_event(&material_event(2, 1.0, vec![bad_packet]))
+                .is_err()
+        );
+        assert_eq!(consumer, before, "packet enthalpy mismatch rolls back");
+        let mut bad_temperature = ingress(0, 0.1, 280.0);
+        if let NativeGroundLiquidTransfer::ExternalIngress {
+            donor_temperature, ..
+        } = &mut bad_temperature
+        {
+            *donor_temperature = TemperatureKelvin::try_new(321.0).expect("temperature");
+        }
+        assert!(
+            consumer
+                .consume_material_event(&material_event(2, 1.0, vec![bad_temperature]))
+                .is_err()
+        );
+        assert_eq!(consumer, before, "donor temperature domain rolls back");
+        let pore_before = consumer.clone();
+        assert!(
+            consumer
+                .consume_material_event(&material_event(2, 1.0, vec![ingress(0, 30.0, 280.0)]))
+                .is_err()
+        );
+        assert_eq!(
+            consumer, pore_before,
+            "late pore validation rolls back replay and state"
+        );
+        let accepted = consumer
+            .consume_material_event(&material_event(0, 1.0, vec![ingress(0, 0.1, 280.0)]))
+            .expect("opaque zero event ID is valid");
+        assert_eq!(accepted.event.event_id, 0);
+        let after = consumer.clone();
+        let mut wrong_binding = material_event(7, 1.0, vec![ingress(0, 0.1, 280.0)]);
+        wrong_binding.provider_id = "other-provider".into();
+        assert!(consumer.consume_material_event(&wrong_binding).is_err());
+        assert_eq!(consumer, after, "binding failure rolls back completely");
+        let mut wrong_area = material_event(7, 1.0, vec![ingress(0, 0.1, 280.0)]);
+        wrong_area.area_id = "other-area".into();
+        assert!(consumer.consume_material_event(&wrong_area).is_err());
+        assert_eq!(consumer, after);
+        assert!(
+            consumer
+                .consume_material_event(&material_event(7, 0.0, vec![ingress(0, 0.1, 280.0)]))
+                .is_err()
+        );
+        assert_eq!(consumer, after, "stale event timestamp rolls back");
+        assert!(consumer.consume_material_event(&accepted.event).is_err());
+        assert_eq!(consumer, after, "duplicate event does not mutate");
+        assert!(
+            consumer.consume(&request(0, 1.0)).is_err(),
+            "thermal/event IDs share replay namespace"
+        );
+        assert_eq!(consumer, after);
+    }
+
+    #[test]
+    fn frozen_liquid_egress_inversion_failure_rolls_back_and_releases_event_id() {
+        let mut consumer = frozen_consumer();
+        let mut cursor = request(1, 0.0);
+        cursor.forcing.boundary_temperature =
+            TemperatureKelvin::try_new(250.0).expect("temperature");
+        cursor.forcing.lw_down_w_m2 = 5.670_374_419e-8 * 250.0_f64.powi(4);
+        consumer.consume(&cursor).expect("equilibrium cursor");
+        let before = consumer.clone();
+        let event = material_event(
+            2,
+            1.0,
+            vec![NativeGroundLiquidTransfer::ExternalEgress {
+                donor_layer: 0,
+                donor_lineage: "frozen-soil".into(),
+                receiver_lineage: "receiver".into(),
+                mass: AreaMass::try_new(0.1).expect("mass"),
+            }],
+        );
+        let error = consumer
+            .consume_material_event(&event)
+            .expect_err("lower-bound inversion");
+        assert_eq!(error.code(), "NG-E-004");
+        assert_eq!(
+            consumer, before,
+            "inversion failure rolls back all event custody"
+        );
+        consumer
+            .consume_material_event(&material_event(2, 1.0, vec![ingress(0, 0.1, 280.0)]))
+            .expect("failed event ID remains available");
     }
 }

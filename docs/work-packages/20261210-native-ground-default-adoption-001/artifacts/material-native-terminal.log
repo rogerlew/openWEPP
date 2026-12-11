@@ -1,0 +1,13 @@
+error (ignored): SQLite database '/home/roger/.cache/nix/eval-cache-v6/4618739197dace72230b0223f6079ab73925f29c3f49863c7025bf38c09ae2e8.sqlite' is busy
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/cutover-focused-terminal-20261210
+  scratch: /tmp/openwepp-roger-cutover-focused-terminal-20261210
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.31s
+────────────
+ Nextest run ID 90a8b3c1-5cb7-4358-b2f2-7bc252c1e3ba with nextest profile: affected
+    Starting 39 tests across 15 binaries (867 tests skipped)
+────────────
+     Summary [   0.021s] 39 tests run: 39 passed, 867 skipped

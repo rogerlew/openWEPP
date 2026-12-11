@@ -49,7 +49,10 @@ pub use hillslope::{
 };
 pub use launch::{build_hillslope_argv, launch_hillslope};
 pub use native_ground::{
-    NativeGroundConsumer, NativeGroundIdentity, NativeGroundRunReport, NativeGroundRunRequest,
+    NativeGroundConsumer, NativeGroundIdentity, NativeGroundLiquidCaloricModel,
+    NativeGroundLiquidTransfer, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
+    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
+    NativeGroundMaterialTransferReceipt, NativeGroundRunReport, NativeGroundRunRequest,
 };
 pub use policy::SidecarPolicy;
 pub use release::{

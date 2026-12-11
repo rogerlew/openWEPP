@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 7
+contract_version: 8
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -125,7 +125,9 @@ its inversion residual/closure tolerance or fail NG-E-001; never silently repair
 
 Reject terminal packet, positive/resolved snow, rain, unsupported
 overflow/capillary/soil evaporation/infiltration/runoff; otherwise evaluate
-`snow_free_native_ground`. Soil hydrology-layer M is fixed absent future receipt.
+`snow_free_native_ground`. Soil hydrology-layer M is fixed during atmospheric advances; the separately
+timestamped soil liquid material-event coupling below changes M only through
+paired receipts.
 Actual, never prescribed-net-heat components are `Q_SW=sum_b[(1-alpha_l,b)SW_l,b]`,
 `Q_LW=epsilon_l(LW_down-sigma*T_l^4)`,
 `H_sens=P/(287.05*T_boundary)*1004.64*g_ground*(T_l-T_boundary)`,
@@ -406,6 +408,83 @@ and whole-system checks: mass `1e-9 kg m^-2+1e-8 sum_abs_mass`, energy
 `1e-6 J m^-2+1e-8 sum_abs_energy`. LTE is distinct from these closure guards.
 Failure is NG-E-002 with complete batch rollback.
 
+## Soil liquid material-event coupling (v8)
+
+Status: prospective coupling authority under independent review in
+`20261210-native-ground-default-adoption-001`; not full-model activation.
+Source: conservation (`REF-NG-005`) and SC-SOIL-001 v31 / INV-SOIL-031,
+with the native caloric laws above. This admits a real, timestamped instantaneous
+soil-liquid transfer event in the persistent consumer. It does not authorize
+representing an hour/day integrated continuous flux as an instantaneous event,
+select an operator splitting for continuous hydrology, or remove atmospheric
+rain/snow/terminal guards. Hydrology scheduling and full-model cutover remain
+separate obligations.
+
+At the already committed consumer time cursor, an event supplies a unique
+identity, provider/area binding, timestamp and nonempty ordered list of liquid
+transfers. A thermal interval must first establish the cursor/binding; an event
+cannot guess the initial clock. Event IDs are opaque u64 values, including zero; event and existing thermal
+identities share the replay namespace. The existing nonzero thermal interval-ID
+domain is unchanged. The provider-issued event
+ID immutably identifies the complete ordered transfer payload: a provider must
+not reissue one physical event under a new ID. Events do not advance time. Their state, identity and receipts commit
+atomically; rejected events consume no identity. Multiple events at the same
+cursor require distinct identities and consume the preceding committed state.
+
+A transfer is exactly one of external ingress to a named soil layer, internal
+soil-layer transfer, or soil egress to a named external receiver. Every transfer
+has positive finite mass `m [kg m^-2]`, explicit donor/receiver lineage and the
+same horizontal tile area. Layer indices must exist; self-transfer and empty
+external lineage are invalid. This slice does not admit inter-area rescaling,
+ice transfer, vapor/ET loss, litter drainage or a snow terminal payload.
+
+External ingress carries supplied signed `H [J m^-2]`, donor temperature
+`T_donor [K]` in 250..320 and the explicit native liquid caloric identity
+`NATIVEGROUND_LIQUID_V1` (`h_l=333600+4218*(T_donor-273.15) J kg^-1`).
+Validate H against `m*h_l(T_donor)` with the existing energy closure tolerance,
+but credit the supplied H unchanged. No air-temperature inference or alternate
+caloric-reference conversion is admitted. This is a liquid packet; it need not
+be equilibrium bulk liquid in its donor reservoir (cold soil liquid is allowed).
+
+Internal and outgoing packets compute `H=m*h_l(T_pre,donor)` once from the
+actual event-start donor state; callers cannot override outgoing energy. Retain
+that signed H and actual donor temperature in the receipt. Internal owner debit
+and receiver credit use the identical packet. Sum all outgoing masses per donor
+and require they do not exceed that donor's event-start projected liquid. Incoming
+mass cannot finance an outgoing withdrawal within the same event. All transfers
+use this common prestate, not order-dependent intermediate inversions.
+
+For each layer, set `M'=M+sum(m_in)-sum(m_out)` and
+`H'=H+sum(H_in)-sum(H_out)`, then invert through the existing native constitutive
+law. No atmospheric or conductive time is advanced. Validate pore capacity,
+thermal domain and complete poststate before publishing any mutation. Litter is
+unchanged. Set `W_raw=W_pre+sum(m_in)-sum(m_out)`, and report
+`event_melt=max(W_post-W_raw,0)`, `event_freeze=max(W_raw-W_post,0)` separately.
+These are instantaneous event projection conversions, not reconstructed gross
+continuous phase history. Retain each directional transfer, pre/post state and
+per-layer conversion; neither net totals nor inferred changes replace operands.
+
+Apply INV-NATIVEGROUND-005 uncancelled mass/energy closure tolerances to every
+layer, both phase inventories, internal packet pair and whole column; scale with
+individual pre/post and directional receipt operands. Invalid lineage, domain,
+packet reference, donor overdraw or packet caloric inconsistency is NG-E-001;
+closure failure NG-E-002; inversion failure NG-E-004. The closed typed transfer
+API excludes other transfer kinds; it does not fabricate an unreachable
+unsupported-kind error branch. Atmospheric unsupported regimes retain NG-E-003. Every failure rolls back the entire event, cursor and replay state.
+The following thermal interval must consume the material poststate.
+
+| Binding ID | Requirement / source | Guard / required vector |
+|---|---|---|
+| INV-NATIVEGROUND-006 | SC-SOIL-001 v31 paired liquid transfers use actual donor enthalpy, common prestate and native inversion; no mass-only overwrite. | NG-E-001/002/004; independent warm/cold ingress, internal and external-transfer mass/energy/phase reconstruction |
+| INV-NATIVEGROUND-007 | REF-NG-005 exact-one event at committed time; coupled column, replay and receipt atomicity. | NG-E-001; duplicate/stale/wrong-area event, late transfer/inversion failure rollback, subsequent thermal interval continuity |
+
+Aliases: event `mass` is native soil water (`AreaMass`, kg m^-2); packet
+`enthalpy` is native receipt energy (`AreaEnergy`, J m^-2); `donor_temperature`
+is native temperature (`TemperatureKelvin`, K); event `time_s` is absolute
+caller time in seconds, not a duration; layer indices and identity/lineage are
+nondimensional identifiers. No default forcing, model selector or serialization
+fallback is introduced.
+
 ## Invariants and typed guards
 
 | ID | Requirement | Failure |
@@ -625,6 +704,8 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 
 | `NG-RADAU-ADAPT-EXP-005` | `20261210-native-ground-final-optimization-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-ADAPT-001, INV-NATIVEGROUND-RADAU-ADAPT-002, INV-NATIVEGROUND-RADAU-ADAPT-003` | dual review before implementation; no default activation |
 
+| `NATIVE-GROUND-MATERIAL-V8` | `20261210-native-ground-default-adoption-001` | `prospective` | `flagged-binding-addition` | `INV-NATIVEGROUND-006, INV-NATIVEGROUND-007` | dual review before acceptance; no default activation |
+
 | Date | Version | Change |
 |---|---:|---|
 | 2026-12-08 | 1 | Dual-reviewed bounded native snow-free receiving-ground authority; no default activation. |
@@ -634,6 +715,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | 2026-12-09 | 5 | Bounded disconnected Radau support experiment with fixed Newton globalization, dense-path physical admission, gross conversion diagnostics, and fixed reference matrix; no controller or production authorization. |
 | 2026-12-09 | 6 | Isolated integrated implementation optimization of EXP-003 with unchanged physical and numerical acceptance; historical sources immutable, no default/controller activation. |
 
+| 2026-12-10 | 8 | Prospective persistent-consumer soil liquid material events with paired energy, exact cursor/replay ownership and rollback; atmospheric domain/default unchanged. |
 | 2026-12-10 | 7 | Final isolated adaptive Radau optimization: same-method step doubling, predictor and bounded matrix reuse, piecewise caloric admission, EXP-005-only derivative-hull range certification and transactional chronology; adoption handoff, no default activation. |
 
 ## Amendment record
