@@ -410,8 +410,8 @@ Failure is NG-E-002 with complete batch rollback.
 
 ## Soil liquid material-event coupling (v8)
 
-Status: prospective coupling authority under independent review in
-`20261210-native-ground-default-adoption-001`; not full-model activation.
+Status: active bounded coupling authority, independently reviewed and verified
+in `20261210-native-ground-default-adoption-001`; not full-model activation.
 Source: conservation (`REF-NG-005`) and SC-SOIL-001 v31 / INV-SOIL-031,
 with the native caloric laws above. This admits a real, timestamped instantaneous
 soil-liquid transfer event in the persistent consumer. It does not authorize
@@ -704,7 +704,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 
 | `NG-RADAU-ADAPT-EXP-005` | `20261210-native-ground-final-optimization-001` | `experimental` | `isolated-binding-addition` | `INV-NATIVEGROUND-RADAU-ADAPT-001, INV-NATIVEGROUND-RADAU-ADAPT-002, INV-NATIVEGROUND-RADAU-ADAPT-003` | dual review before implementation; no default activation |
 
-| `NATIVE-GROUND-MATERIAL-V8` | `20261210-native-ground-default-adoption-001` | `prospective` | `flagged-binding-addition` | `INV-NATIVEGROUND-006, INV-NATIVEGROUND-007` | dual review before acceptance; no default activation |
+| `NATIVE-GROUND-MATERIAL-V8` | `20261210-native-ground-default-adoption-001` | `active` | `flagged-binding-addition` | `INV-NATIVEGROUND-006, INV-NATIVEGROUND-007` | dual review before acceptance; no default activation |
 
 | Date | Version | Change |
 |---|---:|---|
@@ -715,7 +715,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | 2026-12-09 | 5 | Bounded disconnected Radau support experiment with fixed Newton globalization, dense-path physical admission, gross conversion diagnostics, and fixed reference matrix; no controller or production authorization. |
 | 2026-12-09 | 6 | Isolated integrated implementation optimization of EXP-003 with unchanged physical and numerical acceptance; historical sources immutable, no default/controller activation. |
 
-| 2026-12-10 | 8 | Prospective persistent-consumer soil liquid material events with paired energy, exact cursor/replay ownership and rollback; atmospheric domain/default unchanged. |
+| 2026-12-10 | 8 | Reviewed persistent-consumer soil liquid material events with paired energy, exact cursor/replay ownership and rollback; atmospheric domain/default unchanged. |
 | 2026-12-10 | 7 | Final isolated adaptive Radau optimization: same-method step doubling, predictor and bounded matrix reuse, piecewise caloric admission, EXP-005-only derivative-hull range certification and transactional chronology; adoption handoff, no default activation. |
 
 ## Amendment record

@@ -14,18 +14,20 @@ Intent: integration and default activation of the retained production V2
 NativeGroundConsumer, preserving native vegetation and snow/energy ownership in
 the intended release, with ecohydrology deferred.
 
-Current disposition: EXECUTING following the owner's explicit instruction to
-implement the cutover requirements. Retained source is main64e15e1fe at this
-continuation. The prior discovery blocker is now the assigned implementation
-objective: persistent state/receipts and authoritative rain/snow coupling before
-actual default activation. No new solver optimization or tolerance sweep.
-Unsupported physical branches remain blocked until their canonical authority and
-contract-derived controls are admitted; independent supported work continues.
+Current disposition: bounded material-transfer increment COMPLETE; overall
+cutover INCOMPLETE / SCIENCE HOLD. Implemented source is main03816e9c6, with
+2585/2585 full-profile tests PASS on that frozen clean commit. The persistent
+consumer now belongs to the orchestrator and accepts conservative soil liquid
+events. Actual lane/day integration and all-weather default activation are not
+implemented. The owner-approved snow-extension development was executed and
+independently reviewed: the proposed deposition rule was rejected, and complete
+cover-history/area-allocation authority remains unresolved. No new optimization
+or tolerance sweep; no unsupported physical branch was activated.
 
 ## What already defaults to the retained implementation
 
-Static: `crates/openwepp-runner/src/native_ground.rs::NativeGroundConsumer::new`
-constructs the retained practical profile and `consume_staged` directly calls
+Static: `crates/openwepp-hillslope-orchestrator/src/native_ground.rs::NativeGroundConsumer::new`
+(now reexported by runner for API compatibility) constructs the retained practical profile and `consume_staged` directly calls
 `advance_native_ground_with_profile`. There is no selectable adaptive EXP005
 implementation in this production API. EXP005 remains a disconnected experiment.
 
@@ -404,8 +406,62 @@ witness uses explicit test-only N20 (not a production default), inverse-derived
 Wmax, tile increment f*d*t=5kg/m², S10→15 and Wmax3496.164409770922→
 5244.246614656383, preserving f=.5. This is unit/algebra evidence only.
 
-Next: freeze this source, run the full profile without edits, collect the exact
-result and same-reviewer QA evidence disposition. Overall cutover remains
+The frozen-source verification planned at this checkpoint is completed below.
+Overall cutover remains
 incomplete: lane/day integration, forcing/schema, continuous hydrology/ET
 receipts, a scientifically admitted snow-cover/thermal/radiation model, and
 real hillslope/watershed/default qualification are not replaced by this API.
+
+### Final bounded increment disposition
+
+Ran: full-workspace nextest profile `full` on clean committed source
+`03816e9c69aa8419ad9827e3a15d1e5e3e70109b`: **2585 PASS, zero failed,
+38 existing profile skips**, 692.145s. Run ID
+`01ea9b0d-f981-45ed-968a-23b90e01d8af`; raw output retained at
+`artifacts/material-full-frozen-03816e9c6.log`. No source edits or test-binary
+rebuilds occurred during this run. The server restarted near its end; the
+original nextest process survived and was observed to complete with this PASS
+summary. Its original tool-session exit code was not recovered, so no fabricated
+exit-code claim is made. The checkout remained clean throughout.
+
+The primary review's sole remaining condition was exact-terminal full-profile
+PASS; QA's remaining conditions were durable terminal focused evidence and the
+frozen-source full PASS. Parent verified those explicit conditions from
+`material-native-terminal.log` (39/39), final format/Clippy exit0 and the full
+summary above. All reviewer-owned code/test fixes had already been verified by
+the same reviewers before restart. No new source fix or substitute review was
+introduced after their approval. The prior failed full attempt remains FAIL;
+the clean-source run supplies the current required evidence.
+
+The v8 material-event authority can therefore be marked active for its exact
+bounded API. This disposition/authority-status update changes no equations,
+guards, default selection or Rust source. Full verification binds source03816e9c6;
+subsequent changes are evidence and documentation only. Local source commit and
+all retained evidence are in this checkout; nothing was pushed.
+
+Additional scientific blocker resolution: adviser /root/cutover_science and
+independent primary /root/cutover_correctness examined a deposition-mantle
+correction. State S=B+f*c can preserve covered-only deposition and uniform
+ablation between snowfall/refreeze events. However, resetting that mantle on
+arbitrarily small new snowfall erases a finite plateau: with N20, f=.5, S10,
+c4, B8 and subsequent loss1, the zero-snowfall result remains f=.5 while the
+epsilon-snowfall limit is .4815721417654794. Keeping the old mantle on expanded
+cover creates unowned mass; rescaling it silently redistributes old deposition.
+Both reviewers conclude this is not a complete snowfall model. No disconnected
+mantle prototype or production snow promotion was made.
+
+Remaining scientific direction must define a complete snow population/distribution
+model with old-footprint custody, allocation of new snowfall, mass/enthalpy/
+geometry closure, ablation order and continuous small-snowfall behavior. A
+source-backed complete model or an explicitly qualified new spatial closure is
+needed; additional scalar history patches do not establish that authority.
+Following admission, the outstanding execution work is authoritative forcing
+ingestion, continuous hydrology/ET receipts, real lane/day transaction ownership,
+snow thermal/radiation integration, hillslope/watershed qualification and default
+activation. The existing full-model default is unchanged.
+
+Disposition-only checks: direct A0 admission PASS (45 contracts, four science
+surfaces; `artifacts/disposition-a0.log`), SC unit compliance PASS
+(`artifacts/disposition-units.log`), and no Rust diff from tested source03816e9c6.
+Raw command logs retain their original trailing blank lines; maintained source
+and documentation pass whitespace checks.
