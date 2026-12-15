@@ -4,8 +4,8 @@
 
 The [cutover roadmap](../../ROADMAP.md#delivery-order) sets the delivery order.
 The June job now publishes one native result through both real runners.
-Continuity and restart are next. The legacy callback and watershed routing
-guards remain in force.
+The June library job can recover midnight state. The second real day remains
+open. The legacy callback and watershed routing guards remain in force.
 The [inputs and snow record](../20261212-native-inputs-snow-composition-001/package.md)
 owns the remaining physical transitions. Earlier checkpoints below describe
 their respective source revisions. Runtime remains non-blocking.
@@ -22,6 +22,100 @@ before any expansion. Verify independent mass and enthalpy reconstruction,
 production runner execution, carry without reseeding, same-source replay,
 late failure and retry, independent reviews and critical regression before
 acceptance. No C3, optimization, tolerance or default change.
+
+### First midnight and continuation evidence
+
+The authenticated June 30 library job exposes `execute_with_checkpoint()`.
+It returns the sealed daily result and opaque checkpoint bytes together.
+Retain the SHA-256 of those bytes separately in trusted storage. In a new
+process prepare the same authenticated job, then call
+`restore_checkpoint(bytes, &trusted_sha256)`. The returned object owns the
+restored Direct frame privately. Its `checkpoint()` re-encodes that frame.
+The digest protects integrity only when the caller obtains it independently
+of the file being checked. It is not a signature. Neither a CLI resume flag
+nor execution of a second RME date is exposed.
+
+[SC-NATIVEGROUND-001 revision 27](../../specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md#revision-27-native-direct-midnight-custody)
+limits import and export to the closed singleton. The receiving job supplies
+the hydraulic configuration independently. A common comparison of scalar
+settings and layer values governs both serialized and in-memory admission.
+Receipt vectors remain checked against source layers. Only checkpoint
+operations materialize the serialized vectors. Restoring does not create
+historical receipts. The private restart inputs are replaced by normal
+native daily inventory at the next successful Direct fixture commit.
+
+The [external caller](artifacts/continuity/caller.rs) and
+[process test](artifacts/continuity/checkpoint.sh) prepare inputs in each
+process. The debugger counts entries into the actual native day routine.
+[Independent readback](artifacts/continuity/verify.py) compares each
+stored mass, enthalpy, temperature, litter liquid and ice value and sealed
+stress bit for bit with the original June trace. This is a checkpoint
+boundary test. The separate synthetic Direct test uses the same private
+encoder and decoder with an independently prepared hydraulic configuration.
+It checks interval 25 onward, both growth stress inputs, callback conflicts,
+one-bit conductivity drift, late rejection of a corrupted last PMET receipt,
+unchanged lane custody and successful commit of the intact candidate.
+It compares the complete receipt inventory, stress and owner with the
+uninterrupted path. It does not publish a second day.
+
+The [baseline library](artifacts/continuity/api-red.log) lacked both methods.
+[Early restore](artifacts/continuity/first-process.log) required missing
+receipts. [Altered-file tests](artifacts/continuity/second-process.log)
+and [paired edits](artifacts/continuity/third-process.log) exposed missing
+identity, exact lineage, configuration and nested encoding checks. The
+[layout regression](artifacts/continuity/layout-red.log) led to moving the
+optional inputs inside the existing boxed native owner. Frame limits are
+unchanged. The [callback regression](artifacts/continuity/callback-red.log)
+showed that a supplied growth input could replace the sealed stress.
+These are historical failing diagnostics.
+
+Independent correctness review identified the callback overwrite, the
+overbroad public Direct methods and separate field lists for checkpoint
+and running comparisons. The reviewer verified pre-mutation rejection,
+the June-only scope guard and shared allocation-free comparison. Independent
+QA checked the fresh inputs, private custody, callback rejection and retry.
+The [archive limitation](#extended-screen-and-restart-boundary) identified
+in QA applies to the forecast screen only.
+
+#### Midnight disposition
+
+Accepted for the authenticated June 30 process boundary and synthetic
+Direct continuation only. The [production sources](artifacts/continuity/source.sha256)
+cover the eight Rust files and the amended contract relative to `85b7d2a74`.
+The terminal diff also includes tests, validation scripts, retained evidence,
+this record and the roadmap. Both reviewers verified the corrected source
+and evidence. The unchanged source hashes and full regression satisfy their
+remaining conditions. No solver, tolerance, dependency, toolchain, authority
+fixture, C3 or default change. No new constitutive law or dependency change
+triggered additional A3 or cargo-deny work. Runtime remains non-blocking.
+
+Ran the following from the repository root.
+
+```bash
+t=docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity
+sha256sum --quiet -c "$t/source.sha256"
+tools/dev/develop env TMPDIR=/tmp/owp-rme bash "$t/gates.sh"
+```
+
+All [23 commands](artifacts/continuity/gates.log) passed.
+[Full workspace](artifacts/continuity/full.log) passed 2,809 tests across
+222 binaries with 39 skipped. [Affected crates](artifacts/continuity/a1.log)
+passed 1,148 with six skipped. A0 admitted 48 contracts and eight science
+surfaces. Both strict binding and unit checks, formatting, strict workspace
+Clippy, doctests, anti-evasion, authority, thermal, Stage 0 and generation
+inspection passed. Log formatting removes trailing whitespace.
+
+[Fresh processes](artifacts/continuity/checkpoint.log) entered the native day
+once on export and zero times on restore. Encodings matched exactly, with
+SHA-256 `49578762c433bc2d8473ce063ed1031cdbb81ca034b0917b7f209ae56ed77c60`.
+Digest mismatch, truncation and all 14 altered records failed explicitly.
+[Real runners](artifacts/continuity/runners.log) reproduced the original
+daily bytes. The [independent trace](artifacts/continuity/compare.log)
+matched the original hourly inventory across 2,342 accepted steps, with storage changes of
+0.09676800000000005 kg/m² and 78,627.3633445318 J/m².
+[Injected failure](artifacts/continuity/late.log) at the manifest link
+left no output and retry succeeded. The next acceptance evidence is a
+source-qualified contiguous pair with both real dated outputs.
 
 ### Native daily result
 

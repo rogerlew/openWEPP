@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.95s
+────────────
+ Nextest run ID 702b0fd3-e394-416d-b6f6-f33d0ee2341a with nextest profile: default
+    Starting 1 test across 1 binary (777 tests skipped)
+        FAIL [   0.022s] (1/1) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 777 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection' (1754944) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3398:13:
+    assertion failed: matches!(DirectFrameExecutor::apply_publication_day_input(day, &changed),
+        Err(DirectRuntimeError::DirectDomainViolation
+        { field: "native_daily_inventory.callback_stress" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure:
+────────────
+     Summary [   0.024s] 1 test run: 0 passed, 1 failed, 777 skipped
+        FAIL [   0.022s] (1/1) openwepp-hillslope-orchestrator direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+  stdout ───
+
+    running 1 test
+    test direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection ... FAILED
+
+    failures:
+
+    failures:
+        direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 777 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'direct_runtime::cqr_executor_tests::native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection' (1754944) panicked at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3398:13:
+    assertion failed: matches!(DirectFrameExecutor::apply_publication_day_input(day, &changed),
+        Err(DirectRuntimeError::DirectDomainViolation
+        { field: "native_daily_inventory.callback_stress" }))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

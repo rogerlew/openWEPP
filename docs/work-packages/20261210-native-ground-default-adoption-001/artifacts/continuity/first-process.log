@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.67s
+day=DirectNativeDailyAudit { run_id: 20240630, hillslope_id: 1, lane_id: 1, lane_index: 0, day_index: 0, calendar: DirectPublicationCalendarDay { year: 2024, julian_day: 182, month: 6, day_of_month: 30, water_year: 2024 }, source_id: "GFS-sflux-20240630T00Z-f000-diagnostic-only", receipt_count: 24, initial_total_water_kg_m2: 368.96178027602707, final_total_water_kg_m2: 369.05854827602707, initial_enthalpy_j_m2: 173373095.3803205, final_enthalpy_j_m2: 173451722.7436651, rain_mass_in_kg_m2: 0.09676800000000002, floor_drain_mass_out_kg_m2: 0.0, vapor_liquid_mass_in_kg_m2: 0.0, vapor_liquid_mass_out_kg_m2: 0.0, vapor_ice_mass_in_kg_m2: 0.0, vapor_ice_mass_out_kg_m2: 0.0, rain_energy_in_j_m2: 36446.30208244203, floor_drain_energy_out_j_m2: 0.0, vapor_energy_in_j_m2: 0.0, vapor_energy_out_j_m2: 0.0, q_sw_j_m2: 22790156.544, q_lw_j_m2: -8133546.564611601, sensible_energy_out_j_m2: 14614428.918126222, sealed_ep_m: 0.0, sealed_ws: 1.0 }
+producer b5786da9407c962810cde2184a60e42ad8f6504baf7b83f50dc2a1e14c3e4612
+
+thread 'main' (1719428) panicked at docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/caller.rs:40:35:
+called `Result::unwrap()` on an `Err` value: MissingDirectUpstream { upstream: "committed native daily inventory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

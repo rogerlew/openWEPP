@@ -1,0 +1,58 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.92s
+save
+native day entries 1
+producer b5786da9407c962810cde2184a60e42ad8f6504baf7b83f50dc2a1e14c3e4612
+restore
+native day entries 0
+fresh process b5786da9407c962810cde2184a60e42ad8f6504baf7b83f50dc2a1e14c3e4612
+Exact f64 match for litter, ten soil layers and sealed stress.
+{'interval_id': 24, 'provider_id': 'Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1', 'area_id': 'OFE-ground'} seconds 86400.0 consumed 1..24
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_digest" }
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_digest" }
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.deserialize" }
+invalid-binding
+rejected NativeGroundAdmission(Invalid("native-ground checkpoint cursor"))
+invalid-consumed_interval_ids
+rejected NativeGroundAdmission(Invalid("native-ground checkpoint replay lineage"))
+invalid-crossed
+
+thread 'main' (1728562) panicked at docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/caller.rs:48:22:
+accepted bad checkpoint
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+invalid-gap
+
+thread 'main' (1728566) panicked at docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/caller.rs:48:22:
+accepted bad checkpoint
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+invalid-hydraulics
+
+thread 'main' (1728570) panicked at docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/caller.rs:48:22:
+accepted bad checkpoint
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+invalid-inner_unknown
+
+thread 'main' (1728574) panicked at docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/caller.rs:48:22:
+accepted bad checkpoint
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+invalid-lane_id
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }
+invalid-last_end_time_s
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_cursor" }
+invalid-plant_water_stress_bits
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-profile
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-run_id
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }
+invalid-stress
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_cursor" }
+invalid-unknown
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.deserialize" }
+invalid-version
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }

@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib: OK
+error[E0599]: no method named `execute_with_checkpoint` found for reference `&RmePlantFreeJob` in the current scope
+ --> docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/api-red.rs:4:17
+  |
+4 |     let _ = job.execute_with_checkpoint();
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `&RmePlantFreeJob`
+
+error[E0599]: no method named `restore_checkpoint` found for reference `&RmePlantFreeJob` in the current scope
+ --> docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/api-red.rs:5:17
+  |
+5 |     let _ = job.restore_checkpoint(bytes, trusted);
+  |                 ^^^^^^^^^^^^^^^^^^ method not found in `&RmePlantFreeJob`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0599`.

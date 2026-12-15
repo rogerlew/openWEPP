@@ -12,10 +12,10 @@ const ARCHIVE_SHA256: &str = "5b84775f94b0a6d3b742a449e642d04caa2d22348ca753a89a
 const MEMBER_SHA256: &str = "625f95aa98df8ae7667b522628df9dd841eb8edc7e4b9c89870be7f3ceb342f5";
 const CURATED_JSON_SHA256: &str =
     "bf805cb3be568720ab1ccad0fef7783377785f40ff31dd3a37f120ec8cdae929";
-const PROFILE_AREA_ID: &str = "OFE-ground";
+pub(crate) const PROFILE_AREA_ID: &str = "OFE-ground";
 const CARBON_DENSITY_MAX_KG_C_M3: f64 = 130.0;
-const RME_NATIVE_TILE_ID: &str = "RME-DouglasFir-NRP1-native-ground";
-const RME_MODELED_HYDRAULIC_METHOD: &str =
+pub(crate) const RME_NATIVE_TILE_ID: &str = "RME-DouglasFir-NRP1-native-ground";
+pub(crate) const RME_MODELED_HYDRAULIC_METHOD: &str =
     "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1";
 const TF_K: f64 = 273.15;
 const LF_J_KG: f64 = 333_600.0;

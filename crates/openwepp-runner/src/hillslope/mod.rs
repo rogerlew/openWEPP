@@ -4,7 +4,8 @@ mod output_transaction;
 mod rme_plant_free;
 pub(crate) mod rme_runfile;
 pub use rme_plant_free::{
-    RmeNativeDailyResult, RmePlantFreeError, RmePlantFreeJob, prepare_rme_june_plant_free_job,
+    RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePlantFreeError, RmePlantFreeJob,
+    RmePlantFreeRestoredCheckpoint, prepare_rme_june_plant_free_job,
 };
 mod snowbench;
 mod snowbench_coe_density;

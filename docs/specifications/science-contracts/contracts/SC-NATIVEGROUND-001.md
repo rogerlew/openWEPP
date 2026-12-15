@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 26
+contract_version: 27
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1565,6 +1565,18 @@ INV-NATIVEGROUND-017 excludes native inventory from legacy callbacks.
 INV-NATIVEGROUND-027 governs the separate authenticated June daily result
 and its manifest commit boundary in revision 26.
 
+### `INV-NATIVEGROUND-028` Native Direct midnight custody
+
+The authenticated RME plant-free job may export versioned opaque Direct midnight
+custody only after native lane commit. It carries the native consumer checkpoint,
+exact binding, sealed `Ws`, cursor and exact static hydraulic references; no
+forcing, receipt, solver replay, legacy row or public output. The caller supplies
+a separately retained SHA-256 expectation and the runner rejects a digest mismatch
+before Direct receives the bytes. Direct rejects malformed or uncommitted custody,
+crossed binding, progressed owners without custody, changed static references, and
+failed cursor/profile/owner validation before mutation. No date expansion, routing,
+legacy output or physics is admitted.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1576,6 +1588,7 @@ and its manifest commit boundary in revision 26.
 | `NATIVEGROUND-EXHAUSTION` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-020` | `hard-invariant-native-ground-runtime-v1` | Localized snow-free receiver only. |
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
+| `NATIVEGROUND-MIDNIGHT-CUSTODY` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-028` | `hard-invariant-native-ground-runtime-v1` | Opaque authenticated Direct custody only; no date expansion or public daily-result minting. |
 | `NATIVE-GROUND-HOURLY-V12` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#v12-clarification-under-the-existing-transport-authorization` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved crossing evidence and necessary final-pore consequence; implementation/default acceptance remains open. |
 | `NATIVE-GROUND-HOURLY-V11` | `transport_boundary_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved variable-mass boundary clarification; implementation/default acceptance remain open. |
 | `NATIVE-GROUND-HOURLY-V10` | `capacity_event_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-008, INV-NATIVEGROUND-011` | same v9 QA + correctness reviewers accepted | Approved event-resolved capacity representation; no dependent code/default authorization. |
@@ -1595,6 +1608,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 |---|---|---|---|
 | `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
 | `2026-12-14` | `26` | `Codex` | Added the sealed, receipt-derived RME result with an untrusted audit boundary and no legacy publication. |
+| `2026-12-14` | `27` | `Codex` | Added bounded opaque Direct midnight custody for the closed RME job. |
 | `2026-12-11` | `16` | `Codex` | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
 | `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
 
@@ -3766,3 +3780,32 @@ only newly created staging files and any result link created by that attempt.
 | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
 |---|---|---|---|
 | `INV-NATIVEGROUND-027` | The RME native result is receipt-derived, committed before publication, identifiable, finite and written atomically through both admitted runners. | revision 26 `[INFERENCE][Static]` | typed native inventory, result, file or sink failure; no legacy callback or published result |
+
+## Revision 27. Native Direct midnight custody
+
+The authenticated one-day RME plant-free job may export a versioned opaque
+midnight custody record after native lane commit. It carries the native consumer
+checkpoint, Direct binding, sealed `Ws`, cursor and exact static hydraulic
+references already compared by native lane commit. It contains no forcing,
+fabricated receipt, solver replay, legacy row or public output. Restore requires
+a matching preconstructed native Direct lane and validates every field before
+replacing any custody surface.
+
+The exporter supplies bytes to the caller. The runner requires their independently
+retained SHA-256 on import. Never infer trust from an embedded digest. Import
+is limited to the first midnight, with hourly identities 1 through 24, end
+86400 s, the same provider, area, profile, parameters and qualified static
+hydraulic inputs. The plant-free job requires sealed stress 1. Direct validates
+the source and clock again on continuation and keeps prior custody until the
+new day commits. A failed attempt cannot consume the marker. The sealed
+stress enters both annual and perennial growth inputs on seed. Reject a
+callback that changes either stress before applying any publication input.
+This protects the existing prior-day growth requirement on both paths. Restore
+rejects a mismatched digest, malformed or uncommitted record, crossed binding,
+progressed owner without valid custody, or changed invariant hydraulic reference.
+Day-varying forcing, calendar, rain and interval inputs stay packet-owned. No
+second date, general restart, routing, legacy output or physics is admitted.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-028` | Native Direct midnight custody preserves committed owner, binding, sealed stress, cursor and exact static hydraulic admission state for one validated continuation. | revision 27 `[INFERENCE][Static]` | typed checkpoint, digest, binding, cursor or static-reference failure before hourly work or mutation |

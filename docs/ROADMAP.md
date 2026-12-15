@@ -44,8 +44,10 @@ published day one to remain unchanged, no day-two manifest, then one
 successful retry. Compare against restart from the same boundary. Keep the
 native manifest separate from legacy PASS and LOSS.
 
-Restart can advance on the qualified snow-free case while
-the inputs and snow package stays open. For snow, first connect the forcing
+The [first midnight](work-packages/20261210-native-ground-default-adoption-001/package.md#first-midnight-and-continuation-evidence)
+is recoverable in a fresh process for June 30. Day-two equivalence and
+retry have separate Direct fixture coverage. Priority 2 stays open until
+the real two-day job produces both dated results. For snow, first connect the forcing
 producer to the occupied clock and reproduce the first unsupported transition
 in a real job. Cold two-volume remapping requires separate energy balances
 for each volume, including absorbed radiation and enthalpy crossing the cut.

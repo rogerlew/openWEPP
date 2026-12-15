@@ -121,6 +121,35 @@ pub struct RmeNativeDailyResult {
     audit: openwepp_hillslope_orchestrator::DirectNativeDailyAudit,
 }
 
+/// SHA-authenticated opaque midnight custody exported by the closed RME job.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RmeNativeMidnightCheckpoint {
+    bytes: Vec<u8>,
+}
+
+impl RmeNativeMidnightCheckpoint {
+    #[must_use]
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+}
+
+/// Read-only proof that the closed job restored authenticated native custody.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RmePlantFreeRestoredCheckpoint {
+    frame: DirectRunFrame,
+}
+
+impl RmePlantFreeRestoredCheckpoint {
+    /// Reprojects custody from the retained private Direct frame.
+    pub fn checkpoint(&self) -> Result<RmeNativeMidnightCheckpoint, DirectRuntimeError> {
+        let checkpoint = self.frame.serialize_native_midnight_checkpoint(0)?;
+        Ok(RmeNativeMidnightCheckpoint {
+            bytes: checkpoint.as_bytes().to_vec(),
+        })
+    }
+}
+
 impl RmeNativeDailyResult {
     fn seal(
         audit: openwepp_hillslope_orchestrator::DirectNativeDailyAudit,
@@ -178,6 +207,57 @@ impl RmePlantFreeJob {
     pub fn execute(&self) -> Result<RmeNativeDailyResult, DirectRuntimeError> {
         let mut frame = self.frame.clone();
         self.run(&mut frame)
+    }
+
+    /// Runs the closed day and returns the matching opaque custody record.
+    pub fn execute_with_checkpoint(
+        &self,
+    ) -> Result<(RmeNativeDailyResult, RmeNativeMidnightCheckpoint), DirectRuntimeError> {
+        let mut frame = self.frame.clone();
+        let result = self.run(&mut frame)?;
+        let checkpoint = frame.serialize_native_midnight_checkpoint(0)?;
+        Ok((
+            result,
+            RmeNativeMidnightCheckpoint {
+                bytes: checkpoint.as_bytes().to_vec(),
+            },
+        ))
+    }
+
+    /// Authenticates externally retained custody and restores it into the
+    /// closed preconstructed RME Direct frame.  It exposes no daily-result
+    /// fabrication surface.
+    pub fn restore_checkpoint(
+        &self,
+        bytes: &[u8],
+        trusted_sha256: &[u8; 32],
+    ) -> Result<RmePlantFreeRestoredCheckpoint, DirectRuntimeError> {
+        let observed: [u8; 32] = Sha256::digest(bytes).into();
+        if &observed != trusted_sha256 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "rme_plant_free.checkpoint_digest",
+            });
+        }
+        let mut frame = self.frame.clone();
+        let (Some(percolation), Some(subsurface)) = (
+            &self.day.percolation_inputs,
+            &self.day.subsurface_compute_inputs,
+        ) else {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "midnight hydraulic inputs",
+            });
+        };
+        frame.restore_native_midnight_checkpoint_bytes(0, bytes, percolation, subsurface)?;
+        if frame
+            .lanes
+            .first()
+            .is_none_or(|lane| lane.plant_water_stress.to_bits() != 1.0_f64.to_bits())
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "rme_plant_free.checkpoint_stress",
+            });
+        }
+        Ok(RmePlantFreeRestoredCheckpoint { frame })
     }
 
     fn run(&self, frame: &mut DirectRunFrame) -> Result<RmeNativeDailyResult, DirectRuntimeError> {
@@ -512,6 +592,61 @@ mod tests {
             management,
             std::array::from_fn(|index| extrema[index].as_slice()),
         )
+    }
+
+    #[test]
+    fn rme_checkpoint_rejects_uncommitted_and_out_of_scope_frames() {
+        let (analysis, forcing, management, extrema) = inputs();
+        let job = prepare(&analysis, &forcing, &management, &extrema).expect("job");
+        assert!(matches!(
+            job.frame.serialize_native_midnight_checkpoint(0),
+            Err(DirectRuntimeError::MissingDirectUpstream { .. })
+        ));
+        let (_, checkpoint) = job.execute_with_checkpoint().expect("day");
+        let digest: [u8; 32] = Sha256::digest(checkpoint.as_bytes()).into();
+        for change in [
+            |frame: &mut DirectRunFrame| frame.identity.run_id += 1,
+            |frame: &mut DirectRunFrame| frame.identity.day_count += 1,
+            |frame: &mut DirectRunFrame| {
+                frame.lanes[0]
+                    .native_ground_owner
+                    .as_mut()
+                    .expect("owner")
+                    .binding
+                    .source_id
+                    .push('x');
+            },
+        ] {
+            let mut crossed = prepare(&analysis, &forcing, &management, &extrema).expect("job");
+            change(&mut crossed.frame);
+            assert!(matches!(
+                crossed.restore_checkpoint(checkpoint.as_bytes(), &digest),
+                Err(DirectRuntimeError::UnsupportedNativeGroundJoin { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn rme_checkpoint_roundtrip_requires_retained_digest() {
+        let (analysis, forcing, management, extrema) = inputs();
+        let job = prepare(&analysis, &forcing, &management, &extrema).expect("job");
+        let (_daily, checkpoint) = job.execute_with_checkpoint().expect("checkpoint");
+        let digest: [u8; 32] = Sha256::digest(checkpoint.as_bytes()).into();
+        let restored = job
+            .restore_checkpoint(checkpoint.as_bytes(), &digest)
+            .expect("restore");
+        assert_eq!(
+            restored.checkpoint().expect("recapture").as_bytes(),
+            checkpoint.as_bytes()
+        );
+        let mut wrong = digest;
+        wrong[0] ^= 1;
+        assert!(matches!(
+            job.restore_checkpoint(checkpoint.as_bytes(), &wrong),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "rme_plant_free.checkpoint_digest"
+            })
+        ));
     }
 
     #[test]

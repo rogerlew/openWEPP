@@ -286,7 +286,7 @@ pub struct DirectNativeGroundInitialColumn {
     pub state: crate::native_ground::NativeGroundState,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct DirectNativeGroundBinding {
     pub source_id: String,
     pub provider_id: String,
@@ -310,6 +310,7 @@ pub struct DirectNativeGroundDayIdentity {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectNativeGroundOwner {
+    restart: Option<Box<DirectNativeRestartInputs>>,
     pub consumer: Box<crate::native_ground::NativeGroundConsumer>,
     pub binding: DirectNativeGroundBinding,
 }
@@ -354,6 +355,7 @@ pub(crate) struct DirectNativeDailyInventory {
     /// frame remains below its fixed Direct ABI ceiling.
     pub(crate) closure: Box<DirectNativeDailyClosure>,
 }
+
 
 /// Daily, receipt-faithful custody totals.  These are integrated accepted-step
 /// quantities, never endpoint samples or fabricated hourly flux sums.
@@ -1209,7 +1211,8 @@ fn native_static_hydraulic_references_match(
         && prior.residuals_m == candidate.residuals_m
         && prior.field_capacities_m == candidate.field_capacities_m
         && native_qualified_hydraulic_inputs_match(
-            prior,
+            &prior.percolation,
+            &prior.subsurface,
             &candidate.percolation,
             &candidate.subsurface,
         )
@@ -1236,75 +1239,17 @@ fn native_audit_vectors_match_sources(audit: &DirectNativeHydraulicAudit) -> boo
 }
 
 pub(crate) fn native_qualified_hydraulic_inputs_match(
-    prior: &DirectNativeHydraulicAudit,
+    prior_percolation: &crate::direct_runtime::subsurface::DirectPercolationInputs,
+    prior_subsurface: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
     percolation: &crate::direct_runtime::subsurface::DirectPercolationInputs,
     subsurface: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
 ) -> bool {
-    // Native admission does not make tillage intrinsically immutable.  It
-    // freezes this Direct configuration until a separately qualified
-    // material/management handoff can own a reconfiguration transaction.
-    prior.percolation.water_balance_cadence == percolation.water_balance_cadence
-        && prior.percolation.reconcile_legacy_soil_water_from_layers
-            == percolation.reconcile_legacy_soil_water_from_layers
-        && prior.percolation.tillage_depth_m.to_bits() == percolation.tillage_depth_m.to_bits()
-        && prior.percolation.lane_substeps == percolation.lane_substeps
-        && prior.percolation.restrictive_layer_enabled == percolation.restrictive_layer_enabled
-        && prior
-            .percolation
-            .restrictive_layer_conductivity_m_s
-            .to_bits()
-            == percolation.restrictive_layer_conductivity_m_s.to_bits()
-        && prior.percolation.restrictive_layer_thickness_m.to_bits()
-            == percolation.restrictive_layer_thickness_m.to_bits()
-        && prior.subsurface.avg_slope.to_bits() == subsurface.avg_slope.to_bits()
-        && prior.subsurface.slope_length_m.to_bits() == subsurface.slope_length_m.to_bits()
-        && prior.subsurface.lateral_anisotropy_ratio.to_bits()
-            == subsurface.lateral_anisotropy_ratio.to_bits()
-        && prior.subsurface.soil_depth_m.to_bits() == subsurface.soil_depth_m.to_bits()
-        && prior.subsurface.solwpv_mode == subsurface.solwpv_mode
-        && prior.subsurface.mofe_hourly_carry_arrays_enabled
-            == subsurface.mofe_hourly_carry_arrays_enabled
-        && prior.subsurface.lane_substeps == subsurface.lane_substeps
-        && prior.subsurface.drainage_capacity_m.to_bits()
-            == subsurface.drainage_capacity_m.to_bits()
-        && prior.subsurface.drain_enabled == subsurface.drain_enabled
-        && prior.subsurface.drain_depth_m.to_bits() == subsurface.drain_depth_m.to_bits()
-        && prior.subsurface.drain_spacing_m.to_bits() == subsurface.drain_spacing_m.to_bits()
-        && prior.subsurface.drain_diameter_m.to_bits() == subsurface.drain_diameter_m.to_bits()
-        && prior.percolation.layers.len() == percolation.layers.len()
-        && prior.subsurface.layers.len() == subsurface.layers.len()
-        && prior
-            .percolation
-            .layers
-            .iter()
-            .zip(&percolation.layers)
-            .all(|(a, b)| {
-                a.depth_m.to_bits() == b.depth_m.to_bits()
-                    && a.porosity.to_bits() == b.porosity.to_bits()
-                    && a.residual_theta.to_bits() == b.residual_theta.to_bits()
-                    && a.field_capacity_m.to_bits() == b.field_capacity_m.to_bits()
-                    && a.upper_limit_m.to_bits() == b.upper_limit_m.to_bits()
-                    && a.conductivity_m_s.to_bits() == b.conductivity_m_s.to_bits()
-                    && a.field_capacity_theta.to_bits() == b.field_capacity_theta.to_bits()
-                    && a.coca.to_bits() == b.coca.to_bits()
-                    && a.lateral_conductivity_m_s.to_bits() == b.lateral_conductivity_m_s.to_bits()
-            })
-        && prior
-            .subsurface
-            .layers
-            .iter()
-            .zip(&subsurface.layers)
-            .all(|(a, b)| {
-                a.depth_m.to_bits() == b.depth_m.to_bits()
-                    && a.porosity.to_bits() == b.porosity.to_bits()
-                    && a.residual_theta.to_bits() == b.residual_theta.to_bits()
-                    && a.field_capacity_m.to_bits() == b.field_capacity_m.to_bits()
-                    && a.upper_limit_m.to_bits() == b.upper_limit_m.to_bits()
-                    && a.conductivity_m_s.to_bits() == b.conductivity_m_s.to_bits()
-                    && a.field_capacity_theta.to_bits() == b.field_capacity_theta.to_bits()
-                    && a.coca.to_bits() == b.coca.to_bits()
-                    && a.lateral_conductivity_m_s.to_bits() == b.lateral_conductivity_m_s.to_bits()
-            })
+    // Compare the same keys that cross the checkpoint boundary, without
+    // materializing vectors during hourly receipt validation.
+    DirectNativeStaticSettings::new(prior_percolation, prior_subsurface)
+        == DirectNativeStaticSettings::new(percolation, subsurface)
+        && static_percolation_layers(prior_percolation).eq(static_percolation_layers(percolation))
+        && static_subsurface_layers(prior_subsurface).eq(static_subsurface_layers(subsurface))
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1318,6 +1263,157 @@ pub(crate) struct DirectNativeHydraulicAudit {
     pub(crate) field_capacities_m: Vec<f64>,
     pub(crate) wb14: crate::direct_runtime::DirectNativeGroundWb14Witness,
     pub(crate) selected_pmet: crate::direct_runtime::native_pmet::NativePmetSealedAudit,
+}
+
+/// Qualified inputs supplied independently by the receiving job. The native
+/// consumer remains the owner of dynamic mass and enthalpy.
+#[derive(Debug, Clone, PartialEq)]
+struct DirectNativeRestartInputs {
+    percolation: crate::direct_runtime::subsurface::DirectPercolationInputs,
+    subsurface: crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+}
+
+impl DirectNativeRestartInputs {
+    fn references(&self) -> DirectNativeStaticHydraulicReferences {
+        DirectNativeStaticHydraulicReferences::from_inputs(&self.percolation, &self.subsurface)
+    }
+}
+
+/// Serializable exact projection of the values compared across native days.
+/// Day-varying forcing and packet clock values are intentionally excluded.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct DirectNativeStaticHydraulicReferences {
+    settings: DirectNativeStaticSettings,
+    layer_values: Vec<[u64; 9]>,
+    subsurface_layer_values: Vec<[u64; 9]>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+struct DirectNativeStaticSettings {
+    percolation_scalars: [u64; 3],
+    percolation_flags: [bool; 2],
+    /// Stable protocol code: 1 daily, 2 hourly.
+    percolation_cadence: u8,
+    percolation_substeps: usize,
+    subsurface_scalars: [u64; 8],
+    subsurface_flags: [bool; 2],
+    subsurface_mode: i32,
+    subsurface_substeps: usize,
+}
+
+/// Opaque, versioned native Direct midnight custody.  Only an authenticated
+/// Direct frame can mint or restore this value.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeMidnightCheckpoint {
+    bytes: Vec<u8>,
+}
+
+impl DirectNativeMidnightCheckpoint {
+    #[must_use]
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.bytes
+    }
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DirectNativeMidnightCheckpointDto {
+    version: u8,
+    run_id: u64,
+    hillslope_id: u32,
+    lane_id: u32,
+    binding: DirectNativeGroundBinding,
+    consumer_checkpoint: Vec<u8>,
+    plant_water_stress_bits: u64,
+    static_references: DirectNativeStaticHydraulicReferences,
+}
+
+impl DirectNativeStaticHydraulicReferences {
+    fn project(audit: &DirectNativeHydraulicAudit) -> Self {
+        Self::from_inputs(&audit.percolation, &audit.subsurface)
+    }
+
+    fn from_inputs(
+        percolation: &crate::direct_runtime::subsurface::DirectPercolationInputs,
+        subsurface: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+    ) -> Self {
+        Self {
+            settings: DirectNativeStaticSettings::new(percolation, subsurface),
+            layer_values: static_percolation_layers(percolation).collect(),
+            subsurface_layer_values: static_subsurface_layers(subsurface).collect(),
+        }
+    }
+}
+
+impl DirectNativeStaticSettings {
+    fn new(
+        percolation: &crate::direct_runtime::subsurface::DirectPercolationInputs,
+        subsurface: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+    ) -> Self {
+        Self {
+            percolation_scalars: [
+                percolation.tillage_depth_m.to_bits(),
+                percolation.restrictive_layer_conductivity_m_s.to_bits(),
+                percolation.restrictive_layer_thickness_m.to_bits(),
+            ],
+            percolation_flags: [
+                percolation.reconcile_legacy_soil_water_from_layers,
+                percolation.restrictive_layer_enabled,
+            ],
+            percolation_cadence: match percolation.water_balance_cadence {
+                crate::direct_runtime::subsurface::DirectWaterBalanceCadence::Daily => 1,
+                crate::direct_runtime::subsurface::DirectWaterBalanceCadence::Hourly => 2,
+            },
+            percolation_substeps: percolation.lane_substeps,
+            subsurface_scalars: [
+                subsurface.avg_slope.to_bits(),
+                subsurface.slope_length_m.to_bits(),
+                subsurface.lateral_anisotropy_ratio.to_bits(),
+                subsurface.soil_depth_m.to_bits(),
+                subsurface.drainage_capacity_m.to_bits(),
+                subsurface.drain_depth_m.to_bits(),
+                subsurface.drain_spacing_m.to_bits(),
+                subsurface.drain_diameter_m.to_bits(),
+            ],
+            subsurface_flags: [
+                subsurface.mofe_hourly_carry_arrays_enabled,
+                subsurface.drain_enabled,
+            ],
+            subsurface_mode: subsurface.solwpv_mode,
+            subsurface_substeps: subsurface.lane_substeps,
+        }
+    }
+}
+
+fn native_layer_key(
+    layer: &crate::direct_runtime::subsurface::DirectSubsurfaceLayerInputs,
+) -> [u64; 9] {
+    [
+        layer.depth_m.to_bits(),
+        layer.porosity.to_bits(),
+        layer.residual_theta.to_bits(),
+        layer.field_capacity_m.to_bits(),
+        layer.upper_limit_m.to_bits(),
+        layer.conductivity_m_s.to_bits(),
+        layer.field_capacity_theta.to_bits(),
+        layer.coca.to_bits(),
+        layer.lateral_conductivity_m_s.to_bits(),
+    ]
+}
+
+fn static_percolation_layers(
+    inputs: &crate::direct_runtime::subsurface::DirectPercolationInputs,
+) -> impl Iterator<Item = [u64; 9]> + '_ {
+    inputs
+        .layers
+        .iter()
+        .map(|layer| native_layer_key(&layer.clone().into()))
+}
+
+fn static_subsurface_layers(
+    inputs: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+) -> impl Iterator<Item = [u64; 9]> + '_ {
+    inputs.layers.iter().map(native_layer_key)
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1968,7 +2064,7 @@ impl DirectRunFrame {
         // A committed native day seals the only admissible stress surface for
         // the following day's established growth consumers.  Ordinary lanes
         // retain their qualified constructor growth inputs unchanged.
-        if lane.native_daily_inventory.is_some() {
+        if lane.native_daily_inventory.is_some() || lane.restart_inputs().is_some() {
             day_frame.annual_growth_inputs.water_stress = lane.plant_water_stress;
             day_frame.perennial_growth_inputs.water_stress = lane.plant_water_stress;
         }
@@ -1997,6 +2093,11 @@ impl DirectRunFrame {
                     .subsurface_compute_inputs
                     .clone_from(&receipt.hydraulic_audit.subsurface);
             }
+        } else if let Some(inputs) = lane.restart_inputs() {
+            day_frame.percolation_inputs.clone_from(&inputs.percolation);
+            day_frame
+                .subsurface_compute_inputs
+                .clone_from(&inputs.subsurface);
         }
         day_frame.evapotranspiration_compute_inputs.stage_state =
             lane.evapotranspiration_stage_state.as_deref().copied();
@@ -2048,6 +2149,212 @@ impl DirectRunFrame {
         )?;
         lane.commit_day(day_frame)?;
         DIRECT_AUDIT.record_day_frame_commit();
+        Ok(())
+    }
+
+    fn check_rme_midnight_scope(&self, lane_index: usize) -> Result<(), DirectRuntimeError> {
+        use crate::native_parameters::{
+            PROFILE_AREA_ID, RME_MODELED_HYDRAULIC_METHOD, RME_NATIVE_TILE_ID,
+        };
+        let admitted = self.lanes.first().is_some_and(|lane| {
+            lane.lane_id == 1
+                && lane.native_ground_owner.as_ref().is_some_and(|owner| {
+                    owner.binding.source_id == "GFS-sflux-20240630T00Z-f000-diagnostic-only"
+                        && owner.binding.provider_id == RME_MODELED_HYDRAULIC_METHOD
+                        && owner.binding.tile_id == RME_NATIVE_TILE_ID
+                        && owner.binding.area_id == PROFILE_AREA_ID
+                })
+        });
+        if !admitted
+            || lane_index != 0
+            || self.lanes.len() != 1
+            || self.laned_active.is_some()
+            || self.identity != DirectRunIdentity::new(20_240_630, 1, 1, 1)?
+        {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "RME midnight checkpoint scope",
+            });
+        }
+        Ok(())
+    }
+
+    /// Exports only committed native Direct custody for a later authenticated
+    /// continuation.  The opaque bytes intentionally contain no forcing or
+    /// fabricated receipt.
+    pub fn serialize_native_midnight_checkpoint(
+        &self,
+        lane_index: usize,
+    ) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
+        self.check_rme_midnight_scope(lane_index)?;
+        self.encode_first_midnight(lane_index)
+    }
+
+    fn encode_first_midnight(
+        &self,
+        lane_index: usize,
+    ) -> Result<DirectNativeMidnightCheckpoint, DirectRuntimeError> {
+        let lane = self
+            .lanes
+            .get(lane_index)
+            .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+                lane_index,
+                lane_count: self.identity.lane_count,
+            })?;
+        let owner =
+            lane.native_ground_owner
+                .as_ref()
+                .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "committed native owner",
+                })?;
+        let static_references = if let Some(inventory) = &lane.native_daily_inventory {
+            let audit = &inventory
+                .receipts
+                .first()
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_midnight_checkpoint.receipts",
+                })?
+                .hydraulic_audit;
+            if lane.plant_water_stress.to_bits() != inventory.final_ws.to_bits()
+                || *owner.consumer.state() != inventory.final_state
+                || !native_audit_vectors_match_sources(audit)
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_midnight_checkpoint.inventory",
+                });
+            }
+            DirectNativeStaticHydraulicReferences::project(audit)
+        } else if let Some(inputs) = lane.restart_inputs() {
+            inputs.references()
+        } else {
+            return Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "committed native daily inventory or restart custody",
+            });
+        };
+        if !owner
+            .consumer
+            .is_first_native_midnight(&owner.binding.provider_id, &owner.binding.area_id)
+            || !lane.plant_water_stress.is_finite()
+            || !(0.0..=1.0).contains(&lane.plant_water_stress)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_midnight_checkpoint.owner",
+            });
+        }
+        let dto = DirectNativeMidnightCheckpointDto {
+            version: 1,
+            run_id: self.identity.run_id,
+            hillslope_id: self.identity.hillslope_id,
+            lane_id: lane.lane_id,
+            binding: owner.binding.clone(),
+            consumer_checkpoint: owner
+                .consumer
+                .serialize_checkpoint()
+                .map_err(DirectRuntimeError::NativeGroundAdmission)?,
+            plant_water_stress_bits: lane.plant_water_stress.to_bits(),
+            static_references,
+        };
+        let bytes =
+            serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_midnight_checkpoint.serialize",
+            })?;
+        Ok(DirectNativeMidnightCheckpoint { bytes })
+    }
+
+    /// Restore a first midnight into a pristine native lane. The caller must
+    /// authenticate the bytes and supply the original qualified hydraulic inputs.
+    /// No daily result or historical receipt can be constructed from this import.
+    pub fn restore_native_midnight_checkpoint_bytes(
+        &mut self,
+        lane_index: usize,
+        bytes: &[u8],
+        percolation: &crate::direct_runtime::subsurface::DirectPercolationInputs,
+        subsurface: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+    ) -> Result<(), DirectRuntimeError> {
+        self.check_rme_midnight_scope(lane_index)?;
+        self.restore_first_midnight(lane_index, bytes, percolation, subsurface)
+    }
+
+    fn restore_first_midnight(
+        &mut self,
+        lane_index: usize,
+        bytes: &[u8],
+        percolation: &crate::direct_runtime::subsurface::DirectPercolationInputs,
+        subsurface: &crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+    ) -> Result<(), DirectRuntimeError> {
+        let dto: DirectNativeMidnightCheckpointDto =
+            serde_json::from_slice(bytes).map_err(|_| {
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "native_midnight_checkpoint.deserialize",
+                }
+            })?;
+        let lane = self
+            .lanes
+            .get(lane_index)
+            .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+                lane_index,
+                lane_count: self.identity.lane_count,
+            })?;
+        let owner =
+            lane.native_ground_owner
+                .as_ref()
+                .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "preconstructed native owner",
+                })?;
+        if dto.static_references
+            != DirectNativeStaticHydraulicReferences::from_inputs(percolation, subsurface)
+            || serde_json::to_vec(&dto).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_midnight_checkpoint.encoding",
+            })? != bytes
+            || lane.restart_inputs().is_some()
+            || dto.version != 1
+            || dto.run_id != self.identity.run_id
+            || dto.hillslope_id != self.identity.hillslope_id
+            || dto.lane_id != lane.lane_id
+            || dto.binding != owner.binding
+            || lane.native_daily_inventory.is_some()
+            || owner.consumer.last_identity().is_some()
+            || owner.consumer.last_end_time_s().is_some()
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_midnight_checkpoint.binding",
+            });
+        }
+        let restored = crate::native_ground::NativeGroundConsumer::restore_checkpoint(
+            owner.consumer.soil_parameters().clone(),
+            &dto.consumer_checkpoint,
+        )
+        .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        let canonical_checkpoint = restored
+            .serialize_checkpoint()
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        let ws = f64::from_bits(dto.plant_water_stress_bits);
+        if canonical_checkpoint != dto.consumer_checkpoint
+            || !restored
+                .is_first_native_midnight(&owner.binding.provider_id, &owner.binding.area_id)
+            || !owner.consumer.has_same_numerical_profile(&restored)
+            || !ws.is_finite()
+            || !(0.0..=1.0).contains(&ws)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_midnight_checkpoint.cursor",
+            });
+        }
+        let lane =
+            self.lanes
+                .get_mut(lane_index)
+                .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+                    lane_index,
+                    lane_count: self.identity.lane_count,
+                })?;
+        lane.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+            consumer: Box::new(restored),
+            binding: dto.binding,
+            restart: Some(Box::new(DirectNativeRestartInputs {
+                percolation: percolation.clone(),
+                subsurface: subsurface.clone(),
+            })),
+        }));
+        lane.plant_water_stress = ws;
         Ok(())
     }
 
@@ -2267,6 +2574,10 @@ pub struct DirectLaneFrame {
 }
 
 impl DirectLaneFrame {
+    fn restart_inputs(&self) -> Option<&DirectNativeRestartInputs> {
+        self.native_ground_owner.as_ref()?.restart.as_deref()
+    }
+
     fn attach_native_ground_column(
         &mut self,
         column: DirectNativeGroundInitialColumn,
@@ -2286,6 +2597,7 @@ impl DirectLaneFrame {
                 .map_err(DirectRuntimeError::NativeGroundAdmission)?;
         self.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
             consumer: Box::new(consumer),
+            restart: None,
             binding: DirectNativeGroundBinding {
                 source_id: column.source_id,
                 provider_id: column.provider_id,
@@ -2507,6 +2819,21 @@ impl DirectLaneFrame {
                         field: "native_daily_inventory.qualified_hydraulic_references",
                     });
                 }
+            } else if let Some(inputs) = self.restart_inputs() {
+                if inventory.receipts.iter().any(|receipt| {
+                    !native_qualified_hydraulic_inputs_match(
+                        &inputs.percolation,
+                        &inputs.subsurface,
+                        &receipt.hydraulic_audit.percolation,
+                        &receipt.hydraulic_audit.subsurface,
+                    )
+                }) {
+                    return Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "native_daily_inventory.qualified_hydraulic_references",
+                    });
+                }
+            }
+            if self.native_daily_inventory.is_some() || self.restart_inputs().is_some() {
                 let prior_cursor = self
                     .native_ground_owner
                     .as_ref()
@@ -2540,6 +2867,14 @@ impl DirectLaneFrame {
                         field: "native_daily_inventory.prior_cursor",
                     });
                 }
+            } else if self
+                .native_ground_owner
+                .as_ref()
+                .is_some_and(|owner| owner.consumer.last_identity().is_some())
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.prior_custody",
+                });
             }
             let sealed_pmet = &inventory
                 .receipts
@@ -2661,6 +2996,9 @@ impl DirectLaneFrame {
             self.native_ground_owner
                 .clone_from(&day_frame.native_ground_owner);
             self.native_daily_inventory = Some(committed_inventory);
+            if let Some(owner) = self.native_ground_owner.as_mut() {
+                owner.restart = None;
+            }
             self.plant_water_stress = native_ws;
             return Ok(());
         }

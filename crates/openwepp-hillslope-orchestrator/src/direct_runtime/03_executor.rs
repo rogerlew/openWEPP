@@ -1607,6 +1607,26 @@ impl DirectFrameExecutor {
         day_frame: &DirectDayFrame,
         day_input: &DirectPublicationDayInput,
     ) -> Result<(), DirectRuntimeError> {
+        if day_frame.native_daily_inventory.is_some()
+            || day_frame
+                .native_ground_owner
+                .as_ref()
+                .is_some_and(|owner| owner.restart.is_some())
+        {
+            let annual = day_frame.annual_growth_inputs.water_stress.to_bits();
+            let perennial = day_frame.perennial_growth_inputs.water_stress.to_bits();
+            if day_input
+                .annual_growth_inputs
+                .is_some_and(|input| input.water_stress.to_bits() != annual)
+                || day_input
+                    .perennial_growth_inputs
+                    .is_some_and(|input| input.water_stress.to_bits() != perennial)
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.callback_stress",
+                });
+            }
+        }
         let Some(native_day_input) = &day_input.native_ground_day_input else {
             return Ok(());
         };
@@ -2331,7 +2351,19 @@ impl DirectFrameExecutor {
                 },
             )?;
             if !crate::direct_runtime::native_qualified_hydraulic_inputs_match(
-                &prior_audit.hydraulic_audit,
+                &prior_audit.hydraulic_audit.percolation,
+                &prior_audit.hydraulic_audit.subsurface,
+                &day_frame.percolation_inputs,
+                &day_frame.subsurface_compute_inputs,
+            ) {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.qualified_hydraulic_references",
+                });
+            }
+        } else if let Some(restart) = &owner.restart {
+            if !crate::direct_runtime::native_qualified_hydraulic_inputs_match(
+                &restart.percolation,
+                &restart.subsurface,
                 &day_frame.percolation_inputs,
                 &day_frame.subsurface_compute_inputs,
             ) {
@@ -2851,6 +2883,7 @@ mod cqr_executor_tests {
         tail.coca = source.coca;
         tail.lateral_conductivity_m_s = source.lateral_conductivity_m_s;
         day.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+            restart: None,
             consumer: Box::new(
                 NativeGroundConsumer::new(native_parameters(), native_state()).expect("consumer"),
             ),
@@ -3367,6 +3400,180 @@ mod cqr_executor_tests {
                 .expect("second-day cursor")
                 .interval_id,
             48
+        );
+    }
+
+    fn assert_midnight_growth_stress(restored: &DirectRunFrame, day: &DirectDayFrame) {
+        let stress = restored.lanes[0].plant_water_stress;
+        assert_eq!(
+            day.annual_growth_inputs.water_stress.to_bits(),
+            stress.to_bits()
+        );
+        assert_eq!(
+            day.perennial_growth_inputs.water_stress.to_bits(),
+            stress.to_bits()
+        );
+    }
+
+    fn check_midnight_callback(day: &mut DirectDayFrame) {
+        let mut input = calendar_input();
+        input.native_ground_day_input = day.native_ground_day_input.clone();
+        input.percolation_inputs = Some(day.percolation_inputs.clone());
+        input.subsurface_compute_inputs = Some(day.subsurface_compute_inputs.clone());
+        input.annual_growth_inputs = Some(day.annual_growth_inputs);
+        input.perennial_growth_inputs = Some(day.perennial_growth_inputs);
+        for annual in [true, false] {
+            let mut changed = input.clone();
+            let stress = if annual {
+                &mut changed
+                    .annual_growth_inputs
+                    .as_mut()
+                    .expect("annual")
+                    .water_stress
+            } else {
+                &mut changed
+                    .perennial_growth_inputs
+                    .as_mut()
+                    .expect("perennial")
+                    .water_stress
+            };
+            *stress = if *stress > 0.5 { 0.25 } else { 0.75 };
+            let before = day.clone();
+            assert!(matches!(
+                DirectFrameExecutor::apply_publication_day_input(day, &changed),
+                Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.callback_stress"
+                })
+            ));
+            assert_eq!(*day, before);
+        }
+        DirectFrameExecutor::apply_publication_day_input(day, &input).expect("sealed callback");
+    }
+
+    fn assert_late_midnight_rollback(restored: &mut DirectRunFrame, retry: &DirectDayFrame) {
+        let mut late_rejected = retry.clone();
+        late_rejected
+            .native_daily_inventory
+            .as_mut()
+            .expect("completed inventory")
+            .receipts
+            .last_mut()
+            .expect("last receipt")
+            .hydraulic_audit
+            .selected_pmet
+            .ws = Some(0.0);
+        let before_late_rejection = restored.clone();
+        assert!(matches!(
+            restored.commit_day_frame(&late_rejected),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.sealed_pmet"
+            })
+        ));
+        assert_eq!(
+            *restored, before_late_rejection,
+            "late commit failure rolls back the lane"
+        );
+    }
+
+    #[test]
+    fn native_midnight_checkpoint_restores_two_day_cursor_and_retries_after_preflight_rejection() {
+        let (mut uninterrupted, mut day_one, template) =
+            native_direct_run_commit_then_seed_fixture();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day_one,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("day one");
+        uninterrupted
+            .commit_day_frame(&day_one)
+            .expect("commit day one");
+        assert!(matches!(
+            uninterrupted.serialize_native_midnight_checkpoint(0),
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin { .. })
+        ));
+        let checkpoint = uninterrupted
+            .encode_first_midnight(0)
+            .expect("committed midnight custody");
+
+        let mut uninterrupted_day_two = uninterrupted
+            .seed_day_frame(0, 1)
+            .expect("seed uninterrupted day two");
+        uninterrupted_day_two.native_ground_day_input = template.native_ground_day_input.clone();
+        shift_native_packet_day_origin(&mut uninterrupted_day_two, 1, 86_400.0, 25);
+        check_midnight_callback(&mut uninterrupted_day_two);
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut uninterrupted_day_two,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("uninterrupted day two");
+        uninterrupted
+            .commit_day_frame(&uninterrupted_day_two)
+            .expect("commit uninterrupted day two");
+
+        let (mut restored, _, restored_template) = native_direct_run_commit_then_seed_fixture();
+        restored
+            .restore_first_midnight(
+                0,
+                checkpoint.as_bytes(),
+                &restored_template.percolation_inputs,
+                &restored_template.subsurface_compute_inputs,
+            )
+            .expect("restore committed custody");
+        let mut retry = restored
+            .seed_day_frame(0, 1)
+            .expect("seed restored day two");
+        assert_eq!(retry.percolation_inputs, template.percolation_inputs);
+        assert_eq!(
+            retry.subsurface_compute_inputs,
+            template.subsurface_compute_inputs
+        );
+        assert_midnight_growth_stress(&restored, &retry);
+        retry.native_ground_day_input = restored_template.native_ground_day_input.clone();
+        shift_native_packet_day_origin(&mut retry, 1, 86_400.0, 25);
+        check_midnight_callback(&mut retry);
+        let before_rejection = retry.clone();
+        retry.percolation_inputs.layers[0].conductivity_m_s = f64::from_bits(
+            retry.percolation_inputs.layers[0]
+                .conductivity_m_s
+                .to_bits()
+                ^ 1,
+        );
+        retry.subsurface_compute_inputs.layers[0].conductivity_m_s =
+            retry.percolation_inputs.layers[0].conductivity_m_s;
+        let mut counters = DirectExecutionCounters::default();
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(&mut retry, &mut counters, None),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.qualified_hydraulic_references"
+            })
+        ));
+        assert_eq!(counters, DirectExecutionCounters::default());
+        assert_eq!(
+            retry.native_ground_owner,
+            before_rejection.native_ground_owner
+        );
+
+        retry = before_rejection;
+        DirectFrameExecutor::run_day_spans_hydrology(&mut retry, &mut counters, None)
+            .expect("retry after preflight rejection");
+        assert_late_midnight_rollback(&mut restored, &retry);
+        restored
+            .commit_day_frame(&retry)
+            .expect("commit restored day two");
+        assert_eq!(
+            restored.lanes[0].native_ground_owner, uninterrupted.lanes[0].native_ground_owner,
+            "restored continuation has the uninterrupted owner state and cursor"
+        );
+        assert_eq!(
+            restored.lanes[0].plant_water_stress.to_bits(),
+            uninterrupted.lanes[0].plant_water_stress.to_bits()
+        );
+        assert_eq!(
+            restored.lanes[0].native_daily_inventory,
+            uninterrupted.lanes[0].native_daily_inventory,
+            "successful retry retains all 24 receipt records"
         );
     }
 
@@ -5429,6 +5636,7 @@ mod cqr_executor_tests {
         assert_eq!(day, before);
 
         day.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+            restart: None,
             consumer: Box::new(
                 NativeGroundConsumer::new(native_parameters(), native_state()).expect("consumer"),
             ),

@@ -1134,6 +1134,9 @@ fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
 }
 
 impl NativeGroundConsumer {
+    pub(crate) fn has_same_numerical_profile(&self, other: &Self) -> bool {
+        self.profile == other.profile
+    }
     fn check_snow_litter_capacity(&self, total: f64, h: f64) -> Result<(), NativeGroundError> {
         let capacity = 1000.0 * 0.12 * self.parameters.litter_depth_m;
         if !total.is_finite() || !h.is_finite() || total > capacity {
@@ -1800,6 +1803,13 @@ impl NativeGroundConsumer {
 
     pub(crate) fn last_end_time_s(&self) -> Option<f64> {
         self.last_end_time_s
+    }
+
+    pub(crate) fn is_first_native_midnight(&self, provider: &str, area: &str) -> bool {
+        self.last_identity().is_some_and(|last| {
+            last.provider_id == provider && last.area_id == area && last.interval_id == 24
+        }) && self.last_end_time_s() == Some(86_400.0)
+            && self.consumed_interval_ids.iter().copied().eq(1..=24)
     }
 
     /// Direct may accept a completed day only when this consumer retains all
