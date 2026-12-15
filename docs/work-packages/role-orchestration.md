@@ -21,7 +21,7 @@ actually finish. A successful dispatch, compile or status note is not delivery.
 
 Resolve routine build, feature-selection, test and environment decisions within
 scope. At stalled progress, inspect the first failure and decide whether to revise
-the assignment, obtain targeted expertise or return a concrete owner decision.
+the assignment, obtain targeted expertise or change the approach.
 Do not send the owner to Pro for each mechanical correction. Explicit owner
 limits and scientific authority remain binding; neither delegating nor renaming
 a checkpoint resets them.
@@ -33,5 +33,6 @@ publication; carry existing commit/push permissions and unresolved obligations.
 
 At the package boundary, return the supported outcome, remaining acceptance and
 the specific science/technical question for Codex Astra or ChatGPT Pro direction
-review when needed. That review sets up the next package for owner adoption;
-it neither replaces independent acceptance review nor repeats implementation.
+review when needed. Codex as principal decides and starts the next package under
+[delegated project authority](../standards/bounded-agent-execution.md#delegated-project-authority).
+Direction review remains separate from independent acceptance review.

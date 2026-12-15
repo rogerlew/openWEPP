@@ -386,6 +386,9 @@ include!("direct_runtime/02_state_reports.rs");
 include!("direct_runtime/03_executor.rs");
 include!("direct_runtime/04_audit_error_helpers.rs");
 
+mod native_pmet;
+pub use native_pmet::NativePmetError;
+
 #[cfg(test)]
 mod cqr_row7_publication_tests {
     use super::*;

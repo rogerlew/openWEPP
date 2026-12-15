@@ -7,6 +7,7 @@ use crate::constants::{
     WB19_DRAIN_HOURS_PER_DAY,
 };
 
+use super::native_pmet::{NativePmetAnchorProjection, NativePmetPlanId};
 use super::{
     DIRECT_AUDIT, DIRECT_R4M_PHASE_SPAN_COUNT, DIRECT_R4O_PHASE_SPAN_COUNT, DirectDayFrame,
     DirectDeepSeepageDownstreamOperands, DirectDeepSeepageState, DirectPercolationTraceEvent,
@@ -637,12 +638,15 @@ impl DirectDayFrame {
                 &mut layers,
                 ingress_m,
                 self.percolation_inputs.tillage_depth_m,
+                None,
             )?;
             deep_m += run_percolation_substep(
                 &mut layers,
                 &self.percolation_inputs,
                 &mut per_layer_flux_m,
                 24.0,
+                None,
+                None,
             )?;
             validate_nonnegative_direct_m("hourly_hydrology.deep_seepage_m", deep_m)?;
             if hour == 23 {
@@ -687,6 +691,7 @@ impl DirectDayFrame {
                 &self.subsurface_compute_inputs,
                 24.0,
                 &mut drainage,
+                None,
             )?;
             run_lateral_substep(
                 &mut layers,
@@ -696,6 +701,8 @@ impl DirectDayFrame {
                 self.lane_index,
                 hour,
                 &mut lateral,
+                None,
+                false,
             )?;
             if !self
                 .subsurface_compute_inputs
@@ -829,12 +836,15 @@ impl DirectDayFrame {
                 &mut layers,
                 self.percolation_inputs.same_pass_infiltration_m / lane_substeps_f64,
                 self.percolation_inputs.tillage_depth_m,
+                None,
             )?;
             deep_seepage_m += run_percolation_substep(
                 &mut layers,
                 &self.percolation_inputs,
                 &mut per_layer_flux_m,
                 lane_substeps_f64,
+                None,
+                None,
             )?;
         }
 
@@ -901,6 +911,7 @@ impl DirectDayFrame {
             &mut layers,
             &self.subsurface_compute_inputs,
             lane_substeps_f64,
+            None,
         )?;
         let soil_water_after_drainage =
             apply_soil_water_withdrawal(soil_water_before_m, drainage.tile_drainage_m)?;
@@ -910,6 +921,7 @@ impl DirectDayFrame {
             lane_substeps_f64,
             self.day_index,
             self.lane_index,
+            None,
         )?;
         let subsurface_loss_m = lateral.flow_m + drainage.tile_drainage_m;
         validate_finite("subsurface.subsurface_loss_m", subsurface_loss_m)?;
@@ -1428,6 +1440,30 @@ struct LateralRun {
     layer_withdrawal_m: Vec<f64>,
 }
 
+/// Day-persistent source drainage/lateral capacity state for the native
+/// 24-hour candidate. A new value is deliberately not constructed per hour.
+pub(crate) struct NativeDrainageLateralRun {
+    drainage: DrainageRun,
+    lateral: LateralRun,
+}
+
+impl NativeDrainageLateralRun {
+    pub(crate) fn new(layer_count: usize) -> Result<Self, DirectRuntimeError> {
+        if layer_count == 0 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_subsurface.layer_count",
+            });
+        }
+        Ok(Self {
+            drainage: DrainageRun::default(),
+            lateral: LateralRun {
+                layer_withdrawal_m: vec![0.0; layer_count],
+                ..LateralRun::default()
+            },
+        })
+    }
+}
+
 #[derive(Default)]
 struct LateralMetrics {
     saturated_depth_m: f64,
@@ -1568,10 +1604,53 @@ fn aggregate_soil_water(layers: &[DirectSubsurfaceLayerState]) -> Result<f64, Di
     Ok(soil_water_m.max(0.0))
 }
 
+/// Gross mass movement recorded at the source debit/credit operation.  This
+/// deliberately carries no enthalpy: the native caloric transport owner binds
+/// evolving donor H after the hydraulic plan is sealed.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum DirectNativeHydraulicGrossEdge {
+    ExternalIngress {
+        receiver_layer: usize,
+        amount_m: f64,
+    },
+    Internal {
+        donor_layer: usize,
+        receiver_layer: usize,
+        amount_m: f64,
+        source: DirectNativeHydraulicInternalSource,
+    },
+    ExternalEgress {
+        donor_layer: usize,
+        amount_m: f64,
+        sink: DirectNativeHydraulicExternalSink,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DirectNativeHydraulicInternalSource {
+    Percolation,
+    NativePoreCap,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DirectNativeHydraulicExternalSink {
+    BottomPercolation,
+    TileDrain,
+    Lateral,
+    TopSaturation,
+    Plant,
+}
+
+#[derive(Debug, Default, Clone, PartialEq)]
+pub(crate) struct DirectNativeHydraulicEdgeRecorder {
+    pub(crate) edges: Vec<DirectNativeHydraulicGrossEdge>,
+}
+
 fn apply_same_pass_infiltration(
     layers: &mut [DirectSubsurfaceLayerState],
     infiltration_m: f64,
     tillage_depth_m: f64,
+    mut recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
 ) -> Result<(), DirectRuntimeError> {
     validate_nonnegative_direct_m("percolation.same_pass_infiltration_m", infiltration_m)?;
     if infiltration_m <= 0.0 {
@@ -1595,7 +1674,7 @@ fn apply_same_pass_infiltration(
 
     let mut remaining_infiltration_m = infiltration_m;
     let mut cumulative_depth_m = 0.0;
-    for layer in layers.iter_mut() {
+    for (layer_index, layer) in layers.iter_mut().enumerate() {
         if remaining_infiltration_m <= 0.0 {
             break;
         }
@@ -1607,17 +1686,34 @@ fn apply_same_pass_infiltration(
         };
         validate_nonnegative_direct_m("percolation.layer_infiltration_m", add_to_layer)?;
         layer.theta_m += add_to_layer.max(0.0);
+        if let Some(recorder) = recorder.as_deref_mut() {
+            recorder
+                .edges
+                .push(DirectNativeHydraulicGrossEdge::ExternalIngress {
+                    receiver_layer: layer_index,
+                    amount_m: add_to_layer,
+                });
+        }
         validate_finite("percolation.layer_theta_m", layer.theta_m)?;
         remaining_infiltration_m -= add_to_layer;
     }
 
     if remaining_infiltration_m > 0.0 {
+        let last_index = layers.len() - 1;
         let last = layers
             .last_mut()
             .ok_or(DirectRuntimeError::DirectDomainViolation {
                 field: "percolation.layers",
             })?;
         last.theta_m += remaining_infiltration_m;
+        if let Some(recorder) = recorder {
+            recorder
+                .edges
+                .push(DirectNativeHydraulicGrossEdge::ExternalIngress {
+                    receiver_layer: last_index,
+                    amount_m: remaining_infiltration_m,
+                });
+        }
         validate_finite("percolation.layer_theta_m", last.theta_m)?;
     }
     Ok(())
@@ -1628,6 +1724,8 @@ fn run_percolation_substep(
     inputs: &DirectPercolationInputs,
     per_layer_flux_m: &mut [f64],
     lane_substeps_f64: f64,
+    native_ice_multiplier: Option<&[f64]>,
+    mut recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
 ) -> Result<f64, DirectRuntimeError> {
     let mut substep_deep_seepage_m = 0.0;
     for layer_index in (0..layers.len()).rev() {
@@ -1636,10 +1734,393 @@ fn run_percolation_substep(
             inputs,
             per_layer_flux_m,
             lane_substeps_f64,
+            native_ice_multiplier,
             layer_index,
+            recorder.as_deref_mut(),
         )?;
     }
     Ok(substep_deep_seepage_m)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct NativeIngressPercolationResult {
+    pub(crate) plan: super::native_pmet::NativePmetPlan,
+    pub(crate) layers: Vec<DirectSubsurfaceLayerState>,
+    pub(crate) recorder: DirectNativeHydraulicEdgeRecorder,
+    pub(crate) deep_seepage_m: f64,
+    pub(crate) per_layer_flux_m: Vec<f64>,
+}
+
+/// Apply one WB14 hourly ingress to the anchored native source profile and
+/// replay the recorder's gross hydraulic edges into the PMET scratch view.
+pub(crate) fn run_native_ingress_percolation(
+    projection: NativePmetAnchorProjection,
+    identity: NativePmetPlanId,
+    inputs: &DirectPercolationInputs,
+    ingress_m: f64,
+) -> Result<NativeIngressPercolationResult, DirectRuntimeError> {
+    // WB14 supplies the sole native ingress edge.  The legacy same-pass slot
+    // is therefore not a harmless alternate diagnostic here: accepting it
+    // would silently discard a second source owner.
+    if inputs.same_pass_infiltration_m != 0.0 || inputs.same_pass_infiltration_lineage {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_percolation.legacy_ingress",
+        });
+    }
+    if inputs.water_balance_cadence != super::DirectWaterBalanceCadence::Hourly {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_percolation.cadence",
+        });
+    }
+    validate_percolation_inputs(inputs)?;
+    if inputs.lane_substeps != 24 {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_percolation.lane_substeps",
+        });
+    }
+    if projection.anchored_scratch_m.len() != inputs.layers.len()
+        || projection.anchored_field_capacity_m.len() != inputs.layers.len()
+        || projection.anchored_upper_limit_m.len() != inputs.layers.len()
+        || projection.anchored_residual_m.len() != inputs.layers.len()
+        || projection.anchored_ice_pore_depth_m.len() != inputs.layers.len()
+        || projection.anchored_ice_mass_m.len() != inputs.layers.len()
+    {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_percolation.layer_count",
+        });
+    }
+    validate_nonnegative_direct_m("native_percolation.ingress_m", ingress_m)?;
+    let mut layers = inputs.layers.clone();
+    let mut native_ice_multiplier = Vec::with_capacity(layers.len());
+    for (index, layer) in layers.iter_mut().enumerate() {
+        layer.theta_m = projection.anchored_scratch_m[index];
+        layer.field_capacity_m = projection.anchored_field_capacity_m[index];
+        layer.upper_limit_m = projection.anchored_upper_limit_m[index];
+        // The immutable PMET R0 remains in the plan; this is only the source
+        // percolation scratch threshold for the anchored post-thermal hour.
+        layer.residual_theta = projection.anchored_residual_m[index] / layer.depth_m;
+        layer.frozen_depth_m = 0.0;
+        layer.frozen_water_m = projection.anchored_ice_mass_m[index];
+        let multiplier = native_ice_conductivity_factor(
+            projection.anchored_ice_pore_depth_m[index],
+            layer.depth_m,
+            layer.porosity,
+        )?;
+        native_ice_multiplier.push(multiplier);
+    }
+    validate_layers("native_percolation.layers", &layers)?;
+    let mut recorder = DirectNativeHydraulicEdgeRecorder::default();
+    apply_same_pass_infiltration(
+        &mut layers,
+        ingress_m,
+        inputs.tillage_depth_m,
+        Some(&mut recorder),
+    )?;
+    let mut per_layer_flux_m = vec![0.0; layers.len()];
+    let lane_substeps_f64 = count_to_f64("native_percolation.lane_substeps", inputs.lane_substeps)?;
+    let deep_seepage_m = run_percolation_substep(
+        &mut layers,
+        inputs,
+        &mut per_layer_flux_m,
+        lane_substeps_f64,
+        Some(&native_ice_multiplier),
+        Some(&mut recorder),
+    )?;
+    let mut plan = projection.plan;
+    for edge in &recorder.edges {
+        plan = match *edge {
+            DirectNativeHydraulicGrossEdge::ExternalIngress {
+                receiver_layer,
+                amount_m,
+            } => plan
+                .ingress_credit(identity, receiver_layer, amount_m)
+                .map_err(DirectRuntimeError::NativePmetAdmission)?,
+            DirectNativeHydraulicGrossEdge::Internal {
+                donor_layer,
+                receiver_layer,
+                amount_m,
+                ..
+            } => plan
+                .percolation_debit(identity, donor_layer, amount_m)
+                .and_then(|next| next.ingress_credit(identity, receiver_layer, amount_m))
+                .map_err(DirectRuntimeError::NativePmetAdmission)?,
+            DirectNativeHydraulicGrossEdge::ExternalEgress {
+                donor_layer,
+                amount_m,
+                ..
+            } => plan
+                .percolation_debit(identity, donor_layer, amount_m)
+                .map_err(DirectRuntimeError::NativePmetAdmission)?,
+        };
+    }
+    Ok(NativeIngressPercolationResult {
+        plan,
+        layers,
+        recorder,
+        deep_seepage_m,
+        per_layer_flux_m,
+    })
+}
+
+pub(crate) fn bind_native_demand_and_pore_cap(
+    mut result: NativeIngressPercolationResult,
+    identity: NativePmetPlanId,
+    root: &crate::direct_runtime::DirectNativeGroundRootDemandWitness,
+) -> Result<NativeIngressPercolationResult, DirectRuntimeError> {
+    let hour = result.plan.hour();
+    let plan = if hour == 24 {
+        let root_inputs = super::native_pmet::RootInputs::new(
+            root.root_depth_m.as_meters(),
+            root.lai.as_f64(),
+            root.management_pltol
+                .map(openwepp_unit_boundary::FiniteDimensionless::as_f64),
+        )
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+        match &root.demand {
+            crate::direct_runtime::DirectNativeGroundDemandWitness::Pmet {
+                eto_mm_day,
+                kcb_adjusted,
+                rawp,
+            } => {
+                let demand = super::native_pmet::PmetDemand::already_adjusted(
+                    eto_mm_day.as_millimeters_per_day(),
+                    kcb_adjusted.as_f64(),
+                    rawp.as_f64(),
+                )
+                .map_err(DirectRuntimeError::NativePmetAdmission)?;
+                result
+                    .plan
+                    .bind_pmet_demand(identity, root_inputs, demand)
+                    .map_err(DirectRuntimeError::NativePmetAdmission)?
+            }
+            crate::direct_runtime::DirectNativeGroundDemandWitness::Pt { eu_m } => result
+                .plan
+                .bind_pt_demand(identity, root_inputs, eu_m.as_meters())
+                .map_err(DirectRuntimeError::NativePmetAdmission)?,
+        }
+    } else {
+        result
+            .plan
+            .bind_no_demand(identity)
+            .map_err(DirectRuntimeError::NativePmetAdmission)?
+    };
+    let plan = plan
+        .pore_cap(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let scratch = plan
+        .capped_scratch_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let field_capacity = plan
+        .capped_field_capacity_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let upper_limit = plan
+        .capped_upper_limit_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let residual = plan
+        .capped_residual_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let ice_mass = plan
+        .capped_ice_mass_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let upward_edges = plan
+        .capped_upward_edges_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    if result.layers.len() != scratch.len()
+        || field_capacity.len() != scratch.len()
+        || upper_limit.len() != scratch.len()
+        || residual.len() != scratch.len()
+        || ice_mass.len() != scratch.len()
+        || upward_edges.len() != scratch.len()
+    {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_pore_cap.layer_count",
+        });
+    }
+    for index in 0..result.layers.len() {
+        let layer = &mut result.layers[index];
+        layer.theta_m = scratch[index];
+        layer.field_capacity_m = field_capacity[index];
+        layer.upper_limit_m = upper_limit[index];
+        layer.residual_theta = residual[index] / layer.depth_m;
+        layer.frozen_depth_m = 0.0;
+        layer.frozen_water_m = ice_mass[index];
+    }
+    for donor_layer in (1..upward_edges.len()).rev() {
+        let amount_m = upward_edges[donor_layer];
+        if amount_m > 0.0 {
+            result
+                .recorder
+                .edges
+                .push(DirectNativeHydraulicGrossEdge::Internal {
+                    donor_layer,
+                    receiver_layer: donor_layer - 1,
+                    amount_m,
+                    source: DirectNativeHydraulicInternalSource::NativePoreCap,
+                });
+        }
+    }
+    result.plan = plan;
+    Ok(result)
+}
+
+/// Execute the source-owned drainage/lateral tail after the native pore cap,
+/// then let the native plan own top saturation and (only at hour 24) SWU.
+/// `run` is supplied by the day caller so daily drainage capacity cannot reset
+/// at an hourly boundary.
+#[allow(
+    clippy::too_many_lines,
+    reason = "The source hydraulic tail must retain explicit gross-edge chronology."
+)]
+pub(crate) fn seal_native_drainage_lateral_and_swu(
+    mut result: NativeIngressPercolationResult,
+    identity: NativePmetPlanId,
+    inputs: &DirectSubsurfaceComputeInputs,
+    day_index: usize,
+    lane_index: usize,
+    hour_index: usize,
+    run: &mut NativeDrainageLateralRun,
+) -> Result<NativeIngressPercolationResult, DirectRuntimeError> {
+    if inputs.lane_substeps != 24 || hour_index >= 24 {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.hour_grid",
+        });
+    }
+    let expected_plan_hour =
+        u8::try_from(hour_index + 1).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.hour_grid",
+        })?;
+    if result.plan.hour() != expected_plan_hour {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.plan_hour",
+        });
+    }
+    validate_subsurface_inputs(inputs)?;
+    validate_layers("native_subsurface.layers", &result.layers)?;
+    if inputs.layers.len() != result.layers.len() {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.layer_count",
+        });
+    }
+    if run.lateral.layer_withdrawal_m.len() != result.layers.len() {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.run_layer_count",
+        });
+    }
+
+    // The post-thermal ice factor is composed once with each already-selected
+    // source conductivity surface. The source tail then retains its ordinary
+    // drainage/lateral equations and persistent capacity accounting.
+    let ice_pore_depth = result
+        .plan
+        .capped_ice_pore_depth_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    if ice_pore_depth.len() != result.layers.len() {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.ice_layer_count",
+        });
+    }
+    let mut native_layers = result.layers.clone();
+    for (index, layer) in native_layers.iter_mut().enumerate() {
+        let factor =
+            native_ice_conductivity_factor(ice_pore_depth[index], layer.depth_m, layer.porosity)?;
+        layer.conductivity_m_s *= factor;
+        layer.lateral_conductivity_m_s *= factor;
+        validate_nonnegative_direct_m("native_subsurface.conductivity", layer.conductivity_m_s)?;
+        validate_nonnegative_direct_m(
+            "native_subsurface.lateral_conductivity",
+            layer.lateral_conductivity_m_s,
+        )?;
+    }
+    let lane_substeps_f64 = count_to_f64("native_subsurface.lane_substeps", inputs.lane_substeps)?;
+    let edge_start = result.recorder.edges.len();
+    run_drainage_substep(
+        &mut native_layers,
+        inputs,
+        lane_substeps_f64,
+        &mut run.drainage,
+        Some(&mut result.recorder),
+    )?;
+    run_lateral_substep(
+        &mut native_layers,
+        inputs,
+        lane_substeps_f64,
+        day_index,
+        lane_index,
+        hour_index,
+        &mut run.lateral,
+        Some(&mut result.recorder),
+        true,
+    )?;
+    let mut plan = result.plan;
+    for edge in &result.recorder.edges[edge_start..] {
+        if let DirectNativeHydraulicGrossEdge::ExternalEgress {
+            donor_layer,
+            amount_m,
+            sink:
+                DirectNativeHydraulicExternalSink::TileDrain
+                | DirectNativeHydraulicExternalSink::Lateral,
+        } = *edge
+        {
+            plan = plan
+                .drainage_debit(identity, donor_layer, amount_m)
+                .map_err(DirectRuntimeError::NativePmetAdmission)?;
+        }
+    }
+    plan = plan
+        .top_saturation(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let plan = if hour_index == 23 {
+        plan.swu(identity)
+            .map_err(DirectRuntimeError::NativePmetAdmission)?
+    } else {
+        plan
+    };
+    let plan = plan
+        .seal(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    let top_saturation_m = plan
+        .sealed_top_saturation_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    if top_saturation_m > 0.0 {
+        result
+            .recorder
+            .edges
+            .push(DirectNativeHydraulicGrossEdge::ExternalEgress {
+                donor_layer: 0,
+                amount_m: top_saturation_m,
+                sink: DirectNativeHydraulicExternalSink::TopSaturation,
+            });
+    }
+    if let Some(uptake) = plan
+        .sealed_root_uptake_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?
+    {
+        for (donor_layer, amount_m) in uptake.iter().copied().enumerate() {
+            if amount_m > 0.0 {
+                result
+                    .recorder
+                    .edges
+                    .push(DirectNativeHydraulicGrossEdge::ExternalEgress {
+                        donor_layer,
+                        amount_m,
+                        sink: DirectNativeHydraulicExternalSink::Plant,
+                    });
+            }
+        }
+    }
+    let scratch = plan
+        .sealed_scratch_m(identity)
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+    if scratch.len() != result.layers.len() {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "native_subsurface.sealed_layer_count",
+        });
+    }
+    for (layer, theta_m) in result.layers.iter_mut().zip(scratch.iter().copied()) {
+        layer.theta_m = theta_m;
+    }
+    result.plan = plan;
+    Ok(result)
 }
 
 fn route_percolation_layer(
@@ -1647,7 +2128,9 @@ fn route_percolation_layer(
     inputs: &DirectPercolationInputs,
     per_layer_flux_m: &mut [f64],
     lane_substeps_f64: f64,
+    native_ice_multiplier: Option<&[f64]>,
     layer_index: usize,
+    recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
 ) -> Result<f64, DirectRuntimeError> {
     let layer_theta_m = layers[layer_index].theta_m;
     let layer_field_capacity_m = layers[layer_index].field_capacity_m;
@@ -1677,8 +2160,13 @@ fn route_percolation_layer(
         inputs.lane_substeps == 1,
         saturated_lower_boundary,
     )?;
-    let effective_conductivity_m_s =
-        effective_percolation_conductivity(layers, inputs, layer_index, is_bottom_layer)?;
+    let effective_conductivity_m_s = effective_percolation_conductivity(
+        layers,
+        inputs,
+        layer_index,
+        is_bottom_layer,
+        native_ice_multiplier,
+    )?;
     let ks_adjusted_m_s = effective_conductivity_m_s * fx;
     validate_nonnegative_direct_m("percolation.ks_adjusted_m_s", ks_adjusted_m_s)?;
     let pei_pre_m = (WB18_PERC_TIMESTEP_S * ks_adjusted_m_s).min(excess_m);
@@ -1702,6 +2190,17 @@ fn route_percolation_layer(
             "percolation.per_layer_flux_m",
             per_layer_flux_m[layer_index],
         )?;
+        if pei_m > 0.0 {
+            if let Some(recorder) = recorder {
+                recorder
+                    .edges
+                    .push(DirectNativeHydraulicGrossEdge::ExternalEgress {
+                        donor_layer: layer_index,
+                        amount_m: pei_m,
+                        sink: DirectNativeHydraulicExternalSink::BottomPercolation,
+                    });
+            }
+        }
         Ok(pei_m)
     } else {
         layers[layer_index + 1].theta_m += pei_m;
@@ -1709,6 +2208,18 @@ fn route_percolation_layer(
             "percolation.lower_layer_theta_after_m",
             layers[layer_index + 1].theta_m,
         )?;
+        if pei_m > 0.0 {
+            if let Some(recorder) = recorder {
+                recorder
+                    .edges
+                    .push(DirectNativeHydraulicGrossEdge::Internal {
+                        donor_layer: layer_index,
+                        receiver_layer: layer_index + 1,
+                        amount_m: pei_m,
+                        source: DirectNativeHydraulicInternalSource::Percolation,
+                    });
+            }
+        }
         per_layer_flux_m[layer_index] += pei_m;
         validate_finite(
             "percolation.per_layer_flux_m",
@@ -1751,27 +2262,41 @@ fn percolation_layer_fx(
     Ok(fx)
 }
 
+/// Native v13 conductivity impedance, composed once after the ordinary source
+/// conductivity selection from the canonical I/917 pore-depth projection.
+fn native_ice_conductivity_factor(
+    ice_pore_depth_m: f64,
+    depth_m: f64,
+    porosity: f64,
+) -> Result<f64, DirectRuntimeError> {
+    validate_nonnegative_direct_m("native_ice.pore_depth_m", ice_pore_depth_m)?;
+    validate_positive("native_ice.depth_m", depth_m)?;
+    validate_positive_fraction("native_ice.porosity", porosity)?;
+    let factor = 10.0_f64.powf(-6.0 * (ice_pore_depth_m / depth_m) / porosity);
+    validate_finite("native_ice.conductivity_factor", factor)?;
+    Ok(factor)
+}
+
 fn effective_percolation_conductivity(
     layers: &[DirectSubsurfaceLayerState],
     inputs: &DirectPercolationInputs,
     layer_index: usize,
     is_bottom_layer: bool,
+    native_ice_multiplier: Option<&[f64]>,
 ) -> Result<f64, DirectRuntimeError> {
     let layer_conductivity_m_s = layers[layer_index].conductivity_m_s;
-    if !(inputs.restrictive_layer_enabled && is_bottom_layer) {
-        return Ok(layer_conductivity_m_s);
-    }
-    if inputs.restrictive_layer_conductivity_m_s == 0.0 {
-        return Ok(0.0);
-    }
-    if inputs.lane_substeps == 1 {
+    let selected = if !(inputs.restrictive_layer_enabled && is_bottom_layer) {
+        layer_conductivity_m_s
+    } else if inputs.restrictive_layer_conductivity_m_s == 0.0 {
+        0.0
+    } else if inputs.lane_substeps == 1 {
         let denominator = layer_conductivity_m_s + inputs.restrictive_layer_conductivity_m_s;
         validate_positive("percolation.restrictive_denominator", denominator)?;
         let harmonic_mean =
             (2.0 * layer_conductivity_m_s * inputs.restrictive_layer_conductivity_m_s)
                 / denominator;
         validate_positive("percolation.restrictive_harmonic_m_s", harmonic_mean)?;
-        Ok(harmonic_mean)
+        harmonic_mean
     } else {
         let denominator = (layers[layer_index].depth_m / layer_conductivity_m_s)
             + (inputs.restrictive_layer_thickness_m / inputs.restrictive_layer_conductivity_m_s);
@@ -1779,8 +2304,19 @@ fn effective_percolation_conductivity(
         let thickness_weighted =
             (layers[layer_index].depth_m + inputs.restrictive_layer_thickness_m) / denominator;
         validate_positive("percolation.restrictive_weighted_m_s", thickness_weighted)?;
-        Ok(thickness_weighted)
+        thickness_weighted
+    };
+    if let Some(multipliers) = native_ice_multiplier {
+        let multiplier =
+            *multipliers
+                .get(layer_index)
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "percolation.native_ice_multiplier",
+                })?;
+        validate_nonnegative_direct_m("percolation.native_ice_multiplier", multiplier)?;
+        return Ok(selected * multiplier);
     }
+    Ok(selected)
 }
 
 fn canonicalize_deep_percolation_roundoff(
@@ -1872,10 +2408,17 @@ fn run_drainage(
     layers: &mut [DirectSubsurfaceLayerState],
     inputs: &DirectSubsurfaceComputeInputs,
     lane_substeps_f64: f64,
+    mut recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
 ) -> Result<DrainageRun, DirectRuntimeError> {
     let mut run = DrainageRun::default();
     for _ in 0..inputs.lane_substeps {
-        run_drainage_substep(layers, inputs, lane_substeps_f64, &mut run)?;
+        run_drainage_substep(
+            layers,
+            inputs,
+            lane_substeps_f64,
+            &mut run,
+            recorder.as_deref_mut(),
+        )?;
     }
     Ok(run)
 }
@@ -1885,6 +2428,7 @@ fn run_drainage_substep(
     inputs: &DirectSubsurfaceComputeInputs,
     lane_substeps_f64: f64,
     run: &mut DrainageRun,
+    recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
 ) -> Result<(), DirectRuntimeError> {
     let lane_hour_fraction = WB19_DRAIN_HOURS_PER_DAY / lane_substeps_f64;
     validate_positive("subsurface.lane_hour_fraction", lane_hour_fraction)?;
@@ -1893,7 +2437,14 @@ fn run_drainage_substep(
     let remaining_capacity_m = (inputs.drainage_capacity_m - run.tile_drainage_m).max(0.0);
     let potential = drainage_potential(layers, inputs, remaining_capacity_m, lane_hour_fraction)?;
     let target_m = potential.0.min(remaining_capacity_m).min(pool_m);
-    let withdrawn_m = withdraw_tile_to_surface(layers, &drain_thresholds, potential.1, target_m);
+    let withdrawn_m = withdraw_tile_to_surface(
+        layers,
+        &drain_thresholds,
+        potential.1,
+        target_m,
+        recorder,
+        DirectNativeHydraulicExternalSink::TileDrain,
+    );
     validate_nonnegative_direct_m("subsurface.tile_drainage_substep_m", withdrawn_m)?;
     run.drainage_target_m += target_m;
     run.tile_drainage_m += withdrawn_m;
@@ -2036,6 +2587,7 @@ fn run_lateral(
     lane_substeps_f64: f64,
     day_index: usize,
     lane_index: usize,
+    mut recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
 ) -> Result<LateralRun, DirectRuntimeError> {
     let mut run = LateralRun {
         layer_withdrawal_m: vec![0.0; layers.len()],
@@ -2050,11 +2602,17 @@ fn run_lateral(
             lane_index,
             substep_index,
             &mut run,
+            recorder.as_deref_mut(),
+            false,
         )?;
     }
     Ok(run)
 }
 
+#[allow(
+    clippy::too_many_arguments,
+    reason = "Retain source lateral operands and optional gross-receipt custody explicitly"
+)]
 fn run_lateral_substep(
     layers: &mut [DirectSubsurfaceLayerState],
     inputs: &DirectSubsurfaceComputeInputs,
@@ -2063,6 +2621,8 @@ fn run_lateral_substep(
     lane_index: usize,
     substep_index: usize,
     run: &mut LateralRun,
+    recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
+    native_top_saturation: bool,
 ) -> Result<(), DirectRuntimeError> {
     let active_layers = lateral_active_layers(layers, inputs)?;
     let metrics = lateral_metrics(layers, inputs, &active_layers, lane_substeps_f64)?;
@@ -2077,13 +2637,15 @@ fn run_lateral_substep(
         &withdrawal_thresholds,
         target_m,
         &mut run.layer_withdrawal_m,
+        recorder,
+        DirectNativeHydraulicExternalSink::Lateral,
     );
     run.target_m += target_m;
     run.flow_m += substep_m;
     if inputs.mofe_hourly_carry_arrays_enabled {
         run.hourly_lateral_carry[substep_index] = substep_m;
     }
-    if inputs.mofe_hourly_carry_arrays_enabled {
+    if inputs.mofe_hourly_carry_arrays_enabled && !native_top_saturation {
         record_surface_saturation_carry(layers, inputs, substep_index, run, day_index, lane_index)?;
     }
     let depths = lateral_depths(inputs, &metrics, substep_m)?;
@@ -2419,6 +2981,8 @@ fn withdraw_tile_to_surface(
     thresholds: &[f64],
     tile_layer_index: usize,
     amount_m: f64,
+    mut recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
+    sink: DirectNativeHydraulicExternalSink,
 ) -> f64 {
     let mut remaining_m = amount_m.max(0.0);
     if layers.is_empty() {
@@ -2433,6 +2997,15 @@ fn withdraw_tile_to_surface(
         if available_m > WB11_ZERO_THRESHOLD {
             let withdrawn_m = available_m.min(remaining_m);
             layers[layer_index].theta_m -= withdrawn_m;
+            if let Some(recorder) = recorder.as_deref_mut() {
+                recorder
+                    .edges
+                    .push(DirectNativeHydraulicGrossEdge::ExternalEgress {
+                        donor_layer: layer_index,
+                        amount_m: withdrawn_m,
+                        sink,
+                    });
+            }
             remaining_m -= withdrawn_m;
         }
     }
@@ -2444,6 +3017,8 @@ fn withdraw_top_down(
     thresholds: &[f64],
     amount_m: f64,
     layer_withdrawal_m: &mut [f64],
+    mut recorder: Option<&mut DirectNativeHydraulicEdgeRecorder>,
+    sink: DirectNativeHydraulicExternalSink,
 ) -> f64 {
     let mut remaining_m = amount_m.max(0.0);
     for (index, layer) in layers.iter_mut().enumerate() {
@@ -2456,6 +3031,15 @@ fn withdraw_top_down(
         }
         let withdrawn_m = available_m.min(remaining_m);
         layer.theta_m -= withdrawn_m;
+        if let Some(recorder) = recorder.as_deref_mut() {
+            recorder
+                .edges
+                .push(DirectNativeHydraulicGrossEdge::ExternalEgress {
+                    donor_layer: index,
+                    amount_m: withdrawn_m,
+                    sink,
+                });
+        }
         layer_withdrawal_m[index] += withdrawn_m;
         remaining_m -= withdrawn_m;
     }
@@ -2475,4 +3059,947 @@ fn apply_soil_water_withdrawal(
     let soil_water_after_m = (soil_water_before_m - withdrawal_m).max(0.0);
     validate_nonnegative_direct_m("subsurface.soil_water_after_m", soil_water_after_m)?;
     Ok(soil_water_after_m)
+}
+
+#[cfg(test)]
+mod native_gross_edge_tests {
+    use super::*;
+
+    fn layers() -> Vec<DirectSubsurfaceLayerState> {
+        vec![
+            DirectSubsurfaceLayerState {
+                theta_m: 0.08,
+                field_capacity_m: 0.02,
+                upper_limit_m: 0.10,
+                conductivity_m_s: 1.0e-5,
+                depth_m: 0.10,
+                residual_theta: 0.0,
+                frozen_depth_m: 0.0,
+                frozen_water_m: 0.0,
+                porosity: 0.45,
+                field_capacity_theta: 0.2,
+                coca: 1.0,
+                lateral_conductivity_m_s: 1.0e-5,
+            },
+            DirectSubsurfaceLayerState {
+                theta_m: 0.08,
+                field_capacity_m: 0.02,
+                upper_limit_m: 0.10,
+                conductivity_m_s: 1.0e-5,
+                depth_m: 0.10,
+                residual_theta: 0.0,
+                frozen_depth_m: 0.0,
+                frozen_water_m: 0.0,
+                porosity: 0.45,
+                field_capacity_theta: 0.2,
+                coca: 1.0,
+                lateral_conductivity_m_s: 1.0e-5,
+            },
+        ]
+    }
+
+    fn native_root() -> crate::direct_runtime::DirectNativeGroundRootDemandWitness {
+        crate::direct_runtime::DirectNativeGroundRootDemandWitness {
+            identity: crate::direct_runtime::DirectNativeGroundDayIdentity {
+                source_id: "source".to_string(),
+                provider_id: "provider".to_string(),
+                tile_id: "tile".to_string(),
+                area_id: "area".to_string(),
+                day_index: 0,
+                start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).expect("start"),
+                end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0).expect("end"),
+            },
+            source_lineage: "test".to_string(),
+            root_depth_m: openwepp_unit_boundary::WaterDepthMeters::try_new(0.1).expect("root"),
+            lai: openwepp_unit_boundary::FiniteDimensionless::try_new(1.0).expect("lai"),
+            management_pltol: None,
+            demand: crate::direct_runtime::DirectNativeGroundDemandWitness::Pt {
+                eu_m: openwepp_unit_boundary::WaterDepthMeters::try_new(0.005).expect("eu"),
+            },
+        }
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "Gross-edge parity covers each source movement."
+    )]
+    #[allow(
+        clippy::similar_names,
+        reason = "Legacy and recorder paths are deliberately paired."
+    )]
+    fn native_recorder_keeps_gross_ingress_internal_and_external_edges_without_changing_legacy_state()
+     {
+        let inputs = DirectPercolationInputs::neutral();
+        let mut legacy = layers();
+        let mut recorded = layers();
+        let mut legacy_flux = vec![0.0; 2];
+        let mut recorded_flux = vec![0.0; 2];
+        let mut recorder = DirectNativeHydraulicEdgeRecorder::default();
+
+        apply_same_pass_infiltration(&mut legacy, 0.01, 0.10, None).expect("legacy ingress");
+        apply_same_pass_infiltration(&mut recorded, 0.01, 0.10, Some(&mut recorder))
+            .expect("recorded ingress");
+        route_percolation_layer(&mut legacy, &inputs, &mut legacy_flux, 1.0, None, 0, None)
+            .expect("legacy internal");
+        route_percolation_layer(
+            &mut recorded,
+            &inputs,
+            &mut recorded_flux,
+            1.0,
+            None,
+            0,
+            Some(&mut recorder),
+        )
+        .expect("recorded internal");
+        route_percolation_layer(&mut legacy, &inputs, &mut legacy_flux, 1.0, None, 1, None)
+            .expect("legacy egress");
+        route_percolation_layer(
+            &mut recorded,
+            &inputs,
+            &mut recorded_flux,
+            1.0,
+            None,
+            1,
+            Some(&mut recorder),
+        )
+        .expect("recorded egress");
+        let thresholds = [0.02, 0.02];
+        withdraw_tile_to_surface(
+            &mut legacy,
+            &thresholds,
+            1,
+            0.01,
+            None,
+            DirectNativeHydraulicExternalSink::TileDrain,
+        );
+        withdraw_tile_to_surface(
+            &mut recorded,
+            &thresholds,
+            1,
+            0.01,
+            Some(&mut recorder),
+            DirectNativeHydraulicExternalSink::TileDrain,
+        );
+        let mut legacy_lateral = [0.0; 2];
+        let mut recorded_lateral = [0.0; 2];
+        withdraw_top_down(
+            &mut legacy,
+            &thresholds,
+            0.01,
+            &mut legacy_lateral,
+            None,
+            DirectNativeHydraulicExternalSink::Lateral,
+        );
+        withdraw_top_down(
+            &mut recorded,
+            &thresholds,
+            0.01,
+            &mut recorded_lateral,
+            Some(&mut recorder),
+            DirectNativeHydraulicExternalSink::Lateral,
+        );
+
+        assert_eq!(recorded, legacy);
+        assert_eq!(recorded_flux, legacy_flux);
+        assert!(
+            recorder
+                .edges
+                .iter()
+                .any(|edge| matches!(edge, DirectNativeHydraulicGrossEdge::ExternalIngress { .. }))
+        );
+        assert!(recorder.edges.iter().any(|edge| matches!(
+            edge,
+            DirectNativeHydraulicGrossEdge::Internal {
+                donor_layer: 0,
+                receiver_layer: 1,
+                ..
+            }
+        )));
+        assert!(
+            recorder
+                .edges
+                .iter()
+                .filter(|edge| matches!(
+                    edge,
+                    DirectNativeHydraulicGrossEdge::ExternalEgress { .. }
+                ))
+                .count()
+                >= 3
+        );
+        for sink in [
+            DirectNativeHydraulicExternalSink::BottomPercolation,
+            DirectNativeHydraulicExternalSink::TileDrain,
+            DirectNativeHydraulicExternalSink::Lateral,
+        ] {
+            assert!(recorder.edges.iter().any(|edge| {
+                matches!(edge, DirectNativeHydraulicGrossEdge::ExternalEgress { sink: actual, .. } if *actual == sink)
+            }));
+        }
+    }
+
+    #[test]
+    fn native_ingress_helper_replays_frozen_anchor_and_restrictive_bottom_once() {
+        let identity = NativePmetPlanId(91);
+        let projection = super::super::native_pmet::anchor_native_pmet(
+            identity,
+            1,
+            &[crate::NativeGroundSoilPhase {
+                liquid: openwepp_unit_boundary::AreaMass::try_new(30.0).expect("liquid"),
+                ice: openwepp_unit_boundary::AreaMass::try_new(10.0).expect("ice"),
+            }],
+            &[0.1],
+            &[0.45],
+            &[0.0],
+            &[0.02],
+        )
+        .expect("anchor");
+        let mut inputs = DirectPercolationInputs::neutral();
+        inputs.lane_substeps = 24;
+        inputs.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+        inputs.layers[0].depth_m = 0.1;
+        inputs.layers[0].porosity = 0.45;
+        inputs.layers[0].conductivity_m_s = 1.0e-5;
+        inputs.layers[0].field_capacity_m = 0.02;
+        inputs.layers[0].upper_limit_m = 0.045;
+        inputs.layers[0].theta_m = 0.0;
+        inputs.restrictive_layer_enabled = true;
+        inputs.restrictive_layer_conductivity_m_s = 5.0e-6;
+        inputs.restrictive_layer_thickness_m = 0.1;
+        let result = run_native_ingress_percolation(projection, identity, &inputs, 0.01)
+            .expect("native percolation");
+        assert!(!result.recorder.edges.is_empty());
+        assert!(result.recorder.edges.iter().any(|edge| matches!(
+            edge,
+            DirectNativeHydraulicGrossEdge::ExternalEgress {
+                sink: DirectNativeHydraulicExternalSink::BottomPercolation,
+                ..
+            }
+        )));
+        assert!(result.layers[0].frozen_depth_m.abs() < f64::EPSILON);
+        assert!((result.layers[0].frozen_water_m - 0.01).abs() < 1e-12);
+        assert!(result.deep_seepage_m >= 0.0);
+    }
+
+    #[test]
+    fn native_ingress_applies_ice_once_after_restrictive_vertical_selection() {
+        fn close(actual: f64, expected: f64) {
+            assert!(
+                (actual - expected).abs() < 1.0e-12,
+                "actual={actual:.17}, expected={expected:.17}"
+            );
+        }
+
+        let selected_k_m_s = 6.666_666_666_666_667e-6;
+        for (identity, ice_kg_m2, factor) in [
+            (NativePmetPlanId(191), 0.0, 1.0),
+            (NativePmetPlanId(192), 9.17, 0.046_415_888_336_127_795),
+        ] {
+            let projection = super::super::native_pmet::anchor_native_pmet(
+                identity,
+                1,
+                &[crate::NativeGroundSoilPhase {
+                    liquid: openwepp_unit_boundary::AreaMass::try_new(30.0).expect("liquid"),
+                    ice: openwepp_unit_boundary::AreaMass::try_new(ice_kg_m2).expect("ice"),
+                }],
+                &[0.1],
+                &[0.45],
+                &[0.0],
+                &[0.02],
+            )
+            .expect("anchor");
+            let mut native_inputs = DirectPercolationInputs::neutral();
+            native_inputs.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+            native_inputs.lane_substeps = 24;
+            native_inputs.layers[0].depth_m = 0.1;
+            native_inputs.layers[0].porosity = 0.45;
+            native_inputs.layers[0].conductivity_m_s = 1.0e-5;
+            native_inputs.layers[0].field_capacity_m = 0.02;
+            native_inputs.layers[0].upper_limit_m = 0.045;
+            native_inputs.layers[0].theta_m = 0.0;
+            native_inputs.restrictive_layer_enabled = true;
+            native_inputs.restrictive_layer_conductivity_m_s = 5.0e-6;
+            native_inputs.restrictive_layer_thickness_m = 0.1;
+            let actual =
+                run_native_ingress_percolation(projection.clone(), identity, &native_inputs, 0.01)
+                    .expect("native ingress");
+
+            let mut reference_inputs = native_inputs.clone();
+            reference_inputs.restrictive_layer_enabled = false;
+            reference_inputs.layers[0].conductivity_m_s = selected_k_m_s * factor;
+            let mut reference_layers = reference_inputs.layers.clone();
+            reference_layers[0].theta_m = projection.anchored_scratch_m[0];
+            reference_layers[0].field_capacity_m = projection.anchored_field_capacity_m[0];
+            reference_layers[0].upper_limit_m = projection.anchored_upper_limit_m[0];
+            reference_layers[0].residual_theta = projection.anchored_residual_m[0] / 0.1;
+            reference_layers[0].frozen_depth_m = 0.0;
+            reference_layers[0].frozen_water_m = projection.anchored_ice_mass_m[0];
+            let mut reference_recorder = DirectNativeHydraulicEdgeRecorder::default();
+            apply_same_pass_infiltration(
+                &mut reference_layers,
+                0.01,
+                reference_inputs.tillage_depth_m,
+                Some(&mut reference_recorder),
+            )
+            .expect("reference ingress");
+            let mut reference_flux = vec![0.0];
+            let reference_deep = run_percolation_substep(
+                &mut reference_layers,
+                &reference_inputs,
+                &mut reference_flux,
+                24.0,
+                None,
+                Some(&mut reference_recorder),
+            )
+            .expect("reference percolation");
+            assert!(actual.deep_seepage_m > 0.0);
+            close(actual.deep_seepage_m, reference_deep);
+            assert_eq!(actual.per_layer_flux_m, reference_flux);
+            for (actual_layer, reference_layer) in actual.layers.iter().zip(&reference_layers) {
+                close(actual_layer.theta_m, reference_layer.theta_m);
+                close(actual_layer.frozen_water_m, reference_layer.frozen_water_m);
+            }
+            assert_eq!(actual.recorder.edges, reference_recorder.edges);
+        }
+    }
+
+    #[test]
+    fn native_ingress_rejects_competing_legacy_ingress_and_nonhourly_cadence() {
+        let projection = super::super::native_pmet::anchor_native_pmet(
+            NativePmetPlanId(190),
+            1,
+            &[crate::NativeGroundSoilPhase {
+                liquid: openwepp_unit_boundary::AreaMass::try_new(10.0).expect("liquid"),
+                ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("ice"),
+            }],
+            &[0.1],
+            &[0.45],
+            &[0.0],
+            &[0.02],
+        )
+        .expect("anchor");
+        let mut inputs = DirectPercolationInputs::neutral();
+        inputs.lane_substeps = 24;
+        inputs.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+        inputs.layers[0].depth_m = 0.1;
+        inputs.layers[0].porosity = 0.45;
+        inputs.same_pass_infiltration_lineage = true;
+        assert!(matches!(
+            run_native_ingress_percolation(projection, NativePmetPlanId(190), &inputs, 0.0),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_percolation.legacy_ingress"
+            })
+        ));
+
+        let projection = super::super::native_pmet::anchor_native_pmet(
+            NativePmetPlanId(191),
+            1,
+            &[crate::NativeGroundSoilPhase {
+                liquid: openwepp_unit_boundary::AreaMass::try_new(10.0).expect("liquid"),
+                ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("ice"),
+            }],
+            &[0.1],
+            &[0.45],
+            &[0.0],
+            &[0.02],
+        )
+        .expect("anchor");
+        inputs.same_pass_infiltration_lineage = false;
+        inputs.water_balance_cadence = DirectWaterBalanceCadence::Daily;
+        assert!(matches!(
+            run_native_ingress_percolation(projection, NativePmetPlanId(191), &inputs, 0.0),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_percolation.cadence"
+            })
+        ));
+    }
+
+    #[test]
+    fn native_pore_cap_records_every_positive_source_debit() {
+        let identity = NativePmetPlanId(92);
+        let excess_m = WB11_ZERO_THRESHOLD * 0.5;
+        let projection = super::super::native_pmet::anchor_native_pmet(
+            identity,
+            1,
+            &[
+                crate::NativeGroundSoilPhase {
+                    liquid: openwepp_unit_boundary::AreaMass::try_new(45.0).expect("top liquid"),
+                    ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("top ice"),
+                },
+                crate::NativeGroundSoilPhase {
+                    liquid: openwepp_unit_boundary::AreaMass::try_new(45.0).expect("bottom liquid"),
+                    ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("bottom ice"),
+                },
+            ],
+            &[0.1, 0.1],
+            &[0.45, 0.45],
+            &[0.0, 0.0],
+            &[0.045, 0.045],
+        )
+        .expect("anchor");
+        let mut inputs = DirectPercolationInputs::neutral();
+        inputs.lane_substeps = 24;
+        inputs.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+        inputs.layers[0].depth_m = 0.1;
+        inputs.layers[0].porosity = 0.45;
+        inputs.layers[0].field_capacity_m = 0.045;
+        inputs.layers[0].upper_limit_m = 0.045;
+        inputs.layers.push(inputs.layers[0].clone());
+        inputs.tillage_depth_m = 0.2;
+        let ingress = run_native_ingress_percolation(projection, identity, &inputs, excess_m)
+            .expect("native ingress");
+        let root = native_root();
+        let capped = bind_native_demand_and_pore_cap(ingress, identity, &root).expect("cap");
+        assert!(capped.recorder.edges.iter().any(|edge| matches!(
+            edge,
+            DirectNativeHydraulicGrossEdge::Internal {
+                source: DirectNativeHydraulicInternalSource::NativePoreCap,
+                amount_m,
+                ..
+            } if *amount_m > 0.0 && *amount_m < WB11_ZERO_THRESHOLD
+        )));
+    }
+
+    #[test]
+    fn native_tail_rejects_hour_plan_mismatch_before_source_mutation() {
+        let identity = NativePmetPlanId(93);
+        let projection = super::super::native_pmet::anchor_native_pmet(
+            identity,
+            1,
+            &[crate::NativeGroundSoilPhase {
+                liquid: openwepp_unit_boundary::AreaMass::try_new(10.0).expect("liquid"),
+                ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("ice"),
+            }],
+            &[0.1],
+            &[0.45],
+            &[0.0],
+            &[0.02],
+        )
+        .expect("anchor");
+        let mut percolation = DirectPercolationInputs::neutral();
+        percolation.lane_substeps = 24;
+        percolation.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+        percolation.layers[0].depth_m = 0.1;
+        percolation.layers[0].porosity = 0.45;
+        let ingress = run_native_ingress_percolation(projection, identity, &percolation, 0.0)
+            .expect("ingress");
+        let capped =
+            bind_native_demand_and_pore_cap(ingress, identity, &native_root()).expect("cap");
+        let mut tail = DirectSubsurfaceComputeInputs::neutral();
+        tail.lane_substeps = 24;
+        tail.layers[0].depth_m = 0.1;
+        tail.layers[0].porosity = 0.45;
+        let before = capped.clone();
+        assert!(matches!(
+            seal_native_drainage_lateral_and_swu(
+                capped,
+                identity,
+                &tail,
+                0,
+                0,
+                1,
+                &mut NativeDrainageLateralRun::new(1).expect("native day run"),
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_subsurface.plan_hour"
+            })
+        ));
+        assert_eq!(before.recorder.edges.len(), 0);
+        assert!(matches!(
+            seal_native_drainage_lateral_and_swu(
+                before,
+                identity,
+                &tail,
+                0,
+                0,
+                0,
+                &mut NativeDrainageLateralRun::new(2).expect("wrong cardinality"),
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_subsurface.run_layer_count"
+            })
+        ));
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "One helper-chain chronology is the asserted subject."
+    )]
+    fn native_tail_seals_top_saturation_before_hour24_plant_and_reconstructs_each_layer() {
+        fn close(actual: f64, expected: f64) {
+            assert!(
+                (actual - expected).abs() < 1.0e-12,
+                "actual={actual:.17}, expected={expected:.17}"
+            );
+        }
+
+        fn sealed_hour(hour: u8) -> NativeIngressPercolationResult {
+            let identity = NativePmetPlanId(u64::from(hour) + 500);
+            let projection = super::super::native_pmet::anchor_native_pmet(
+                identity,
+                hour,
+                &[crate::NativeGroundSoilPhase {
+                    liquid: openwepp_unit_boundary::AreaMass::try_new(40.0).expect("liquid"),
+                    ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("ice"),
+                }],
+                &[0.1],
+                &[0.5],
+                &[0.01],
+                &[0.02],
+            )
+            .expect("anchor");
+            let mut percolation = DirectPercolationInputs::neutral();
+            percolation.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+            percolation.lane_substeps = 24;
+            percolation.layers[0] = DirectSubsurfaceLayerState {
+                theta_m: 0.0,
+                field_capacity_m: 0.02,
+                upper_limit_m: 0.04,
+                conductivity_m_s: 1.0e-6,
+                depth_m: 0.1,
+                residual_theta: 0.1,
+                frozen_depth_m: 0.0,
+                frozen_water_m: 0.0,
+                porosity: 0.5,
+                field_capacity_theta: 0.3,
+                coca: 1.0,
+                lateral_conductivity_m_s: 1.0e-6,
+            };
+            percolation.restrictive_layer_enabled = true;
+            percolation.restrictive_layer_conductivity_m_s = 0.0;
+            percolation.restrictive_layer_thickness_m = 0.1;
+            let ingress = run_native_ingress_percolation(projection, identity, &percolation, 0.02)
+                .expect("ingress");
+            let mut root = native_root();
+            root.lai = openwepp_unit_boundary::FiniteDimensionless::try_new(3.0).expect("lai");
+            root.demand = crate::direct_runtime::DirectNativeGroundDemandWitness::Pt {
+                eu_m: openwepp_unit_boundary::WaterDepthMeters::try_new(0.003).expect("eu"),
+            };
+            let capped = bind_native_demand_and_pore_cap(ingress, identity, &root).expect("cap");
+            let mut tail = DirectSubsurfaceComputeInputs::neutral();
+            tail.lane_substeps = 24;
+            tail.avg_slope = 0.0;
+            tail.soil_depth_m = 0.1;
+            tail.drain_enabled = false;
+            tail.layers = percolation.layers.iter().cloned().map(Into::into).collect();
+            seal_native_drainage_lateral_and_swu(
+                capped,
+                identity,
+                &tail,
+                0,
+                0,
+                usize::from(hour - 1),
+                &mut NativeDrainageLateralRun::new(1).expect("run"),
+            )
+            .expect("seal")
+        }
+
+        let hour24 = sealed_hour(24);
+        let sinks: Vec<_> = hour24
+            .recorder
+            .edges
+            .iter()
+            .filter_map(|edge| match edge {
+                DirectNativeHydraulicGrossEdge::ExternalEgress { amount_m, sink, .. } => {
+                    Some((*sink, *amount_m))
+                }
+                _ => None,
+            })
+            .collect();
+        let named_sinks: Vec<_> = sinks
+            .iter()
+            .filter(|(sink, _)| {
+                matches!(
+                    sink,
+                    DirectNativeHydraulicExternalSink::TopSaturation
+                        | DirectNativeHydraulicExternalSink::Plant
+                )
+            })
+            .collect();
+        assert_eq!(sinks.len(), 2);
+        assert_eq!(
+            named_sinks
+                .iter()
+                .map(|(sink, _)| *sink)
+                .collect::<Vec<_>>(),
+            vec![
+                DirectNativeHydraulicExternalSink::TopSaturation,
+                DirectNativeHydraulicExternalSink::Plant,
+            ]
+        );
+        close(named_sinks[0].1, 0.01);
+        close(named_sinks[1].1, 0.003);
+        close(hour24.layers[0].theta_m, 0.037);
+        let mut reconstructed = [0.03];
+        for edge in &hour24.recorder.edges {
+            match *edge {
+                DirectNativeHydraulicGrossEdge::ExternalIngress {
+                    receiver_layer,
+                    amount_m,
+                } => reconstructed[receiver_layer] += amount_m,
+                DirectNativeHydraulicGrossEdge::Internal {
+                    donor_layer,
+                    receiver_layer,
+                    amount_m,
+                    ..
+                } => {
+                    reconstructed[donor_layer] -= amount_m;
+                    reconstructed[receiver_layer] += amount_m;
+                }
+                DirectNativeHydraulicGrossEdge::ExternalEgress {
+                    donor_layer,
+                    amount_m,
+                    ..
+                } => reconstructed[donor_layer] -= amount_m,
+            }
+        }
+        for (reconstructed_m, layer) in reconstructed.iter().zip(&hour24.layers) {
+            close(*reconstructed_m, layer.theta_m);
+        }
+
+        let hour1 = sealed_hour(1);
+        assert!(hour1.recorder.edges.iter().all(|edge| !matches!(
+            edge,
+            DirectNativeHydraulicGrossEdge::ExternalEgress {
+                sink: DirectNativeHydraulicExternalSink::Plant,
+                ..
+            }
+        )));
+        close(hour1.layers[0].theta_m, 0.04);
+    }
+
+    #[test]
+    fn native_day_persistent_drainage_run_consumes_daily_capacity_over_24_hourly_steps() {
+        let mut source_layers = layers();
+        for layer in &mut source_layers {
+            layer.theta_m = 0.09;
+            layer.field_capacity_m = 0.02;
+            layer.upper_limit_m = 0.10;
+            layer.residual_theta = 0.0;
+        }
+        let mut inputs = DirectSubsurfaceComputeInputs::neutral();
+        inputs.lane_substeps = 24;
+        inputs.soil_depth_m = 0.2;
+        inputs.drain_enabled = true;
+        inputs.drain_depth_m = 0.1;
+        inputs.drainage_capacity_m = 0.001;
+        let mut run = DrainageRun::default();
+        let mut recorder = DirectNativeHydraulicEdgeRecorder::default();
+        for _ in 0..24 {
+            run_drainage_substep(
+                &mut source_layers,
+                &inputs,
+                24.0,
+                &mut run,
+                Some(&mut recorder),
+            )
+            .expect("hourly drainage");
+        }
+        assert!(run.tile_drainage_m > 0.0);
+        assert!(run.tile_drainage_m <= inputs.drainage_capacity_m);
+        assert!((run.tile_drainage_m - inputs.drainage_capacity_m).abs() < 1e-12);
+        assert!(recorder.edges.iter().all(|edge| matches!(
+            edge,
+            DirectNativeHydraulicGrossEdge::ExternalEgress {
+                sink: DirectNativeHydraulicExternalSink::TileDrain,
+                ..
+            }
+        )));
+    }
+
+    #[test]
+    fn native_tail_persists_one_drainage_capacity_run_across_all_24_actual_hours() {
+        let mut percolation = DirectPercolationInputs::neutral();
+        percolation.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+        percolation.lane_substeps = 24;
+        percolation.layers[0] = DirectSubsurfaceLayerState {
+            theta_m: 0.0,
+            field_capacity_m: 0.02,
+            upper_limit_m: 0.08,
+            conductivity_m_s: 1.0e-5,
+            depth_m: 0.2,
+            residual_theta: 0.05,
+            frozen_depth_m: 0.0,
+            frozen_water_m: 0.0,
+            porosity: 0.45,
+            field_capacity_theta: 0.15,
+            coca: 1.0,
+            lateral_conductivity_m_s: 1.0e-5,
+        };
+        percolation.restrictive_layer_enabled = true;
+        percolation.restrictive_layer_conductivity_m_s = 0.0;
+        percolation.restrictive_layer_thickness_m = 0.1;
+        let mut tail = DirectSubsurfaceComputeInputs::neutral();
+        tail.lane_substeps = 24;
+        tail.soil_depth_m = 0.2;
+        tail.avg_slope = 0.0;
+        tail.drain_enabled = true;
+        tail.drain_depth_m = 0.1;
+        tail.drainage_capacity_m = 0.001;
+        tail.layers = percolation.layers.iter().cloned().map(Into::into).collect();
+        let mut total_liquid_m = 0.088;
+        let mut run = NativeDrainageLateralRun::new(1).expect("day run");
+        let mut recorded_drain_m = 0.0;
+        for hour in 1_u8..=24 {
+            let identity = NativePmetPlanId(800 + u64::from(hour));
+            let projection = super::super::native_pmet::anchor_native_pmet(
+                identity,
+                hour,
+                &[crate::NativeGroundSoilPhase {
+                    liquid: openwepp_unit_boundary::AreaMass::try_new(total_liquid_m * 1000.0)
+                        .expect("liquid"),
+                    ice: openwepp_unit_boundary::AreaMass::try_new(0.0).expect("ice"),
+                }],
+                &[0.2],
+                &[0.45],
+                &[0.01],
+                &[0.02],
+            )
+            .expect("anchor");
+            let ingress = run_native_ingress_percolation(projection, identity, &percolation, 0.0)
+                .expect("ingress");
+            let mut root = native_root();
+            root.demand = crate::direct_runtime::DirectNativeGroundDemandWitness::Pt {
+                eu_m: openwepp_unit_boundary::WaterDepthMeters::try_new(0.0).expect("zero demand"),
+            };
+            let capped = bind_native_demand_and_pore_cap(ingress, identity, &root).expect("cap");
+            let sealed = seal_native_drainage_lateral_and_swu(
+                capped,
+                identity,
+                &tail,
+                0,
+                0,
+                usize::from(hour - 1),
+                &mut run,
+            )
+            .expect("tail");
+            recorded_drain_m += sealed
+                .recorder
+                .edges
+                .iter()
+                .fold(0.0, |sum, edge| match edge {
+                    DirectNativeHydraulicGrossEdge::ExternalEgress {
+                        amount_m,
+                        sink: DirectNativeHydraulicExternalSink::TileDrain,
+                        ..
+                    } => sum + amount_m,
+                    _ => sum,
+                });
+            total_liquid_m = sealed.layers[0].theta_m + 0.01;
+        }
+        assert!(recorded_drain_m > 0.0);
+        assert!((recorded_drain_m - run.drainage.tile_drainage_m).abs() < 1.0e-12);
+        assert!(recorded_drain_m <= tail.drainage_capacity_m);
+    }
+
+    #[test]
+    fn native_lateral_run_has_day_sized_counters_and_records_positive_directed_egress() {
+        let mut source_layers = layers();
+        let mut inputs = DirectSubsurfaceComputeInputs::neutral();
+        inputs.lane_substeps = 24;
+        inputs.avg_slope = 0.1;
+        inputs.slope_length_m = 10.0;
+        inputs.soil_depth_m = 0.2;
+        let mut native_run = NativeDrainageLateralRun::new(source_layers.len()).expect("run");
+        let mut recorder = DirectNativeHydraulicEdgeRecorder::default();
+        for hour in 0..2 {
+            run_lateral_substep(
+                &mut source_layers,
+                &inputs,
+                24.0,
+                0,
+                0,
+                hour,
+                &mut native_run.lateral,
+                Some(&mut recorder),
+                true,
+            )
+            .expect("native lateral");
+        }
+        assert_eq!(
+            native_run.lateral.layer_withdrawal_m.len(),
+            source_layers.len()
+        );
+        assert!(native_run.lateral.flow_m > 0.0);
+        assert!(recorder.edges.iter().any(|edge| matches!(
+            edge,
+            DirectNativeHydraulicGrossEdge::ExternalEgress {
+                sink: DirectNativeHydraulicExternalSink::Lateral,
+                amount_m,
+                ..
+            } if *amount_m > 0.0
+        )));
+        let mut recorded_by_layer = vec![0.0; source_layers.len()];
+        for edge in &recorder.edges {
+            if let DirectNativeHydraulicGrossEdge::ExternalEgress {
+                donor_layer,
+                amount_m,
+                sink: DirectNativeHydraulicExternalSink::Lateral,
+            } = edge
+            {
+                recorded_by_layer[*donor_layer] += amount_m;
+            }
+        }
+        assert_eq!(recorded_by_layer, native_run.lateral.layer_withdrawal_m);
+        assert!(
+            (recorded_by_layer.iter().sum::<f64>() - native_run.lateral.flow_m).abs()
+                < f64::EPSILON
+        );
+        assert!(
+            native_run
+                .lateral
+                .hourly_saturation_carry
+                .iter()
+                .all(|value| value.abs() < f64::EPSILON)
+        );
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The actual and independent reference chains stay adjacent."
+    )]
+    fn native_ice_factor_is_applied_once_to_actual_tail_conductivities() {
+        fn close(actual: f64, expected: f64) {
+            assert!((actual - expected).abs() < 1.0e-12);
+        }
+        fn capped(
+            ice_kg_m2: f64,
+        ) -> (
+            NativeIngressPercolationResult,
+            DirectSubsurfaceComputeInputs,
+        ) {
+            let identity = NativePmetPlanId(if ice_kg_m2 == 0.0 { 701 } else { 702 });
+            let projection = super::super::native_pmet::anchor_native_pmet(
+                identity,
+                1,
+                &[crate::NativeGroundSoilPhase {
+                    liquid: openwepp_unit_boundary::AreaMass::try_new(35.0).expect("liquid"),
+                    ice: openwepp_unit_boundary::AreaMass::try_new(ice_kg_m2).expect("ice"),
+                }],
+                &[0.1],
+                &[0.45],
+                &[0.01],
+                &[0.02],
+            )
+            .expect("anchor");
+            let mut percolation = DirectPercolationInputs::neutral();
+            percolation.water_balance_cadence = DirectWaterBalanceCadence::Hourly;
+            percolation.lane_substeps = 24;
+            percolation.layers[0] = DirectSubsurfaceLayerState {
+                theta_m: 0.0,
+                field_capacity_m: 0.02,
+                upper_limit_m: 0.035,
+                conductivity_m_s: 1.0e-5,
+                depth_m: 0.1,
+                residual_theta: 0.1,
+                frozen_depth_m: 0.0,
+                frozen_water_m: 0.0,
+                porosity: 0.45,
+                field_capacity_theta: 0.3,
+                coca: 1.0,
+                lateral_conductivity_m_s: 1.0e-5,
+            };
+            let ingress = run_native_ingress_percolation(projection, identity, &percolation, 0.0)
+                .expect("ingress");
+            let capped =
+                bind_native_demand_and_pore_cap(ingress, identity, &native_root()).expect("cap");
+            let mut tail = DirectSubsurfaceComputeInputs::neutral();
+            tail.lane_substeps = 24;
+            tail.avg_slope = 0.1;
+            tail.slope_length_m = 10.0;
+            tail.soil_depth_m = 0.1;
+            tail.drain_enabled = false;
+            tail.layers = percolation.layers.iter().cloned().map(Into::into).collect();
+            (capped, tail)
+        }
+        fn lateral_sum(recorder: &DirectNativeHydraulicEdgeRecorder) -> f64 {
+            recorder.edges.iter().fold(0.0, |sum, edge| match edge {
+                DirectNativeHydraulicGrossEdge::ExternalEgress {
+                    amount_m,
+                    sink: DirectNativeHydraulicExternalSink::Lateral,
+                    ..
+                } => sum + amount_m,
+                _ => sum,
+            })
+        }
+
+        let direct_ice_pore_m: f64 = 9.17 / 917.0;
+        let reconstructed_ice_pore_m: f64 = (9.17 / 1000.0) * (1000.0 / 917.0);
+        assert_ne!(
+            direct_ice_pore_m.to_bits(),
+            reconstructed_ice_pore_m.to_bits()
+        );
+        let expected_factor = 0.046_415_888_336_127_795_f64;
+        close(
+            10.0_f64.powf(-6.0 * (direct_ice_pore_m / 0.1) / 0.45),
+            expected_factor,
+        );
+
+        for (ice_kg_m2, factor) in [(0.0, 1.0), (9.17, expected_factor)] {
+            let identity = NativePmetPlanId(if ice_kg_m2 == 0.0 { 701 } else { 702 });
+            let (capped, tail) = capped(ice_kg_m2);
+            if ice_kg_m2 > 0.0 {
+                assert_eq!(
+                    capped
+                        .plan
+                        .capped_ice_pore_depth_m(identity)
+                        .expect("capped pore depth")[0]
+                        .to_bits(),
+                    direct_ice_pore_m.to_bits()
+                );
+                assert_ne!(
+                    capped
+                        .plan
+                        .capped_ice_pore_depth_m(identity)
+                        .expect("capped pore depth")[0]
+                        .to_bits(),
+                    reconstructed_ice_pore_m.to_bits()
+                );
+            }
+            let mut source_layers = capped.layers.clone();
+            for layer in &mut source_layers {
+                layer.conductivity_m_s *= factor;
+                layer.lateral_conductivity_m_s *= factor;
+            }
+            let mut reference_run = NativeDrainageLateralRun::new(1).expect("reference run");
+            let mut reference_recorder = DirectNativeHydraulicEdgeRecorder::default();
+            run_drainage_substep(
+                &mut source_layers,
+                &tail,
+                24.0,
+                &mut reference_run.drainage,
+                Some(&mut reference_recorder),
+            )
+            .expect("reference drainage");
+            run_lateral_substep(
+                &mut source_layers,
+                &tail,
+                24.0,
+                0,
+                0,
+                0,
+                &mut reference_run.lateral,
+                Some(&mut reference_recorder),
+                true,
+            )
+            .expect("reference lateral");
+            let actual = seal_native_drainage_lateral_and_swu(
+                capped,
+                identity,
+                &tail,
+                0,
+                0,
+                0,
+                &mut NativeDrainageLateralRun::new(1).expect("actual run"),
+            )
+            .expect("actual tail");
+            assert!(lateral_sum(&actual.recorder) > 0.0);
+            close(
+                lateral_sum(&actual.recorder),
+                lateral_sum(&reference_recorder),
+            );
+        }
+    }
 }

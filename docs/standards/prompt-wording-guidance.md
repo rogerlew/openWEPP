@@ -16,8 +16,9 @@ owns internal checkpoints and routine corrections; do not require a new adviser
 prompt at each step. Preserve acceptance when pausing.
 Use [the Pro role](chatgpt-pro-role.md) and
 [external kickoff](../work-packages/templates/chatgpt-pro-kickoff.md) for the
-owner's between-package direction review or a named scientific escalation;
-new scope proposed externally needs owner adoption.
+between-package direction review or a named scientific escalation.
+The principal evaluates and adopts proposals under
+[delegated project authority](bounded-agent-execution.md#delegated-project-authority).
 
 Common review selection and delegation authorization live in
 ../work-packages/AGENTS.md. Bounded work has one independent reviewer; consequential

@@ -6,6 +6,7 @@ mod constants;
 mod direct_runtime;
 mod hydrology;
 mod native_ground;
+mod native_parameters;
 pub mod ofe_routing;
 pub mod snow_cover;
 mod winter_column;
@@ -16,17 +17,31 @@ mod tests;
 use openwepp_kernel_contract::{HillslopeProductionFluxSymbol, HillslopeProductionStateSymbol};
 
 pub use native_ground::{
-    NativeGroundBoundary, NativeGroundConsumer, NativeGroundError, NativeGroundEventKey,
-    NativeGroundForcing, NativeGroundIdentity, NativeGroundInterval, NativeGroundLedger,
-    NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer, NativeGroundLitter,
-    NativeGroundMassTemperatureSeed, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
-    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
-    NativeGroundMaterialTransferReceipt, NativeGroundNumericalProfile, NativeGroundParameters,
-    NativeGroundReceipt, NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed,
+    NativeGroundBoundary, NativeGroundCapacityContact, NativeGroundCapacityState,
+    NativeGroundCollapseReport, NativeGroundConsumer, NativeGroundDrySnow, NativeGroundError,
+    NativeGroundEventKey, NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundIdentity,
+    NativeGroundInterval, NativeGroundLedger, NativeGroundLiquidCaloricModel,
+    NativeGroundLiquidTransfer, NativeGroundLitter, NativeGroundMassTemperatureSeed,
+    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
+    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt,
+    NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundReceipt,
+    NativeGroundRemapReport, NativeGroundResolvedReport, NativeGroundResolvedRequest,
+    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
+    NativeGroundSnowContactRequest, NativeGroundSnowDepositionRequest,
+    NativeGroundSnowExhaustionReport, NativeGroundSnowExhaustionRequest,
+    NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
     NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState, NativeGroundStepTrace,
-    advance_native_ground, advance_native_ground_with_profile,
+    SnowTerminalReceipt, advance_native_ground, advance_native_ground_with_profile,
     project_native_ground_mass_temperature_seed, project_native_ground_seed,
     project_native_ground_soil_phases,
+};
+
+pub use native_parameters::{
+    CuratedRmeLayer, DeclaredHydraulicLayer, DeclaredHydraulicProfile, HydraulicContentBasis,
+    HydraulicDeclaration, HydraulicVolumeConvention, ModeledHydraulicLayer, NativeParameterError,
+    NativeParameterProvenance, NativeParameterProviderResult, RmeModeledNativeColumn,
+    produce_rme_douglas_fir_nrp1, produce_rme_modeled_native_initial_column,
+    produce_rme_modeled_native_initial_column_for_analysis,
 };
 
 pub use direct_runtime::{
@@ -94,10 +109,14 @@ pub use direct_runtime::{
     DirectLedgerDownstreamOperands, DirectLedgerShadowProjection, DirectLedgerSpanReport,
     DirectLiquidInputDownstreamOperands, DirectLiquidInputInputs,
     DirectLiquidInputShadowProjection, DirectLiquidInputSpanReport, DirectLiquidInputState,
-    DirectNoIrsCapProof, DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode,
-    DirectNoIrsRunAudit, DirectNoIrsRunScope, DirectNormalizationDownstreamOperands,
-    DirectNormalizationInputs, DirectNormalizationShadowProjection, DirectNormalizationSpanReport,
-    DirectNormalizationState, DirectPeakRunoffDownstreamOperands, DirectPeakRunoffShadowProjection,
+    DirectNativeGroundBinding, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
+    DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
+    DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness,
+    DirectNativeInitialBiologyReceipt, DirectNoIrsCapProof, DirectNoIrsDiscoveryMode,
+    DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
+    DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
+    DirectNormalizationShadowProjection, DirectNormalizationSpanReport, DirectNormalizationState,
+    DirectPeakRunoffDownstreamOperands, DirectPeakRunoffShadowProjection,
     DirectPeakRunoffSpanReport, DirectPeakRunoffState, DirectPercolationDownstreamOperands,
     DirectPercolationInputs, DirectPercolationShadowProjection, DirectPercolationSpanReport,
     DirectPercolationState, DirectPercolationTraceEvent, DirectPhaseKind,
@@ -141,8 +160,8 @@ pub use direct_runtime::{
     DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
     DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
     DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
-    Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime, capture_strict_v1_pmet,
-    compute_direct_canopy_interception, compute_direct_wave1_continuity,
+    NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
+    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
     compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
     cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
     direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,

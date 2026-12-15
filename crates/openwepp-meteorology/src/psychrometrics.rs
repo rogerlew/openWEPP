@@ -8,6 +8,37 @@ const UNIVERSAL_GAS_CONSTANT_J_MOL_K: f64 = 8.314_41;
 const SATURATION_WATER_REFERENCE_KPA: f64 = 0.611;
 const SATURATION_ICE_REFERENCE_KPA: f64 = 0.611_15;
 
+pub(crate) fn saturation_water_exponent_from_celsius(temperature_c: f64) -> f64 {
+    17.3 * temperature_c / (237.3 + temperature_c)
+}
+
+pub(crate) fn saturation_ice_exponent_from_celsius(temperature_c: f64) -> f64 {
+    22.452 * temperature_c / (272.55 + temperature_c)
+}
+
+pub(crate) fn vapor_density_from_pressure_pa_at_kelvin(
+    pressure_pa: f64,
+    temperature_k: f64,
+) -> f64 {
+    MOLAR_MASS_WATER_KG_PER_MOL * pressure_pa / (UNIVERSAL_GAS_CONSTANT_J_MOL_K * temperature_k)
+}
+
+pub(crate) fn molecular_diffusivity_water_vapor_in_air_at_kelvin(air_temperature_k: f64) -> f64 {
+    2.06e-5 * (air_temperature_k / KELVIN_OFFSET).powf(1.75)
+}
+
+pub(crate) fn thermal_conductivity_air_at_kelvin(air_temperature_k: f64) -> f64 {
+    0.000_063 * air_temperature_k + 0.006_73
+}
+
+pub(crate) fn latent_heat_sublimation_from_celsius(temperature_c: f64) -> f64 {
+    1_000.0 * (2_834.1 - 0.29 * temperature_c - 0.004 * temperature_c.powi(2))
+}
+
+pub(crate) fn latent_heat_vaporization_from_celsius(temperature_c: f64) -> f64 {
+    1_000.0 * (2_501.0 - 2.361 * temperature_c)
+}
+
 /// Vapor pressure in kilopascals.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct VaporPressureKilopascals(f64);
@@ -144,7 +175,7 @@ pub fn saturation_vapor_pressure_water_kpa(
     temperature: TemperatureCelsius,
 ) -> Result<VaporPressureKilopascals, MeteorologyError> {
     let value_c = temperature.as_celsius();
-    let exponent = 17.3 * value_c / (237.3 + value_c);
+    let exponent = saturation_water_exponent_from_celsius(value_c);
     VaporPressureKilopascals::try_new(SATURATION_WATER_REFERENCE_KPA * exponent.exp())
 }
 
@@ -160,7 +191,7 @@ pub fn saturation_vapor_pressure_ice_kpa(
     temperature: TemperatureCelsius,
 ) -> Result<VaporPressureKilopascals, MeteorologyError> {
     let value_c = temperature.as_celsius();
-    let exponent = 22.452 * value_c / (272.55 + value_c);
+    let exponent = saturation_ice_exponent_from_celsius(value_c);
     VaporPressureKilopascals::try_new(SATURATION_ICE_REFERENCE_KPA * exponent.exp())
 }
 
@@ -246,10 +277,10 @@ pub fn vapor_density_from_pressure_and_temperature(
 ) -> Result<VaporDensityKilogramsPerCubicMeter, MeteorologyError> {
     let temperature_k = celsius_to_kelvin(temperature)?;
     let pressure_pa = vapor_pressure.as_kilopascals() * 1_000.0;
-    VaporDensityKilogramsPerCubicMeter::try_new(
-        MOLAR_MASS_WATER_KG_PER_MOL * pressure_pa
-            / (UNIVERSAL_GAS_CONSTANT_J_MOL_K * temperature_k),
-    )
+    VaporDensityKilogramsPerCubicMeter::try_new(vapor_density_from_pressure_pa_at_kelvin(
+        pressure_pa,
+        temperature_k,
+    ))
 }
 
 /// Molecular diffusivity of water vapor in air from Harder-Pomeroy Appendix A.
@@ -262,7 +293,9 @@ pub fn molecular_diffusivity_water_vapor_in_air(
     air_temperature: TemperatureCelsius,
 ) -> Result<DiffusivitySquareMetersPerSecond, MeteorologyError> {
     let temperature_k = celsius_to_kelvin(air_temperature)?;
-    DiffusivitySquareMetersPerSecond::try_new(2.06e-5 * (temperature_k / KELVIN_OFFSET).powf(1.75))
+    DiffusivitySquareMetersPerSecond::try_new(molecular_diffusivity_water_vapor_in_air_at_kelvin(
+        temperature_k,
+    ))
 }
 
 /// Thermal conductivity of air from Harder-Pomeroy Appendix A.
@@ -275,7 +308,9 @@ pub fn thermal_conductivity_air(
     air_temperature: TemperatureCelsius,
 ) -> Result<ThermalConductivityWattsPerMeterKelvin, MeteorologyError> {
     let temperature_k = celsius_to_kelvin(air_temperature)?;
-    ThermalConductivityWattsPerMeterKelvin::try_new(0.000_063 * temperature_k + 0.006_73)
+    ThermalConductivityWattsPerMeterKelvin::try_new(thermal_conductivity_air_at_kelvin(
+        temperature_k,
+    ))
 }
 
 /// Latent heat of sublimation from Harder-Pomeroy Appendix A.
@@ -287,9 +322,7 @@ pub fn latent_heat_sublimation(
     temperature: TemperatureCelsius,
 ) -> Result<LatentHeatJoulesPerKilogram, MeteorologyError> {
     let value_c = temperature.as_celsius();
-    LatentHeatJoulesPerKilogram::try_new(
-        1_000.0 * (2_834.1 - 0.29 * value_c - 0.004 * value_c.powi(2)),
-    )
+    LatentHeatJoulesPerKilogram::try_new(latent_heat_sublimation_from_celsius(value_c))
 }
 
 /// Latent heat of vaporization from Harder-Pomeroy Appendix A.
@@ -300,7 +333,9 @@ pub fn latent_heat_sublimation(
 pub fn latent_heat_vaporization(
     temperature: TemperatureCelsius,
 ) -> Result<LatentHeatJoulesPerKilogram, MeteorologyError> {
-    LatentHeatJoulesPerKilogram::try_new(1_000.0 * (2_501.0 - 2.361 * temperature.as_celsius()))
+    LatentHeatJoulesPerKilogram::try_new(latent_heat_vaporization_from_celsius(
+        temperature.as_celsius(),
+    ))
 }
 
 /// Latent heat selected by hydrometeor temperature.

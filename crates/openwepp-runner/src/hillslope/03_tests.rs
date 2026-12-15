@@ -19,7 +19,8 @@ mod tests {
         DirectPublicationRunoffOperands, DirectPublicationStorageOperands,
         DirectPublicationSubsurfaceOperands, DirectPublicationTransferOperands,
         DirectPublicationWaterTemperatureOperands, DirectRunIdentity, DirectRunPublicationFrame,
-        reset_direct_runtime_audit_counters,
+        direct_runtime_audit_snapshot, reset_direct_runtime_audit_counters,
+        DirectLaneConstructorInputs, DirectRunConstructorInputs, DirectRunFrame,
     };
     use openwepp_input_contract::parsers::hbp::{
         HbpParseOptions, parse_hbp_from_bytes_with_latest_event_payload, parse_hbp_from_path,
@@ -44,6 +45,7 @@ mod tests {
         include!("tests03/cqr_laned_active_outputs.rs");
     }
     include!("tests03/direct_publication_source_guards.rs");
+    include!("tests03/rme.rs");
     include!("tests03/canopy_litter_boundary_helpers.rs");
     include!("tests03/eb04w2b_warm_snow.rs");
     include!("tests03/stage3_evaluation_publication_parity.rs");
@@ -587,15 +589,16 @@ mod tests {
 
     #[test]
     fn native_forest_yaml_builder_binds_same_day_canopy_litter_and_et_seed() {
-        let _execution_guard = runner_execution_lock()
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _execution_guard = runner_execution_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let temp_run_dir = native_forest_builder_fixture_dir();
 
         let direct_request = HillslopeRunRequest {
-            run_dir: temp_run_dir.clone(), run_file: PathBuf::from("case.run"),
-            output_dir: temp_run_dir.join("builder-output"), sidecar_policy: SidecarPolicy::Compat,
-            legacy_sidecar_discovery: false, manifest_path: None,
+            run_dir: temp_run_dir.clone(),
+            run_file: PathBuf::from("case.run"),
+            output_dir: temp_run_dir.join("builder-output"),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
         };
         let direct_inputs = Box::leak(Box::new(load_hillslope_run_inputs(&direct_request).expect("native inputs")));
         let direct_targets = resolve_hillslope_output_targets(&direct_inputs.runfile).expect("native targets");
@@ -605,68 +608,173 @@ mod tests {
         let direct_climate = Box::leak(Box::new(build_hillslope_climate_runtime_request(&direct_inputs.climate).expect("native climate")));
         let direct_span = Box::leak(Box::new(climate_span));
         let direct_seed = DirectProductionSeedAuthority::from_typed_inputs(direct_climate, direct_inputs, direct_sidecars, per_ofe_lane_areas_m2.len(), lane_context.lane).expect("native seed");
-        let direct_frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs { output_hillslope_id: direct_targets.output_hillslope_id, lane_areas_m2: &per_ofe_lane_areas_m2, runoff_publication_geometries: &per_ofe_runoff_publication_geometries, day_count: 2, seed_authority: &direct_seed }).expect("native frame");
+        let direct_frame = build_direct_production_run_frame(&DirectProductionRunFrameBuildInputs {
+            output_hillslope_id: direct_targets.output_hillslope_id,
+            lane_areas_m2: &per_ofe_lane_areas_m2,
+            runoff_publication_geometries: &per_ofe_runoff_publication_geometries,
+            day_count: 2,
+            seed_authority: &direct_seed,
+        })
+        .expect("native frame");
+        let initial_biology = direct_frame.native_initial_biology_receipt(0).expect("actual management producer retains initial biology custody");
+        assert_eq!(initial_biology.run_id(), Some(direct_frame.identity.run_id));
+        assert_eq!(initial_biology.lane_index(), Some(0));
+        assert_eq!(initial_biology.management_ofe_index(), 1);
+        assert!(initial_biology.is_inidat_cold_start());
+        assert_eq!(initial_biology.water_stress().to_bits(), 1.0_f64.to_bits());
+        assert_eq!(initial_biology.state(), direct_frame.lanes[0].plant_growth_state.as_ref());
+        let unbound = openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&direct_inputs.management, 1).expect("validated management source");
+        let unbound_identity_is_panic_free = std::panic::catch_unwind(|| unbound.run_id()).is_ok();
+        assert!(openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&direct_inputs.management, 0,).is_err(), "OFE zero is outside parsed-management coordinates");
+        assert!(openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&direct_inputs.management, direct_inputs.management.topology_count + 1,).is_err(), "out-of-range OFE must not relabel a primary projection");
+        let multiofe_management_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/erosion_multi_ofe_p102/p102.man");
+        let multiofe_management_source = fs::read_to_string(&multiofe_management_path).expect("existing multi-OFE management fixture");
+        let multiofe_management = openwepp_input_contract::parsers::management::parse_management_from_str(&multiofe_management_source, openwepp_input_contract::parsers::management::ParseMode::Strict).expect("existing multi-OFE management fixture parses");
+        let distinct_management_source = multiofe_management_source.replacen("description 1", "description 1 (same datver, distinct documented source)", 1);
+        let same_index_different_payload = openwepp_input_contract::parsers::management::parse_management_from_str(&distinct_management_source, openwepp_input_contract::parsers::management::ParseMode::Strict).expect("same-datver management with a distinct documented payload parses");
+        assert_eq!(multiofe_management.datver, same_index_different_payload.datver);
+        let parsed_payloads_differ = multiofe_management != same_index_different_payload;
+        let distinct = openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&same_index_different_payload, 1).expect("independently validated same-index management payload");
+        let same_index_payload_identity_is_distinct = openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&multiofe_management, 1).expect("first parsed management receipt") != distinct;
+        let mut transplant_lane_zero = DirectLaneConstructorInputs::from_topology(0, 2, 1).expect("lane zero constructor");
+        transplant_lane_zero.area_m2 = 1.0;
+        let mut transplant_lane_one = DirectLaneConstructorInputs::from_topology(1, 2, 1).expect("lane one constructor");
+        transplant_lane_one.area_m2 = 1.0;
+        *transplant_lane_one.plant_growth_state = *initial_biology.state();
+        transplant_lane_one.plant_water_stress = initial_biology.water_stress();
+        let bound_receipt_transplant_is_rejected = DirectRunFrame::from_constructor_inputs_with_native_initial_biology(DirectRunConstructorInputs::new(DirectRunIdentity::new(direct_frame.identity.run_id, 9_991, 2, 1).expect("transplant identity"), vec![transplant_lane_zero, transplant_lane_one]), vec![None, Some(initial_biology.clone())]).is_err();
+        let mut same_binding_lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("same binding constructor");
+        same_binding_lane.area_m2 = 1.0;
+        *same_binding_lane.plant_growth_state = *initial_biology.state();
+        same_binding_lane.plant_water_stress = initial_biology.water_stress();
+        let already_bound_same_coordinate_is_rejected = DirectRunFrame::from_constructor_inputs_with_native_initial_biology(DirectRunConstructorInputs::new(DirectRunIdentity::new(direct_frame.identity.run_id, 9_993, 1, 1).expect("same binding identity"), vec![same_binding_lane]), vec![Some(initial_biology.clone())]).is_err();
+        let mut tampered_lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("tamper constructor");
+        tampered_lane.area_m2 = 1.0;
+        *tampered_lane.plant_growth_state = *unbound.state();
+        tampered_lane.plant_growth_state.sumgdd += 1.0;
+        tampered_lane.plant_water_stress = unbound.water_stress();
+        let receipt_state_tamper_is_rejected = DirectRunFrame::from_constructor_inputs_with_native_initial_biology(DirectRunConstructorInputs::new(DirectRunIdentity::new(direct_frame.identity.run_id, 9_992, 1, 1).expect("tamper identity"), vec![tampered_lane]), vec![Some(unbound.clone())]).is_err();
+        assert!(
+            parsed_payloads_differ && same_index_payload_identity_is_distinct && unbound_identity_is_panic_free && bound_receipt_transplant_is_rejected && already_bound_same_coordinate_is_rejected && receipt_state_tamper_is_rejected,
+            "origin custody controls: parsed_payloads_differ={parsed_payloads_differ}, \
+             payload_identity={same_index_payload_identity_is_distinct}, \
+             unbound_identity_is_panic_free={unbound_identity_is_panic_free}, \
+             bound_receipt_transplant_is_rejected={bound_receipt_transplant_is_rejected}, \
+             already_bound_same_coordinate_is_rejected={already_bound_same_coordinate_is_rejected}, \
+             receipt_state_tamper_is_rejected={receipt_state_tamper_is_rejected}",
+        );
         let pre_growth_surface = *direct_frame.lanes[0].plant_growth_state;
         let direct_builder = DirectProductionDayInputBuilder::new(direct_climate, direct_span, &direct_seed).expect("native builder");
 
         reset_native_canopy_runtime_traces();
         let direct_day = direct_builder.build(&direct_frame, 0, 0).expect("native builder day");
-        let traces = native_canopy_builder_traces()
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .clone();
+        let traces = native_canopy_builder_traces().lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
         assert_eq!(traces.len(), 1, "one native realization per builder day");
         let trace = traces[0];
         let direct_et = direct_day.evapotranspiration_compute_inputs.expect("native ET");
-        assert_eq!(
-            direct_day.annual_growth_inputs.expect("native annual handoff").et_demand_m.to_bits(),
-            direct_et.et_demand_m.to_bits(),
-            "native annual handoff must retain the finalized same-day seed",
-        );
-        assert_eq!(
-            direct_day.perennial_growth_inputs.expect("native perennial handoff").et_demand_m.to_bits(),
-            direct_et.et_demand_m.to_bits(),
-            "native perennial handoff must retain the finalized same-day seed",
-        );
+        assert_eq!(direct_day.annual_growth_inputs.expect("native annual handoff").et_demand_m.to_bits(), direct_et.et_demand_m.to_bits(), "native annual handoff must retain the finalized same-day seed");
+        assert_eq!(direct_day.perennial_growth_inputs.expect("native perennial handoff").et_demand_m.to_bits(), direct_et.et_demand_m.to_bits(), "native perennial handoff must retain the finalized same-day seed");
         let decomposition = direct_day.decomposition_inputs.expect("native decomposition");
         let residue_partition = direct_day.residue_partition_inputs.expect("native residue partition");
         let decomposed = decomposition.compute_state().expect("native decomposition state");
 
-        let expected_litter = trace.canopy.leaf_off_litter_kg_m2
-            + trace.needle_litter_input_kg_m2.expect("complete needle litter")
-            + trace.fine_woody_litter_input_kg_m2.expect("complete fine woody litter");
+        let expected_litter = trace.canopy.leaf_off_litter_kg_m2 + trace.needle_litter_input_kg_m2.expect("complete needle litter") + trace.fine_woody_litter_input_kg_m2.expect("complete fine woody litter");
         assert_eq!(decomposition.surface_litter_input_kg_m2.to_bits(), expected_litter.to_bits());
-        let final_cv = residue_partition.standing_residue_kg_m2
-            + residue_partition.rescov_interrill_weight * decomposed.interrill_ground_residue_kg_m2
-            + (1.0 - residue_partition.rescov_interrill_weight) * decomposed.rill_ground_residue_kg_m2;
+        let final_cv = residue_partition.standing_residue_kg_m2 + residue_partition.rescov_interrill_weight * decomposed.interrill_ground_residue_kg_m2 + (1.0 - residue_partition.rescov_interrill_weight) * decomposed.rill_ground_residue_kg_m2;
         assert!((direct_et.residue_mass_kg_m2 - final_cv).abs() <= 1.0e-12);
 
         let (calendar, _year, forcing) = direct_builder.climate_day_for_build(0).expect("native forcing");
 
-        let (expected_same_day, same_day_etks, same_day_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
-            &direct_builder, &direct_frame, &forcing, &calendar,
-            direct_et.residue_interception_m,
-            (trace.canopy.leaf_area_index, direct_et.root_depth_m),
-        );
+        let (expected_same_day, same_day_etks, same_day_etks_unity_branch) = reconstruct_native_pmet_plant_demand(&direct_builder, &direct_frame, &forcing, &calendar, direct_et.residue_interception_m, (trace.canopy.leaf_area_index, direct_et.root_depth_m));
         assert!(same_day_etks_unity_branch);
         assert_eq!(same_day_etks.to_bits(), 1.0_f64.to_bits());
-        let (prior_surface_seed, _prior_etks, _prior_etks_unity_branch) = reconstruct_native_pmet_plant_demand(
-            &direct_builder, &direct_frame, &forcing, &calendar,
-            direct_et.residue_interception_m,
-            (pre_growth_surface.leaf_area_index, pre_growth_surface.root_depth_m),
-        );
-        assert!(
-            (direct_et.et_demand_m - expected_same_day).abs() <= 1.0e-12,
-            "native actual={} expected={} cv={} same_day_lai={} pmet={:?}",
-            direct_et.et_demand_m,
-            expected_same_day,
-            final_cv,
-            trace.canopy.leaf_area_index,
-            direct_et.pmet
-        );
+        let (prior_surface_seed, _prior_etks, _prior_etks_unity_branch) = reconstruct_native_pmet_plant_demand(&direct_builder, &direct_frame, &forcing, &calendar, direct_et.residue_interception_m, (pre_growth_surface.leaf_area_index, pre_growth_surface.root_depth_m));
+        assert!((direct_et.et_demand_m - expected_same_day).abs() <= 1.0e-12, "native actual={} expected={} cv={} same_day_lai={} pmet={:?}", direct_et.et_demand_m, expected_same_day, final_cv, trace.canopy.leaf_area_index, direct_et.pmet);
         assert!((direct_et.et_demand_m - prior_surface_seed).abs() > 1.0e-9);
         assert!((trace.canopy.leaf_area_index - pre_growth_surface.leaf_area_index).abs() > 1.0e-12);
         let _ = fs::remove_dir_all(temp_run_dir);
+    }
+
+    #[test]
+    fn native_initial_biology_uses_local_lane_state_and_global_management_ofe() {
+        let request = HillslopeRunRequest {
+            run_dir: Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/erosion_multi_ofe_p102"),
+            run_file: PathBuf::from("p102.run"),
+            output_dir: PathBuf::from("native-initial-biology-not-executed"),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: true,
+            manifest_path: None,
+        };
+        let inputs = load_hillslope_run_inputs(&request).expect("existing multi-OFE input");
+        assert_eq!(inputs.management.topology_count, 2);
+        let targets = resolve_hillslope_output_targets(&inputs.runfile).expect("multi-OFE targets");
+        let sidecars = resolve_hillslope_sidecars(&request, &inputs, &targets).expect("multi-OFE sidecars");
+        let climate = build_hillslope_climate_runtime_request(&inputs.climate).expect("multi-OFE climate request");
+        let seed = DirectProductionSeedAuthority::from_typed_inputs(&climate, &inputs, &sidecars, 2, ExecutionLane::Daily).expect("multi-OFE typed seed");
+        let second = &seed.lanes[1].constructor;
+        let receipt = &second.native_initial_biology;
+        assert_eq!(receipt.management_ofe_index(), 2);
+        assert_eq!(receipt.state(), &second.plant_growth_state);
+        assert_eq!(receipt.water_stress().to_bits(), second.plant_water_stress.to_bits());
+    }
+
+    #[test]
+    fn native_initial_biology_rejects_a_real_foreign_ofe_state() {
+        let management_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/erosion_multi_ofe_p102/p102.man");
+        let mut management_source = fs::read_to_string(management_path).expect("existing multi-OFE management fixture");
+        let initial_line = "1.10000 0.90000 330 1000 0.00000 1.00000";
+        let first = management_source.find(initial_line).expect("first parsed initial-condition line");
+        let second = first + initial_line.len() + management_source[first + initial_line.len()..].find(initial_line).expect("second parsed initial-condition line");
+        management_source.replace_range(second..second + initial_line.len(), "1.10000 0.20000 330 1000 0.00000 1.00000");
+        let management = openwepp_input_contract::parsers::management::parse_management_from_str(&management_source, openwepp_input_contract::parsers::management::ParseMode::Strict).expect("modified actual multi-OFE source remains valid");
+        let first_receipt = openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&management, 1).expect("first OFE receipt");
+        let second_receipt = openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&management, 2).expect("second OFE receipt");
+        assert_ne!(first_receipt.state(), second_receipt.state());
+        assert_eq!(second_receipt.state().canopy_cover_fraction.to_bits(), 0.2_f64.to_bits());
+        let mut lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("foreign-state constructor");
+        lane.area_m2 = 1.0;
+        *lane.plant_growth_state = *second_receipt.state();
+        lane.plant_water_stress = second_receipt.water_stress();
+        assert!(
+            DirectRunFrame::from_constructor_inputs_with_native_initial_biology(DirectRunConstructorInputs::new(DirectRunIdentity::new(9_994, 9_994, 1, 1).expect("foreign-state identity"), vec![lane],), vec![Some(first_receipt)]).is_err(),
+            "a selected OFE state cannot be admitted under another OFE's source receipt",
+        );
+    }
+
+    #[test]
+    fn native_initial_biology_rejects_equal_state_receipt_on_wrong_ofe_without_audit_mutation() {
+        let management_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/erosion_multi_ofe_p102/p102.man");
+        let management = openwepp_input_contract::parsers::management::parse_management_from_str(&fs::read_to_string(management_path).expect("existing multi-OFE management fixture"), openwepp_input_contract::parsers::management::ParseMode::Strict).expect("existing multi-OFE source parses");
+        let receipt = openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_managed_inputs(&management, 1).expect("first OFE receipt");
+        let mut first = DirectLaneConstructorInputs::from_topology(0, 2, 1).expect("first lane constructor");
+        first.area_m2 = 1.0;
+        let mut second = DirectLaneConstructorInputs::from_topology(1, 2, 1).expect("second lane constructor");
+        second.area_m2 = 1.0;
+        *second.plant_growth_state = *receipt.state();
+        second.plant_water_stress = receipt.water_stress();
+        reset_direct_runtime_audit_counters();
+        let before = direct_runtime_audit_snapshot();
+        let rejected = DirectRunFrame::from_constructor_inputs_with_native_initial_biology(DirectRunConstructorInputs::new(DirectRunIdentity::new(9_995, 9_995, 2, 1).expect("two-OFE identity"), vec![first, second]), vec![None, Some(receipt)]).is_err();
+        let after = direct_runtime_audit_snapshot();
+        assert!(rejected && after.run_frame_constructions == before.run_frame_constructions, "equal-state wrong-OFE receipt must reject before auditing: rejected={rejected}, before={}, after={}", before.run_frame_constructions, after.run_frame_constructions);
+    }
+
+    #[test]
+    fn selected_management_ofe_rejects_missing_or_overflowed_rotation_slots() {
+        let management_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/erosion_multi_ofe_p102/p102.man");
+        let management = openwepp_input_contract::parsers::management::parse_management_from_str(&fs::read_to_string(management_path).expect("existing multi-OFE management fixture"), openwepp_input_contract::parsers::management::ParseMode::Strict).expect("existing multi-OFE source parses");
+        let mut missing_slot = management.clone();
+        let selected_slot = missing_slot
+            .schedule
+            .slots
+            .iter()
+            .position(|slot| slot.ofe_index == 0)
+            .expect("first OFE owns a schedule slot");
+        missing_slot.schedule.slots.remove(selected_slot);
+        let mut overflow = management;
+        overflow.schedule.rotation_repeats = usize::MAX;
+        overflow.schedule.rotation_years = 2;
+        assert!(openwepp_hillslope_orchestrator::runtime_inputs::select_management_ofe(&missing_slot, 1,).is_err() && openwepp_hillslope_orchestrator::runtime_inputs::select_management_ofe(&overflow, 1,).is_err(), "shared OFE selection must retain source slot cardinality and overflow guards");
     }
 
     #[test]

@@ -1,0 +1,9 @@
+a688a37e1372427beb034856ca7871200435cd7eaffecb4befa182701b32e399  /tmp/owp-rme/remap.W1gRElIr/consumer
+1e143a0f265e6c9c85375e4f3973f9fcf8848d14f13c79c9e20ee1be0eb89369  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/consumer.rs
+041bdf4b256070245225c16c739b7d3de3d6ba194e429b4cf1924fbe62b8f4bd  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+aff193e56960bf87726f2ad32993550bc759cdff82e96d0e91ca87cb2b66f056  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_hillslope_orchestrator.rlib
+7496a724cef56def7a81d3acf58dbaf59abba13bf47c14360ffb6215e2491adc  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_unit_boundary.rlib
+first accepted 1212 rejected 12
+accepted 1337 rejected 7
+cold Invalid("resolved snow lineage"), inventories [0.0781209312438804, 0.0468790687561196, -1.1084963149750153e-7, -6.651901627157016e-8], rollback passed
+density Invalid("resolved snow lineage"), inventories [0.07812093124388042, 0.046879068756119587, 0.0, 0.0], rollback passed

@@ -38,8 +38,8 @@ The two required reviewers must be distinct conversations independent of its
 author/adviser.
 
 For direction, recommend the next bounded package's objective, causal basis,
-acceptance, risks and exclusions from the evidence. Identify owner decisions.
-If I request execution instructions, draft them for owner adoption and inclusion
+acceptance, risks and exclusions from the evidence. Identify decisions for the principal.
+If I request execution instructions, draft them for principal review and inclusion
 in package.md; a separate authorization file is optional. Name exact source,
 deliverables, checks, run allowance and explicit owner stop conditions. Preserve
 consumed limits for a continuation. Astra owns internal sequencing and routine

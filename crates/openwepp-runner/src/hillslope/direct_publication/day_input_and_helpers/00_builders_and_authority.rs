@@ -211,6 +211,7 @@ struct DirectProductionLaneConstructorSeed {
     evapotranspiration_stage_state: Option<DirectEvapotranspirationStageState>,
     plant_growth_state: DirectGrowthStateSurface,
     plant_water_stress: f64,
+    native_initial_biology: openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt,
     snow_lane_state: DirectSnowLaneState,
 }
 
@@ -792,6 +793,7 @@ fn direct_production_typed_lane_seed_authorities(
     }
 
     if lane_count == 1 {
+        let native_initial_management = std::sync::Arc::new(inputs.management.clone());
         return Ok(vec![direct_production_typed_lane_seed_authority(
             climate_request,
             &inputs.soil,
@@ -804,6 +806,8 @@ fn direct_production_typed_lane_seed_authorities(
             execution_lane,
             lane_count,
             startup_selected,
+            native_initial_management,
+            1,
         )?]);
     }
 
@@ -818,6 +822,7 @@ fn direct_production_typed_lane_seed_authorities(
             slices.len()
         )));
     }
+    let native_initial_management = std::sync::Arc::new(inputs.management.clone());
     slices
         .iter()
         .map(|slice| {
@@ -844,6 +849,8 @@ fn direct_production_typed_lane_seed_authorities(
                 execution_lane,
                 lane_count,
                 startup_selected,
+                std::sync::Arc::clone(&native_initial_management),
+                slice.management_ofe_index + 1,
             )
         })
         .collect()
@@ -897,6 +904,8 @@ fn direct_production_typed_lane_seed_authority(
     execution_lane: ExecutionLane,
     contributor_ofe_count: usize,
     startup_selected: bool,
+    native_initial_management: std::sync::Arc<ManagementParseOutput>,
+    management_ofe_index: usize,
 ) -> Result<DirectProductionTypedLaneSeedAuthority, HillslopeCliError> {
     reconcile_forest_lanuse_or_fail(management, soil)?;
     let management_projection = build_hillslope_pl_runtime_surfaces_from_management(management)
@@ -1027,6 +1036,8 @@ fn direct_production_typed_lane_seed_authority(
             &management_projection,
             &optional_defaults,
             &snow_projection,
+            native_initial_management,
+            management_ofe_index,
         )?,
         percolation: direct_production_typed_percolation_inputs(
             &soil_projection,
@@ -1400,6 +1411,8 @@ fn direct_production_typed_lane_constructor_seed_from_projections(
     management_projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
     optional_defaults: &TypedWb11OptionalDefaultsProjection,
     snow_projection: &openwepp_hillslope_orchestrator::runtime_inputs::TypedSnowRuntimeProjection,
+    native_initial_management: std::sync::Arc<ManagementParseOutput>,
+    management_ofe_index: usize,
 ) -> Result<DirectProductionLaneConstructorSeed, HillslopeCliError> {
     Ok(DirectProductionLaneConstructorSeed {
         soil_water_m: layer_seed.soil_water_m,
@@ -1407,6 +1420,15 @@ fn direct_production_typed_lane_constructor_seed_from_projections(
         evapotranspiration_stage_state: None,
         plant_growth_state: direct_growth_state_surface_from_pl_projection(management_projection)?,
         plant_water_stress: optional_defaults.water_stress,
+        native_initial_biology:
+            openwepp_hillslope_orchestrator::DirectNativeInitialBiologyReceipt::from_shared_managed_inputs(
+                native_initial_management,
+                management_ofe_index,
+            )
+            .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
+                surface: "direct_production_typed_seed.initial_biology",
+                detail: error.to_string(),
+            })?,
         snow_lane_state: DirectSnowLaneState::from_runtime_values(
             snow_projection.runtime_swe_m,
             snow_projection.runtime_depth_m,
@@ -2929,33 +2951,11 @@ fn direct_production_pl_projection_optional_scalar(
 fn direct_growth_state_surface_from_pl_projection(
     projection: &openwepp_hillslope_orchestrator::runtime_inputs::HillslopePlRuntimeSurfaces,
 ) -> Result<DirectGrowthStateSurface, HillslopeCliError> {
-    let state = &projection.pl_growth_surface;
-    let value = |symbol: &'static str| -> Result<f64, HillslopeCliError> {
-        state
-            .get(&BoundarySymbol::from(symbol))
-            .map(|value: &BoundaryValue| (*value).as_f64())
-            .filter(|value: &f64| value.is_finite())
-            .ok_or_else(|| HillslopeCliError::RuntimeSurfaceFailure {
-                surface: "direct_production_typed_seed",
-                detail: format!("{SIMOUT_GUARD_ID} typed PL projection missing finite {symbol}"),
-            })
-    };
-    let vdmt = value("vdmt")?;
-    let hia = value("hia")?;
-    Ok(DirectGrowthStateSurface {
-        sumgdd: value("sumgdd")?,
-        live_biomass_kg_m2: vdmt,
-        interception_live_biomass_kg_m2: if hia > 0.0 {
-            (vdmt * (1.0 - hia)).max(0.0)
-        } else {
-            vdmt
-        },
-        canopy_height_m: value("canhgt")?,
-        canopy_cover_fraction: value("cancov")?,
-        leaf_area_index: value("lai")?,
-        root_mass_kg_m2: value("rtmass")?,
-        root_depth_m: value("rtd")?,
-        harvest_index: hia,
+    projection.direct_initial_growth_state().map_err(|error| {
+        HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "direct_production_typed_seed",
+            detail: format!("{SIMOUT_GUARD_ID} typed PL projection initial-growth state: {error}"),
+        }
     })
 }
 

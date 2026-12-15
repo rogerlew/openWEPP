@@ -1,0 +1,43 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.99s
+────────────
+ Nextest run ID 26496d97-5b88-4b01-a6b3-c978d1fc97f5 with nextest profile: default
+    Starting 11 tests across 19 binaries (1101 tests skipped)
+        PASS [   0.004s] ( 1/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_late_bare_failure_rolls_back_all_owners
+        PASS [   0.004s] ( 2/11) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.004s] ( 3/11) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.005s] ( 4/11) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::depletion_response_checks_both_limits_and_tile_weight
+        PASS [   0.005s] ( 5/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody
+        PASS [   0.004s] ( 6/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_partition_keeps_exactly_one_covered_kg
+        PASS [   0.005s] ( 7/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_rejects_stale_or_inconsistent_packets_atomically
+        PASS [   0.004s] ( 8/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_runs_bare_clock_then_commits_sealed_two_volume_snow
+        PASS [   0.599s] ( 9/11) openwepp-runner hillslope::tests::rme_june::rme_june_discrete_snow_deposition_preserves_the_bare_prefix
+        PASS [   0.916s] (10/11) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   0.970s] (11/11) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+────────────
+     Summary [   1.583s] 11 tests run: 11 passed, 1101 skipped
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (110/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:179:5
+    |
+179 |     fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<(Ledger, f64), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: strict comparison of `f32` or `f64`
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:238:12
+    |
+238 |         if self.density_kg_m3 == 25.
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^ help: consider comparing them within some margin of error: `(self.density_kg_m3 - 25.).abs() < error_margin`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+    = note: `-D clippy::float-cmp` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors

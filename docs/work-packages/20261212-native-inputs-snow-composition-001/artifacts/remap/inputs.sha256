@@ -1,0 +1,12 @@
+03c5f243c3d9fa670a740b0eb3f27d408fc5e56f8798142f34c2d8f73dfa1bbd  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/model.json
+9ca7d13c9e618d11927c480f5b91c9881a016f08de337ec934e97e03b9f9cf51  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/thermal.npz
+661b24bb739994c22ad803b4615a88eb341d1b0e6b66939bdf786a6b225744e7  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/solar.npy
+2f841a03a2c72a28dc746830f9c157c5eb69ac19e0618455bf2eb0ddbba71012  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/consumer.rs
+ecba212663bf3dfae8123f910847982703725fd3c36ae8e17fc34681f9d46a89  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/readback.jsonl
+8035dbadff0006278d813edc40257af7960e534e31a15c73868d95918503cb37  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/bracket-265.025.jsonl
+0a1a19e257703649a521899c9fbf4ae5d9bc7bb4f7ba025cf6505c87aea2c4f1  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/carry/bracket-273.149.jsonl
+78f3478a287f960b7d70f909a443230672e8204774a23905bd43548d9c0da132  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/prefix.jsonl
+a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz
+afc18895c048252c2316487e2d216d0e120289a768e5b3ba5636201aec7f061a  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/resolved/solar.npy
+5d0f26f13a8d809869679aff4fc6d7a0943ad3fc63dae3b4e44410f4561c54db  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/melt/clock_reference.py
+02c722235cf5fa6b08c0c295ace54f3141c404cd24c87f2c1abd2c9cd975ea95  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/point.txt

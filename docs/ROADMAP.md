@@ -1,15 +1,75 @@
 # openWEPP Engine Roadmap
 
-Status: reset-era prospective queue. Historical package narratives remain
-evidence in the archived main catalog; they are not a live implementation queue.
+## Native ground cutover
 
-## Current priority
+**Principal decision, 2026-12-14.** Make the retained V2 native ground
+consumer the default for the qualified release domain. An ordinary hillslope
+or watershed job must produce usable daily results, resume from committed
+state, and conserve water and energy through snow arrival and disappearance.
+Legacy Direct remains the default today. Runtime is **non-blocking** for this
+cutover. Keep [cost measurements and their limits](work-packages/20261210-native-ground-default-adoption-001/package.md#cost-and-evidence-limits-carried-forward)
+visible. No further optimization campaign is planned.
 
-| Priority | State | Advancement gate |
+The [June 30 RME job](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-june-results)
+runs 24 snow-free hours through Direct from both entry points. It stops at
+the [native publication guard](../crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs).
+The [two-hour snow tests](work-packages/20261212-native-inputs-snow-composition-001/package.md#two-volume-results)
+use a separately prescribed deposit. They demonstrate specific melt and
+remapping cases. A complete snowy job remains unproven.
+
+## Delivery order
+
+| Priority | Deliverable | Evidence required to advance |
 | --- | --- | --- |
-| [Ecohydrology reset and incremental restart](work-packages/20261122-ecohydrology-restart-001/package.md) | `active / R0 baseline-reset qualification` | Review the reset carry-forward, establish exact baseline/toolchain/input identity, and run selected baseline compatibility and consumer checks. Runtime qualification remains separate. |
-| [R1 domain and feasibility specification](specifications/ecohydrology-incremental-delivery.md#staged-direction-not-standing-authorization) | `held` | Owner adoption of a concrete package after R0 identifies the physical domain, real trajectory, state ownership, canonical authority, and plausible measured cost envelope. |
-| R2--R6 implementation and qualification | `held` | Sequential decision gates in the incremental-delivery specification; no successor is authorized by this row. |
+| 1. Publish one day | Run the existing June case successfully through both real entry points with native execution selected explicitly. | Read the daily result back from each sink. Match dated lane identity, units, fluxes and storage changes to independent water and enthalpy reconstructions. A failed write leaves no committed day or partial output. |
+| 2. Continue and restart | Qualify a contiguous forcing window at the same site. Carry the first day's actual soil, litter, thermal and management state into the next day without reinitializing. | Compare uninterrupted execution with a restart at midnight. Require equivalent state, cursors, transfers and outputs under the existing contracts. Fail late on day two, preserve day one and retry without duplicates. |
+| 3. Close snow transitions | Use the same runner, state and publication path for an admitted forcing sequence spanning bare ground, accumulation, persistent cover, refreeze, melt and bare return. | Pass the [composition requirements](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance), including independent balances across changing area, remapping, transfer and restart. Force failure after melt during the bare remainder and verify rollback. |
+| 4. Qualify the release domain | Integrate supported vegetation, growth, root demand, tissue transfers, soil water and downstream routing. Exercise multiple connected OFEs and both runners. | Show prior stress drives next-day growth. Trace each transfer to exactly one receiver. Verify dry, rainy, frozen, snow-covered and disappearance days, including restart and rejected inputs. The plant-free singleton cannot establish this coverage. |
+| 5. Switch the default | Amend activation authority and remove superseded ownership in the same change. | Run ordinary jobs without a native override. Verify native dispatch, output compatibility, restart and conservation across the release matrix. Unsupported inputs fail explicitly. Complete [adoption acceptance](work-packages/20261210-native-ground-default-adoption-001/package.md#execution-sequence-and-acceptance) on the final source. |
+
+### First implementation decision
+
+Start with the existing June publication failure. Under the adoption package,
+trace the required output fields to the native receipt inventory and actual
+downstream readers. Define the native record and commit boundary in the
+owning contracts before changing dispatch. Test the missing record, malformed
+inventory and sink failure before implementing the writer. Keep the legacy
+callback guard. Missing mandatory data must identify the missing producer.
+Never invent zero values or run legacy ET to complete a native row.
+
+Publication and restart can advance on the qualified snow-free case while
+the inputs and snow package stays open. For snow, first connect the forcing
+producer to the occupied clock and reproduce the first unsupported transition
+in a real job. Cold two-volume remapping requires separate energy balances
+for each volume, including absorbed radiation and enthalpy crossing the cut.
+Exercise surviving common-node ice and reverse transfer before accepting
+refreeze. Extend optical or numerical methods only when a required trajectory
+or contract test demonstrates a gap. Keep reference experiments outside the
+production time step.
+
+### How progress is judged
+
+- Report the last successful ordinary job, the first failing operation and
+  the next test that would demonstrate its correction. Distinguish modeled
+  inputs, imposed test events and observations. Empirical calibration is
+  outside this cutover.
+- For each critical change, freeze scientific predicates before measurement,
+  run applicable A0/A1/A3 and consumer checks, formatting, strict lint and
+  full workspace correctness. Require independent correctness and QA review
+  with verified fixes. Preserve typed rejection, conservation and atomicity.
+  No arbitrary clipping, tolerance relaxation, fallback chains or C3 expansion.
+- The [active records](work-packages/active.md) own execution and evidence.
+  The [project principal](standards/bounded-agent-execution.md#delegated-project-authority)
+  resolves dependencies and opens necessary successor work. This roadmap
+  changes sequencing only. Canonical science contracts govern production.
+
+## After cutover
+
+Expand from connected days to representative seasons and years, then measure
+the [deployment workloads](specifications/ecohydrology-incremental-delivery.md#staged-direction-not-standing-authorization)
+including 1, 10 and 19 OFEs and the 10-OFE century run. Report CPU, wall time,
+memory and I/O separately. Use those results to prioritize deployment work.
+Broader ecohydrology stays deferred through native adoption.
 
 ## Retired prospective direction
 
@@ -21,13 +81,6 @@ only as archived evidence at
 They do not authorize code restoration, solver repair, proxy physics, or runtime
 activation on the reset baseline.
 
-## Operating rules
-
-- The reset baseline is `06f7d8041f7d957a803a52db87fb5957461f84df`; current
-  governance/tooling is a reviewed carry-forward, not later process physics.
-- Keep CPU and wall-time claims separate and retain all stated stop-losses and
-  numeric ceilings in the active package and incremental-delivery specification.
-- Work-package records own current scope and disposition. A historical record
-  cannot resume itself; a new package needs owner adoption.
-- TESTGATE and its planner remain historical tooling. Select validation
-  manually under the current testing strategy.
+The reset baseline is `06f7d8041f7d957a803a52db87fb5957461f84df`.
+TESTGATE and its planner remain historical tooling. Select validation
+directly under the current testing strategy.

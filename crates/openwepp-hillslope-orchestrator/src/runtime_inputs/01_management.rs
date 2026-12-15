@@ -1,4 +1,3 @@
-
 /// Typed hillslope climate runtime request with precomputed boundary alias
 /// projections for forcing series surfaces.
 #[derive(Debug, Clone, PartialEq)]
@@ -15,8 +14,10 @@ pub struct HillslopePlRuntimeSurfaces {
     pub pl_schedule_surface: BTreeMap<BoundarySymbol, BoundaryValue>,
     pub pl_growth_surface: BTreeMap<BoundarySymbol, BoundaryValue>,
     pub pl_decomp_surface: BTreeMap<BoundarySymbol, BoundaryValue>,
-    pub forest_litter_forcing:
-        BTreeMap<(usize, usize), openwepp_input_contract::parsers::management::ForestSurfaceLitterForcing>,
+    pub forest_litter_forcing: BTreeMap<
+        (usize, usize),
+        openwepp_input_contract::parsers::management::ForestSurfaceLitterForcing,
+    >,
 }
 
 impl HillslopePlRuntimeSurfaces {
@@ -28,6 +29,107 @@ impl HillslopePlRuntimeSurfaces {
         merged.extend(self.pl_decomp_surface.clone());
         merged
     }
+
+    pub fn direct_initial_growth_state(
+        &self,
+    ) -> Result<crate::DirectGrowthStateSurface, HillslopeRuntimeInputError> {
+        let value = |symbol: &'static str| {
+            self.pl_growth_surface
+                .get(&BoundarySymbol::from(symbol))
+                .map(|value| (*value).as_f64())
+                .filter(|value| value.is_finite())
+                .ok_or(HillslopeRuntimeInputError::NonFinitePlProjectionField {
+                    field: symbol,
+                    slot_index: 0,
+                    crop_slot_index: 0,
+                    value: f64::NAN,
+                })
+        };
+        let vdmt = value("vdmt")?;
+        let hia = value("hia")?;
+        Ok(crate::DirectGrowthStateSurface {
+            sumgdd: value("sumgdd")?,
+            live_biomass_kg_m2: vdmt,
+            interception_live_biomass_kg_m2: if hia > 0.0 {
+                (vdmt * (1.0 - hia)).max(0.0)
+            } else {
+                vdmt
+            },
+            canopy_height_m: value("canhgt")?,
+            canopy_cover_fraction: value("cancov")?,
+            leaf_area_index: value("lai")?,
+            root_mass_kg_m2: value("rtmass")?,
+            root_depth_m: value("rtd")?,
+            harvest_index: hia,
+        })
+    }
+}
+
+/// Build the strict PL projection for one actual, one-based management OFE.
+/// The retained source stays global; this temporary projection merely applies
+/// the existing per-OFE lane selection before the ordinary projection path.
+pub fn build_hillslope_pl_runtime_surfaces_for_management_ofe(
+    management: &ManagementParseOutput,
+    management_ofe_index: usize,
+) -> Result<HillslopePlRuntimeSurfaces, HillslopeRuntimeInputError> {
+    let selected = select_management_ofe(management, management_ofe_index)?;
+    build_hillslope_pl_runtime_surfaces_from_management(&selected)
+}
+
+pub fn select_management_ofe(
+    management: &ManagementParseOutput,
+    management_ofe_index: usize,
+) -> Result<ManagementParseOutput, HillslopeRuntimeInputError> {
+    let source_index = management_ofe_index.checked_sub(1).ok_or(
+        HillslopeRuntimeInputError::ManagementInitialReferenceOutOfRange {
+            ofe_index: management_ofe_index,
+            initial_ref: 0,
+            max_initial_ref: management.registries.initials.len(),
+        },
+    )?;
+    let initial_ref = *management.schedule.ofe_initial_refs.get(source_index).ok_or(
+        HillslopeRuntimeInputError::ManagementInitialReferenceOutOfRange {
+            ofe_index: management_ofe_index,
+            initial_ref: 0,
+            max_initial_ref: management.registries.initials.len(),
+        },
+    )?;
+    let expected_slots = management
+        .schedule
+        .rotation_repeats
+        .checked_mul(management.schedule.rotation_years)
+        .ok_or(HillslopeRuntimeInputError::PlProjectionCountOutOfRange {
+            field: "schedule.expected_slots",
+            value: usize::MAX,
+        })?;
+    let selected_slot_count = management
+        .schedule
+        .slots
+        .iter()
+        .filter(|slot| slot.ofe_index == source_index)
+        .count();
+    if selected_slot_count != expected_slots {
+        return Err(HillslopeRuntimeInputError::ManagementScheduleSlotCountMismatch {
+            expected_slots,
+            observed_slots: selected_slot_count,
+        });
+    }
+    let mut selected = management.clone();
+    selected.topology_count = 1;
+    selected.registries.management_meta.nofes = 1;
+    selected.schedule.ofe_initial_refs = vec![initial_ref];
+    selected.schedule.slots = management
+        .schedule
+        .slots
+        .iter()
+        .filter(|slot| slot.ofe_index == source_index)
+        .cloned()
+        .map(|mut slot| {
+            slot.ofe_index = 0;
+            slot
+        })
+        .collect();
+    Ok(selected)
 }
 
 type ManagementInitialScenario = openwepp_input_contract::parsers::management::InitialScenario;
@@ -53,8 +155,10 @@ struct PlRuntimeSurfaceBuilder {
     schedule: BTreeMap<BoundarySymbol, BoundaryValue>,
     growth: BTreeMap<BoundarySymbol, BoundaryValue>,
     decomp: BTreeMap<BoundarySymbol, BoundaryValue>,
-    forest_litter_forcing:
-        BTreeMap<(usize, usize), openwepp_input_contract::parsers::management::ForestSurfaceLitterForcing>,
+    forest_litter_forcing: BTreeMap<
+        (usize, usize),
+        openwepp_input_contract::parsers::management::ForestSurfaceLitterForcing,
+    >,
 }
 
 impl PlRuntimeSurfaceBuilder {
@@ -133,14 +237,22 @@ fn project_residue_plant_registry(
     for (index, scenario) in management.registries.plants.iter().enumerate() {
         let identifier = index + 1;
         let root = format!("pl_residue_plant_{identifier:04}_kind");
-        let openwepp_input_contract::parsers::management::PlantScenarioData::Cropland(plant) = &scenario.data else {
+        let openwepp_input_contract::parsers::management::PlantScenarioData::Cropland(plant) =
+            &scenario.data
+        else {
             surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(2.0));
             continue;
         };
         surface.insert(BoundarySymbol::from(root), BoundaryValue::scalar(1.0));
-        let oratea = validate_projection_non_negative("oratea", 0, identifier, plant.residue_line[0])?;
+        let oratea =
+            validate_projection_non_negative("oratea", 0, identifier, plant.residue_line[0])?;
         let fact = validate_projection_fraction("fact", 0, identifier, plant.growth_line[3])?;
-        let cf = validate_projection_non_negative("residue_cover_factor_cf", 0, identifier, plant.canopy_line[4])?;
+        let cf = validate_projection_non_negative(
+            "residue_cover_factor_cf",
+            0,
+            identifier,
+            plant.canopy_line[4],
+        )?;
         for (root, value) in [("oratea", oratea), ("fact", fact), ("cf", cf)] {
             surface.insert(
                 BoundarySymbol::from(format!("pl_residue_plant_{identifier:04}_{root}")),
@@ -335,30 +447,18 @@ fn build_initial_seed_projection(
         rspace,
         width,
     )?;
-    let canopy_cover_coeff = validate_projection_non_negative(
-        "bb_seed",
-        0,
-        0,
-        residue_plant_cropland.canopy_line[0],
-    )?;
-    let canopy_height_curve = validate_projection_non_negative(
-        "bbb_seed",
-        0,
-        0,
-        residue_plant_cropland.canopy_line[1],
-    )?;
+    let canopy_cover_coeff =
+        validate_projection_non_negative("bb_seed", 0, 0, residue_plant_cropland.canopy_line[0])?;
+    let canopy_height_curve =
+        validate_projection_non_negative("bbb_seed", 0, 0, residue_plant_cropland.canopy_line[1])?;
     let flivmx = validate_projection_non_negative(
         "flivmx_seed",
         0,
         0,
         residue_plant_cropland.growth_line[4],
     )?;
-    let hmax = validate_projection_non_negative(
-        "hmax_seed",
-        0,
-        0,
-        residue_plant_cropland.growth_line[7],
-    )?;
+    let hmax =
+        validate_projection_non_negative("hmax_seed", 0, 0, residue_plant_cropland.growth_line[7])?;
     let sumrtm = validate_initial_terminal_seed("sumrtm_seed", initial_data.terminal_line[0])?;
     let sumsrm = validate_initial_terminal_seed("sumsrm_seed", initial_data.terminal_line[1])?;
     let residue_cover_factor = validate_projection_non_negative(
@@ -436,7 +536,8 @@ fn build_initial_seed_projection_forest(
         validate_projection_non_negative("bb_seed", 0, 0, residue_plant.growth.bb)?;
     let canopy_height_curve =
         validate_projection_non_negative("bbb_seed", 0, 0, residue_plant.growth.bbb)?;
-    let flivmx = validate_projection_non_negative("flivmx_seed", 0, 0, residue_plant.growth.flivmx)?;
+    let flivmx =
+        validate_projection_non_negative("flivmx_seed", 0, 0, residue_plant.growth.flivmx)?;
     let hmax = validate_projection_non_negative("hmax_seed", 0, 0, residue_plant.growth.hmax)?;
     let sumrtm = validate_initial_terminal_seed("sumrtm_seed", forest_data.sumrtm)?;
     let sumsrm = validate_initial_terminal_seed("sumsrm_seed", forest_data.sumsrm)?;
@@ -470,16 +571,13 @@ fn build_initial_seed_projection_forest(
         // Native litter does not enter cropland FACT custody.
         residue_flattening_factor: 1.0,
         routing: residue_plant.routing,
-})
+    })
 }
 
 fn residue_plant_for_iresd(
     management: &ManagementParseOutput,
     iresd: usize,
-) -> Result<
-    &openwepp_input_contract::parsers::management::PlantScenario,
-    HillslopeRuntimeInputError,
->
+) -> Result<&openwepp_input_contract::parsers::management::PlantScenario, HillslopeRuntimeInputError>
 {
     if iresd == 0 || iresd > management.registries.plants.len() {
         return Err(HillslopeRuntimeInputError::PlProjectionFieldOutOfDomain {
@@ -642,7 +740,10 @@ fn insert_initial_decomp_seed_symbols(
         ),
         (pl_decomp_ofe_symbol("sumrtm_seed", ofe_index), seed.sumrtm),
         (pl_decomp_ofe_symbol("sumsrm_seed", ofe_index), seed.sumsrm),
-        (pl_decomp_ofe_symbol("fact", ofe_index), seed.residue_flattening_factor),
+        (
+            pl_decomp_ofe_symbol("fact", ofe_index),
+            seed.residue_flattening_factor,
+        ),
         (
             pl_decomp_ofe_symbol("residue_depth_m_seed", ofe_index),
             seed.residue_depth_m,
@@ -798,11 +899,13 @@ fn validate_schedule_slot_shape(
     slot: &ManagementScheduleSlotData,
 ) -> Result<(), HillslopeRuntimeInputError> {
     if slot.crop_slots != slot.yearly_refs.len() {
-        return Err(HillslopeRuntimeInputError::ManagementScheduleSlotArityMismatch {
-            slot_index,
-            crop_slots: slot.crop_slots,
-            yearly_refs: slot.yearly_refs.len(),
-        });
+        return Err(
+            HillslopeRuntimeInputError::ManagementScheduleSlotArityMismatch {
+                slot_index,
+                crop_slots: slot.crop_slots,
+                yearly_refs: slot.yearly_refs.len(),
+            },
+        );
     }
 
     let ofe_index = slot.ofe_index + 1;
@@ -905,7 +1008,8 @@ fn project_yearly_cropland_slot(
         cropland,
     )?;
 
-    let plant_cropland = plant_cropland_for_yearly(management, slot_index, crop_slot_index, cropland)?;
+    let plant_cropland =
+        plant_cropland_for_yearly(management, slot_index, crop_slot_index, cropland)?;
     insert_schedule_routing_coefficient_symbols(
         &mut surfaces.schedule,
         slot_index,
@@ -1003,7 +1107,9 @@ fn project_yearly_forest_slot(
             usize_to_f64("imngmt", FOREST_PERENNIAL_IMNGMT)?,
         ),
     ] {
-        surfaces.schedule.insert(symbol, BoundaryValue::scalar(value));
+        surfaces
+            .schedule
+            .insert(symbol, BoundaryValue::scalar(value));
     }
 
     for (symbol, value) in [
@@ -1071,9 +1177,11 @@ fn project_forest_perennial_schedule_symbols(
     crop_slot_index: usize,
     forest: &ManagementYearlyForestData,
 ) -> Result<(), HillslopeRuntimeInputError> {
-    let jdharv = validate_projection_day("jdharv", slot_index, crop_slot_index, forest.jdharv, true)?;
+    let jdharv =
+        validate_projection_day("jdharv", slot_index, crop_slot_index, forest.jdharv, true)?;
     let jdplt = validate_projection_day("jdplt", slot_index, crop_slot_index, forest.jdplt, true)?;
-    let jdstop = validate_projection_day("jdstop", slot_index, crop_slot_index, forest.jdstop, true)?;
+    let jdstop =
+        validate_projection_day("jdstop", slot_index, crop_slot_index, forest.jdstop, true)?;
     let rw = validate_projection_finite("rw", slot_index, crop_slot_index, forest.rw)?;
 
     for (symbol, value) in [
@@ -1344,8 +1452,12 @@ fn project_primary_drain_controls(
         });
     }
     let drain = &management.registries.drains[drset - 1];
-    let drain_depth =
-        validate_enabled_drain_geometry("wb19_drain_depth", slot_index, crop_slot_index, drain.ddrain)?;
+    let drain_depth = validate_enabled_drain_geometry(
+        "wb19_drain_depth",
+        slot_index,
+        crop_slot_index,
+        drain.ddrain,
+    )?;
     let drain_spacing = validate_enabled_drain_geometry(
         "wb19_drain_spacing",
         slot_index,
@@ -1396,7 +1508,8 @@ fn project_annual_or_fallow_crop_slot(
     annual: &ManagementYearlyAnnualFallowData,
 ) -> Result<(), HillslopeRuntimeInputError> {
     let rw = validate_projection_finite("rw", slot_index, crop_slot_index, annual.rw)?;
-    let jdharv = validate_projection_day("jdharv", slot_index, crop_slot_index, annual.jdharv, false)?;
+    let jdharv =
+        validate_projection_day("jdharv", slot_index, crop_slot_index, annual.jdharv, false)?;
     let jdplt = validate_projection_day("jdplt", slot_index, crop_slot_index, annual.jdplt, false)?;
     for (symbol, value) in [
         (
@@ -1407,11 +1520,12 @@ fn project_annual_or_fallow_crop_slot(
             pl_growth_slot_crop_symbol("jdplt", slot_index, crop_slot_index),
             usize_to_f64("jdplt", jdplt)?,
         ),
-        (pl_growth_slot_crop_symbol("rw", slot_index, crop_slot_index), rw),
+        (
+            pl_growth_slot_crop_symbol("rw", slot_index, crop_slot_index),
+            rw,
+        ),
     ] {
-        surfaces
-            .growth
-            .insert(symbol, BoundaryValue::scalar(value));
+        surfaces.growth.insert(symbol, BoundaryValue::scalar(value));
     }
 
     surfaces.decomp.insert(
@@ -1467,10 +1581,7 @@ fn project_primary_annual_crop_aliases(
         BoundarySymbol::from("resmgt"),
         BoundaryValue::scalar(usize_to_f64("resmgt", annual.resmgt)?),
     );
-    project_primary_annual_extension_aliases(
-        &mut surfaces.decomp,
-        annual_extension_projection,
-    )
+    project_primary_annual_extension_aliases(&mut surfaces.decomp, annual_extension_projection)
 }
 
 fn project_perennial_crop_slot(
@@ -1487,10 +1598,22 @@ fn project_perennial_crop_slot(
         });
     }
     let rw = validate_projection_finite("rw", slot_index, crop_slot_index, perennial.rw)?;
-    let jdharv = validate_projection_day("jdharv", slot_index, crop_slot_index, perennial.jdharv, true)?;
-    let jdplt = validate_projection_day("jdplt", slot_index, crop_slot_index, perennial.jdplt, true)?;
-    let jdstop =
-        validate_projection_day("jdstop", slot_index, crop_slot_index, perennial.jdstop, true)?;
+    let jdharv = validate_projection_day(
+        "jdharv",
+        slot_index,
+        crop_slot_index,
+        perennial.jdharv,
+        true,
+    )?;
+    let jdplt =
+        validate_projection_day("jdplt", slot_index, crop_slot_index, perennial.jdplt, true)?;
+    let jdstop = validate_projection_day(
+        "jdstop",
+        slot_index,
+        crop_slot_index,
+        perennial.jdstop,
+        true,
+    )?;
     for (symbol, value) in [
         (
             pl_growth_slot_crop_symbol("jdharv", slot_index, crop_slot_index),
@@ -1504,15 +1627,16 @@ fn project_perennial_crop_slot(
             pl_growth_slot_crop_symbol("jdstop", slot_index, crop_slot_index),
             usize_to_f64("jdstop", jdstop)?,
         ),
-        (pl_growth_slot_crop_symbol("rw", slot_index, crop_slot_index), rw),
+        (
+            pl_growth_slot_crop_symbol("rw", slot_index, crop_slot_index),
+            rw,
+        ),
         (
             pl_growth_slot_crop_symbol("mgtopt", slot_index, crop_slot_index),
             usize_to_f64("mgtopt", perennial.mgtopt)?,
         ),
     ] {
-        surfaces
-            .growth
-            .insert(symbol, BoundaryValue::scalar(value));
+        surfaces.growth.insert(symbol, BoundaryValue::scalar(value));
     }
 
     surfaces.decomp.insert(
@@ -1668,8 +1792,7 @@ fn legacy_initial_residue_depth_m(
     } else {
         (1.0 - inrcov).ln() / -cover_factor
     };
-    let ground_residue_mass_kg_m2 =
-        wght1 * interrill_mass_kg_m2 + (1.0 - wght1) * rill_mass_kg_m2;
+    let ground_residue_mass_kg_m2 = wght1 * interrill_mass_kg_m2 + (1.0 - wght1) * rill_mass_kg_m2;
     let conversion_factor = legacy_residue_depth_conversion_factor(landuse, stem_diameter_m);
     if conversion_factor <= 0.0 {
         Ok(0.0)
@@ -1880,8 +2003,7 @@ fn compute_primary_initial_lai(inputs: &PrimaryInitialLiveCanopyInputs, vdmt: f6
             / (vdmt + PL_GROWTH_ANNUAL_LAI_A * (-PL_GROWTH_ANNUAL_LAI_B * vdmt).exp())
     } else {
         inputs.xmxlai * vdmt
-            / (vdmt
-                + PL_GROWTH_PERENNIAL_LAI_A * (-PL_GROWTH_PERENNIAL_LAI_B * vdmt).exp())
+            / (vdmt + PL_GROWTH_PERENNIAL_LAI_A * (-PL_GROWTH_PERENNIAL_LAI_B * vdmt).exp())
     }
 }
 
@@ -2092,7 +2214,11 @@ mod cqr_row3_management_tests {
             .as_f64()
     }
 
-    fn assert_scalar(surface: &BTreeMap<BoundarySymbol, BoundaryValue>, symbol: &str, expected: f64) {
+    fn assert_scalar(
+        surface: &BTreeMap<BoundarySymbol, BoundaryValue>,
+        symbol: &str,
+        expected: f64,
+    ) {
         let actual = scalar(surface, symbol);
         assert!(
             (actual - expected).abs() <= f64::EPSILON,
@@ -2231,10 +2357,7 @@ description 3
 1
 ";
 
-    fn forest_growth_scalar(
-        surfaces: &HillslopePlRuntimeSurfaces,
-        root: &str,
-    ) -> f64 {
+    fn forest_growth_scalar(surfaces: &HillslopePlRuntimeSurfaces, root: &str) -> f64 {
         let symbol = pl_growth_slot_crop_symbol(root, 1, 1);
         surfaces
             .pl_growth_surface
@@ -2284,13 +2407,19 @@ description 3
 
         // Decomposition surface.
         assert_scalar_close(
-            scalar_at(&surfaces.pl_decomp_surface, &pl_decomp_slot_crop_symbol("oratea", 1, 1)),
+            scalar_at(
+                &surfaces.pl_decomp_surface,
+                &pl_decomp_slot_crop_symbol("oratea", 1, 1),
+            ),
             0.0,
         );
 
         // Initial-condition seed symbols (cover/roughness first-class).
         assert_scalar_close(
-            scalar_at(&surfaces.pl_growth_surface, &pl_growth_ofe_symbol("cancov_seed", 1)),
+            scalar_at(
+                &surfaces.pl_growth_surface,
+                &pl_growth_ofe_symbol("cancov_seed", 1),
+            ),
             0.4,
         );
         // GAP-SED-009 ground-cover authority: the forest residue plant's
@@ -2306,11 +2435,17 @@ description 3
             5.0,
         );
         assert_scalar_close(
-            scalar_at(&surfaces.pl_growth_surface, &pl_growth_ofe_symbol("bb_seed", 1)),
+            scalar_at(
+                &surfaces.pl_growth_surface,
+                &pl_growth_ofe_symbol("bb_seed", 1),
+            ),
             14.0,
         );
         assert_scalar_close(
-            scalar_at(&surfaces.pl_growth_surface, &pl_growth_ofe_symbol("hmax_seed", 1)),
+            scalar_at(
+                &surfaces.pl_growth_surface,
+                &pl_growth_ofe_symbol("hmax_seed", 1),
+            ),
             0.2,
         );
 
@@ -2380,11 +2515,7 @@ description 3
         assert_scalar_close(
             scalar_at(
                 &surfaces.pl_schedule_surface,
-                &pl_schedule_slot_crop_symbol(
-                    "route_skin_friction_coefficient_ko",
-                    1,
-                    1,
-                ),
+                &pl_schedule_slot_crop_symbol("route_skin_friction_coefficient_ko", 1, 1),
             ),
             500.0,
         );
@@ -2448,11 +2579,7 @@ description 3
         assert_scalar_close(
             scalar_at(
                 &surfaces.pl_schedule_surface,
-                &pl_schedule_slot_crop_symbol(
-                    "route_skin_friction_coefficient_ko",
-                    1,
-                    1,
-                ),
+                &pl_schedule_slot_crop_symbol("route_skin_friction_coefficient_ko", 1, 1),
             ),
             490.0,
         );

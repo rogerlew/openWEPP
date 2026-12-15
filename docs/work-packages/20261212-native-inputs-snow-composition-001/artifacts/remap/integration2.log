@@ -1,0 +1,44 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.10s
+────────────
+ Nextest run ID 9ad05175-d02b-411e-8cdb-7194e896878d with nextest profile: default
+    Starting 11 tests across 19 binaries (1101 tests skipped)
+        PASS [   0.004s] ( 1/11) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.004s] ( 2/11) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::depletion_response_checks_both_limits_and_tile_weight
+        PASS [   0.005s] ( 3/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody
+        PASS [   0.005s] ( 4/11) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.005s] ( 5/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_late_bare_failure_rolls_back_all_owners
+        PASS [   0.004s] ( 6/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_partition_keeps_exactly_one_covered_kg
+        PASS [   0.005s] ( 7/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_rejects_stale_or_inconsistent_packets_atomically
+        PASS [   0.003s] ( 8/11) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_runs_bare_clock_then_commits_sealed_two_volume_snow
+        PASS [   0.599s] ( 9/11) openwepp-runner hillslope::tests::rme_june::rme_june_discrete_snow_deposition_preserves_the_bare_prefix
+        PASS [   0.911s] (10/11) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   0.966s] (11/11) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+────────────
+     Summary [   1.578s] 11 tests run: 11 passed, 1101 skipped
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.13s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.09s
+a688a37e1372427beb034856ca7871200435cd7eaffecb4befa182701b32e399  /tmp/owp-rme/remap.6eBnjAoJ/consumer
+1e143a0f265e6c9c85375e4f3973f9fcf8848d14f13c79c9e20ee1be0eb89369  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/consumer.rs
+041bdf4b256070245225c16c739b7d3de3d6ba194e429b4cf1924fbe62b8f4bd  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+aff193e56960bf87726f2ad32993550bc759cdff82e96d0e91ca87cb2b66f056  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_hillslope_orchestrator.rlib
+7496a724cef56def7a81d3acf58dbaf59abba13bf47c14360ffb6215e2491adc  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_unit_boundary.rlib
+first accepted 1212 rejected 12
+accepted 1337 rejected 7
+cold Invalid("resolved snow lineage"), inventories [0.0781209312438804, 0.0468790687561196, -1.1084963149750153e-7, -6.651901627157016e-8], rollback passed
+density Invalid("resolved snow lineage"), inventories [0.07812093124388042, 0.046879068756119587, 0.0, 0.0], rollback passed
+time, water, energy discrepancies 4.092726157978177e-12 9.71445146547012e-17 1.9863364286720753e-09
+time, water, energy discrepancies 1.7053025658242404e-12 1.249000902703301e-16 1.673470251262188e-09
+remap s, start masses, limit masses, first hour survivor 1369.3325362715636 0.0781209312438804 0.0468790687561196 0.0781209312438804 0.012499348999020865 0.0805767885653173
+max energy and mass closure 2.5640474632382393e-08 9.71445146547012e-17
+fraction, suspension seconds, resolved drain, terminal melt, liquid after contact, at hour end 0.03187330012651446 872.4362352011572 0.04890786828582259 0.03187330012651446 0.1253627001517047 0.1253627001517047
+accepted 1338 rejected 7
+readback identical
+accepted 1341 rejected 7
+bracket-265.025 identical
+accepted 1337 rejected 7
+bracket-273.149 identical

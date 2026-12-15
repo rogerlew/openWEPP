@@ -6,8 +6,32 @@
 // Canonical equations retain their published one-letter symbols (H, W, I, T, k).
 #![allow(clippy::many_single_char_names)]
 
-use std::{collections::BTreeSet, fmt};
+#[allow(
+    dead_code,
+    clippy::wildcard_imports,
+    reason = "The approved transport keeps boundary witnesses available for focused contract controls."
+)]
+pub(crate) mod hourly_transport;
+mod melt;
+mod resolved;
+pub use resolved::{
+    NativeGroundCollapseReport, NativeGroundRemapReport, NativeGroundResolvedReport,
+};
 
+#[cfg(test)]
+use std::cell::Cell;
+use std::{collections::BTreeSet, fmt, sync::Arc};
+
+use crate::snow_cover::{
+    SnowCoverCandidate, SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverProposal,
+    SnowCoverStartObservation, SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2,
+    SnowReceiptIdentity, SnowRepresentation, begin_cover_clock, complete_cover_clock,
+};
+use crate::winter_column::DirectSnowLayerState;
+use openwepp_meteorology::precipitation_caloric::{
+    PrecipitationCaloricModelId, PrecipitationCaloricProducerProfile, PrecipitationCaloricReceipt,
+    PrescribedPrecipitationPhase,
+};
 use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 
 const TF: f64 = 273.15;
@@ -15,7 +39,62 @@ const LF: f64 = 333_600.0;
 const CI: f64 = 2106.0;
 const CW: f64 = 4218.0;
 const CPV: f64 = 1846.0;
-const SIGMA: f64 = 5.670_374_419e-8;
+const SIGMA: f64 = 5.670_374_419_184_429_4e-8;
+pub use melt::{
+    NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
+};
+const NATIVE_HOURLY_SUPPORT_S: f64 = 3600.0;
+#[cfg(test)]
+thread_local! {
+    static TEST_LATE_FINE_NUMERICAL_FAILURE: Cell<bool> = const { Cell::new(false) };
+    static TEST_REFRESHED_CFL_FAILURE: Cell<bool> = const { Cell::new(false) };
+    static TEST_COARSE_SOLID_OVERFLOW: Cell<bool> = const { Cell::new(false) };
+}
+#[cfg(test)]
+struct LateFineFailureGuard;
+#[cfg(test)]
+impl LateFineFailureGuard {
+    fn arm() -> Self {
+        TEST_LATE_FINE_NUMERICAL_FAILURE.with(|flag| flag.set(true));
+        Self
+    }
+}
+#[cfg(test)]
+impl Drop for LateFineFailureGuard {
+    fn drop(&mut self) {
+        TEST_LATE_FINE_NUMERICAL_FAILURE.with(|flag| flag.set(false));
+    }
+}
+#[cfg(test)]
+struct RefreshedCflFailureGuard;
+#[cfg(test)]
+impl RefreshedCflFailureGuard {
+    fn arm() -> Self {
+        TEST_REFRESHED_CFL_FAILURE.with(|f| f.set(true));
+        Self
+    }
+}
+#[cfg(test)]
+impl Drop for RefreshedCflFailureGuard {
+    fn drop(&mut self) {
+        TEST_REFRESHED_CFL_FAILURE.with(|f| f.set(false));
+    }
+}
+#[cfg(test)]
+struct CoarseSolidOverflowGuard;
+#[cfg(test)]
+impl CoarseSolidOverflowGuard {
+    fn arm() -> Self {
+        TEST_COARSE_SOLID_OVERFLOW.with(|f| f.set(true));
+        Self
+    }
+}
+#[cfg(test)]
+impl Drop for CoarseSolidOverflowGuard {
+    fn drop(&mut self) {
+        TEST_COARSE_SOLID_OVERFLOW.with(|f| f.set(false));
+    }
+}
 
 /// Numerical admission profile; changing it may only tighten the native V1 limits.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -76,11 +155,36 @@ pub enum NativeGroundEventKey {
 }
 #[derive(Debug, Clone)]
 enum TrialOutcome {
-    Complete(NativeGroundState, Box<NativeGroundReceipt>),
-    WithdrawalSupportLimited(Phase),
-    ThermalSupportLimited(ThermalOwner, ThermalBoundary),
-    BoundaryLimited(NativeGroundEventKey),
-    GuardFailure(NativeGroundError),
+    Complete(Box<TrialResult>),
+    WithdrawalSupportLimited(Phase, Vec<PieceJournal>, Vec<NativeGroundStepTrace>),
+    ThermalSupportLimited(
+        ThermalOwner,
+        ThermalBoundary,
+        Vec<PieceJournal>,
+        Vec<NativeGroundStepTrace>,
+    ),
+    BoundaryLimited(
+        NativeGroundEventKey,
+        Vec<PieceJournal>,
+        Vec<NativeGroundStepTrace>,
+    ),
+    NumericalSupportLimited(Vec<PieceJournal>, Vec<NativeGroundStepTrace>),
+    GuardFailure(
+        NativeGroundError,
+        Vec<PieceJournal>,
+        Vec<NativeGroundStepTrace>,
+    ),
+}
+/// The controller's durable event record.  Unlike a diagnostic trace it never
+/// owns a state or a receipt, so speculative/adaptive paths can retain their
+/// chronology without cloning numerical payloads.
+#[derive(Debug, Clone, Default)]
+struct PieceJournal {
+    start_time_s: f64,
+    dt_s: f64,
+    event_keys: Vec<NativeGroundEventKey>,
+    event_time_s: Option<f64>,
+    capacity_contact: Option<NativeGroundCapacityContact>,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ThermalOwner {
@@ -103,6 +207,59 @@ enum TrialFailure {
     WithdrawalSupportLimited(Phase),
     ThermalSupportLimited(ThermalOwner, ThermalBoundary),
     CapacityLimited,
+    NumericalSupportLimited,
+}
+#[derive(Debug)]
+struct EventFailure {
+    failure: TrialFailure,
+    journal: Vec<PieceJournal>,
+    prefix_pieces: Vec<NativeGroundStepTrace>,
+}
+impl From<TrialFailure> for EventFailure {
+    fn from(failure: TrialFailure) -> Self {
+        Self {
+            failure,
+            journal: Vec::new(),
+            prefix_pieces: Vec::new(),
+        }
+    }
+}
+impl From<NativeGroundError> for EventFailure {
+    fn from(error: NativeGroundError) -> Self {
+        TrialFailure::Guard(error).into()
+    }
+}
+impl EventFailure {
+    fn prepend(
+        mut self,
+        mut prefix: Vec<NativeGroundStepTrace>,
+        mut journal: Vec<PieceJournal>,
+        offset_s: f64,
+    ) -> Self {
+        for piece in &mut self.journal {
+            piece.start_time_s += offset_s;
+            if let Some(time) = piece.event_time_s {
+                piece.event_time_s = Some(time + offset_s);
+            }
+            if let Some(contact) = &mut piece.capacity_contact {
+                contact.time_s += offset_s;
+            }
+        }
+        for piece in &mut self.prefix_pieces {
+            piece.start_time_s += offset_s;
+            if let Some(time) = piece.event_time_s {
+                piece.event_time_s = Some(time + offset_s);
+            }
+            if let Some(contact) = &mut piece.capacity_contact {
+                contact.time_s += offset_s;
+            }
+        }
+        journal.extend(self.journal);
+        prefix.extend(self.prefix_pieces);
+        self.journal = journal;
+        self.prefix_pieces = prefix;
+        self
+    }
 }
 impl From<NativeGroundError> for TrialFailure {
     fn from(error: NativeGroundError) -> Self {
@@ -113,21 +270,84 @@ enum Localized {
     Complete(f64, Box<FineTrial>),
     WithdrawalSupportLimited,
     ThermalSupportLimited,
+    NumericalSupportLimited,
 }
 struct FineTrial {
-    half: NativeGroundState,
-    end: NativeGroundState,
-    first: NativeGroundReceipt,
-    second: NativeGroundReceipt,
+    half: Box<TrialResult>,
+    end: Box<TrialResult>,
     events: Vec<NativeGroundEventKey>,
+}
+#[derive(Debug, Clone)]
+struct TrialResult {
+    state: NativeGroundState,
+    receipt: NativeGroundReceipt,
+    journal: Vec<PieceJournal>,
+    pieces: Vec<NativeGroundStepTrace>,
+}
+fn observe_piece_event(
+    result: &mut TrialResult,
+    key: NativeGroundEventKey,
+    time_s: f64,
+) -> Result<(), TrialFailure> {
+    let piece = result
+        .journal
+        .last_mut()
+        .ok_or(TrialFailure::NumericalSupportLimited)?;
+    piece.event_keys.push(key);
+    piece.event_time_s = Some(time_s);
+    if let Some(piece) = result.pieces.last_mut() {
+        piece.post = result.state.clone();
+        piece.event_keys.push(key);
+        piece.event_time_s = Some(time_s);
+    }
+    Ok(())
+}
+fn observe_capacity_contact(
+    result: &mut TrialResult,
+    contact: NativeGroundCapacityContact,
+) -> Result<(), TrialFailure> {
+    let trace_contact = contact.clone();
+    let piece = result
+        .journal
+        .last_mut()
+        .ok_or(TrialFailure::NumericalSupportLimited)?;
+    piece.capacity_contact = Some(contact);
+    if let Some(piece) = result.pieces.last_mut() {
+        piece.capacity_contact = Some(trace_contact);
+    }
+    Ok(())
 }
 enum FineOutcome {
     Complete(Box<FineTrial>),
-    WithdrawalSupportLimited(Phase),
-    ThermalSupportLimited(ThermalOwner, ThermalBoundary),
+    WithdrawalSupportLimited {
+        phase: Phase,
+        valid_prefix_s: f64,
+        prefix_events: Vec<NativeGroundEventKey>,
+        prefix_pieces: Vec<NativeGroundStepTrace>,
+    },
+    ThermalSupportLimited {
+        owner: ThermalOwner,
+        boundary: ThermalBoundary,
+        valid_prefix_s: f64,
+        prefix_events: Vec<NativeGroundEventKey>,
+        prefix_pieces: Vec<NativeGroundStepTrace>,
+    },
+    NumericalSupportLimited {
+        valid_prefix_s: f64,
+        prefix_events: Vec<NativeGroundEventKey>,
+        prefix_pieces: Vec<NativeGroundStepTrace>,
+    },
     BoundaryLimited {
         key: NativeGroundEventKey,
         valid_prefix_s: f64,
+        prefix_events: Vec<NativeGroundEventKey>,
+        prefix_pieces: Vec<NativeGroundStepTrace>,
+    },
+    GuardFailure {
+        error: NativeGroundError,
+        valid_prefix_s: f64,
+        prefix_events: Vec<NativeGroundEventKey>,
+        prefix_pieces: Vec<NativeGroundStepTrace>,
     },
 }
 impl NativeGroundError {
@@ -267,6 +487,312 @@ pub struct NativeGroundMaterialEventReport {
     pub closures: Vec<NativeGroundMaterialClosure>,
 }
 
+/// Tile-area SC-SNOWENERGY liquid at freezing (H = Lf m), never covered-area
+/// density or litter-caloric material. Sublimation was debited before this event.
+#[derive(Debug, PartialEq)]
+pub struct SnowTerminalReceipt {
+    pub event_id: u64,
+    pub clock: SnowCoverClockIdentity,
+    pub time_s: f64,
+    pub donor_lineage: String,
+    pub pre_event_sublimation: AreaMass,
+    pub mass: AreaMass,
+    pub enthalpy: AreaEnergy,
+    pub donor_temperature: TemperatureKelvin,
+}
+
+/// Interior event supplied by the snow owner. Only successful completion
+/// consumes this non-cloneable request and its donor.
+#[derive(Debug)]
+pub struct NativeGroundSnowExhaustionRequest {
+    pub proposal: SnowCoverProposal,
+    pub completion: SnowCoverMaterialObservation,
+    pub receipt: SnowTerminalReceipt,
+    pub q_unallocated: AreaEnergy,
+    pub remainder: NativeGroundRunRequest,
+}
+
+#[derive(Debug, Clone)]
+pub struct NativeGroundSnowExhaustionReport {
+    pub cover: SnowCoverCandidate,
+    pub intermediate_litter: NativeGroundLitter,
+    pub remainder: NativeGroundRunReport,
+    pub terminal_mass: AreaMass,
+    pub terminal_enthalpy: AreaEnergy,
+    pub q_unallocated: AreaEnergy,
+}
+
+/// Clock-start dry-snow contact packet.  This owns the ordered Direct strata;
+/// successful consumption removes them only with the cover and ground commit.
+#[derive(Debug)]
+pub struct NativeGroundSnowContactRequest {
+    pub event_id: u64,
+    pub source: SnowReceiptIdentity,
+    pub layers: Vec<DirectSnowLayerState>,
+    pub bare: NativeGroundRunRequest,
+}
+
+#[derive(Debug, Clone)]
+pub struct NativeGroundSnowContactReport {
+    pub cover: SnowCoverCandidate,
+    pub intermediate_litter: NativeGroundLitter,
+    pub remainder: NativeGroundRunReport,
+    pub terminal_mass: AreaMass,
+    pub terminal_enthalpy: AreaEnergy,
+    pub snow_enthalpy: AreaEnergy,
+    pub paired_internal_heat: AreaEnergy,
+}
+
+/// One sealed, right-endpoint dry-snow arrival.  This is a material store, not
+/// an invitation to integrate snow physics over the preceding bare clock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundDrySnow {
+    event_id: u64,
+    source: SnowReceiptIdentity,
+    receipt: PrecipitationCaloricReceipt,
+    layer: DirectSnowLayerState,
+    upper_mass: AreaMass,
+    upper_enthalpy: AreaEnergy,
+    lower_mass: Option<AreaMass>,
+    lower_enthalpy: Option<AreaEnergy>,
+}
+
+impl NativeGroundDrySnow {
+    #[must_use]
+    pub const fn event_id(&self) -> u64 {
+        self.event_id
+    }
+    #[must_use]
+    pub fn source(&self) -> &SnowReceiptIdentity {
+        &self.source
+    }
+    #[must_use]
+    pub fn receipt(&self) -> &PrecipitationCaloricReceipt {
+        &self.receipt
+    }
+    #[must_use]
+    pub const fn layer(&self) -> DirectSnowLayerState {
+        self.layer
+    }
+    #[must_use]
+    pub const fn upper_mass(&self) -> AreaMass {
+        self.upper_mass
+    }
+    #[must_use]
+    pub const fn upper_enthalpy(&self) -> AreaEnergy {
+        self.upper_enthalpy
+    }
+    #[must_use]
+    pub const fn lower_mass(&self) -> Option<AreaMass> {
+        self.lower_mass
+    }
+    #[must_use]
+    pub const fn lower_enthalpy(&self) -> Option<AreaEnergy> {
+        self.lower_enthalpy
+    }
+}
+
+/// Sealed point arrival at the exact right endpoint of a bare cover clock.
+#[derive(Debug, PartialEq)]
+pub struct NativeGroundSnowDepositionRequest {
+    pub event_id: u64,
+    pub source: SnowReceiptIdentity,
+    pub receipt: PrecipitationCaloricReceipt,
+    pub density_kg_m3: f64,
+    pub bare: NativeGroundRunRequest,
+}
+
+/// Move-only continuation of the exact resolved dry-snow arrival admitted by
+/// SC-NATIVEGROUND-001 revisions 23 and 24.
+#[derive(Debug)]
+pub struct NativeGroundResolvedRequest {
+    pub event_id: u64,
+    pub source: SnowReceiptIdentity,
+    pub interval: NativeGroundRunRequest,
+}
+
+/// Immutable external custody witnesses for authorized occupied clock continuations.
+/// They establish identity only and are never additional material stores.
+#[derive(Debug, Clone, PartialEq)]
+struct NativeGroundOccupiedSnowEvent {
+    cover: SnowCoverState,
+    snow: NativeGroundDrySnow,
+    stage: OccupiedSnowStage,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum OccupiedSnowStage {
+    Arrival { eligible: bool },
+    ResolvedClockOne,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum SnowContactEquilibrium {
+    Surviving {
+        snow_ice: f64,
+        total_liquid: f64,
+        temperature: f64,
+    },
+    Exhausted {
+        litter_liquid: f64,
+        temperature: f64,
+    },
+}
+
+fn snow_litter_contact_equilibrium(
+    snow_ice: f64,
+    litter_total: f64,
+    litter_liquid: f64,
+    joint_h: f64,
+    parameters: &NativeGroundParameters,
+) -> Result<SnowContactEquilibrium, NativeGroundError> {
+    if !valid(snow_ice)
+        || !valid(litter_total)
+        || !valid(litter_liquid)
+        || !valid(joint_h)
+        || snow_ice <= 0.0
+        || litter_total < 0.0
+        || !(0.0..=litter_total).contains(&litter_liquid)
+    {
+        return Err(NativeGroundError::Invalid(
+            "snow contact equilibrium domain",
+        ));
+    }
+    let cd = parameters.litter_depth_m
+        * parameters.litter_dry_density_kg_m3
+        * parameters.litter_specific_heat_j_kg_k;
+    if !valid(cd) || cd <= 0.0 {
+        return Err(NativeGroundError::Invalid("snow contact dry heat capacity"));
+    }
+    let total = snow_ice + litter_total;
+    if joint_h < 0.0 {
+        let temperature = TF + joint_h / (cd + 2100.0 * snow_ice + CI * litter_total);
+        return Ok(SnowContactEquilibrium::Surviving {
+            snow_ice,
+            total_liquid: 0.0,
+            temperature,
+        });
+    }
+    if joint_h < LF * (litter_liquid + snow_ice) {
+        let liquid = joint_h / LF;
+        let snow_remaining = snow_ice - (liquid - litter_liquid).max(0.0);
+        return Ok(SnowContactEquilibrium::Surviving {
+            snow_ice: snow_remaining,
+            total_liquid: liquid,
+            temperature: TF,
+        });
+    }
+    let (temperature, litter_liquid, _) = litter_inverse(joint_h, total, 0.0, parameters)?;
+    Ok(SnowContactEquilibrium::Exhausted {
+        litter_liquid,
+        temperature,
+    })
+}
+
+fn dry_snow_arrival_store(
+    input: &NativeGroundSnowDepositionRequest,
+    clock: &SnowCoverClockIdentity,
+    fraction: f64,
+) -> Result<NativeGroundDrySnow, NativeGroundError> {
+    let receipt = &input.receipt;
+    let mass_value = receipt.mass().as_kg_m2();
+    let enthalpy_value = receipt.enthalpy().as_j_m2();
+    let ice_capacity = 2100.0 * mass_value;
+    let expected_support = format!(
+        "tile:{}:provider:{}:clock:{}:end:{}:event:{}:kg_m2_tile",
+        clock.tile, clock.provider, clock.ordinal, clock.exact_end_seconds, input.event_id
+    );
+    if input.event_id == 0
+        || input.source.clock != *clock
+        || input.source.receipt_id.trim().is_empty()
+        || receipt.phase() != PrescribedPrecipitationPhase::DrySnow
+        || receipt.caloric_model_id() != PrecipitationCaloricModelId::ExternalDrySnowV1
+        || receipt.producer_profile() != PrecipitationCaloricProducerProfile::ExternalHpCaloricV1
+        || receipt.vapor_pressure_provenance().source_identity() != input.source.receipt_id
+        || receipt.vapor_pressure_provenance().support() != expected_support
+        || !valid(mass_value)
+        || mass_value <= 1e-9
+        || !valid(enthalpy_value)
+        || !valid(ice_capacity)
+        || ice_capacity <= 0.0
+        || !(2100.0 * (250.0 - TF)..=0.0).contains(&(enthalpy_value / mass_value))
+        || !valid(input.density_kg_m3)
+        || !(0.0..=917.0).contains(&input.density_kg_m3)
+        || input.density_kg_m3 == 0.0
+        || !valid(fraction)
+        || fraction <= 0.0
+    {
+        return Err(NativeGroundError::Invalid("snow deposition donor"));
+    }
+    let thickness = mass_value / input.density_kg_m3;
+    let covered_thickness = thickness / fraction;
+    let mass_swe_m = mass_value / 1000.0;
+    let cold_content = -enthalpy_value;
+    let temperature_c = enthalpy_value / ice_capacity;
+    let layer = DirectSnowLayerState::new(mass_swe_m, thickness, input.density_kg_m3, 0.0)
+        .with_stage3_thermal_liquid_state(temperature_c, 0.0, cold_content, 0.0);
+    let readback =
+        openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(
+            layer.mass_swe_m,
+        );
+    if !valid(thickness)
+        || thickness <= 0.0
+        || !valid(covered_thickness)
+        || covered_thickness <= 0.0
+        || !valid(readback)
+        || readback.to_bits() != mass_value.to_bits()
+        || !valid(cold_content)
+        || !valid(temperature_c)
+        || (cold_content == 0.0) != (temperature_c == 0.0)
+    {
+        return Err(NativeGroundError::Invalid("snow deposition geometry"));
+    }
+    let (upper_fraction, lower_fraction) = if thickness > 0.25 * fraction {
+        let upper = (0.25 * fraction) / thickness;
+        (upper, (thickness - 0.25 * fraction) / thickness)
+    } else {
+        (1.0, 0.0)
+    };
+    let upper_value = mass_value * upper_fraction;
+    let upper_h = enthalpy_value * upper_fraction;
+    let lower_value = mass_value * lower_fraction;
+    let lower_h = enthalpy_value * lower_fraction;
+    let keep_lower = lower_value >= fraction;
+    let (upper_value, upper_h, lower_mass, lower_enthalpy) = if keep_lower {
+        (
+            upper_value,
+            upper_h,
+            Some(mass(lower_value)?),
+            Some(energy(lower_h)?),
+        )
+    } else {
+        (mass_value, enthalpy_value, None, None)
+    };
+    if !valid(upper_value)
+        || upper_value <= 0.0
+        || !valid(upper_h)
+        || !valid(upper_fraction)
+        || !(0.0..=1.0).contains(&upper_fraction)
+        || !valid(lower_fraction)
+        || !(0.0..=1.0).contains(&lower_fraction)
+        || keep_lower && (!valid(lower_value) || lower_value <= 0.0 || !valid(lower_h))
+        || (upper_value + lower_mass.map_or(0.0, AreaMass::as_kg_m2) - mass_value).abs() > 1e-9
+        || (upper_h + lower_enthalpy.map_or(0.0, AreaEnergy::as_j_m2) - enthalpy_value).abs() > 1e-6
+    {
+        return Err(NativeGroundError::Conservation("snow deposition partition"));
+    }
+    Ok(NativeGroundDrySnow {
+        event_id: input.event_id,
+        source: input.source.clone(),
+        receipt: receipt.clone(),
+        layer,
+        upper_mass: mass(upper_value)?,
+        upper_enthalpy: energy(upper_h)?,
+        lower_mass,
+        lower_enthalpy,
+    })
+}
+
 #[derive(Debug, Clone, PartialEq)]
 /// Persistent transactional owner for the SC-NATIVEGROUND-001 column.
 ///
@@ -280,6 +806,320 @@ pub struct NativeGroundConsumer {
     last: Option<NativeGroundIdentity>,
     last_end_time_s: Option<f64>,
     consumed_interval_ids: BTreeSet<u64>,
+    occupied_snow_event: Option<Box<NativeGroundOccupiedSnowEvent>>,
+}
+
+/// A thermal hour whose hydraulic gross plan has not yet been admitted to the
+/// caloric transport owner.  This deliberately cannot be cloned: Direct must
+/// complete the same thermal candidate that supplied its sealed plan.
+#[derive(Debug)]
+pub(crate) struct NativeGroundPendingHourly {
+    consumer: NativeGroundConsumer,
+    report: NativeGroundRunReport,
+    identity: NativeGroundIdentity,
+    request: NativeGroundRunRequest,
+    rain: NativeGroundHourlyRainReceipt,
+    source: NativeGroundDirectSourceIdentity,
+    /// Private in-process custody capability.  This is deliberately neither a
+    /// serialized identity nor a physical input: it proves that the sealed
+    /// hydraulic result descended from this exact proposal.
+    capability: Arc<()>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct NativeGroundDirectSourceIdentity {
+    pub(crate) source_id: String,
+    pub(crate) tile_id: String,
+    pub(crate) day_index: usize,
+}
+
+/// Non-cloneable actual-hydraulic planner.  It owns the only origin minted
+/// from a pending proposal; callers can inspect thermal state but cannot
+/// complete transport until they return a sealed result.
+#[derive(Debug)]
+pub(crate) struct NativeGroundHydraulicPlanner {
+    pending: NativeGroundPendingHourly,
+    origin: NativeGroundHydraulicOrigin,
+}
+
+#[cfg(test)]
+#[derive(Debug)]
+pub(crate) struct NativeGroundThermalReferencePlan {
+    capability: Arc<()>,
+}
+
+/// Non-cloneable custody carried from a thermal proposal into the actual
+/// Direct hydraulic planner.  Explicit source-day bounds and ordinal prevent
+/// a valid 23:00--24:00 request from being relabelled as hour zero of a
+/// different day with the same source/tile/day-index labels.
+#[derive(Debug)]
+pub(crate) struct NativeGroundHydraulicOrigin {
+    capability: Arc<()>,
+    request: NativeGroundRunRequest,
+    rain: NativeGroundHourlyRainReceipt,
+    source: NativeGroundDirectSourceIdentity,
+    day_start_s: f64,
+    day_end_s: f64,
+    hour_index: u8,
+    lane_index: usize,
+}
+
+/// Immutable Direct execution coordinates minted with the proposal.  Direct
+/// must take these from the planner rather than relabel a valid proposal with
+/// independently supplied day/lane/hour values.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct NativeGroundHydraulicExecutionContext {
+    pub(crate) request: NativeGroundRunRequest,
+    pub(crate) day_index: usize,
+    pub(crate) lane_index: usize,
+    pub(crate) hour_index: usize,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct NativeGroundCompletedHourly {
+    pub(crate) thermal: NativeGroundRunReport,
+    pub(crate) transport: hourly_transport::HourlySoilTransportReport,
+    pub(crate) source: NativeGroundDirectSourceIdentity,
+    pub(crate) request: NativeGroundRunRequest,
+    pub(crate) rain: NativeGroundHourlyRainReceipt,
+    pub(crate) day_start_s: f64,
+    pub(crate) day_end_s: f64,
+    pub(crate) hour_index: u8,
+    pub(crate) lane_index: usize,
+}
+
+impl NativeGroundPendingHourly {
+    pub(crate) fn soil_phase_snapshot(
+        &self,
+    ) -> Result<Vec<NativeGroundSoilPhase>, NativeGroundError> {
+        self.consumer.soil_phase_snapshot()
+    }
+
+    #[must_use]
+    #[allow(
+        dead_code,
+        reason = "Direct's next sealed-plan checks consume the post-thermal state"
+    )]
+    pub(crate) fn state(&self) -> &NativeGroundState {
+        self.consumer.state()
+    }
+
+    #[must_use]
+    pub(crate) fn thermal_report(&self) -> &NativeGroundRunReport {
+        &self.report
+    }
+
+    /// Consume the pending proposal to mint its sole Direct planning carrier.
+    /// The Direct executor retains its immutable hydraulic/root operands in
+    /// its private wrapper around this carrier; this type owns the proposal
+    /// identity and the non-forgeable in-process link.
+    pub(crate) fn into_hydraulic_planner(
+        self,
+        day_start_s: f64,
+        day_end_s: f64,
+        hour_index: u8,
+        lane_index: usize,
+    ) -> Result<NativeGroundHydraulicPlanner, NativeGroundError> {
+        let expected_start = day_start_s + f64::from(hour_index) * NATIVE_HOURLY_SUPPORT_S;
+        let request_end = self.request.start_time_s + self.request.duration_s;
+        if !day_start_s.is_finite()
+            || !day_end_s.is_finite()
+            || day_end_s <= day_start_s
+            || hour_index >= 24
+            || self.request.start_time_s.to_bits() != expected_start.to_bits()
+            || request_end > day_end_s
+            || self.request.duration_s.to_bits() != NATIVE_HOURLY_SUPPORT_S.to_bits()
+        {
+            return Err(NativeGroundError::Invalid("native hydraulic origin clock"));
+        }
+        // `rain` is intentionally retained by value even though its equality
+        // is checked again at bind: a planner cannot swap a same-state thermal
+        // proposal onto a different supplied rain receipt.
+        let origin = NativeGroundHydraulicOrigin {
+            capability: Arc::clone(&self.capability),
+            request: self.request.clone(),
+            rain: self.rain.clone(),
+            source: self.source.clone(),
+            day_start_s,
+            day_end_s,
+            hour_index,
+            lane_index,
+        };
+        Ok(NativeGroundHydraulicPlanner {
+            pending: self,
+            origin,
+        })
+    }
+
+    #[cfg(test)]
+    #[allow(
+        clippy::unnecessary_wraps,
+        reason = "test-only completion keeps the former call shape"
+    )]
+    pub(crate) fn bind_thermal_reference_plan(
+        &self,
+    ) -> Result<NativeGroundThermalReferencePlan, NativeGroundError> {
+        Ok(NativeGroundThermalReferencePlan {
+            capability: Arc::clone(&self.capability),
+        })
+    }
+
+    #[cfg(test)]
+    #[allow(
+        clippy::needless_pass_by_value,
+        reason = "test-only token is deliberately consumed"
+    )]
+    pub(crate) fn finish(
+        self,
+        reference: NativeGroundThermalReferencePlan,
+    ) -> Result<(NativeGroundConsumer, NativeGroundCompletedHourly), NativeGroundError> {
+        if !Arc::ptr_eq(&self.capability, &reference.capability) {
+            return Err(NativeGroundError::Invalid(
+                "pending hourly interval identity",
+            ));
+        }
+        let day_start_s = self.request.start_time_s;
+        let day_end_s = self.request.start_time_s + self.request.duration_s;
+        self.into_hydraulic_planner(day_start_s, day_end_s, 0, 0)?
+            .finish_thermal_reference()
+    }
+}
+
+impl NativeGroundHydraulicPlanner {
+    pub(crate) fn capability(&self) -> Arc<()> {
+        Arc::clone(&self.origin.capability)
+    }
+
+    pub(crate) fn finish_sealed_direct_hour(
+        sealed: crate::direct_runtime::NativeDirectSealedHydraulicHour,
+    ) -> Result<(NativeGroundConsumer, NativeGroundCompletedHourly), NativeGroundError> {
+        let (planner, seal_capability, edges) = sealed.into_completion_parts();
+        if !Arc::ptr_eq(&planner.capability(), &seal_capability) {
+            return Err(NativeGroundError::Invalid("native Direct sealed carrier"));
+        }
+        planner.finish_bound_transport_edges(edges)
+    }
+    pub(crate) fn soil_phase_snapshot(
+        &self,
+    ) -> Result<Vec<NativeGroundSoilPhase>, NativeGroundError> {
+        self.pending.soil_phase_snapshot()
+    }
+
+    pub(crate) fn thermal_report(&self) -> &NativeGroundRunReport {
+        self.pending.thermal_report()
+    }
+
+    pub(crate) fn execution_context(&self) -> NativeGroundHydraulicExecutionContext {
+        NativeGroundHydraulicExecutionContext {
+            request: self.origin.request.clone(),
+            day_index: self.origin.source.day_index,
+            lane_index: self.origin.lane_index,
+            hour_index: usize::from(self.origin.hour_index),
+        }
+    }
+
+    #[cfg(test)]
+    fn finish_thermal_reference(
+        self,
+    ) -> Result<(NativeGroundConsumer, NativeGroundCompletedHourly), NativeGroundError> {
+        let NativeGroundHydraulicPlanner {
+            mut pending,
+            origin,
+        } = self;
+        let transport = hourly_transport::advance_hourly_soil_transport(
+            &pending.consumer.state,
+            &pending.consumer.parameters,
+            pending.consumer.profile,
+            &hourly_transport::HourlySoilTransportPlan { edges: Vec::new() },
+        )?;
+        pending.consumer.state = transport.poststate.clone();
+        let completed = NativeGroundCompletedHourly {
+            thermal: pending.report,
+            transport,
+            source: pending.source,
+            request: origin.request,
+            rain: origin.rain,
+            day_start_s: origin.day_start_s,
+            day_end_s: origin.day_end_s,
+            hour_index: origin.hour_index,
+            lane_index: origin.lane_index,
+        };
+        Ok((pending.consumer, completed))
+    }
+
+    fn finish_bound_transport_edges(
+        self,
+        edges: Vec<NativeGroundLiquidTransfer>,
+    ) -> Result<(NativeGroundConsumer, NativeGroundCompletedHourly), NativeGroundError> {
+        if self.pending.source.source_id.is_empty()
+            || self.pending.source.tile_id.is_empty()
+            || !Arc::ptr_eq(&self.pending.capability, &self.origin.capability)
+            || self.pending.request != self.origin.request
+            || self.pending.rain != self.origin.rain
+            || self.pending.source != self.origin.source
+            || self.origin.day_end_s
+                < self.origin.request.start_time_s + self.origin.request.duration_s
+            || self
+                .origin
+                .rain
+                .validate_for_duration(self.origin.request.duration_s)
+                .is_err()
+        {
+            return Err(NativeGroundError::Invalid(
+                "native hydraulic origin custody",
+            ));
+        }
+        let planner = self;
+        let NativeGroundHydraulicPlanner {
+            mut pending,
+            origin,
+        } = planner;
+        if pending.identity.interval_id != origin.request.interval.interval_id
+            || pending.consumer.last_identity() != Some(&pending.identity)
+            || !Arc::ptr_eq(&pending.capability, &origin.capability)
+        {
+            return Err(NativeGroundError::Invalid(
+                "pending hourly interval identity",
+            ));
+        }
+        let transport = hourly_transport::advance_hourly_soil_transport(
+            &pending.consumer.state,
+            &pending.consumer.parameters,
+            pending.consumer.profile,
+            &hourly_transport::HourlySoilTransportPlan { edges },
+        )?;
+        pending.consumer.state = transport.poststate.clone();
+        let completed = NativeGroundCompletedHourly {
+            thermal: pending.report,
+            transport,
+            source: pending.source,
+            request: origin.request,
+            rain: origin.rain,
+            day_start_s: origin.day_start_s,
+            day_end_s: origin.day_end_s,
+            hour_index: origin.hour_index,
+            lane_index: origin.lane_index,
+        };
+        Ok((pending.consumer, completed))
+    }
+}
+
+/// Derives the V1 diagnostic donor temperature from supplied liquid M/H.  The
+/// supplied H remains the authoritative packet quantity; this helper never
+/// reconstructs H from its diagnostic result.
+pub(crate) fn native_liquid_temperature_from_supplied_enthalpy(
+    mass_kg_m2: f64,
+    energy_j_m2: f64,
+) -> Result<TemperatureKelvin, NativeGroundError> {
+    if !valid(mass_kg_m2) || mass_kg_m2 <= 0.0 || !valid(energy_j_m2) {
+        return Err(NativeGroundError::Invalid("supplied liquid calorics"));
+    }
+    let temperature = TF + (energy_j_m2 / mass_kg_m2 - LF) / CW;
+    if !(250.0..=320.0).contains(&temperature) {
+        return Err(NativeGroundError::Invalid("supplied liquid temperature"));
+    }
+    TemperatureKelvin::try_new(temperature)
+        .map_err(|_| NativeGroundError::Invalid("supplied liquid temperature"))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -294,6 +1134,475 @@ fn strictly_contiguous(start_time_s: f64, prior_end_time_s: f64) -> bool {
 }
 
 impl NativeGroundConsumer {
+    fn check_snow_litter_capacity(&self, total: f64, h: f64) -> Result<(), NativeGroundError> {
+        let capacity = 1000.0 * 0.12 * self.parameters.litter_depth_m;
+        if !total.is_finite() || !h.is_finite() || total > capacity {
+            return Err(NativeGroundError::Invalid(
+                "snow exhaustion litter capacity",
+            ));
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::float_cmp)] // Exact capacity contact sets the persisted tag.
+    fn receive_snow_liquid(
+        &self,
+        m: f64,
+        material_h: f64,
+        q: f64,
+        h: f64,
+        phases: (f64, f64, f64),
+    ) -> Result<NativeGroundLitter, NativeGroundError> {
+        let pre = &self.state.litter;
+        let total = pre.total_water.as_kg_m2() + m;
+
+        let capacity = 1000.0 * 0.12 * self.parameters.litter_depth_m;
+        let (temperature, liquid, ice) = phases;
+        let melt = pre.ice.as_kg_m2() - ice;
+        if melt < 0.0 {
+            return Err(NativeGroundError::Unsupported(
+                "snow exhaustion solid return",
+            ));
+        }
+        let intermediate_litter = NativeGroundLitter {
+            total_water: mass(total)?,
+            capacity_state: if total == capacity {
+                NativeGroundCapacityState::CapacityActive
+            } else {
+                NativeGroundCapacityState::Free
+            },
+            liquid: mass(liquid)?,
+            ice: mass(ice)?,
+            enthalpy: energy(h)?,
+            temperature: temp(temperature)?,
+        };
+        material_require_closure(&material_closure(
+            liquid - pre.liquid.as_kg_m2() - m - melt,
+            ice - pre.ice.as_kg_m2() + melt,
+            liquid + ice - pre.total_water.as_kg_m2() - m,
+            h - pre.enthalpy.as_j_m2() - material_h - q,
+            &[pre.liquid.as_kg_m2(), liquid, m, melt],
+            &[pre.ice.as_kg_m2(), ice, melt],
+            &[pre.total_water.as_kg_m2(), total, m],
+            &[pre.enthalpy.as_j_m2(), h, material_h, q],
+        ))?;
+        Ok(intermediate_litter)
+    }
+
+    fn consume_bare_from_intermediate(
+        &mut self,
+        intermediate_litter: NativeGroundLitter,
+        bare: &NativeGroundRunRequest,
+    ) -> Result<NativeGroundRunReport, NativeGroundError> {
+        let original = std::mem::replace(&mut self.state.litter, intermediate_litter);
+        match self.consume(bare) {
+            Ok(report) => Ok(report),
+            Err(error) => {
+                self.state.litter = original;
+                Err(error)
+            }
+        }
+    }
+
+    fn commit_snow_cover_event(
+        &mut self,
+        live_cover: &mut SnowCoverState,
+        cover: &SnowCoverCandidate,
+        event_id: u64,
+    ) {
+        self.consumed_interval_ids.insert(event_id);
+        *live_cover = cover.state.clone();
+    }
+
+    /// Advances the complete bare clock, then installs one sealed dry-snow
+    /// point arrival at its exact right boundary.  No snow process is evaluated
+    /// over the preceding interval.
+    #[allow(
+        clippy::float_cmp,
+        clippy::cast_precision_loss,
+        reason = "Both exact integer endpoints are bounded by 2^53 seconds."
+    )]
+    pub fn consume_snow_deposition(
+        &mut self,
+        live_cover: &mut SnowCoverState,
+        snow: &mut Option<NativeGroundDrySnow>,
+        request: &mut Option<NativeGroundSnowDepositionRequest>,
+    ) -> Result<NativeGroundRunReport, NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
+        let input = request
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("snow deposition donor"))?;
+        let clock = live_cover.next_clock();
+        let expected_provider = format!("provider:{}", clock.provider);
+        let expected_area = format!("tile:{}", clock.tile);
+        if snow.is_some()
+            || live_cover.fraction().get() != 0.0
+            || live_cover.history().get() != 0.0
+            || input.event_id == 0
+            || input.event_id == input.bare.interval.interval_id
+            || input.source.clock != *clock
+            || input.source.receipt_id.trim().is_empty()
+            || input.bare.interval.provider_id != expected_provider
+            || input.bare.interval.area_id != expected_area
+            || input.bare.boundary.provider_id != expected_provider
+            || input.bare.boundary.area_id != expected_area
+            || input.bare.start_time_s != clock.exact_start_seconds as f64
+            || input.bare.duration_s != 1800.0
+            || input.bare.start_time_s + input.bare.duration_s != clock.exact_end_seconds as f64
+            || input.bare.forcing.rain_kg_m2_s != 0.0
+            || input.bare.forcing.ground_snow_kg_m2 != 0.0
+            || input.bare.forcing.terminal_packet
+            || input.bare.boundary.pai != 0.0
+            || !input.bare.boundary.neutral
+            || self.consumed_interval_ids.contains(&input.event_id)
+            || self
+                .consumed_interval_ids
+                .contains(&input.bare.interval.interval_id)
+            || clock.exact_start_seconds > (1_u64 << 53)
+            || clock.exact_end_seconds > (1_u64 << 53)
+            || self
+                .last_end_time_s
+                .is_some_and(|end| end != clock.exact_start_seconds as f64)
+            || (self.last_end_time_s.is_none()
+                && (clock.ordinal != 0 || clock.exact_start_seconds != 0))
+            || self.binding.as_ref().is_some_and(|binding| {
+                binding.provider_id != expected_provider || binding.area_id != expected_area
+            })
+        {
+            return Err(NativeGroundError::Invalid("snow deposition lineage"));
+        }
+        let proposal = begin_cover_clock(
+            live_cover,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::Absent,
+                snow: SnowMassKgM2::new(0.0)
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+                snowfall: SnowMassKgM2::new(input.receipt.mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+                snowfall_id: input.source.clone(),
+            },
+            input.event_id,
+        )
+        .map_err(|_| NativeGroundError::Invalid("snow deposition cover"))?;
+        let fraction = proposal.f_pre_flux().get();
+        let deposit = dry_snow_arrival_store(input, clock, fraction)?;
+        let completion = SnowCoverMaterialObservation {
+            proposal_id: input.event_id,
+            end_representation: SnowRepresentation::ResolvedIceLiquid,
+            end_snow: SnowMassKgM2::new(deposit.receipt().mass().as_kg_m2())
+                .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+            current_drainage: SnowMassKgM2::new(0.0)
+                .map_err(|_| NativeGroundError::Invalid("snow deposition drainage"))?,
+            snowfall_id: input.source.clone(),
+            snowfall: SnowMassKgM2::new(deposit.receipt().mass().as_kg_m2())
+                .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+            history_receipts: Vec::new(),
+        };
+        let cover = complete_cover_clock(&proposal, completion)
+            .map_err(|_| NativeGroundError::Invalid("snow deposition cover"))?;
+        let eligible = clock.ordinal == 0
+            && input.bare.interval.interval_id != 0
+            && live_cover.prior_drainage().get() == 0.0
+            && live_cover.site().tile == 1
+            && live_cover.site().provider == 2
+            && live_cover.site().sigma_topo_m == 25.0
+            && resolved::eligible_material(&deposit, fraction)
+            && self.validate_june_column(&input.bare, true).is_ok();
+        let mut candidate = self.clone();
+        let report = candidate.consume(&input.bare)?;
+        candidate.consumed_interval_ids.insert(input.event_id);
+        candidate.occupied_snow_event = Some(Box::new(NativeGroundOccupiedSnowEvent {
+            cover: cover.state.clone(),
+            snow: deposit.clone(),
+            stage: OccupiedSnowStage::Arrival { eligible },
+        }));
+        *self = candidate;
+        *live_cover = cover.state;
+        *snow = Some(deposit);
+        *request = None;
+        Ok(report)
+    }
+
+    /// Atomically contacts ordered dry snow strata with native litter at the
+    /// beginning of a fresh cover clock.  A surviving snow result is a typed
+    /// hold: this entry never advances an unsupported snow-covered interval.
+    #[allow(
+        clippy::too_many_lines,
+        clippy::cast_precision_loss,
+        clippy::float_cmp,
+        reason = "Clock and donor identity equalities are transactional boundaries."
+    )]
+    pub fn consume_snow_contact(
+        &mut self,
+        live_cover: &mut SnowCoverState,
+        request: &mut Option<NativeGroundSnowContactRequest>,
+    ) -> Result<NativeGroundSnowContactReport, NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
+        let input = request
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("snow contact donor"))?;
+        let clock = live_cover.next_clock();
+        let expected_provider = format!("provider:{}", clock.provider);
+        let expected_area = format!("tile:{}", clock.tile);
+        if input.event_id == 0
+            || input.source.clock != *clock
+            || input.source.receipt_id.is_empty()
+            || input.bare.interval.interval_id == input.event_id
+            || input.bare.interval.provider_id != expected_provider
+            || input.bare.interval.area_id != expected_area
+            || input.bare.boundary.provider_id != expected_provider
+            || input.bare.boundary.area_id != expected_area
+            || input.bare.start_time_s != clock.exact_start_seconds as f64
+            || input.bare.duration_s != 1800.0
+            || input.bare.forcing.rain_kg_m2_s != 0.0
+            || input.bare.forcing.ground_snow_kg_m2 != 0.0
+            || input.bare.forcing.terminal_packet
+            || input.bare.boundary.pai != 0.0
+            || !input.bare.boundary.neutral
+            || self.consumed_interval_ids.contains(&input.event_id)
+            || self
+                .consumed_interval_ids
+                .contains(&input.bare.interval.interval_id)
+            || clock.exact_start_seconds > (1_u64 << 53)
+            || clock.exact_end_seconds > (1_u64 << 53)
+            || self
+                .last_end_time_s
+                .is_some_and(|end| end != clock.exact_start_seconds as f64)
+            || (self.last_end_time_s.is_none()
+                && (clock.ordinal != 0 || clock.exact_start_seconds != 0))
+            || self.binding.as_ref().is_some_and(|binding| {
+                binding.provider_id != expected_provider || binding.area_id != expected_area
+            })
+        {
+            return Err(NativeGroundError::Invalid("snow contact lineage"));
+        }
+        let mut snow = 0.0;
+        let mut snow_h = 0.0;
+        for layer in &input.layers {
+            let m = openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(layer.mass_swe_m);
+            let liquid = openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(layer.liquid_water_m);
+            let refrozen = openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(layer.refrozen_liquid_m);
+            if !valid(m)
+                || m <= 1e-9
+                || !valid(layer.thickness_m)
+                || layer.thickness_m <= 0.0
+                || !valid(layer.density_kg_m3)
+                || layer.density_kg_m3 <= 0.0
+                || layer.density_kg_m3 > 917.0
+                || !valid(layer.settle_day_count)
+                || layer.settle_day_count < 0.0
+                || layer.temperature_c > 0.0
+                || !valid(layer.temperature_c)
+                || !(250.0..=TF).contains(&(TF + layer.temperature_c))
+                || !valid(layer.cold_content_j_m2)
+                || liquid != 0.0
+                || !valid(refrozen)
+                || refrozen < 0.0
+                || refrozen > m
+                || layer.thickness_m != m / layer.density_kg_m3
+                || layer.cold_content_j_m2 < 0.0
+                || (layer.cold_content_j_m2 == 0.0) != (layer.temperature_c == 0.0)
+                || layer.temperature_c != -layer.cold_content_j_m2 / (m * 2100.0)
+            {
+                return Err(NativeGroundError::Invalid("snow contact strata"));
+            }
+            snow += m;
+            snow_h -= layer.cold_content_j_m2;
+        }
+        if !valid(snow) || !valid(snow_h) || snow <= 0.0 || live_cover.fraction().get() <= 0.0 {
+            return Err(NativeGroundError::Invalid(
+                "snow contact unresolved inventory",
+            ));
+        }
+        let proposal = begin_cover_clock(
+            live_cover,
+            SnowCoverStartObservation {
+                representation: if snow > live_cover.fraction().get() {
+                    SnowRepresentation::ResolvedIceLiquid
+                } else {
+                    SnowRepresentation::UnresolvedIce
+                },
+                snow: SnowMassKgM2::new(snow)
+                    .map_err(|_| NativeGroundError::Invalid("snow contact mass"))?,
+                snowfall: SnowMassKgM2::new(0.0)
+                    .map_err(|_| NativeGroundError::Invalid("snow contact snowfall"))?,
+                snowfall_id: input.source.clone(),
+            },
+            input.event_id,
+        )
+        .map_err(|_| NativeGroundError::Invalid("snow contact cover"))?;
+        if proposal.f_pre_flux().get() <= 0.0 || snow > proposal.f_pre_flux().get() {
+            return Err(NativeGroundError::Invalid(
+                "snow contact unresolved inventory",
+            ));
+        }
+        let pre = &self.state.litter;
+        let joint_h = pre.enthalpy.as_j_m2() + snow_h;
+        if joint_h >= LF * (pre.liquid.as_kg_m2() + snow) {
+            self.check_snow_litter_capacity(pre.total_water.as_kg_m2() + snow, joint_h)?;
+        }
+        let equilibrium = snow_litter_contact_equilibrium(
+            snow,
+            pre.total_water.as_kg_m2(),
+            pre.liquid.as_kg_m2(),
+            joint_h,
+            &self.parameters,
+        )?;
+        let SnowContactEquilibrium::Exhausted {
+            litter_liquid,
+            temperature,
+        } = equilibrium
+        else {
+            return Err(NativeGroundError::Unsupported("snow contact surviving ice"));
+        };
+        let terminal_enthalpy = energy(LF * snow)?;
+        let paired_internal_heat = energy(terminal_enthalpy.as_j_m2() - snow_h)?;
+        let ice = pre.total_water.as_kg_m2() + snow - litter_liquid;
+        // Preserve the directly summed joint enthalpy. The closure separately
+        // reconstructs the terminal credit and the heat spent melting snow.
+        let intermediate_litter = self.receive_snow_liquid(
+            snow,
+            terminal_enthalpy.as_j_m2(),
+            -paired_internal_heat.as_j_m2(),
+            joint_h,
+            (temperature, litter_liquid, ice),
+        )?;
+        let completion = SnowCoverMaterialObservation {
+            proposal_id: input.event_id,
+            end_representation: SnowRepresentation::Absent,
+            end_snow: SnowMassKgM2::new(0.0)
+                .map_err(|_| NativeGroundError::Invalid("snow contact end mass"))?,
+            current_drainage: SnowMassKgM2::new(0.0)
+                .map_err(|_| NativeGroundError::Invalid("snow contact drainage"))?,
+            snowfall_id: input.source.clone(),
+            snowfall: SnowMassKgM2::new(0.0)
+                .map_err(|_| NativeGroundError::Invalid("snow contact snowfall"))?,
+            history_receipts: Vec::new(),
+        };
+        let cover = complete_cover_clock(&proposal, completion)
+            .map_err(|_| NativeGroundError::Invalid("snow contact cover"))?;
+        let terminal_mass = mass(snow)?;
+        let snow_enthalpy = energy(snow_h)?;
+
+        let remainder =
+            self.consume_bare_from_intermediate(intermediate_litter.clone(), &input.bare)?;
+        self.commit_snow_cover_event(live_cover, &cover, input.event_id);
+        let report = NativeGroundSnowContactReport {
+            cover,
+            intermediate_litter,
+            remainder,
+            terminal_mass,
+            terminal_enthalpy,
+            snow_enthalpy,
+            paired_internal_heat,
+        };
+        *request = None;
+        Ok(report)
+    }
+
+    /// Atomically admits a localized, liquid-only snow exhaustion and advances
+    /// only the fresh snow-free remainder of the sealed cover clock.
+    #[allow(
+        clippy::too_many_lines,
+        clippy::cast_precision_loss,
+        clippy::float_cmp,
+        reason = "The exact clock and donor equalities are authenticated transaction boundaries."
+    )]
+    pub fn consume_snow_exhaustion(
+        &mut self,
+        live_cover: &mut crate::snow_cover::SnowCoverState,
+        request: &mut Option<NativeGroundSnowExhaustionRequest>,
+    ) -> Result<NativeGroundSnowExhaustionReport, NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
+        let request_ref = request
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("snow exhaustion donor"))?;
+        let clock = request_ref.proposal.clock();
+        let expected_provider = format!("provider:{}", clock.provider);
+        let expected_area = format!("tile:{}", clock.tile);
+        let time = request_ref.receipt.time_s;
+        if clock.exact_start_seconds > (1_u64 << 53)
+            || clock.exact_end_seconds > (1_u64 << 53)
+            || request_ref.proposal.f_pre_flux().get() <= 0.0
+            || request_ref.proposal.initial_representation() != SnowRepresentation::UnresolvedIce
+            || !request_ref.proposal.matches_live_state(live_cover)
+            || request_ref.completion.end_representation != SnowRepresentation::Absent
+            || request_ref.completion.end_snow.get() != 0.0
+            || request_ref.completion.snowfall.get() != 0.0
+            || request_ref.completion.current_drainage.get() != 0.0
+            || !request_ref.completion.history_receipts.is_empty()
+            || request_ref.receipt.event_id == 0
+            || request_ref.receipt.event_id != request_ref.proposal.proposal_id()
+            || request_ref.receipt.clock != *clock
+            || request_ref.receipt.donor_lineage
+                != format!(
+                    "{}:terminal:{}",
+                    request_ref.completion.snowfall_id.receipt_id, request_ref.receipt.event_id
+                )
+            || !time.is_finite()
+            || time <= clock.exact_start_seconds as f64
+            || time >= clock.exact_end_seconds as f64
+            || request_ref.receipt.mass.as_kg_m2() < 0.0
+            || request_ref.receipt.pre_event_sublimation.as_kg_m2() < 0.0
+            || request_ref.proposal.initial_snow().get()
+                != request_ref.receipt.mass.as_kg_m2()
+                    + request_ref.receipt.pre_event_sublimation.as_kg_m2()
+            || request_ref.receipt.donor_temperature.as_kelvin() != TF
+            || request_ref.receipt.enthalpy.as_j_m2() != LF * request_ref.receipt.mass.as_kg_m2()
+            || request_ref.remainder.interval.interval_id == request_ref.receipt.event_id
+            || request_ref.remainder.interval.provider_id != expected_provider
+            || request_ref.remainder.interval.area_id != expected_area
+            || request_ref.remainder.boundary.provider_id != expected_provider
+            || request_ref.remainder.boundary.area_id != expected_area
+            || request_ref.remainder.start_time_s != time
+            || request_ref.remainder.duration_s != clock.exact_end_seconds as f64 - time
+            || request_ref.remainder.forcing.rain_kg_m2_s != 0.0
+            || request_ref.remainder.forcing.ground_snow_kg_m2 != 0.0
+            || request_ref.remainder.forcing.terminal_packet
+            || request_ref.remainder.boundary.pai != 0.0
+            || !request_ref.remainder.boundary.neutral
+            || self.last_end_time_s != Some(time)
+            || self
+                .binding
+                .as_ref()
+                .is_none_or(|b| b.provider_id != expected_provider || b.area_id != expected_area)
+            || self
+                .consumed_interval_ids
+                .contains(&request_ref.receipt.event_id)
+            || self
+                .consumed_interval_ids
+                .contains(&request_ref.remainder.interval.interval_id)
+        {
+            return Err(NativeGroundError::Invalid("snow exhaustion lineage"));
+        }
+        let cover = complete_cover_clock(&request_ref.proposal, request_ref.completion.clone())
+            .map_err(|_| NativeGroundError::Invalid("snow exhaustion cover"))?;
+        let pre = &self.state.litter;
+        let m = request_ref.receipt.mass.as_kg_m2();
+        let material_h = request_ref.receipt.enthalpy.as_j_m2();
+        let q = request_ref.q_unallocated.as_j_m2();
+        let h = pre.enthalpy.as_j_m2() + material_h + q;
+        let total = pre.total_water.as_kg_m2() + m;
+        self.check_snow_litter_capacity(total, h)?;
+        let phases = litter_inverse(h, total, 0.0, &self.parameters)?;
+        let intermediate_litter = self.receive_snow_liquid(m, material_h, q, h, phases)?;
+        // The shared bare commit restores the intermediate replacement on any
+        // late interval failure without copying the owner's replay history.
+        let remainder = self
+            .consume_bare_from_intermediate(intermediate_litter.clone(), &request_ref.remainder)?;
+        self.commit_snow_cover_event(live_cover, &cover, request_ref.receipt.event_id);
+        let report = NativeGroundSnowExhaustionReport {
+            cover,
+            intermediate_litter,
+            remainder,
+            terminal_mass: request_ref.receipt.mass,
+            terminal_enthalpy: request_ref.receipt.enthalpy,
+            q_unallocated: request_ref.q_unallocated,
+        };
+        *request = None;
+        Ok(report)
+    }
+
     /// Constructs a consumer only from a fully valid persistent native column.
     pub fn new(
         parameters: NativeGroundParameters,
@@ -318,7 +1627,15 @@ impl NativeGroundConsumer {
             last: None,
             last_end_time_s: None,
             consumed_interval_ids: BTreeSet::new(),
+            occupied_snow_event: None,
         })
+    }
+
+    fn reject_occupied_snow_clock(&self) -> Result<(), NativeGroundError> {
+        if self.occupied_snow_event.is_some() {
+            return Err(NativeGroundError::Unsupported("occupied snow clock"));
+        }
+        Ok(())
     }
 
     #[must_use]
@@ -326,9 +1643,191 @@ impl NativeGroundConsumer {
         &self.state
     }
 
+    /// Crate-local projection of the current, post-thermal soil phase split.
+    /// Direct's native hydraulic adapter consumes this exact projection; it
+    /// must not infer liquid/ice from endpoint storage or temperature.
+    pub(crate) fn soil_phase_snapshot(
+        &self,
+    ) -> Result<Vec<NativeGroundSoilPhase>, NativeGroundError> {
+        project_native_ground_soil_phases(&self.state, &self.parameters)
+    }
+
+    /// Immutable native geometry for Direct identity checks.  Hydraulic
+    /// residual/FC/UL references remain Direct-owned operands.
+    pub(crate) fn soil_parameters(&self) -> &NativeGroundParameters {
+        &self.parameters
+    }
+
+    /// Serializes the complete versioned persistent owner state.
+    pub fn serialize_checkpoint(&self) -> Result<Vec<u8>, NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
+        self.state.validate(&self.parameters)?;
+        let dto = NativeGroundCheckpointDto {
+            version: NATIVE_GROUND_CHECKPOINT_VERSION,
+            parameters: parameters_to_dto(&self.parameters),
+            profile: NativeGroundProfileDto {
+                mass_abs: self.profile.mass_abs,
+                energy_abs: self.profile.energy_abs,
+                relative: self.profile.relative,
+                proposal_cap_s: self.profile.proposal_cap_s,
+            },
+            state: state_to_dto(&self.state),
+            binding: self.binding.as_ref().map(|binding| NativeGroundBindingDto {
+                provider_id: binding.provider_id.clone(),
+                area_id: binding.area_id.clone(),
+            }),
+            last: self.last.as_ref().map(|last| NativeGroundIdentityDto {
+                interval_id: last.interval_id,
+                provider_id: last.provider_id.clone(),
+                area_id: last.area_id.clone(),
+            }),
+            last_end_time_s: self.last_end_time_s,
+            consumed_interval_ids: self.consumed_interval_ids.iter().copied().collect(),
+        };
+        serde_json::to_vec(&dto)
+            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint serialize"))
+    }
+
+    /// Restores a checked versioned checkpoint using caller-owned column parameters.
+    pub fn restore_checkpoint(
+        parameters: NativeGroundParameters,
+        bytes: &[u8],
+    ) -> Result<Self, NativeGroundError> {
+        let dto: NativeGroundCheckpointDto = serde_json::from_slice(bytes)
+            .map_err(|_| NativeGroundError::Invalid("native-ground checkpoint deserialize"))?;
+        if dto.version != NATIVE_GROUND_CHECKPOINT_VERSION {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint version",
+            ));
+        }
+        if dto.parameters != parameters_to_dto(&parameters) {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint parameters",
+            ));
+        }
+        let profile = NativeGroundNumericalProfile {
+            mass_abs: dto.profile.mass_abs,
+            energy_abs: dto.profile.energy_abs,
+            relative: dto.profile.relative,
+            proposal_cap_s: dto.profile.proposal_cap_s,
+        };
+        profile.validate_tightening()?;
+        let state = state_from_dto(dto.state)?;
+        state.validate(&parameters)?;
+        let binding = dto
+            .binding
+            .map(|binding| {
+                if binding.provider_id.is_empty() || binding.area_id.is_empty() {
+                    Err(NativeGroundError::Invalid(
+                        "native-ground checkpoint binding",
+                    ))
+                } else {
+                    Ok(NativeGroundBinding {
+                        provider_id: binding.provider_id,
+                        area_id: binding.area_id,
+                    })
+                }
+            })
+            .transpose()?;
+        let last = dto
+            .last
+            .map(|last| {
+                if last.interval_id == 0 || last.provider_id.is_empty() || last.area_id.is_empty() {
+                    Err(NativeGroundError::Invalid(
+                        "native-ground checkpoint identity",
+                    ))
+                } else {
+                    Ok(NativeGroundIdentity {
+                        interval_id: last.interval_id,
+                        provider_id: last.provider_id,
+                        area_id: last.area_id,
+                    })
+                }
+            })
+            .transpose()?;
+        if dto
+            .last_end_time_s
+            .is_some_and(|time| !time.is_finite() || time < 0.0)
+            || last.is_some() != dto.last_end_time_s.is_some()
+            || last.as_ref().is_some_and(|identity| {
+                binding.as_ref().is_none_or(|b| {
+                    b.provider_id != identity.provider_id || b.area_id != identity.area_id
+                })
+            })
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint cursor",
+            ));
+        }
+        let consumed_interval_ids: BTreeSet<u64> =
+            dto.consumed_interval_ids.iter().copied().collect();
+        if consumed_interval_ids.len() != dto.consumed_interval_ids.len()
+            || last
+                .as_ref()
+                .is_some_and(|identity| !consumed_interval_ids.contains(&identity.interval_id))
+        {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint replay lineage",
+            ));
+        }
+        let pristine = binding.is_none()
+            && last.is_none()
+            && dto.last_end_time_s.is_none()
+            && consumed_interval_ids.is_empty();
+        let bound = binding.is_some()
+            && last.is_some()
+            && dto.last_end_time_s.is_some()
+            && !consumed_interval_ids.is_empty();
+        if !(pristine || bound) {
+            return Err(NativeGroundError::Invalid("native-ground checkpoint tuple"));
+        }
+        Ok(Self {
+            parameters,
+            profile,
+            state,
+            binding,
+            last,
+            last_end_time_s: dto.last_end_time_s,
+            consumed_interval_ids,
+            occupied_snow_event: None,
+        })
+    }
+
     #[must_use]
     pub fn last_identity(&self) -> Option<&NativeGroundIdentity> {
         self.last.as_ref()
+    }
+
+    pub(crate) fn last_end_time_s(&self) -> Option<f64> {
+        self.last_end_time_s
+    }
+
+    /// Direct may accept a completed day only when this consumer retains all
+    /// prior lineage (including non-hourly material event IDs) and adds exactly
+    /// the supplied native hourly request IDs.
+    pub(crate) fn has_exact_direct_successor_lineage(
+        &self,
+        prior: Option<&Self>,
+        requests: &[NativeGroundRunRequest],
+    ) -> bool {
+        let prior_len = prior.map_or(0, |consumer| consumer.consumed_interval_ids.len());
+        if self.consumed_interval_ids.len() != prior_len + requests.len()
+            || prior.is_some_and(|consumer| {
+                !consumer
+                    .consumed_interval_ids
+                    .iter()
+                    .all(|id| self.consumed_interval_ids.contains(id))
+            })
+        {
+            return false;
+        }
+        let mut added = BTreeSet::new();
+        requests.iter().all(|request| {
+            let id = request.interval.interval_id;
+            !prior.is_some_and(|consumer| consumer.consumed_interval_ids.contains(&id))
+                && added.insert(id)
+                && self.consumed_interval_ids.contains(&id)
+        })
     }
 
     pub fn consume(
@@ -341,11 +1840,128 @@ impl NativeGroundConsumer {
             .ok_or(NativeGroundError::Invalid("empty native-ground batch"))
     }
 
+    /// Proposes one source-qualified hourly thermal/rain advance.  The caller
+    /// owns the enclosing WB14/hydraulic transaction and commits this returned
+    /// owner only with the rest of its day candidate.
+    pub(crate) fn propose_direct_hourly(
+        &self,
+        request: &NativeGroundRunRequest,
+        rain: &NativeGroundHourlyRainReceipt,
+        source: NativeGroundDirectSourceIdentity,
+    ) -> Result<NativeGroundPendingHourly, NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
+        let mut candidate = self.clone();
+        let report = candidate.consume_direct_hourly_in_place(request, rain)?;
+        let identity = candidate
+            .last
+            .clone()
+            .ok_or(NativeGroundError::Invalid("pending hourly identity"))?;
+        Ok(NativeGroundPendingHourly {
+            consumer: candidate,
+            report,
+            identity,
+            request: request.clone(),
+            rain: rain.clone(),
+            source,
+            capability: Arc::new(()),
+        })
+    }
+
+    fn consume_direct_hourly_in_place(
+        &mut self,
+        request: &NativeGroundRunRequest,
+        rain: &NativeGroundHourlyRainReceipt,
+    ) -> Result<NativeGroundRunReport, NativeGroundError> {
+        let id = NativeGroundIdentity {
+            interval_id: request.interval.interval_id,
+            provider_id: request.interval.provider_id.clone(),
+            area_id: request.interval.area_id.clone(),
+        };
+        if !request.start_time_s.is_finite() || request.start_time_s < 0.0 {
+            return Err(NativeGroundError::Invalid("interval start time"));
+        }
+        if self
+            .last_end_time_s
+            .is_some_and(|end| !strictly_contiguous(request.start_time_s, end))
+        {
+            return Err(NativeGroundError::Invalid("noncontiguous interval support"));
+        }
+        if self.consumed_interval_ids.contains(&id.interval_id) {
+            return Err(NativeGroundError::Invalid("replayed interval lineage"));
+        }
+        let requested_binding = NativeGroundBinding {
+            provider_id: id.provider_id.clone(),
+            area_id: id.area_id.clone(),
+        };
+        if self
+            .binding
+            .as_ref()
+            .is_some_and(|binding| binding != &requested_binding)
+        {
+            return Err(NativeGroundError::Invalid(
+                "immutable provider/area binding",
+            ));
+        }
+        if request.boundary.provider_id != id.provider_id || request.boundary.area_id != id.area_id
+        {
+            return Err(NativeGroundError::Invalid("boundary interval lineage"));
+        }
+
+        let original_state = self.state.clone();
+        let original_binding = self.binding.clone();
+        let original_last = self.last.clone();
+        let original_end = self.last_end_time_s;
+        let mut trace = Vec::new();
+        let result = advance_native_ground_with_profile_and_rain(
+            &mut self.state,
+            &self.parameters,
+            &request.boundary,
+            &request.forcing,
+            &request.interval,
+            request.duration_s,
+            self.profile,
+            Some(rain),
+            if request.trace {
+                Some(&mut trace)
+            } else {
+                None
+            },
+        );
+        let receipt = match result {
+            Ok(receipt) => receipt,
+            Err(error) => {
+                self.state = original_state;
+                self.binding = original_binding;
+                self.last = original_last;
+                self.last_end_time_s = original_end;
+                return Err(error);
+            }
+        };
+        let end_time_s = request.start_time_s + request.duration_s;
+        if !end_time_s.is_finite() {
+            self.state = original_state;
+            self.binding = original_binding;
+            self.last = original_last;
+            self.last_end_time_s = original_end;
+            return Err(NativeGroundError::Invalid("interval end time"));
+        }
+        self.binding = Some(requested_binding);
+        self.last_end_time_s = Some(end_time_s);
+        self.consumed_interval_ids.insert(id.interval_id);
+        self.last = Some(id);
+        Ok(NativeGroundRunReport {
+            receipt,
+            poststate: self.state.clone(),
+            trace,
+        })
+    }
+
     #[allow(clippy::too_many_lines)] // The atomic reconstruction retains every contract operand together.
     pub fn consume_material_event(
         &mut self,
         event: &NativeGroundMaterialEvent,
     ) -> Result<NativeGroundMaterialEventReport, NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
         if self.last_end_time_s != Some(event.time_s)
             || event.transfers.is_empty()
             || !event.time_s.is_finite()
@@ -382,13 +1998,11 @@ impl NativeGroundConsumer {
                     {
                         return Err(NativeGroundError::Invalid("material ingress"));
                     }
-                    let expected =
-                        mass.as_kg_m2() * (LF + CW * (donor_temperature.as_kelvin() - TF));
-                    if (enthalpy.as_j_m2() - expected).abs()
-                        > 1e-6 + 1e-8 * (enthalpy.as_j_m2().abs() + expected.abs())
-                    {
-                        return Err(NativeGroundError::Invalid("material packet enthalpy"));
-                    }
+                    validate_material_packet_calorics(
+                        mass.as_kg_m2(),
+                        enthalpy.as_j_m2(),
+                        donor_temperature.as_kelvin(),
+                    )?;
                     (
                         None,
                         Some(*receiver_layer),
@@ -695,6 +2309,7 @@ impl NativeGroundConsumer {
         if requests.is_empty() {
             return Ok(Vec::new());
         }
+        self.reject_occupied_snow_clock()?;
         let original_state = self.state.clone();
         let original_binding = self.binding.clone();
         let original_last = self.last.clone();
@@ -842,10 +2457,19 @@ fn material_require_closure(
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundLitter {
+    /// Canonical persistent litter water mass. Projection caches below never own mass.
+    pub total_water: AreaMass,
+    /// Exact capacity classification for the canonical mass coordinate.
+    pub capacity_state: NativeGroundCapacityState,
     pub liquid: AreaMass,
     pub ice: AreaMass,
     pub enthalpy: AreaEnergy,
     pub temperature: TemperatureKelvin,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NativeGroundCapacityState {
+    Free,
+    CapacityActive,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundSoilLayer {
@@ -857,6 +2481,72 @@ pub struct NativeGroundSoilLayer {
 pub struct NativeGroundState {
     pub litter: NativeGroundLitter,
     pub soil: Vec<NativeGroundSoilLayer>,
+}
+
+const NATIVE_GROUND_CHECKPOINT_VERSION: u32 = 1;
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundCheckpointDto {
+    version: u32,
+    parameters: NativeGroundParametersDto,
+    profile: NativeGroundProfileDto,
+    state: NativeGroundStateDto,
+    binding: Option<NativeGroundBindingDto>,
+    last: Option<NativeGroundIdentityDto>,
+    last_end_time_s: Option<f64>,
+    consumed_interval_ids: Vec<u64>,
+}
+#[derive(serde::Serialize, serde::Deserialize, PartialEq)]
+struct NativeGroundParametersDto {
+    litter_depth_m: f64,
+    litter_dry_density_kg_m3: f64,
+    litter_specific_heat_j_kg_k: f64,
+    soil_depth_m: Vec<f64>,
+    soil_porosity: Vec<f64>,
+    soil_solid_heat_capacity_j_m3_k: Vec<f64>,
+    soil_suction_m: Vec<f64>,
+    soil_b: Vec<f64>,
+    soil_solid_k_w_m_k: Vec<f64>,
+    soil_dry_k_w_m_k: Vec<f64>,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundProfileDto {
+    mass_abs: f64,
+    energy_abs: f64,
+    relative: f64,
+    proposal_cap_s: f64,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundStateDto {
+    litter: NativeGroundLitterDto,
+    soil: Vec<NativeGroundSoilDto>,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundLitterDto {
+    total_water: f64,
+    capacity_state: String,
+    liquid: f64,
+    ice: f64,
+    enthalpy: f64,
+    temperature: f64,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundSoilDto {
+    total_water: f64,
+    enthalpy: f64,
+    temperature: f64,
+}
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundBindingDto {
+    provider_id: String,
+    area_id: String,
+}
+#[allow(clippy::struct_field_names)]
+#[derive(serde::Serialize, serde::Deserialize)]
+struct NativeGroundIdentityDto {
+    interval_id: u64,
+    provider_id: String,
+    area_id: String,
 }
 
 /// Raw caloric seed inputs projected through the canonical litter and soil inversions.
@@ -931,6 +2621,40 @@ pub struct NativeGroundForcing {
     pub ground_snow_kg_m2: f64,
     pub terminal_packet: bool,
 }
+
+/// Source-qualified rain receipt used only by the v9 Direct hourly transaction.
+/// It is deliberately separate from `NativeGroundForcing`: the historical public
+/// advance API remains rain-free unless a real Direct receiver owns this packet.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundHourlyRainReceipt {
+    pub mass: AreaMass,
+    pub enthalpy: AreaEnergy,
+    pub temperature: TemperatureKelvin,
+    pub receiver_lineage: String,
+}
+
+impl NativeGroundHourlyRainReceipt {
+    pub(crate) fn validate_for_duration(&self, duration_s: f64) -> Result<(), NativeGroundError> {
+        if duration_s != NATIVE_HOURLY_SUPPORT_S
+            || !valid(self.mass.as_kg_m2())
+            || !valid(self.enthalpy.as_j_m2())
+            || self.mass.as_kg_m2() < 0.0
+            || self.receiver_lineage.is_empty()
+            || !(250.0..=320.0).contains(&self.temperature.as_kelvin())
+        {
+            return Err(NativeGroundError::Invalid("hourly rain receipt"));
+        }
+        if self.mass.as_kg_m2() == 0.0 && self.enthalpy.as_j_m2() != 0.0 {
+            return Err(NativeGroundError::Invalid("hourly rain caloric receipt"));
+        }
+        validate_rain_receipt_calorics(
+            self.mass.as_kg_m2(),
+            self.enthalpy.as_j_m2(),
+            self.temperature.as_kelvin(),
+        )?;
+        Ok(())
+    }
+}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NativeGroundInterval {
     pub interval_id: u64,
@@ -941,6 +2665,8 @@ pub struct NativeGroundInterval {
 pub struct NativeGroundLedger {
     pub liquid_in: f64,
     pub liquid_out: f64,
+    /// Source-qualified rain, distinct from atmospheric-vapor exchange.
+    pub rain_mass_in: f64,
     pub ice_in: f64,
     pub ice_out: f64,
     pub melt: f64,
@@ -949,8 +2675,14 @@ pub struct NativeGroundLedger {
     pub vapor_energy_out: f64,
     pub liquid_energy_in: f64,
     pub liquid_energy_out: f64,
+    /// Supplied rain enthalpy, distinct from atmospheric-vapor exchange.
+    pub rain_energy_in: f64,
     pub ice_energy_in: f64,
     pub ice_energy_out: f64,
+    /// Accepted native litter drain only; it is never a vapor exchange.
+    pub drain_mass_out: f64,
+    /// Caloric debit integrated at each accepted drain stage's pre-stage state.
+    pub drain_energy_out: f64,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundReceipt {
@@ -967,20 +2699,129 @@ pub struct NativeGroundReceipt {
     pub soil_melt: Vec<f64>,
     pub soil_freeze: Vec<f64>,
     pub ledger: NativeGroundLedger,
+    /// Accepted numerical contacts, retained even when detailed tracing is off.
+    pub capacity_contacts: Vec<NativeGroundCapacityContact>,
     pub accepted_steps: usize,
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundStepTrace {
+    /// Offset from the caller's requested interval start, in seconds.
+    pub start_time_s: f64,
     pub dt_s: f64,
     pub event_keys: Vec<NativeGroundEventKey>,
+    /// Absolute event offset from the caller's requested interval start.
     pub event_time_s: Option<f64>,
+    /// A certified capacity contact without a physical event identity.
+    pub capacity_contact: Option<NativeGroundCapacityContact>,
     pub pre: NativeGroundState,
     pub post: NativeGroundState,
     pub receipt: NativeGroundReceipt,
 }
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundCapacityContact {
+    /// Request-relative endpoint time of the accepted contacting piece.
+    pub time_s: f64,
+    /// Root bracket bounds measured from the contacting piece's prestate.
+    pub bracket_lower_s: f64,
+    pub bracket_upper_s: f64,
+    pub residual_kg_m2: f64,
+    pub certificate_kg_m2: f64,
+    pub capacity_kg_m2: f64,
+    pub initial_mass_kg_m2: f64,
+    pub rate_kg_m2_s: f64,
+    pub support_s: f64,
+}
 
 fn valid(x: f64) -> bool {
     x.is_finite()
+}
+
+fn validate_caloric_receipt(
+    mass_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    temperature_k: f64,
+    error: &'static str,
+) -> Result<(), NativeGroundError> {
+    let expected = mass_kg_m2 * (LF + CW * (temperature_k - TF));
+    let residual = (enthalpy_j_m2 - expected).abs();
+    let scale = enthalpy_j_m2.abs() + expected.abs();
+    let bound = 1e-6 + 1e-8 * scale;
+    if !expected.is_finite()
+        || !residual.is_finite()
+        || !scale.is_finite()
+        || !bound.is_finite()
+        || residual > bound
+    {
+        return Err(NativeGroundError::Invalid(error));
+    }
+    Ok(())
+}
+
+fn validate_material_packet_calorics(
+    mass_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    temperature_k: f64,
+) -> Result<(), NativeGroundError> {
+    validate_caloric_receipt(
+        mass_kg_m2,
+        enthalpy_j_m2,
+        temperature_k,
+        "material packet enthalpy",
+    )
+}
+
+fn validate_rain_receipt_calorics(
+    mass_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    temperature_k: f64,
+) -> Result<(), NativeGroundError> {
+    validate_caloric_receipt(
+        mass_kg_m2,
+        enthalpy_j_m2,
+        temperature_k,
+        "hourly rain caloric receipt",
+    )
+}
+#[allow(clippy::float_cmp)] // Exact zero is the binary64 outward-rounding endpoint.
+fn next_up_nonnegative(value: f64) -> f64 {
+    if value == 0.0 {
+        f64::from_bits(1)
+    } else if value.is_finite() && value > 0.0 {
+        f64::from_bits(value.to_bits() + 1)
+    } else {
+        value
+    }
+}
+#[allow(clippy::float_cmp)] // Exact zero is the binary64 outward-rounding endpoint.
+fn next_down_nonnegative(value: f64) -> f64 {
+    if value == 0.0 {
+        0.0
+    } else if value.is_finite() && value > 0.0 {
+        f64::from_bits(value.to_bits() - 1)
+    } else {
+        value
+    }
+}
+/// SC-NATIVEGROUND-001 v10's fixed outward association for a root residual.
+/// `eta` retains the caller's mass/energy/time unit; nonfinite support is
+/// rejected by the caller as numerical support rather than normalized.
+fn event_root_certificate(scale: f64, rate: f64, eta_value: f64, eta_time: f64) -> f64 {
+    let u = 2_f64.powi(-53);
+    let gamma8 = next_up_nonnegative(8.0 * u / (1.0 - 8.0 * u));
+    let first = next_up_nonnegative(gamma8 * scale);
+    let second = next_up_nonnegative(8.0 * eta_value);
+    let rate8 = next_up_nonnegative(8.0 * rate.abs());
+    let third = next_up_nonnegative(rate8 * eta_time);
+    next_up_nonnegative(next_up_nonnegative(first + second) + third)
+}
+fn cache_certificate_bound(mass_value: f64) -> f64 {
+    // SC-NATIVEGROUND-001 v10: gamma_4 and each sum/product are rounded outward.
+    let unit_roundoff = 2_f64.powi(-53);
+    let gamma_4 = next_up_nonnegative((4.0 * unit_roundoff) / (1.0 - 4.0 * unit_roundoff));
+    next_up_nonnegative(
+        next_up_nonnegative(gamma_4 * mass_value.abs())
+            + next_up_nonnegative(4.0 * f64::from_bits(1)),
+    )
 }
 fn at_thermal_lower(x: f64) -> bool {
     x.to_bits() == 250.0_f64.to_bits()
@@ -1008,6 +2849,87 @@ fn soil_temp(x: f64) -> Result<TemperatureKelvin, NativeGroundError> {
         return Err(NativeGroundError::Numerical("soil inversion temperature"));
     }
     temp(x)
+}
+fn state_to_dto(state: &NativeGroundState) -> NativeGroundStateDto {
+    NativeGroundStateDto {
+        litter: NativeGroundLitterDto {
+            total_water: state.litter.total_water.as_kg_m2(),
+            capacity_state: match state.litter.capacity_state {
+                NativeGroundCapacityState::Free => "free",
+                NativeGroundCapacityState::CapacityActive => "capacity_active",
+            }
+            .to_owned(),
+            liquid: state.litter.liquid.as_kg_m2(),
+            ice: state.litter.ice.as_kg_m2(),
+            enthalpy: state.litter.enthalpy.as_j_m2(),
+            temperature: state.litter.temperature.as_kelvin(),
+        },
+        soil: state
+            .soil
+            .iter()
+            .map(|layer| NativeGroundSoilDto {
+                total_water: layer.total_water.as_kg_m2(),
+                enthalpy: layer.enthalpy.as_j_m2(),
+                temperature: layer.temperature.as_kelvin(),
+            })
+            .collect(),
+    }
+}
+fn parameters_to_dto(parameters: &NativeGroundParameters) -> NativeGroundParametersDto {
+    NativeGroundParametersDto {
+        litter_depth_m: parameters.litter_depth_m,
+        litter_dry_density_kg_m3: parameters.litter_dry_density_kg_m3,
+        litter_specific_heat_j_kg_k: parameters.litter_specific_heat_j_kg_k,
+        soil_depth_m: parameters.soil_depth_m.clone(),
+        soil_porosity: parameters.soil_porosity.clone(),
+        soil_solid_heat_capacity_j_m3_k: parameters.soil_solid_heat_capacity_j_m3_k.clone(),
+        soil_suction_m: parameters.soil_suction_m.clone(),
+        soil_b: parameters.soil_b.clone(),
+        soil_solid_k_w_m_k: parameters.soil_solid_k_w_m_k.clone(),
+        soil_dry_k_w_m_k: parameters.soil_dry_k_w_m_k.clone(),
+    }
+}
+fn state_from_dto(dto: NativeGroundStateDto) -> Result<NativeGroundState, NativeGroundError> {
+    if !(250.0..=320.0).contains(&dto.litter.temperature)
+        || dto
+            .soil
+            .iter()
+            .any(|layer| !(250.0..=320.0).contains(&layer.temperature))
+    {
+        return Err(NativeGroundError::Invalid(
+            "native-ground checkpoint temperature",
+        ));
+    }
+    let capacity_state = match dto.litter.capacity_state.as_str() {
+        "free" => NativeGroundCapacityState::Free,
+        "capacity_active" => NativeGroundCapacityState::CapacityActive,
+        _ => {
+            return Err(NativeGroundError::Invalid(
+                "native-ground checkpoint capacity state",
+            ));
+        }
+    };
+    Ok(NativeGroundState {
+        litter: NativeGroundLitter {
+            total_water: mass(dto.litter.total_water)?,
+            capacity_state,
+            liquid: mass(dto.litter.liquid)?,
+            ice: mass(dto.litter.ice)?,
+            enthalpy: energy(dto.litter.enthalpy)?,
+            temperature: temp(dto.litter.temperature)?,
+        },
+        soil: dto
+            .soil
+            .into_iter()
+            .map(|layer| {
+                Ok(NativeGroundSoilLayer {
+                    total_water: mass(layer.total_water)?,
+                    enthalpy: energy(layer.enthalpy)?,
+                    temperature: temp(layer.temperature)?,
+                })
+            })
+            .collect::<Result<Vec<_>, NativeGroundError>>()?,
+    })
 }
 
 impl NativeGroundParameters {
@@ -1300,14 +3222,39 @@ fn cfl_limit(s: &NativeGroundState, p: &NativeGroundParameters) -> Result<f64, N
     }
 }
 
-#[allow(clippy::too_many_lines)] // Preserve audited uncancelled receipt operands together.
-fn elementary(
+// Checked physical rates shared by root selection and its Euler update.
+struct StageRates {
+    lt: f64,
+    w: f64,
+    ice: f64,
+    m: f64,
+    cap: f64,
+    qsw: f64,
+    qlw: f64,
+    sensible: f64,
+    el: f64,
+    ei: f64,
+    rain_mass_rate: f64,
+    rain_energy_rate: f64,
+    hv_l: f64,
+    hv_i: f64,
+    a: f64,
+    b_total: f64,
+    drain_rate: f64,
+    drain_energy_rate: f64,
+    hdot: f64,
+    faces: Vec<f64>,
+    sw: Vec<f64>,
+}
+
+#[allow(clippy::too_many_lines)] // One physical rate evaluation shared by event selection and integration.
+fn stage_rates(
     s: &NativeGroundState,
     p: &NativeGroundParameters,
     b: &NativeGroundBoundary,
     f: &NativeGroundForcing,
-    h: f64,
-) -> Result<(NativeGroundState, NativeGroundReceipt), TrialFailure> {
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+) -> Result<StageRates, TrialFailure> {
     let lt = s.litter.temperature.as_kelvin();
     let tb = f.boundary_temperature.as_kelvin();
     let rho = b.pressure_pa / (287.05 * tb);
@@ -1326,8 +3273,9 @@ fn elementary(
     }
     let w = s.litter.liquid.as_kg_m2();
     let ice = s.litter.ice.as_kg_m2();
+    let m = s.litter.total_water.as_kg_m2();
     let cap = 1000.0 * 0.12 * p.litter_depth_m;
-    if w + ice > cap {
+    if m > cap {
         return Err(NativeGroundError::Unsupported("litter capacity").into());
     }
     let qs_l = qsat(lt, b.pressure_pa, false)?;
@@ -1343,7 +3291,7 @@ fn elementary(
         };
         rho * g * share * e
     };
-    let den = w + ice;
+    let den = m;
     let phi_l = if den == 0.0 {
         if lt >= TF { 1.0 } else { 0.0 }
     } else {
@@ -1354,11 +3302,12 @@ fn elementary(
     let theta_i = ice / cap;
     let el = phase(qs_l, phi_l, theta_l);
     let ei = phase(qs_i, phi_i, theta_i);
-    let wraw = w - h * el;
-    let iraw = ice - h * ei;
-    if !el.is_finite() || !ei.is_finite() || !wraw.is_finite() || !iraw.is_finite() {
-        return Err(NativeGroundError::Numerical("vapor mass domain").into());
-    }
+    let rain_mass_rate = rain.map_or(0.0, |receipt| {
+        receipt.mass.as_kg_m2() / NATIVE_HOURLY_SUPPORT_S
+    });
+    let rain_energy_rate = rain.map_or(0.0, |receipt| {
+        receipt.enthalpy.as_j_m2() / NATIVE_HOURLY_SUPPORT_S
+    });
     let mut sw = Vec::with_capacity(s.soil.len());
     let mut si = Vec::with_capacity(s.soil.len());
     let mut sk = Vec::with_capacity(s.soil.len());
@@ -1385,17 +3334,146 @@ fn elementary(
     }
     let hv_l = LF + 2.501e6 + CPV * ((if el >= 0.0 { lt } else { tb }) - TF);
     let hv_i = LF + 2.501e6 + CPV * ((if ei >= 0.0 { lt } else { tb }) - TF);
+    let a = rain_mass_rate - (el + ei);
+    let b_total = qsw + qlw - sensible - faces[0] - el * hv_l - ei * hv_i + rain_energy_rate;
+    let nonmaterial = qsw + qlw - sensible - faces[0];
+    #[allow(clippy::float_cmp)]
+    // Capacity event construction represents B exactly; no tolerance/clamp is allowed.
+    let at_capacity = s.litter.capacity_state == NativeGroundCapacityState::CapacityActive;
+    let (drain_rate, drain_energy_rate, hdot) = if rain.is_some() && at_capacity && a > 0.0 {
+        let liquid_caloric = LF + CW * (lt - TF);
+        if s.litter.enthalpy.as_j_m2() > 0.0 {
+            (a, a * liquid_caloric, b_total - a * liquid_caloric)
+        } else if s.litter.enthalpy.as_j_m2() < 0.0 {
+            return Err(NativeGroundError::Unsupported("solid overflow").into());
+        } else {
+            let j = nonmaterial
+                + rain.map_or(0.0, |receipt| {
+                    (receipt.enthalpy.as_j_m2() - LF * receipt.mass.as_kg_m2())
+                        / NATIVE_HOURLY_SUPPORT_S
+                })
+                - el * (hv_l - LF)
+                - ei * (hv_i - LF);
+            if j < 0.0 {
+                return Err(NativeGroundError::Unsupported("solid overflow").into());
+            }
+            (a, a * LF, j)
+        }
+    } else {
+        (0.0, 0.0, b_total)
+    };
+    if [
+        lt,
+        w,
+        ice,
+        m,
+        cap,
+        qsw,
+        qlw,
+        sensible,
+        el,
+        ei,
+        rain_mass_rate,
+        rain_energy_rate,
+        hv_l,
+        hv_i,
+        a,
+        b_total,
+        drain_rate,
+        drain_energy_rate,
+        hdot,
+    ]
+    .iter()
+    .any(|rate| !rate.is_finite())
+    {
+        return Err(NativeGroundError::Numerical("stage rate arithmetic").into());
+    }
+    Ok(StageRates {
+        lt,
+        w,
+        ice,
+        m,
+        cap,
+        qsw,
+        qlw,
+        sensible,
+        el,
+        ei,
+        rain_mass_rate,
+        rain_energy_rate,
+        hv_l,
+        hv_i,
+        a,
+        b_total,
+        drain_rate,
+        drain_energy_rate,
+        hdot,
+        faces,
+        sw,
+    })
+}
+
+fn elementary(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    h: f64,
+) -> Result<(NativeGroundState, NativeGroundReceipt), TrialFailure> {
+    let rates = stage_rates(s, p, b, f, rain)?;
+    elementary_with_rates(s, p, h, rates)
+}
+
+#[allow(clippy::too_many_lines)]
+#[allow(clippy::float_cmp)]
+fn elementary_with_rates(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    h: f64,
+    rates: StageRates,
+) -> Result<(NativeGroundState, NativeGroundReceipt), TrialFailure> {
+    elementary_with_rates_capacity(s, p, h, rates, None)
+}
+
+#[allow(clippy::too_many_lines)]
+#[allow(clippy::float_cmp)]
+fn elementary_with_rates_capacity(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    h: f64,
+    rates: StageRates,
+    certified_capacity: Option<f64>,
+) -> Result<(NativeGroundState, NativeGroundReceipt), TrialFailure> {
+    let StageRates {
+        lt,
+        w,
+        ice,
+        m,
+        cap,
+        qsw,
+        qlw,
+        sensible,
+        el,
+        ei,
+        rain_mass_rate,
+        rain_energy_rate,
+        hv_l,
+        hv_i,
+        a,
+        b_total,
+        drain_rate,
+        drain_energy_rate,
+        hdot,
+        faces,
+        sw,
+    } = rates;
     let shortwave_integrated = qsw * h;
     let longwave_integrated = qlw * h;
     let sensible_integrated = sensible * h;
     let top_conduction_integrated = faces[0] * h;
     let vapor_l = -h * el * hv_l;
     let vapor_i = -h * ei * hv_i;
-    let hn = s.litter.enthalpy.as_j_m2() + shortwave_integrated + longwave_integrated
-        - sensible_integrated
-        - top_conduction_integrated
-        + vapor_l
-        + vapor_i;
     let mut soil_h = Vec::with_capacity(s.soil.len());
     for i in 0..s.soil.len() {
         let inflow = faces[i];
@@ -1414,13 +3492,26 @@ fn elementary(
         || !top_conduction_integrated.is_finite()
         || !vapor_l.is_finite()
         || !vapor_i.is_finite()
-        || !hn.is_finite()
         || soil_h.iter().any(|candidate| !candidate.is_finite())
     {
         return Err(NativeGroundError::Numerical("thermal candidate arithmetic").into());
     }
-    let mdot = -(el + ei);
-    let hdot = qsw + qlw - sensible - faces[0] - el * hv_l - ei * hv_i;
+    let wraw = w + h * (rain_mass_rate - el - drain_rate);
+    let iraw = ice - h * ei;
+    let hn = s.litter.enthalpy.as_j_m2() + h * hdot;
+    if !el.is_finite()
+        || !ei.is_finite()
+        || !a.is_finite()
+        || !b_total.is_finite()
+        || !drain_rate.is_finite()
+        || !drain_energy_rate.is_finite()
+        || !wraw.is_finite()
+        || !iraw.is_finite()
+        || !hn.is_finite()
+    {
+        return Err(NativeGroundError::Numerical("vapor mass domain").into());
+    }
+    let mdot = a - drain_rate;
     if !mdot.is_finite() || !hdot.is_finite() {
         return Err(NativeGroundError::Numerical("thermal boundary tendency").into());
     }
@@ -1446,7 +3537,9 @@ fn elementary(
     }
     // Soil mass is fixed, so every soil envelope is applicable even when litter
     // withdrawal/capacity support is not. Validate them before any soft return.
-    let raw_litter_mass = wraw + iraw;
+    // Canonical M is evolved directly from the physical mass rate; cache sums do
+    // not re-enter the persistent coordinate after migration.
+    let raw_litter_mass = certified_capacity.unwrap_or(m + h * mdot);
     let soil_bounds = s
         .soil
         .iter()
@@ -1458,9 +3551,6 @@ fn elementary(
     }
     if ice > 0.0 && ei > 0.0 && iraw <= 0.0 {
         return Err(TrialFailure::WithdrawalSupportLimited(Phase::Ice));
-    }
-    if raw_litter_mass > cap {
-        return Err(TrialFailure::CapacityLimited);
     }
     // V010 withdrawal support can produce a negative raw phase mass; that is not
     // an admissible litter candidate and must retain its soft withdrawal outcome.
@@ -1493,7 +3583,10 @@ fn elementary(
             ));
         }
     }
-    let (ntl, nw, ni) = litter_inverse(hn, wraw, iraw, p)?;
+    if certified_capacity.is_none() && raw_litter_mass > cap {
+        return Err(TrialFailure::CapacityLimited);
+    }
+    let (ntl, nw, ni) = litter_inverse(hn, raw_litter_mass, 0.0, p)?;
     let mut soil = Vec::with_capacity(s.soil.len());
     let mut soil_melt = Vec::with_capacity(s.soil.len());
     let mut soil_freeze = Vec::with_capacity(s.soil.len());
@@ -1512,6 +3605,7 @@ fn elementary(
     let ledger = NativeGroundLedger {
         liquid_in: (-el * h).max(0.0),
         liquid_out: (el * h).max(0.0),
+        rain_mass_in: h * rain_mass_rate,
         ice_in: (-ei * h).max(0.0),
         ice_out: (ei * h).max(0.0),
         melt: (nw - wraw).max(0.0),
@@ -1520,8 +3614,11 @@ fn elementary(
         vapor_energy_out: (el * h * hv_l).max(0.0) + (ei * h * hv_i).max(0.0),
         liquid_energy_in: (-el * h * hv_l).max(0.0),
         liquid_energy_out: (el * h * hv_l).max(0.0),
+        rain_energy_in: h * rain_energy_rate,
         ice_energy_in: (-ei * h * hv_i).max(0.0),
         ice_energy_out: (ei * h * hv_i).max(0.0),
+        drain_mass_out: h * drain_rate,
+        drain_energy_out: h * drain_energy_rate,
     };
     let rec = NativeGroundReceipt {
         q_sw: qsw * h,
@@ -1536,11 +3633,18 @@ fn elementary(
         soil_melt,
         soil_freeze,
         ledger,
+        capacity_contacts: Vec::new(),
         accepted_steps: 1,
     };
     Ok((
         NativeGroundState {
             litter: NativeGroundLitter {
+                total_water: mass(raw_litter_mass)?,
+                capacity_state: if raw_litter_mass == cap {
+                    NativeGroundCapacityState::CapacityActive
+                } else {
+                    NativeGroundCapacityState::Free
+                },
                 liquid: mass(nw)?,
                 ice: mass(ni)?,
                 enthalpy: energy(hn)?,
@@ -1561,6 +3665,7 @@ fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
     }
     a.ledger.liquid_in += b.ledger.liquid_in;
     a.ledger.liquid_out += b.ledger.liquid_out;
+    a.ledger.rain_mass_in += b.ledger.rain_mass_in;
     a.ledger.ice_in += b.ledger.ice_in;
     a.ledger.ice_out += b.ledger.ice_out;
     a.ledger.melt += b.ledger.melt;
@@ -1569,8 +3674,11 @@ fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
     a.ledger.vapor_energy_out += b.ledger.vapor_energy_out;
     a.ledger.liquid_energy_in += b.ledger.liquid_energy_in;
     a.ledger.liquid_energy_out += b.ledger.liquid_energy_out;
+    a.ledger.rain_energy_in += b.ledger.rain_energy_in;
     a.ledger.ice_energy_in += b.ledger.ice_energy_in;
     a.ledger.ice_energy_out += b.ledger.ice_energy_out;
+    a.ledger.drain_mass_out += b.ledger.drain_mass_out;
+    a.ledger.drain_energy_out += b.ledger.drain_energy_out;
     a.top_litter_debit += b.top_litter_debit;
     a.top_soil_credit += b.top_soil_credit;
     for (i, x) in b.internal_owner_debits.iter().enumerate() {
@@ -1586,28 +3694,403 @@ fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
         a.soil_freeze[i] += x;
     }
     a.accepted_steps += b.accepted_steps;
+    a.capacity_contacts
+        .extend(b.capacity_contacts.iter().cloned());
 }
+#[cfg(test)]
 fn trial(
     s: &NativeGroundState,
     p: &NativeGroundParameters,
     b: &NativeGroundBoundary,
     f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
     h: f64,
 ) -> TrialOutcome {
-    match elementary(s, p, b, f, h) {
-        Ok((state, receipt)) => TrialOutcome::Complete(state, Box::new(receipt)),
-        Err(TrialFailure::WithdrawalSupportLimited(phase)) => {
-            TrialOutcome::WithdrawalSupportLimited(phase)
-        }
-        Err(TrialFailure::ThermalSupportLimited(owner, boundary)) => {
-            TrialOutcome::ThermalSupportLimited(owner, boundary)
-        }
-        Err(TrialFailure::CapacityLimited) => {
-            TrialOutcome::BoundaryLimited(NativeGroundEventKey::LitterCapacity)
-        }
-        Err(TrialFailure::Guard(error)) => TrialOutcome::GuardFailure(error),
+    trial_with_trace(s, p, b, f, rain, h, true)
+}
+
+fn trial_with_trace(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    h: f64,
+    record_trace: bool,
+) -> TrialOutcome {
+    match event_resolved_elementary_with_trace(s, p, b, f, rain, h, record_trace) {
+        Ok(result) => TrialOutcome::Complete(Box::new(result)),
+        Err(EventFailure {
+            failure: TrialFailure::WithdrawalSupportLimited(phase),
+            journal,
+            prefix_pieces,
+        }) => TrialOutcome::WithdrawalSupportLimited(phase, journal, prefix_pieces),
+        Err(EventFailure {
+            failure: TrialFailure::ThermalSupportLimited(owner, boundary),
+            journal,
+            prefix_pieces,
+        }) => TrialOutcome::ThermalSupportLimited(owner, boundary, journal, prefix_pieces),
+        Err(EventFailure {
+            failure: TrialFailure::CapacityLimited,
+            journal,
+            prefix_pieces,
+        }) => TrialOutcome::BoundaryLimited(
+            NativeGroundEventKey::LitterCapacity,
+            journal,
+            prefix_pieces,
+        ),
+        Err(EventFailure {
+            failure: TrialFailure::NumericalSupportLimited,
+            journal,
+            prefix_pieces,
+        }) => TrialOutcome::NumericalSupportLimited(journal, prefix_pieces),
+        Err(EventFailure {
+            failure: TrialFailure::Guard(error),
+            journal,
+            prefix_pieces,
+        }) => TrialOutcome::GuardFailure(error, journal, prefix_pieces),
     }
 }
+
+// The v10 capacity map is deliberately a wrapper around the one canonical
+// Euler operator above: it only partitions its time support at an admitted
+// capacity root.  It is not a second constitutive or drain implementation.
+#[allow(clippy::float_cmp)] // Exact represented B is the contracted state boundary.
+#[allow(clippy::too_many_lines)] // Both contracted roots must retain their operand certificates locally.
+#[cfg(test)]
+fn event_resolved_elementary(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    h: f64,
+) -> Result<TrialResult, EventFailure> {
+    event_resolved_elementary_with_trace(s, p, b, f, rain, h, true)
+}
+
+fn event_resolved_elementary_with_trace(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    h: f64,
+    record_trace: bool,
+) -> Result<TrialResult, EventFailure> {
+    let mut piece_count = 0_u8;
+    event_resolved_piece(s, p, b, f, rain, h, &mut piece_count, record_trace)
+}
+
+/// Commits exactly one already-selected positive Euler support.  Selection must
+/// precede this guard: an interior capacity/H0 root may be below the fresh CFL
+/// even when the caller's remaining proposal is not.
+fn integrate_selected_event_piece(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    rates: StageRates,
+    dt: f64,
+    piece_count: &mut u8,
+    record_trace: bool,
+) -> Result<TrialResult, EventFailure> {
+    integrate_selected_event_piece_capacity(s, p, rates, dt, piece_count, None, record_trace)
+}
+
+fn integrate_selected_event_piece_capacity(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    rates: StageRates,
+    dt: f64,
+    piece_count: &mut u8,
+    certified_capacity: Option<f64>,
+    record_trace: bool,
+) -> Result<TrialResult, EventFailure> {
+    if !(dt.is_finite() && dt > 0.0) || dt > cfl_limit(s, p)? {
+        return Err(TrialFailure::NumericalSupportLimited.into());
+    }
+    #[cfg(test)]
+    if TEST_REFRESHED_CFL_FAILURE.with(|flag| flag.replace(false)) {
+        return Err(TrialFailure::NumericalSupportLimited.into());
+    }
+    *piece_count = piece_count.saturating_add(1);
+    if *piece_count > 64 {
+        return Err(TrialFailure::NumericalSupportLimited.into());
+    }
+    let (state, receipt) = elementary_with_rates_capacity(s, p, dt, rates, certified_capacity)?;
+    // Check each transient accepted support before its diagnostic state can be
+    // discarded in trace-off operation.
+    closure(s, &state, p, &receipt)?;
+    let pieces = if record_trace {
+        vec![NativeGroundStepTrace {
+            start_time_s: 0.0,
+            dt_s: dt,
+            event_keys: Vec::new(),
+            event_time_s: None,
+            capacity_contact: None,
+            pre: s.clone(),
+            post: state.clone(),
+            receipt: receipt.clone(),
+        }]
+    } else {
+        Vec::new()
+    };
+    Ok(TrialResult {
+        state,
+        receipt,
+        journal: vec![PieceJournal {
+            start_time_s: 0.0,
+            dt_s: dt,
+            ..PieceJournal::default()
+        }],
+        pieces,
+    })
+}
+
+#[allow(clippy::too_many_lines)] // Both certified roots and their shared piece budget are one map.
+#[allow(clippy::too_many_arguments)] // The event map requires all physical inputs plus journal policy.
+#[allow(clippy::float_cmp)] // Endpoint membership is binary64-contractual.
+fn event_resolved_piece(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    h: f64,
+    piece_count: &mut u8,
+    record_trace: bool,
+) -> Result<TrialResult, EventFailure> {
+    // V10 is restricted to received-capacity work; public rain-free evolution
+    // retains the established elementary path and its prior classifications.
+    if rain.is_none() {
+        let (state, receipt) = elementary(s, p, b, f, rain, h)?;
+        closure(s, &state, p, &receipt)?;
+        let pieces = if record_trace {
+            vec![NativeGroundStepTrace {
+                start_time_s: 0.0,
+                dt_s: h,
+                event_keys: Vec::new(),
+                event_time_s: None,
+                capacity_contact: None,
+                pre: s.clone(),
+                post: state.clone(),
+                receipt: receipt.clone(),
+            }]
+        } else {
+            Vec::new()
+        };
+        return Ok(TrialResult {
+            state,
+            receipt,
+            journal: vec![PieceJournal {
+                start_time_s: 0.0,
+                dt_s: h,
+                ..PieceJournal::default()
+            }],
+            pieces,
+        });
+    }
+    let rates = stage_rates(s, p, b, f, rain)?;
+    // The active enthalpy boundary has the same status as capacity: one Euler
+    // stage is split at its certified root, then the exact H=0 state owns the
+    // remainder.  No cold endpoint is admitted in lieu of that event.
+    if s.litter.capacity_state == NativeGroundCapacityState::CapacityActive
+        && rates.a > 0.0
+        && s.litter.enthalpy.as_j_m2() > 0.0
+    {
+        {
+            let h0 = s.litter.enthalpy.as_j_m2();
+            let c = rates.hdot;
+            if c < 0.0 {
+                let q = -c;
+                let t_l = next_down_nonnegative(next_down_nonnegative(h0) / q);
+                let t_u = next_up_nonnegative(next_up_nonnegative(h0) / q);
+                if t_l > h {
+                    return integrate_selected_event_piece(
+                        s,
+                        p,
+                        rates,
+                        h,
+                        piece_count,
+                        record_trace,
+                    );
+                }
+                let tau = if t_u < h { h0 / q } else { h };
+                let product = tau * c;
+                let residual = h0 + product;
+                let scale = next_up_nonnegative(h0.abs() + product.abs());
+                let certificate =
+                    event_root_certificate(scale, c, f64::from_bits(1), f64::from_bits(1));
+                if !(tau.is_finite() && tau > 0.0 && residual.is_finite())
+                    || residual.abs() > certificate
+                {
+                    return Err(TrialFailure::NumericalSupportLimited.into());
+                }
+                let cap = 1000.0 * 0.12 * p.litter_depth_m;
+                let mut root = integrate_selected_event_piece_capacity(
+                    s,
+                    p,
+                    rates,
+                    tau,
+                    piece_count,
+                    Some(cap),
+                    record_trace,
+                )?;
+                let (temperature, liquid, ice) = litter_inverse(0.0, cap, 0.0, p)?;
+                root.state.litter = NativeGroundLitter {
+                    total_water: mass(cap)?,
+                    capacity_state: NativeGroundCapacityState::CapacityActive,
+                    liquid: mass(liquid)?,
+                    ice: mass(ice)?,
+                    enthalpy: energy(0.0)?,
+                    temperature: temp(temperature)?,
+                };
+                observe_piece_event(&mut root, NativeGroundEventKey::LitterFreezeTransition, tau)?;
+                if tau == h {
+                    return Ok(root);
+                }
+                let mut tail = event_resolved_piece(
+                    &root.state,
+                    p,
+                    b,
+                    f,
+                    rain,
+                    h - tau,
+                    piece_count,
+                    record_trace,
+                )
+                .map_err(|failure| {
+                    failure.prepend(root.pieces.clone(), root.journal.clone(), tau)
+                })?;
+                shift_journal(&mut tail.journal, tau);
+                for piece in &mut tail.pieces {
+                    piece.start_time_s += tau;
+                    if let Some(time) = piece.event_time_s {
+                        piece.event_time_s = Some(time + tau);
+                    }
+                    if let Some(contact) = &mut piece.capacity_contact {
+                        contact.time_s += tau;
+                    }
+                }
+                add(&mut root.receipt, &tail.receipt);
+                root.pieces.extend(tail.pieces);
+                root.journal.extend(tail.journal);
+                root.state = tail.state;
+                return Ok(root);
+            }
+        }
+    }
+    if s.litter.capacity_state != NativeGroundCapacityState::Free || h <= 0.0 {
+        return integrate_selected_event_piece(s, p, rates, h, piece_count, record_trace);
+    }
+    let m = s.litter.total_water.as_kg_m2();
+    let cap = 1000.0 * 0.12 * p.litter_depth_m;
+    let g0 = cap - m;
+    if !(cap.is_finite() && g0.is_finite() && g0 > 0.0) {
+        return integrate_selected_event_piece(s, p, rates, h, piece_count, record_trace);
+    }
+    let a = rates.a;
+    if !(a.is_finite() && a > 0.0) {
+        return integrate_selected_event_piece(s, p, rates, h, piece_count, record_trace);
+    }
+    let g_l = next_down_nonnegative(g0);
+    let g_u = next_up_nonnegative(g0);
+    let t_l = next_down_nonnegative(g_l / a);
+    let t_u = next_up_nonnegative(g_u / a);
+    if t_l > h {
+        let m_new = m + h * a;
+        if m_new > cap {
+            return Err(TrialFailure::NumericalSupportLimited.into());
+        }
+        let mut ordinary =
+            integrate_selected_event_piece(s, p, rates, h, piece_count, record_trace)?;
+        if ordinary.state.litter.total_water.as_kg_m2() == cap {
+            let residual = (cap - m) - h * a;
+            let scale =
+                next_up_nonnegative(next_up_nonnegative(cap.abs() + m.abs()) + (h * a).abs());
+            let certificate =
+                event_root_certificate(scale, a, f64::from_bits(1), f64::from_bits(1));
+            if !(residual.is_finite() && residual.abs() <= certificate) {
+                return Err(TrialFailure::NumericalSupportLimited.into());
+            }
+            observe_capacity_contact(
+                &mut ordinary,
+                NativeGroundCapacityContact {
+                    time_s: h,
+                    bracket_lower_s: t_l,
+                    bracket_upper_s: t_u,
+                    residual_kg_m2: residual,
+                    certificate_kg_m2: certificate,
+                    capacity_kg_m2: cap,
+                    initial_mass_kg_m2: m,
+                    rate_kg_m2_s: a,
+                    support_s: h,
+                },
+            )?;
+        }
+        return Ok(ordinary);
+    }
+    let tau = if t_u < h { g0 / a } else { h };
+    if !(tau.is_finite() && tau > 0.0) {
+        return Err(TrialFailure::NumericalSupportLimited.into());
+    }
+    let p_mass = tau * a;
+    let residual = (cap - m) - p_mass;
+    let scale = next_up_nonnegative(next_up_nonnegative(cap.abs() + m.abs()) + p_mass.abs());
+    let certificate = event_root_certificate(scale, a, f64::from_bits(1), f64::from_bits(1));
+    if !residual.is_finite() || residual.abs() > certificate {
+        return Err(TrialFailure::NumericalSupportLimited.into());
+    }
+    let mut root = integrate_selected_event_piece_capacity(
+        s,
+        p,
+        rates,
+        tau,
+        piece_count,
+        Some(cap),
+        record_trace,
+    )?;
+    let h_root = root.state.litter.enthalpy.as_j_m2();
+    let (temperature, liquid, ice) = litter_inverse(h_root, cap, 0.0, p)?;
+    root.state.litter = NativeGroundLitter {
+        total_water: mass(cap)?,
+        capacity_state: NativeGroundCapacityState::CapacityActive,
+        liquid: mass(liquid)?,
+        ice: mass(ice)?,
+        enthalpy: energy(h_root)?,
+        temperature: temp(temperature)?,
+    };
+    observe_piece_event(&mut root, NativeGroundEventKey::LitterCapacity, tau)?;
+    if tau == h {
+        return Ok(root);
+    }
+    let mut tail = event_resolved_piece(
+        &root.state,
+        p,
+        b,
+        f,
+        rain,
+        h - tau,
+        piece_count,
+        record_trace,
+    )
+    .map_err(|failure| failure.prepend(root.pieces.clone(), root.journal.clone(), tau))?;
+    shift_journal(&mut tail.journal, tau);
+    for piece in &mut tail.pieces {
+        piece.start_time_s += tau;
+        if let Some(time) = piece.event_time_s {
+            piece.event_time_s = Some(time + tau);
+        }
+        if let Some(contact) = &mut piece.capacity_contact {
+            contact.time_s += tau;
+        }
+    }
+    add(&mut root.receipt, &tail.receipt);
+    root.pieces.extend(tail.pieces);
+    root.journal.extend(tail.journal);
+    root.state = tail.state;
+    Ok(root)
+}
+
 fn event_priority(key: &NativeGroundEventKey) -> (u8, usize, u8) {
     match *key {
         NativeGroundEventKey::LitterFreezeTransition => (0, 0, 0),
@@ -1629,8 +4112,8 @@ fn event_keys(
     p: &NativeGroundParameters,
 ) -> Vec<NativeGroundEventKey> {
     let mut keys = Vec::new();
-    let m0 = pre.litter.liquid.as_kg_m2() + pre.litter.ice.as_kg_m2();
-    let m1 = post.litter.liquid.as_kg_m2() + post.litter.ice.as_kg_m2();
+    let m0 = pre.litter.total_water.as_kg_m2();
+    let m1 = post.litter.total_water.as_kg_m2();
     if m0 > 0.0 && m1 > 0.0 {
         if crosses(
             pre.litter.enthalpy.as_j_m2(),
@@ -1673,92 +4156,433 @@ fn event_keys(
     }
     keys
 }
+
+fn shift_pieces(pieces: &mut [NativeGroundStepTrace], offset_s: f64) {
+    for piece in pieces {
+        piece.start_time_s += offset_s;
+        if let Some(time_s) = piece.event_time_s {
+            piece.event_time_s = Some(time_s + offset_s);
+        }
+        if let Some(contact) = &mut piece.capacity_contact {
+            contact.time_s += offset_s;
+        }
+    }
+}
+fn shift_journal(pieces: &mut [PieceJournal], offset_s: f64) {
+    for piece in pieces {
+        piece.start_time_s += offset_s;
+        if let Some(time) = piece.event_time_s {
+            piece.event_time_s = Some(time + offset_s);
+        }
+        if let Some(contact) = &mut piece.capacity_contact {
+            contact.time_s += offset_s;
+        }
+    }
+}
+fn journal_duration(pieces: &[PieceJournal]) -> f64 {
+    pieces
+        .iter()
+        .map(|piece| piece.start_time_s + piece.dt_s)
+        .fold(0.0, f64::max)
+}
+fn journal_event_keys(pieces: &[PieceJournal]) -> Vec<NativeGroundEventKey> {
+    pieces
+        .iter()
+        .flat_map(|piece| piece.event_keys.iter().copied())
+        .collect()
+}
+fn fine_journal_has_events(value: &FineTrial) -> bool {
+    value
+        .half
+        .journal
+        .iter()
+        .chain(value.end.journal.iter())
+        .any(|piece| !piece.event_keys.is_empty())
+}
+
+#[allow(clippy::float_cmp)] // Journal endpoint identity is represented-time identity, not a tolerance decision.
+fn unresolved_endpoint_events(
+    pre: &NativeGroundState,
+    post: &NativeGroundState,
+    p: &NativeGroundParameters,
+    pieces: &[PieceJournal],
+) -> Vec<NativeGroundEventKey> {
+    let endpoint_s = journal_duration(pieces);
+    event_keys(pre, post, p)
+        .into_iter()
+        .filter(|key| {
+            // A journaled root suppresses only its own represented endpoint;
+            // the same key may recur at a later endpoint in this fine chain.
+            !pieces.iter().any(|piece| {
+                // Capacity is a one-way Free -> Active transition; any
+                // resolved capacity root in this map owns that occurrence.
+                (*key == NativeGroundEventKey::LitterCapacity
+                    && (piece.event_keys.contains(key) || piece.capacity_contact.is_some()))
+                    || (piece.event_keys.contains(key) && piece.event_time_s == Some(endpoint_s))
+            })
+        })
+        .collect()
+}
+#[cfg(test)]
 fn fine_probe(
     s: &NativeGroundState,
     p: &NativeGroundParameters,
     b: &NativeGroundBoundary,
     f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
     h: f64,
 ) -> Result<FineOutcome, NativeGroundError> {
-    let (half, first) = match trial(s, p, b, f, h * 0.5) {
-        TrialOutcome::Complete(state, receipt) => (state, *receipt),
-        TrialOutcome::WithdrawalSupportLimited(phase) => {
-            return Ok(FineOutcome::WithdrawalSupportLimited(phase));
-        }
-        TrialOutcome::ThermalSupportLimited(owner, boundary) => {
-            return Ok(FineOutcome::ThermalSupportLimited(owner, boundary));
-        }
-        TrialOutcome::BoundaryLimited(key) => {
-            return Ok(FineOutcome::BoundaryLimited {
-                key,
-                valid_prefix_s: 0.0,
+    fine_probe_with_trace(s, p, b, f, rain, h, true)
+}
+#[allow(clippy::too_many_lines)] // Fine halves and their failure-prefix chronology are one transaction.
+#[allow(clippy::unnecessary_wraps)] // The caller's uniform typed probe interface reserves fallible admission.
+fn fine_probe_with_trace(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    h: f64,
+    record_trace: bool,
+) -> Result<FineOutcome, NativeGroundError> {
+    let half = match trial_with_trace(s, p, b, f, rain, h * 0.5, record_trace) {
+        TrialOutcome::Complete(result) => result,
+        TrialOutcome::WithdrawalSupportLimited(phase, journal, prefix_pieces) => {
+            return Ok(FineOutcome::WithdrawalSupportLimited {
+                phase,
+                valid_prefix_s: journal_duration(&journal),
+                prefix_events: journal_event_keys(&journal),
+                prefix_pieces,
             });
         }
-        TrialOutcome::GuardFailure(error) => return Err(error),
-    };
-    let (end, second) = match trial(&half, p, b, f, h * 0.5) {
-        TrialOutcome::Complete(state, receipt) => (state, *receipt),
-        TrialOutcome::WithdrawalSupportLimited(phase) => {
-            return Ok(FineOutcome::WithdrawalSupportLimited(phase));
-        }
-        TrialOutcome::ThermalSupportLimited(owner, boundary) => {
-            return Ok(FineOutcome::ThermalSupportLimited(owner, boundary));
-        }
-        TrialOutcome::BoundaryLimited(key) => {
-            return Ok(FineOutcome::BoundaryLimited {
-                key,
-                valid_prefix_s: h * 0.5,
+        TrialOutcome::ThermalSupportLimited(owner, boundary, journal, prefix_pieces) => {
+            return Ok(FineOutcome::ThermalSupportLimited {
+                owner,
+                boundary,
+                valid_prefix_s: journal_duration(&journal),
+                prefix_events: journal_event_keys(&journal),
+                prefix_pieces,
             });
         }
-        TrialOutcome::GuardFailure(error) => return Err(error),
+        TrialOutcome::BoundaryLimited(key, journal, prefix_pieces) => {
+            return Ok(FineOutcome::BoundaryLimited {
+                key,
+                valid_prefix_s: journal_duration(&journal),
+                prefix_events: journal_event_keys(&journal),
+                prefix_pieces,
+            });
+        }
+        TrialOutcome::NumericalSupportLimited(journal, prefix_pieces) => {
+            return Ok(FineOutcome::NumericalSupportLimited {
+                valid_prefix_s: journal_duration(&journal),
+                prefix_events: journal_event_keys(&journal),
+                prefix_pieces,
+            });
+        }
+        TrialOutcome::GuardFailure(error, journal, prefix_pieces) => {
+            return Ok(FineOutcome::GuardFailure {
+                error,
+                valid_prefix_s: journal_duration(&journal),
+                prefix_events: journal_event_keys(&journal),
+                prefix_pieces,
+            });
+        }
     };
-    let mut events = event_keys(s, &half, p);
-    events.extend(event_keys(&half, &end, p));
+    #[cfg(test)]
+    if TEST_LATE_FINE_NUMERICAL_FAILURE.with(|flag| flag.replace(false)) {
+        return Ok(FineOutcome::NumericalSupportLimited {
+            valid_prefix_s: h * 0.5,
+            prefix_events: journal_event_keys(&half.journal),
+            prefix_pieces: half.pieces.clone(),
+        });
+    }
+    let end = match trial_with_trace(&half.state, p, b, f, rain, h * 0.5, record_trace) {
+        TrialOutcome::Complete(result) => result,
+        TrialOutcome::WithdrawalSupportLimited(phase, mut journal, prefix_pieces) => {
+            let mut prefix = half.pieces.clone();
+            shift_journal(&mut journal, h * 0.5);
+            let mut prefix_journal = half.journal.clone();
+            prefix_journal.extend(journal);
+            let mut later = prefix_pieces;
+            shift_pieces(&mut later, h * 0.5);
+            prefix.extend(later);
+            return Ok(FineOutcome::WithdrawalSupportLimited {
+                phase,
+                valid_prefix_s: journal_duration(&prefix_journal),
+                prefix_events: journal_event_keys(&prefix_journal),
+                prefix_pieces: prefix,
+            });
+        }
+        TrialOutcome::ThermalSupportLimited(owner, boundary, mut journal, prefix_pieces) => {
+            let mut prefix = half.pieces.clone();
+            shift_journal(&mut journal, h * 0.5);
+            let mut prefix_journal = half.journal.clone();
+            prefix_journal.extend(journal);
+            let mut later = prefix_pieces;
+            shift_pieces(&mut later, h * 0.5);
+            prefix.extend(later);
+            return Ok(FineOutcome::ThermalSupportLimited {
+                owner,
+                boundary,
+                valid_prefix_s: journal_duration(&prefix_journal),
+                prefix_events: journal_event_keys(&prefix_journal),
+                prefix_pieces: prefix,
+            });
+        }
+        TrialOutcome::BoundaryLimited(key, mut journal, prefix_pieces) => {
+            let mut prefix = half.pieces.clone();
+            shift_journal(&mut journal, h * 0.5);
+            let mut prefix_journal = half.journal.clone();
+            prefix_journal.extend(journal);
+            let mut later = prefix_pieces;
+            shift_pieces(&mut later, h * 0.5);
+            prefix.extend(later);
+            return Ok(FineOutcome::BoundaryLimited {
+                key,
+                valid_prefix_s: journal_duration(&prefix_journal),
+                prefix_events: journal_event_keys(&prefix_journal),
+                prefix_pieces: prefix,
+            });
+        }
+        TrialOutcome::NumericalSupportLimited(mut journal, prefix_pieces) => {
+            let mut prefix = half.pieces.clone();
+            shift_journal(&mut journal, h * 0.5);
+            let mut prefix_journal = half.journal.clone();
+            prefix_journal.extend(journal);
+            let mut later = prefix_pieces;
+            shift_pieces(&mut later, h * 0.5);
+            prefix.extend(later);
+            return Ok(FineOutcome::NumericalSupportLimited {
+                valid_prefix_s: journal_duration(&prefix_journal),
+                prefix_events: journal_event_keys(&prefix_journal),
+                prefix_pieces: prefix,
+            });
+        }
+        TrialOutcome::GuardFailure(error, mut journal, prefix_pieces) => {
+            let mut prefix = half.pieces.clone();
+            shift_journal(&mut journal, h * 0.5);
+            let mut prefix_journal = half.journal.clone();
+            prefix_journal.extend(journal);
+            let mut later = prefix_pieces;
+            shift_pieces(&mut later, h * 0.5);
+            prefix.extend(later);
+            return Ok(FineOutcome::GuardFailure {
+                error,
+                valid_prefix_s: journal_duration(&prefix_journal),
+                prefix_events: journal_event_keys(&prefix_journal),
+                prefix_pieces: prefix,
+            });
+        }
+    };
+    let mut half = half;
+    let mut end = end;
+    let first_events = unresolved_endpoint_events(s, &half.state, p, &half.journal);
+    let second_events = unresolved_endpoint_events(&half.state, &end.state, p, &end.journal);
+    let mut events = first_events.clone();
+    events.extend(second_events.clone());
     events.sort_by_key(event_priority);
-    events.dedup();
+    // Ordinary caloric events are selected by the outer fine/localization
+    // controller, rather than recreated from an elementary endpoint.  Record
+    // them on the actual accepted half-piece; internal capacity/H0 roots have
+    // already recorded their own piece-local observation.
+    if !first_events.is_empty() {
+        if let Some(piece) = half.journal.last_mut() {
+            piece.event_keys.extend(first_events.clone());
+            piece.event_time_s = Some(h * 0.5);
+        }
+        if let Some(piece) = half.pieces.last_mut() {
+            piece.event_keys.extend(first_events);
+            piece.event_time_s = Some(h * 0.5);
+        }
+    }
+    if !second_events.is_empty() {
+        if let Some(piece) = end.journal.last_mut() {
+            piece.event_keys.extend(second_events.clone());
+            piece.event_time_s = Some(h * 0.5);
+        }
+        if let Some(piece) = end.pieces.last_mut() {
+            piece.event_keys.extend(second_events);
+            piece.event_time_s = Some(h * 0.5);
+        }
+    }
     Ok(FineOutcome::Complete(Box::new(FineTrial {
         half,
         end,
-        first,
-        second,
         events,
     })))
 }
+#[cfg(test)]
 fn localize_boundary(
     s: &NativeGroundState,
     p: &NativeGroundParameters,
     b: &NativeGroundBoundary,
     f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
     upper: f64,
 ) -> Result<Localized, NativeGroundError> {
+    localize_boundary_with_trace(s, p, b, f, rain, upper, true)
+}
+#[allow(clippy::too_many_lines)]
+fn localize_boundary_with_trace(
+    s: &NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    upper: f64,
+    record_trace: bool,
+) -> Result<Localized, NativeGroundError> {
+    // Both late physical and numerical outcomes retain one prefix shape.
     let mut lo = 0.0;
     let mut hi = upper;
     // A valid prefix from the original trajectory is only an optimization hint:
     // re-evaluate the complete fine pair there before treating it as a bracket.
-    if let FineOutcome::BoundaryLimited { valid_prefix_s, .. } = fine_probe(s, p, b, f, upper)? {
-        if valid_prefix_s > 0.0 {
-            if let FineOutcome::Complete(prefix) = fine_probe(s, p, b, f, valid_prefix_s)? {
-                if prefix.events.is_empty() {
-                    lo = valid_prefix_s;
+    #[allow(clippy::collapsible_match)]
+    match fine_probe_with_trace(s, p, b, f, rain, upper, record_trace)? {
+        FineOutcome::BoundaryLimited {
+            valid_prefix_s,
+            prefix_events,
+            prefix_pieces,
+            ..
+        }
+        | FineOutcome::NumericalSupportLimited {
+            valid_prefix_s,
+            prefix_events,
+            prefix_pieces,
+            ..
+        }
+        | FineOutcome::WithdrawalSupportLimited {
+            valid_prefix_s,
+            prefix_events,
+            prefix_pieces,
+            ..
+        }
+        | FineOutcome::ThermalSupportLimited {
+            valid_prefix_s,
+            prefix_events,
+            prefix_pieces,
+            ..
+        }
+        | FineOutcome::GuardFailure {
+            valid_prefix_s,
+            prefix_events,
+            prefix_pieces,
+            ..
+        } => {
+            // The prefix is retained for the outer localization transaction;
+            // it is intentionally not published unless the final fine replay
+            // is accepted.
+            if valid_prefix_s > 0.0 {
+                if let FineOutcome::Complete(prefix) =
+                    fine_probe_with_trace(s, p, b, f, rain, valid_prefix_s, record_trace)?
+                {
+                    if fine_journal_has_events(&prefix) {
+                        return Ok(Localized::Complete(valid_prefix_s, prefix));
+                    }
+                    if prefix.events.is_empty() {
+                        lo = valid_prefix_s;
+                    }
                 }
             }
+            let _ = (prefix_events, prefix_pieces);
         }
+        FineOutcome::Complete(_) => {}
     }
     for _ in 0..64 {
         if hi - lo <= 1e-6 {
             break;
         }
         let mid = (lo + hi) * 0.5;
-        match fine_probe(s, p, b, f, mid)? {
-            FineOutcome::Complete(value) if value.events.is_empty() => lo = mid,
+        match fine_probe_with_trace(s, p, b, f, rain, mid, record_trace)? {
+            FineOutcome::Complete(value)
+                if value.events.is_empty() && !fine_journal_has_events(&value) =>
+            {
+                lo = mid;
+            }
             FineOutcome::Complete(_) | FineOutcome::BoundaryLimited { .. } => hi = mid,
-            FineOutcome::WithdrawalSupportLimited(phase) => {
+            FineOutcome::WithdrawalSupportLimited {
+                phase,
+                valid_prefix_s,
+                prefix_events,
+                prefix_pieces,
+            } => {
+                if valid_prefix_s > 0.0 && !prefix_events.is_empty() {
+                    if let FineOutcome::Complete(prefix) =
+                        fine_probe_with_trace(s, p, b, f, rain, valid_prefix_s, record_trace)?
+                    {
+                        if fine_journal_has_events(&prefix) {
+                            return Ok(Localized::Complete(valid_prefix_s, prefix));
+                        }
+                    }
+                }
+                let _ = prefix_pieces;
                 let _ = phase;
                 return Ok(Localized::WithdrawalSupportLimited);
             }
-            FineOutcome::ThermalSupportLimited(owner, boundary) => {
+            FineOutcome::ThermalSupportLimited {
+                owner,
+                boundary,
+                valid_prefix_s,
+                prefix_events,
+                prefix_pieces,
+            } => {
+                if valid_prefix_s > 0.0 && !prefix_events.is_empty() {
+                    if let FineOutcome::Complete(prefix) =
+                        fine_probe_with_trace(s, p, b, f, rain, valid_prefix_s, record_trace)?
+                    {
+                        if fine_journal_has_events(&prefix) {
+                            return Ok(Localized::Complete(valid_prefix_s, prefix));
+                        }
+                    }
+                }
+                let _ = prefix_pieces;
                 let _ = (owner, boundary);
                 return Ok(Localized::ThermalSupportLimited);
+            }
+            FineOutcome::NumericalSupportLimited {
+                valid_prefix_s,
+                prefix_events,
+                prefix_pieces,
+            } => {
+                if valid_prefix_s > 0.0 && !prefix_events.is_empty() {
+                    if let FineOutcome::Complete(prefix) =
+                        fine_probe_with_trace(s, p, b, f, rain, valid_prefix_s, record_trace)?
+                    {
+                        if fine_journal_has_events(&prefix) {
+                            return Ok(Localized::Complete(valid_prefix_s, prefix));
+                        }
+                    }
+                }
+                let _ = prefix_pieces;
+                return Ok(Localized::NumericalSupportLimited);
+            }
+            FineOutcome::GuardFailure {
+                error,
+                valid_prefix_s,
+                prefix_events,
+                prefix_pieces,
+            } => {
+                if valid_prefix_s > 0.0
+                    && (!prefix_events.is_empty()
+                        || prefix_pieces
+                            .iter()
+                            .any(|piece| !piece.event_keys.is_empty()))
+                {
+                    if let FineOutcome::Complete(prefix) =
+                        fine_probe_with_trace(s, p, b, f, rain, valid_prefix_s, record_trace)?
+                    {
+                        let journaled_event = prefix
+                            .half
+                            .journal
+                            .iter()
+                            .chain(prefix.end.journal.iter())
+                            .any(|piece| !piece.event_keys.is_empty());
+                        if journaled_event {
+                            return Ok(Localized::Complete(valid_prefix_s, prefix));
+                        }
+                    }
+                }
+                return Err(error);
             }
         }
     }
@@ -1767,8 +4591,10 @@ fn localize_boundary(
     }
     // Commit the admissible crossed endpoint, never a pre-event lower endpoint
     // mislabeled as a physical event. No invalid raw state is inverted here.
-    match fine_probe(s, p, b, f, hi)? {
-        FineOutcome::Complete(value) if !value.events.is_empty() => {
+    match fine_probe_with_trace(s, p, b, f, rain, hi, record_trace)? {
+        FineOutcome::Complete(value)
+            if !value.events.is_empty() || fine_journal_has_events(&value) =>
+        {
             Ok(Localized::Complete(hi, value))
         }
         FineOutcome::BoundaryLimited {
@@ -1777,11 +4603,15 @@ fn localize_boundary(
         } => Err(NativeGroundError::Unsupported(
             "receiverless capacity overflow",
         )),
+        FineOutcome::NumericalSupportLimited { .. } => Ok(Localized::NumericalSupportLimited),
         _ => Err(NativeGroundError::Numerical("no admissible event endpoint")),
     }
 }
 #[allow(clippy::too_many_lines)] // Conservation reconstruction is intentionally one auditable sequence.
-fn closure(
+/// Crate-local receipt validator reused by Direct's daily custody boundary.
+/// It retains the canonical uncancelled M/W/I/H reconstruction; callers do
+/// not recreate endpoint or rate-derived arithmetic.
+pub(crate) fn closure(
     pre: &NativeGroundState,
     post: &NativeGroundState,
     p: &NativeGroundParameters,
@@ -1793,8 +4623,12 @@ fn closure(
     let energy_ok = |residual: f64, operands: &[f64]| {
         residual.abs() <= 1e-6 + 1e-8 * operands.iter().map(|x| x.abs()).sum::<f64>()
     };
-    let mw = post.litter.liquid.as_kg_m2() - pre.litter.liquid.as_kg_m2() - r.ledger.liquid_in
+    let mw = post.litter.liquid.as_kg_m2()
+        - pre.litter.liquid.as_kg_m2()
+        - r.ledger.liquid_in
+        - r.ledger.rain_mass_in
         + r.ledger.liquid_out
+        + r.ledger.drain_mass_out
         - r.ledger.melt
         + r.ledger.freeze;
     let mi = post.litter.ice.as_kg_m2() - pre.litter.ice.as_kg_m2() - r.ledger.ice_in
@@ -1806,16 +4640,20 @@ fn closure(
             + r.sensible
             + r.top_litter_debit
             - r.ledger.liquid_energy_in
+            - r.ledger.rain_energy_in
             + r.ledger.liquid_energy_out
             - r.ledger.ice_energy_in
-            + r.ledger.ice_energy_out;
+            + r.ledger.ice_energy_out
+            + r.ledger.drain_energy_out;
     if !mass_ok(
         mw,
         &[
             post.litter.liquid.as_kg_m2(),
             pre.litter.liquid.as_kg_m2(),
             r.ledger.liquid_in,
+            r.ledger.rain_mass_in,
             r.ledger.liquid_out,
+            r.ledger.drain_mass_out,
             r.ledger.melt,
             r.ledger.freeze,
         ],
@@ -1839,9 +4677,11 @@ fn closure(
             r.sensible,
             r.top_litter_debit,
             r.ledger.liquid_energy_in,
+            r.ledger.rain_energy_in,
             r.ledger.liquid_energy_out,
             r.ledger.ice_energy_in,
             r.ledger.ice_energy_out,
+            r.ledger.drain_energy_out,
         ],
     ) || (r.ledger.vapor_energy_in - r.ledger.liquid_energy_in - r.ledger.ice_energy_in).abs()
         > 1e-6
@@ -1924,10 +4764,13 @@ fn closure(
         + r.top_soil_credit
         + r.internal_owner_debits.iter().sum::<f64>()
         + r.internal_receiver_credits.iter().sum::<f64>();
-    let system = (post_h - pre_h) - r.q_sw - r.q_lw + r.sensible - r.ledger.liquid_energy_in
+    let system = (post_h - pre_h) - r.q_sw - r.q_lw + r.sensible
+        - r.ledger.liquid_energy_in
+        - r.ledger.rain_energy_in
         + r.ledger.liquid_energy_out
         - r.ledger.ice_energy_in
         + r.ledger.ice_energy_out
+        + r.ledger.drain_energy_out
         + internal_signed;
     let mut system_operands = vec![
         pre.litter.enthalpy.as_j_m2(),
@@ -1936,9 +4779,11 @@ fn closure(
         r.q_lw,
         r.sensible,
         r.ledger.liquid_energy_in,
+        r.ledger.rain_energy_in,
         r.ledger.liquid_energy_out,
         r.ledger.ice_energy_in,
         r.ledger.ice_energy_out,
+        r.ledger.drain_energy_out,
         r.top_litter_debit,
         r.top_soil_credit,
     ];
@@ -1948,21 +4793,23 @@ fn closure(
     }
     system_operands.extend(r.internal_owner_debits.iter());
     system_operands.extend(r.internal_receiver_credits.iter());
-    let system_m = (post.litter.liquid.as_kg_m2() + post.litter.ice.as_kg_m2())
-        - (pre.litter.liquid.as_kg_m2() + pre.litter.ice.as_kg_m2())
+    let system_m = post.litter.total_water.as_kg_m2()
+        - pre.litter.total_water.as_kg_m2()
         - r.ledger.liquid_in
+        - r.ledger.rain_mass_in
         + r.ledger.liquid_out
         - r.ledger.ice_in
-        + r.ledger.ice_out;
+        + r.ledger.ice_out
+        + r.ledger.drain_mass_out;
     let mut mass_operands = vec![
-        post.litter.liquid.as_kg_m2(),
-        post.litter.ice.as_kg_m2(),
-        pre.litter.liquid.as_kg_m2(),
-        pre.litter.ice.as_kg_m2(),
+        post.litter.total_water.as_kg_m2(),
+        pre.litter.total_water.as_kg_m2(),
         r.ledger.liquid_in,
+        r.ledger.rain_mass_in,
         r.ledger.liquid_out,
         r.ledger.ice_in,
         r.ledger.ice_out,
+        r.ledger.drain_mass_out,
     ];
     let mut system_m = system_m;
     for i in 0..pre.soil.len() {
@@ -2033,8 +4880,10 @@ fn lte(
     for (a, b) in [
         (cr.ledger.liquid_in, fr.ledger.liquid_in),
         (cr.ledger.liquid_out, fr.ledger.liquid_out),
+        (cr.ledger.rain_mass_in, fr.ledger.rain_mass_in),
         (cr.ledger.ice_in, fr.ledger.ice_in),
         (cr.ledger.ice_out, fr.ledger.ice_out),
+        (cr.ledger.drain_mass_out, fr.ledger.drain_mass_out),
     ] {
         mass!(a, b);
     }
@@ -2045,13 +4894,16 @@ fn lte(
         (cr.top_conduction, fr.top_conduction),
         (cr.ledger.liquid_energy_in, fr.ledger.liquid_energy_in),
         (cr.ledger.liquid_energy_out, fr.ledger.liquid_energy_out),
+        (cr.ledger.rain_energy_in, fr.ledger.rain_energy_in),
         (cr.ledger.ice_energy_in, fr.ledger.ice_energy_in),
         (cr.ledger.ice_energy_out, fr.ledger.ice_energy_out),
+        (cr.ledger.drain_energy_out, fr.ledger.drain_energy_out),
     ] {
         energy!(a, b);
     }
     Ok(worst)
 }
+#[allow(clippy::float_cmp)] // SC-NATIVEGROUND v10 tags capacity only at exact represented M=B.
 impl NativeGroundState {
     /// Validate the complete native state and its caloric projection.
     ///
@@ -2059,6 +4911,7 @@ impl NativeGroundState {
     /// Returns NG-E-001 for invalid geometry, phase, temperature, or caloric state.
     pub fn validate(&self, p: &NativeGroundParameters) -> Result<(), NativeGroundError> {
         p.validate(self.soil.len())?;
+        let m = self.litter.total_water.as_kg_m2();
         let w = self.litter.liquid.as_kg_m2();
         let ice = self.litter.ice.as_kg_m2();
         let h = self.litter.enthalpy.as_j_m2();
@@ -2075,15 +4928,23 @@ impl NativeGroundState {
             || !ice.is_finite()
             || w < 0.0
             || ice < 0.0
-            || w + ice > capacity
+            || m > capacity
+            || (self.litter.capacity_state == NativeGroundCapacityState::CapacityActive
+                && m != capacity)
+            || (self.litter.capacity_state == NativeGroundCapacityState::Free && m >= capacity)
             || (t < TF && w > 0.0)
             || (t > TF && ice > 0.0)
         {
             return Err(NativeGroundError::Invalid("litter state domain"));
         }
+        let cache_error = (w + ice - m).abs();
+        let cache_bound = cache_certificate_bound(m);
         let terms = [cd * (t - TF), ice * CI * (t - TF), w * (LF + CW * (t - TF))];
         let expected: f64 = terms.iter().sum();
         let scale = h.abs() + terms.iter().map(|x| x.abs()).sum::<f64>();
+        if cache_error > cache_bound {
+            return Err(NativeGroundError::Numerical("litter cache certificate"));
+        }
         if !expected.is_finite() || (expected - h).abs() > 1e-6 + 1e-8 * scale {
             return Err(NativeGroundError::Invalid("litter caloric consistency"));
         }
@@ -2120,6 +4981,7 @@ impl NativeGroundState {
 /// # Errors
 /// Returns the native typed error when dimensions or the authoritative inversion
 /// domain is invalid.
+#[allow(clippy::float_cmp)] // Legacy import classifies exact represented source mass once.
 pub fn project_native_ground_seed(
     p: &NativeGroundParameters,
     seed: &NativeGroundSeed,
@@ -2145,8 +5007,17 @@ pub fn project_native_ground_seed(
             temperature: temp(temperature)?,
         });
     }
+    let litter_mass = seed.litter_raw_liquid.as_kg_m2() + seed.litter_raw_ice.as_kg_m2();
+    let litter_capacity = 1000.0 * 0.12 * p.litter_depth_m;
     let state = NativeGroundState {
         litter: NativeGroundLitter {
+            // Legacy W/I are admitted once, then canonical M owns subsequent mass.
+            total_water: mass(litter_mass)?,
+            capacity_state: if litter_mass == litter_capacity {
+                NativeGroundCapacityState::CapacityActive
+            } else {
+                NativeGroundCapacityState::Free
+            },
             liquid: mass(litter_w)?,
             ice: mass(litter_i)?,
             enthalpy: seed.litter_enthalpy,
@@ -2336,6 +5207,27 @@ pub fn advance_native_ground_with_profile(
     profile: NativeGroundNumericalProfile,
     trace: Option<&mut Vec<NativeGroundStepTrace>>,
 ) -> Result<NativeGroundReceipt, NativeGroundError> {
+    advance_native_ground_with_profile_and_rain(
+        state, p, b, f, interval, duration_s, profile, None, trace,
+    )
+}
+
+/// The v9-only core is private to the Direct transaction.  Keeping the receipt
+/// out of the public forcing API prevents a detached caller from admitting rain
+/// without the matching WB14 consumer.
+#[allow(clippy::too_many_arguments)]
+#[allow(clippy::too_many_lines)] // Adaptive transaction remains contiguous for auditability.
+fn advance_native_ground_with_profile_and_rain(
+    state: &mut NativeGroundState,
+    p: &NativeGroundParameters,
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+    interval: &NativeGroundInterval,
+    duration_s: f64,
+    profile: NativeGroundNumericalProfile,
+    rain: Option<&NativeGroundHourlyRainReceipt>,
+    trace: Option<&mut Vec<NativeGroundStepTrace>>,
+) -> Result<NativeGroundReceipt, NativeGroundError> {
     profile.validate_tightening()?;
     if interval.provider_id != b.provider_id
         || interval.area_id != b.area_id
@@ -2353,6 +5245,9 @@ pub fn advance_native_ground_with_profile(
     }
     if f.rain_kg_m2_s > 0. {
         return Err(NativeGroundError::Unsupported("rain without receiver"));
+    }
+    if let Some(receipt) = rain {
+        receipt.validate_for_duration(duration_s)?;
     }
     validate_pretrial(state, p, b, f)?;
     for x in [
@@ -2384,6 +5279,7 @@ pub fn advance_native_ground_with_profile(
         soil_melt: vec![0.0; state.soil.len()],
         soil_freeze: vec![0.0; state.soil.len()],
         ledger: NativeGroundLedger::default(),
+        capacity_contacts: Vec::new(),
         accepted_steps: 0,
     };
     let mut traces = Vec::new();
@@ -2401,31 +5297,131 @@ pub fn advance_native_ground_with_profile(
         }
         let pre = working.clone();
         // Coarse feasibility never prevents evaluating the physical fine path.
-        let probe = fine_probe(&pre, p, b, f, h)?;
+        let probe = fine_probe_with_trace(&pre, p, b, f, rain, h, record_trace)?;
         let fine = match probe {
-            FineOutcome::WithdrawalSupportLimited(_) => {
+            FineOutcome::WithdrawalSupportLimited {
+                valid_prefix_s,
+                prefix_events,
+                prefix_pieces,
+                ..
+            } => {
+                if !prefix_events.is_empty()
+                    || prefix_pieces
+                        .iter()
+                        .any(|piece| !piece.event_keys.is_empty())
+                {
+                    if let Localized::Complete(support, value) =
+                        localize_boundary_with_trace(&pre, p, b, f, rain, h, record_trace)?
+                    {
+                        h = support;
+                        *value
+                    } else {
+                        rejections += 1;
+                        h *= 0.5;
+                        continue;
+                    }
+                } else {
+                    let _ = valid_prefix_s;
+                    rejections += 1;
+                    h *= 0.5;
+                    if rejections >= 64 || h < 1e-9 {
+                        return Err(NativeGroundError::Numerical(
+                            "fine withdrawal support exhaustion",
+                        ));
+                    }
+                    continue;
+                }
+            }
+            FineOutcome::NumericalSupportLimited { prefix_events, .. }
+                if !prefix_events.is_empty() =>
+            {
+                #[allow(clippy::single_match_else)]
+                // The non-complete localized outcomes share one retry transaction.
+                match localize_boundary_with_trace(&pre, p, b, f, rain, h, record_trace)? {
+                    Localized::Complete(support, value) => {
+                        h = support;
+                        *value
+                    }
+                    _ => {
+                        rejections += 1;
+                        h *= 0.5;
+                        if rejections >= 64 || h < 1e-9 {
+                            return Err(NativeGroundError::Numerical(
+                                "fine numerical support exhaustion",
+                            ));
+                        }
+                        continue;
+                    }
+                }
+            }
+            FineOutcome::NumericalSupportLimited { .. } => {
+                // A rejected scratch path never commits its journal, but a
+                // valid-prefix physical event remains evidence for outer
+                // localization rather than being reclassified as a guard.
                 rejections += 1;
                 h *= 0.5;
                 if rejections >= 64 || h < 1e-9 {
                     return Err(NativeGroundError::Numerical(
-                        "fine withdrawal support exhaustion",
+                        "fine numerical support exhaustion",
                     ));
                 }
                 continue;
             }
-            FineOutcome::ThermalSupportLimited(owner, boundary) => {
-                let _ = (owner, boundary);
-                rejections += 1;
-                h *= 0.5;
-                if rejections >= 64 || h < 1e-9 {
-                    return Err(NativeGroundError::Numerical(
-                        "fine thermal support exhaustion",
-                    ));
+            FineOutcome::ThermalSupportLimited {
+                owner,
+                boundary,
+                valid_prefix_s,
+                prefix_events,
+                prefix_pieces,
+            } => {
+                if !prefix_events.is_empty()
+                    || prefix_pieces
+                        .iter()
+                        .any(|piece| !piece.event_keys.is_empty())
+                {
+                    if let Localized::Complete(support, value) =
+                        localize_boundary_with_trace(&pre, p, b, f, rain, h, record_trace)?
+                    {
+                        h = support;
+                        *value
+                    } else {
+                        rejections += 1;
+                        h *= 0.5;
+                        continue;
+                    }
+                } else {
+                    let _ = valid_prefix_s;
+                    let _ = (owner, boundary);
+                    rejections += 1;
+                    h *= 0.5;
+                    if rejections >= 64 || h < 1e-9 {
+                        return Err(NativeGroundError::Numerical(
+                            "fine thermal support exhaustion",
+                        ));
+                    }
+                    continue;
                 }
-                continue;
+            }
+            FineOutcome::GuardFailure {
+                error,
+                prefix_events,
+                prefix_pieces,
+                ..
+            } => {
+                if !prefix_events.is_empty()
+                    || prefix_pieces
+                        .iter()
+                        .any(|piece| !piece.event_keys.is_empty())
+                {
+                    // Replay/localize the earlier physical prefix privately so
+                    // its chronology remains canonical, then keep the request
+                    // atomic by publishing the original hard guard.
+                    let _ = localize_boundary_with_trace(&pre, p, b, f, rain, h, record_trace);
+                }
+                return Err(error);
             }
             FineOutcome::Complete(value) if value.events.is_empty() => *value,
-            _ => match localize_boundary(&pre, p, b, f, h)? {
+            _ => match localize_boundary_with_trace(&pre, p, b, f, rain, h, record_trace)? {
                 Localized::Complete(support, value) => {
                     h = support;
                     *value
@@ -2450,11 +5446,34 @@ pub fn advance_native_ground_with_profile(
                     }
                     continue;
                 }
+                Localized::NumericalSupportLimited => {
+                    rejections += 1;
+                    h *= 0.5;
+                    if rejections >= 64 || h < 1e-9 {
+                        return Err(NativeGroundError::Numerical(
+                            "localization numerical support exhaustion",
+                        ));
+                    }
+                    continue;
+                }
             },
         };
-        let (coarse, coarse_receipt) = match trial(&pre, p, b, f, h) {
-            TrialOutcome::Complete(state, receipt) => (state, *receipt),
-            TrialOutcome::WithdrawalSupportLimited(phase) => {
+        #[cfg(test)]
+        let coarse_trial =
+            if rain.is_some() && TEST_COARSE_SOLID_OVERFLOW.with(|flag| flag.replace(false)) {
+                TrialOutcome::GuardFailure(
+                    NativeGroundError::Unsupported("solid overflow"),
+                    Vec::new(),
+                    Vec::new(),
+                )
+            } else {
+                trial_with_trace(&pre, p, b, f, rain, h, record_trace)
+            };
+        #[cfg(not(test))]
+        let coarse_trial = trial_with_trace(&pre, p, b, f, rain, h, record_trace);
+        let (coarse, coarse_receipt) = match coarse_trial {
+            TrialOutcome::Complete(result) => (result.state, result.receipt),
+            TrialOutcome::WithdrawalSupportLimited(phase, _, _) => {
                 let _ = phase;
                 rejections += 1;
                 h *= 0.5;
@@ -2463,7 +5482,7 @@ pub fn advance_native_ground_with_profile(
                 }
                 continue;
             }
-            TrialOutcome::BoundaryLimited(_) | TrialOutcome::ThermalSupportLimited(_, _) => {
+            TrialOutcome::BoundaryLimited(..) | TrialOutcome::ThermalSupportLimited(..) => {
                 rejections += 1;
                 h *= 0.5;
                 if rejections >= 64 || h < 1e-9 {
@@ -2471,11 +5490,57 @@ pub fn advance_native_ground_with_profile(
                 }
                 continue;
             }
-            TrialOutcome::GuardFailure(error) => return Err(error),
+            TrialOutcome::NumericalSupportLimited(..) => {
+                rejections += 1;
+                h *= 0.5;
+                if rejections >= 64 || h < 1e-9 {
+                    return Err(NativeGroundError::Numerical(
+                        "coarse numerical support exhaustion",
+                    ));
+                }
+                continue;
+            }
+            TrialOutcome::GuardFailure(NativeGroundError::Unsupported("solid overflow"), _, _)
+                if rain.is_some() =>
+            {
+                rejections += 1;
+                h *= 0.5;
+                if rejections >= 64 || h < 1e-9 {
+                    return Err(NativeGroundError::Numerical(
+                        "coarse solid-overflow exhaustion",
+                    ));
+                }
+                continue;
+            }
+            TrialOutcome::GuardFailure(error, _, _) => return Err(error),
         };
-        let mut combined = fine.first.clone();
-        add(&mut combined, &fine.second);
-        if lte(&coarse, &fine.end, p, &coarse_receipt, &combined, profile)? > 1.0 {
+        let mut combined = fine.half.receipt.clone();
+        add(&mut combined, &fine.end.receipt);
+        combined
+            .capacity_contacts
+            .extend(fine.half.journal.iter().filter_map(|piece| {
+                piece.capacity_contact.clone().map(|mut contact| {
+                    contact.time_s += elapsed;
+                    contact
+                })
+            }));
+        combined
+            .capacity_contacts
+            .extend(fine.end.journal.iter().filter_map(|piece| {
+                piece.capacity_contact.clone().map(|mut contact| {
+                    contact.time_s += elapsed + h * 0.5;
+                    contact
+                })
+            }));
+        if lte(
+            &coarse,
+            &fine.end.state,
+            p,
+            &coarse_receipt,
+            &combined,
+            profile,
+        )? > 1.0
+        {
             rejections += 1;
             h *= 0.5;
             if rejections >= 64 || h < 1e-9 {
@@ -2483,8 +5548,11 @@ pub fn advance_native_ground_with_profile(
             }
             continue;
         }
-        closure(&pre, &fine.half, p, &fine.first)?;
-        closure(&fine.half, &fine.end, p, &fine.second)?;
+        closure(&pre, &fine.half.state, p, &fine.half.receipt)?;
+        closure(&fine.half.state, &fine.end.state, p, &fine.end.receipt)?;
+        for piece in fine.half.pieces.iter().chain(fine.end.pieces.iter()) {
+            closure(&piece.pre, &piece.post, p, &piece.receipt)?;
+        }
         rejections = 0;
         let end_time = if h >= remaining {
             duration_s
@@ -2492,29 +5560,31 @@ pub fn advance_native_ground_with_profile(
             elapsed + h
         };
         if record_trace {
-            traces.push(NativeGroundStepTrace {
-                dt_s: h * 0.5,
-                event_keys: Vec::new(),
-                event_time_s: None,
-                pre,
-                post: fine.half.clone(),
-                receipt: fine.first,
-            });
-            let event_time_s = if fine.events.is_empty() {
-                None
-            } else {
-                Some(end_time)
-            };
-            traces.push(NativeGroundStepTrace {
-                dt_s: h * 0.5,
-                event_keys: fine.events,
-                event_time_s,
-                pre: fine.half,
-                post: fine.end.clone(),
-                receipt: fine.second,
-            });
+            let mut accepted = fine.half.pieces.clone();
+            for piece in &mut accepted {
+                piece.start_time_s += elapsed;
+                if let Some(time) = piece.event_time_s {
+                    piece.event_time_s = Some(elapsed + time);
+                }
+                if let Some(contact) = &mut piece.capacity_contact {
+                    contact.time_s += elapsed;
+                }
+            }
+            let second_start = elapsed + h * 0.5;
+            let mut second = fine.end.pieces.clone();
+            for piece in &mut second {
+                piece.start_time_s += second_start;
+                if let Some(time) = piece.event_time_s {
+                    piece.event_time_s = Some(second_start + time);
+                }
+                if let Some(contact) = &mut piece.capacity_contact {
+                    contact.time_s += second_start;
+                }
+            }
+            accepted.extend(second);
+            traces.extend(accepted);
         }
-        working = fine.end;
+        working = fine.end.state;
         add(&mut total, &combined);
         elapsed = end_time;
         remaining = duration_s - elapsed;
@@ -2529,6 +5599,7 @@ pub fn advance_native_ground_with_profile(
 
 #[cfg(test)]
 mod tests {
+    #![allow(clippy::float_cmp)] // Several vectors assert required exact binary64 contact.
     use super::*;
 
     fn parameters() -> NativeGroundParameters {
@@ -2601,6 +5672,8 @@ mod tests {
     fn state(litter_h: f64, soil_h: f64) -> NativeGroundState {
         NativeGroundState {
             litter: NativeGroundLitter {
+                total_water: mass(0.0).expect("mass"),
+                capacity_state: NativeGroundCapacityState::Free,
                 liquid: mass(0.0).expect("mass"),
                 ice: mass(0.0).expect("mass"),
                 enthalpy: energy(litter_h).expect("energy"),
@@ -2627,6 +5700,7 @@ mod tests {
             soil_melt: vec![0.0],
             soil_freeze: vec![0.0],
             ledger: NativeGroundLedger::default(),
+            capacity_contacts: Vec::new(),
             accepted_steps: 1,
         }
     }
@@ -2670,7 +5744,7 @@ mod tests {
         let mut f = forcing(TF, 0.0);
         f.sw_direct_vis_w_m2 = 1.0e6;
         assert!(matches!(
-            elementary(&state(0.0, 0.0), &parameters(), &boundary(), &f, 1.0),
+            elementary(&state(0.0, 0.0), &parameters(), &boundary(), &f, None, 1.0),
             Err(TrialFailure::ThermalSupportLimited(
                 ThermalOwner::Litter,
                 ThermalBoundary::Upper
@@ -2684,18 +5758,19 @@ mod tests {
         f.sw_direct_vis_w_m2 = 1.0e6;
         let pre = state(0.0, 0.0);
         assert!(matches!(
-            trial(&pre, &parameters(), &boundary(), &f, 1.0),
-            TrialOutcome::ThermalSupportLimited(ThermalOwner::Litter, ThermalBoundary::Upper)
+            trial(&pre, &parameters(), &boundary(), &f, None, 1.0),
+            TrialOutcome::ThermalSupportLimited(ThermalOwner::Litter, ThermalBoundary::Upper, _, _)
         ));
         assert!(matches!(
-            fine_probe(&pre, &parameters(), &boundary(), &f, 1.0),
-            Ok(FineOutcome::ThermalSupportLimited(
-                ThermalOwner::Litter,
-                ThermalBoundary::Upper
-            ))
+            fine_probe(&pre, &parameters(), &boundary(), &f, None, 1.0),
+            Ok(FineOutcome::ThermalSupportLimited {
+                owner: ThermalOwner::Litter,
+                boundary: ThermalBoundary::Upper,
+                ..
+            })
         ));
         assert!(matches!(
-            localize_boundary(&pre, &parameters(), &boundary(), &f, 1.0),
+            localize_boundary(&pre, &parameters(), &boundary(), &f, None, 1.0),
             Ok(Localized::ThermalSupportLimited)
         ));
     }
@@ -2705,7 +5780,14 @@ mod tests {
         let mut f = forcing(TF, 0.0);
         f.sw_direct_vis_w_m2 = 1.0e308;
         assert!(matches!(
-            elementary(&state(0.0, 0.0), &parameters(), &boundary(), &f, 1.0e308),
+            elementary(
+                &state(0.0, 0.0),
+                &parameters(),
+                &boundary(),
+                &f,
+                None,
+                1.0e308
+            ),
             Err(TrialFailure::Guard(NativeGroundError::Numerical(_)))
         ));
     }
@@ -2728,7 +5810,7 @@ mod tests {
         let mut f = forcing(TF, 0.0);
         f.sw_direct_vis_w_m2 = 1.0e6;
         assert!(matches!(
-            elementary(&pre, &p, &boundary(), &f, 1.0),
+            elementary(&pre, &p, &boundary(), &f, None, 1.0),
             Err(TrialFailure::Guard(NativeGroundError::Numerical(_)))
         ));
     }
@@ -2740,6 +5822,8 @@ mod tests {
         p.soil_solid_heat_capacity_j_m3_k[2] = 1.0e308;
         let mut pre = state(0.0, 0.0);
         pre.litter = NativeGroundLitter {
+            total_water: mass(1e-8).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
             liquid: mass(1e-8).expect("mass"),
             ice: mass(0.0).expect("mass"),
             enthalpy: energy(LF * 1e-8).expect("energy"),
@@ -2756,7 +5840,7 @@ mod tests {
             temperature: temp(TF).expect("temperature"),
         });
         assert!(matches!(
-            elementary(&pre, &p, &boundary(), &forcing(TF, 0.0), 1.0),
+            elementary(&pre, &p, &boundary(), &forcing(TF, 0.0), None, 1.0),
             Err(TrialFailure::Guard(NativeGroundError::Numerical(_)))
         ));
     }
@@ -2870,8 +5954,15 @@ mod tests {
     #[test]
     fn empty_dry_litter_undersaturation_has_zero_vapor_exchange() {
         let s = state(0.0, 0.0);
-        let (_, r) = elementary(&s, &parameters(), &boundary(), &forcing(280.0, 0.0), 1.0)
-            .expect("elementary");
+        let (_, r) = elementary(
+            &s,
+            &parameters(),
+            &boundary(),
+            &forcing(280.0, 0.0),
+            None,
+            1.0,
+        )
+        .expect("elementary");
         assert_eq!(
             (
                 r.ledger.liquid_in,
@@ -2888,6 +5979,8 @@ mod tests {
         let mut s = state(0.0, 0.0);
         let surface = TF;
         s.litter = NativeGroundLitter {
+            total_water: mass(0.2).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
             liquid: mass(0.1).expect("mass"),
             ice: mass(0.1).expect("mass"),
             enthalpy: energy(-0.1 * CI * (TF - surface) + 0.1 * (LF + CW * (surface - TF)))
@@ -2898,7 +5991,7 @@ mod tests {
         let tb = 285.0;
         let q = qsat(surface, b.pressure_pa, false).expect("qsat") + 0.001;
         let (_, r) =
-            elementary(&s, &parameters(), &b, &forcing(tb, q), 1.0).expect("incoming vapor");
+            elementary(&s, &parameters(), &b, &forcing(tb, q), None, 1.0).expect("incoming vapor");
         assert!(r.ledger.liquid_in > 0.0 || r.ledger.ice_in > 0.0);
         let hv = LF + 2.501e6 + CPV * (tb - TF);
         assert!(
@@ -2933,6 +6026,8 @@ mod tests {
         let b = boundary();
         let mut crossing = state(-10.0, 0.0);
         crossing.litter = NativeGroundLitter {
+            total_water: mass(0.2).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
             liquid: mass(0.0).expect("mass"),
             ice: mass(0.2).expect("mass"),
             enthalpy: energy(-10.0).expect("energy"),
@@ -2940,20 +6035,25 @@ mod tests {
         };
         let mut warm = forcing(285.0, 0.0);
         warm.lw_down_w_m2 = 1000.0;
-        let t = localize_boundary(&crossing, &p, &b, &warm, 10.0).expect("equilibrium root");
+        let t = localize_boundary(&crossing, &p, &b, &warm, None, 10.0).expect("equilibrium root");
         assert!(matches!(t,Localized::Complete(h,_) if h>0.0&&h<10.0));
         let mut thin = p.clone();
         thin.litter_depth_m = 1e-6;
         let mut dry = state(0.0, 0.0);
         dry.litter = NativeGroundLitter {
+            total_water: mass(0.0001).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
             liquid: mass(0.0001).expect("mass"),
             ice: mass(0.0).expect("mass"),
             enthalpy: energy(LF * 0.0001 + (0.15 + CW * 0.0001) * (280.0 - TF)).expect("energy"),
             temperature: temp(280.0).expect("temperature"),
         };
         assert!(matches!(
-            fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), 1.0),
-            Ok(FineOutcome::WithdrawalSupportLimited(Phase::Liquid))
+            fine_probe(&dry, &thin, &b, &forcing(280.0, 0.0), None, 1.0),
+            Ok(FineOutcome::WithdrawalSupportLimited {
+                phase: Phase::Liquid,
+                ..
+            })
         ));
     }
     fn interval() -> NativeGroundInterval {
@@ -2969,6 +6069,8 @@ mod tests {
         let b = boundary();
         let mut initial = state(-10.0, 0.0);
         initial.litter = NativeGroundLitter {
+            total_water: mass(0.2).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
             liquid: mass(0.0).expect("mass"),
             ice: mass(0.2).expect("mass"),
             enthalpy: energy(-10.0).expect("energy"),
@@ -3002,6 +6104,102 @@ mod tests {
         for step in &steps {
             closure(&step.pre, &step.post, &p, &step.receipt).expect("per-half closure");
         }
+    }
+
+    #[test]
+    fn late_fine_numerical_scratch_failure_localizes_prefix_without_commit() {
+        let p = parameters();
+        let b = boundary();
+        let mut initial = state(-10.0, 0.0);
+        initial.litter = NativeGroundLitter {
+            total_water: mass(0.2).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(0.0).expect("mass"),
+            ice: mass(0.2).expect("mass"),
+            enthalpy: energy(-10.0).expect("energy"),
+            temperature: temp(TF - 10.0 / (3000.0 + CI * 0.2)).expect("temperature"),
+        };
+        let mut f = forcing(285.0, 0.0);
+        f.lw_down_w_m2 = 1000.0;
+        let mut control = initial.clone();
+        let control_r = advance_native_ground(&mut control, &p, &b, &f, &interval(), 1.0, None)
+            .expect("control");
+        let _failure_guard = LateFineFailureGuard::arm();
+        let mut injected = initial.clone();
+        let mut trace = Vec::new();
+        let injected_r = advance_native_ground(
+            &mut injected,
+            &p,
+            &b,
+            &f,
+            &interval(),
+            1.0,
+            Some(&mut trace),
+        )
+        .expect("retry");
+        assert!(trace.iter().any(|x| {
+            x.event_keys
+                .contains(&NativeGroundEventKey::LitterFreezeTransition)
+        }));
+        closure(&initial, &injected, &p, &injected_r).expect("closure");
+        assert!(
+            (control.litter.enthalpy.as_j_m2() - injected.litter.enthalpy.as_j_m2()).abs()
+                <= NativeGroundNumericalProfile::practical().energy_abs
+        );
+        assert!(control_r.accepted_steps > 0 && injected_r.accepted_steps > 0);
+    }
+
+    #[test]
+    fn refreshed_cfl_support_retries_without_committing_rejected_piece() {
+        let mut p = parameters();
+        p.litter_depth_m = 0.01;
+        let b = boundary();
+        let mut initial = state(0.0, 0.0);
+        initial.litter = NativeGroundLitter {
+            total_water: mass(0.973).expect("m"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(0.973).expect("w"),
+            ice: mass(0.0).expect("i"),
+            enthalpy: energy(LF * 0.973).expect("h"),
+            temperature: temp(TF).expect("t"),
+        };
+        let f = forcing(TF, qsat(TF, 101_325.0, false).expect("q"));
+        let rain = hourly_rain(1.332, TF);
+        let mut control = initial.clone();
+        let control_r = advance_native_ground_with_profile_and_rain(
+            &mut control,
+            &p,
+            &b,
+            &f,
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&rain),
+            None,
+        )
+        .expect("control");
+        let _guard = RefreshedCflFailureGuard::arm();
+        let mut injected = initial.clone();
+        let injected_r = advance_native_ground_with_profile_and_rain(
+            &mut injected,
+            &p,
+            &b,
+            &f,
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&rain),
+            None,
+        )
+        .expect("retry");
+        closure(&initial, &injected, &p, &injected_r).expect("closure");
+        assert!(
+            (control.litter.enthalpy.as_j_m2() - injected.litter.enthalpy.as_j_m2()).abs()
+                <= NativeGroundNumericalProfile::practical().energy_abs
+        );
+        assert!(control_r.accepted_steps > 0 && injected_r.accepted_steps > 0);
+        assert!(cfl_limit(&initial, &p).expect("initial cfl") > 0.0);
+        assert!(cfl_limit(&injected, &p).expect("post cfl") > 0.0);
     }
     #[test]
     fn zero_start_stationary_dry_ground_has_no_zero_time_event_loop() {
@@ -3101,6 +6299,8 @@ mod tests {
         let ice = 0.0001;
         let mut pre = state(0.0, 0.0);
         pre.litter = NativeGroundLitter {
+            total_water: mass(water + ice).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
             liquid: mass(water).expect("mass"),
             ice: mass(ice).expect("mass"),
             enthalpy: energy(LF * water).expect("energy"),
@@ -3110,8 +6310,8 @@ mod tests {
         let ql = qsat(TF, b.pressure_pa, false).expect("liquid qsat");
         assert!(qi < ql);
         let q_between = qi + 0.99 * (ql - qi);
-        let (post, r) =
-            elementary(&pre, &p, &b, &forcing(280.0, q_between), 1e-6).expect("mixed phase step");
+        let (post, r) = elementary(&pre, &p, &b, &forcing(280.0, q_between), None, 1e-6)
+            .expect("mixed phase step");
         assert!(
             (r.ledger.liquid_out > 0.0 && r.ledger.ice_in > 0.0)
                 || (r.ledger.ice_out > 0.0 && r.ledger.liquid_in > 0.0)
@@ -3159,7 +6359,14 @@ mod tests {
         b.pressure_pa = 1e308;
         b.wind_m_s = 1e100;
         assert!(matches!(
-            elementary(&state(0.0, 0.0), &parameters(), &b, &forcing(TF, 0.0), 1.0),
+            elementary(
+                &state(0.0, 0.0),
+                &parameters(),
+                &b,
+                &forcing(TF, 0.0),
+                None,
+                1.0
+            ),
             Err(TrialFailure::Guard(NativeGroundError::Numerical(_)))
         ));
     }
@@ -3226,5 +6433,2084 @@ mod tests {
         .expect("external canopy boundary");
         assert!(receipt.ledger.liquid_in >= 0.0 && receipt.ledger.liquid_out >= 0.0);
         assert_ne!(column, before);
+    }
+
+    #[test]
+    fn hourly_rain_receipt_requires_supplied_native_caloric_enthalpy() {
+        let receipt = NativeGroundHourlyRainReceipt {
+            mass: mass(2.0).expect("finite mass"),
+            // Deliberately not h_l(280 K): air/boundary temperature cannot
+            // substitute for the source rain caloric receipt.
+            enthalpy: energy(2.0 * LF).expect("finite energy"),
+            temperature: temp(280.0).expect("valid temperature"),
+            receiver_lineage: "direct.wb14.hourly_additional_supply_m".into(),
+        };
+        assert!(matches!(
+            receipt.validate_for_duration(3600.0),
+            Err(NativeGroundError::Invalid("hourly rain caloric receipt"))
+        ));
+    }
+
+    #[test]
+    fn hourly_rain_receipt_credits_the_supplied_native_caloric_basis() {
+        let m = 2.0;
+        let t = 280.0;
+        let receipt = NativeGroundHourlyRainReceipt {
+            mass: mass(m).expect("finite mass"),
+            enthalpy: energy(m * (LF + CW * (t - TF))).expect("finite energy"),
+            temperature: temp(t).expect("valid temperature"),
+            receiver_lineage: "direct.wb14.hourly_additional_supply_m".into(),
+        };
+        assert!(receipt.validate_for_duration(3600.0).is_ok());
+    }
+
+    #[test]
+    fn direct_hour_proposal_is_atomic_until_the_outer_transaction_commits() {
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let request = NativeGroundRunRequest {
+            interval: interval(),
+            start_time_s: 0.0,
+            duration_s: NATIVE_HOURLY_SUPPORT_S,
+            forcing: forcing(TF, qsat(TF, 101_325.0, false).expect("humidity")),
+            boundary: boundary(),
+            trace: false,
+        };
+        let rain = hourly_rain(0.0, TF);
+        let before = consumer.clone();
+        let pending = consumer
+            .propose_direct_hourly(
+                &request,
+                &rain,
+                NativeGroundDirectSourceIdentity {
+                    source_id: "test-source".into(),
+                    tile_id: "test-tile".into(),
+                    day_index: 0,
+                },
+            )
+            .expect("proposal");
+        assert_eq!(consumer, before, "proposal must not mutate the lane owner");
+        let mut wrong = request.clone();
+        wrong.interval.interval_id += 1;
+        let wrong_pending = consumer
+            .propose_direct_hourly(
+                &wrong,
+                &rain,
+                NativeGroundDirectSourceIdentity {
+                    source_id: "test-source".into(),
+                    tile_id: "test-tile".into(),
+                    day_index: 0,
+                },
+            )
+            .expect("different pending proposal");
+        let wrong_plan = wrong_pending
+            .bind_thermal_reference_plan()
+            .expect("different plan");
+        assert!(matches!(
+            pending.finish(wrong_plan),
+            Err(NativeGroundError::Invalid(
+                "pending hourly interval identity"
+            ))
+        ));
+        assert_eq!(
+            consumer, before,
+            "wrong completion must not mutate the lane owner"
+        );
+        let pending = consumer
+            .propose_direct_hourly(
+                &request,
+                &rain,
+                NativeGroundDirectSourceIdentity {
+                    source_id: "test-source".into(),
+                    tile_id: "test-tile".into(),
+                    day_index: 0,
+                },
+            )
+            .expect("proposal");
+        let plan = pending.bind_thermal_reference_plan().expect("plan");
+        let (candidate, _) = pending.finish(plan).expect("empty transport completion");
+        let committed_before = candidate.clone();
+        assert!(matches!(
+            candidate.propose_direct_hourly(
+                &request,
+                &rain,
+                NativeGroundDirectSourceIdentity {
+                    source_id: "test-source".into(),
+                    tile_id: "test-tile".into(),
+                    day_index: 0
+                }
+            ),
+            Err(NativeGroundError::Invalid("noncontiguous interval support"))
+        ));
+        assert_eq!(
+            candidate, committed_before,
+            "rejected candidate must roll back"
+        );
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The origin conflict matrix keeps each valid proposal beside its rejection."
+    )]
+    fn bound_transport_plan_rejects_same_interval_conflicting_source_identity() {
+        let request = NativeGroundRunRequest {
+            interval: interval(),
+            start_time_s: 0.0,
+            duration_s: NATIVE_HOURLY_SUPPORT_S,
+            forcing: forcing(TF, qsat(TF, 101_325.0, false).expect("humidity")),
+            boundary: boundary(),
+            trace: false,
+        };
+        let rain = hourly_rain(0.0, TF);
+        let canonical = NativeGroundDirectSourceIdentity {
+            source_id: "source-a".into(),
+            tile_id: "tile-a".into(),
+            day_index: 0,
+        };
+        for conflicting in [
+            NativeGroundDirectSourceIdentity {
+                source_id: "source-b".into(),
+                tile_id: "tile-a".into(),
+                day_index: 0,
+            },
+            NativeGroundDirectSourceIdentity {
+                source_id: "source-a".into(),
+                tile_id: "tile-b".into(),
+                day_index: 0,
+            },
+            NativeGroundDirectSourceIdentity {
+                source_id: "source-a".into(),
+                tile_id: "tile-a".into(),
+                day_index: 1,
+            },
+        ] {
+            let consumer =
+                NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+            let before = consumer.clone();
+            let plan = consumer
+                .propose_direct_hourly(&request, &rain, canonical.clone())
+                .expect("A")
+                .bind_thermal_reference_plan()
+                .expect("plan A");
+            let pending_b = consumer
+                .propose_direct_hourly(&request, &rain, conflicting)
+                .expect("B");
+            assert!(matches!(
+                pending_b.finish(plan),
+                Err(NativeGroundError::Invalid(
+                    "pending hourly interval identity"
+                ))
+            ));
+            assert_eq!(consumer, before);
+        }
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let pending = consumer
+            .propose_direct_hourly(&request, &rain, canonical.clone())
+            .expect("proposal");
+        let plan = pending.bind_thermal_reference_plan().expect("plan");
+        let (_, completed) = pending.finish(plan).expect("matching completion");
+        assert_eq!(completed.source, canonical);
+
+        let mut provider_request = request.clone();
+        provider_request.interval.provider_id = "other-provider".into();
+        provider_request.boundary.provider_id = "other-provider".into();
+        let mut area_request = request.clone();
+        area_request.interval.area_id = "other-area".into();
+        area_request.boundary.area_id = "other-area".into();
+        let mut later_request = request.clone();
+        later_request.start_time_s = 3600.0;
+        for conflict in [provider_request, area_request, later_request] {
+            let consumer =
+                NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+            let before = consumer.clone();
+            let plan = consumer
+                .propose_direct_hourly(&request, &rain, canonical.clone())
+                .expect("A")
+                .bind_thermal_reference_plan()
+                .expect("plan A");
+            let pending_b = consumer
+                .propose_direct_hourly(&conflict, &rain, canonical.clone())
+                .expect("valid B");
+            assert!(matches!(
+                pending_b.finish(plan),
+                Err(NativeGroundError::Invalid(
+                    "pending hourly interval identity"
+                ))
+            ));
+            assert_eq!(consumer, before);
+        }
+        let consumer_a = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("A");
+        let plan = consumer_a
+            .propose_direct_hourly(&request, &rain, canonical.clone())
+            .expect("A pending")
+            .bind_thermal_reference_plan()
+            .expect("A plan");
+        let consumer_b = NativeGroundConsumer::new(parameters(), state(0.0, 1.0)).expect("B");
+        let before_b = consumer_b.clone();
+        let pending_b = consumer_b
+            .propose_direct_hourly(&request, &rain, canonical)
+            .expect("state-valid B");
+        assert!(matches!(
+            pending_b.finish(plan),
+            Err(NativeGroundError::Invalid(
+                "pending hourly interval identity"
+            ))
+        ));
+        assert_eq!(consumer_b, before_b);
+
+        let mut parameters_b = parameters();
+        parameters_b.soil_suction_m[0] = 0.21;
+        let consumer_a = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("grid A");
+        let consumer_b = NativeGroundConsumer::new(parameters_b, state(0.0, 0.0)).expect("grid B");
+        let before_a = consumer_a.clone();
+        let before_b = consumer_b.clone();
+        let source = NativeGroundDirectSourceIdentity {
+            source_id: "source-a".into(),
+            tile_id: "tile-a".into(),
+            day_index: 0,
+        };
+        let pending_a = consumer_a
+            .propose_direct_hourly(&request, &rain, source.clone())
+            .expect("parameter A proposal");
+        let plan = pending_a
+            .bind_thermal_reference_plan()
+            .expect("parameter A plan");
+        let pending_b = consumer_b
+            .propose_direct_hourly(&request, &rain, source)
+            .expect("parameter B proposal");
+        assert_eq!(
+            pending_a.state(),
+            pending_b.state(),
+            "dry equilibrium isolates parameter binding"
+        );
+        assert!(matches!(
+            pending_b.finish(plan),
+            Err(NativeGroundError::Invalid(
+                "pending hourly interval identity"
+            ))
+        ));
+        assert_eq!(consumer_a, before_a);
+        assert_eq!(consumer_b, before_b);
+    }
+
+    #[test]
+    fn hydraulic_origin_rejects_cross_proposal_day_hour_ambiguity_and_rain_swap() {
+        let request = NativeGroundRunRequest {
+            interval: interval(),
+            start_time_s: 23.0 * NATIVE_HOURLY_SUPPORT_S,
+            duration_s: NATIVE_HOURLY_SUPPORT_S,
+            forcing: forcing(TF, qsat(TF, 101_325.0, false).expect("humidity")),
+            boundary: boundary(),
+            trace: false,
+        };
+        let rain = hourly_rain(0.0, TF);
+        let source = NativeGroundDirectSourceIdentity {
+            source_id: "same-source".into(),
+            tile_id: "same-tile".into(),
+            day_index: 7,
+        };
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let pending_a = consumer
+            .propose_direct_hourly(&request, &rain, source.clone())
+            .expect("A proposal");
+        let (_, completed_a) = pending_a
+            .into_hydraulic_planner(0.0, 24.0 * NATIVE_HOURLY_SUPPORT_S, 23, 0)
+            .expect("packet A hour 23")
+            .finish_thermal_reference()
+            .expect("complete A");
+
+        // Same request/source/tile/day-index and same post-thermal state, but
+        // B assigns this support as hour zero of the following daily packet.
+        let mut swapped_rain = rain.clone();
+        swapped_rain.receiver_lineage = "different-qualified-rain-source".into();
+        let pending_b = consumer
+            .propose_direct_hourly(&request, &swapped_rain, source)
+            .expect("rain B proposal");
+        let (_, completed_b) = pending_b
+            .into_hydraulic_planner(
+                23.0 * NATIVE_HOURLY_SUPPORT_S,
+                47.0 * NATIVE_HOURLY_SUPPORT_S,
+                0,
+                1,
+            )
+            .expect("packet B hour 0")
+            .finish_thermal_reference()
+            .expect("complete B");
+        assert_eq!(completed_a.hour_index, 23);
+        assert_eq!(completed_b.hour_index, 0);
+        assert_ne!(
+            completed_a.day_start_s.to_bits(),
+            completed_b.day_start_s.to_bits()
+        );
+        assert_ne!(
+            completed_a.rain.receiver_lineage,
+            completed_b.rain.receiver_lineage
+        );
+        // The sealed carrier owns the planner and is non-cloneable: no API can
+        // pair A's origin/edges with B's completion.
+    }
+
+    #[test]
+    fn caloric_admission_rejects_nonfinite_expected_residual_scale_and_bound_at_both_sites() {
+        let cases = [
+            (1e304, 0.0, 320.0),     // expected overflow
+            (2e302, -1e308, 320.0),  // residual overflow
+            (1e302, 1.5e308, 320.0), // scale overflow with finite expected/residual
+        ];
+        for (mass_kg_m2, enthalpy_j_m2, temperature_k) in cases {
+            assert!(matches!(
+                validate_material_packet_calorics(mass_kg_m2, enthalpy_j_m2, temperature_k),
+                Err(NativeGroundError::Invalid("material packet enthalpy"))
+            ));
+            assert!(matches!(
+                validate_rain_receipt_calorics(mass_kg_m2, enthalpy_j_m2, temperature_k),
+                Err(NativeGroundError::Invalid("hourly rain caloric receipt"))
+            ));
+            let receipt = NativeGroundHourlyRainReceipt {
+                mass: mass(mass_kg_m2).expect("finite mass carrier"),
+                enthalpy: energy(enthalpy_j_m2).expect("finite enthalpy carrier"),
+                temperature: temp(temperature_k).expect("temperature"),
+                receiver_lineage: "direct.wb14.hourly_additional_supply_m".into(),
+            };
+            assert!(matches!(
+                receipt.validate_for_duration(NATIVE_HOURLY_SUPPORT_S),
+                Err(NativeGroundError::Invalid("hourly rain caloric receipt"))
+            ));
+        }
+    }
+
+    #[test]
+    fn caloric_admission_accepts_ordinary_and_large_finite_valid_receipts_at_both_sites() {
+        let cases = [
+            (2.0, 2.0 * (LF + CW * (280.0 - TF)), 280.0),
+            (1e300, 1e300 * (LF + CW * (320.0 - TF)), 320.0),
+        ];
+        for (mass_kg_m2, enthalpy_j_m2, temperature_k) in cases {
+            assert!(
+                validate_material_packet_calorics(mass_kg_m2, enthalpy_j_m2, temperature_k).is_ok()
+            );
+            assert!(
+                validate_rain_receipt_calorics(mass_kg_m2, enthalpy_j_m2, temperature_k).is_ok()
+            );
+        }
+    }
+
+    #[test]
+    fn material_event_caloric_overflow_rolls_back_and_reuses_event_id() {
+        let mut consumer =
+            NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let identity = interval();
+        consumer
+            .consume(&NativeGroundRunRequest {
+                interval: identity.clone(),
+                start_time_s: 0.0,
+                duration_s: 1.0,
+                forcing: forcing(TF, qsat(TF, 101_325.0, false).expect("humidity")),
+                boundary: boundary(),
+                trace: false,
+            })
+            .expect("thermal interval");
+        let mut event = NativeGroundMaterialEvent {
+            event_id: 7,
+            provider_id: identity.provider_id,
+            area_id: identity.area_id,
+            time_s: 1.0,
+            transfers: vec![NativeGroundLiquidTransfer::ExternalIngress {
+                donor_lineage: "rain-source".into(),
+                receiver_layer: 0,
+                mass: mass(1e304).expect("finite mass"),
+                enthalpy: energy(0.0).expect("finite energy"),
+                donor_temperature: temp(320.0).expect("temperature"),
+                caloric_model: NativeGroundLiquidCaloricModel::V1,
+            }],
+        };
+        let before = consumer.clone();
+        assert!(matches!(
+            consumer.consume_material_event(&event),
+            Err(NativeGroundError::Invalid("material packet enthalpy"))
+        ));
+        assert_eq!(consumer, before);
+        event.transfers[0] = NativeGroundLiquidTransfer::ExternalIngress {
+            donor_lineage: "rain-source".into(),
+            receiver_layer: 0,
+            mass: mass(0.01).expect("finite mass"),
+            enthalpy: energy(0.01 * LF).expect("finite energy"),
+            donor_temperature: temp(TF).expect("temperature"),
+            caloric_model: NativeGroundLiquidCaloricModel::V1,
+        };
+        consumer
+            .consume_material_event(&event)
+            .expect("same event id remains reusable after rejected transaction");
+    }
+
+    #[test]
+    fn zero_mass_rain_rejects_nonzero_supplied_energy() {
+        let receipt = NativeGroundHourlyRainReceipt {
+            mass: mass(0.0).expect("zero mass"),
+            enthalpy: energy(1.0e-12).expect("finite energy"),
+            temperature: temp(TF).expect("freezing temperature"),
+            receiver_lineage: "direct.wb14.hourly_additional_supply_m".into(),
+        };
+        assert!(matches!(
+            receipt.validate_for_duration(NATIVE_HOURLY_SUPPORT_S),
+            Err(NativeGroundError::Invalid("hourly rain caloric receipt"))
+        ));
+    }
+
+    fn hourly_rain(mass_kg_m2: f64, temperature_k: f64) -> NativeGroundHourlyRainReceipt {
+        NativeGroundHourlyRainReceipt {
+            mass: mass(mass_kg_m2).expect("finite rain mass"),
+            enthalpy: energy(mass_kg_m2 * (LF + CW * (temperature_k - TF)))
+                .expect("finite rain enthalpy"),
+            temperature: temp(temperature_k).expect("rain temperature"),
+            receiver_lineage: "direct.wb14.hourly_additional_supply_m".into(),
+        }
+    }
+
+    fn litter_at_capacity(liquid: f64, ice: f64, enthalpy: f64) -> NativeGroundLitter {
+        let p = parameters();
+        let (temperature, liquid, ice) =
+            litter_inverse(enthalpy, liquid, ice, &p).expect("capacity caloric state");
+        NativeGroundLitter {
+            total_water: mass(liquid + ice).expect("total mass"),
+            capacity_state: NativeGroundCapacityState::CapacityActive,
+            liquid: mass(liquid).expect("liquid"),
+            ice: mass(ice).expect("ice"),
+            enthalpy: energy(enthalpy).expect("enthalpy"),
+            temperature: temp(temperature).expect("temperature"),
+        }
+    }
+
+    fn cold_free_litter(mass_kg_m2: f64, p: &NativeGroundParameters) -> NativeGroundLitter {
+        let enthalpy_j_m2 = -0.1 * LF * mass_kg_m2;
+        let (temperature, liquid, ice) =
+            litter_inverse(enthalpy_j_m2, mass_kg_m2, 0.0, p).expect("cold free litter");
+        NativeGroundLitter {
+            total_water: mass(mass_kg_m2).expect("total mass"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(liquid).expect("liquid"),
+            ice: mass(ice).expect("ice"),
+            enthalpy: energy(enthalpy_j_m2).expect("enthalpy"),
+            temperature: temp(temperature).expect("temperature"),
+        }
+    }
+
+    #[test]
+    fn checkpoint_round_trip_retains_canonical_litter_mass_tag_and_lineage() {
+        let mut initial = state(0.0, 0.0);
+        initial.litter.total_water = mass(0.1).expect("canonical mass");
+        initial.litter.capacity_state = NativeGroundCapacityState::Free;
+        initial.litter.liquid = mass(0.1).expect("cache liquid");
+        initial.litter.enthalpy = energy(LF * 0.1).expect("cache enthalpy");
+        let consumer = NativeGroundConsumer::new(parameters(), initial).expect("consumer");
+        let checkpoint = consumer.serialize_checkpoint().expect("checkpoint");
+        let restored = NativeGroundConsumer::restore_checkpoint(parameters(), &checkpoint)
+            .expect("restored checkpoint");
+        assert_eq!(restored.state().litter.total_water.as_kg_m2(), 0.1);
+        assert_eq!(
+            restored.state().litter.capacity_state,
+            NativeGroundCapacityState::Free
+        );
+    }
+
+    #[test]
+    fn checkpoint_rejects_tampered_capacity_tag_without_mutation() {
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let mut checkpoint: serde_json::Value =
+            serde_json::from_slice(&consumer.serialize_checkpoint().expect("checkpoint"))
+                .expect("json");
+        checkpoint["state"]["litter"]["capacity_state"] = serde_json::json!("capacity_active");
+        let bytes = serde_json::to_vec(&checkpoint).expect("json bytes");
+        assert!(matches!(
+            NativeGroundConsumer::restore_checkpoint(parameters(), &bytes),
+            Err(NativeGroundError::Invalid(_))
+        ));
+        assert_eq!(
+            consumer.state().litter.capacity_state,
+            NativeGroundCapacityState::Free
+        );
+    }
+
+    #[test]
+    fn checkpoint_rejects_invalid_canonical_mass_and_cache_without_mutation() {
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let checkpoint = consumer.serialize_checkpoint().expect("checkpoint");
+        for (field, value, expected_code) in [
+            ("total_water", 3.0, "NG-E-001"),
+            ("liquid", 0.1, "NG-E-004"),
+        ] {
+            let mut tampered: serde_json::Value =
+                serde_json::from_slice(&checkpoint).expect("json");
+            tampered["state"]["litter"][field] = serde_json::json!(value);
+            let bytes = serde_json::to_vec(&tampered).expect("json bytes");
+            let error = NativeGroundConsumer::restore_checkpoint(parameters(), &bytes)
+                .expect_err("tampered checkpoint must fail");
+            assert_eq!(error.code(), expected_code);
+        }
+        assert_eq!(consumer.state().litter.total_water.as_kg_m2(), 0.0);
+    }
+
+    #[test]
+    fn checkpoint_malformed_temperature_is_invalid_not_numerical() {
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let mut checkpoint: serde_json::Value =
+            serde_json::from_slice(&consumer.serialize_checkpoint().expect("checkpoint"))
+                .expect("json");
+        checkpoint["state"]["litter"]["temperature"] = serde_json::json!(321.0);
+        let bytes = serde_json::to_vec(&checkpoint).expect("json bytes");
+        assert!(matches!(
+            NativeGroundConsumer::restore_checkpoint(parameters(), &bytes),
+            Err(NativeGroundError::Invalid(
+                "native-ground checkpoint temperature"
+            ))
+        ));
+    }
+
+    #[test]
+    fn checkpoint_rejects_partial_binding_and_orphan_replay_history() {
+        let consumer = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let pristine: serde_json::Value =
+            serde_json::from_slice(&consumer.serialize_checkpoint().expect("checkpoint"))
+                .expect("json");
+        let mut binding_only = pristine.clone();
+        binding_only["binding"] = serde_json::json!({"provider_id": "p", "area_id": "a"});
+        let mut orphan_history = pristine;
+        orphan_history["consumed_interval_ids"] = serde_json::json!([0]);
+        for invalid in [binding_only, orphan_history] {
+            let error = NativeGroundConsumer::restore_checkpoint(
+                parameters(),
+                &serde_json::to_vec(&invalid).expect("bytes"),
+            )
+            .expect_err("unreachable checkpoint tuple");
+            assert_eq!(error.code(), "NG-E-001");
+        }
+    }
+
+    #[test]
+    fn checkpoint_retains_zero_material_event_id_and_rejects_replay() {
+        let mut consumer =
+            NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let identity = interval();
+        consumer
+            .consume(&NativeGroundRunRequest {
+                interval: identity.clone(),
+                start_time_s: 0.0,
+                duration_s: 1.0,
+                forcing: forcing(TF, qsat(TF, 101_325.0, false).expect("q")),
+                boundary: boundary(),
+                trace: false,
+            })
+            .expect("thermal interval");
+        let event = NativeGroundMaterialEvent {
+            event_id: 0,
+            provider_id: identity.provider_id,
+            area_id: identity.area_id,
+            time_s: 1.0,
+            transfers: vec![NativeGroundLiquidTransfer::ExternalIngress {
+                donor_lineage: "rain-source".into(),
+                receiver_layer: 0,
+                mass: mass(0.01).expect("mass"),
+                enthalpy: energy(0.01 * LF).expect("energy"),
+                donor_temperature: temp(TF).expect("temperature"),
+                caloric_model: NativeGroundLiquidCaloricModel::V1,
+            }],
+        };
+        consumer
+            .consume_material_event(&event)
+            .expect("opaque zero event id");
+        let bytes = consumer.serialize_checkpoint().expect("checkpoint");
+        let mut restored =
+            NativeGroundConsumer::restore_checkpoint(parameters(), &bytes).expect("restore");
+        assert_eq!(restored.state(), consumer.state());
+        let before = restored.state().clone();
+        assert!(matches!(
+            restored.consume_material_event(&event),
+            Err(NativeGroundError::Invalid("material event lineage"))
+        ));
+        assert_eq!(restored.state(), &before);
+    }
+
+    #[test]
+    fn checkpoint_restores_cursor_replay_and_parameter_identity() {
+        let mut consumer =
+            NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        let request = NativeGroundRunRequest {
+            interval: interval(),
+            start_time_s: 0.0,
+            duration_s: 1.0,
+            forcing: forcing(TF, qsat(TF, 101_325.0, false).expect("humidity")),
+            boundary: boundary(),
+            trace: false,
+        };
+        consumer.consume(&request).expect("first interval");
+        let checkpoint = consumer.serialize_checkpoint().expect("checkpoint");
+        let mut restored = NativeGroundConsumer::restore_checkpoint(parameters(), &checkpoint)
+            .expect("restored checkpoint");
+        let mut replay = request.clone();
+        replay.start_time_s = 1.0;
+        assert!(matches!(
+            restored.consume(&replay),
+            Err(NativeGroundError::Invalid("replayed interval lineage"))
+        ));
+        let mut mismatched = parameters();
+        mismatched.litter_depth_m *= 2.0;
+        assert!(matches!(
+            NativeGroundConsumer::restore_checkpoint(mismatched, &checkpoint),
+            Err(NativeGroundError::Invalid(
+                "native-ground checkpoint parameters"
+            ))
+        ));
+        let mut next = request;
+        next.interval.interval_id = 2;
+        next.start_time_s = 1.0;
+        restored
+            .consume(&next)
+            .expect("contiguous restart interval");
+    }
+
+    #[test]
+    fn capacity_all_ice_at_freezing_drains_warm_incoming_rain_without_ice_export() {
+        let p = parameters();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(0.0, capacity, 0.0);
+        let rain = hourly_rain(3.6, TF);
+        let (post, receipt) = elementary(
+            &column,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, true).expect("qsat")),
+            Some(&rain),
+            1.0,
+        )
+        .expect("warm rain is financed by concurrent drain");
+        assert!((post.litter.ice.as_kg_m2() - capacity).abs() < 1e-12);
+        assert!(post.litter.liquid.as_kg_m2().abs() < 1e-12);
+        assert!(receipt.ledger.drain_mass_out > 0.0);
+        closure(&column, &post, &p, &receipt).expect("separate rain and drain closure");
+    }
+
+    #[test]
+    fn capacity_freezing_limit_retains_small_supplied_rain_enthalpy_excess() {
+        let p = parameters();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(0.0, capacity, 0.0);
+        let rain = hourly_rain(3.6, TF + 1.0e-6);
+        let (post, receipt) = elementary(
+            &column,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, true).expect("qsat")),
+            Some(&rain),
+            1.0,
+        )
+        .expect("positive supplied caloric excess admits the freezing limit");
+        assert!(post.litter.enthalpy.as_j_m2() > 0.0);
+        assert!(receipt.ledger.drain_mass_out > 0.0);
+        closure(&column, &post, &p, &receipt).expect("supplied enthalpy closure");
+    }
+
+    #[test]
+    fn capacity_freezing_limit_uses_valid_receipt_enthalpy_not_receipt_temperature() {
+        let p = parameters();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(0.0, capacity, 0.0);
+        let mut rain = hourly_rain(3.6, TF);
+        rain.enthalpy = energy(rain.enthalpy.as_j_m2() + 1.0e-3).expect("perturbed rain enthalpy");
+        rain.validate_for_duration(NATIVE_HOURLY_SUPPORT_S)
+            .expect("receipt remains inside its canonical caloric validation bound");
+        let (post, receipt) = elementary(
+            &column,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, true).expect("qsat")),
+            Some(&rain),
+            1.0,
+        )
+        .expect("authoritative supplied excess admits the freezing limit");
+        assert!(post.litter.enthalpy.as_j_m2() > 0.0);
+        closure(&column, &post, &p, &receipt).expect("authoritative receipt closure");
+    }
+
+    #[test]
+    fn capacity_mixed_phase_with_positive_enthalpy_admits_continuous_drain() {
+        let p = parameters();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(0.5 * capacity, 0.5 * capacity, 0.25 * LF * capacity);
+        let rain = hourly_rain(3.6, TF + 2.0);
+        let (post, receipt) = elementary(
+            &column,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, false).expect("qsat")),
+            Some(&rain),
+            1.0,
+        )
+        .expect("positive-enthalpy capacity state drains");
+        assert!(
+            (post.litter.liquid.as_kg_m2() + post.litter.ice.as_kg_m2() - capacity).abs() < 1e-12
+        );
+        assert!(receipt.ledger.drain_mass_out > 0.0);
+        closure(&column, &post, &p, &receipt).expect("mixed-phase drain closure");
+    }
+
+    #[test]
+    fn capacity_drain_debits_evolving_prestage_temperature_not_endpoint_temperature() {
+        let p = parameters();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let initial_temperature = TF + 4.0;
+        let dry_heat_capacity =
+            p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k;
+        let initial_enthalpy = dry_heat_capacity * (initial_temperature - TF)
+            + capacity * (LF + CW * (initial_temperature - TF));
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(capacity, 0.0, initial_enthalpy);
+        let rain = hourly_rain(36.0, TF + 20.0);
+        let h = 10.0;
+        let (post, receipt) = elementary(
+            &column,
+            &p,
+            &boundary(),
+            &forcing(
+                initial_temperature,
+                qsat(initial_temperature, 101_325.0, false).expect("qsat"),
+            ),
+            Some(&rain),
+            h,
+        )
+        .expect("active capacity stage");
+        let drain = h * rain.mass.as_kg_m2() / NATIVE_HOURLY_SUPPORT_S;
+        let expected = drain * (LF + CW * (initial_temperature - TF));
+        assert!((receipt.ledger.drain_energy_out - expected).abs() < 1e-6);
+        let endpoint_shortcut = drain * (LF + CW * (post.litter.temperature.as_kelvin() - TF));
+        assert!((receipt.ledger.drain_energy_out - endpoint_shortcut).abs() > 1e-3);
+    }
+
+    #[test]
+    fn capacity_cold_solid_overflow_is_atomic_in_private_hourly_core() {
+        let p = parameters();
+        let capacity = 1000.0 * 0.12 * p.litter_depth_m;
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(0.0, capacity, -0.1 * LF * capacity);
+        let before = column.clone();
+        let result = advance_native_ground_with_profile_and_rain(
+            &mut column,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, true).expect("qsat")),
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&hourly_rain(3.6, TF + 3.0)),
+            None,
+        );
+        assert!(matches!(
+            result,
+            Err(NativeGroundError::Unsupported("solid overflow"))
+        ));
+        assert_eq!(column, before);
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // Both real half placements share one audited atomicity witness.
+    fn cold_capacity_root_then_real_solid_overflow_keeps_prefix_chronology_and_public_rollback() {
+        let p = parameters();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let rain = hourly_rain(3.6, TF);
+        let f = forcing(260.0, qsat(260.0, 101_325.0, true).expect("cold q"));
+        // These gaps place the actual stage-rate roots in the first and second
+        // 200 s fine halves.  Do not inject a guard: the active cold capacity
+        // tail itself is the canonical unsupported solid-overflow path.
+        for (gap, second_half) in [(0.1, false), (0.3, true)] {
+            let mut initial = state(0.0, 0.0);
+            initial.litter = cold_free_litter(cap - gap, &p);
+            let rates = stage_rates(&initial, &p, &boundary(), &f, Some(&rain))
+                .expect("actual pre-root rates");
+            assert!(rates.a > 0.0);
+            let root_s = gap / rates.a;
+            assert_eq!(root_s >= 200.0, second_half, "actual root={root_s}");
+            assert!(root_s < 400.0, "root remains inside fine support");
+
+            let traced =
+                fine_probe_with_trace(&initial, &p, &boundary(), &f, Some(&rain), 400.0, true)
+                    .expect("traced real tail probe");
+            let plain =
+                fine_probe_with_trace(&initial, &p, &boundary(), &f, Some(&rain), 400.0, false)
+                    .expect("untraced real tail probe");
+            let (traced_prefix_s, traced_events, traced_pieces) = match traced {
+                FineOutcome::GuardFailure {
+                    error,
+                    valid_prefix_s,
+                    prefix_events,
+                    prefix_pieces,
+                } => {
+                    assert_eq!(error, NativeGroundError::Unsupported("solid overflow"));
+                    (valid_prefix_s, prefix_events, prefix_pieces)
+                }
+                _ => panic!("real cold tail must fail after its capacity root"),
+            };
+            let (plain_prefix_s, plain_events) = match plain {
+                FineOutcome::GuardFailure {
+                    error,
+                    valid_prefix_s,
+                    prefix_events,
+                    prefix_pieces,
+                } => {
+                    assert_eq!(error, NativeGroundError::Unsupported("solid overflow"));
+                    assert!(prefix_pieces.is_empty(), "trace-off retains no full pieces");
+                    (valid_prefix_s, prefix_events)
+                }
+                _ => panic!("untraced cold tail must retain the same guard"),
+            };
+            let root_piece = traced_pieces
+                .iter()
+                .find(|piece| {
+                    piece
+                        .event_keys
+                        .contains(&NativeGroundEventKey::LitterCapacity)
+                })
+                .expect("retained root piece");
+            let actual_rates = stage_rates(&root_piece.pre, &p, &boundary(), &f, Some(&rain))
+                .expect("actual root-stage rates");
+            let actual_root_s = root_piece.start_time_s
+                + (cap - root_piece.pre.litter.total_water.as_kg_m2()) / actual_rates.a;
+            assert!((traced_prefix_s - actual_root_s).abs() <= 1e-6);
+            assert!(
+                (root_piece.event_time_s.expect("root timestamp") - actual_root_s).abs() <= 1e-6
+            );
+            assert_eq!(plain_prefix_s, traced_prefix_s);
+            assert_eq!(plain_events, traced_events);
+            assert_eq!(
+                traced_events
+                    .iter()
+                    .filter(|key| **key == NativeGroundEventKey::LitterCapacity)
+                    .count(),
+                1,
+                "one physical root occurrence is retained exactly once"
+            );
+            assert_eq!(
+                traced_pieces
+                    .iter()
+                    .filter(|piece| piece
+                        .event_keys
+                        .contains(&NativeGroundEventKey::LitterCapacity))
+                    .count(),
+                1
+            );
+            let mut public = initial.clone();
+            let before = public.clone();
+            let mut external_trace = Vec::new();
+            let failed = advance_native_ground_with_profile_and_rain(
+                &mut public,
+                &p,
+                &boundary(),
+                &f,
+                &interval(),
+                NATIVE_HOURLY_SUPPORT_S,
+                NativeGroundNumericalProfile::practical(),
+                Some(&rain),
+                Some(&mut external_trace),
+            );
+            assert!(
+                matches!(
+                    failed,
+                    Err(NativeGroundError::Unsupported("solid overflow"))
+                ),
+                "public result={failed:?}"
+            );
+            assert_eq!(public, before, "whole failed request is atomic");
+            assert!(
+                external_trace.is_empty(),
+                "failed internal prefix is never public trace"
+            );
+        }
+    }
+
+    #[test]
+    fn coarse_only_solid_overflow_retries_without_committing_scratch() {
+        let p = parameters();
+        let mut control = state(0.0, 0.0);
+        let f = forcing(TF, qsat(TF, 101_325.0, false).expect("q"));
+        let rain = hourly_rain(0.36, TF);
+        let control_r = advance_native_ground_with_profile_and_rain(
+            &mut control,
+            &p,
+            &boundary(),
+            &f,
+            &interval(),
+            3600.0,
+            NativeGroundNumericalProfile::practical(),
+            Some(&rain),
+            None,
+        )
+        .expect("control");
+        let _guard = CoarseSolidOverflowGuard::arm();
+        let mut injected = state(0.0, 0.0);
+        let injected_r = advance_native_ground_with_profile_and_rain(
+            &mut injected,
+            &p,
+            &boundary(),
+            &f,
+            &interval(),
+            3600.0,
+            NativeGroundNumericalProfile::practical(),
+            Some(&rain),
+            None,
+        )
+        .expect("retry");
+        assert!(TEST_COARSE_SOLID_OVERFLOW.with(|flag| !flag.get()));
+        closure(&state(0.0, 0.0), &injected, &p, &injected_r).expect("closure");
+        assert!(
+            (control.litter.enthalpy.as_j_m2() - injected.litter.enthalpy.as_j_m2()).abs()
+                <= NativeGroundNumericalProfile::practical().energy_abs
+        );
+        assert!(
+            (control.litter.total_water.as_kg_m2() - injected.litter.total_water.as_kg_m2()).abs()
+                <= NativeGroundNumericalProfile::practical().mass_abs
+        );
+        assert!(
+            (control_r.ledger.rain_mass_in - injected_r.ledger.rain_mass_in).abs()
+                <= NativeGroundNumericalProfile::practical().mass_abs
+        );
+        assert!(
+            (control_r.ledger.drain_mass_out - injected_r.ledger.drain_mass_out).abs()
+                <= NativeGroundNumericalProfile::practical().mass_abs
+        );
+        assert!(control_r.accepted_steps > 0 && injected_r.accepted_steps > 0);
+    }
+
+    #[test]
+    fn capacity_event_enters_active_state_and_drains_remaining_hour() {
+        // SC-NATIVEGROUND-001 v10 required all-liquid Tf witness.  The
+        // deliberately below-capacity start must be split at the physical hit,
+        // rather than rejected as an overfull endpoint Euler proposal.
+        let mut p = parameters();
+        p.litter_depth_m = 0.01;
+        let mut column = state(0.0, 0.0);
+        column.litter = NativeGroundLitter {
+            total_water: mass(0.973).expect("initial mass"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(0.973).expect("initial liquid"),
+            ice: mass(0.0).expect("initial ice"),
+            enthalpy: energy(LF * 0.973).expect("initial enthalpy"),
+            temperature: temp(TF).expect("initial temperature"),
+        };
+        let mut untraced_column = column.clone();
+        let rain = hourly_rain(1.332, TF);
+        let q = qsat(TF, 101_325.0, false).expect("saturated liquid q");
+        let mut trace = Vec::new();
+        let receipt = advance_native_ground_with_profile_and_rain(
+            &mut column,
+            &p,
+            &boundary(),
+            &forcing(TF, q),
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&rain),
+            Some(&mut trace),
+        )
+        .expect("event-resolved capacity stage");
+        assert_eq!(
+            column.litter.capacity_state,
+            NativeGroundCapacityState::CapacityActive
+        );
+        assert_eq!(column.litter.total_water.as_kg_m2(), 1.2);
+        assert!((receipt.ledger.rain_mass_in - 1.332).abs() < 1e-12);
+        assert!((receipt.ledger.drain_mass_out - 1.105).abs() < 1e-9);
+        assert!((receipt.ledger.drain_energy_out - LF * 1.105).abs() < 1e-3);
+        assert!((column.litter.enthalpy.as_j_m2() - LF * 1.2).abs() < 1e-3);
+        let capacity_piece = trace
+            .iter()
+            .find(|piece| {
+                piece
+                    .event_keys
+                    .contains(&NativeGroundEventKey::LitterCapacity)
+            })
+            .expect("accepted capacity root journal");
+        assert!(capacity_piece.event_time_s.is_some());
+        assert!(capacity_piece.dt_s > 0.0);
+        closure(
+            &capacity_piece.pre,
+            &capacity_piece.post,
+            &p,
+            &capacity_piece.receipt,
+        )
+        .expect("piece closure");
+        let untraced_receipt = advance_native_ground_with_profile_and_rain(
+            &mut untraced_column,
+            &p,
+            &boundary(),
+            &forcing(TF, q),
+            &interval(),
+            NATIVE_HOURLY_SUPPORT_S,
+            NativeGroundNumericalProfile::practical(),
+            Some(&rain),
+            None,
+        )
+        .expect("untraced capacity stage");
+        assert_eq!(untraced_column, column);
+        assert_eq!(untraced_receipt, receipt);
+    }
+
+    #[test]
+    fn rounded_outside_capacity_contact_is_keyless_and_retained_without_trace() {
+        let p = parameters();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let initial_mass = next_down_nonnegative(next_down_nonnegative(next_down_nonnegative(cap)));
+        let mut column = state(0.0, 0.0);
+        column.litter = litter_at_capacity(initial_mass, 0.0, LF * initial_mass);
+        column.litter.capacity_state = NativeGroundCapacityState::Free;
+        let gap = cap - initial_mass;
+        let rate = gap * 0.99 / 900.0;
+        let rain = hourly_rain(rate * NATIVE_HOURLY_SUPPORT_S, TF);
+        let result = event_resolved_elementary(
+            &column,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, false).expect("saturated q")),
+            Some(&rain),
+            900.0,
+        )
+        .expect("rounded outside-root contact");
+        assert_eq!(result.state.litter.total_water.as_kg_m2(), cap);
+        assert_eq!(
+            result.state.litter.capacity_state,
+            NativeGroundCapacityState::CapacityActive
+        );
+        let piece = result.pieces.last().expect("contact piece");
+        assert!(piece.event_keys.is_empty());
+        let contact = piece.capacity_contact.as_ref().expect("keyless contact");
+        assert!(contact.bracket_lower_s > 900.0);
+        assert_eq!(contact.time_s, 900.0);
+        // The adaptive public path may subdivide this contact and therefore
+        // avoid the exact represented endpoint; the private event map above
+        // is the deterministic trace-off receipt witness for this numerical
+        // (non-physical) contact.
+    }
+
+    #[test]
+    fn capacity_root_membership_matrix_pins_only_certified_endpoint() {
+        let mut p = parameters();
+        p.litter_depth_m = 0.01;
+        let cap = 1.2;
+        let rain = hourly_rain(1.332, TF);
+        let f = forcing(TF, qsat(TF, 101_325.0, false).expect("saturated q"));
+        let mut initial = state(0.0, 0.0);
+        initial.litter = NativeGroundLitter {
+            total_water: mass(1.19).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(1.19).expect("liquid"),
+            ice: mass(0.0).expect("ice"),
+            enthalpy: energy(LF * 1.19).expect("enthalpy"),
+            temperature: temp(TF).expect("temperature"),
+        };
+        let rates = stage_rates(&initial, &p, &boundary(), &f, Some(&rain)).expect("rates");
+        let root = (cap - 1.19) / rates.a;
+        let lower = next_down_nonnegative(next_down_nonnegative(cap - 1.19) / rates.a);
+        let upper = next_up_nonnegative(next_up_nonnegative(cap - 1.19) / rates.a);
+        for (support, membership) in [
+            (next_down_nonnegative(lower), false),
+            (root, true),
+            (upper, true),
+        ] {
+            let result =
+                event_resolved_elementary(&initial, &p, &boundary(), &f, Some(&rain), support)
+                    .expect("classified support");
+            let events = result
+                .pieces
+                .iter()
+                .flat_map(|piece| piece.event_keys.iter())
+                .filter(|key| **key == NativeGroundEventKey::LitterCapacity)
+                .count();
+            assert_eq!(events == 1, membership, "support={support}");
+            if membership {
+                assert_eq!(result.state.litter.total_water.as_kg_m2(), cap);
+                assert_eq!(
+                    result.state.litter.capacity_state,
+                    NativeGroundCapacityState::CapacityActive
+                );
+            } else {
+                assert!(result.pieces.iter().all(|piece| {
+                    !piece
+                        .event_keys
+                        .contains(&NativeGroundEventKey::LitterCapacity)
+                }));
+            }
+        }
+    }
+
+    #[test]
+    fn fine_capacity_entries_preserve_each_half_actual_timestamps_and_closure() {
+        let mut p = parameters();
+        p.litter_depth_m = 0.01;
+        let cap = 1.2;
+        let a = 0.00037;
+        let rain = hourly_rain(a * NATIVE_HOURLY_SUPPORT_S, TF);
+        let f = forcing(TF, qsat(TF, 101_325.0, false).expect("saturated q"));
+        // Each root belongs to one of the two chronological 200 s fine maps.
+        // The former 900 s proposal made a 450 s fine half exceed its fresh
+        // CFL; this required vector deliberately stays below that bound.
+        for (root_s, half_start_s) in [(100.0, 0.0), (300.0, 200.0)] {
+            let m = cap - a * root_s;
+            let mut initial = state(0.0, 0.0);
+            initial.litter = NativeGroundLitter {
+                total_water: mass(m).expect("mass"),
+                capacity_state: NativeGroundCapacityState::Free,
+                liquid: mass(m).expect("liquid"),
+                ice: mass(0.0).expect("ice"),
+                enthalpy: energy(LF * m).expect("enthalpy"),
+                temperature: temp(TF).expect("temperature"),
+            };
+            let FineOutcome::Complete(result) =
+                fine_probe(&initial, &p, &boundary(), &f, Some(&rain), 400.0).expect("fine probe")
+            else {
+                panic!("capacity root fine outcome");
+            };
+            assert!(
+                !result
+                    .events
+                    .contains(&NativeGroundEventKey::LitterCapacity),
+                "the internal root owns its occurrence; aggregate endpoint may not recreate it"
+            );
+            let (half, map_start_s) = if root_s < 200.0 {
+                (&result.half, 0.0)
+            } else {
+                (&result.end, 200.0)
+            };
+            assert_eq!(map_start_s, half_start_s);
+            let piece = half
+                .pieces
+                .iter()
+                .find(|piece| {
+                    piece
+                        .event_keys
+                        .contains(&NativeGroundEventKey::LitterCapacity)
+                })
+                .expect("capacity event piece");
+            let observed = map_start_s + piece.event_time_s.expect("capacity event time");
+            assert!((observed - root_s).abs() <= 1e-6);
+            for piece in result.half.pieces.iter().chain(result.end.pieces.iter()) {
+                assert!(piece.dt_s > 0.0);
+                closure(&piece.pre, &piece.post, &p, &piece.receipt).expect("per-piece closure");
+            }
+        }
+    }
+
+    #[test]
+    fn localizer_terminal_accepts_compact_capacity_root_without_synthetic_event() {
+        let mut p = parameters();
+        p.litter_depth_m = 0.01;
+        let a = 0.00037;
+        let mut initial = state(0.0, 0.0);
+        initial.litter = NativeGroundLitter {
+            total_water: mass(1.2 - a * 100.0).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(1.2 - a * 100.0).expect("liquid"),
+            ice: mass(0.0).expect("ice"),
+            enthalpy: energy(LF * (1.2 - a * 100.0)).expect("enthalpy"),
+            temperature: temp(TF).expect("temperature"),
+        };
+        let rain = hourly_rain(a * NATIVE_HOURLY_SUPPORT_S, TF);
+        let f = forcing(TF, qsat(TF, 101_325.0, false).expect("q"));
+        let Localized::Complete(_, value) =
+            localize_boundary_with_trace(&initial, &p, &boundary(), &f, Some(&rain), 400.0, false)
+                .expect("compact terminal localization")
+        else {
+            panic!("capacity localization")
+        };
+        assert!(value.events.is_empty());
+        assert!(fine_journal_has_events(&value));
+        assert!(value.half.pieces.is_empty() && value.end.pieces.is_empty());
+    }
+
+    #[test]
+    fn active_h0_root_retains_event_when_positive_j_tail_ends_above_zero() {
+        let p = parameters();
+        let cap = 1000.0 * 0.12 * p.litter_depth_m;
+        let mut initial = state(0.0, 0.0);
+        let initial_h = LF * cap
+            + (p.litter_depth_m * p.litter_dry_density_kg_m3 * p.litter_specific_heat_j_kg_k
+                + CW * cap)
+                * (300.0 - TF);
+        initial.litter = litter_at_capacity(cap, 0.0, initial_h);
+        // Warm, net-positive rain keeps a>0 while the 300 K surface cools to
+        // H=0.  At Tf, the 280 K saturated boundary condenses and restores a
+        // positive j, so the post-root tail must be retained above H=0.
+        let rain = hourly_rain(15.0, 290.0);
+        let mut b = boundary();
+        b.wind_m_s = 10.0;
+        let f = forcing(
+            280.0,
+            qsat(280.0, b.pressure_pa, false).expect("280 K qsat"),
+        );
+        let rates = stage_rates(&initial, &p, &b, &f, Some(&rain)).expect("rates");
+        assert!(
+            rates.a > 0.0 && rates.hdot < 0.0,
+            "a={} hdot={}",
+            rates.a,
+            rates.hdot
+        );
+        let root_s = initial_h / -rates.hdot;
+        let result = event_resolved_elementary(&initial, &p, &b, &f, Some(&rain), root_s * 1.5)
+            .expect("active H0 root and tail");
+        let end = result.state;
+        let receipt = result.receipt;
+        let root = result
+            .pieces
+            .iter()
+            .find(|piece| {
+                piece
+                    .event_keys
+                    .contains(&NativeGroundEventKey::LitterFreezeTransition)
+            })
+            .expect("retained H0 journal identity");
+        assert!((root.event_time_s.expect("H0 timestamp") - root_s).abs() <= 1e-6);
+        assert_eq!(root.post.litter.enthalpy.as_j_m2(), 0.0);
+        assert!(end.litter.enthalpy.as_j_m2() > 0.0);
+        let tail = result.pieces.last().expect("post-H0 tail");
+        assert!(tail.start_time_s >= root_s);
+        let tail_rates = stage_rates(&root.post, &p, &b, &f, Some(&rain)).expect("H0 rates");
+        assert!(tail_rates.a > 0.0 && tail_rates.hdot > 0.0);
+        for piece in &result.pieces {
+            closure(&piece.pre, &piece.post, &p, &piece.receipt).expect("per-piece closure");
+        }
+        closure(&initial, &end, &p, &receipt).expect("whole event closure");
+    }
+
+    #[test]
+    fn event_piece_counter_allows_64th_completion_and_rejects_required_65th() {
+        let p = parameters();
+        let s = state(0.0, 0.0);
+        let mut count = 63;
+        event_resolved_piece(
+            &s,
+            &p,
+            &boundary(),
+            &forcing(TF, qsat(TF, 101_325.0, false).expect("q")),
+            Some(&hourly_rain(1.0, TF)),
+            1.0,
+            &mut count,
+            true,
+        )
+        .expect("64th piece completes");
+        assert_eq!(count, 64);
+        let mut split = state(0.0, 0.0);
+        split.litter = NativeGroundLitter {
+            total_water: mass(1.1815).expect("mass"),
+            capacity_state: NativeGroundCapacityState::Free,
+            liquid: mass(1.1815).expect("liquid"),
+            ice: mass(0.0).expect("ice"),
+            enthalpy: energy(LF * 1.1815).expect("energy"),
+            temperature: temp(TF).expect("temp"),
+        };
+        let mut p_split = p.clone();
+        p_split.litter_depth_m = 0.01;
+        p_split.soil_solid_heat_capacity_j_m3_k[0] = 1.0e10;
+        let mut split_count = 63;
+        assert!(matches!(
+            event_resolved_piece(
+                &split,
+                &p_split,
+                &boundary(),
+                &forcing(TF, qsat(TF, 101_325.0, false).expect("q")),
+                Some(&hourly_rain(1.332, TF)),
+                100.0,
+                &mut split_count,
+                true,
+            ),
+            Err(EventFailure {
+                failure: TrialFailure::NumericalSupportLimited,
+                ..
+            })
+        ));
+        assert_eq!(split_count, 65);
+    }
+
+    #[test]
+    fn event_piece_counter_resets_for_each_public_event_call() {
+        let p = parameters();
+        let s = state(0.0, 0.0);
+        let f = forcing(TF, 0.0);
+        assert!(event_resolved_elementary(&s, &p, &boundary(), &f, None, 1.0).is_ok());
+        assert!(event_resolved_elementary(&s, &p, &boundary(), &f, None, 1.0).is_ok());
+    }
+
+    fn exhaustion_fixture(
+        snow: f64,
+    ) -> (
+        NativeGroundConsumer,
+        crate::snow_cover::SnowCoverState,
+        NativeGroundSnowExhaustionRequest,
+    ) {
+        use crate::snow_cover::*;
+        let clock = SnowCoverClockIdentity {
+            tile: 1,
+            provider: 2,
+            ordinal: 0,
+            exact_start_seconds: 0,
+            exact_end_seconds: 1800,
+        };
+        let snowfall_id = SnowReceiptIdentity {
+            clock: clock.clone(),
+            receipt_id: "snowfall".into(),
+        };
+        let cover = SnowCoverState::new(
+            SnowFraction::new(0.4).expect("f"),
+            SnowMassKgM2::new(snow).expect("m"),
+            SnowMassKgM2::new(0.0).expect("d"),
+            SnowCoverSiteIdentity {
+                tile: 1,
+                provider: 2,
+                sigma_topo_m: 25.0,
+            },
+            clock.clone(),
+            SnowCoverSourceRegime::SelectedNonlakeNonurban,
+        )
+        .expect("cover");
+        let proposal = begin_cover_clock(
+            &cover,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::UnresolvedIce,
+                snow: SnowMassKgM2::new(snow).expect("snow"),
+                snowfall: SnowMassKgM2::new(0.0).expect("fall"),
+                snowfall_id: snowfall_id.clone(),
+            },
+            17,
+        )
+        .expect("proposal");
+        let mut b = boundary();
+        b.provider_id = "provider:2".into();
+        b.area_id = "tile:1".into();
+        let request = NativeGroundSnowExhaustionRequest {
+            proposal,
+            completion: SnowCoverMaterialObservation {
+                proposal_id: 17,
+                end_representation: SnowRepresentation::Absent,
+                end_snow: SnowMassKgM2::new(0.0).expect("zero"),
+                current_drainage: SnowMassKgM2::new(0.0).expect("drain"),
+                snowfall_id,
+                snowfall: SnowMassKgM2::new(0.0).expect("fall"),
+                history_receipts: vec![],
+            },
+            receipt: SnowTerminalReceipt {
+                event_id: 17,
+                clock,
+                time_s: 900.0,
+                donor_lineage: "snowfall:terminal:17".into(),
+                pre_event_sublimation: mass(0.0).expect("none"),
+                mass: mass(snow).expect("liquid"),
+                enthalpy: energy(LF * snow).expect("enthalpy"),
+                donor_temperature: temp(TF).expect("tf"),
+            },
+            q_unallocated: energy(10.0).expect("signed heat"),
+            remainder: NativeGroundRunRequest {
+                interval: NativeGroundInterval {
+                    interval_id: 18,
+                    provider_id: "provider:2".into(),
+                    area_id: "tile:1".into(),
+                },
+                start_time_s: 900.0,
+                duration_s: 900.0,
+                forcing: forcing(TF, 0.0),
+                boundary: b,
+                trace: false,
+            },
+        };
+        let mut consumer =
+            NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer");
+        // Establish an actual owner cursor in thermal equilibrium. This is a
+        // receiver fixture, not a calculation of the preceding snow fluxes.
+        let mut prefix = request.remainder.clone();
+        prefix.start_time_s = 0.0;
+        prefix.interval.interval_id = 16;
+        consumer.consume(&prefix).expect("cursor");
+        (consumer, cover, request)
+    }
+
+    #[test]
+    fn snow_exhaustion_reconciles_terminal_and_remaining_time() {
+        for liquid in [0.1, 0.0, 0.06] {
+            let (mut owner, mut cover, mut input) = exhaustion_fixture(0.1);
+            input.receipt.mass = mass(liquid).expect("liquid");
+            input.receipt.enthalpy = energy(333_600.0 * liquid).expect("material heat");
+            input.receipt.pre_event_sublimation = mass(0.1 - liquid).expect("loss");
+            let mut request = Some(input);
+            let report = owner
+                .consume_snow_exhaustion(&mut cover, &mut request)
+                .expect("receipt");
+            assert!(request.is_none());
+            assert_eq!(cover.fraction().get(), 0.0);
+            assert_eq!(cover.history().get(), 0.0);
+            assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+            assert_eq!(report.intermediate_litter.total_water.as_kg_m2(), liquid);
+            let expected_h = 333_600.0 * liquid + 10.0;
+            assert_eq!(report.intermediate_litter.enthalpy.as_j_m2(), expected_h);
+            let final_state = owner.state();
+            let r = &report.remainder.receipt;
+            let l = &r.ledger;
+            let final_water = final_state.litter.liquid.as_kg_m2()
+                + final_state.litter.ice.as_kg_m2()
+                + final_state.soil[0].total_water.as_kg_m2();
+            let final_heat =
+                final_state.litter.enthalpy.as_j_m2() + final_state.soil[0].enthalpy.as_j_m2();
+            let external = r.q_sw + r.q_lw - r.sensible + l.vapor_energy_in
+                - l.vapor_energy_out
+                - l.drain_energy_out;
+            assert!(
+                (final_water - liquid - l.liquid_in - l.ice_in
+                    + l.liquid_out
+                    + l.ice_out
+                    + l.drain_mass_out)
+                    .abs()
+                    < 1e-9
+            );
+            assert!((final_heat - expected_h - external).abs() < 1e-6);
+            assert_eq!(report.remainder.poststate, *owner.state());
+            let bytes = owner.serialize_checkpoint().expect("checkpoint");
+            let mut restored =
+                NativeGroundConsumer::restore_checkpoint(parameters(), &bytes).expect("restore");
+            let mut next = exhaustion_fixture(0.1).2.remainder;
+            next.start_time_s = 1800.0;
+            for id in [17, 18] {
+                next.interval.interval_id = id;
+                assert!(restored.consume(&next).is_err());
+                assert_eq!(restored, owner);
+            }
+            next.interval.interval_id = 19;
+            restored.consume(&next).expect("fresh continuation");
+        }
+    }
+
+    #[test]
+    fn snow_exhaustion_rolls_back_every_owner() {
+        for case in 0..13 {
+            let (mut owner, mut cover, mut input) =
+                exhaustion_fixture(if case == 0 { 4.0 } else { 0.1 });
+            match case {
+                0 => input.q_unallocated = energy(1e12).expect("both capacity and temperature"),
+                1 => input.receipt.clock.tile = 9,
+                2 => input.receipt.donor_lineage.push('x'),
+                3 => input.receipt.enthalpy = energy(1.0).expect("wrong heat"),
+                4 => input.receipt.pre_event_sublimation = mass(0.01).expect("extra loss"),
+                5 => input.q_unallocated = energy(-10.0).expect("refreeze"),
+                6 => input.remainder.interval.area_id.push('x'),
+                7 => input.remainder.duration_s = 901.0,
+                8 => {
+                    owner =
+                        NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("unbound");
+                }
+                9 => cover = exhaustion_fixture(0.2).1,
+                10 => input.remainder.interval.interval_id = 16,
+                11 => input.remainder.forcing.specific_humidity_kg_kg = -1.0,
+                _ => input.remainder.forcing.sw_direct_vis_w_m2 = 1.0e6,
+            }
+            let before = owner.clone();
+            let old_cover = cover.clone();
+            let mut request = Some(input);
+            let err = owner
+                .consume_snow_exhaustion(&mut cover, &mut request)
+                .expect_err("reject");
+            if case == 0 {
+                assert_eq!(
+                    err,
+                    NativeGroundError::Invalid("snow exhaustion litter capacity")
+                );
+            } else if case == 11 {
+                assert_eq!(err, NativeGroundError::Invalid("pretrial forcing domain"));
+            } else if case == 12 {
+                assert!(matches!(err, NativeGroundError::Numerical(_)), "{err:?}");
+            }
+            assert_eq!(owner, before);
+            assert_eq!(cover, old_cover);
+            assert!(request.is_some());
+        }
+    }
+
+    fn contact_fixture() -> (
+        NativeGroundConsumer,
+        crate::snow_cover::SnowCoverState,
+        NativeGroundSnowContactRequest,
+    ) {
+        let (_, cover, exhaustion) = exhaustion_fixture(0.05);
+        let layers = vec![
+            DirectSnowLayerState::new(0.00002, 0.0002, 100.0, 0.0)
+                .with_stage3_thermal_liquid_state(-2.0, 0.0, 84.0, 0.0),
+            DirectSnowLayerState::new(0.00003, 0.0002, 150.0, 0.0)
+                .with_stage3_thermal_liquid_state(
+                    -4.0,
+                    0.0,
+                    -2100.0 * (0.00003 * 1000.0) * -4.0,
+                    0.0,
+                ),
+        ];
+        let mut bare = exhaustion.remainder;
+        bare.start_time_s = 0.0;
+        bare.duration_s = 1800.0;
+        let owner = NativeGroundConsumer::new(parameters(), state(LF * 0.05 + 336.0, 0.0))
+            .expect("fresh owner");
+        (
+            owner,
+            cover,
+            NativeGroundSnowContactRequest {
+                event_id: 17,
+                source: exhaustion.completion.snowfall_id,
+                layers,
+                bare,
+            },
+        )
+    }
+
+    fn dry_snow_deposition_fixture() -> (
+        NativeGroundConsumer,
+        crate::snow_cover::SnowCoverState,
+        NativeGroundSnowDepositionRequest,
+    ) {
+        deposition_fixture(PrescribedPrecipitationPhase::DrySnow, 0.5)
+    }
+
+    fn deposition_fixture(
+        phase: PrescribedPrecipitationPhase,
+        amount: f64,
+    ) -> (
+        NativeGroundConsumer,
+        crate::snow_cover::SnowCoverState,
+        NativeGroundSnowDepositionRequest,
+    ) {
+        use crate::snow_cover::*;
+        use openwepp_meteorology::precipitation_caloric::{
+            ActualVaporPressurePascals, HumidityConvention, PrecipitationCaloricInput,
+            PrecipitationCaloricResult, VaporPressureProvenance, produce,
+        };
+        let clock = SnowCoverClockIdentity {
+            tile: 1,
+            provider: 2,
+            ordinal: 0,
+            exact_start_seconds: 0,
+            exact_end_seconds: 1800,
+        };
+        let source = SnowReceiptIdentity {
+            clock: clock.clone(),
+            receipt_id: "dry-arrival-19".into(),
+        };
+        let receipt = produce(PrecipitationCaloricInput {
+            phase,
+            mass: AreaMass::try_new(amount).expect("mass"),
+            air_temperature: TemperatureKelvin::try_new(
+                if phase == PrescribedPrecipitationPhase::Rain {
+                    288.15
+                } else {
+                    268.15
+                },
+            )
+            .expect("temperature"),
+            actual_vapor_pressure: ActualVaporPressurePascals::try_new(
+                if phase == PrescribedPrecipitationPhase::Rain {
+                    1200.
+                } else {
+                    321.376_634_853_943_24
+                },
+            )
+            .expect("vapor pressure"),
+            vapor_pressure_provenance: VaporPressureProvenance::try_new(
+                HumidityConvention::DirectVaporPressure,
+                "direct",
+                "fixture",
+                source.receipt_id.clone(),
+                "tile:1:provider:2:clock:0:end:1800:event:19:kg_m2_tile",
+                "Pa",
+            )
+            .expect("provenance"),
+        })
+        .expect("receipt");
+        let PrecipitationCaloricResult::Receipt(receipt) = receipt else {
+            panic!("positive snow receipt")
+        };
+        let cover = SnowCoverState::new(
+            SnowFraction::new(0.0).expect("zero fraction"),
+            SnowMassKgM2::new(0.0).expect("zero history"),
+            SnowMassKgM2::new(0.0).expect("zero drainage"),
+            SnowCoverSiteIdentity {
+                tile: 1,
+                provider: 2,
+                sigma_topo_m: 25.0,
+            },
+            clock,
+            SnowCoverSourceRegime::SelectedNonlakeNonurban,
+        )
+        .expect("cover");
+        let mut boundary = boundary();
+        boundary.provider_id = "provider:2".into();
+        boundary.area_id = "tile:1".into();
+        let request = NativeGroundSnowDepositionRequest {
+            event_id: 19,
+            source,
+            receipt,
+            density_kg_m3: 10.0,
+            bare: NativeGroundRunRequest {
+                interval: NativeGroundInterval {
+                    interval_id: 18,
+                    provider_id: "provider:2".into(),
+                    area_id: "tile:1".into(),
+                },
+                start_time_s: 0.0,
+                duration_s: 1800.0,
+                forcing: forcing(TF, 0.0),
+                boundary,
+                trace: false,
+            },
+        };
+        (
+            NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("consumer"),
+            cover,
+            request,
+        )
+    }
+
+    #[test]
+    fn snow_deposition_runs_bare_clock_then_commits_sealed_two_volume_snow() {
+        let (mut owner, mut cover, input) = dry_snow_deposition_fixture();
+        let mut snow = None;
+        let mut request = Some(input);
+        let report = owner
+            .consume_snow_deposition(&mut cover, &mut snow, &mut request)
+            .expect("deposition");
+        let snow = snow.expect("committed snow");
+        assert!(request.is_none());
+        assert_eq!(report.poststate, *owner.state());
+        assert!(cover.fraction().get() > 0.0);
+        assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+        assert_eq!(snow.event_id(), 19);
+        assert!(snow.lower_mass().is_some());
+        assert!(
+            (snow.upper_mass().as_kg_m2() + snow.lower_mass().expect("lower").as_kg_m2()
+                - snow.receipt().mass().as_kg_m2())
+            .abs()
+                <= 1e-9
+        );
+        assert!(
+            (snow.upper_enthalpy().as_j_m2()
+                + snow.lower_enthalpy().expect("lower heat").as_j_m2()
+                - snow.receipt().enthalpy().as_j_m2())
+            .abs()
+                <= 1e-6
+        );
+    }
+
+    #[test]
+    fn snow_deposition_rejects_stale_or_inconsistent_packets_atomically() {
+        let (mut first, mut first_cover, input) = dry_snow_deposition_fixture();
+        let mut existing = None;
+        first
+            .consume_snow_deposition(&mut first_cover, &mut existing, &mut Some(input))
+            .unwrap();
+        for case in 0..13 {
+            let (mut owner, mut cover, mut input) = dry_snow_deposition_fixture();
+            let mut snow = None;
+            match case {
+                0 => input.source.receipt_id.push('x'),
+                1 => input.event_id += 1,
+                2 => input.bare.duration_s -= 1.,
+                3 => input.density_kg_m3 = 918.,
+                4 => input.density_kg_m3 = f64::from_bits(1),
+                5 => input.bare.forcing.rain_kg_m2_s = 1e-5,
+                6 => snow.clone_from(&existing),
+                7 => {
+                    owner.consumed_interval_ids.insert(input.event_id);
+                }
+                8 => input.source.clock.ordinal += 1,
+                9 => {
+                    input.receipt = deposition_fixture(PrescribedPrecipitationPhase::Rain, 0.5)
+                        .2
+                        .receipt;
+                }
+                10 => input.bare.interval.interval_id = 0,
+                11 => {
+                    // SWE round-trip changes this finite mass by one ULP.
+                    input.receipt = deposition_fixture(
+                        PrescribedPrecipitationPhase::DrySnow,
+                        0.015_290_994_298_869_208,
+                    )
+                    .2
+                    .receipt;
+                }
+                _ => input.event_id = input.bare.interval.interval_id,
+            }
+            let mut packet = Some(input);
+            let original = packet.as_ref().map(|v| NativeGroundSnowDepositionRequest {
+                event_id: v.event_id,
+                source: v.source.clone(),
+                receipt: v.receipt.clone(),
+                density_kg_m3: v.density_kg_m3,
+                bare: v.bare.clone(),
+            });
+            let before = (owner.clone(), cover.clone(), snow.clone());
+            let error = owner
+                .consume_snow_deposition(&mut cover, &mut snow, &mut packet)
+                .unwrap_err();
+            match case {
+                10 => assert_eq!(error, NativeGroundError::Invalid("interval lineage")),
+                11 => assert_eq!(
+                    error,
+                    NativeGroundError::Invalid("snow deposition geometry")
+                ),
+                _ => assert!(
+                    matches!(error, NativeGroundError::Invalid(_)),
+                    "case {case}"
+                ),
+            }
+            assert_eq!(packet, original);
+            assert_eq!((owner, cover, snow), before, "case {case}");
+        }
+    }
+
+    #[test]
+    fn snow_deposition_partition_keeps_exactly_one_covered_kg() {
+        // Isolate the geometry with binary-exact operands. The production
+        // caller instead supplies the live cover proposal.
+        let (_, cover, mut input) = dry_snow_deposition_fixture();
+        input.density_kg_m3 = 4.;
+        let split = dry_snow_arrival_store(&input, cover.next_clock(), 0.25).unwrap();
+        assert_eq!(split.lower_mass(), Some(AreaMass::try_new(0.25).unwrap()));
+        assert_eq!(split.upper_mass(), AreaMass::try_new(0.25).unwrap());
+        input.density_kg_m3 = 5.;
+        let whole = dry_snow_arrival_store(&input, cover.next_clock(), 0.25).unwrap();
+        assert_eq!(whole.lower_mass(), None);
+        assert_eq!(whole.lower_enthalpy(), None);
+        assert_eq!(whole.upper_mass(), input.receipt.mass());
+        assert_eq!(whole.upper_enthalpy(), input.receipt.enthalpy());
+    }
+
+    #[test]
+    fn snow_deposition_late_bare_failure_rolls_back_all_owners() {
+        let (mut owner, mut cover, mut input) = dry_snow_deposition_fixture();
+        input.bare.forcing.specific_humidity_kg_kg = -1.0;
+        let owner_before = owner.clone();
+        let cover_before = cover.clone();
+        let mut snow = None;
+        let mut request = Some(input);
+        assert!(matches!(
+            owner.consume_snow_deposition(&mut cover, &mut snow, &mut request),
+            Err(NativeGroundError::Invalid("pretrial forcing domain"))
+        ));
+        assert_eq!(owner, owner_before);
+        assert_eq!(cover, cover_before);
+        assert!(snow.is_none());
+        assert!(request.is_some());
+    }
+
+    #[test]
+    fn snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody() {
+        let (mut owner, mut cover, input) = dry_snow_deposition_fixture();
+        let mut snow = None;
+        owner
+            .consume_snow_deposition(&mut cover, &mut snow, &mut Some(input))
+            .expect("deposition");
+        let next = NativeGroundRunRequest {
+            interval: NativeGroundInterval {
+                interval_id: 20,
+                provider_id: "provider:2".into(),
+                area_id: "tile:1".into(),
+            },
+            start_time_s: 1800.0,
+            duration_s: 1800.0,
+            forcing: forcing(TF, 0.0),
+            boundary: {
+                let mut value = boundary();
+                value.provider_id = "provider:2".into();
+                value.area_id = "tile:1".into();
+                value
+            },
+            trace: false,
+        };
+        let before = owner.clone();
+        let cover_before = cover.clone();
+        let snow_before = snow.clone();
+        let unsupported = NativeGroundError::Unsupported("occupied snow clock");
+        assert_eq!(owner.consume(&next), Err(unsupported.clone()));
+        assert_eq!(
+            owner.consume_batch(std::slice::from_ref(&next)),
+            Err(unsupported.clone())
+        );
+        assert_eq!(owner.consume_batch(&[]).expect("empty no-op"), Vec::new());
+        assert_eq!(owner.serialize_checkpoint(), Err(unsupported.clone()));
+        assert_eq!(
+            owner.consume_material_event(&NativeGroundMaterialEvent {
+                event_id: 21,
+                provider_id: "provider:2".into(),
+                area_id: "tile:1".into(),
+                time_s: 1800.0,
+                transfers: Vec::new(),
+            }),
+            Err(unsupported.clone())
+        );
+        let (_, _, second) = dry_snow_deposition_fixture();
+        let mut replacement = Some(second);
+        assert_eq!(
+            owner.consume_snow_deposition(&mut cover, &mut snow, &mut replacement),
+            Err(unsupported.clone())
+        );
+        assert!(replacement.is_some());
+        let mut contact = None;
+        assert!(matches!(
+            owner.consume_snow_contact(&mut cover, &mut contact),
+            Err(error) if error == unsupported
+        ));
+        let mut exhaustion = None;
+        assert!(matches!(
+            owner.consume_snow_exhaustion(&mut cover, &mut exhaustion),
+            Err(error) if error == unsupported
+        ));
+        let mut direct = next.clone();
+        direct.duration_s = 3600.0;
+        assert!(matches!(
+            owner.propose_direct_hourly(
+                &direct,
+                &NativeGroundHourlyRainReceipt {
+                    mass: mass(0.0).expect("zero rain"),
+                    enthalpy: energy(0.0).expect("zero rain heat"),
+                    temperature: temp(TF).expect("rain temperature"),
+                    receiver_lineage: "occupied-test".into(),
+                },
+                NativeGroundDirectSourceIdentity {
+                    source_id: "occupied-test".into(),
+                    tile_id: "tile:1".into(),
+                    day_index: 0,
+                },
+            ),
+            Err(error) if error == unsupported
+        ));
+        assert_eq!(owner, before);
+        assert_eq!(cover, cover_before);
+        assert_eq!(snow, snow_before);
+        let clone = owner.clone();
+        assert_eq!(
+            clone.serialize_checkpoint(),
+            Err(NativeGroundError::Unsupported("occupied snow clock"))
+        );
+    }
+
+    #[test]
+    fn unoccupied_ground_checkpoint_remains_compatible() {
+        let owner = NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("owner");
+        let checkpoint = owner.serialize_checkpoint().expect("unoccupied checkpoint");
+        assert_eq!(
+            NativeGroundConsumer::restore_checkpoint(parameters(), &checkpoint).expect("restore"),
+            owner
+        );
+    }
+
+    #[test]
+    fn snow_contact_exhausts_ordered_layers_then_runs_entire_clock() {
+        let (mut owner, mut cover, input) = contact_fixture();
+        let mut request = Some(input);
+        let report = owner
+            .consume_snow_contact(&mut cover, &mut request)
+            .expect("contact");
+        assert!(request.is_none());
+        assert_eq!(report.terminal_mass.as_kg_m2(), 0.05);
+        assert_eq!(report.snow_enthalpy.as_j_m2(), -336.0);
+        assert_eq!(report.paired_internal_heat.as_j_m2(), LF * 0.05 + 336.0);
+        assert_eq!(report.intermediate_litter.enthalpy.as_j_m2(), LF * 0.05);
+        assert_eq!(report.intermediate_litter.liquid.as_kg_m2(), 0.05);
+        assert_eq!(report.remainder.poststate, *owner.state());
+        assert!(report.remainder.receipt.accepted_steps > 0);
+        assert_eq!(cover.next_clock().exact_start_seconds, 1800);
+    }
+
+    #[test]
+    fn snow_contact_cold_and_mixed_are_typed_holds_without_mutation() {
+        let p = parameters();
+        assert!(matches!(
+            snow_litter_contact_equilibrium(0.05, 0.02, 0.0, LF * 0.05, &p),
+            Ok(SnowContactEquilibrium::Exhausted { litter_liquid, temperature })
+                if (litter_liquid - 0.05).abs() < 1e-12 && temperature == TF
+        ));
+        assert!(matches!(
+            snow_litter_contact_equilibrium(-0.05, 0.02, 0.0, 0.0, &p),
+            Err(NativeGroundError::Invalid(
+                "snow contact equilibrium domain"
+            ))
+        ));
+        assert!(matches!(
+            snow_litter_contact_equilibrium(0.05, 0.02, 0.0, -100.0, &p),
+            Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid: 0.0, temperature })
+                if snow_ice == 0.05 && ((temperature - TF) * (3000. + 105. + 42.12) + 100.).abs() < 1e-6
+        ));
+        assert!(matches!(
+            snow_litter_contact_equilibrium(0.05, 0.02, 0.0, LF * 0.03, &p),
+            Ok(SnowContactEquilibrium::Surviving { snow_ice, total_liquid, temperature })
+                if (snow_ice - 0.02).abs() < 1e-12 && (total_liquid - 0.03).abs() < 1e-12 && temperature == TF
+        ));
+        let (_, mut cover, input) = contact_fixture();
+        let mut owner =
+            NativeGroundConsumer::new(parameters(), state(0.0, 0.0)).expect("cold owner");
+        let before = owner.clone();
+        let old_cover = cover.clone();
+        let mut request = Some(input);
+        assert!(matches!(
+            owner.consume_snow_contact(&mut cover, &mut request),
+            Err(NativeGroundError::Unsupported("snow contact surviving ice"))
+        ));
+        assert_eq!(owner, before);
+        assert_eq!(cover, old_cover);
+        assert!(request.is_some());
+    }
+
+    #[test]
+    fn snow_contact_distinguishes_litter_water_from_snow_melt() {
+        // S=4/64, B=8/64, W=2/64. Compare each owner independently
+        // below, within and exactly at the snow-first melt threshold.
+        for (liquid, remaining, litter_ice) in [(1., 4., 7.), (4., 2., 6.), (6., 0., 6.)] {
+            let h = 333_600. * liquid / 64.;
+            let projection =
+                snow_litter_contact_equilibrium(4. / 64., 8. / 64., 2. / 64., h, &parameters())
+                    .expect("plateau");
+            let (snow, water) = match projection {
+                SnowContactEquilibrium::Surviving {
+                    snow_ice,
+                    total_liquid,
+                    ..
+                } => {
+                    assert!(snow_ice > 0.);
+                    (snow_ice, total_liquid)
+                }
+                SnowContactEquilibrium::Exhausted { litter_liquid, .. } => (0., litter_liquid),
+            };
+            assert_eq!(snow * 64., remaining);
+            assert_eq!((12. / 64. - water - snow) * 64., litter_ice);
+            assert_eq!(333_600. * water, h);
+        }
+
+        // A physical wet start needs sensible heat to melt the incoming ice.
+        let (_, mut cover, input) = contact_fixture();
+        let mut initial = state(0., 0.);
+        let water = mass(0.125).expect("water");
+        let heat = 0.125 * 333_600. + (3000. + 4218. * 0.125) * 8.;
+        initial.litter.total_water = water;
+        initial.litter.liquid = water;
+        initial.litter.enthalpy = energy(heat).expect("heat");
+        initial.litter.temperature = temp(TF + 8.).expect("temperature");
+        let mut owner = NativeGroundConsumer::new(parameters(), initial).expect("wet owner");
+        let result = owner
+            .consume_snow_contact(&mut cover, &mut Some(input))
+            .expect("wet contact");
+        let litter = result.intermediate_litter;
+        assert!((litter.liquid.as_kg_m2() - 0.175).abs() < 1e-9);
+        assert_eq!(litter.ice.as_kg_m2(), 0.);
+        let actual =
+            333_600. * 0.175 + (3000. + 4218. * 0.175) * (litter.temperature.as_kelvin() - TF);
+        assert!((actual - heat + 336.).abs() < 1e-6);
+    }
+
+    #[test]
+    fn snow_contact_rejects_invalid_donors_without_consumption() {
+        use crate::snow_cover::{SnowCoverSourceRegime, SnowFraction};
+        for case in 0..16 {
+            let (mut owner, mut cover, mut input) = contact_fixture();
+            match case {
+                0 => input.layers.clear(),
+                1 => input.layers[0].liquid_water_m = 0.001,
+                2 => input.layers[1].cold_content_j_m2 = 0.0,
+                3 => input.layers[1].thickness_m *= 2.0,
+                4 => input.layers[1].refrozen_liquid_m = 0.1,
+                5 => input.source.clock.provider = 3,
+                6 => input.event_id = 0,
+                7 => input.bare.duration_s = 900.0,
+                8 => input.bare.forcing.terminal_packet = true,
+                9 => input.source.receipt_id.clear(),
+                10 => input.event_id = input.bare.interval.interval_id,
+                11 => input.layers[0].density_kg_m3 = f64::NAN,
+                12 | 13 => {
+                    cover = SnowCoverState::new(
+                        SnowFraction::new(if case == 12 { 0. } else { 0.01 }).expect("cover"),
+                        cover.history(),
+                        cover.prior_drainage(),
+                        cover.site(),
+                        cover.next_clock().clone(),
+                        SnowCoverSourceRegime::SelectedNonlakeNonurban,
+                    )
+                    .expect("initial cover");
+                }
+                14 => {
+                    let mut full = state(0., 0.);
+                    full.litter = litter_at_capacity(2.4, 0., LF * 2.4 + 30_000.);
+                    owner =
+                        NativeGroundConsumer::new(parameters(), full).expect("full warm bucket");
+                }
+                _ => {
+                    let mut prefix = input.bare.clone();
+                    prefix.interval.interval_id = input.event_id;
+                    owner.consume(&prefix).expect("earlier interval");
+                    input.source.clock.exact_start_seconds = 1800;
+                    input.source.clock.exact_end_seconds = 3600;
+                    input.source.clock.ordinal = 1;
+                    input.bare.start_time_s = 1800.;
+                    cover = SnowCoverState::new(
+                        cover.fraction(),
+                        cover.history(),
+                        cover.prior_drainage(),
+                        cover.site(),
+                        input.source.clock.clone(),
+                        SnowCoverSourceRegime::SelectedNonlakeNonurban,
+                    )
+                    .expect("next clock");
+                }
+            }
+            let before = owner.clone();
+            let old_cover = cover.clone();
+            let mut request = Some(input);
+            let error = owner
+                .consume_snow_contact(&mut cover, &mut request)
+                .expect_err("invalid contact");
+            if case == 14 {
+                assert_eq!(
+                    error,
+                    NativeGroundError::Invalid("snow exhaustion litter capacity")
+                );
+            } else if case == 15 {
+                assert_eq!(error, NativeGroundError::Invalid("snow contact lineage"));
+            }
+            assert_eq!(owner, before);
+            assert_eq!(cover, old_cover);
+            assert!(request.is_some());
+        }
+    }
+
+    #[test]
+    fn snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit() {
+        let (mut owner, mut cover, mut input) = contact_fixture();
+        let m = input.layers[0].mass_swe_m * 1000.;
+        input.layers[0].cold_content_j_m2 = 23.;
+        input.layers[0].temperature_c = -23. / (m * 2100.);
+        assert_ne!(-input.layers[0].temperature_c * (m * 2100.), 23.);
+        let m = input.layers[1].mass_swe_m * 1000.;
+        input.layers[1].density_kg_m3 = 111.;
+        input.layers[1].thickness_m = m / 111.;
+        assert_ne!(input.layers[1].thickness_m * 111., m);
+        let result = owner
+            .consume_snow_contact(&mut cover, &mut Some(input))
+            .expect("Direct quotients");
+        assert!((result.snow_enthalpy.as_j_m2() + 275.).abs() < 1e-6);
+        assert!((result.intermediate_litter.enthalpy.as_j_m2() - 16_741.).abs() < 1e-6);
+    }
+
+    #[test]
+    fn snow_contact_late_bare_failure_rolls_back_all_owners() {
+        let (mut owner, mut cover, mut input) = contact_fixture();
+        input.bare.forcing.specific_humidity_kg_kg = -1.0;
+        let before = owner.clone();
+        let old_cover = cover.clone();
+        let mut request = Some(input);
+        assert!(matches!(
+            owner.consume_snow_contact(&mut cover, &mut request),
+            Err(NativeGroundError::Invalid("pretrial forcing domain"))
+        ));
+        assert_eq!(owner, before);
+        assert_eq!(cover, old_cover);
+        assert!(request.is_some());
     }
 }

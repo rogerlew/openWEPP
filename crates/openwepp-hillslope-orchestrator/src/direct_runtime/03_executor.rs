@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 struct DirectExecutionCounters {
     spans: u64,
@@ -94,6 +96,172 @@ pub struct DirectFrameExecutor {
     mode: DirectExecutorMode,
 }
 
+/// Private, non-cloneable actual-hydraulics operand bundle.  It is made only
+/// after the hourly proposal has minted its capability and it owns copies of
+/// every mutable-looking Direct source operand used after thermal admission.
+/// Consequently the planner cannot accidentally read hour B's root/grid
+/// inputs while completing origin A.
+struct NativeDirectHydraulicHour {
+    planner: crate::native_ground::NativeGroundHydraulicPlanner,
+    percolation: crate::direct_runtime::subsurface::DirectPercolationInputs,
+    subsurface: crate::direct_runtime::subsurface::DirectSubsurfaceComputeInputs,
+    root_demand: crate::direct_runtime::DirectNativeGroundRootDemandWitness,
+    depths_m: Vec<f64>,
+    porosities: Vec<f64>,
+    residuals_m: Vec<f64>,
+    field_capacities_m: Vec<f64>,
+    wb14: crate::direct_runtime::DirectNativeGroundWb14Witness,
+}
+
+struct NativeDirectActualSeal {
+    sealed: crate::direct_runtime::subsurface::NativeIngressPercolationResult,
+    carrier: NativeDirectSealedHydraulicHour,
+    recorder_ingress_mass: openwepp_unit_boundary::AreaMass,
+    audit: crate::direct_runtime::DirectNativeHydraulicAudit,
+}
+
+struct NativeDirectIngressCustody {
+    recorder_ingress_mass: openwepp_unit_boundary::AreaMass,
+    transport_edges: Vec<crate::native_ground::NativeGroundLiquidTransfer>,
+}
+
+#[derive(Clone, Copy)]
+struct NativeIngressAggregate {
+    recorder_ingress_mass: f64,
+    recorder_ingress_abs_mass: f64,
+    ingress_count: usize,
+}
+
+/// Opaque actual Direct seal.  Its fields are private to this module: the
+/// native owner can complete only this carrier, never an origin/raw-edge pair.
+#[derive(Debug)]
+pub(crate) struct NativeDirectSealedHydraulicHour {
+    planner: crate::native_ground::NativeGroundHydraulicPlanner,
+    seal_capability: Arc<()>,
+    transport_edges: Vec<crate::native_ground::NativeGroundLiquidTransfer>,
+}
+
+impl NativeDirectSealedHydraulicHour {
+    /// This is intentionally not a completion API: only the native planner's
+    /// associated carrier completion consumes these opaque parts.  There is
+    /// no public route which accepts independently supplied edges or planner.
+    pub(crate) fn into_completion_parts(
+        self,
+    ) -> (
+        crate::native_ground::NativeGroundHydraulicPlanner,
+        Arc<()>,
+        Vec<crate::native_ground::NativeGroundLiquidTransfer>,
+    ) {
+        (self.planner, self.seal_capability, self.transport_edges)
+    }
+
+    fn finish(
+        self,
+    ) -> Result<
+        (
+            crate::native_ground::NativeGroundConsumer,
+            crate::native_ground::NativeGroundCompletedHourly,
+        ),
+        DirectRuntimeError,
+    > {
+        crate::native_ground::NativeGroundHydraulicPlanner::finish_sealed_direct_hour(self)
+            .map_err(DirectRuntimeError::NativeGroundAdmission)
+    }
+}
+
+impl NativeDirectHydraulicHour {
+    fn audit(
+        &self,
+        selected_pmet: crate::direct_runtime::native_pmet::NativePmetSealedAudit,
+    ) -> crate::direct_runtime::DirectNativeHydraulicAudit {
+        crate::direct_runtime::DirectNativeHydraulicAudit {
+            root_demand: self.root_demand.clone(),
+            percolation: self.percolation.clone(),
+            subsurface: self.subsurface.clone(),
+            depths_m: self.depths_m.clone(),
+            porosities: self.porosities.clone(),
+            residuals_m: self.residuals_m.clone(),
+            field_capacities_m: self.field_capacities_m.clone(),
+            wb14: self.wb14.clone(),
+            selected_pmet,
+        }
+    }
+
+    fn advance_and_seal(
+        self,
+        native_ingress_m: openwepp_unit_boundary::WaterDepthMeters,
+        wb14_ingress_energy: openwepp_unit_boundary::AreaEnergy,
+        native_tail: &mut crate::direct_runtime::subsurface::NativeDrainageLateralRun,
+    ) -> Result<NativeDirectActualSeal, DirectRuntimeError> {
+        let context = self.planner.execution_context();
+        let phases = self
+            .planner
+            .soil_phase_snapshot()
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        let plan_id =
+            crate::direct_runtime::native_pmet::NativePmetPlanId(context.request.interval.interval_id);
+        let anchor = crate::direct_runtime::native_pmet::anchor_native_pmet(
+            plan_id,
+            u8::try_from(context.hour_index + 1).map_err(|_| {
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "native_pmet.hour",
+                }
+            })?,
+            &phases,
+            &self.depths_m,
+            &self.porosities,
+            &self.residuals_m,
+            &self.field_capacities_m,
+        )
+        .map_err(DirectRuntimeError::NativePmetAdmission)?;
+        let percolated = crate::direct_runtime::subsurface::run_native_ingress_percolation(
+            anchor,
+            plan_id,
+            &self.percolation,
+            native_ingress_m.as_meters(),
+        )?;
+        let capped = crate::direct_runtime::subsurface::bind_native_demand_and_pore_cap(
+            percolated,
+            plan_id,
+            &self.root_demand,
+        )?;
+        let sealed = crate::direct_runtime::subsurface::seal_native_drainage_lateral_and_swu(
+            capped,
+            plan_id,
+            &self.subsurface,
+            context.day_index,
+            context.lane_index,
+            context.hour_index,
+            native_tail,
+        )?;
+        sealed
+            .plan
+            .sealed_scratch_m(plan_id)
+            .map_err(DirectRuntimeError::NativePmetAdmission)?;
+        let wb14_ingress_mass = native_ingress_m.as_meters() * 1000.0;
+        let custody = DirectFrameExecutor::admit_native_transport_edges(
+            &sealed.recorder.edges,
+            wb14_ingress_mass,
+            wb14_ingress_energy.as_j_m2(),
+        )?;
+        let selected_pmet = sealed
+            .plan
+            .sealed_audit(plan_id)
+            .map_err(DirectRuntimeError::NativePmetAdmission)?;
+        let audit = self.audit(selected_pmet);
+        Ok(NativeDirectActualSeal {
+            carrier: NativeDirectSealedHydraulicHour {
+                seal_capability: self.planner.capability(),
+                planner: self.planner,
+                transport_edges: custody.transport_edges,
+            },
+            sealed,
+            recorder_ingress_mass: custody.recorder_ingress_mass,
+            audit,
+        })
+    }
+}
+
 impl DirectFrameExecutor {
     #[must_use]
     pub fn new(mode: DirectExecutorMode) -> Self {
@@ -110,6 +278,15 @@ impl DirectFrameExecutor {
         &self,
         frame: &mut DirectRunFrame,
     ) -> Result<DirectExecutionReport, DirectRuntimeError> {
+        if frame
+            .lanes
+            .iter()
+            .any(|lane| lane.native_ground_owner.is_some())
+        {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native lane column",
+            });
+        }
         DIRECT_AUDIT.record_skeleton_run();
         // D15A: the active owner is a publication-stream integration; a
         // skeleton run with the selector present would silently not route,
@@ -206,6 +383,7 @@ impl DirectFrameExecutor {
         metadata: DirectPublicationRunMetadata,
         day_inputs: &[DirectPublicationDayInput],
     ) -> Result<DirectPublicationExecution, DirectRuntimeError> {
+        Self::reject_unjoined_native_ground(frame, day_inputs)?;
         if day_inputs.len() != frame.identity.day_count {
             return Err(DirectRuntimeError::CalendarDayCountMismatch {
                 identity_day_count: frame.identity.day_count,
@@ -319,7 +497,11 @@ impl DirectFrameExecutor {
     /// narrow runner-owned receipts (which are not water stores) inside the
     /// same transaction boundary as the carried frame state.
     #[allow(clippy::too_many_lines)]
-    pub fn run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer<F, S, C>(
+    pub fn run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer<
+        F,
+        S,
+        C,
+    >(
         &self,
         frame: &mut DirectRunFrame,
         metadata: DirectPublicationRunMetadata,
@@ -361,6 +543,19 @@ impl DirectFrameExecutor {
         let phase_plan = *frame.phase_plan.phases();
         let mut row_count = 0_usize;
 
+        let r3c_before = (
+            frame.lane_transfer_ledger.clone(),
+            frame.lane_transfer_downstream_operands,
+            frame.lane_transfer_shadow_projection,
+        );
+        let mut committed_any = false;
+        let restore_r3c_if_no_commit = |frame: &mut DirectRunFrame, committed_any: bool| {
+            if !committed_any {
+                frame.lane_transfer_ledger.clone_from(&r3c_before.0);
+                frame.lane_transfer_downstream_operands = r3c_before.1;
+                frame.lane_transfer_shadow_projection = r3c_before.2;
+            }
+        };
         let transfer_span_report = frame.run_r3c_lane_transfer_span()?;
         counters.record_span(
             transfer_span_report.phase_entry_count,
@@ -373,28 +568,115 @@ impl DirectFrameExecutor {
 
         for day_index in 0..frame.identity.day_count {
             for lane_index in 0..frame.identity.lane_count {
-                let day_input = build_day_input(frame, day_index, lane_index)?;
-                let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
-                let pre_day_raw_layer_liquid_m = Self::publication_pre_day_raw_liquid(
-                    &frame.lanes[lane_index], &day_input, day_index,
-                    &day_frame.percolation_inputs.layers,
-                )?;
-                Self::apply_publication_day_input(&mut day_frame, &day_input)?;
-                Self::validate_publication_raw_pre_scalar(&day_frame, pre_day_raw_layer_liquid_m)?;
-                let raw_frost = day_frame.winter_frost_outcome.as_ref();
-                let pre_day_water_balance = DirectPublicationPreDayWaterBalance {
-                    depths_m: DirectPublicationPreDayWaterDepths { liquid: pre_day_raw_layer_liquid_m, frozen: day_input.water_balance_pre_frozen_m.ok_or(
-                        DirectRuntimeError::MissingDirectUpstream { upstream: "runner frost pre-day authority" },
-                    )?, frost_net_liquid_delta: raw_frost.map_or(0.0, |value| value.frwatc_net_liquid_delta_m), frost_exchange_frozen_before: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_before_m), frost_exchange_frozen_after: raw_frost.map_or(0.0, |value| value.frwatc_frozen_water_after_m), watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m), watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m) },
+                let day_input = match build_day_input(frame, day_index, lane_index) {
+                    Ok(input) => input,
+                    Err(error) => {
+                        if frame.lanes[lane_index].native_ground_owner.is_some() {
+                            restore_r3c_if_no_commit(frame, committed_any);
+                        }
+                        return Err(error);
+                    }
                 };
-                Self::run_day_spans(
-                    &mut day_frame,
-                    &mut counters,
-                    day_input.winter_frost_compute_inputs.as_ref(),
-                )
+                if day_input.native_ground_day_input.is_some()
+                    && frame.lanes[lane_index].native_ground_owner.is_none()
+                {
+                    restore_r3c_if_no_commit(frame, committed_any);
+                    return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                        source: "native hourly day packet",
+                    });
+                }
+                let mut day_frame = match frame.seed_day_frame(lane_index, day_index) {
+                    Ok(day_frame) => day_frame,
+                    Err(error) => {
+                        if day_input.native_ground_day_input.is_some()
+                            || frame.lanes[lane_index].native_ground_owner.is_some()
+                        {
+                            restore_r3c_if_no_commit(frame, committed_any);
+                        }
+                        return Err(error);
+                    }
+                };
+                let native_publication = day_frame.native_ground_owner.is_some()
+                    || day_input.native_ground_day_input.is_some();
+                let pre_day_raw_layer_liquid_m = if native_publication {
+                    0.0
+                } else {
+                    Self::publication_pre_day_raw_liquid(
+                        &frame.lanes[lane_index],
+                        &day_input,
+                        day_index,
+                        &day_frame.percolation_inputs.layers,
+                    )?
+                };
+                if let Err(error) = Self::apply_publication_day_input(&mut day_frame, &day_input) {
+                    if native_publication {
+                        restore_r3c_if_no_commit(frame, committed_any);
+                    }
+                    return Err(error);
+                }
+                if !native_publication {
+                    Self::validate_publication_raw_pre_scalar(&day_frame, pre_day_raw_layer_liquid_m)?;
+                }
+                let raw_frost = day_frame.winter_frost_outcome.as_ref();
+                let pre_day_water_balance = if native_publication {
+                    None
+                } else {
+                    Some(DirectPublicationPreDayWaterBalance {
+                    depths_m: DirectPublicationPreDayWaterDepths {
+                        liquid: pre_day_raw_layer_liquid_m,
+                        frozen: day_input.water_balance_pre_frozen_m.ok_or(DirectRuntimeError::MissingDirectUpstream { upstream: "runner frost pre-day authority" })?,
+                        frost_net_liquid_delta: raw_frost
+                            .map_or(0.0, |value| value.frwatc_net_liquid_delta_m),
+                        frost_exchange_frozen_before: raw_frost
+                            .map_or(0.0, |value| value.frwatc_frozen_water_before_m),
+                        frost_exchange_frozen_after: raw_frost
+                            .map_or(0.0, |value| value.frwatc_frozen_water_after_m),
+                        watpdg: raw_frost.map_or(0.0, |value| value.watpdg_m),
+                        watbtm: raw_frost.map_or(0.0, |value| value.watbtm_m),
+                    },
+                    })
+                };
+                let span_result = (if native_publication {
+                    Self::run_day_spans_hydrology(
+                        &mut day_frame,
+                        &mut counters,
+                        day_input.winter_frost_compute_inputs.as_ref(),
+                    )
+                } else {
+                    Self::run_day_spans(
+                        &mut day_frame,
+                        &mut counters,
+                        day_input.winter_frost_compute_inputs.as_ref(),
+                    )
+                })
                 .map_err(|source| {
                     Self::day_execution_failure(&day_frame, lane_index, day_index, &source)
-                })?;
+                });
+                if let Err(error) = span_result {
+                    if native_publication {
+                        restore_r3c_if_no_commit(frame, committed_any);
+                    }
+                    return Err(error);
+                }
+                // Native audits are private.  Select and reject them before
+                // any legacy phase, row, erosion, or downstream publisher.
+                if native_publication {
+                    let record = match crate::direct_runtime::DirectPublicationRecord::from_native_day_frame(&day_frame) {
+                        Ok(record) => record,
+                        Err(error) => {
+                            restore_r3c_if_no_commit(frame, committed_any);
+                            return Err(error);
+                        }
+                    };
+                    let Err(error) = record.reject_before_legacy_callback() else {
+                        restore_r3c_if_no_commit(frame, committed_any);
+                        return Err(DirectRuntimeError::DirectDomainViolation {
+                            field: "native daily publication dispatch",
+                        });
+                    };
+                    restore_r3c_if_no_commit(frame, committed_any);
+                    return Err(error);
+                }
                 for phase in phase_plan {
                     let view = day_frame.phase_view(phase);
                     let _phase = view.phase();
@@ -405,22 +687,50 @@ impl DirectFrameExecutor {
                 if outgoing.is_some() {
                     counters.record_dynamic_transfer_publication();
                 }
-                let lane = frame.lanes.get(lane_index).ok_or(
-                    DirectRuntimeError::LaneIndexOutOfRange { lane_index, lane_count: frame.lanes.len() },
+                let lane =
+                    frame
+                        .lanes
+                        .get(lane_index)
+                        .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+                            lane_index,
+                            lane_count: frame.lanes.len(),
+                        })?;
+                let record = crate::direct_runtime::DirectPublicationRecord::from_day_frame_with_water_balance(
+                    &day_frame,
+                    &day_input,
+                    lane,
+                    pre_day_water_balance.ok_or(DirectRuntimeError::MissingDirectUpstream {
+                        upstream: "publication pre-day water balance",
+                    })?,
+                    outgoing,
+                    None,
                 )?;
-                let row = DirectPublicationDayRow::from_day_frame_with_water_balance(
-                    &day_frame, &day_input, lane, pre_day_water_balance, outgoing, None,
-                )?;
-                consume_row(&row, &day_frame)?;
-                row_count = row_count.checked_add(1).ok_or(
-                    DirectRuntimeError::DirectDomainViolation { field: "publication.row_count" },
-                )?;
+                // The typed dispatch is intentionally before the legacy row
+                // callback. Native records remain private until an authorized
+                // public projection exists.
+                let row = match record.reject_before_legacy_callback() {
+                    Ok(row) => row,
+                    Err(error) => {
+                        frame.lane_transfer_ledger = r3c_before.0;
+                        frame.lane_transfer_downstream_operands = r3c_before.1;
+                        frame.lane_transfer_shadow_projection = r3c_before.2;
+                        return Err(error);
+                    }
+                };
+                consume_row(row, &day_frame)?;
+                row_count =
+                    row_count
+                        .checked_add(1)
+                        .ok_or(DirectRuntimeError::DirectDomainViolation {
+                            field: "publication.row_count",
+                        })?;
                 if Self::publish_erosion_inflow_to_downstream(frame, &day_frame)? {
                     counters.record_dynamic_transfer_publication();
                 }
                 frame.commit_day_frame(&day_frame)?;
                 counters.record_day_frame_commit();
                 observe_commit(frame, day_index, lane_index);
+                committed_any = true;
             }
         }
         if row_count != expected_row_count {
@@ -452,6 +762,30 @@ impl DirectFrameExecutor {
             metadata,
             row_count,
         })
+    }
+
+    fn reject_unjoined_native_ground(
+        frame: &DirectRunFrame,
+        day_inputs: &[DirectPublicationDayInput],
+    ) -> Result<(), DirectRuntimeError> {
+        if frame
+            .lanes
+            .iter()
+            .any(|lane| lane.native_ground_owner.is_some())
+        {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native lane column",
+            });
+        }
+        if day_inputs
+            .iter()
+            .any(|input| input.native_ground_day_input.is_some())
+        {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native hourly day packet",
+            });
+        }
+        Ok(())
     }
 
     /// D15A (rev 27): the ACTIVE publication stream — the two-phase day loop
@@ -510,13 +844,16 @@ impl DirectFrameExecutor {
         outgoing_transfers.clear();
         for lane_index in 0..lane_count {
             let day_input = build_day_input(frame, day_index, lane_index)?;
+            Self::reject_unjoined_native_ground(frame, std::slice::from_ref(&day_input))?;
             let mut day_frame = frame.seed_day_frame(lane_index, day_index)?;
             let pre_day_raw_layer_liquid_m = Self::publication_pre_day_raw_liquid(
-                &frame.lanes[lane_index], &day_input, day_index,
+                &frame.lanes[lane_index],
+                &day_input,
+                day_index,
                 &day_frame.percolation_inputs.layers,
             )?;
             Self::apply_publication_day_input(&mut day_frame, &day_input)?;
-                Self::validate_publication_raw_pre_scalar(&day_frame, pre_day_raw_layer_liquid_m)?;
+            Self::validate_publication_raw_pre_scalar(&day_frame, pre_day_raw_layer_liquid_m)?;
             let raw_frost = day_frame.winter_frost_outcome.as_ref();
             pre_day_water_balances.push(DirectPublicationPreDayWaterBalance {
                 depths_m: DirectPublicationPreDayWaterDepths {
@@ -778,12 +1115,13 @@ impl DirectFrameExecutor {
                         lane_count: pre_day_water_balances.len(),
                     },
                 )?,
-                outgoing_transfers.get(lane_index).ok_or(
-                    DirectRuntimeError::LaneIndexOutOfRange {
+                outgoing_transfers
+                    .get(lane_index)
+                    .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
                         lane_index,
                         lane_count: outgoing_transfers.len(),
-                    },
-                )?.clone(),
+                    })?
+                    .clone(),
                 Some(active_routing),
             )?;
             staged_rows.push(row);
@@ -802,11 +1140,12 @@ impl DirectFrameExecutor {
         for day_frame in day_frames.iter() {
             frame.commit_day_frame(day_frame)?;
             counters.record_day_frame_commit();
-            *row_count = row_count.checked_add(1).ok_or(
-                DirectRuntimeError::DirectDomainViolation {
-                    field: "publication.row_count",
-                },
-            )?;
+            *row_count =
+                row_count
+                    .checked_add(1)
+                    .ok_or(DirectRuntimeError::DirectDomainViolation {
+                        field: "publication.row_count",
+                    })?;
         }
         for (row, day_frame) in staged_rows.iter().zip(day_frames.iter()) {
             consume_row(row, day_frame)?;
@@ -867,6 +1206,11 @@ impl DirectFrameExecutor {
         let mut routing_evidence = Vec::with_capacity(lane_count);
         let mut staged_rows = Vec::with_capacity(lane_count);
 
+        let r3c_before = (
+            frame.lane_transfer_ledger.clone(),
+            frame.lane_transfer_downstream_operands,
+            frame.lane_transfer_shadow_projection,
+        );
         let transfer_span_report = frame.run_r3c_lane_transfer_span()?;
         counters.record_span(
             transfer_span_report.phase_entry_count,
@@ -885,66 +1229,72 @@ impl DirectFrameExecutor {
             let lanes_before_day = frame.lanes.clone();
             let groundwater_before_day = frame.groundwater;
             let day_result = (|| -> Result<(), DirectRuntimeError> {
-            // Phase 1: hydrology for every lane, in lane order, with the
-            // SURFACE transfer suppressed (router ownership) and the LATERAL
-            // transfer published unchanged.
-            let (mut day_frames, day_inputs, groundwater_output) =
-                Self::run_laned_active_hydrology_day(
+                // Phase 1: hydrology for every lane, in lane order, with the
+                // SURFACE transfer suppressed (router ownership) and the LATERAL
+                // transfer published unchanged.
+                let (mut day_frames, day_inputs, groundwater_output) =
+                    Self::run_laned_active_hydrology_day(
+                        frame,
+                        day_index,
+                        lane_count,
+                        &mut counters,
+                        &mut build_day_input,
+                        &mut pre_day_water_balances,
+                        &mut outgoing_transfers,
+                    )?;
+
+                // The shared day window (rev-27 window row): last active source
+                // hour over ALL lanes + the drain tail; `None` = zero-source day.
+                let (lane_sources, window_s) =
+                    Self::laned_active_lane_sources(&day_frames, day_index)?;
+
+                // Phase 2a: route every lane into local day frames/books before
+                // any row consumer or committed frame can observe active-routed
+                // outputs. Rev 40's clamp-source guard lives in the closure below,
+                // so publishing before this point would not be fail-closed.
+                let books = Self::route_laned_active_day(
                     frame,
+                    &config,
+                    &mut day_frames,
+                    &lane_sources,
                     day_index,
-                    lane_count,
-                    &mut counters,
-                    &mut build_day_input,
-                    &mut pre_day_water_balances,
-                    &mut outgoing_transfers,
+                    window_s,
+                    &mut routing_evidence,
                 )?;
 
-            // The shared day window (rev-27 window row): last active source
-            // hour over ALL lanes + the drain tail; `None` = zero-source day.
-            let (lane_sources, window_s) = Self::laned_active_lane_sources(&day_frames, day_index)?;
+                laned_active::laned_active_enforce_day_closure(day_index, &books, &mut summary)?;
+                laned_active::laned_active_record_groundwater(&mut summary, groundwater_output);
 
-            // Phase 2a: route every lane into local day frames/books before
-            // any row consumer or committed frame can observe active-routed
-            // outputs. Rev 40's clamp-source guard lives in the closure below,
-            // so publishing before this point would not be fail-closed.
-            let books = Self::route_laned_active_day(
-                frame,
-                &config,
-                &mut day_frames,
-                &lane_sources,
-                day_index,
-                window_s,
-                &mut routing_evidence,
-            )?;
-
-            laned_active::laned_active_enforce_day_closure(day_index, &books, &mut summary)?;
-            laned_active::laned_active_record_groundwater(&mut summary, groundwater_output);
-
-            // Phase 2b: after active route books have passed their fail-closed
-            // guards, run erosion/ledger, build rows, publish dynamic transfer
-            // operands, and commit in lane order. The erosion-inflow refresh
-            // remains here so lane N+1 sees lane N's same-day erosion output.
-            Self::publish_laned_active_day(
-                frame,
-                &mut day_frames,
-                &day_inputs,
-                &pre_day_water_balances,
-                &outgoing_transfers,
-                &routing_evidence,
-                &mut staged_rows,
-                &books,
-                &mut summary,
-                phase_plan,
-                &mut phase_view_count,
-                &mut counters,
-                &mut row_count,
-                &mut consume_row,
-            )?;
-            Ok(())
+                // Phase 2b: after active route books have passed their fail-closed
+                // guards, run erosion/ledger, build rows, publish dynamic transfer
+                // operands, and commit in lane order. The erosion-inflow refresh
+                // remains here so lane N+1 sees lane N's same-day erosion output.
+                Self::publish_laned_active_day(
+                    frame,
+                    &mut day_frames,
+                    &day_inputs,
+                    &pre_day_water_balances,
+                    &outgoing_transfers,
+                    &routing_evidence,
+                    &mut staged_rows,
+                    &books,
+                    &mut summary,
+                    phase_plan,
+                    &mut phase_view_count,
+                    &mut counters,
+                    &mut row_count,
+                    &mut consume_row,
+                )?;
+                Ok(())
             })();
             if let Err(error) = day_result {
                 frame.lanes = lanes_before_day;
                 frame.groundwater = groundwater_before_day;
+                if day_index == 0 {
+                    frame.lane_transfer_ledger = r3c_before.0;
+                    frame.lane_transfer_downstream_operands = r3c_before.1;
+                    frame.lane_transfer_shadow_projection = r3c_before.2;
+                }
                 return Err(error);
             }
         }
@@ -988,15 +1338,25 @@ impl DirectFrameExecutor {
     ) -> Result<f64, DirectRuntimeError> {
         if day_input.initial_soil_water_m.is_some()
             && day_input.pre_builder_raw_layers.is_none()
-            && day_input.percolation_inputs.as_ref().is_none_or(|inputs| inputs.layers.is_empty())
+            && day_input
+                .percolation_inputs
+                .as_ref()
+                .is_none_or(|inputs| inputs.layers.is_empty())
         {
             return Err(DirectRuntimeError::MissingDirectUpstream {
                 upstream: "raw pre-builder layer initialization",
             });
         }
-        if day_index > 0 && day_input.pre_builder_raw_layers.is_none()
-            && (day_input.percolation_inputs.as_ref().is_some_and(|inputs| !inputs.layers.is_empty())
-                || day_input.subsurface_compute_inputs.as_ref().is_some_and(|inputs| !inputs.layers.is_empty()))
+        if day_index > 0
+            && day_input.pre_builder_raw_layers.is_none()
+            && (day_input
+                .percolation_inputs
+                .as_ref()
+                .is_some_and(|inputs| !inputs.layers.is_empty())
+                || day_input
+                    .subsurface_compute_inputs
+                    .as_ref()
+                    .is_some_and(|inputs| !inputs.layers.is_empty()))
         {
             return Err(DirectRuntimeError::MissingDirectUpstream {
                 upstream: "raw pre-builder snapshot for replacement layers",
@@ -1005,10 +1365,16 @@ impl DirectFrameExecutor {
         let layers = if let Some(layers) = day_input.pre_builder_raw_layers.as_deref() {
             layers
         } else if day_index == 0 {
-            day_input.percolation_inputs.as_ref().map_or(
-                seeded_layers,
-                |inputs| if inputs.layers.is_empty() { seeded_layers } else { inputs.layers.as_slice() },
-            )
+            day_input
+                .percolation_inputs
+                .as_ref()
+                .map_or(seeded_layers, |inputs| {
+                    if inputs.layers.is_empty() {
+                        seeded_layers
+                    } else {
+                        inputs.layers.as_slice()
+                    }
+                })
         } else {
             lane.subsurface_layers.as_slice()
         };
@@ -1021,9 +1387,14 @@ impl DirectFrameExecutor {
         raw_liquid_m: f64,
     ) -> Result<(), DirectRuntimeError> {
         let scalar = day_frame.water.soil_water_m;
-        let tolerance = day_frame.hydrology_projection_inputs.aggregate_storage_tolerance_m;
+        let tolerance = day_frame
+            .hydrology_projection_inputs
+            .aggregate_storage_tolerance_m;
         validate_nonnegative_direct_m("publication_input.raw_pre_scalar_m", scalar)?;
-        validate_nonnegative_direct_m("publication_input.raw_pre_aggregate_tolerance_m", tolerance)?;
+        validate_nonnegative_direct_m(
+            "publication_input.raw_pre_aggregate_tolerance_m",
+            tolerance,
+        )?;
         if (scalar - raw_liquid_m).abs() > tolerance {
             return Err(DirectRuntimeError::DirectClosureToleranceExceeded {
                 field: "publication_input.raw_pre_scalar_consistency",
@@ -1036,6 +1407,7 @@ impl DirectFrameExecutor {
         day_frame: &mut DirectDayFrame,
         day_input: &DirectPublicationDayInput,
     ) -> Result<(), DirectRuntimeError> {
+        Self::validate_native_day_input(day_frame, day_input)?;
         validate_nonnegative_direct_m(
             "publication_input.precipitation_m",
             day_input.precipitation_m,
@@ -1059,6 +1431,9 @@ impl DirectFrameExecutor {
         day_frame.forcing.effective_temperature_c = day_input.effective_temperature_c;
         day_frame.interception_m = day_input.interception_m;
         day_frame.wat5_subhourly_requested = day_input.wat5_subhourly_requested;
+        day_frame
+            .native_ground_day_input
+            .clone_from(&day_input.native_ground_day_input);
         day_frame.storage_reconciliation_inputs.interception_m = day_input.interception_m;
         if let Some(initial_soil_water_m) = day_input.initial_soil_water_m {
             validate_nonnegative_direct_m(
@@ -1132,6 +1507,21 @@ impl DirectFrameExecutor {
         day_frame.accept_strict_v1_source_receipt(day_input.strict_v1_source_receipt.clone())?;
         day_frame.accept_no_irs_proof(day_input.no_irs_cap_proof.clone())?;
         Ok(())
+    }
+
+    fn validate_native_day_input(
+        day_frame: &DirectDayFrame,
+        day_input: &DirectPublicationDayInput,
+    ) -> Result<(), DirectRuntimeError> {
+        let Some(native_day_input) = &day_input.native_ground_day_input else {
+            return Ok(());
+        };
+        let owner = day_frame.native_ground_owner.as_ref().ok_or(
+            DirectRuntimeError::MissingDirectUpstream {
+                upstream: "qualified native-ground initial column",
+            },
+        )?;
+        native_day_input.validate_for_binding(&owner.binding, day_frame.day_index)
     }
 
     fn apply_publication_percolation_input(
@@ -1509,6 +1899,11 @@ impl DirectFrameExecutor {
         winter_frost_compute_inputs: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
     ) -> Result<(), DirectRuntimeError> {
         Self::run_day_spans_hydrology(day_frame, counters, winter_frost_compute_inputs)?;
+        // Native daily custody is private and must dispatch before legacy
+        // erosion/water-ledger tail owners can observe or mutate it.
+        if day_frame.native_ground_owner.is_some() || day_frame.native_ground_day_input.is_some() {
+            return Ok(());
+        }
         Self::run_day_spans_erosion_and_ledger(day_frame, counters)
     }
 
@@ -1527,7 +1922,11 @@ impl DirectFrameExecutor {
         let diagnostics = HydrologyDiagnosticsGuard::begin()?;
         let mut candidate = day_frame.clone();
         let mut candidate_counters = *counters;
-        Self::run_day_spans_hydrology_candidate(&mut candidate, &mut candidate_counters, winter_frost_compute_inputs)?;
+        Self::run_day_spans_hydrology_candidate(
+            &mut candidate,
+            &mut candidate_counters,
+            winter_frost_compute_inputs,
+        )?;
         *day_frame = candidate;
         *counters = candidate_counters;
         diagnostics.commit();
@@ -1539,12 +1938,14 @@ impl DirectFrameExecutor {
         counters: &mut DirectExecutionCounters,
         winter_frost_compute_inputs: Option<&crate::hydrology::DirectWinterFrostComputeInputs>,
     ) -> Result<(), DirectRuntimeError> {
-        day_frame.frost_daily_consumers = winter_frost_compute_inputs.map(|inputs| {
-            DirectFrostDailyConsumers {
+        if day_frame.native_ground_owner.is_some() || day_frame.native_ground_day_input.is_some() {
+            return Self::run_native_day_spans_hydrology_candidate(day_frame, counters);
+        }
+        day_frame.frost_daily_consumers =
+            winter_frost_compute_inputs.map(|inputs| DirectFrostDailyConsumers {
                 residue_depth_m: inputs.thermal.residue_depth_m,
                 canopy_height_m: inputs.thermal.canopy_height_m,
-            }
-        });
+            });
         record_direct_span_report!(counters, day_frame.run_r5b_normalization_phase());
         record_direct_span_report!(counters, day_frame.run_r5b_storage_bounds_phase());
         record_direct_span_report!(counters, day_frame.run_r5c_decomposition_phase());
@@ -1558,15 +1959,19 @@ impl DirectFrameExecutor {
         record_direct_span_report!(counters, day_frame.run_r4i_liquid_input_span());
         record_direct_span_report!(counters, day_frame.run_r4j_runon_carry_span());
         record_direct_span_report!(counters, day_frame.run_r4k_infiltration_depression_span());
-        if day_frame.percolation_inputs.water_balance_cadence == crate::DirectWaterBalanceCadence::Hourly {
-            let (percolation, et, subsurface) = day_frame.run_hourly_hydrology_span(winter_frost_compute_inputs)?;
+        if day_frame.percolation_inputs.water_balance_cadence
+            == crate::DirectWaterBalanceCadence::Hourly
+        {
+            let (percolation, et, subsurface) =
+                day_frame.run_hourly_hydrology_span(winter_frost_compute_inputs)?;
             record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(percolation));
             record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(et));
             record_direct_span_report!(counters, Ok::<_, DirectRuntimeError>(subsurface));
         } else {
             record_direct_span_report!(counters, day_frame.run_r4m_percolation_span());
             record_direct_span_report!(counters, day_frame.run_r4n_surface_et_span());
-            day_frame.project_r4x_winter_local_liquid_before_saturation(winter_frost_compute_inputs)?;
+            day_frame
+                .project_r4x_winter_local_liquid_before_saturation(winter_frost_compute_inputs)?;
             record_direct_span_report!(counters, day_frame.run_r4o_subsurface_compute_span());
         }
         record_direct_span_report!(counters, day_frame.run_r4n_root_uptake_span());
@@ -1581,6 +1986,556 @@ impl DirectFrameExecutor {
         record_direct_span_report!(counters, day_frame.run_r4b_storage_reconciliation_span());
         record_direct_span_report!(counters, day_frame.run_r4pqz_hydrology_projection_span());
 
+        Ok(())
+    }
+
+    fn validate_native_hydraulic_source(
+        consumer: &crate::NativeGroundConsumer,
+        percolation_inputs: &DirectPercolationInputs,
+        subsurface_inputs: &DirectSubsurfaceComputeInputs,
+    ) -> Result<(), DirectRuntimeError> {
+        let phase = consumer
+            .soil_phase_snapshot()
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        if phase.len() != percolation_inputs.layers.len()
+            || phase.len() != subsurface_inputs.layers.len()
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hydraulic_layer_identity",
+            });
+        }
+        let native_parameters = consumer.soil_parameters();
+        for (index, percolation) in percolation_inputs.layers.iter().enumerate() {
+            let subsurface = &subsurface_inputs.layers[index];
+            // Keep the producer's operation order: `phi*d - R0_depth`.
+            // Reassociating it as `(phi-r)*d` changes the exact admission
+            // value and would permit a differently rounded source geometry.
+            let canonical_upper_limit_m = percolation.porosity * percolation.depth_m
+                - percolation.residual_theta * percolation.depth_m;
+            let canonical_field_capacity_m = (percolation.field_capacity_theta
+                - percolation.residual_theta)
+                * percolation.depth_m;
+            if !percolation.depth_m.is_finite()
+                || percolation.depth_m <= 0.0
+                || !percolation.residual_theta.is_finite()
+                || percolation.residual_theta < 0.0
+                || !percolation.field_capacity_m.is_finite()
+                || percolation.field_capacity_m < 0.0
+                || percolation.field_capacity_m.to_bits() != canonical_field_capacity_m.to_bits()
+                || !percolation.upper_limit_m.is_finite()
+                || percolation.upper_limit_m < percolation.field_capacity_m
+                || !percolation.porosity.is_finite()
+                || !(0.0 < percolation.porosity && percolation.porosity < 1.0)
+                || percolation.upper_limit_m.to_bits() != canonical_upper_limit_m.to_bits()
+                || percolation.depth_m.to_bits() != native_parameters.soil_depth_m[index].to_bits()
+                || percolation.porosity.to_bits()
+                    != native_parameters.soil_porosity[index].to_bits()
+                || subsurface.depth_m.to_bits() != percolation.depth_m.to_bits()
+                || subsurface.porosity.to_bits() != percolation.porosity.to_bits()
+                || subsurface.residual_theta.to_bits() != percolation.residual_theta.to_bits()
+                || subsurface.field_capacity_m.to_bits() != percolation.field_capacity_m.to_bits()
+                || subsurface.upper_limit_m.to_bits() != percolation.upper_limit_m.to_bits()
+                || subsurface.conductivity_m_s.to_bits() != percolation.conductivity_m_s.to_bits()
+                || subsurface.lateral_conductivity_m_s.to_bits()
+                    != percolation.lateral_conductivity_m_s.to_bits()
+                || subsurface.field_capacity_theta.to_bits()
+                    != percolation.field_capacity_theta.to_bits()
+                || subsurface.coca.to_bits() != percolation.coca.to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.hydraulic_source",
+                });
+            }
+        }
+        Ok(())
+    }
+
+    fn admit_native_transport_edges(
+        edges: &[crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge],
+        wb14_ingress_mass: f64,
+        supplied_energy_j_m2: f64,
+    ) -> Result<NativeDirectIngressCustody, DirectRuntimeError> {
+        use crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge;
+
+        let ingress = edges.iter().fold(
+            NativeIngressAggregate {
+                recorder_ingress_mass: 0.0,
+                recorder_ingress_abs_mass: 0.0,
+                ingress_count: 0,
+            },
+            |mut ingress, edge| {
+                if let DirectNativeHydraulicGrossEdge::ExternalIngress { amount_m, .. } = edge {
+                    let mass = amount_m * 1000.0;
+                    ingress.recorder_ingress_mass += mass;
+                    ingress.recorder_ingress_abs_mass += mass.abs();
+                    ingress.ingress_count += 1;
+                }
+                ingress
+            },
+        );
+        Self::native_ingress_recorder_closure(
+            wb14_ingress_mass,
+            ingress.recorder_ingress_mass,
+            wb14_ingress_mass.abs() + ingress.recorder_ingress_abs_mass,
+        )?;
+        Ok(NativeDirectIngressCustody {
+            recorder_ingress_mass: openwepp_unit_boundary::AreaMass::try_new(
+                ingress.recorder_ingress_mass,
+            )
+                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "native_transport.recorder_ingress_mass",
+                })?,
+            transport_edges: Self::native_hourly_transport_edges(edges, supplied_energy_j_m2, ingress)?,
+        })
+    }
+
+    /// Maps the sealed source hydraulic plan into the approved fixed-gross
+    /// caloric transport plan.  Only the WB14 ingress has supplied H; all
+    /// internal and egress H is owned by the transport operator's evolving
+    /// donor state.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The sealed-edge to caloric-plan mapping retains each source custody branch together."
+    )]
+    fn native_hourly_transport_edges(
+        edges: &[crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge],
+        supplied_energy_j_m2: f64,
+        ingress: NativeIngressAggregate,
+    ) -> Result<Vec<crate::native_ground::NativeGroundLiquidTransfer>, DirectRuntimeError> {
+        use crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge;
+        use crate::native_ground::{NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer};
+        use openwepp_unit_boundary::{AreaEnergy, AreaMass};
+
+        if !supplied_energy_j_m2.is_finite() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_transport.wb14_supply",
+            });
+        }
+        let ingress_mass = ingress.recorder_ingress_mass;
+        let ingress_energy = if ingress_mass == 0.0 && supplied_energy_j_m2 == 0.0 {
+            0.0
+        } else if ingress_mass > 0.0 {
+            supplied_energy_j_m2
+        } else {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_transport.wb14_energy_without_receiver",
+            });
+        };
+        if !ingress_energy.is_finite() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_transport.wb14_ingress_energy",
+            });
+        }
+        let mut seen_ingress = 0_usize;
+        let mut remaining_energy = ingress_energy;
+        let mut transfers = Vec::with_capacity(edges.len());
+        for edge in edges {
+            match *edge {
+                DirectNativeHydraulicGrossEdge::ExternalIngress {
+                    receiver_layer,
+                    amount_m,
+                } => {
+                    let mass_kg_m2 = amount_m * 1000.0;
+                    seen_ingress += 1;
+                    let energy_j_m2 = if seen_ingress == ingress.ingress_count {
+                        remaining_energy
+                    } else {
+                        ingress_energy * mass_kg_m2 / ingress_mass
+                    };
+                    remaining_energy -= energy_j_m2;
+                    let donor_temperature =
+                        crate::native_ground::native_liquid_temperature_from_supplied_enthalpy(
+                            mass_kg_m2,
+                            energy_j_m2,
+                        )
+                        .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+                    transfers.push(NativeGroundLiquidTransfer::ExternalIngress {
+                        donor_lineage: "native-wb14-ingress".to_string(),
+                        receiver_layer,
+                        mass: AreaMass::try_new(mass_kg_m2).map_err(|_| {
+                            DirectRuntimeError::DirectDomainViolation {
+                                field: "native_transport.ingress_mass",
+                            }
+                        })?,
+                        enthalpy: AreaEnergy::try_new(energy_j_m2).map_err(|_| {
+                            DirectRuntimeError::DirectDomainViolation {
+                                field: "native_transport.ingress_energy",
+                            }
+                        })?,
+                        donor_temperature,
+                        caloric_model: NativeGroundLiquidCaloricModel::V1,
+                    });
+                }
+                DirectNativeHydraulicGrossEdge::Internal {
+                    donor_layer,
+                    receiver_layer,
+                    amount_m,
+                    source,
+                } => transfers.push(NativeGroundLiquidTransfer::Internal {
+                    donor_layer,
+                    receiver_layer,
+                    donor_lineage: format!("native-hydraulic-{source:?}-donor:{donor_layer}"),
+                    receiver_lineage: format!("native-hydraulic-{source:?}-receiver:{receiver_layer}"),
+                    mass: AreaMass::try_new(amount_m * 1000.0).map_err(|_| {
+                        DirectRuntimeError::DirectDomainViolation {
+                            field: "native_transport.internal_mass",
+                        }
+                    })?,
+                }),
+                DirectNativeHydraulicGrossEdge::ExternalEgress {
+                    donor_layer,
+                    amount_m,
+                    sink,
+                } => transfers.push(NativeGroundLiquidTransfer::ExternalEgress {
+                    donor_layer,
+                    donor_lineage: format!("soil-layer:{donor_layer}"),
+                    receiver_lineage: format!("native-hydraulic-{sink:?}"),
+                    mass: AreaMass::try_new(amount_m * 1000.0).map_err(|_| {
+                        DirectRuntimeError::DirectDomainViolation {
+                            field: "native_transport.egress_mass",
+                        }
+                    })?,
+                }),
+            }
+        }
+        Ok(transfers)
+    }
+
+    /// Native-owned hourly ingress for the admitted snow-free route.  This is
+    /// intentionally before every legacy liquid/floor writer, and executes on
+    /// the cloned day candidate, so an hour-23 failure cannot advance either
+    /// the lane column or its interval cursor.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The native candidate retains the authoritative 24-hour transaction chronology in one fail-closed scope."
+    )]
+    fn run_native_day_spans_hydrology_candidate(
+        day_frame: &mut DirectDayFrame,
+        counters: &mut DirectExecutionCounters,
+    ) -> Result<(), DirectRuntimeError> {
+        use crate::direct_runtime::runoff::native_wb14_receiver::{
+            Binding, NativeWb14HourlyReceipt, NativeWb14Receiver,
+        };
+        use openwepp_unit_boundary::{AreaEnergy, AreaMass};
+
+        let packet = day_frame.native_ground_day_input.as_ref().ok_or(
+            DirectRuntimeError::MissingDirectUpstream {
+                upstream: "qualified native hourly day packet",
+            },
+        )?;
+        let owner = day_frame.native_ground_owner.as_mut().ok_or(
+            DirectRuntimeError::MissingDirectUpstream {
+                upstream: "qualified native-ground initial column",
+            },
+        )?;
+        let native_initial_state = owner.consumer.state().clone();
+        packet.validate_for_binding(&owner.binding, day_frame.day_index)?;
+        if let Some(prior_inventory) = &day_frame.native_daily_inventory {
+            let prior_audit = prior_inventory.receipts.first().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.prior_receipts",
+                },
+            )?;
+            if !crate::direct_runtime::native_qualified_hydraulic_inputs_match(
+                &prior_audit.hydraulic_audit,
+                &day_frame.percolation_inputs,
+                &day_frame.subsurface_compute_inputs,
+            ) {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.qualified_hydraulic_references",
+                });
+            }
+        }
+        // This is intentionally only admission/projection custody. The next
+        // adapter increment consumes these same Direct hydraulic operands and
+        // post-thermal phase values to build the immutable gross plan.
+        Self::validate_native_hydraulic_source(
+            &owner.consumer,
+            &day_frame.percolation_inputs,
+            &day_frame.subsurface_compute_inputs,
+        )?;
+        if day_frame.percolation_inputs.water_balance_cadence
+            != crate::direct_runtime::subsurface::DirectWaterBalanceCadence::Hourly
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_percolation.cadence",
+            });
+        }
+        let witness = &packet.wb14;
+        let mut wb14 = NativeWb14Receiver::new(
+            witness.effective_conductivity,
+            witness.matric_potential,
+            witness.storage_capacity,
+            witness.depression_storage_capacity,
+            crate::direct_runtime::runoff::native_wb14_receiver::NativeWb14DayOrigin::new(
+                packet.identity.start,
+                packet.identity.end,
+            )?,
+        )?;
+        let mut total_rain_m = 0.0;
+        let mut total_infiltration_m = 0.0;
+        let mut total_runoff_m = 0.0;
+        let mut sealed_native_hours = Vec::with_capacity(24);
+        let mut native_hourly_receipts = Vec::with_capacity(24);
+        let mut native_tail = crate::direct_runtime::subsurface::NativeDrainageLateralRun::new(
+            day_frame.subsurface_compute_inputs.layers.len(),
+        )?;
+        let source_depths_m: Vec<f64> = day_frame
+            .percolation_inputs
+            .layers
+            .iter()
+            .map(|layer| layer.depth_m)
+            .collect();
+        let source_porosities: Vec<f64> = day_frame
+            .percolation_inputs
+            .layers
+            .iter()
+            .map(|layer| layer.porosity)
+            .collect();
+        let source_residuals_m: Vec<f64> = day_frame
+            .percolation_inputs
+            .layers
+            .iter()
+            .map(|layer| layer.residual_theta * layer.depth_m)
+            .collect();
+        let source_field_capacities_m: Vec<f64> = day_frame
+            .percolation_inputs
+            .layers
+            .iter()
+            .map(|layer| layer.field_capacity_m)
+            .collect();
+        for hour in 0..24 {
+            let request = &packet.requests[hour];
+            if request.forcing.ground_snow_kg_m2 > 0.0 || request.forcing.terminal_packet {
+                return Err(DirectRuntimeError::DirectKernelGuardFailure {
+                    phase: "native_ground_admission",
+                    detail: "native Direct hourly route admits snow-free non-terminal liquid packets only".to_string(),
+                });
+            }
+            let rain = &packet.rain_receipts[hour];
+            let thermal_prestate = owner.consumer.state().clone();
+            let pending = owner
+                .consumer
+                .propose_direct_hourly(
+                    request,
+                    rain,
+                    crate::native_ground::NativeGroundDirectSourceIdentity {
+                        source_id: packet.identity.source_id.clone(),
+                        tile_id: packet.identity.tile_id.clone(),
+                        day_index: packet.identity.day_index,
+                    },
+                )
+                .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+            // This non-cloneable carrier is minted before any hydraulic
+            // planning and remains attached through seal and caloric bind.
+            // It captures the explicit day support/ordinal rather than
+            // inferring the physical source hour from a timestamp.
+            let planner = pending
+                .into_hydraulic_planner(
+                    packet.identity.start.as_seconds(),
+                    packet.identity.end.as_seconds(),
+                    u8::try_from(hour).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                        field: "native_ground_day_input.hour_ordinal",
+                    })?,
+                    day_frame.lane_index,
+                )
+                .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+            let hydraulic = NativeDirectHydraulicHour {
+                planner,
+                percolation: day_frame.percolation_inputs.clone(),
+                subsurface: day_frame.subsurface_compute_inputs.clone(),
+                root_demand: packet.root_demand.clone(),
+                depths_m: source_depths_m.clone(),
+                porosities: source_porosities.clone(),
+                residuals_m: source_residuals_m.clone(),
+                field_capacities_m: source_field_capacities_m.clone(),
+                wb14: witness.clone(),
+            };
+            let receipt = NativeWb14HourlyReceipt {
+                id: request.interval.interval_id,
+                provider: packet.provider_id.clone(),
+                tile: witness.tile_id.clone(),
+                area: packet.area_id.clone(),
+                day: day_frame.day_index,
+                hour,
+                start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(request.start_time_s)
+                    .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                        field: "native_ground_day_input.start",
+                    })?,
+                end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(
+                    request.start_time_s + request.duration_s,
+                )
+                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.end",
+                })?,
+                source_lineage: rain.receiver_lineage.clone(),
+                receiver_lineage: witness.receiver_lineage.clone(),
+                mass: AreaMass::try_new(
+                    hydraulic
+                        .planner
+                        .thermal_report()
+                        .receipt
+                        .ledger
+                        .drain_mass_out,
+                )
+                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground.floor_drain_mass",
+                })?,
+                energy: AreaEnergy::try_new(
+                    hydraulic
+                        .planner
+                        .thermal_report()
+                        .receipt
+                        .ledger
+                        .drain_energy_out,
+                )
+                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground.floor_drain_energy",
+                })?,
+            };
+            let (next_wb14, wb14_hour) = wb14.propose_hour(
+                Binding {
+                    provider: packet.provider_id.clone(),
+                    tile: witness.tile_id.clone(),
+                    area: packet.area_id.clone(),
+                    day: day_frame.day_index,
+                    receiver_lineage: witness.receiver_lineage.clone(),
+                },
+                hour,
+                vec![receipt],
+            )?;
+            let native_ingress_m = openwepp_unit_boundary::WaterDepthMeters::try_new(
+                wb14_hour.infiltration.as_meters() + wb14_hour.retention.as_meters(),
+            )
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_percolation.ingress",
+            })?;
+            let wb14_ingress_energy = AreaEnergy::try_new(
+                wb14_hour.infiltration_energy.as_j_m2() + wb14_hour.retention_energy.as_j_m2(),
+            )
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_transport.wb14_ingress_energy",
+            })?;
+            let actual = hydraulic.advance_and_seal(
+                native_ingress_m,
+                wb14_ingress_energy,
+                &mut native_tail,
+            )?;
+            let hydraulic_audit = actual.audit.clone();
+            let gross_edges = actual.sealed.recorder.edges.clone();
+            let wb14_ingress_mass = native_ingress_m.as_meters() * 1000.0;
+            let recorder_ingress_mass = actual.recorder_ingress_mass;
+            let (next_owner, completed) = actual.carrier.finish()?;
+            sealed_native_hours.push(actual.sealed);
+            *owner.consumer = next_owner;
+            native_hourly_receipts.push(
+                crate::direct_runtime::DirectNativeHourlyReceipt {
+                    request: request.clone(),
+                    thermal_prestate,
+                    gross_edges,
+                    completed,
+                    hydraulic_audit,
+                    wb14_ingress_mass: AreaMass::try_new(wb14_ingress_mass).map_err(|_| {
+                        DirectRuntimeError::DirectDomainViolation {
+                            field: "native_transport.wb14_ingress_mass",
+                        }
+                    })?,
+                    wb14_ingress_energy,
+                    wb14_infiltration_mass: AreaMass::try_new(
+                        wb14_hour.infiltration.as_meters() * 1000.0,
+                    )
+                    .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                        field: "native_transport.wb14_infiltration_mass",
+                    })?,
+                    wb14_infiltration_energy: wb14_hour.infiltration_energy,
+                    wb14_retention_mass: AreaMass::try_new(
+                        wb14_hour.retention.as_meters() * 1000.0,
+                    )
+                    .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                        field: "native_transport.wb14_retention_mass",
+                    })?,
+                    wb14_retention_energy: wb14_hour.retention_energy,
+                    recorder_ingress_mass,
+                    wb14_runoff_mass: AreaMass::try_new(wb14_hour.runoff.as_meters() * 1000.0)
+                        .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                            field: "native_transport.wb14_runoff_mass",
+                        })?,
+                    wb14_runoff_energy: wb14_hour.runoff_energy,
+                },
+            );
+            wb14 = next_wb14;
+            let rain_m = rain.mass.as_kg_m2() / 1000.0;
+            total_rain_m += rain_m;
+            total_infiltration_m += wb14_hour.infiltration.as_meters();
+            total_runoff_m += wb14_hour.runoff.as_meters();
+            day_frame
+                .wb14_hourly_infiltration_m
+                .get_or_insert(Box::new([0.0; 24]))[hour] = wb14_hour.infiltration.as_meters();
+            day_frame.wb14_hourly_excess_m[hour] = wb14_hour.runoff.as_meters();
+            day_frame.wb14_hourly_rainfall_m[hour] = rain_m;
+        }
+        let mut native_drainage_m = 0.0;
+        let mut native_lateral_m = 0.0;
+        let mut native_top_saturation_m = 0.0;
+        let mut native_root_uptake_m = 0.0;
+        for sealed in &sealed_native_hours {
+            for edge in &sealed.recorder.edges {
+                if let crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress {
+                    amount_m,
+                    sink,
+                    ..
+                } = edge
+                {
+                    match sink {
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::BottomPercolation
+                        | crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::TileDrain => {
+                            native_drainage_m += amount_m;
+                        }
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Lateral => {
+                            native_lateral_m += amount_m;
+                        }
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::TopSaturation => {
+                            native_top_saturation_m += amount_m;
+                        }
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Plant => {
+                            native_root_uptake_m += amount_m;
+                        }
+                    }
+                }
+            }
+        }
+        // The native floor drain is the only ingress admitted to WB14.  The
+        // normal daily owners remain bypassed until the native post-M/H
+        // publication adapter is selected in this same transaction.
+        day_frame.publication.infiltration_m = total_infiltration_m;
+        day_frame.publication.runoff_m = total_runoff_m + native_top_saturation_m;
+        day_frame.publication.drainage_m = native_drainage_m;
+        day_frame.publication.lateral_flow_m = native_lateral_m;
+        day_frame.publication.evapotranspiration_m = native_root_uptake_m;
+        day_frame.forcing.precipitation_m = total_rain_m;
+        let native_hourly_receipts = native_hourly_receipts.into_boxed_slice();
+        let native_daily_inventory = crate::direct_runtime::DirectNativeDailyInventory::from_receipts(
+            native_initial_state,
+            owner.consumer.state().clone(),
+            native_hourly_receipts.clone(),
+            owner.consumer.soil_parameters(),
+        )?;
+        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+        counters.mutations += 24;
+        counters.computes += 24;
+        Ok(())
+    }
+
+    fn native_ingress_recorder_closure(
+        wb14_ingress_mass: f64,
+        recorder_ingress_mass: f64,
+        uncancelled_scale: f64,
+    ) -> Result<(), DirectRuntimeError> {
+        if (recorder_ingress_mass - wb14_ingress_mass).abs() > 1.0e-9 + 1.0e-8 * uncancelled_scale {
+            return Err(DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Conservation("native WB14 ingress recorder closure"),
+            ));
+        }
         Ok(())
     }
 
@@ -1600,11 +2555,3403 @@ impl DirectFrameExecutor {
 #[cfg(test)]
 mod cqr_executor_tests {
     use super::*;
+    use crate::{
+        NativeGroundBoundary, NativeGroundCapacityState, NativeGroundConsumer, NativeGroundError,
+        NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
+        NativeGroundLitter, NativeGroundMassTemperatureSeed, NativeGroundParameters,
+        NativeGroundRunRequest, NativeGroundSoilLayer, NativeGroundState,
+        project_native_ground_mass_temperature_seed,
+    };
+    use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
+
+    fn native_parameters() -> NativeGroundParameters {
+        NativeGroundParameters {
+            litter_depth_m: 0.02,
+            litter_dry_density_kg_m3: 100.0,
+            litter_specific_heat_j_kg_k: 1500.0,
+            soil_depth_m: vec![0.1],
+            soil_porosity: vec![0.45],
+            soil_solid_heat_capacity_j_m3_k: vec![2.0e6],
+            soil_suction_m: vec![0.2],
+            soil_b: vec![4.0],
+            soil_solid_k_w_m_k: vec![2.5],
+            soil_dry_k_w_m_k: vec![0.2],
+        }
+    }
+
+    fn native_two_layer_parameters() -> NativeGroundParameters {
+        NativeGroundParameters {
+            litter_depth_m: 0.02,
+            litter_dry_density_kg_m3: 100.0,
+            litter_specific_heat_j_kg_k: 1500.0,
+            soil_depth_m: vec![0.1, 0.1],
+            soil_porosity: vec![0.45, 0.45],
+            soil_solid_heat_capacity_j_m3_k: vec![2.0e6, 2.0e6],
+            soil_suction_m: vec![0.2, 0.2],
+            soil_b: vec![4.0, 4.0],
+            soil_solid_k_w_m_k: vec![2.5, 2.5],
+            soil_dry_k_w_m_k: vec![0.2, 0.2],
+        }
+    }
+
+    fn native_state() -> NativeGroundState {
+        NativeGroundState {
+            litter: NativeGroundLitter {
+                total_water: AreaMass::try_new(0.0).expect("mass"),
+                capacity_state: NativeGroundCapacityState::Free,
+                liquid: AreaMass::try_new(0.0).expect("mass"),
+                ice: AreaMass::try_new(0.0).expect("mass"),
+                enthalpy: AreaEnergy::try_new(0.0).expect("energy"),
+                temperature: TemperatureKelvin::try_new(273.15).expect("temperature"),
+            },
+            soil: vec![NativeGroundSoilLayer {
+                total_water: AreaMass::try_new(0.0).expect("mass"),
+                enthalpy: AreaEnergy::try_new(0.0).expect("energy"),
+                temperature: TemperatureKelvin::try_new(273.15).expect("temperature"),
+            }],
+        }
+    }
+
+    fn native_hour(hour: u64) -> (NativeGroundRunRequest, NativeGroundHourlyRainReceipt) {
+        let provider_id = "qualified-provider".to_string();
+        let area_id = "qualified-area".to_string();
+        let request = NativeGroundRunRequest {
+            interval: NativeGroundInterval {
+                interval_id: hour + 1,
+                provider_id: provider_id.clone(),
+                area_id: area_id.clone(),
+            },
+            start_time_s: f64::from(u32::try_from(hour).expect("test hour")) * 3600.0,
+            duration_s: 3600.0,
+            forcing: NativeGroundForcing {
+                boundary_temperature: TemperatureKelvin::try_new(273.15).expect("temperature"),
+                specific_humidity_kg_kg: 0.001,
+                sw_direct_vis_w_m2: 0.0,
+                sw_diffuse_vis_w_m2: 0.0,
+                sw_direct_nir_w_m2: 0.0,
+                sw_diffuse_nir_w_m2: 0.0,
+                lw_down_w_m2: 300.0,
+                rain_kg_m2_s: 0.0,
+                ground_snow_kg_m2: 0.0,
+                terminal_packet: false,
+            },
+            boundary: NativeGroundBoundary {
+                provider_id,
+                area_id,
+                pai: 0.0,
+                canopy_provider_id: None,
+                pressure_pa: 101_325.0,
+                wind_m_s: 1.0,
+                reference_height_m: 2.0,
+                displacement_m: 0.0,
+                momentum_roughness_m: 0.01,
+                ground_roughness_m: 0.01,
+                vis_albedo: 0.2,
+                nir_albedo: 0.2,
+                emissivity: 0.95,
+                neutral: true,
+            },
+            trace: false,
+        };
+        let rain = NativeGroundHourlyRainReceipt {
+            mass: AreaMass::try_new(0.0).expect("mass"),
+            enthalpy: AreaEnergy::try_new(0.0).expect("energy"),
+            temperature: TemperatureKelvin::try_new(273.15).expect("temperature"),
+            receiver_lineage: "qualified-rain-receipt".to_string(),
+        };
+        (request, rain)
+    }
+
+    fn qualified_native_packet() -> DirectNativeGroundHourlyDayInput {
+        let hours = std::array::from_fn(|hour| native_hour(hour as u64));
+        DirectNativeGroundHourlyDayInput {
+            identity: crate::direct_runtime::DirectNativeGroundDayIdentity {
+                source_id: "qualified-native-source".to_string(),
+                provider_id: "qualified-provider".to_string(),
+                tile_id: "qualified-tile".to_string(),
+                area_id: "qualified-area".to_string(),
+                day_index: 0,
+                start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).expect("start"),
+                end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0).expect("end"),
+            },
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            area_id: "qualified-area".to_string(),
+            requests: hours.clone().map(|(request, _)| request),
+            rain_receipts: hours.map(|(_, rain)| rain),
+            wb14: DirectNativeGroundWb14Witness {
+                identity: crate::direct_runtime::DirectNativeGroundDayIdentity {
+                    source_id: "qualified-native-source".to_string(),
+                    provider_id: "qualified-provider".to_string(),
+                    tile_id: "qualified-tile".to_string(),
+                    area_id: "qualified-area".to_string(),
+                    day_index: 0,
+                    start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).expect("start"),
+                    end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0)
+                        .expect("end"),
+                },
+                tile_id: "qualified-tile".to_string(),
+                receiver_lineage: "qualified-wb14".to_string(),
+                effective_conductivity: LinearRateMetersPerSecond::try_new(1.0e-6)
+                    .expect("conductivity"),
+                matric_potential: WaterDepthMeters::try_new(0.1).expect("psi"),
+                storage_capacity: WaterDepthMeters::try_new(0.1).expect("storage"),
+                depression_storage_capacity: WaterDepthMeters::try_new(0.0).expect("depression"),
+            },
+            root_demand: DirectNativeGroundRootDemandWitness {
+                identity: crate::direct_runtime::DirectNativeGroundDayIdentity {
+                    source_id: "qualified-native-source".to_string(),
+                    provider_id: "qualified-provider".to_string(),
+                    tile_id: "qualified-tile".to_string(),
+                    area_id: "qualified-area".to_string(),
+                    day_index: 0,
+                    start: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(0.0).expect("start"),
+                    end: openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_400.0)
+                        .expect("end"),
+                },
+                source_lineage: "qualified-root-demand".to_string(),
+                root_depth_m: WaterDepthMeters::try_new(0.1).expect("root depth"),
+                lai: FiniteDimensionless::try_new(1.0).expect("LAI"),
+                management_pltol: None,
+                demand: DirectNativeGroundDemandWitness::Pmet {
+                    eto_mm_day: SignedDailyDepthMillimeters::try_new(4.0).expect("ETo"),
+                    kcb_adjusted: FiniteDimensionless::try_new(0.8).expect("Kcb"),
+                    rawp: FiniteDimensionless::try_new(0.5).expect("rawp"),
+                },
+            },
+        }
+    }
+
+    fn native_day_with_packet(day_index: usize, day_count: usize) -> DirectDayFrame {
+        let mut day = day_frame(day_index, day_count);
+        day.percolation_inputs.lane_substeps = 24;
+        day.percolation_inputs.water_balance_cadence =
+            crate::direct_runtime::subsurface::DirectWaterBalanceCadence::Hourly;
+        day.subsurface_compute_inputs.lane_substeps = 24;
+        // The native candidate consumes qualified Direct hydraulic source
+        // operands; neutral test placeholders are deliberately not admitted.
+        let source = &mut day.percolation_inputs.layers[0];
+        source.theta_m = 0.01;
+        source.conductivity_m_s = 1.0e-6;
+        source.depth_m = 0.1;
+        source.residual_theta = 0.05;
+        source.frozen_water_m = 0.0;
+        source.porosity = 0.45;
+        source.field_capacity_theta = 0.25;
+        source.coca = 1.0;
+        source.lateral_conductivity_m_s = 1.0e-6;
+        source.field_capacity_m =
+            (source.field_capacity_theta - source.residual_theta) * source.depth_m;
+        source.upper_limit_m =
+            source.porosity * source.depth_m - source.residual_theta * source.depth_m;
+        let tail = &mut day.subsurface_compute_inputs.layers[0];
+        tail.theta_m = source.theta_m;
+        tail.field_capacity_m = source.field_capacity_m;
+        tail.upper_limit_m = source.upper_limit_m;
+        tail.conductivity_m_s = source.conductivity_m_s;
+        tail.depth_m = source.depth_m;
+        tail.residual_theta = source.residual_theta;
+        tail.frozen_water_m = source.frozen_water_m;
+        tail.porosity = source.porosity;
+        tail.field_capacity_theta = source.field_capacity_theta;
+        tail.coca = source.coca;
+        tail.lateral_conductivity_m_s = source.lateral_conductivity_m_s;
+        day.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+            consumer: Box::new(
+                NativeGroundConsumer::new(native_parameters(), native_state()).expect("consumer"),
+            ),
+            binding: DirectNativeGroundBinding {
+                source_id: "qualified-native-source".to_string(),
+                provider_id: "qualified-provider".to_string(),
+                tile_id: "qualified-tile".to_string(),
+                area_id: "qualified-area".to_string(),
+            },
+        }));
+        day.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+        day
+    }
+
+    /// A qualified two-layer profile whose warm upper liquid depth is above
+    /// its fixed field-capacity anchor.  The ordinary native percolation path
+    /// must therefore record an actual 0 -> 1 `Percolation` gross edge; this
+    /// is deliberately not a mapper-only synthetic edge.
+    fn native_two_layer_day_with_packet(day_index: usize, day_count: usize) -> DirectDayFrame {
+        let mut day = native_day_with_packet(day_index, day_count);
+        let parameters = native_two_layer_parameters();
+        let wet = project_native_ground_mass_temperature_seed(
+            &parameters,
+            &NativeGroundMassTemperatureSeed {
+                litter_total_water: AreaMass::try_new(0.0).expect("dry litter"),
+                litter_temperature: TemperatureKelvin::try_new(280.0)
+                    .expect("litter temperature"),
+                litter_liquid_fraction_at_freezing: None,
+                soil_total_water: vec![
+                    AreaMass::try_new(35.0).expect("wet upper mass"),
+                    AreaMass::try_new(25.0).expect("wet lower mass"),
+                ],
+                soil_temperature: vec![
+                    TemperatureKelvin::try_new(280.0).expect("upper temperature"),
+                    TemperatureKelvin::try_new(280.0).expect("lower temperature"),
+                ],
+            },
+        )
+        .expect("canonical warm two-layer seed");
+        *day.native_ground_owner.as_mut().expect("owner").consumer =
+            NativeGroundConsumer::new(parameters, wet).expect("two-layer consumer");
+
+        let upper = day.percolation_inputs.layers[0].clone();
+        day.percolation_inputs.layers = vec![upper.clone(), upper];
+        day.percolation_inputs.tillage_depth_m = 0.2;
+        day.subsurface_compute_inputs.layers = day
+            .percolation_inputs
+            .layers
+            .iter()
+            .cloned()
+            .map(Into::into)
+            .collect();
+        day.subsurface_compute_inputs.soil_depth_m = 0.2;
+        for request in &mut day
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .requests
+        {
+            request.forcing.boundary_temperature =
+                TemperatureKelvin::try_new(280.0).expect("boundary temperature");
+            request.forcing.lw_down_w_m2 = 348.532_965_888;
+        }
+        let packet = day.native_ground_day_input.as_mut().expect("packet");
+        for rain in &mut packet.rain_receipts[..2] {
+            *rain = NativeGroundHourlyRainReceipt {
+                mass: AreaMass::try_new(10.0).expect("rain mass"),
+                enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+                temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+                receiver_lineage: "qualified-rain-receipt".to_string(),
+            };
+        }
+        packet.wb14.storage_capacity =
+            WaterDepthMeters::try_new(0.0001).expect("small WB14 storage");
+        day
+    }
+
+    fn shift_native_packet_day_origin(
+        day: &mut DirectDayFrame,
+        day_index: usize,
+        start_s: f64,
+        first_interval_id: u64,
+    ) {
+        day.day_index = day_index;
+        let packet = day.native_ground_day_input.as_mut().expect("packet");
+        packet.identity.day_index = day_index;
+        packet.identity.start = openwepp_unit_boundary::ElapsedTimeSeconds::try_new(start_s)
+            .expect("packet start");
+        packet.identity.end = openwepp_unit_boundary::ElapsedTimeSeconds::try_new(start_s + 86_400.0)
+            .expect("packet end");
+        packet.wb14.identity = packet.identity.clone();
+        packet.root_demand.identity = packet.identity.clone();
+        for (hour, request) in packet.requests.iter_mut().enumerate() {
+            request.start_time_s = start_s
+                + f64::from(u32::try_from(hour).expect("test packet hour")) * 3600.0;
+            request.interval.interval_id = first_interval_id + hour as u64;
+        }
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The prescribed thermal forcing remains beside the actual Direct execution and custody assertions."
+    )]
+    fn prescribed_two_layer_day_retains_condensation_vapor_out_and_signed_longwave() {
+        // Contract-derived prescribed regression forcing, not a measured input
+        // and not a producer/provider qualification.  The first rainy hour
+        // cools the surface while supersaturated warm air condenses; 0.005
+        // remained undersaturated at this actual warmed surface, so the
+        // physically admitted 0.008 value is used; later
+        // dry, low-longwave hours retain the opposite vapor/LW directions.
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let mut template = native_two_layer_day_with_packet(0, 1);
+        let initial_owner = template.native_ground_owner.as_ref().expect("template owner");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: initial_owner.consumer.soil_parameters().clone(),
+            state: initial_owner.consumer.state().clone(),
+        };
+        let packet = template.native_ground_day_input.as_mut().expect("packet");
+        for (hour, request) in packet.requests.iter_mut().enumerate() {
+            if hour == 0 {
+                request.forcing.boundary_temperature =
+                    TemperatureKelvin::try_new(285.0).expect("warm boundary");
+                request.forcing.specific_humidity_kg_kg = 0.008;
+                request.forcing.lw_down_w_m2 = 450.0;
+            } else {
+                request.forcing.boundary_temperature =
+                    TemperatureKelvin::try_new(280.0).expect("dry boundary");
+                request.forcing.specific_humidity_kg_kg = 0.001;
+                request.forcing.lw_down_w_m2 = 250.0;
+            }
+        }
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("two-layer native frame");
+        let mut day = frame.seed_day_frame(0, 0).expect("seed two-layer day");
+        day.percolation_inputs = template.percolation_inputs.clone();
+        day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+        day.native_ground_day_input = template.native_ground_day_input.clone();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("prescribed actual two-layer candidate");
+
+        let parameters = day
+            .native_ground_owner
+            .as_ref()
+            .expect("two-layer owner")
+            .consumer
+            .soil_parameters()
+            .clone();
+        let inventory = day.native_daily_inventory.as_ref().expect("daily inventory");
+        assert_eq!(inventory.receipts.len(), 24, "actual fixture retains every hour");
+        let mut reconstructed = (**inventory).clone();
+        reconstructed
+            .reconstruct_daily_closure(&parameters)
+            .expect("independent prescribed daily closure");
+        let raw_phase_totals = inventory.receipts.iter().fold(
+            (0.0, 0.0, 0.0, 0.0),
+            |totals, receipt| {
+                let ledger = &receipt.completed.thermal.receipt.ledger;
+                (
+                    totals.0 + ledger.liquid_energy_in,
+                    totals.1 + ledger.liquid_energy_out,
+                    totals.2 + ledger.ice_energy_in,
+                    totals.3 + ledger.ice_energy_out,
+                )
+            },
+        );
+        assert_eq!(
+            (
+                reconstructed.closure.liquid_energy_in.to_bits(),
+                reconstructed.closure.liquid_energy_out.to_bits(),
+                reconstructed.closure.ice_energy_in.to_bits(),
+                reconstructed.closure.ice_energy_out.to_bits(),
+            ),
+            (
+                raw_phase_totals.0.to_bits(),
+                raw_phase_totals.1.to_bits(),
+                raw_phase_totals.2.to_bits(),
+                raw_phase_totals.3.to_bits(),
+            ),
+            "daily phase H totals equal the retained 24 hourly receipts"
+        );
+        assert!(
+            inventory.receipts.iter().any(|receipt| {
+                let ledger = &receipt.completed.thermal.receipt.ledger;
+                ledger.liquid_in > 0.0 || ledger.ice_in > 0.0
+            }),
+            "prescribed warm supersaturation produces retained condensation"
+        );
+        assert!(
+            inventory.receipts.iter().any(|receipt| {
+                let ledger = &receipt.completed.thermal.receipt.ledger;
+                ledger.liquid_out > 0.0 || ledger.ice_out > 0.0
+            }),
+            "prescribed later dry forcing produces retained vapor out"
+        );
+        assert!(
+            inventory
+                .receipts
+                .iter()
+                .any(|receipt| receipt.completed.thermal.receipt.q_lw > 0.0),
+            "prescribed high longwave hour remains positive"
+        );
+        assert!(
+            inventory
+                .receipts
+                .iter()
+                .any(|receipt| receipt.completed.thermal.receipt.q_lw < 0.0),
+            "prescribed low longwave hours remain negative"
+        );
+        frame.commit_day_frame(&day).expect("prescribed daily commit");
+    }
+
+    #[test]
+    fn native_candidate_executes_all_24_hours_and_commits_cursor_only_after_candidate_success() {
+        let mut day = native_day_with_packet(0, 1);
+        let mut counters = DirectExecutionCounters::default();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None)
+            .expect("native candidate");
+        assert_eq!(
+            day.native_ground_owner
+                .as_ref()
+                .expect("owner")
+                .consumer
+                .last_identity()
+                .expect("hour 24 cursor")
+                .interval_id,
+            24
+        );
+        assert_eq!(counters.computes, 24);
+        assert!(day.wb14_hourly_infiltration_m.is_some());
+        let receipts = &day.native_daily_inventory.as_ref().expect("inventory").receipts;
+        assert_eq!(receipts.len(), 24);
+        let first = &receipts[0];
+        let last = &receipts[23];
+        assert_eq!(first.completed.day_start_s.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(first.completed.hour_index, 0);
+        assert_eq!(last.completed.hour_index, 23);
+        assert_eq!(first.hydraulic_audit.selected_pmet.hour, 1);
+        assert_eq!(first.hydraulic_audit.selected_pmet.demand_branch, "none");
+        assert_eq!(last.hydraulic_audit.selected_pmet.hour, 24);
+        assert_eq!(last.hydraulic_audit.selected_pmet.demand_branch, "pmet");
+        assert_eq!(last.hydraulic_audit.selected_pmet.eto_mm_day, Some(4.0));
+        assert_eq!(last.hydraulic_audit.selected_pmet.kcb_adjusted, Some(0.8));
+        assert_eq!(last.hydraulic_audit.selected_pmet.rawp, Some(0.5));
+        assert_eq!(last.hydraulic_audit.selected_pmet.root_depth_m, Some(0.1));
+        assert_eq!(last.hydraulic_audit.selected_pmet.lai, Some(1.0));
+        assert!(last.hydraulic_audit.selected_pmet.ep_m.is_some());
+        assert!(last.hydraulic_audit.selected_pmet.ws.is_some());
+        assert_eq!(
+            last.completed.day_end_s.to_bits(),
+            (24.0 * 3600.0_f64).to_bits()
+        );
+        assert_eq!(
+            first.completed.rain,
+            day.native_ground_day_input
+                .as_ref()
+                .expect("packet")
+                .rain_receipts[0]
+        );
+        assert_eq!(
+            first.hydraulic_audit.root_demand,
+            day.native_ground_day_input
+                .as_ref()
+                .expect("packet")
+                .root_demand
+        );
+        assert_eq!(first.hydraulic_audit.percolation, day.percolation_inputs);
+        assert_eq!(
+            first.hydraulic_audit.subsurface,
+            day.subsurface_compute_inputs
+        );
+    }
+
+    #[test]
+    fn native_candidate_admits_nonzero_absolute_packet_origin() {
+        let mut day = native_day_with_packet(1, 2);
+        shift_native_packet_day_origin(&mut day, 1, 86_400.0, 25);
+        let mut counters = DirectExecutionCounters::default();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None)
+            .expect("nonzero-origin native candidate");
+        let receipts = &day.native_daily_inventory.as_ref().expect("inventory").receipts;
+        assert_eq!(receipts.len(), 24);
+        assert_eq!(receipts[0].request.start_time_s.to_bits(), 86_400.0_f64.to_bits());
+        assert_eq!(receipts[23].completed.day_end_s.to_bits(), 172_800.0_f64.to_bits());
+        assert_eq!(receipts[0].completed.request.interval.interval_id, 25);
+        assert_eq!(receipts[23].completed.request.interval.interval_id, 48);
+    }
+
+    fn native_direct_run_commit_then_seed_fixture() -> (DirectRunFrame, DirectDayFrame, DirectDayFrame) {
+        let identity = DirectRunIdentity::new(91, 501, 1, 2).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 2).expect("lane");
+        let wet = project_native_ground_mass_temperature_seed(
+            &native_parameters(),
+            &NativeGroundMassTemperatureSeed {
+                litter_total_water: AreaMass::try_new(0.0).expect("dry litter"),
+                litter_temperature: TemperatureKelvin::try_new(280.0).expect("litter temperature"),
+                litter_liquid_fraction_at_freezing: None,
+                soil_total_water: vec![AreaMass::try_new(35.0).expect("wet mass")],
+                soil_temperature: vec![TemperatureKelvin::try_new(280.0).expect("soil temperature")],
+            },
+        )
+        .expect("canonical warm seed");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: wet,
+        };
+        let frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("native frame");
+        let mut template = native_day_with_packet(0, 2);
+        for request in &mut template
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .requests
+        {
+            request.forcing.boundary_temperature =
+                TemperatureKelvin::try_new(280.0).expect("boundary temperature");
+            request.forcing.lw_down_w_m2 = 348.532_965_888;
+        }
+        let packet = template.native_ground_day_input.as_mut().expect("packet");
+        packet.rain_receipts[0] = NativeGroundHourlyRainReceipt {
+            mass: AreaMass::try_new(10.0).expect("rain mass"),
+            enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+            temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+            receiver_lineage: "qualified-rain-receipt".to_string(),
+        };
+        packet.wb14.storage_capacity = WaterDepthMeters::try_new(0.0001).expect("small WB14 storage");
+        let mut day_one = frame.seed_day_frame(0, 0).expect("seed day one");
+        day_one.percolation_inputs = template.percolation_inputs.clone();
+        day_one.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+        day_one.native_ground_day_input = template.native_ground_day_input.clone();
+        (frame, day_one, template)
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The real commit-to-seed control retains its qualified transport setup and custody assertions together."
+    )]
+    fn native_direct_run_commit_then_seed_preserves_column_cursor_and_sealed_ws() {
+        let (mut frame, mut day_one, template) = native_direct_run_commit_then_seed_fixture();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day_one,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("native day one");
+        assert!(
+            day_one
+                .native_daily_inventory
+                .as_ref()
+                .expect("day inventory")
+                .receipts
+                .iter()
+                .flat_map(|receipt| receipt.gross_edges.iter())
+                .any(|edge| matches!(
+                    edge,
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress { amount_m, .. }
+                        | crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { amount_m, .. }
+                        if *amount_m > 0.0
+                )),
+            "commit-chain control requires an actual nonzero native transport edge"
+        );
+        let expected_state = day_one
+            .native_ground_owner
+            .as_ref()
+            .expect("day owner")
+            .consumer
+            .state()
+            .clone();
+        let expected_cursor = day_one
+            .native_ground_owner
+            .as_ref()
+            .expect("day owner")
+            .consumer
+            .last_identity()
+            .expect("day one cursor")
+            .clone();
+        let expected_ws = day_one
+            .native_daily_inventory
+            .as_ref()
+            .expect("day inventory")
+            .final_ws;
+        frame.commit_day_frame(&day_one).expect("native commit");
+        let expected_audit = frame.lanes[0]
+            .native_daily_inventory
+            .as_ref()
+            .expect("committed inventory")
+            .receipts[0]
+            .hydraulic_audit
+            .clone();
+        frame.lanes[0].subsurface_layers = expected_audit.percolation.layers.clone();
+        frame.lanes[0].subsurface_layers[0].depth_m = 9.0;
+        frame.lanes[0].subsurface_layers[0].porosity = 0.1;
+        frame.lanes[0].subsurface_layers[0].residual_theta = 0.09;
+        frame.lanes[0].subsurface_layers[0].field_capacity_m = 0.09;
+        frame.lanes[0].subsurface_layers[0].upper_limit_m = 0.11;
+        let mut day_two = frame.seed_day_frame(0, 1).expect("seed day two");
+        assert_eq!(day_two.percolation_inputs, expected_audit.percolation);
+        assert_eq!(day_two.subsurface_compute_inputs, expected_audit.subsurface);
+        let carried = day_two.native_ground_owner.as_ref().expect("carried owner");
+        assert_eq!(carried.consumer.state(), &expected_state);
+        assert_eq!(carried.consumer.last_identity(), Some(&expected_cursor));
+        assert_eq!(frame.lanes[0].plant_water_stress.to_bits(), expected_ws.to_bits());
+        assert_eq!(
+            day_two.annual_growth_inputs.water_stress.to_bits(),
+            expected_ws.to_bits(),
+            "the next-day annual growth consumer receives sealed native Ws"
+        );
+        assert_eq!(
+            day_two.perennial_growth_inputs.water_stress.to_bits(),
+            expected_ws.to_bits(),
+            "the next-day perennial growth consumer receives sealed native Ws"
+        );
+        assert_eq!(
+            day_two.native_daily_inventory,
+            frame.lanes[0].native_daily_inventory
+        );
+        assert_eq!(
+            day_two.native_ground_owner.as_ref().expect("seed owner").consumer.state().litter,
+            expected_state.litter,
+            "exact litter M/W/I/H custody crosses the actual lane boundary"
+        );
+        assert_eq!(
+            day_two.native_ground_owner.as_ref().expect("seed owner").consumer.state().soil,
+            expected_state.soil,
+            "exact layer M/W/I/H custody crosses the actual lane boundary"
+        );
+        // The publication callback may supply a fresh but internally mirrored
+        // hydraulic bundle.  It must still be rejected against the committed
+        // native qualification before the first thermal proposal is made.
+        for drift in [
+            |source: &mut DirectDayFrame| {
+                source.percolation_inputs.layers[0].depth_m = 0.2;
+                source.subsurface_compute_inputs.layers[0].depth_m = 0.2;
+            },
+            |source: &mut DirectDayFrame| {
+                source.percolation_inputs.layers[0].conductivity_m_s = 2.0e-6;
+                source.subsurface_compute_inputs.layers[0].conductivity_m_s = 2.0e-6;
+            },
+            |source: &mut DirectDayFrame| {
+                source.percolation_inputs.layers[0].lateral_conductivity_m_s = 3.0e-6;
+                source.subsurface_compute_inputs.layers[0].lateral_conductivity_m_s = 3.0e-6;
+            },
+            |source: &mut DirectDayFrame| {
+                source.percolation_inputs.layers[0].coca = 0.8;
+                source.subsurface_compute_inputs.layers[0].coca = 0.8;
+            },
+            |source: &mut DirectDayFrame| source.percolation_inputs.tillage_depth_m = 0.1,
+        ] as [fn(&mut DirectDayFrame); 5]
+        {
+            let mut callback_changed = day_two.clone();
+            let mut callback_source = native_day_with_packet(1, 2);
+            shift_native_packet_day_origin(&mut callback_source, 1, 86_400.0, 25);
+            drift(&mut callback_source);
+            let mut callback_input = calendar_input();
+            callback_input.percolation_inputs = Some(callback_source.percolation_inputs);
+            callback_input.subsurface_compute_inputs = Some(callback_source.subsurface_compute_inputs);
+            callback_input.native_ground_day_input = callback_source.native_ground_day_input;
+            DirectFrameExecutor::apply_publication_day_input(&mut callback_changed, &callback_input)
+                .expect("the callback may supply a self-consistent hydraulic bundle");
+            let before_thermal = callback_changed.clone();
+            let mut drift_counters = DirectExecutionCounters::default();
+            assert!(matches!(
+                DirectFrameExecutor::run_day_spans_hydrology(
+                    &mut callback_changed,
+                    &mut drift_counters,
+                    None,
+                ),
+                Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.qualified_hydraulic_references"
+                })
+            ));
+            assert_eq!(callback_changed, before_thermal, "pre-thermal drift leaves no candidate state");
+            assert_eq!(drift_counters, DirectExecutionCounters::default());
+        }
+        day_two.native_ground_day_input = template.native_ground_day_input.clone();
+        shift_native_packet_day_origin(&mut day_two, 1, 86_400.0, 25);
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day_two,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("actual day two consumes the committed owner and qualified references");
+        frame
+            .commit_day_frame(&day_two)
+            .expect("actual day two commit retains the native lane cursor");
+        assert_eq!(
+            frame.lanes[0]
+                .native_ground_owner
+                .as_ref()
+                .expect("committed second owner")
+                .consumer
+                .last_identity()
+                .expect("second-day cursor")
+                .interval_id,
+            48
+        );
+    }
+
+    const NATIVE_PRE_GROWTH_MEASUREMENT_WARMUPS: usize = 5;
+    const NATIVE_PRE_GROWTH_MEASUREMENT_SAMPLES: usize = 11;
+    const NATIVE_PRE_GROWTH_CLOCK_OVERHEAD_READS: usize = 10_000;
+
+    fn native_pre_growth_thread_cpu_ns() -> u64 {
+        std::fs::read_to_string("/proc/thread-self/schedstat")
+            .expect("Linux /proc/thread-self/schedstat must be available for this release observation")
+            .split_whitespace()
+            .next()
+            .expect("schedstat runtime field")
+            .parse::<u64>()
+            .expect("schedstat runtime is an unsigned nanosecond count")
+    }
+
+    fn native_pre_growth_median_ns(samples: &mut [u64]) -> u64 {
+        samples.sort_unstable();
+        samples[samples.len() / 2]
+    }
+
+    fn assert_native_pre_growth_completed_day(
+        frame: &DirectRunFrame,
+        day_one: &DirectDayFrame,
+        day_two: &DirectDayFrame,
+    ) {
+        let inventory = day_one
+            .native_daily_inventory
+            .as_ref()
+            .expect("completed native inventory");
+        assert_eq!(inventory.receipts.len(), 24, "one completed OFE-day has 24 receipts");
+        assert!(
+            inventory
+                .receipts
+                .iter()
+                .flat_map(|receipt| receipt.gross_edges.iter())
+                .any(|edge| matches!(
+                    edge,
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress { amount_m, .. }
+                        | crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { amount_m, .. }
+                        if *amount_m > 0.0
+                )),
+            "the measured completed day retains an actual positive gross edge"
+        );
+        let completed_owner = day_one.native_ground_owner.as_ref().expect("completed owner");
+        let seeded_owner = day_two.native_ground_owner.as_ref().expect("seeded owner");
+        assert_eq!(seeded_owner.consumer.state(), completed_owner.consumer.state());
+        assert_eq!(seeded_owner.consumer.last_identity(), completed_owner.consumer.last_identity());
+        let sealed_ws = inventory.final_ws;
+        assert_eq!(frame.lanes[0].plant_water_stress.to_bits(), sealed_ws.to_bits());
+        assert_eq!(day_two.annual_growth_inputs.water_stress.to_bits(), sealed_ws.to_bits());
+        assert_eq!(day_two.perennial_growth_inputs.water_stress.to_bits(), sealed_ws.to_bits());
+        assert_eq!(
+            frame.lanes[0].native_daily_inventory.as_ref(),
+            Some(inventory),
+            "the measured commit retains the completed inventory"
+        );
+        let committed_owner = frame.lanes[0]
+            .native_ground_owner
+            .as_ref()
+            .expect("committed owner");
+        assert_eq!(committed_owner.consumer.state(), completed_owner.consumer.state());
+        assert_eq!(committed_owner.consumer.last_identity(), completed_owner.consumer.last_identity());
+        assert_eq!(day_two.native_daily_inventory, frame.lanes[0].native_daily_inventory);
+    }
+
+    /// Release-only, pre-growth integration observation. The measured span is
+    /// actual 24-hour execution, lane commit, and next-day seeding only.
+    #[test]
+    #[ignore = "explicit release pre-growth integration observation only"]
+    fn native_pre_growth_integrated_release_observation() {
+        let release_build = !cfg!(debug_assertions);
+        assert!(release_build, "release build required");
+
+        let mut clock_cpu_ns = Vec::with_capacity(NATIVE_PRE_GROWTH_CLOCK_OVERHEAD_READS);
+        let mut clock_wall_ns = Vec::with_capacity(NATIVE_PRE_GROWTH_CLOCK_OVERHEAD_READS);
+        for _ in 0..NATIVE_PRE_GROWTH_CLOCK_OVERHEAD_READS {
+            let cpu_start = native_pre_growth_thread_cpu_ns();
+            let wall_start = std::time::Instant::now();
+            let wall_elapsed = wall_start.elapsed();
+            let cpu_elapsed = native_pre_growth_thread_cpu_ns() - cpu_start;
+            clock_cpu_ns.push(cpu_elapsed);
+            clock_wall_ns.push(u64::try_from(wall_elapsed.as_nanos()).expect("clock overhead fits u64"));
+        }
+        println!(
+            "native_pre_growth_clock_overhead reads={} cpu_median_ns={} wall_median_ns={} cpu_scope=linux_thread_schedstat wall_scope=Instant",
+            NATIVE_PRE_GROWTH_CLOCK_OVERHEAD_READS,
+            native_pre_growth_median_ns(&mut clock_cpu_ns),
+            native_pre_growth_median_ns(&mut clock_wall_ns),
+        );
+
+        for _ in 0..NATIVE_PRE_GROWTH_MEASUREMENT_WARMUPS {
+            let (mut frame, mut day_one, _) = native_direct_run_commit_then_seed_fixture();
+            (frame, day_one) = std::hint::black_box((frame, day_one));
+            DirectFrameExecutor::run_day_spans_hydrology(
+                &mut day_one,
+                &mut DirectExecutionCounters::default(),
+                None,
+            )
+            .expect("warmup actual 24-hour execution");
+            frame.commit_day_frame(&day_one).expect("warmup actual lane commit");
+            let day_two = frame.seed_day_frame(0, 1).expect("warmup actual next-day seed");
+            assert_native_pre_growth_completed_day(&frame, &day_one, &day_two);
+            std::hint::black_box((frame, day_one, day_two));
+        }
+
+        for sample in 0..NATIVE_PRE_GROWTH_MEASUREMENT_SAMPLES {
+            // Fixture construction and output remain outside the measured span.
+            let (mut frame, mut day_one, _) = native_direct_run_commit_then_seed_fixture();
+            (frame, day_one) = std::hint::black_box((frame, day_one));
+            let cpu_start = native_pre_growth_thread_cpu_ns();
+            let wall_start = std::time::Instant::now();
+            DirectFrameExecutor::run_day_spans_hydrology(
+                &mut day_one,
+                &mut DirectExecutionCounters::default(),
+                None,
+            )
+            .expect("measured actual 24-hour execution");
+            frame.commit_day_frame(&day_one).expect("measured actual lane commit");
+            let day_two = frame.seed_day_frame(0, 1).expect("measured actual next-day seed");
+            let wall_ns = u64::try_from(wall_start.elapsed().as_nanos()).expect("measurement wall duration fits u64");
+            let cpu_ns = native_pre_growth_thread_cpu_ns() - cpu_start;
+
+            assert_native_pre_growth_completed_day(&frame, &day_one, &day_two);
+            println!(
+                "native_pre_growth_sample sample={sample} completed_ofe_days=1 cpu_ns={cpu_ns} wall_ns={wall_ns} cpu_us_floor_per_completed_ofe_day={} wall_us_floor_per_completed_ofe_day={} cpu_sample_within_500us={} reference_targets_us=750,1500,2500",
+                cpu_ns / 1_000,
+                wall_ns / 1_000,
+                cpu_ns <= 500_000,
+            );
+            std::hint::black_box((frame, day_one, day_two));
+        }
+    }
+
+    #[test]
+    fn malformed_daily_receipt_rejects_lane_commit_without_mutation() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("native frame");
+        let template = native_day_with_packet(0, 1);
+        let mut day = frame.seed_day_frame(0, 0).expect("seed day");
+        day.percolation_inputs = template.percolation_inputs.clone();
+        day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+        day.native_ground_day_input = template.native_ground_day_input.clone();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("native candidate");
+        day.native_daily_inventory
+            .as_mut()
+            .expect("inventory")
+            .receipts[0]
+            .completed
+            .thermal
+            .receipt
+            .q_lw += 1.0;
+        let before = frame.clone();
+        let error = frame.commit_day_frame(&day).expect_err("malformed receipt rejects");
+        assert!(matches!(
+            error,
+            DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Conservation("native ground uncancelled closure")
+            )
+        ));
+        assert_eq!(frame, before, "late daily failure must be fully atomic");
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The atomic custody matrix keeps each tampered completed-day control beside its unchanged-lane assertion."
+    )]
+    fn native_commit_rejects_foreign_owner_source_and_missing_cursor_atomically() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 2).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 2).expect("lane");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("native frame");
+        let template = native_day_with_packet(0, 1);
+        let mut completed = frame.seed_day_frame(0, 0).expect("seed day");
+        completed.percolation_inputs = template.percolation_inputs.clone();
+        completed.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+        completed.native_ground_day_input = template.native_ground_day_input.clone();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut completed,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("actual completed candidate");
+
+        let before = frame.clone();
+        let mut packet_rain = completed.clone();
+        packet_rain.native_ground_day_input.as_mut().expect("packet").rain_receipts[0]
+            .receiver_lineage = "post-execution-rain-tamper".to_string();
+        assert!(matches!(
+            frame.commit_day_frame(&packet_rain),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+        let mut packet_root = completed.clone();
+        packet_root.native_ground_day_input.as_mut().expect("packet").root_demand.source_lineage =
+            "post-execution-root-tamper".to_string();
+        assert!(matches!(
+            frame.commit_day_frame(&packet_root),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+        let mut packet_wb14 = completed.clone();
+        packet_wb14.native_ground_day_input.as_mut().expect("packet").wb14.receiver_lineage =
+            "post-execution-wb14-tamper".to_string();
+        assert!(matches!(
+            frame.commit_day_frame(&packet_wb14),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+        let mut late_static = completed.clone();
+        late_static.native_daily_inventory.as_mut().expect("inventory").receipts[23]
+            .hydraulic_audit
+            .percolation
+            .layers[0]
+            .conductivity_m_s = 9.0e-6;
+        assert!(matches!(
+            frame.commit_day_frame(&late_static),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+        let mut packet_clock = completed.clone();
+        let packet = packet_clock.native_ground_day_input.as_mut().expect("packet");
+        packet.identity.end = openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_401.0).expect("clock");
+        packet.wb14.identity = packet.identity.clone();
+        packet.root_demand.identity = packet.identity.clone();
+        assert!(matches!(
+            frame.commit_day_frame(&packet_clock),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_ground_day_input.identity_clock" })
+        ));
+        assert_eq!(frame, before);
+        let mut packet_day_index = completed.clone();
+        let packet = packet_day_index.native_ground_day_input.as_mut().expect("packet");
+        packet.identity.day_index = 1;
+        packet.wb14.identity = packet.identity.clone();
+        packet.root_demand.identity = packet.identity.clone();
+        assert!(matches!(
+            frame.commit_day_frame(&packet_day_index),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_ground_day_input.immutable_binding" })
+        ));
+        assert_eq!(frame, before);
+        let mut foreign = completed.clone();
+        foreign.native_ground_owner.as_mut().expect("owner").binding.source_id =
+            "foreign-same-state-source".to_string();
+        assert!(matches!(
+            frame.commit_day_frame(&foreign),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.prior_owner" })
+        ));
+        assert_eq!(frame, before);
+
+        let mut wrong_source = completed.clone();
+        wrong_source.native_daily_inventory.as_mut().expect("inventory").receipts[0]
+            .completed
+            .source
+            .source_id = "wrong-source".to_string();
+        assert!(matches!(
+            frame.commit_day_frame(&wrong_source),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+
+        let mut wrong_day = completed.clone();
+        wrong_day.native_daily_inventory.as_mut().expect("inventory").receipts[0]
+            .completed
+            .source
+            .day_index = 99;
+        assert!(matches!(
+            frame.commit_day_frame(&wrong_day),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+
+        let mut wrong_hour = completed.clone();
+        wrong_hour.native_daily_inventory.as_mut().expect("inventory").receipts[0]
+            .completed
+            .hour_index = 1;
+        assert!(matches!(
+            frame.commit_day_frame(&wrong_hour),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.receipt_identity" })
+        ));
+        assert_eq!(frame, before);
+
+        let mut missing_cursor = completed.clone();
+        let owner = missing_cursor.native_ground_owner.as_mut().expect("owner");
+        *owner.consumer = NativeGroundConsumer::new(
+            owner.consumer.soil_parameters().clone(),
+            owner.consumer.state().clone(),
+        )
+        .expect("fresh same-state consumer");
+        assert!(matches!(
+            frame.commit_day_frame(&missing_cursor),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.interval_lineage" })
+        ));
+        assert_eq!(frame, before);
+
+        frame.commit_day_frame(&completed).expect("valid day-one commit");
+        let mut chained = frame.seed_day_frame(0, 1).expect("seed day two");
+        chained.percolation_inputs = template.percolation_inputs.clone();
+        chained.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+        chained.native_ground_day_input = template.native_ground_day_input.clone();
+        shift_native_packet_day_origin(&mut chained, 1, 86_400.0, 25);
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut chained,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("valid chained candidate");
+        let committed_before_negative = frame.clone();
+        for first_interval_id in [24, 26] {
+            let mut discontinuous = chained.clone();
+            discontinuous.native_ground_day_input.as_mut().expect("packet").requests[0]
+                .interval
+                .interval_id = first_interval_id;
+            discontinuous.native_daily_inventory.as_mut().expect("inventory").receipts[0]
+                .request
+                .interval
+                .interval_id = first_interval_id;
+            discontinuous.native_daily_inventory.as_mut().expect("inventory").receipts[0]
+                .completed
+                .request
+                .interval
+                .interval_id = first_interval_id;
+            assert!(matches!(
+                frame.commit_day_frame(&discontinuous),
+                Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.interval_lineage" })
+            ));
+            assert_eq!(frame, committed_before_negative, "replay/gap commit is atomic");
+        }
+        for tamper in [
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["consumed_interval_ids"]
+                    .as_array_mut()
+                    .expect("history")
+                    .retain(|id| id.as_u64() != Some(30));
+            },
+            |checkpoint: &mut serde_json::Value| {
+                checkpoint["consumed_interval_ids"]
+                    .as_array_mut()
+                    .expect("history")
+                    .push(serde_json::json!(99_999));
+            },
+        ] as [fn(&mut serde_json::Value); 2]
+        {
+            let mut lineage_tamper = chained.clone();
+            let owner = lineage_tamper.native_ground_owner.as_mut().expect("owner");
+            let parameters = owner.consumer.soil_parameters().clone();
+            let mut checkpoint: serde_json::Value = serde_json::from_slice(
+                &owner.consumer.serialize_checkpoint().expect("serialized consumer"),
+            )
+            .expect("consumer checkpoint JSON");
+            tamper(&mut checkpoint);
+            *owner.consumer = NativeGroundConsumer::restore_checkpoint(
+                parameters,
+                &serde_json::to_vec(&checkpoint).expect("consumer checkpoint bytes"),
+            )
+            .expect("same final state/cursor with tampered history");
+            assert!(matches!(
+                frame.commit_day_frame(&lineage_tamper),
+                Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.interval_lineage" })
+            ));
+            assert_eq!(frame, committed_before_negative, "history tamper is atomic");
+        }
+        let mut wrong_final_clock = chained;
+        let owner = wrong_final_clock.native_ground_owner.as_mut().expect("owner");
+        let parameters = owner.consumer.soil_parameters().clone();
+        let mut checkpoint: serde_json::Value = serde_json::from_slice(
+            &owner.consumer.serialize_checkpoint().expect("serialized consumer"),
+        )
+        .expect("consumer checkpoint JSON");
+        checkpoint["last_end_time_s"] = serde_json::json!(172_801.0);
+        *owner.consumer = crate::NativeGroundConsumer::restore_checkpoint(
+            parameters,
+            &serde_json::to_vec(&checkpoint).expect("consumer checkpoint bytes"),
+        )
+        .expect("standalone consumer clock checkpoint");
+        assert!(matches!(
+            frame.commit_day_frame(&wrong_final_clock),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.final_cursor" })
+        ));
+        assert_eq!(frame, committed_before_negative, "final-clock commit is atomic");
+    }
+
+    #[test]
+    fn chained_native_candidates_preserve_prior_owner_clock_not_lane_commit_or_restart() {
+        let mut day_one = native_day_with_packet(0, 2);
+        let mut counters = DirectExecutionCounters::default();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day_one, &mut counters, None)
+            .expect("first candidate");
+        let mut day_two = native_day_with_packet(1, 2);
+        shift_native_packet_day_origin(&mut day_two, 1, 86_400.0, 25);
+        *day_two
+            .native_ground_owner
+            .as_mut()
+            .expect("second owner")
+            .consumer = day_one
+            .native_ground_owner
+            .as_ref()
+            .expect("first owner")
+            .consumer
+            .as_ref()
+            .clone();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day_two, &mut counters, None)
+            .expect("second candidate retains prior owner cursor");
+        assert_eq!(
+            day_two.native_daily_inventory.as_ref().expect("inventory").receipts[0]
+                .completed
+                .request
+                .interval
+                .interval_id,
+            25
+        );
+        assert_eq!(
+            day_two
+                .native_ground_owner
+                .as_ref()
+                .expect("second owner")
+                .consumer
+                .last_identity()
+                .expect("second day cursor")
+                .interval_id,
+            48
+        );
+        // This exercises explicit owner transfer between isolated candidates;
+        // it is not evidence of a lane.commit_day/public restart path.
+    }
+
+    #[test]
+    fn actual_native_seal_rejects_mixed_embedded_planner_and_capability() {
+        let day = native_day_with_packet(0, 1);
+        let packet = day.native_ground_day_input.as_ref().expect("packet");
+        let consumer = day
+            .native_ground_owner
+            .as_ref()
+            .expect("owner")
+            .consumer
+            .as_ref()
+            .clone();
+        let source = crate::native_ground::NativeGroundDirectSourceIdentity {
+            source_id: packet.identity.source_id.clone(),
+            tile_id: packet.identity.tile_id.clone(),
+            day_index: packet.identity.day_index,
+        };
+        let make_actual = |consumer: crate::NativeGroundConsumer| {
+            let planner = consumer
+                .propose_direct_hourly(&packet.requests[0], &packet.rain_receipts[0], source.clone())
+                .expect("proposal")
+                .into_hydraulic_planner(
+                    packet.identity.start.as_seconds(),
+                    packet.identity.end.as_seconds(),
+                    0,
+                    day.lane_index,
+                )
+                .expect("planner");
+            let hydraulic = NativeDirectHydraulicHour {
+                planner,
+                percolation: day.percolation_inputs.clone(),
+                subsurface: day.subsurface_compute_inputs.clone(),
+                root_demand: packet.root_demand.clone(),
+                depths_m: day.percolation_inputs.layers.iter().map(|layer| layer.depth_m).collect(),
+                porosities: day.percolation_inputs.layers.iter().map(|layer| layer.porosity).collect(),
+                residuals_m: day.percolation_inputs.layers.iter().map(|layer| layer.residual_theta * layer.depth_m).collect(),
+                field_capacities_m: day.percolation_inputs.layers.iter().map(|layer| layer.field_capacity_m).collect(),
+                wb14: packet.wb14.clone(),
+            };
+            let mut tail = crate::direct_runtime::subsurface::NativeDrainageLateralRun::new(
+                day.subsurface_compute_inputs.layers.len(),
+            )
+            .expect("tail");
+            hydraulic
+                .advance_and_seal(
+                    WaterDepthMeters::try_new(0.0).expect("zero ingress"),
+                    AreaEnergy::try_new(0.0).expect("zero ingress H"),
+                    &mut tail,
+                )
+                .expect("actual seal")
+        };
+        let mut actual_a = make_actual(consumer.clone());
+        let mut actual_b = make_actual(consumer.clone());
+        std::mem::swap(
+            &mut actual_a.carrier.planner,
+            &mut actual_b.carrier.planner,
+        );
+        assert!(matches!(
+            actual_a.carrier.finish(),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Invalid("native Direct sealed carrier")
+            ))
+        ));
+
+        let actual_a = make_actual(consumer.clone());
+        let actual_b = make_actual(consumer);
+        assert!(actual_a.carrier.finish().is_ok(), "matching A completion");
+        assert!(actual_b.carrier.finish().is_ok(), "matching B completion");
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The receipt reconstruction retains every independently checked transport operand."
+    )]
+    fn native_hydraulic_export_is_carried_into_the_next_native_hour() {
+        let mut day = native_day_with_packet(0, 1);
+        let wet = project_native_ground_mass_temperature_seed(
+            &native_parameters(),
+            &NativeGroundMassTemperatureSeed {
+                litter_total_water: AreaMass::try_new(0.0).expect("dry litter"),
+                litter_temperature: TemperatureKelvin::try_new(280.0).expect("litter temperature"),
+                litter_liquid_fraction_at_freezing: None,
+                soil_total_water: vec![AreaMass::try_new(35.0).expect("wet mass")],
+                soil_temperature: vec![
+                    TemperatureKelvin::try_new(280.0).expect("soil temperature"),
+                ],
+            },
+        )
+        .expect("canonical warm seed");
+        let thermal_only =
+            NativeGroundConsumer::new(native_parameters(), wet.clone()).expect("consumer");
+        let initial_thermal_prestate = thermal_only.state().clone();
+        *day.native_ground_owner.as_mut().expect("owner").consumer =
+            NativeGroundConsumer::new(native_parameters(), wet).expect("consumer");
+        for request in &mut day
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .requests
+        {
+            request.forcing.boundary_temperature =
+                TemperatureKelvin::try_new(280.0).expect("boundary temperature");
+            request.forcing.lw_down_w_m2 = 348.532_965_888;
+        }
+        day.native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .rain_receipts[0] = NativeGroundHourlyRainReceipt {
+            mass: AreaMass::try_new(10.0).expect("rain mass"),
+            enthalpy: AreaEnergy::try_new(10.0 * 333_600.0).expect("rain enthalpy"),
+            temperature: TemperatureKelvin::try_new(273.15).expect("rain temperature"),
+            receiver_lineage: "qualified-rain-receipt".to_string(),
+        };
+        day.native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .wb14
+            .storage_capacity = WaterDepthMeters::try_new(0.0001).expect("small WB14 storage");
+        let packet = day.native_ground_day_input.as_ref().expect("packet");
+        let mut thermal = thermal_only;
+        for (request, rain) in packet.requests.iter().zip(&packet.rain_receipts) {
+            let pending = thermal
+                .propose_direct_hourly(
+                    request,
+                    rain,
+                    crate::native_ground::NativeGroundDirectSourceIdentity {
+                        source_id: "test-source".to_string(),
+                        tile_id: "test-tile".to_string(),
+                        day_index: 0,
+                    },
+                )
+                .expect("thermal");
+            let plan = pending.bind_thermal_reference_plan().expect("thermal plan");
+            thermal = pending.finish(plan).expect("thermal-only completion").0;
+        }
+        let thermal_mass = thermal.state().soil[0].total_water.as_kg_m2();
+        let mut counters = DirectExecutionCounters::default();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None)
+            .expect("candidate");
+        assert!(
+            day.publication.drainage_m > 0.0,
+            "fixture has positive hydraulic export"
+        );
+        let actual_mass = day
+            .native_ground_owner
+            .as_ref()
+            .expect("owner")
+            .consumer
+            .state()
+            .soil[0]
+            .total_water
+            .as_kg_m2();
+        assert_ne!(
+            actual_mass.to_bits(),
+            thermal_mass.to_bits(),
+            "sealed hydraulic export must be carried by caloric transport"
+        );
+        assert_eq!(day.native_daily_inventory.as_ref().expect("inventory").receipts.len(), 24);
+        let mut positive_ingress = false;
+        let mut positive_plant_hours = Vec::new();
+        let mut positive_runoff = false;
+        for (hour, receipt) in day.native_daily_inventory.as_ref().expect("inventory").receipts.iter().enumerate() {
+            assert_eq!(
+                receipt.request,
+                day.native_ground_day_input
+                    .as_ref()
+                    .expect("packet")
+                    .requests[hour]
+            );
+            assert_eq!(receipt.request.interval.interval_id, (hour + 1) as u64);
+            assert_eq!(
+                receipt.request.start_time_s.to_bits(),
+                (f64::from(u32::try_from(hour).expect("hour fits u32")) * 3600.0).to_bits()
+            );
+            assert_eq!(receipt.request.duration_s.to_bits(), 3600.0_f64.to_bits());
+            assert_eq!(receipt.request.interval.provider_id, "qualified-provider");
+            assert_eq!(receipt.request.interval.area_id, "qualified-area");
+            if hour > 0 {
+                assert_eq!(
+                    receipt.thermal_prestate,
+                    day.native_daily_inventory.as_ref().expect("inventory").receipts[hour - 1]
+                        .completed
+                        .transport
+                        .poststate,
+                    "hour {hour} thermal prestate follows the prior caloric poststate"
+                );
+            }
+            if hour == 0 {
+                assert_eq!(receipt.thermal_prestate, initial_thermal_prestate);
+            }
+            assert_eq!(
+                receipt.gross_edges.len(),
+                receipt.completed.transport.edge_receipts.len()
+            );
+            let ingress_h = receipt
+                .completed
+                .transport
+                .edge_receipts
+                .iter()
+                .filter_map(|edge| match &edge.transfer {
+                    crate::NativeGroundLiquidTransfer::ExternalIngress { .. } => {
+                        positive_ingress |= edge.mass.as_kg_m2() > 0.0;
+                        Some(edge.enthalpy.as_j_m2())
+                    }
+                    _ => None,
+                })
+                .sum::<f64>();
+            assert!(
+                (ingress_h - receipt.wb14_ingress_energy.as_j_m2()).abs()
+                    <= 1e-6
+                        + 1e-8 * (ingress_h.abs() + receipt.wb14_ingress_energy.as_j_m2().abs())
+            );
+            let floor_m = receipt.completed.thermal.receipt.ledger.drain_mass_out;
+            let floor_h = receipt.completed.thermal.receipt.ledger.drain_energy_out;
+            let wb_m = receipt.wb14_ingress_mass.as_kg_m2() + receipt.wb14_runoff_mass.as_kg_m2();
+            let wb_h = receipt.wb14_ingress_energy.as_j_m2() + receipt.wb14_runoff_energy.as_j_m2();
+            assert_eq!(
+                receipt.wb14_ingress_mass.as_kg_m2().to_bits(),
+                (receipt.wb14_infiltration_mass.as_kg_m2()
+                    + receipt.wb14_retention_mass.as_kg_m2())
+                    .to_bits(),
+                "WB14 ingress M retains its separate infiltration and retention receipts"
+            );
+            assert_eq!(
+                receipt.wb14_ingress_energy.as_j_m2().to_bits(),
+                (receipt.wb14_infiltration_energy.as_j_m2()
+                    + receipt.wb14_retention_energy.as_j_m2())
+                    .to_bits(),
+                "WB14 ingress H retains its separate infiltration and retention receipts"
+            );
+            positive_runoff |= receipt.wb14_runoff_mass.as_kg_m2() > 0.0
+                && receipt.wb14_runoff_energy.as_j_m2() > 0.0;
+            assert!((floor_m - wb_m).abs() <= 1e-9 + 1e-8 * (floor_m.abs() + wb_m.abs()));
+            assert!((floor_h - wb_h).abs() <= 1e-6 + 1e-8 * (floor_h.abs() + wb_h.abs()));
+            let pre = &receipt.completed.thermal.poststate;
+            let post = &receipt.completed.transport.poststate;
+            let mut mass = pre
+                .soil
+                .iter()
+                .map(|layer| layer.total_water.as_kg_m2())
+                .collect::<Vec<_>>();
+            let mut energy = pre
+                .soil
+                .iter()
+                .map(|layer| layer.enthalpy.as_j_m2())
+                .collect::<Vec<_>>();
+            for (source, transported) in receipt
+                .gross_edges
+                .iter()
+                .zip(&receipt.completed.transport.edge_receipts)
+            {
+                assert_eq!(transported.mass.as_kg_m2().to_bits(), match source {
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress { amount_m, .. }
+                    | crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal { amount_m, .. }
+                    | crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { amount_m, .. } => (amount_m * 1000.0).to_bits(),
+                });
+                match (source, &transported.transfer) {
+                    (
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress { receiver_layer, .. },
+                        crate::NativeGroundLiquidTransfer::ExternalIngress { donor_lineage, receiver_layer: transport_receiver, .. },
+                    ) => {
+                        assert_eq!(receiver_layer, transport_receiver);
+                        assert_eq!(donor_lineage, "native-wb14-ingress");
+                        assert!(transported.donor_debit_mass.is_none() && transported.donor_debit_enthalpy.is_none());
+                        assert_eq!(transported.receiver_credit_mass.as_ref().expect("ingress credit"), &transported.mass);
+                        assert_eq!(transported.receiver_credit_enthalpy.as_ref().expect("ingress H credit"), &transported.enthalpy);
+                    }
+                    (
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal { donor_layer, receiver_layer, .. },
+                        crate::NativeGroundLiquidTransfer::Internal { donor_layer: transport_donor, receiver_layer: transport_receiver, .. },
+                    ) => {
+                        assert_eq!(donor_layer, transport_donor);
+                        assert_eq!(receiver_layer, transport_receiver);
+                        assert_eq!(transported.donor_debit_mass.as_ref().expect("internal debit"), &transported.mass);
+                        assert_eq!(transported.receiver_credit_mass.as_ref().expect("internal credit"), &transported.mass);
+                        assert_eq!(transported.donor_debit_enthalpy.as_ref().expect("internal H debit"), &transported.enthalpy);
+                        assert_eq!(transported.receiver_credit_enthalpy.as_ref().expect("internal H credit"), &transported.enthalpy);
+                    }
+                    (
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { donor_layer, sink, amount_m },
+                        crate::NativeGroundLiquidTransfer::ExternalEgress { donor_layer: transport_donor, receiver_lineage, .. },
+                    ) => {
+                        assert_eq!(donor_layer, transport_donor);
+                        assert_eq!(receiver_lineage, &format!("native-hydraulic-{sink:?}"));
+                        if matches!(sink, crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Plant)
+                            && *amount_m > 0.0
+                        {
+                            positive_plant_hours.push(receipt.completed.hour_index);
+                        }
+                        assert!(transported.receiver_credit_mass.is_none() && transported.receiver_credit_enthalpy.is_none());
+                        assert_eq!(transported.donor_debit_mass.as_ref().expect("egress debit"), &transported.mass);
+                        assert_eq!(transported.donor_debit_enthalpy.as_ref().expect("egress H debit"), &transported.enthalpy);
+                    }
+                    _ => panic!("source/transport edge variant mismatch"),
+                }
+                match &transported.transfer {
+                    crate::NativeGroundLiquidTransfer::ExternalIngress {
+                        receiver_layer, ..
+                    } => {
+                        mass[*receiver_layer] += transported
+                            .receiver_credit_mass
+                            .as_ref()
+                            .expect("ingress credit")
+                            .as_kg_m2();
+                        energy[*receiver_layer] += transported
+                            .receiver_credit_enthalpy
+                            .as_ref()
+                            .expect("ingress H credit")
+                            .as_j_m2();
+                    }
+                    crate::NativeGroundLiquidTransfer::Internal {
+                        donor_layer,
+                        receiver_layer,
+                        ..
+                    } => {
+                        mass[*donor_layer] -= transported
+                            .donor_debit_mass
+                            .as_ref()
+                            .expect("internal debit")
+                            .as_kg_m2();
+                        energy[*donor_layer] -= transported
+                            .donor_debit_enthalpy
+                            .as_ref()
+                            .expect("internal H debit")
+                            .as_j_m2();
+                        mass[*receiver_layer] += transported
+                            .receiver_credit_mass
+                            .as_ref()
+                            .expect("internal credit")
+                            .as_kg_m2();
+                        energy[*receiver_layer] += transported
+                            .receiver_credit_enthalpy
+                            .as_ref()
+                            .expect("internal H credit")
+                            .as_j_m2();
+                    }
+                    crate::NativeGroundLiquidTransfer::ExternalEgress { donor_layer, .. } => {
+                        mass[*donor_layer] -= transported
+                            .donor_debit_mass
+                            .as_ref()
+                            .expect("egress debit")
+                            .as_kg_m2();
+                        energy[*donor_layer] -= transported
+                            .donor_debit_enthalpy
+                            .as_ref()
+                            .expect("egress H debit")
+                            .as_j_m2();
+                    }
+                }
+            }
+            for layer in 0..mass.len() {
+                assert!(
+                    (mass[layer] - post.soil[layer].total_water.as_kg_m2()).abs()
+                        <= receipt.completed.transport.closure.layer_mass_tolerances[layer]
+                );
+                assert!(
+                    (energy[layer] - post.soil[layer].enthalpy.as_j_m2()).abs()
+                        <= receipt.completed.transport.closure.layer_energy_tolerances[layer]
+                );
+            }
+            assert!(
+                (mass.iter().sum::<f64>()
+                    - post
+                        .soil
+                        .iter()
+                        .map(|layer| layer.total_water.as_kg_m2())
+                        .sum::<f64>())
+                .abs()
+                    <= receipt.completed.transport.closure.mass_tolerance
+            );
+            assert!(
+                (energy.iter().sum::<f64>()
+                    - post
+                        .soil
+                        .iter()
+                        .map(|layer| layer.enthalpy.as_j_m2())
+                        .sum::<f64>())
+                .abs()
+                    <= receipt.completed.transport.closure.energy_tolerance
+            );
+        }
+        assert!(positive_ingress, "actual WB14 ingress is positive");
+        assert_eq!(
+            positive_plant_hours,
+            vec![23],
+            "actual positive plant edges are possible only at the hour-23 SWU stage"
+        );
+        assert!(positive_runoff, "actual WB14 runoff M/H is positive");
+
+        let parameters = day
+            .native_ground_owner
+            .as_ref()
+            .expect("owner")
+            .consumer
+            .soil_parameters()
+            .clone();
+        let inventory = day.native_daily_inventory.as_ref().expect("inventory");
+        let mut compensating = (**inventory).clone();
+        let mut changed_ingress = false;
+        let mut changed_plant = false;
+        for receipt in &mut compensating.receipts {
+            for edge in &mut receipt.gross_edges {
+                match edge {
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress { amount_m, .. }
+                        if !changed_ingress => { *amount_m += 0.001; changed_ingress = true; }
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { amount_m, sink: crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Plant, .. }
+                        if !changed_plant => { *amount_m += 0.001; changed_plant = true; }
+                    _ => {}
+                }
+            }
+        }
+        assert!(changed_ingress && changed_plant);
+        assert!(matches!(
+            compensating.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.gross_edge_parity" })
+        ));
+        let mut plant_pair = (**inventory).clone();
+        let plant_receipt = plant_pair.receipts.iter_mut().find_map(|receipt| receipt.completed.transport.edge_receipts.iter_mut().find(|edge| matches!(edge.transfer, crate::NativeGroundLiquidTransfer::ExternalEgress { receiver_lineage: ref lineage, .. } if lineage == "native-hydraulic-Plant"))).expect("positive plant receipt");
+        plant_receipt.donor_debit_mass = Some(AreaMass::try_new(plant_receipt.mass.as_kg_m2() + 0.001).expect("tampered plant debit"));
+        assert!(matches!(
+            plant_pair.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.gross_edge_parity" })
+        ));
+        let mut bad_index = (**inventory).clone();
+        let ingress = bad_index.receipts.iter_mut().find_map(|receipt| receipt.completed.transport.edge_receipts.iter_mut().find(|edge| matches!(edge.transfer, crate::NativeGroundLiquidTransfer::ExternalIngress { .. }))).expect("ingress receipt");
+        if let crate::NativeGroundLiquidTransfer::ExternalIngress { receiver_layer, .. } = &mut ingress.transfer {
+            *receiver_layer = usize::MAX;
+        }
+        assert!(matches!(
+            bad_index.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_edge_index" })
+        ));
+        let mut bad_donor = (**inventory).clone();
+        let egress = bad_donor.receipts.iter_mut().find_map(|receipt| receipt.completed.transport.edge_receipts.iter_mut().find(|edge| matches!(edge.transfer, crate::NativeGroundLiquidTransfer::ExternalEgress { .. }))).expect("egress receipt");
+        if let crate::NativeGroundLiquidTransfer::ExternalEgress { donor_layer, .. } = &mut egress.transfer {
+            *donor_layer = usize::MAX;
+        }
+        assert!(matches!(
+            bad_donor.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_edge_index" })
+        ));
+        let mut bad_freeze = (**inventory).clone();
+        bad_freeze.receipts[0].completed.transport.soil_freeze.clear();
+        assert!(matches!(
+            bad_freeze.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_layers" })
+        ));
+        let mut bad_melt = (**inventory).clone();
+        bad_melt.receipts[0].completed.transport.soil_melt.clear();
+        assert!(matches!(
+            bad_melt.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_layers" })
+        ));
+        let mut bad_ingress_payload = (**inventory).clone();
+        let ingress_payload = bad_ingress_payload.receipts.iter_mut().find_map(|receipt| receipt.completed.transport.edge_receipts.iter_mut().find(|edge| matches!(edge.transfer, crate::NativeGroundLiquidTransfer::ExternalIngress { .. }))).expect("ingress payload");
+        if let crate::NativeGroundLiquidTransfer::ExternalIngress { mass, .. } = &mut ingress_payload.transfer {
+            *mass = AreaMass::try_new(mass.as_kg_m2() + 0.001).expect("tampered transfer mass");
+        }
+        assert!(bad_ingress_payload.reconstruct_daily_closure(&parameters).is_err());
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The candidate, receipt, tamper, and lane-commit assertions are one custody regression."
+    )]
+    fn native_two_layer_day_carries_positive_internal_percolation_into_receipt_and_commit() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let template = native_two_layer_day_with_packet(0, 1);
+        let initial_owner = template.native_ground_owner.as_ref().expect("template owner");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: initial_owner.consumer.soil_parameters().clone(),
+            state: initial_owner.consumer.state().clone(),
+        };
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("two-layer native frame");
+        let mut day = frame.seed_day_frame(0, 0).expect("seed two-layer day");
+        day.percolation_inputs = template.percolation_inputs.clone();
+        day.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
+        day.native_ground_day_input = template.native_ground_day_input.clone();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("actual two-layer native candidate");
+
+        let parameters = day
+            .native_ground_owner
+            .as_ref()
+            .expect("two-layer owner")
+            .consumer
+            .soil_parameters()
+            .clone();
+        let inventory = day.native_daily_inventory.as_ref().expect("daily inventory");
+        assert_eq!(inventory.receipts.len(), 24, "actual fixture retains every hourly receipt");
+        let mut reconstructed = (**inventory).clone();
+        reconstructed
+            .reconstruct_daily_closure(&parameters)
+            .expect("independent two-layer daily reconstruction");
+
+        let raw_phase_totals = inventory.receipts.iter().fold(
+            (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+            |totals, receipt| {
+                let ledger = &receipt.completed.thermal.receipt.ledger;
+                (
+                    totals.0 + ledger.vapor_energy_in,
+                    totals.1 + ledger.vapor_energy_out,
+                    totals.2 + ledger.liquid_energy_in,
+                    totals.3 + ledger.liquid_energy_out,
+                    totals.4 + ledger.ice_energy_in,
+                    totals.5 + ledger.ice_energy_out,
+                )
+            },
+        );
+        assert_eq!(
+            (
+                reconstructed.closure.vapor_energy_in.to_bits(),
+                reconstructed.closure.vapor_energy_out.to_bits(),
+                reconstructed.closure.liquid_energy_in.to_bits(),
+                reconstructed.closure.liquid_energy_out.to_bits(),
+                reconstructed.closure.ice_energy_in.to_bits(),
+                reconstructed.closure.ice_energy_out.to_bits(),
+            ),
+            (
+                raw_phase_totals.0.to_bits(),
+                raw_phase_totals.1.to_bits(),
+                raw_phase_totals.2.to_bits(),
+                raw_phase_totals.3.to_bits(),
+                raw_phase_totals.4.to_bits(),
+                raw_phase_totals.5.to_bits(),
+            ),
+            "daily phase/direction H totals retain all 24 canonical receipts"
+        );
+        assert!(
+            inventory.receipts.iter().any(|receipt| {
+                receipt
+                    .completed
+                    .thermal
+                    .receipt
+                    .ledger
+                    .vapor_energy_out
+                    > 0.0
+            }),
+            "actual qualified two-layer forcing retains vapor-out energy"
+        );
+        assert_ne!(
+            reconstructed.closure.q_lw.to_bits(),
+            0.0_f64.to_bits(),
+            "actual qualified two-layer forcing retains signed longwave energy"
+        );
+        assert!(
+            inventory.receipts.iter().any(|receipt| {
+                let thermal = &receipt.completed.thermal.receipt;
+                thermal.top_litter_debit != 0.0
+                    || thermal.top_soil_credit != 0.0
+                    || thermal.internal_owner_debits.iter().any(|value| *value != 0.0)
+                    || thermal.internal_receiver_credits.iter().any(|value| *value != 0.0)
+            }),
+            "actual two-layer fixture retains nonzero canonical conductive faces"
+        );
+        let (face_residual, face_scale) = inventory.receipts.iter().fold(
+            (0.0, 0.0),
+            |(residual, scale), receipt| {
+                let thermal = &receipt.completed.thermal.receipt;
+                let faces = thermal
+                    .internal_owner_debits
+                    .iter()
+                    .chain(thermal.internal_receiver_credits.iter());
+                (
+                    residual + thermal.top_litter_debit + thermal.top_soil_credit + faces.clone().sum::<f64>(),
+                    scale
+                        + thermal.top_litter_debit.abs()
+                        + thermal.top_soil_credit.abs()
+                        + faces.map(|value| value.abs()).sum::<f64>(),
+                )
+            },
+        );
+        assert!(
+            face_residual.abs() <= 1.0e-6 + 1.0e-8 * face_scale,
+            "opposing thermal faces use their individual absolute operands for represented-roundoff scale"
+        );
+
+        let mut thermal_shape_tamper = (**inventory).clone();
+        thermal_shape_tamper.receipts[0]
+            .completed
+            .thermal
+            .receipt
+            .soil_melt
+            .pop();
+        assert!(matches!(
+            thermal_shape_tamper.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.thermal_receipt_shape"
+            })
+        ));
+
+        let mut aggregate_vapor_tamper = (**inventory).clone();
+        aggregate_vapor_tamper.receipts[0]
+            .completed
+            .thermal
+            .receipt
+            .ledger
+            .vapor_energy_in += 1.0;
+        assert!(matches!(
+            aggregate_vapor_tamper.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::NativeGroundAdmission(NativeGroundError::Conservation(_)))
+        ));
+
+        let mut top_face_tamper = (**inventory).clone();
+        top_face_tamper.receipts[0]
+            .completed
+            .thermal
+            .receipt
+            .top_litter_debit += 1.0;
+        assert!(matches!(
+            top_face_tamper.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::NativeGroundAdmission(NativeGroundError::Conservation(_)))
+        ));
+
+        let mut internal_face_tamper = (**inventory).clone();
+        internal_face_tamper.receipts[0]
+            .completed
+            .thermal
+            .receipt
+            .internal_owner_debits[0] += 1.0;
+        assert!(matches!(
+            internal_face_tamper.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::NativeGroundAdmission(NativeGroundError::Conservation(_)))
+        ));
+
+        let mut cross_hour_face_tamper = (**inventory).clone();
+        cross_hour_face_tamper.receipts[0]
+            .completed
+            .thermal
+            .receipt
+            .top_litter_debit += 1.0;
+        cross_hour_face_tamper.receipts[1]
+            .completed
+            .thermal
+            .receipt
+            .top_litter_debit -= 1.0;
+        assert!(matches!(
+            cross_hour_face_tamper.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::NativeGroundAdmission(NativeGroundError::Conservation(_)))
+        ));
+
+        let mut redistributed_ingress = (**inventory).clone();
+        let (receipt_index, ingress_slots) = redistributed_ingress
+            .receipts
+            .iter()
+            .enumerate()
+            .find_map(|(receipt_index, receipt)| {
+                let mut slots = [None; 2];
+                for (edge_index, edge) in receipt
+                    .completed
+                    .transport
+                    .edge_receipts
+                    .iter()
+                    .enumerate()
+                {
+                    if let crate::NativeGroundLiquidTransfer::ExternalIngress {
+                        receiver_layer,
+                        ..
+                    } = edge.transfer
+                    {
+                        if edge.mass.as_kg_m2() > 0.0 && receiver_layer < slots.len() {
+                            slots[receiver_layer] = Some(edge_index);
+                        }
+                    }
+                }
+                slots.into_iter().collect::<Option<Vec<_>>>().map(|slots| {
+                    (receipt_index, [slots[0], slots[1]])
+                })
+            })
+            .expect("actual tillage-depth ingress reaches both layers in one hourly receipt");
+        let receipt = &mut redistributed_ingress.receipts[receipt_index];
+        let [first_slot, second_slot] = ingress_slots;
+        let (first, second) = if first_slot < second_slot {
+            let (before_second, from_second) = receipt
+                .completed
+                .transport
+                .edge_receipts
+                .split_at_mut(second_slot);
+            (&mut before_second[first_slot], &mut from_second[0])
+        } else {
+            let (before_first, from_first) = receipt
+                .completed
+                .transport
+                .edge_receipts
+                .split_at_mut(first_slot);
+            (&mut from_first[0], &mut before_first[second_slot])
+        };
+        let first_h = first.enthalpy.as_j_m2();
+        let second_h = second.enthalpy.as_j_m2();
+        let delta_h = first_h.min(second_h) * 0.25;
+        assert!(delta_h > 0.0, "both canonical ingress partitions carry positive H");
+        let rewrite_ingress_share = |
+            edge: &mut crate::native_ground::hourly_transport::HourlySoilTransportEdgeReceipt,
+            energy_j_m2: f64,
+        | {
+            let enthalpy = AreaEnergy::try_new(energy_j_m2).expect("tampered ingress H");
+            let donor_temperature = crate::native_ground::native_liquid_temperature_from_supplied_enthalpy(
+                edge.mass.as_kg_m2(),
+                energy_j_m2,
+            )
+            .expect("tampered ingress diagnostic temperature");
+            edge.enthalpy = enthalpy;
+            edge.receiver_credit_enthalpy = Some(enthalpy);
+            if let crate::NativeGroundLiquidTransfer::ExternalIngress {
+                enthalpy: transfer_enthalpy,
+                donor_temperature: transfer_temperature,
+                ..
+            } = &mut edge.transfer
+            {
+                *transfer_enthalpy = enthalpy;
+                *transfer_temperature = donor_temperature;
+            } else {
+                panic!("selected ingress receipt changed variant");
+            }
+        };
+        rewrite_ingress_share(first, first_h + delta_h);
+        rewrite_ingress_share(second, second_h - delta_h);
+        assert_eq!(
+            (first.enthalpy.as_j_m2() + second.enthalpy.as_j_m2()).to_bits(),
+            (first_h + second_h).to_bits(),
+            "coordinated ingress-H redistribution retains the hourly total"
+        );
+        let redistributed_result = redistributed_ingress.reconstruct_daily_closure(&parameters);
+        assert!(matches!(
+            redistributed_result,
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.canonical_ingress_partition"
+            })
+        ), "{redistributed_result:?}");
+
+        let mut cross_layer_state = (**inventory).clone();
+        let poststate = &mut cross_layer_state.receipts[0].completed.transport.poststate;
+        let mass_delta = 0.001;
+        let before_mass = poststate.soil.iter().map(|soil| soil.total_water.as_kg_m2()).sum::<f64>();
+        let before_energy = poststate.soil.iter().map(|soil| soil.enthalpy.as_j_m2()).sum::<f64>();
+        let replacement = project_native_ground_mass_temperature_seed(
+            &parameters,
+            &NativeGroundMassTemperatureSeed {
+                litter_total_water: poststate.litter.total_water,
+                litter_temperature: poststate.litter.temperature,
+                litter_liquid_fraction_at_freezing: None,
+                soil_total_water: vec![
+                    AreaMass::try_new(poststate.soil[0].total_water.as_kg_m2() + mass_delta)
+                        .expect("tampered upper mass"),
+                    AreaMass::try_new(poststate.soil[1].total_water.as_kg_m2() - mass_delta)
+                        .expect("tampered lower mass"),
+                ],
+                soil_temperature: vec![poststate.soil[0].temperature, poststate.soil[1].temperature],
+            },
+        )
+        .expect("calorically admissible cross-layer state");
+        poststate.soil = replacement.soil;
+        let after_mass = poststate.soil.iter().map(|soil| soil.total_water.as_kg_m2()).sum::<f64>();
+        let after_energy = poststate.soil.iter().map(|soil| soil.enthalpy.as_j_m2()).sum::<f64>();
+        assert!(
+            (before_mass - after_mass).abs() <= f64::EPSILON * before_mass.abs(),
+            "cross-layer M tamper preserves the column total to represented summation roundoff"
+        );
+        assert_ne!(before_energy.to_bits(), after_energy.to_bits(), "caloric M/H state tamper is admissible but changes per-layer H");
+        let cross_layer_result = cross_layer_state.reconstruct_daily_closure(&parameters);
+        assert!(matches!(
+            cross_layer_result,
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.transport_layer_closure"
+            })
+        ), "{cross_layer_result:?}");
+
+        let mut roundoff_partition = (**inventory).clone();
+        roundoff_partition.receipts[0].wb14_infiltration_mass = AreaMass::try_new(
+            roundoff_partition.receipts[0]
+                .wb14_infiltration_mass
+                .as_kg_m2()
+                + 1.0e-12,
+        )
+        .expect("roundoff mass");
+        roundoff_partition.receipts[0].wb14_infiltration_energy = AreaEnergy::try_new(
+            roundoff_partition.receipts[0]
+                .wb14_infiltration_energy
+                .as_j_m2()
+                + 1.0e-8,
+        )
+        .expect("roundoff energy");
+        roundoff_partition
+            .reconstruct_daily_closure(&parameters)
+            .expect("per-hour WB14 closure admits represented roundoff");
+
+        let mut cross_hour_partition = (**inventory).clone();
+        let mass_delta = cross_hour_partition.receipts[0]
+            .wb14_infiltration_mass
+            .as_kg_m2()
+            * 0.5;
+        let energy_delta = cross_hour_partition.receipts[0]
+            .wb14_infiltration_energy
+            .as_j_m2()
+            * 0.5;
+        assert!(mass_delta > 0.0 && energy_delta > 0.0, "hour zero has actual WB14 infiltration");
+        cross_hour_partition.receipts[0].wb14_infiltration_mass = AreaMass::try_new(
+            cross_hour_partition.receipts[0]
+                .wb14_infiltration_mass
+                .as_kg_m2()
+                - mass_delta,
+        )
+        .expect("nonnegative hour-zero mass");
+        cross_hour_partition.receipts[0].wb14_infiltration_energy = AreaEnergy::try_new(
+            cross_hour_partition.receipts[0]
+                .wb14_infiltration_energy
+                .as_j_m2()
+                - energy_delta,
+        )
+        .expect("nonnegative hour-zero energy");
+        cross_hour_partition.receipts[1].wb14_infiltration_mass = AreaMass::try_new(
+            cross_hour_partition.receipts[1]
+                .wb14_infiltration_mass
+                .as_kg_m2()
+                + mass_delta,
+        )
+        .expect("later-hour mass");
+        cross_hour_partition.receipts[1].wb14_infiltration_energy = AreaEnergy::try_new(
+            cross_hour_partition.receipts[1]
+                .wb14_infiltration_energy
+                .as_j_m2()
+                + energy_delta,
+        )
+        .expect("later-hour energy");
+        assert!(matches!(
+            cross_hour_partition.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.wb14_hour_partition"
+            })
+        ));
+
+        let mut positive_internal = false;
+        for receipt in &inventory.receipts {
+            for (source, transported) in receipt
+                .gross_edges
+                .iter()
+                .zip(&receipt.completed.transport.edge_receipts)
+            {
+                if let (
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+                        donor_layer,
+                        receiver_layer,
+                        amount_m,
+                        source:
+                            crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::Percolation,
+                    },
+                    crate::NativeGroundLiquidTransfer::Internal {
+                        donor_layer: transport_donor,
+                        receiver_layer: transport_receiver,
+                        donor_lineage,
+                        receiver_lineage,
+                        ..
+                    },
+                ) = (source, &transported.transfer)
+                {
+                    assert_eq!((*donor_layer, *receiver_layer), (0, 1));
+                    assert_eq!(transport_donor, donor_layer);
+                    assert_eq!(transport_receiver, receiver_layer);
+                    assert_eq!(donor_lineage, "native-hydraulic-Percolation-donor:0");
+                    assert_eq!(receiver_lineage, "native-hydraulic-Percolation-receiver:1");
+                    positive_internal |= *amount_m > 0.0;
+                }
+            }
+        }
+        assert!(
+            positive_internal,
+            "actual two-layer native source percolation produces a positive internal receipt"
+        );
+        let (internal_debit_m, internal_credit_m, internal_debit_h, internal_credit_h) = inventory
+            .receipts
+            .iter()
+            .flat_map(|receipt| receipt.completed.transport.edge_receipts.iter())
+            .filter_map(|edge| match &edge.transfer {
+                crate::NativeGroundLiquidTransfer::Internal { .. } => Some((
+                    edge.donor_debit_mass.as_ref().expect("internal M debit").as_kg_m2(),
+                    edge.receiver_credit_mass.as_ref().expect("internal M credit").as_kg_m2(),
+                    edge.donor_debit_enthalpy.as_ref().expect("internal H debit").as_j_m2(),
+                    edge.receiver_credit_enthalpy.as_ref().expect("internal H credit").as_j_m2(),
+                )),
+                _ => None,
+            })
+            .fold((0.0, 0.0, 0.0, 0.0), |totals, edge| {
+                (totals.0 + edge.0, totals.1 + edge.1, totals.2 + edge.2, totals.3 + edge.3)
+            });
+        assert_eq!(internal_debit_m.to_bits(), internal_credit_m.to_bits());
+        assert_eq!(internal_debit_h.to_bits(), internal_credit_h.to_bits());
+        assert!(
+            internal_debit_m.abs() + internal_credit_m.abs() > 0.0
+                && internal_debit_h.abs() + internal_credit_h.abs() > 0.0,
+            "INV005 scale retains gross paired internal M/H despite zero net column transfer"
+        );
+
+        let mut recorder_tamper = (**inventory).clone();
+        recorder_tamper.receipts[0].recorder_ingress_mass = AreaMass::try_new(
+            recorder_tamper.receipts[0].recorder_ingress_mass.as_kg_m2() + 0.001,
+        )
+        .expect("tampered recorder ingress");
+        assert!(matches!(
+            recorder_tamper.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.hourly_ingress_custody"
+            })
+        ));
+
+        let mut source_relabel = (**inventory).clone();
+        let source = source_relabel
+            .receipts
+            .iter_mut()
+            .flat_map(|receipt| receipt.gross_edges.iter_mut())
+            .find(|edge| matches!(
+                edge,
+                crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+                    source: crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::Percolation,
+                    amount_m,
+                    ..
+                } if *amount_m > 0.0
+            ))
+            .expect("positive source percolation edge");
+        if let crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+            source,
+            ..
+        } = source
+        {
+            *source = crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::NativePoreCap;
+        }
+        assert!(matches!(
+            source_relabel.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.gross_edge_topology"
+            })
+        ));
+
+        let mut coordinated_topology_relabel = (**inventory).clone();
+        let receipt = coordinated_topology_relabel
+            .receipts
+            .iter_mut()
+            .find(|receipt| receipt.gross_edges.iter().any(|edge| matches!(
+                edge,
+                crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+                    source: crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::Percolation,
+                    amount_m,
+                    ..
+                } if *amount_m > 0.0
+            )))
+            .expect("positive percolation receipt");
+        let edge_index = receipt
+            .gross_edges
+            .iter()
+            .position(|edge| matches!(
+                edge,
+                crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+                    source: crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::Percolation,
+                    amount_m,
+                    ..
+                } if *amount_m > 0.0
+            ))
+            .expect("positive percolation source");
+        if let crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+            donor_layer,
+            receiver_layer,
+            ..
+        } = &mut receipt.gross_edges[edge_index]
+        {
+            *donor_layer = 1;
+            *receiver_layer = 0;
+        }
+        if let crate::NativeGroundLiquidTransfer::Internal {
+            donor_layer,
+            receiver_layer,
+            donor_lineage,
+            receiver_lineage,
+            ..
+        } = &mut receipt.completed.transport.edge_receipts[edge_index].transfer
+        {
+            *donor_layer = 1;
+            *receiver_layer = 0;
+            *donor_lineage = "native-hydraulic-Percolation-donor:1".to_string();
+            *receiver_lineage = "native-hydraulic-Percolation-receiver:0".to_string();
+        } else {
+            panic!("selected source/transport edge changed variant");
+        }
+        assert!(matches!(
+            coordinated_topology_relabel.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.gross_edge_topology"
+            })
+        ));
+
+        let mut zero_internal = (**inventory).clone();
+        let internal_source = zero_internal
+            .receipts
+            .iter_mut()
+            .flat_map(|receipt| receipt.gross_edges.iter_mut())
+            .find(|edge| matches!(edge, crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal { amount_m, .. } if *amount_m > 0.0))
+            .expect("positive internal source edge");
+        if let crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+            amount_m,
+            ..
+        } = internal_source
+        {
+            *amount_m = 0.0;
+        }
+        assert!(matches!(
+            zero_internal.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.gross_internal_amount"
+            })
+        ));
+
+        let mut zero_egress = (**inventory).clone();
+        let egress_source = zero_egress
+            .receipts
+            .iter_mut()
+            .flat_map(|receipt| receipt.gross_edges.iter_mut())
+            .find(|edge| matches!(edge, crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress { amount_m, .. } if *amount_m > 0.0))
+            .expect("positive egress source edge");
+        if let crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress {
+            amount_m,
+            ..
+        } = egress_source
+        {
+            *amount_m = 0.0;
+        }
+        assert!(matches!(
+            zero_egress.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.gross_egress_amount"
+            })
+        ));
+
+        let mut lineage_relabel = (**inventory).clone();
+        let transport = lineage_relabel
+            .receipts
+            .iter_mut()
+            .flat_map(|receipt| receipt.completed.transport.edge_receipts.iter_mut())
+            .find(|edge| matches!(
+                edge.transfer,
+                crate::NativeGroundLiquidTransfer::Internal {
+                    donor_layer: 0,
+                    receiver_layer: 1,
+                    ..
+                }
+            ))
+            .expect("positive internal transport receipt");
+        if let crate::NativeGroundLiquidTransfer::Internal { donor_lineage, .. } = &mut transport.transfer {
+            *donor_lineage = "tampered-internal-donor-lineage".to_string();
+        }
+        assert!(matches!(
+            lineage_relabel.reconstruct_daily_closure(&parameters),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.gross_edge_parity"
+            })
+        ));
+
+        let gross_plant = inventory
+            .receipts
+            .iter()
+            .flat_map(|receipt| {
+                receipt
+                    .gross_edges
+                    .iter()
+                    .zip(&receipt.completed.transport.edge_receipts)
+                    .filter_map(|(source, edge)| match source {
+                        crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress {
+                            sink: crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Plant,
+                            ..
+                        } => Some((edge.mass.as_kg_m2(), edge.enthalpy.as_j_m2())),
+                        _ => None,
+                    })
+            })
+            .fold((0.0, 0.0), |totals, plant| {
+                (totals.0 + plant.0, totals.1 + plant.1)
+            });
+        assert_eq!(
+            (
+                reconstructed.closure.plant_export_mass_credit.to_bits(),
+                reconstructed.closure.plant_export_energy_credit.to_bits(),
+            ),
+            (gross_plant.0.to_bits(), gross_plant.1.to_bits()),
+            "typed Plant external credits retain validated actual gross exports"
+        );
+        assert_eq!(
+            reconstructed.closure.plant_export_mass_debit.to_bits(),
+            reconstructed.closure.plant_export_mass_credit.to_bits()
+        );
+        assert_eq!(
+            reconstructed.closure.plant_export_energy_debit.to_bits(),
+            reconstructed.closure.plant_export_energy_credit.to_bits()
+        );
+        assert!(
+            reconstructed
+                .closure
+                .plant_external_credits
+                .iter()
+                .all(|credit| credit.accepted_hour_index == 23),
+            "only accepted hour-23 Plant exports mint typed credits"
+        );
+
+        frame.commit_day_frame(&day).expect("two-layer native commit");
+        assert!(
+            frame.lanes[0].native_daily_inventory.is_some(),
+            "the independently reconstructed two-layer inventory commits to the lane"
+        );
+    }
+
+    #[test]
+    #[allow(
+        clippy::float_cmp,
+        reason = "The mapper vector asserts the exact SI mass representation supplied to transport."
+    )]
+    fn native_internal_mapper_retains_source_lineage_for_two_layer_transfer() {
+        let edges = vec![
+            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+                donor_layer: 0,
+                receiver_layer: 1,
+                amount_m: 0.001,
+                source: crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::Percolation,
+            },
+        ];
+        let mapped = DirectFrameExecutor::native_hourly_transport_edges(
+            &edges,
+            0.0,
+            NativeIngressAggregate { recorder_ingress_mass: 0.0, recorder_ingress_abs_mass: 0.0, ingress_count: 0 },
+        )
+        .expect("mapped internal transfer");
+        match &mapped[0] {
+            crate::NativeGroundLiquidTransfer::Internal { donor_lineage, receiver_lineage, mass, .. } => {
+                assert_eq!(donor_lineage, "native-hydraulic-Percolation-donor:0");
+                assert_eq!(receiver_lineage, "native-hydraulic-Percolation-receiver:1");
+                assert_eq!(mass.as_kg_m2(), 1.0);
+            }
+            _ => panic!("internal mapper changed transfer kind"),
+        }
+    }
+
+    #[test]
+    #[allow(
+        clippy::float_cmp,
+        reason = "The opposing-owner fixture uses exactly represented integer J m^-2 operands."
+    )]
+    fn native_daily_energy_scale_retains_opposing_owner_operands() {
+        let mut initial = native_state();
+        initial.litter.enthalpy = AreaEnergy::try_new(-200.0).expect("initial litter H");
+        initial.soil[0].enthalpy = AreaEnergy::try_new(200.0).expect("initial soil H");
+        let mut final_state = native_state();
+        final_state.litter.enthalpy = AreaEnergy::try_new(-100.0).expect("final litter H");
+        final_state.soil[0].enthalpy = AreaEnergy::try_new(100.0).expect("final soil H");
+
+        let ownerwise = DirectNativeDailyInventory::ownerwise_daily_energy_scale(
+            &initial,
+            &final_state,
+        );
+        let aggregate = (initial.litter.enthalpy.as_j_m2()
+            + initial.soil[0].enthalpy.as_j_m2())
+        .abs()
+            + (final_state.litter.enthalpy.as_j_m2()
+                + final_state.soil[0].enthalpy.as_j_m2())
+            .abs();
+        let residual = (final_state.litter.enthalpy.as_j_m2()
+            + final_state.soil[0].enthalpy.as_j_m2())
+            - (initial.litter.enthalpy.as_j_m2() + initial.soil[0].enthalpy.as_j_m2());
+
+        assert_eq!(residual, 0.0, "aggregate energy residual remains zero");
+        assert_eq!(aggregate, 0.0, "aggregate endpoint sums cancel");
+        assert_eq!(ownerwise, 600.0, "daily scale retains each endpoint owner");
+    }
+
+    #[test]
+    fn native_daily_plant_external_credit_rejects_uncancelled_debit() {
+        let credit = crate::direct_runtime::DirectNativePlantExternalCredit {
+            accepted_hour_index: 23,
+            donor_layer: 0,
+            mass: AreaMass::try_new(1.0).expect("credit M"),
+            enthalpy: AreaEnergy::try_new(10.0).expect("credit H"),
+        };
+        assert!(matches!(
+            DirectNativeDailyInventory::validate_plant_external_credits(1.001, 10.0, &[credit]),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.plant_external_credit"
+            })
+        ));
+    }
+
+    #[test]
+    fn native_daily_gross_topology_admits_canonical_percolation_and_pore_cap() {
+        use crate::direct_runtime::subsurface::{
+            DirectNativeHydraulicGrossEdge as Gross, DirectNativeHydraulicInternalSource as Source,
+        };
+
+        for edge in [
+            Gross::Internal {
+                donor_layer: 0,
+                receiver_layer: 1,
+                amount_m: 0.001,
+                source: Source::Percolation,
+            },
+            Gross::Internal {
+                donor_layer: 1,
+                receiver_layer: 0,
+                amount_m: 0.001,
+                source: Source::NativePoreCap,
+            },
+            Gross::ExternalIngress {
+                receiver_layer: 0,
+                amount_m: 0.0,
+            },
+        ] {
+            DirectNativeDailyInventory::validate_native_gross_edge_topology(&edge, 2, 0)
+                .expect("canonical two-layer gross topology");
+        }
+    }
+
+    #[test]
+    fn native_packet_admission_rejection_rolls_back_day_candidate() {
+        let mut day = native_day_with_packet(0, 1);
+        day.native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .requests[23]
+            .interval
+            .interval_id = 1;
+        let before = day.clone();
+        let mut counters = DirectExecutionCounters::default();
+        assert!(
+            DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None).is_err()
+        );
+        assert_eq!(day, before);
+        assert_eq!(counters, DirectExecutionCounters::default());
+    }
+
+    #[test]
+    fn native_ingress_recorder_mismatch_fails_typed_conservation_guard() {
+        assert!(matches!(
+            DirectFrameExecutor::native_ingress_recorder_closure(1.0, 1.01, 2.01),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Conservation("native WB14 ingress recorder closure")
+            ))
+        ));
+    }
+
+    #[test]
+    fn native_transport_admission_rejects_recorder_mismatch_before_donor_temperature_mapping() {
+        use crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge;
+        let edges = vec![DirectNativeHydraulicGrossEdge::ExternalIngress {
+            receiver_layer: 0,
+            amount_m: 0.001,
+        }];
+        assert!(matches!(
+            DirectFrameExecutor::admit_native_transport_edges(&edges, 2.0, 1.0e9),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Conservation("native WB14 ingress recorder closure")
+            ))
+        ));
+    }
+
+    #[test]
+    #[allow(
+        clippy::float_cmp,
+        reason = "The last-edge remainder is exact binary custody."
+    )]
+    fn native_mapper_partitions_supplied_h_over_unequal_ingress_receivers() {
+        use crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge;
+        let supplied_h = 900_000.0;
+        let edges = vec![
+            DirectNativeHydraulicGrossEdge::ExternalIngress {
+                receiver_layer: 0,
+                amount_m: 0.002,
+            },
+            DirectNativeHydraulicGrossEdge::ExternalIngress {
+                receiver_layer: 1,
+                amount_m: 0.001,
+            },
+        ];
+        let mapped = DirectFrameExecutor::admit_native_transport_edges(&edges, 3.0, supplied_h)
+            .expect("canonical ingress admission")
+            .transport_edges;
+        assert_eq!(mapped.len(), 2);
+        match &mapped[0] {
+            crate::NativeGroundLiquidTransfer::ExternalIngress {
+                receiver_layer,
+                enthalpy,
+                ..
+            } => {
+                assert_eq!(*receiver_layer, 0);
+                assert_eq!(enthalpy.as_j_m2(), 600_000.0);
+            }
+            _ => panic!("first ingress"),
+        }
+        match &mapped[1] {
+            crate::NativeGroundLiquidTransfer::ExternalIngress {
+                receiver_layer,
+                enthalpy,
+                ..
+            } => {
+                assert_eq!(*receiver_layer, 1);
+                assert_eq!(enthalpy.as_j_m2(), supplied_h - 600_000.0);
+            }
+            _ => panic!("second ingress"),
+        }
+        let total = mapped
+            .iter()
+            .map(|edge| match edge {
+                crate::NativeGroundLiquidTransfer::ExternalIngress { enthalpy, .. } => {
+                    enthalpy.as_j_m2()
+                }
+                _ => 0.0,
+            })
+            .sum::<f64>();
+        assert_eq!(total, supplied_h);
+    }
+
+    #[test]
+    fn native_hour23_thermal_failure_rolls_back_completed_prefix_and_day_candidate() {
+        let mut valid_day = native_day_with_packet(0, 1);
+        let mut valid_counters = DirectExecutionCounters::default();
+        DirectFrameExecutor::run_day_spans_hydrology(&mut valid_day, &mut valid_counters, None)
+            .expect("otherwise identical native day succeeds");
+        let inventory = valid_day.native_daily_inventory.as_deref().expect("inventory");
+        assert_eq!(inventory.receipts.len(), 24);
+        let record = crate::direct_runtime::DirectPublicationRecord::from_native_day_frame(&valid_day)
+            .expect("native audit");
+        let crate::direct_runtime::DirectPublicationRecord::Native(audit) = &record else {
+            panic!("native day selected a legacy row");
+        };
+        assert!(std::ptr::eq(*audit, inventory));
+        let mut day = native_day_with_packet(0, 1);
+        day.native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .requests[23]
+            .forcing
+            .specific_humidity_kg_kg = -1.0;
+        let before = day.clone();
+        let mut counters = DirectExecutionCounters::default();
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Invalid("pretrial forcing domain")
+            ))
+        ));
+        assert_eq!(
+            day, before,
+            "hour-23 failure must discard all candidate receipts/state"
+        );
+        assert_eq!(counters, DirectExecutionCounters::default());
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The source-parity controls share one qualified native fixture."
+    )]
+    fn native_candidate_requires_qualified_root_demand_and_matching_direct_hydraulic_source() {
+        let mut bad_demand = native_day_with_packet(0, 1);
+        let before_demand = bad_demand.clone();
+        bad_demand
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .root_demand
+            .lai = FiniteDimensionless::try_new(-1.0).expect("finite but invalid LAI");
+        let mut counters = DirectExecutionCounters::default();
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(&mut bad_demand, &mut counters, None),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.root_demand"
+            })
+        ));
+        assert_eq!(
+            bad_demand.native_ground_owner,
+            before_demand.native_ground_owner
+        );
+
+        let mut bad_hydraulic = native_day_with_packet(0, 1);
+        bad_hydraulic.percolation_inputs.layers[0].depth_m = 0.2;
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(
+                &mut bad_hydraulic,
+                &mut DirectExecutionCounters::default(),
+                None,
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hydraulic_source"
+            })
+        ));
+
+        let mut noncanonical_upper = native_day_with_packet(0, 1);
+        noncanonical_upper.percolation_inputs.layers[0].upper_limit_m = 0.039;
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(
+                &mut noncanonical_upper,
+                &mut DirectExecutionCounters::default(),
+                None,
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hydraulic_source"
+            })
+        ));
+
+        let mut noncanonical_fc = native_day_with_packet(0, 1);
+        noncanonical_fc.percolation_inputs.layers[0].field_capacity_m = 0.019;
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(
+                &mut noncanonical_fc,
+                &mut DirectExecutionCounters::default(),
+                None,
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hydraulic_source"
+            })
+        ));
+
+        let mut divergent_tail = native_day_with_packet(0, 1);
+        divergent_tail.subsurface_compute_inputs.layers[0].field_capacity_m = 0.021;
+        assert!(matches!(
+            DirectFrameExecutor::run_day_spans_hydrology(
+                &mut divergent_tail,
+                &mut DirectExecutionCounters::default(),
+                None,
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hydraulic_source"
+            })
+        ));
+
+        for divergent in [
+            |day: &mut DirectDayFrame| {
+                day.subsurface_compute_inputs.layers[0].lateral_conductivity_m_s = 2.0e-6;
+            },
+            |day: &mut DirectDayFrame| {
+                day.subsurface_compute_inputs.layers[0].field_capacity_theta = 0.3;
+            },
+            |day: &mut DirectDayFrame| {
+                day.subsurface_compute_inputs.layers[0].coca = 0.8;
+            },
+        ] as [fn(&mut DirectDayFrame); 3]
+        {
+            let mut day = native_day_with_packet(0, 1);
+            divergent(&mut day);
+            assert!(matches!(
+                DirectFrameExecutor::run_day_spans_hydrology(
+                    &mut day,
+                    &mut DirectExecutionCounters::default(),
+                    None,
+                ),
+                Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.hydraulic_source"
+                })
+            ));
+        }
+
+        let mut daily_cadence = native_day_with_packet(0, 1);
+        daily_cadence.percolation_inputs.water_balance_cadence =
+            crate::direct_runtime::subsurface::DirectWaterBalanceCadence::Daily;
+        let daily_error = DirectFrameExecutor::run_day_spans_hydrology(
+            &mut daily_cadence,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect_err("daily cadence rejected");
+        assert!(
+            matches!(
+                daily_error,
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "native_percolation.cadence"
+                }
+            ),
+            "{daily_error:?}"
+        );
+    }
+
+    #[test]
+    fn qualified_native_initial_column_constructs_lane_consumer_and_day_packet_is_custodied() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("qualified native column");
+        assert!(frame.lanes[0].native_ground_owner.is_some());
+        assert_eq!(
+            frame.lanes[0]
+                .native_ground_owner
+                .as_ref()
+                .expect("binding")
+                .binding
+                .source_id,
+            "qualified-native-source"
+        );
+
+        let mut day = frame.seed_day_frame(0, 0).expect("seeded native day");
+        assert_eq!(day.native_ground_owner, frame.lanes[0].native_ground_owner);
+        let mut input = calendar_input();
+        input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+        DirectFrameExecutor::apply_publication_day_input(&mut day, &input)
+            .expect("qualified packet");
+        assert_eq!(
+            day.native_ground_day_input
+                .as_ref()
+                .expect("custody")
+                .requests
+                .len(),
+            24
+        );
+    }
+
+    #[test]
+    fn native_factory_rejects_cardinality_and_invalid_columns() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        assert!(matches!(
+            DirectRunFrame::from_typed_inputs_with_native(
+                DirectRunConstructorInputs::new(identity, vec![lane.clone()]),
+                Vec::new(),
+            ),
+            Err(DirectRuntimeError::FrameLaneCountMismatch {
+                identity_lane_count: 1,
+                actual_lane_count: 0,
+            })
+        ));
+
+        let invalid_column = DirectNativeGroundInitialColumn {
+            source_id: String::new(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        assert!(matches!(
+            DirectRunFrame::from_typed_inputs_with_native(
+                DirectRunConstructorInputs::new(identity, vec![lane]),
+                vec![Some(Box::new(invalid_column))],
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_initial_column"
+            })
+        ));
+
+        let mut numerically_invalid_state = native_state();
+        numerically_invalid_state.litter.liquid = AreaMass::try_new(1.0).expect("mass");
+        let numerical_column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: numerically_invalid_state,
+        };
+        assert!(matches!(
+            DirectRunFrame::from_typed_inputs_with_native(
+                DirectRunConstructorInputs::new(
+                    identity,
+                    vec![DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane")],
+                ),
+                vec![Some(Box::new(numerical_column))],
+            ),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                NativeGroundError::Numerical("litter cache certificate")
+            ))
+        ));
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "Binding and clock rejection controls share one atomic fixture."
+    )]
+    fn native_packet_rejects_wrong_binding_or_clock_before_day_mutation() {
+        let mut day = day_frame(0, 1);
+        let before = day.clone();
+        let mut input = calendar_input();
+        input.precipitation_m = 0.2;
+        input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &input),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "qualified native-ground initial column"
+            })
+        ));
+        assert_eq!(day, before);
+
+        day.native_ground_owner = Some(Box::new(DirectNativeGroundOwner {
+            consumer: Box::new(
+                NativeGroundConsumer::new(native_parameters(), native_state()).expect("consumer"),
+            ),
+            binding: DirectNativeGroundBinding {
+                source_id: "qualified-native-source".to_string(),
+                provider_id: "qualified-provider".to_string(),
+                tile_id: "qualified-tile".to_string(),
+                area_id: "qualified-area".to_string(),
+            },
+        }));
+        let before_binding = day.clone();
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .area_id = "wrong-area".to_string();
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &input),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.immutable_binding"
+            })
+        ));
+        assert_eq!(day, before_binding);
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .area_id = "qualified-area".to_string();
+        macro_rules! reject_root_identity {
+            ($identity:expr) => {{
+                let mut candidate = input.clone();
+                candidate
+                    .native_ground_day_input
+                    .as_mut()
+                    .expect("packet")
+                    .root_demand
+                    .identity = $identity;
+                let before = day.clone();
+                assert!(matches!(
+                    DirectFrameExecutor::apply_publication_day_input(&mut day, &candidate),
+                    Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "native_ground_day_input.root_demand"
+                    })
+                ));
+                assert_eq!(day, before);
+            }};
+        }
+        let root_identity = input
+            .native_ground_day_input
+            .as_ref()
+            .expect("packet")
+            .identity
+            .clone();
+        let mut mismatch = root_identity.clone();
+        mismatch.provider_id = "wrong-provider".to_string();
+        reject_root_identity!(mismatch);
+        let mut mismatch = root_identity.clone();
+        mismatch.tile_id = "wrong-tile".to_string();
+        reject_root_identity!(mismatch);
+        let mut mismatch = root_identity.clone();
+        mismatch.area_id = "wrong-area".to_string();
+        reject_root_identity!(mismatch);
+        let mut mismatch = root_identity.clone();
+        mismatch.day_index = 1;
+        reject_root_identity!(mismatch);
+        let mut mismatch = root_identity.clone();
+        mismatch.start = openwepp_unit_boundary::ElapsedTimeSeconds::try_new(1.0).expect("start");
+        reject_root_identity!(mismatch);
+        let mut mismatch = root_identity.clone();
+        mismatch.end = openwepp_unit_boundary::ElapsedTimeSeconds::try_new(86_401.0).expect("end");
+        reject_root_identity!(mismatch);
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .wb14
+            .tile_id = "qualified-tile".to_string();
+        let before_tile = day.clone();
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .wb14
+            .tile_id = "wrong-tile".to_string();
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &input),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.wb14_identity"
+            })
+        ));
+        assert_eq!(day, before_tile);
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .area_id = "qualified-area".to_string();
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .wb14
+            .tile_id = "qualified-tile".to_string();
+        let before_wb14_identity = day.clone();
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .wb14
+            .identity
+            .day_index = 1;
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &input),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.wb14_identity"
+            })
+        ));
+        assert_eq!(day, before_wb14_identity);
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .wb14
+            .identity
+            .day_index = 0;
+        let before_clock = day.clone();
+        input
+            .native_ground_day_input
+            .as_mut()
+            .expect("packet")
+            .requests[4]
+            .start_time_s += 1.0;
+        assert!(matches!(
+            DirectFrameExecutor::apply_publication_day_input(&mut day, &input),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.chronology"
+            })
+        ));
+        assert_eq!(day, before_clock);
+    }
+
+    fn publication_metadata() -> DirectPublicationRunMetadata {
+        DirectPublicationRunMetadata {
+            run_name: "native-join-guard".to_string(),
+            runtime_selection: "direct".to_string(),
+            output_policy: "test".to_string(),
+        }
+    }
+
+    fn native_stream_frame() -> DirectRunFrame {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("native frame");
+        let native_day = native_day_with_packet(0, 1);
+        frame.lanes[0].subsurface_layers = native_day.percolation_inputs.layers;
+        frame.lanes[0].water.soil_water_m = 0.015;
+        frame
+    }
+
+    fn native_stream_input() -> DirectPublicationDayInput {
+        let native_day = native_day_with_packet(0, 1);
+        let mut input = calendar_input();
+        input.water_balance_pre_frozen_m = Some(0.0);
+        input.initial_soil_water_m = Some(0.015);
+        input.percolation_inputs = Some(native_day.percolation_inputs);
+        input.subsurface_compute_inputs = Some(native_day.subsurface_compute_inputs);
+        input.native_ground_day_input = native_day.native_ground_day_input;
+        input
+    }
+
+    fn legacy_then_native_stream_frame() -> DirectRunFrame {
+        let identity = DirectRunIdentity::new(91, 501, 2, 1).expect("identity");
+        let lanes = vec![
+            DirectLaneConstructorInputs::from_topology(0, 2, 1).expect("legacy lane"),
+            DirectLaneConstructorInputs::from_topology(1, 2, 1).expect("native lane"),
+        ];
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let mut frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, lanes),
+            vec![None, Some(Box::new(column))],
+        )
+        .expect("two-lane frame");
+        let native_day = native_day_with_packet(0, 1);
+        frame.lanes[1].subsurface_layers = native_day.percolation_inputs.layers;
+        frame.lanes[1].water.soil_water_m = 0.015;
+        frame
+    }
+
+    #[test]
+    fn native_stream_apply_failure_rolls_back_frame_and_callbacks() {
+        let mut frame = native_stream_frame();
+        let before = frame.clone();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |_, _, _| {
+                    let mut input = native_stream_input();
+                    input.native_ground_day_input.as_mut().expect("packet").area_id = "wrong-area".to_string();
+                    Ok(input)
+                },
+                |_, _| { rows += 1; Ok(()) },
+                |_, _, _| observed += 1,
+            );
+        assert!(result.is_err());
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(frame, before);
+    }
+
+    #[test]
+    fn native_stream_builder_failure_rolls_back_r3c_without_callbacks() {
+        let mut frame = native_stream_frame();
+        let before = frame.clone();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |_, _, _| Err(DirectRuntimeError::DirectDomainViolation { field: "test.native_builder" }),
+                |_, _| { rows += 1; Ok(()) },
+                |_, _, _| observed += 1,
+            );
+        assert!(matches!(result, Err(DirectRuntimeError::DirectDomainViolation { field: "test.native_builder" })));
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(frame, before);
+    }
+
+    #[test]
+    fn native_stream_seed_failure_rolls_back_r3c_without_callbacks() {
+        let mut frame = native_stream_frame();
+        frame.lanes[0].day_inputs[0].forcing.precipitation_m = -1.0;
+        let before = frame.clone();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |_, _, _| Ok(native_stream_input()),
+                |_, _| { rows += 1; Ok(()) },
+                |_, _, _| observed += 1,
+            );
+        assert!(matches!(result, Err(DirectRuntimeError::NegativeDirectValue { field: "constructor.forcing.precipitation_m" })), "{result:?}");
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(frame, before);
+    }
+
+    #[test]
+    fn native_stream_late_thermal_failure_rolls_back_frame_and_callbacks() {
+        let mut frame = native_stream_frame();
+        let before = frame.clone();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |_, _, _| {
+                    let mut input = native_stream_input();
+                    input.native_ground_day_input.as_mut().expect("packet").requests[23]
+                        .forcing.specific_humidity_kg_kg = -1.0;
+                    Ok(input)
+                },
+                |_, _| { rows += 1; Ok(()) },
+                |_, _, _| observed += 1,
+            );
+        assert!(matches!(result, Err(DirectRuntimeError::DirectDayExecutionFailure { .. })));
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(frame, before);
+    }
+
+    #[test]
+    fn native_record_construction_rejects_missing_audit_before_legacy_row() {
+        let frame = native_stream_frame();
+        let before = frame.clone();
+        let mut day = frame.seed_day_frame(0, 0).expect("native seed");
+        let input = native_stream_input();
+        DirectFrameExecutor::apply_publication_day_input(&mut day, &input).expect("bound input");
+        let pre_day = DirectPublicationPreDayWaterBalance {
+            depths_m: DirectPublicationPreDayWaterDepths {
+                liquid: 0.0,
+                frozen: 0.0,
+                frost_net_liquid_delta: 0.0,
+                frost_exchange_frozen_before: 0.0,
+                frost_exchange_frozen_after: 0.0,
+                watpdg: 0.0,
+                watbtm: 0.0,
+            },
+        };
+        assert!(matches!(
+            crate::direct_runtime::DirectPublicationRecord::from_day_frame_with_water_balance(
+                &day, &input, &frame.lanes[0], pre_day, None, None,
+            ),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "native daily receipt inventory"
+            })
+        ));
+        assert_eq!(frame, before);
+    }
+
+    #[test]
+    fn public_executor_routes_reject_unjoined_native_custody_before_mutation_or_callbacks() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let lane = DirectLaneConstructorInputs::from_topology(0, 1, 1).expect("lane");
+        let column = DirectNativeGroundInitialColumn {
+            source_id: "qualified-native-source".to_string(),
+            provider_id: "qualified-provider".to_string(),
+            tile_id: "qualified-tile".to_string(),
+            area_id: "qualified-area".to_string(),
+            parameters: native_parameters(),
+            state: native_state(),
+        };
+        let mut native_frame = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )
+        .expect("native frame");
+        let before_native = native_frame.clone();
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        assert!(matches!(
+            executor.run_skeleton(&mut native_frame),
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native lane column"
+            })
+        ));
+        assert_eq!(native_frame, before_native);
+        assert!(
+            native_frame.lanes[0]
+                .native_ground_owner
+                .as_ref()
+                .expect("consumer")
+                .consumer
+                .last_identity()
+                .is_none()
+        );
+
+        let mut packet_frame = DirectRunFrame::skeleton(identity).expect("packet frame");
+        let before_packet = packet_frame.clone();
+        let mut packet_input = calendar_input();
+        packet_input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+        assert!(matches!(
+            executor.run_publication_capture_with_day_inputs(
+                &mut packet_frame,
+                publication_metadata(),
+                &[packet_input],
+            ),
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native hourly day packet"
+            })
+        ));
+        assert_eq!(packet_frame, before_packet);
+
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let mut built = 0_usize;
+        let native_hydraulic_day = native_day_with_packet(0, 1);
+        native_frame.lanes[0].subsurface_layers = native_hydraulic_day.percolation_inputs.layers.clone();
+        native_frame.lanes[0].water.soil_water_m = 0.015;
+        let before_native_publication = native_frame.clone();
+        let native_publication_result = executor
+                .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                    &mut native_frame,
+                    publication_metadata(),
+                    |_, _, _| {
+                        built += 1;
+                        let mut input = calendar_input();
+                        input.water_balance_pre_frozen_m = Some(0.0);
+                        input.initial_soil_water_m = Some(0.015);
+                        input.percolation_inputs = Some(native_hydraulic_day.percolation_inputs.clone());
+                        input.subsurface_compute_inputs = Some(native_hydraulic_day.subsurface_compute_inputs.clone());
+                        input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+                        Ok(input)
+                    },
+                    |_, _| {
+                        rows += 1;
+                        Ok(())
+                    },
+                    |_, _, _| observed += 1,
+                );
+        assert!(matches!(
+            native_publication_result,
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native daily publication record"
+            })
+        ), "native publication result: {native_publication_result:?}");
+        // The publication module consumed the typed native record, then
+        // rejected it before the legacy callback/commit boundary.
+        assert_eq!(built, 1);
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(native_frame, before_native_publication);
+    }
+
+    #[test]
+    fn dynamic_packet_callback_rejects_before_r3c_persistence_or_observation() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let mut frame = DirectRunFrame::skeleton(identity).expect("frame");
+        frame.lanes[0].area_m2 = 1.0;
+        let before = frame.clone();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |_, _, _| {
+                    let mut input = calendar_input();
+                    input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+                    Ok(input)
+                },
+                |_, _| {
+                    rows += 1;
+                    Ok(())
+                },
+                |_, _, _| observed += 1,
+            );
+        assert!(matches!(
+            result,
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native hourly day packet"
+            })
+        ), "{result:?}");
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(frame, before);
+    }
+
+    #[test]
+    fn committed_legacy_lane_survives_later_dynamic_native_packet_rejection() {
+        let identity = DirectRunIdentity::new(91, 501, 2, 1).expect("identity");
+        let lanes = vec![
+            DirectLaneConstructorInputs::from_topology(0, 2, 1).expect("lane zero"),
+            DirectLaneConstructorInputs::from_topology(1, 2, 1).expect("lane one"),
+        ];
+        let mut frame = DirectRunFrame::from_constructor_inputs(
+            DirectRunConstructorInputs::new(identity, lanes),
+        )
+        .expect("two-lane frame");
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let mut post_lane_zero = None;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |current, _, lane_index| {
+                    let mut input = calendar_input();
+                    input.water_balance_pre_frozen_m = Some(
+                        current.lanes[lane_index]
+                            .winter_column
+                            .frost
+                            .frwatc_frozen_water_after_m,
+                    );
+                    if lane_index == 1 {
+                        input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+                    }
+                    Ok(input)
+                },
+                |_, _| {
+                    rows += 1;
+                    Ok(())
+                },
+                |committed, _, lane_index| {
+                    observed += 1;
+                    if lane_index == 0 {
+                        post_lane_zero = Some(committed.clone());
+                    }
+                },
+            );
+        assert!(matches!(
+            result,
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native hourly day packet"
+            })
+        ), "{result:?}");
+        assert_eq!(rows, 1);
+        assert_eq!(observed, 1);
+        assert_eq!(frame, post_lane_zero.expect("lane zero checkpoint"));
+    }
+
+    #[test]
+    fn committed_legacy_lane_survives_later_native_owned_apply_rejection() {
+        let mut frame = legacy_then_native_stream_frame();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let mut post_lane_zero = None;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |current, _, lane_index| {
+                    if lane_index == 1 {
+                        let mut input = native_stream_input();
+                        input.native_ground_day_input.as_mut().expect("packet").area_id =
+                            "wrong-area".to_string();
+                        Ok(input)
+                    } else {
+                        let mut input = calendar_input();
+                        input.water_balance_pre_frozen_m = Some(
+                            current.lanes[lane_index]
+                                .winter_column
+                                .frost
+                                .frwatc_frozen_water_after_m,
+                        );
+                        Ok(input)
+                    }
+                },
+                |_, _| {
+                    rows += 1;
+                    Ok(())
+                },
+                |committed, _, lane_index| {
+                    observed += 1;
+                    if lane_index == 0 {
+                        post_lane_zero = Some(committed.clone());
+                    }
+                },
+            );
+        assert!(matches!(
+            result,
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.immutable_binding"
+            })
+        ), "{result:?}");
+        assert_eq!(rows, 1);
+        assert_eq!(observed, 1);
+        assert_eq!(frame, post_lane_zero.expect("lane zero checkpoint"));
+    }
+
+    #[test]
+    fn active_dynamic_packet_callback_rejects_before_r3c_persistence_or_observation() {
+        let identity = DirectRunIdentity::new(91, 501, 1, 1).expect("identity");
+        let mut frame = DirectRunFrame::skeleton(identity).expect("frame");
+        frame.laned_active = Some(Box::new(laned_active::DirectLanedActiveConfig {
+            lanes: vec![laned_active::DirectLanedActiveLaneConfig {
+                slplen_m: 10.0,
+                width_m: 10.0,
+                mean_gradient: 0.01,
+                skin_friction_coefficient_ko: 500.0,
+                form_drag_coefficient: 0.0,
+                roughness_element_height_m: 0.0,
+                roughness_concentration: 0.0,
+                vegetation_drag_coefficient: 0.0,
+                canopy_height_m: None,
+            }],
+            mesh_policy: laned_active::DirectLanedActiveMeshPolicy::FixedCells { cells: 10 },
+            max_dt_s: 300.0,
+            trace_enabled: false,
+            trace_detail_filter: None,
+            step_trace_enabled: false,
+        }));
+        let before = frame.clone();
+        let mut rows = 0_usize;
+        let mut observed = 0_usize;
+        let result = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+            .run_publication_stream_with_interleaved_day_inputs_day_frames_and_commit_observer(
+                &mut frame,
+                publication_metadata(),
+                |_, _, _| {
+                    let mut input = calendar_input();
+                    input.native_ground_day_input = Some(Box::new(qualified_native_packet()));
+                    Ok(input)
+                },
+                |_, _| {
+                    rows += 1;
+                    Ok(())
+                },
+                |_, _, _| observed += 1,
+            );
+        assert!(matches!(
+            result,
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native hourly day packet"
+            })
+        ));
+        assert_eq!(rows, 0);
+        assert_eq!(observed, 0);
+        assert_eq!(frame, before);
+    }
 
     fn day_frame(day_index: usize, day_count: usize) -> DirectDayFrame {
         let identity = DirectRunIdentity::new(91, 501, 2, day_count)
             .expect("valid executor characterization identity");
         DirectDayFrame::seed(identity, 0, day_index).expect("valid executor day frame")
+    }
+
+    #[test]
+    fn direct_day_candidate_has_no_native_column_until_a_qualified_input_binds_one() {
+        let day = day_frame(0, 1);
+        // SC-NATIVEGROUND-001 v9 825--849: a Direct day candidate, rather
+        // than a campaign request, owns the normal caller's native state.
+        assert!(day.native_ground_owner.is_none());
     }
 
     fn calendar_input() -> DirectPublicationDayInput {
@@ -1643,22 +5990,39 @@ mod cqr_executor_tests {
         let mut initial = DirectPercolationInputs::neutral();
         initial.layers = vec![layer.clone()];
         input.percolation_inputs = Some(initial);
-        assert_eq!(DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[]).expect("initialized raw").to_bits(), raw_liquid_m.to_bits());
+        assert_eq!(
+            DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[])
+                .expect("initialized raw")
+                .to_bits(),
+            raw_liquid_m.to_bits()
+        );
         let mut selected = day_frame(0, 2);
         selected.water.soil_water_m = raw_liquid_m + 1.0e-5;
-        selected.hydrology_projection_inputs.aggregate_storage_tolerance_m = 1.0e-9;
-        assert!(matches!(DirectFrameExecutor::validate_publication_raw_pre_scalar(&selected, raw_liquid_m),
-            Err(DirectRuntimeError::DirectClosureToleranceExceeded { field: "publication_input.raw_pre_scalar_consistency" })));
+        selected
+            .hydrology_projection_inputs
+            .aggregate_storage_tolerance_m = 1.0e-9;
+        assert!(matches!(
+            DirectFrameExecutor::validate_publication_raw_pre_scalar(&selected, raw_liquid_m),
+            Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "publication_input.raw_pre_scalar_consistency"
+            })
+        ));
         selected.water.soil_water_m = raw_liquid_m + 1.0e-12;
-        DirectFrameExecutor::validate_publication_raw_pre_scalar(&selected, raw_liquid_m).expect("existing projection tolerance only, not raw identity acceptance");
+        DirectFrameExecutor::validate_publication_raw_pre_scalar(&selected, raw_liquid_m)
+            .expect("existing projection tolerance only, not raw identity acceptance");
         input.initial_soil_water_m = Some(raw_liquid_m);
-        assert!(matches!(DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 1, &[]),
-            Err(DirectRuntimeError::MissingDirectUpstream { upstream: "raw pre-builder snapshot for replacement layers" })));
+        assert!(matches!(
+            DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 1, &[]),
+            Err(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "raw pre-builder snapshot for replacement layers"
+            })
+        ));
         lane.subsurface_layers = vec![layer.clone()];
         lane.water.soil_water_m = raw_liquid_m + 1.0e-12;
         input.initial_soil_water_m = None;
         input.percolation_inputs = None;
-        let carried = DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 1, &[]).expect("carried raw");
+        let carried = DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 1, &[])
+            .expect("carried raw");
         assert_eq!(carried.to_bits(), raw_liquid_m.to_bits());
         assert_ne!(carried.to_bits(), lane.water.soil_water_m.to_bits());
         // The builder preserves the pre-exchange inventory even when its
@@ -1670,7 +6034,12 @@ mod cqr_executor_tests {
         post_frost.layers[0].residual_theta = 0.0;
         post_frost.layers[0].frozen_water_m = 0.0;
         input.percolation_inputs = Some(post_frost);
-        assert_eq!(DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[]).expect("pre-frost snapshot").to_bits(), raw_liquid_m.to_bits());
+        assert_eq!(
+            DirectFrameExecutor::publication_pre_day_raw_liquid(lane, &input, 0, &[])
+                .expect("pre-frost snapshot")
+                .to_bits(),
+            raw_liquid_m.to_bits()
+        );
         assert_eq!(input.water_balance_pre_frozen_m, Some(0.005));
     }
 
@@ -1710,9 +6079,7 @@ mod cqr_executor_tests {
         fallback.precipitation_m = 0.02;
         DirectFrameExecutor::apply_publication_day_input(&mut day, &fallback)
             .expect("precipitation fallback liquid handoff");
-        assert!(
-            (day.liquid_input_inputs.liquid_input_handoff_m - 0.02).abs() < f64::EPSILON
-        );
+        assert!((day.liquid_input_inputs.liquid_input_handoff_m - 0.02).abs() < f64::EPSILON);
 
         let mut invalid = calendar_input();
         invalid.precipitation_m = -1.0;
@@ -1955,7 +6322,12 @@ mod cqr_executor_tests {
             .as_ref()
             .expect("downstream erosion intake");
         assert!((intake.hourly_qsout_kg_m_s[0] - 0.00025).abs() < f64::EPSILON);
-        assert!(intake.exit_fractions.iter().all(|value| value.abs() < f64::EPSILON));
+        assert!(
+            intake
+                .exit_fractions
+                .iter()
+                .all(|value| value.abs() < f64::EPSILON)
+        );
 
         day.erosion_downstream_operands
             .publication
@@ -2077,12 +6449,21 @@ mod hourly_coupling_tests {
     use super::*;
 
     fn timed_day(hour: usize) -> DirectDayFrame {
-        let mut day = DirectDayFrame::seed(DirectRunIdentity::new(7, 2637, 1, 1).unwrap(), 0, 0).unwrap();
+        let mut day =
+            DirectDayFrame::seed(DirectRunIdentity::new(7, 2637, 1, 1).unwrap(), 0, 0).unwrap();
         let layer = DirectSubsurfaceLayerInputs {
-            theta_m: 0.0, field_capacity_m: 0.005, upper_limit_m: 0.1,
-            conductivity_m_s: 1e-8, depth_m: 0.2, residual_theta: 0.0,
-            frozen_depth_m: 0.0, frozen_water_m: 0.0, porosity: 0.5,
-            field_capacity_theta: 0.025, coca: 1.0, lateral_conductivity_m_s: 1e-8,
+            theta_m: 0.0,
+            field_capacity_m: 0.005,
+            upper_limit_m: 0.1,
+            conductivity_m_s: 1e-8,
+            depth_m: 0.2,
+            residual_theta: 0.0,
+            frozen_depth_m: 0.0,
+            frozen_water_m: 0.0,
+            porosity: 0.5,
+            field_capacity_theta: 0.025,
+            coca: 1.0,
+            lateral_conductivity_m_s: 1e-8,
         };
         day.water.soil_water_m = 0.0;
         day.normalization_inputs.storage_initial_m = 0.0;
@@ -2090,7 +6471,8 @@ mod hourly_coupling_tests {
         day.forcing.precipitation_m = 0.02;
         day.storage_input_inputs.precip_input_handoff_m = Some(0.02);
         day.storage_reconciliation_inputs.closure_tolerance_m = 1e-12;
-        day.hydrology_projection_inputs.aggregate_storage_tolerance_m = 1e-12;
+        day.hydrology_projection_inputs
+            .aggregate_storage_tolerance_m = 1e-12;
         day.liquid_input_inputs.liquid_input_handoff_m = 0.02;
         day.percolation_inputs.soil_water_initial_m = 0.0;
         day.percolation_inputs.layers = vec![DirectSubsurfaceLayerState::from(layer.clone())];
@@ -2102,24 +6484,54 @@ mod hourly_coupling_tests {
         day.subsurface_compute_inputs.avg_slope = 0.0;
         day.subsurface_compute_inputs.soil_depth_m = 0.2;
         day.subsurface_compute_inputs.drain_enabled = false;
-        day.evapotranspiration_compute_inputs.residue_mass_snapshot_day = Some(0);
+        day.evapotranspiration_compute_inputs
+            .residue_mass_snapshot_day = Some(0);
         day.evapotranspiration_compute_inputs.et_demand_m = 0.0;
         let start_s = f64::from(u32::try_from(hour).unwrap()) * 3600.0;
-        day.infiltration_depression_inputs.producer_inputs = Some(DirectWb14InfiltrationProducerInputs {
-            hyetograph: vec![DirectWb14HyetographInterval { start_s, end_s: start_s + 3600.0, intensity_m_s: 0.02 / 3600.0 }],
-            hourly_additional_supply_m: [0.0; 24], effective_conductivity_m_s: 1.0,
-            matric_potential_m: 0.01, storage_capacity_m: 0.1, depression_storage_capacity_m: 0.0,
-        });
+        day.infiltration_depression_inputs.producer_inputs =
+            Some(DirectWb14InfiltrationProducerInputs {
+                hyetograph: vec![DirectWb14HyetographInterval {
+                    start_s,
+                    end_s: start_s + 3600.0,
+                    intensity_m_s: 0.02 / 3600.0,
+                }],
+                hourly_additional_supply_m: [0.0; 24],
+                effective_conductivity_m_s: 1.0,
+                matric_potential_m: 0.01,
+                storage_capacity_m: 0.1,
+                depression_storage_capacity_m: 0.0,
+            });
         day
     }
 
     #[test]
     fn hphys0321_real_hourly_consumer_preserves_early_vs_late_ingress() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut early = timed_day(0);
         let mut late = timed_day(23);
-        DirectFrameExecutor::run_day_spans_hydrology(&mut early, &mut DirectExecutionCounters::default(), None).unwrap_or_else(|e| panic!("{e:?}; storage={:?}; water={:?}; perc={:?}; et={:?}; sub={:?}",early.storage_reconciliation_inputs,early.water,early.percolation,early.evapotranspiration_compute,early.subsurface_compute));
-        DirectFrameExecutor::run_day_spans_hydrology(&mut late, &mut DirectExecutionCounters::default(), None).unwrap();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut early,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap_or_else(|e| {
+            panic!(
+                "{e:?}; storage={:?}; water={:?}; perc={:?}; et={:?}; sub={:?}",
+                early.storage_reconciliation_inputs,
+                early.water,
+                early.percolation,
+                early.evapotranspiration_compute,
+                early.subsurface_compute
+            )
+        });
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut late,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
         // No lateral/ET loss: early ingress permits 24 bottom seepage steps;
         // hour24 ingress permits one. A uniform daily scalar split aliases both.
         assert!((early.percolation.deep_seepage_m - 0.000_864).abs() < 1e-12);
@@ -2129,22 +6541,40 @@ mod hourly_coupling_tests {
     }
     #[test]
     fn hphys0321_source_bins_close_and_depression_enters_soil_once() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(0);
         day.forcing.precipitation_m = 0.04;
         day.normalization_inputs.precipitation_m = 0.04;
         day.storage_input_inputs.precip_input_handoff_m = Some(0.04);
         day.liquid_input_inputs.liquid_input_handoff_m = 0.04;
-        let producer = day.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        let producer = day
+            .infiltration_depression_inputs
+            .producer_inputs
+            .as_mut()
+            .unwrap();
         producer.storage_capacity_m = 0.005;
         producer.depression_storage_capacity_m = 0.003;
-        producer.hyetograph.push(DirectWb14HyetographInterval { start_s: 82800.0, end_s: 86400.0, intensity_m_s: 0.02 / 3600.0 });
-        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        producer.hyetograph.push(DirectWb14HyetographInterval {
+            start_s: 82800.0,
+            end_s: 86400.0,
+            intensity_m_s: 0.02 / 3600.0,
+        });
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
         let infiltration = day.wb14_hourly_infiltration_m.unwrap();
         let retention = day.wb14_hourly_depression_retention_m.unwrap();
         for h in 0..24 {
             let supplied = if h == 0 || h == 23 { 0.02 } else { 0.0 };
-            assert!((supplied - infiltration[h] - retention[h] - day.wb14_hourly_excess_m[h]).abs() < 1e-12);
+            assert!(
+                (supplied - infiltration[h] - retention[h] - day.wb14_hourly_excess_m[h]).abs()
+                    < 1e-12
+            );
         }
         assert!((infiltration[0] - 0.005).abs() < 1e-12);
         assert!((retention[0] - 0.003).abs() < 1e-12);
@@ -2156,12 +6586,19 @@ mod hourly_coupling_tests {
 
     #[test]
     fn hphys0321_daily_regime_remains_a_single_pass() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(23);
         day.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
         day.percolation_inputs.lane_substeps = 1;
         day.subsurface_compute_inputs.lane_substeps = 1;
-        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
         let exponent = -2.655 / (0.005_f64 / 0.1).log10();
         let expected = 86400.0 * 1e-8 * (0.02_f64 / 0.1).powf(exponent).max(0.002);
         assert!((day.percolation.deep_seepage_m - expected).abs() < 1e-12);
@@ -2170,7 +6607,9 @@ mod hourly_coupling_tests {
 
     #[test]
     fn hphys0321_hour24_missing_selector_rolls_back_complete_day() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(23);
         let mut top = day.percolation_inputs.layers[0].clone();
         top.field_capacity_m = 0.0;
@@ -2187,32 +6626,65 @@ mod hourly_coupling_tests {
         day.percolation_inputs.restrictive_layer_enabled = true;
         day.percolation_inputs.restrictive_layer_conductivity_m_s = 0.0;
         day.percolation_inputs.restrictive_layer_thickness_m = 0.2;
-        day.subsurface_compute_inputs.layers = day.percolation_inputs.layers.iter().map(|l| DirectSubsurfaceLayerInputs {
-            theta_m: l.theta_m, field_capacity_m: l.field_capacity_m, upper_limit_m: l.upper_limit_m,
-            conductivity_m_s: l.conductivity_m_s, depth_m: l.depth_m, residual_theta: l.residual_theta,
-            frozen_depth_m: l.frozen_depth_m, frozen_water_m: l.frozen_water_m, porosity: l.porosity,
-            field_capacity_theta: l.field_capacity_theta, coca: l.coca, lateral_conductivity_m_s: l.lateral_conductivity_m_s,
-        }).collect();
+        day.subsurface_compute_inputs.layers = day
+            .percolation_inputs
+            .layers
+            .iter()
+            .map(|l| DirectSubsurfaceLayerInputs {
+                theta_m: l.theta_m,
+                field_capacity_m: l.field_capacity_m,
+                upper_limit_m: l.upper_limit_m,
+                conductivity_m_s: l.conductivity_m_s,
+                depth_m: l.depth_m,
+                residual_theta: l.residual_theta,
+                frozen_depth_m: l.frozen_depth_m,
+                frozen_water_m: l.frozen_water_m,
+                porosity: l.porosity,
+                field_capacity_theta: l.field_capacity_theta,
+                coca: l.coca,
+                lateral_conductivity_m_s: l.lateral_conductivity_m_s,
+            })
+            .collect();
         day.subsurface_compute_inputs.soil_depth_m = 0.4;
         day.hydrology_projection_inputs.frozen_soil_water_m = 0.004;
         let before = day.clone();
         let mut counters = DirectExecutionCounters::default();
         let before_counters = counters;
         let audit_before = direct_runtime_audit_snapshot();
-        let trace_path = std::env::var_os("OPENWEPP_R7H_SUBSURFACE_SATURATION_TRACE_PATH").map(std::path::PathBuf::from);
-        let trace_before = trace_path.as_ref().and_then(|path| std::fs::read(path).ok());
+        let trace_path = std::env::var_os("OPENWEPP_R7H_SUBSURFACE_SATURATION_TRACE_PATH")
+            .map(std::path::PathBuf::from);
+        let trace_before = trace_path
+            .as_ref()
+            .and_then(|path| std::fs::read(path).ok());
         let result = DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut counters, None);
-        assert!(matches!(result, Err(DirectRuntimeError::MissingDirectUpstream { upstream: "baseline fin selector" })), "{result:?}");
+        assert!(
+            matches!(
+                result,
+                Err(DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "baseline fin selector"
+                })
+            ),
+            "{result:?}"
+        );
         assert_eq!(day, before);
         assert_eq!(counters, before_counters);
         assert_eq!(direct_runtime_audit_snapshot(), audit_before);
-        if let Some(path) = &trace_path { assert_eq!(std::fs::read(path).ok(), trace_before); }
+        if let Some(path) = &trace_path {
+            assert_eq!(std::fs::read(path).ok(), trace_before);
+        }
         let mut inactive = before.clone();
-        inactive.evapotranspiration_compute_inputs.baseline_fin = Some(crate::direct_runtime::DirectBaselineFin::diagnostic(0.0));
+        inactive.evapotranspiration_compute_inputs.baseline_fin =
+            Some(crate::direct_runtime::DirectBaselineFin::diagnostic(0.0));
         DirectFrameExecutor::run_day_spans_hydrology(&mut inactive, &mut counters, None).unwrap();
         let mut active = before;
-        active.evapotranspiration_compute_inputs.baseline_fin = Some(crate::direct_runtime::DirectBaselineFin::diagnostic(2e-6));
-        DirectFrameExecutor::run_day_spans_hydrology(&mut active, &mut DirectExecutionCounters::default(), None).unwrap();
+        active.evapotranspiration_compute_inputs.baseline_fin =
+            Some(crate::direct_runtime::DirectBaselineFin::diagnostic(2e-6));
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut active,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
         assert!(inactive.subsurface_compute.layer_state_after[1].theta_m > 0.006);
         assert!((active.subsurface_compute.layer_state_after[1].theta_m - 0.006).abs() < 1e-12);
         for candidate in [&inactive, &active] {
@@ -2222,13 +6694,25 @@ mod hourly_coupling_tests {
 
     #[test]
     fn hphys0321_manual_wetting_includes_retention() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(0);
-        let producer = day.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        let producer = day
+            .infiltration_depression_inputs
+            .producer_inputs
+            .as_mut()
+            .unwrap();
         producer.storage_capacity_m = 0.005;
         producer.depression_storage_capacity_m = 0.003;
         day.run_r4k_infiltration_depression_span().unwrap();
-        assert!((day.evapotranspiration_compute_inputs.same_pass_infiltration_m - 0.008).abs() < 1e-12);
+        assert!(
+            (day.evapotranspiration_compute_inputs
+                .same_pass_infiltration_m
+                - 0.008)
+                .abs()
+                < 1e-12
+        );
         day.infiltration_depression_inputs.producer_inputs = None;
         day.run_r4k_infiltration_depression_span().unwrap();
         assert!(day.wb14_hourly_infiltration_m.is_none());
@@ -2237,66 +6721,138 @@ mod hourly_coupling_tests {
 
     #[test]
     fn hphys0321_cross_hour_infiltration_matches_explicit_segments() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut whole = timed_day(0);
-        let producer = whole.infiltration_depression_inputs.producer_inputs.as_mut().unwrap();
+        let producer = whole
+            .infiltration_depression_inputs
+            .producer_inputs
+            .as_mut()
+            .unwrap();
         producer.effective_conductivity_m_s = 1e-6;
         producer.matric_potential_m = 0.02;
-        producer.hyetograph = vec![DirectWb14HyetographInterval { start_s: 1800.0, end_s: 5400.0, intensity_m_s: 0.02 / 3600.0 }];
+        producer.hyetograph = vec![DirectWb14HyetographInterval {
+            start_s: 1800.0,
+            end_s: 5400.0,
+            intensity_m_s: 0.02 / 3600.0,
+        }];
         let mut split = whole.clone();
-        split.infiltration_depression_inputs.producer_inputs.as_mut().unwrap().hyetograph = vec![
-            DirectWb14HyetographInterval { start_s: 1800.0, end_s: 3600.0, intensity_m_s: 0.02 / 3600.0 },
-            DirectWb14HyetographInterval { start_s: 3600.0, end_s: 5400.0, intensity_m_s: 0.02 / 3600.0 },
+        split
+            .infiltration_depression_inputs
+            .producer_inputs
+            .as_mut()
+            .unwrap()
+            .hyetograph = vec![
+            DirectWb14HyetographInterval {
+                start_s: 1800.0,
+                end_s: 3600.0,
+                intensity_m_s: 0.02 / 3600.0,
+            },
+            DirectWb14HyetographInterval {
+                start_s: 3600.0,
+                end_s: 5400.0,
+                intensity_m_s: 0.02 / 3600.0,
+            },
         ];
         whole.run_r4k_infiltration_depression_span().unwrap();
         split.run_r4k_infiltration_depression_span().unwrap();
-        assert_eq!(whole.wb14_hourly_infiltration_m, split.wb14_hourly_infiltration_m);
+        assert_eq!(
+            whole.wb14_hourly_infiltration_m,
+            split.wb14_hourly_infiltration_m
+        );
         assert_eq!(whole.wb14_hourly_excess_m, split.wb14_hourly_excess_m);
     }
 
     #[test]
     fn hphys0321_daily_mofe_bins_do_not_select_hourly_cadence() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut early = timed_day(0);
         early.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
-        early.subsurface_compute_inputs.mofe_hourly_carry_arrays_enabled = true;
+        early
+            .subsurface_compute_inputs
+            .mofe_hourly_carry_arrays_enabled = true;
         let mut late = timed_day(23);
         late.percolation_inputs.water_balance_cadence = crate::DirectWaterBalanceCadence::Daily;
-        late.subsurface_compute_inputs.mofe_hourly_carry_arrays_enabled = true;
-        DirectFrameExecutor::run_day_spans_hydrology(&mut early, &mut DirectExecutionCounters::default(), None).unwrap();
-        DirectFrameExecutor::run_day_spans_hydrology(&mut late, &mut DirectExecutionCounters::default(), None).unwrap();
-        assert_eq!(early.percolation.deep_seepage_m, late.percolation.deep_seepage_m);
+        late.subsurface_compute_inputs
+            .mofe_hourly_carry_arrays_enabled = true;
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut early,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut late,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            early.percolation.deep_seepage_m,
+            late.percolation.deep_seepage_m
+        );
         assert_eq!(early.water.soil_water_m, late.water.soil_water_m);
     }
 
     #[test]
     fn hphys0321_shared_layer_basis_mismatch_is_transactional() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(0);
         day.subsurface_compute_inputs.layers[0].residual_theta = 0.01;
         let before = day.clone();
-        let result = DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None);
-        assert!(matches!(result, Err(DirectRuntimeError::DirectDomainViolation { field: "hourly_hydrology.layer_parameter_identity" })), "{result:?}");
+        let result = DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        );
+        assert!(
+            matches!(
+                result,
+                Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "hourly_hydrology.layer_parameter_identity"
+                })
+            ),
+            "{result:?}"
+        );
         assert_eq!(day, before);
     }
 
     #[test]
     fn hphys0321_single_ofe_hourly_saturation_is_source_timed() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(0);
         day.percolation_inputs.layers[0].upper_limit_m = 0.01;
         day.subsurface_compute_inputs.layers[0].upper_limit_m = 0.01;
-        DirectFrameExecutor::run_day_spans_hydrology(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .unwrap();
         let saturation = day.subsurface_compute.hourly_saturation_carry_m;
         assert!((saturation[0] - 0.009_964).abs() < 1e-12);
         assert!(saturation[1..].iter().all(|s| *s == 0.0));
         assert!((day.water.runoff_m - saturation[0]).abs() < 1e-12);
-        assert!((day.water.soil_water_m + day.water.runoff_m + day.deep_seepage.deep_seepage_m - 0.02).abs() < 1e-12);
+        assert!(
+            (day.water.soil_water_m + day.water.runoff_m + day.deep_seepage.deep_seepage_m - 0.02)
+                .abs()
+                < 1e-12
+        );
     }
 
     #[test]
     fn hphys0321_diagnostic_trace_transaction_discards_failure() {
-        let path = std::env::temp_dir().join(format!("openwepp-hphys0321-trace-{}.jsonl", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "openwepp-hphys0321-trace-{}.jsonl",
+            std::process::id()
+        ));
         let _ = std::fs::remove_file(&path);
         {
             let _candidate = HydrologyDiagnosticsGuard::begin().unwrap();
@@ -2307,19 +6863,25 @@ mod hourly_coupling_tests {
         let candidate = HydrologyDiagnosticsGuard::begin().unwrap();
         append_direct_trace(&path, "successful hydrology\n");
         candidate.commit();
-        assert_eq!(std::fs::read_to_string(&path).unwrap(), "successful hydrology\n");
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "successful hydrology\n"
+        );
         std::fs::remove_file(&path).unwrap();
     }
 
     #[test]
     fn hphys0321_interleaved_reports_reconstruct_storage() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(0);
         day.percolation_inputs.layers[0].upper_limit_m = 0.01;
         day.subsurface_compute_inputs.layers[0].upper_limit_m = 0.01;
         day.subsurface_compute_inputs.avg_slope = 0.05;
         day.evapotranspiration_compute_inputs.et_demand_m = 0.001;
-        DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+        DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None)
+            .unwrap();
         let p = &day.percolation;
         let u = &day.subsurface_compute;
         let before_et = p.interleaved_ledger.unwrap();
@@ -2328,22 +6890,60 @@ mod hourly_coupling_tests {
         assert_eq!(after_tail.completed_tail_hours, 24);
         assert_eq!(before_et.soil_evaporation_m, 0.0);
         assert!(after_tail.soil_evaporation_m > 0.0);
-        for (initial, final_storage, ledger) in [(p.soil_water_before_m, p.soil_water_after_m, before_et), (u.soil_water_before_m, u.soil_water_after_m, after_tail)] {
-            let reconstructed = initial + ledger.infiltration_m + ledger.depression_retention_m
-                + ledger.surface_storage_return_m + ledger.frost_local_projection_m
-                - ledger.deep_seepage_m - ledger.soil_evaporation_m - ledger.tile_drainage_m
-                - ledger.lateral_flow_m - ledger.saturation_runoff_m;
+        for (initial, final_storage, ledger) in [
+            (p.soil_water_before_m, p.soil_water_after_m, before_et),
+            (u.soil_water_before_m, u.soil_water_after_m, after_tail),
+        ] {
+            let reconstructed = initial
+                + ledger.infiltration_m
+                + ledger.depression_retention_m
+                + ledger.surface_storage_return_m
+                + ledger.frost_local_projection_m
+                - ledger.deep_seepage_m
+                - ledger.soil_evaporation_m
+                - ledger.tile_drainage_m
+                - ledger.lateral_flow_m
+                - ledger.saturation_runoff_m;
             assert!((reconstructed - final_storage).abs() < 1e-14);
         }
-        assert_eq!(after_tail.saturation_runoff_m, u.hourly_saturation_carry_m.iter().sum::<f64>());
-        assert_eq!(after_tail.lateral_flow_m, u.lateral_layer_withdrawal_m.iter().sum::<f64>());
+        assert_eq!(
+            after_tail.saturation_runoff_m,
+            u.hourly_saturation_carry_m.iter().sum::<f64>()
+        );
+        assert_eq!(
+            after_tail.lateral_flow_m,
+            u.lateral_layer_withdrawal_m.iter().sum::<f64>()
+        );
         assert_eq!(after_tail.deep_seepage_m, p.per_layer_flux_m[0]);
-        let raw_final: f64 = u.layer_state_after.iter().map(|l| l.theta_m + l.residual_theta * (l.depth_m-l.frozen_depth_m)).sum();
+        let raw_final: f64 = u
+            .layer_state_after
+            .iter()
+            .map(|l| l.theta_m + l.residual_theta * (l.depth_m - l.frozen_depth_m))
+            .sum();
         assert_eq!(raw_final, u.soil_water_after_m);
-        assert_eq!(day.percolation_downstream_operands.interleaved_ledger, Some(before_et));
-        assert_eq!(day.percolation_shadow_projection.as_ref().unwrap().interleaved_ledger, Some(before_et));
-        assert_eq!(day.subsurface_compute_downstream_operands.interleaved_ledger, Some(after_tail));
-        assert_eq!(day.subsurface_compute_shadow_projection.as_ref().unwrap().interleaved_ledger, Some(after_tail));
+        assert_eq!(
+            day.percolation_downstream_operands.interleaved_ledger,
+            Some(before_et)
+        );
+        assert_eq!(
+            day.percolation_shadow_projection
+                .as_ref()
+                .unwrap()
+                .interleaved_ledger,
+            Some(before_et)
+        );
+        assert_eq!(
+            day.subsurface_compute_downstream_operands
+                .interleaved_ledger,
+            Some(after_tail)
+        );
+        assert_eq!(
+            day.subsurface_compute_shadow_projection
+                .as_ref()
+                .unwrap()
+                .interleaved_ledger,
+            Some(after_tail)
+        );
     }
 
     /// Frozen synthetic cost protocol: one warmup, five batches of 2000 full
@@ -2356,27 +6956,43 @@ mod hourly_coupling_tests {
         let fixture = timed_day(0);
         let run = || {
             let mut day = fixture.clone();
-            DirectFrameExecutor::run_day_spans(&mut day, &mut DirectExecutionCounters::default(), None).unwrap();
+            DirectFrameExecutor::run_day_spans(
+                &mut day,
+                &mut DirectExecutionCounters::default(),
+                None,
+            )
+            .unwrap();
             std::hint::black_box(day);
         };
         run();
         for batch in 0..5 {
             let start = std::time::Instant::now();
-            for _ in 0..2000 { run(); }
-            println!("batch={batch} completed_ofe_days=2000 wall_ns={}", start.elapsed().as_nanos());
+            for _ in 0..2000 {
+                run();
+            }
+            println!(
+                "batch={batch} completed_ofe_days=2000 wall_ns={}",
+                start.elapsed().as_nanos()
+            );
         }
     }
 
     #[test]
     fn hphys0321_consumer_rejects_hourly_mass_moved_between_bins() {
-        let _guard = crate::tests::direct_runtime_test_lock().lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = crate::tests::direct_runtime_test_lock()
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut day = timed_day(0);
         day.run_r4k_infiltration_depression_span().unwrap();
         let infiltration = day.wb14_hourly_infiltration_m.as_mut().unwrap();
         infiltration[0] -= 0.001;
         infiltration[1] += 0.001; // Daily total still closes.
         let result = day.run_hourly_hydrology_span(None);
-        assert!(matches!(result, Err(DirectRuntimeError::DirectClosureToleranceExceeded { field: "hourly_hydrology.source_closure_m" })));
+        assert!(matches!(
+            result,
+            Err(DirectRuntimeError::DirectClosureToleranceExceeded {
+                field: "hourly_hydrology.source_closure_m"
+            })
+        ));
     }
-
 }

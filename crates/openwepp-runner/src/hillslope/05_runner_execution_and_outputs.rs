@@ -394,7 +394,17 @@ fn build_direct_production_run_frame(
             Ok(lane_inputs)
         })
         .collect::<Result<Vec<_>, HillslopeCliError>>()?;
-    let mut frame = DirectRunFrame::from_constructor_inputs(DirectRunConstructorInputs::new(identity, lanes))
+    let receipts = (0..lane_areas_m2.len())
+        .map(|lane_index| {
+            seed_authority
+                .lane(lane_index)
+                .map(|lane| Some(lane.constructor.native_initial_biology.clone()))
+        })
+        .collect::<Result<Vec<_>, HillslopeCliError>>()?;
+    let mut frame = DirectRunFrame::from_constructor_inputs_with_native_initial_biology(
+        DirectRunConstructorInputs::new(identity, lanes),
+        receipts,
+    )
         .map_err(|source| direct_production_runtime_error(&source))?;
     if let Some(scope) = &seed_authority.no_irs_scope {
         frame.configure_no_irs_scope(scope.clone())
@@ -1868,6 +1878,10 @@ pub fn execute_hillslope_run_with_runtime_policy(
             source,
         }
     })?;
+
+    if rme_runfile::selected(&request.run_file) {
+        return rme_runfile::execute(request, runtime_policy);
+    }
 
     let inputs = load_hillslope_run_inputs(request)?;
     let final_targets = resolve_hillslope_output_targets(&inputs.runfile)?;

@@ -24,8 +24,8 @@ This guide authorizes bounded implementation/extraction delegation as well as
 the independent reviews below, subject to actual tool policy.
 
 Between packages, Codex Astra or the owner's ChatGPT Pro science/technical review
-assesses results and recommends the next package's direction. The owner adopts
-new scope; routine execution within adopted scope stays with the orchestrator.
+assesses results and recommends the next package's direction. Codex as principal
+decides and executes new scope under [delegated project authority](../standards/bounded-agent-execution.md#delegated-project-authority).
 Direction-setting advice does not satisfy independent acceptance review of work
 that conversation authored or materially designed.
 
@@ -62,7 +62,7 @@ elapsed command time alone is not a reason to create another agent.
 Execute authorized package scope through correction, checks and disposition under
 ../standards/bounded-agent-execution.md. Internal checkpoints are orchestrator
 management boundaries unless the owner explicitly makes them stop boundaries.
-At an explicit spent budget, stop condition or out-of-scope defect, preserve state
+At an explicit spent owner budget or owner stop condition, preserve state
 and return pending work. Internal reassessment never renews an owner allowance.
 Record checkpoint acceptance separately from overall package acceptance.
 A pause does not waive checks or make an incomplete package complete. Every applicable current-scope requirement

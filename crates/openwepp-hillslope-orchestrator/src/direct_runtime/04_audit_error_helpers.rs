@@ -15,7 +15,9 @@ impl HydrologyDiagnosticsGuard {
         HYDROLOGY_DIAGNOSTICS.with(|slot| {
             let mut slot = slot.borrow_mut();
             if slot.is_some() {
-                return Err(DirectRuntimeError::DirectDomainViolation { field: "hydrology.diagnostic_transaction_nested" });
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "hydrology.diagnostic_transaction_nested",
+                });
             }
             *slot = Some(HydrologyDiagnostics::default());
             Ok(Self)
@@ -23,34 +25,58 @@ impl HydrologyDiagnosticsGuard {
     }
     fn commit(self) {
         if let Some(pending) = HYDROLOGY_DIAGNOSTICS.with(|slot| slot.borrow_mut().take()) {
-            for (counter, count) in pending.increments { counter.fetch_add(count, Ordering::Relaxed); }
-            for (path, line) in pending.lines { append_direct_trace_now(&path, &line); }
+            for (counter, count) in pending.increments {
+                counter.fetch_add(count, Ordering::Relaxed);
+            }
+            for (path, line) in pending.lines {
+                append_direct_trace_now(&path, &line);
+            }
         }
         drop(self);
     }
 }
 impl Drop for HydrologyDiagnosticsGuard {
-    fn drop(&mut self) { HYDROLOGY_DIAGNOSTICS.with(|slot| { slot.borrow_mut().take(); }); }
+    fn drop(&mut self) {
+        HYDROLOGY_DIAGNOSTICS.with(|slot| {
+            slot.borrow_mut().take();
+        });
+    }
 }
 fn record_direct_audit_increment(counter: &'static AtomicU64) {
     HYDROLOGY_DIAGNOSTICS.with(|slot| {
         if let Some(pending) = slot.borrow_mut().as_mut() {
-            if let Some((_, count)) = pending.increments.iter_mut().find(|(stored, _)| std::ptr::eq(*stored, counter)) {
+            if let Some((_, count)) = pending
+                .increments
+                .iter_mut()
+                .find(|(stored, _)| std::ptr::eq(*stored, counter))
+            {
                 *count += 1;
-            } else { pending.increments.push((counter, 1)); }
-        } else { counter.fetch_add(1, Ordering::Relaxed); }
+            } else {
+                pending.increments.push((counter, 1));
+            }
+        } else {
+            counter.fetch_add(1, Ordering::Relaxed);
+        }
     });
 }
 fn append_direct_trace(path: &std::path::Path, line: &str) {
     HYDROLOGY_DIAGNOSTICS.with(|slot| {
         if let Some(pending) = slot.borrow_mut().as_mut() {
             pending.lines.push((path.to_path_buf(), line.to_owned()));
-        } else { append_direct_trace_now(path, line); }
+        } else {
+            append_direct_trace_now(path, line);
+        }
     });
 }
 fn append_direct_trace_now(path: &std::path::Path, line: &str) {
-    if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
-    if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
         let _ = std::io::Write::write_all(&mut file, line.as_bytes());
     }
 }
@@ -305,6 +331,20 @@ pub enum DirectRuntimeError {
     MissingDirectUpstream {
         upstream: &'static str,
     },
+    UnsupportedNativeGroundJoin {
+        source: &'static str,
+    },
+    NativePmetAdmission(crate::direct_runtime::native_pmet::NativePmetError),
+    NativeGroundAdmission(crate::native_ground::NativeGroundError),
+    NativeWb14Invalid {
+        field: &'static str,
+    },
+    NativeWb14Conservation {
+        field: &'static str,
+    },
+    NativeWb14Numerical {
+        field: &'static str,
+    },
     NonFiniteDirectValue {
         field: &'static str,
     },
@@ -345,36 +385,15 @@ impl fmt::Display for DirectRuntimeError {
 impl DirectRuntimeError {
     fn display_parts(&self) -> DirectRuntimeErrorDisplay<'_> {
         use DirectRuntimeGuardDisplay as Guard;
-        use DirectRuntimeIdentityDisplay as Identity;
         use DirectRuntimePublicationDisplay as Publication;
 
         match self {
-            Self::InvalidLaneCount { lane_count } => Identity::InvalidLaneCount(*lane_count).into(),
-            Self::InvalidDayCount { day_count } => Identity::InvalidDayCount(*day_count).into(),
-            Self::LaneIdOverflow { lane_index } => Identity::LaneIdOverflow(*lane_index).into(),
-            Self::FrameLaneCountMismatch {
-                identity_lane_count,
-                actual_lane_count,
-            } => Identity::FrameLaneCountMismatch {
-                identity_lane_count: *identity_lane_count,
-                actual_lane_count: *actual_lane_count,
-            }
-            .into(),
-            Self::InvalidLaneTopology {
-                lane_index,
-                lane_id,
-                upstream_lane_id,
-                downstream_lane_id,
-            } => Identity::InvalidLaneTopology {
-                lane_index: *lane_index,
-                lane_id: *lane_id,
-                upstream_lane_id: *upstream_lane_id,
-                downstream_lane_id: *downstream_lane_id,
-            }
-            .into(),
-            Self::InvalidLaneOutletCount { outlet_count } => {
-                Identity::InvalidLaneOutletCount(*outlet_count).into()
-            }
+            Self::InvalidLaneCount { .. }
+            | Self::InvalidDayCount { .. }
+            | Self::LaneIdOverflow { .. }
+            | Self::FrameLaneCountMismatch { .. }
+            | Self::InvalidLaneTopology { .. }
+            | Self::InvalidLaneOutletCount { .. } => self.identity_display().into(),
             Self::CalendarDayCountMismatch {
                 identity_day_count,
                 calendar_day_count,
@@ -413,6 +432,16 @@ impl DirectRuntimeError {
             }
             .into(),
             Self::MissingDirectUpstream { upstream } => Guard::MissingUpstream(upstream).into(),
+            Self::UnsupportedNativeGroundJoin { source } => {
+                Guard::UnsupportedNativeJoin(source).into()
+            }
+            Self::NativePmetAdmission(source) => Guard::NativePmetAdmission(source).into(),
+            Self::NativeGroundAdmission(source) => {
+                DirectRuntimeErrorDisplay::NativeGroundAdmission(source)
+            }
+            Self::NativeWb14Invalid { .. }
+            | Self::NativeWb14Conservation { .. }
+            | Self::NativeWb14Numerical { .. } => self.native_wb14_display().into(),
             Self::NonFiniteDirectValue { field } => Guard::NonFinite(field).into(),
             Self::NegativeDirectValue { field } => Guard::Negative(field).into(),
             Self::DirectDomainViolation { field } => Guard::Domain(field).into(),
@@ -429,7 +458,9 @@ impl DirectRuntimeError {
             }
             Self::PublicationSinkFailure { detail } => Guard::SinkFailure(detail.as_str()).into(),
             Self::DirectClosureToleranceExceeded { field } => Guard::ClosureTolerance(field).into(),
-            Self::SnowMassTransitionLedger(source) => Guard::SnowMassTransitionLedger(source).into(),
+            Self::SnowMassTransitionLedger(source) => {
+                Guard::SnowMassTransitionLedger(source).into()
+            }
             Self::DirectDayExecutionFailure {
                 lane_index,
                 day_index,
@@ -442,6 +473,57 @@ impl DirectRuntimeError {
             .into(),
         }
     }
+
+    fn native_wb14_display(&self) -> DirectRuntimeGuardDisplay<'_> {
+        match self {
+            Self::NativeWb14Invalid { field } => {
+                DirectRuntimeGuardDisplay::NativeWb14Invalid(field)
+            }
+            Self::NativeWb14Conservation { field } => {
+                DirectRuntimeGuardDisplay::NativeWb14Conservation(field)
+            }
+            Self::NativeWb14Numerical { field } => {
+                DirectRuntimeGuardDisplay::NativeWb14Numerical(field)
+            }
+            _ => unreachable!("native WB14 display is selected only for native WB14 errors"),
+        }
+    }
+
+    fn identity_display(&self) -> DirectRuntimeIdentityDisplay {
+        match self {
+            Self::InvalidLaneCount { lane_count } => {
+                DirectRuntimeIdentityDisplay::InvalidLaneCount(*lane_count)
+            }
+            Self::InvalidDayCount { day_count } => {
+                DirectRuntimeIdentityDisplay::InvalidDayCount(*day_count)
+            }
+            Self::LaneIdOverflow { lane_index } => {
+                DirectRuntimeIdentityDisplay::LaneIdOverflow(*lane_index)
+            }
+            Self::FrameLaneCountMismatch {
+                identity_lane_count,
+                actual_lane_count,
+            } => DirectRuntimeIdentityDisplay::FrameLaneCountMismatch {
+                identity_lane_count: *identity_lane_count,
+                actual_lane_count: *actual_lane_count,
+            },
+            Self::InvalidLaneTopology {
+                lane_index,
+                lane_id,
+                upstream_lane_id,
+                downstream_lane_id,
+            } => DirectRuntimeIdentityDisplay::InvalidLaneTopology {
+                lane_index: *lane_index,
+                lane_id: *lane_id,
+                upstream_lane_id: *upstream_lane_id,
+                downstream_lane_id: *downstream_lane_id,
+            },
+            Self::InvalidLaneOutletCount { outlet_count } => {
+                DirectRuntimeIdentityDisplay::InvalidLaneOutletCount(*outlet_count)
+            }
+            _ => unreachable!("identity display is selected only for identity errors"),
+        }
+    }
 }
 
 enum DirectRuntimeErrorDisplay<'a> {
@@ -449,6 +531,7 @@ enum DirectRuntimeErrorDisplay<'a> {
     Publication(DirectRuntimePublicationDisplay),
     Guard(DirectRuntimeGuardDisplay<'a>),
     HydrologyGuard(&'a Wb11HydrologyKernelGuardError),
+    NativeGroundAdmission(&'a crate::native_ground::NativeGroundError),
 }
 
 impl From<DirectRuntimeIdentityDisplay> for DirectRuntimeErrorDisplay<'_> {
@@ -476,6 +559,9 @@ impl fmt::Display for DirectRuntimeErrorDisplay<'_> {
             Self::Publication(display) => display.fmt(formatter),
             Self::Guard(display) => display.fmt(formatter),
             Self::HydrologyGuard(display) => display.fmt(formatter),
+            Self::NativeGroundAdmission(source) => {
+                write!(formatter, "native-ground initial-column admission failed: {source}")
+            }
         }
     }
 }
@@ -622,6 +708,11 @@ impl fmt::Display for DirectRuntimePublicationDisplay {
 
 enum DirectRuntimeGuardDisplay<'a> {
     MissingUpstream(&'static str),
+    NativePmetAdmission(&'a crate::direct_runtime::native_pmet::NativePmetError),
+    UnsupportedNativeJoin(&'static str),
+    NativeWb14Invalid(&'static str),
+    NativeWb14Conservation(&'static str),
+    NativeWb14Numerical(&'static str),
     NonFinite(&'static str),
     Negative(&'static str),
     Domain(&'static str),
@@ -643,11 +734,27 @@ enum DirectRuntimeGuardDisplay<'a> {
 impl fmt::Display for DirectRuntimeGuardDisplay<'_> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::NativePmetAdmission(source) => {
+                write!(formatter, "direct native PMET admission failed: {source}")
+            }
             Self::MissingUpstream(upstream) => {
                 write!(
                     formatter,
                     "direct runtime upstream span {upstream} must execute before this span"
                 )
+            }
+            Self::UnsupportedNativeJoin(source) => write!(
+                formatter,
+                "native-ground input from {source} is unsupported until the atomic Direct join is implemented"
+            ),
+            Self::NativeWb14Invalid(field) => {
+                write!(formatter, "native WB14 invalid input: {field}")
+            }
+            Self::NativeWb14Conservation(field) => {
+                write!(formatter, "native WB14 conservation failure: {field}")
+            }
+            Self::NativeWb14Numerical(field) => {
+                write!(formatter, "native WB14 numerical failure: {field}")
             }
             Self::NonFinite(field) => {
                 write!(formatter, "direct runtime field {field} must be finite")
@@ -686,7 +793,10 @@ impl fmt::Display for DirectRuntimeGuardDisplay<'_> {
                 )
             }
             Self::SnowMassTransitionLedger(source) => {
-                write!(formatter, "direct runtime snow mass-transition ledger validation failed: {source}")
+                write!(
+                    formatter,
+                    "direct runtime snow mass-transition ledger validation failed: {source}"
+                )
             }
             Self::DayExecutionFailure {
                 lane_index,
@@ -709,6 +819,8 @@ impl Error for DirectRuntimeError {
         match self {
             Self::SnowMassTransitionLedger(source) => Some(source),
             Self::HydrologyKernelGuard(source) => Some(source.as_ref()),
+            Self::NativePmetAdmission(source) => Some(source),
+            Self::NativeGroundAdmission(source) => Some(source),
             _ => None,
         }
     }

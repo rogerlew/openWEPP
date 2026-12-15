@@ -1,0 +1,86 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+959bd5873405e7992cf15affdcea6e449e1ba8f9da2866e0f6f48e602ca12297  /tmp/owp-rme/paired.EiW6JL8n/consumer
+780b2ab912b1c76eb578e7aa8406dab5167a6b069164cdc21d30b5c5df13cc0c  /tmp/owp-rme/paired.EiW6JL8n/forcing
+1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/../../inputs/summer/20240630/column.grib2
+40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/../../inputs/initial/column.grib2
+81893fe49c3a2ebd96ff578ce070870383b4fe463b1795247376f8a8ba8a2bad  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/consumer.rs
+041bdf4b256070245225c16c739b7d3de3d6ba194e429b4cf1924fbe62b8f4bd  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+aff193e56960bf87726f2ad32993550bc759cdff82e96d0e91ca87cb2b66f056  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_hillslope_orchestrator.rlib
+7496a724cef56def7a81d3acf58dbaf59abba13bf47c14360ffb6215e2491adc  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_unit_boundary.rlib
+rejected May AnalysisDigest
+rejected short AnalysisDigest
+rejected trailing-newline-removed ForcingDigest
+accepted GFS-sflux-20240630T00Z-f000-diagnostic-only 1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1
+hour 1 298.90000000000003 0.005375398786315919 3.014979270243827 82034.73125000001 369.2 22.184 175 26.752 163.808 0 273.15 0
+hour 2 297.8 0.0053987350686645515 3.0348640826238005 82054.19375 327.4 81.416 55.016 118.192 27.024 0 273.15 0
+hour 3 294.90000000000003 0.006025227691345216 2.1305398376937243 82050.59375 321.6 10.832 36.576 24.808 28.528 0 273.15 0
+hour 4 292.5 0.005553781379394532 1.8817013578142523 82079.659375 314.6 0 2.592 0.072 2.688 0 273.15 0
+hour 5 291.90000000000003 0.005604556364135743 2.7761844319137015 82108.046875 310.7 0 0 0 0 0 273.15 0
+hour 6 291.3 0.0054870481262207045 2.7266096163550806 82146.534375 305.9 0 0 0 0 0 273.15 0
+hour 7 291.1 0.00541013478881836 3.469020034534249 82169.07500000001 305.9 0 0 0 0 0 273.15 0
+hour 8 289.90000000000003 0.005544187805175782 3.8341883104511183 82188.365625 301.3 0 0 0 0 0 273.15 0
+hour 9 288.5 0.006055951230468751 3.873422259449646 82233.740625 296.7 0 0 0 0 0 273.15 0
+hour 10 287.5 0.006811512637939454 3.6366605560596383 82262.12187500001 294.5 0 0 0 0 0 273.15 0
+hour 11 287.40000000000003 0.006949523395996095 3.738047618744309 82293.45625 306.6 0 0 0 0 0 273.15 0
+hour 12 286.7 0.007005535426025392 4.2856154750513955 82328.48125000001 328.6 0 0 0 0 0 273.15 0
+hour 13 286 0.00717242230407715 4.464302857109943 82373.003125 322.6 0 7.608 0 8.072 0 273.15 0
+hour 14 286.90000000000003 0.007301303535156251 4.272294465506796 82398.49375000001 321.4 0 48.696 0 48.328 0 273.15 0
+hour 15 287.90000000000003 0.0075178859429931655 3.621380952067871 82453.1625 323.8 0.984 116.352 1.344 111.552 0.04752 283.30907617946195 17888.950727602605
+hour 16 288.7 0.00727593810119629 2.929846412356798 82459.46562500001 346.2 0.232 151.856 0.352 131.376 0.049248 283.39521441089164 18557.351354839426
+hour 17 289.8 0.007106350498046876 3.488266044899672 82479.078125 353.5 0.304 207.888 0.304 176.472 0 273.15 0
+hour 18 291.7 0.006992683201293946 4.113939717594317 82475.82500000001 315.5 179.872 211.36 206.944 183.24 0 273.15 0
+hour 19 293.40000000000003 0.0067945116760253915 6.580463509510558 82469.65000000001 322.6 278.584 172.12 322.312 129.488 0 273.15 0
+hour 20 294.2 0.006601380416259767 7.290850430505347 82453.27500000001 319.6 382.344 101.72 445.976 42.48 0 273.15 0
+hour 21 294.6 0.006302043010253907 8.29154388518809 82439.765625 324.7 244.688 217.464 284.928 181.408 0 273.15 0
+hour 22 294.7 0.00596028056213379 8.593933907123093 82426.21875 328.3 161.2 260.408 187.904 235.52 0 273.15 0
+hour 23 294.40000000000003 0.005637337937622071 8.150956999027782 82396.9125 338.3 18.464 298.128 22.32 286.824 0 273.15 0
+hour 24 294.3 0.005358012044677735 7.951477850060328 82375.70000000001 331.5 18 240.112 23.392 234.664 0 273.15 0
+dry prefix accepted 1560
+lane liquid m 0.36896178027602705, layer aggregate m 0.36896178027602705
+Direct crossed result Err(DirectDomainViolation { field: "native_ground_day_input.immutable_binding" })
+Direct duplicate result Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-003 rain without receiver" })
+Direct late result Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-001 pretrial forcing domain" })
+Direct joined result Err(UnsupportedNativeGroundJoin { source: "native daily publication record" })
+24 complete intervals, 120 radiation values and 24 rain masses match individually
+positive rain hours [15, 16] mass 0.09676799999999999 enthalpy 36446.30208244203
+precipitation_rate_kg_m-2_s-1 exact integrated input 1512/15625
+downwelling_longwave_w_m-2 exact integrated input 27831600
+visible_beam_downwelling_w_m-2 exact integrated input 25183872/5
+visible_diffuse_downwelling_w_m-2 exact integrated input 41452128/5
+near_ir_beam_downwelling_w_m-2 exact integrated input 5996160
+near_ir_diffuse_downwelling_w_m-2 exact integrated input 35846496/5
+508a9ec6965e5ca6e8b55099d440a6ee1ccc6cc00c39432a7a8b5d14b6fafa6a  /tmp/owp-rme/clocks.d1jppktS/clocks
+25a9968cb61c6b1c951cc094a13c2a83aeead2654b07a5af0093b86c96d8d81c  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/clocks.rs
+10697f9cb20ed188fef855f9b1765897e3d33da68431f7d7fd6ec77c456c54f6  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/clocks.py
+2ec2c54723c1a087453965bb3dc57c1e752ad36dccd36decdb1d34db446a19f0  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/../event/material.rs
+7176c8a77657fb0028a574c1279e058c412874993b125a0b36dea0fe28e071a2  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../paired/../grey/remap.py
+8337c63d3a0942b71550c6667b058269953f1365f14c02e83c62e708df593476  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_meteorology.rlib
+volume offset -2.72 source heat J/m2 [('top', -567.0), ('bottom', 567.0)]
+volume offset -4.0 source heat J/m2 [('bottom', 0.0)]
+clock 0 cover 0.9998475842097241 tile ice 0.75 snow H -496.4361571767012 litter H -892.5638428232986 litter offset -0.31519756011221034
+volume offset -3.7510934109117207 source heat J/m2 [('fresh', 5411.535965009259), ('top', -2705.7679825046293), ('bottom', -2705.7679825046293)]
+clock 1 cover 0.9998551986549242 tile ice 1.25 snow H -9846.620203643266 litter H -892.5638428232986 litter offset -0.31519756011221034
+volume offset -3.7510934109117207 source heat J/m2 [('fresh', 0.0), ('top', 0.0), ('bottom', 0.0)]
+clock 2 cover 0.9998551986549242 tile ice 1.25 snow H -9846.620203643266 litter H -892.5638428232986 litter offset -0.31519756011221034
+aafa73f991ccb867a74610e1ee4a076d4ad146f9fa7b6f9f232c247e66601835  /tmp/owp-rme/plant-free.Vgpuu2t9/caller
+7198282671929088c7dad6795fa6b413a285fd0af6335e3795e34ccbe5c7dad7  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/caller.rs
+dbc78c7960a989a4a1bde1c8af9b4dbe173106aaac44bd0036322bf9e3f368a3  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/management.txt
+6ddd70acb6ae4504a729b9056e1ff4e63117da802a11eab997d54f399424ff29  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/get1.jsonl
+5f269c81eaae00898612b5a0b5b1dc508c314317a4d2276e15b29982d40b2cb7  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/extrema.py
+b33729d087bd273d12bf6d28b49614a34477ed17b9689377dfd4201c1a1a4a0d  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/pt.py
+95944601af55af3df223e8b2861299c8e5f911a91667b5b88a81429c7b0601cb  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/linked.sh
+041bdf4b256070245225c16c739b7d3de3d6ba194e429b4cf1924fbe62b8f4bd  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+removed, duplicated and altered each of 28 management lines
+PT m 0.00804664049123704
+execution 1 UnsupportedNativeGroundJoin { source: "native daily publication record" }
+execution 2 UnsupportedNativeGroundJoin { source: "native daily publication record" }
+6 max 299.1 sample interval K 291.3 298.9
+6 min 291.2 sample interval K 291.3 298.9
+12 max 291.6 sample interval K 286.7 291.1
+12 min 286.7 sample interval K 286.7 291.1
+18 max 291.7 sample interval K 286 291.7
+18 min 286 sample interval K 286 291.7
+24 max 294.7 sample interval K 293.4 294.7
+24 min 291.9 sample interval K 293.4 294.7
+daily min and max C 12.85 25.95
+energy J/m2 13327200.000 13165459.200 salb 0.139755795295928617086502211148362184797213561709954733422910 PT m 0.00804664049123703045475448983916545602957381505285425834626842

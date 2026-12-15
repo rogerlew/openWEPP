@@ -10,7 +10,9 @@
 
 pub mod error;
 pub mod phase;
+pub mod precipitation_caloric;
 pub mod psychrometrics;
+pub mod snow_conduction;
 pub mod surface_energy;
 
 pub use error::MeteorologyError;

@@ -1,6 +1,9 @@
 mod direct_seed_projections;
 mod intake_lane_setup;
 mod output_transaction;
+mod rme_plant_free;
+pub(crate) mod rme_runfile;
+pub use rme_plant_free::{RmePlantFreeError, RmePlantFreeJob, prepare_rme_june_plant_free_job};
 mod snowbench;
 mod snowbench_coe_density;
 mod snowbench_coe_melt;

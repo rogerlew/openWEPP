@@ -1034,6 +1034,42 @@ impl FractionUnitInterval {
     }
 }
 
+/// Finite signed dimensionless operand at a runtime boundary.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FiniteDimensionless(f64);
+impl FiniteDimensionless {
+    /// Checks finiteness without narrowing a source coefficient's signed domain.
+    ///
+    /// # Errors
+    /// Returns [`BoundaryError::NonFinite`] for NaN or infinity.
+    pub fn try_new(value: f64) -> Result<Self, BoundaryError> {
+        validate_finite("finite_dimensionless", value)?;
+        Ok(Self(value))
+    }
+    #[must_use]
+    pub const fn as_f64(self) -> f64 {
+        self.0
+    }
+}
+
+/// Finite signed daily depth in source millimetres per day.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SignedDailyDepthMillimeters(f64);
+impl SignedDailyDepthMillimeters {
+    /// Checks an already daily, millimetre-based source operand; no rescaling.
+    ///
+    /// # Errors
+    /// Returns [`BoundaryError::NonFinite`] for NaN or infinity.
+    pub fn try_new(value: f64) -> Result<Self, BoundaryError> {
+        validate_finite("signed_daily_depth_mm_day", value)?;
+        Ok(Self(value))
+    }
+    #[must_use]
+    pub const fn as_millimeters_per_day(self) -> f64 {
+        self.0
+    }
+}
+
 fn validate_finite(boundary: &'static str, value: f64) -> Result<(), BoundaryError> {
     if value.is_finite() {
         Ok(())
@@ -1091,6 +1127,29 @@ fn checked_div(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn native_demand_wrappers_preserve_signed_source_domain() {
+        for value in [-4.0, -0.0, 0.0, 4.0] {
+            assert_eq!(
+                super::FiniteDimensionless::try_new(value)
+                    .unwrap()
+                    .as_f64()
+                    .to_bits(),
+                value.to_bits()
+            );
+            assert_eq!(
+                super::SignedDailyDepthMillimeters::try_new(value)
+                    .unwrap()
+                    .as_millimeters_per_day()
+                    .to_bits(),
+                value.to_bits()
+            );
+        }
+        for value in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(super::FiniteDimensionless::try_new(value).is_err());
+            assert!(super::SignedDailyDepthMillimeters::try_new(value).is_err());
+        }
+    }
     use super::*;
 
     fn assert_close(left: f64, right: f64) {

@@ -1,4 +1,174 @@
 use crate::direct_runtime::no_irs_cap::DirectStrictV1SourceReceipt;
+use openwepp_unit_boundary::{
+    FiniteDimensionless, LinearRateMetersPerSecond, SignedDailyDepthMillimeters, WaterDepthMeters,
+};
+
+/// Immutable native root-demand operands, with an explicit source lineage.
+/// The selected demand branch is supplied by the Direct boundary; the native
+/// route must never manufacture a PMET/PT choice or atmospheric operand.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DirectNativeGroundDemandWitness {
+    Pmet {
+        eto_mm_day: SignedDailyDepthMillimeters,
+        kcb_adjusted: FiniteDimensionless,
+        rawp: FiniteDimensionless,
+    },
+    Pt {
+        eu_m: WaterDepthMeters,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeGroundRootDemandWitness {
+    pub identity: crate::direct_runtime::DirectNativeGroundDayIdentity,
+    pub source_lineage: String,
+    pub root_depth_m: WaterDepthMeters,
+    pub lai: FiniteDimensionless,
+    /// None selects the source no-crop management branch. Some selects the
+    /// active-crop branch, whose nonpositive source value uses canonical 0.25.
+    pub management_pltol: Option<FiniteDimensionless>,
+    pub demand: DirectNativeGroundDemandWitness,
+}
+
+/// Immutable, source-owned WB14 operands for one native 24-hour day.  They
+/// are deliberately carried with the native packet: the selected native path
+/// must not infer hydraulic authority from the legacy daily inputs.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeGroundWb14Witness {
+    pub identity: crate::direct_runtime::DirectNativeGroundDayIdentity,
+    pub tile_id: String,
+    pub receiver_lineage: String,
+    pub effective_conductivity: LinearRateMetersPerSecond,
+    pub matric_potential: WaterDepthMeters,
+    pub storage_capacity: WaterDepthMeters,
+    pub depression_storage_capacity: WaterDepthMeters,
+}
+
+/// Partial thermal/rain input custody for one native hourly day.
+///
+/// This packet is not a qualified normal-input bundle and cannot execute until
+/// the atomic Direct/WB14/PMET join is implemented. Public executors reject it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeGroundHourlyDayInput {
+    pub identity: crate::direct_runtime::DirectNativeGroundDayIdentity,
+    pub source_id: String,
+    pub provider_id: String,
+    pub area_id: String,
+    pub requests: [crate::NativeGroundRunRequest; 24],
+    pub rain_receipts: [crate::NativeGroundHourlyRainReceipt; 24],
+    pub wb14: DirectNativeGroundWb14Witness,
+    /// Qualified Direct root and atmospheric demand lineage for the hour-24
+    /// v13 branch. It is carried even on earlier hours so candidate validation
+    /// proves one immutable daily source rather than installing a default.
+    pub root_demand: DirectNativeGroundRootDemandWitness,
+}
+
+impl DirectNativeGroundHourlyDayInput {
+    pub(crate) fn validate_for_binding(
+        &self,
+        binding: &DirectNativeGroundBinding,
+        day_index: usize,
+    ) -> Result<(), DirectRuntimeError> {
+        if self.source_id.is_empty() || self.provider_id.is_empty() || self.area_id.is_empty() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.identity",
+            });
+        }
+        if self.wb14.tile_id.is_empty() || self.wb14.receiver_lineage.is_empty() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.wb14_witness",
+            });
+        }
+        self.validate_root_demand()?;
+        if self.identity.source_id != self.source_id
+            || self.identity.provider_id != self.provider_id
+            || self.identity.tile_id != self.wb14.tile_id
+            || self.identity.area_id != self.area_id
+            || self.identity.day_index != day_index
+            || self.source_id != binding.source_id
+            || self.provider_id != binding.provider_id
+            || self.wb14.tile_id != binding.tile_id
+            || self.area_id != binding.area_id
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.immutable_binding",
+            });
+        }
+        let first_start = self.requests[0].start_time_s;
+        let identity_start = self.identity.start.as_seconds();
+        let identity_end = self.identity.end.as_seconds();
+        if first_start.to_bits() != identity_start.to_bits()
+            || !identity_end.is_finite()
+            || identity_end <= identity_start
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.identity_clock",
+            });
+        }
+        if !first_start.is_finite() || first_start < 0.0 || first_start % 3600.0 != 0.0 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hour_grid",
+            });
+        }
+        for (hour, (request, rain)) in self.requests.iter().zip(&self.rain_receipts).enumerate() {
+            if request.duration_s.to_bits() != 3600.0_f64.to_bits() {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.duration_s",
+                });
+            }
+            let hour =
+                u8::try_from(hour).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.hour_grid",
+                })?;
+            let expected_start = first_start + f64::from(hour) * 3600.0;
+            if !request.start_time_s.is_finite()
+                || request.start_time_s.to_bits() != expected_start.to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.chronology",
+                });
+            }
+            let request_end = request.start_time_s + request.duration_s;
+            if hour == 23 && request_end.to_bits() != identity_end.to_bits() {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.identity_clock",
+                });
+            }
+            if request.interval.provider_id != self.provider_id
+                || request.interval.area_id != self.area_id
+                || request.boundary.provider_id != self.provider_id
+                || request.boundary.area_id != self.area_id
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.provider_area",
+                });
+            }
+            rain.validate_for_duration(request.duration_s)
+                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                    field: "native_ground_day_input.rain_receipt",
+                })?;
+        }
+        Ok(())
+    }
+
+    fn validate_root_demand(&self) -> Result<(), DirectRuntimeError> {
+        let root = &self.root_demand;
+        if root.identity != self.identity
+            || root.source_lineage.is_empty()
+            || root.lai.as_f64() < 0.0
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.root_demand",
+            });
+        }
+        if self.wb14.identity != self.identity || self.wb14.identity.tile_id != self.wb14.tile_id {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.wb14_identity",
+            });
+        }
+        Ok(())
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPublicationFrame {
@@ -69,6 +239,10 @@ pub struct DirectPublicationDayInput {
     pub frost_runtime_carry: Option<DirectFrostRuntimeCarry>,
     /// Evidence-only pre-day frozen store selected by the runner frost authority.
     pub water_balance_pre_frozen_m: Option<f64>,
+    /// Partial native join packet with supplied thermal/rain/WB14/root witnesses.
+    /// It is retained on the day
+    /// candidate for the next increment's atomic receiver/executor join.
+    pub native_ground_day_input: Option<Box<DirectNativeGroundHourlyDayInput>>,
 }
 
 impl DirectPublicationDayInput {
@@ -105,6 +279,7 @@ impl DirectPublicationDayInput {
             frost_layer_carry_projection: None,
             frost_runtime_carry: None,
             water_balance_pre_frozen_m: None,
+            native_ground_day_input: None,
         }
     }
 }
@@ -288,6 +463,63 @@ pub struct DirectPublicationDayRow {
     /// deliberately NOT published `QOFE`, which aliases cumulative `Q`) per
     /// the ADR-0036 weights-times-total hourly-flow authority.
     pub dc01_surface_hourly_weights: [f64; DIRECT_TRANSFER_HOUR_COUNT],
+}
+
+/// Publication-module boundary: native days never manufacture the mandatory
+/// legacy evaporation/water-balance row just to pass a callback.
+#[derive(Debug, Clone, PartialEq)]
+#[allow(
+    clippy::large_enum_variant,
+    reason = "Legacy rows are the established direct callback payload; the native audit borrows the frame inventory."
+)]
+pub(crate) enum DirectPublicationRecord<'a> {
+    Legacy(DirectPublicationDayRow),
+    Native(&'a crate::direct_runtime::DirectNativeDailyInventory),
+}
+
+impl<'a> DirectPublicationRecord<'a> {
+    /// Native publication never constructs legacy pre-day water-balance
+    /// operands: its receipt inventory is the complete private audit input.
+    pub(crate) fn from_native_day_frame(
+        day_frame: &'a DirectDayFrame,
+    ) -> Result<Self, DirectRuntimeError> {
+        let inventory = day_frame.native_daily_inventory.as_deref().ok_or(
+            DirectRuntimeError::MissingDirectUpstream {
+                upstream: "native daily receipt inventory",
+            },
+        )?;
+        Ok(Self::Native(inventory))
+    }
+
+    pub(crate) fn from_day_frame_with_water_balance(
+        day_frame: &'a DirectDayFrame,
+        day_input: &DirectPublicationDayInput,
+        lane: &DirectLaneFrame,
+        pre_day: DirectPublicationPreDayWaterBalance,
+        outgoing: Option<DirectPublishedTransfer>,
+        active_routing: Option<DirectPublicationActiveRoutingEvidence>,
+    ) -> Result<Self, DirectRuntimeError> {
+        if day_frame.native_ground_owner.is_some() || day_frame.native_ground_day_input.is_some() {
+            return Self::from_native_day_frame(day_frame);
+        }
+        Ok(Self::Legacy(DirectPublicationDayRow::from_day_frame_with_water_balance(
+            day_frame,
+            day_input,
+            lane,
+            pre_day,
+            outgoing,
+            active_routing,
+        )?))
+    }
+
+    pub(crate) fn reject_before_legacy_callback(&self) -> Result<&DirectPublicationDayRow, DirectRuntimeError> {
+        match self {
+            Self::Legacy(row) => Ok(row),
+            Self::Native(_) => Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native daily publication record",
+            }),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -707,7 +939,14 @@ pub(crate) fn validate_active_publication_day_rows(
         ] {
             if !residual_m3.is_finite() || residual_m3.abs() * 1_000.0 / area > PER_OFE_TOL_MM {
                 #[cfg(test)]
-                eprintln!("raw_publication_failure field={field} lane={index} area_m2={area:.17e} residual_m3={residual_m3:.17e} injected_m3={:.17e} inflow_m3={:.17e} clamp_m3={:.17e} outflow_m3={:.17e} mesh_delta_m3={:.17e}", evidence.active_solver_injected_m3, evidence.active_solver_inflow_m3, evidence.active_clamp_m3, evidence.active_solver_outflow_m3, evidence.active_mesh_storage_delta_m3);
+                eprintln!(
+                    "raw_publication_failure field={field} lane={index} area_m2={area:.17e} residual_m3={residual_m3:.17e} injected_m3={:.17e} inflow_m3={:.17e} clamp_m3={:.17e} outflow_m3={:.17e} mesh_delta_m3={:.17e}",
+                    evidence.active_solver_injected_m3,
+                    evidence.active_solver_inflow_m3,
+                    evidence.active_clamp_m3,
+                    evidence.active_solver_outflow_m3,
+                    evidence.active_mesh_storage_delta_m3
+                );
                 return Err(DirectRuntimeError::DirectClosureToleranceExceeded { field });
             }
         }

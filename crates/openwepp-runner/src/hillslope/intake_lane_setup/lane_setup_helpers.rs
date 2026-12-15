@@ -125,61 +125,15 @@ pub(crate) fn build_lane_management_output(
     slice: &StaticOfeLaneSlice,
     management: &ManagementParseOutput,
 ) -> Result<ManagementParseOutput, HillslopeCliError> {
-    let initial_ref = management
-        .schedule
-        .ofe_initial_refs
-        .get(slice.management_ofe_index)
-        .copied()
-        .ok_or_else(|| {
-            per_ofe_state_failure(format!(
-                "missing management initial ref for OFE {} while projecting lane {}",
-                slice.management_ofe_index + 1,
-                slice.ofe_id
-            ))
-        })?;
-    let mut slots = Vec::new();
-    for slot in management
-        .schedule
-        .slots
-        .iter()
-        .filter(|slot| slot.ofe_index == slice.management_ofe_index)
-    {
-        let mut lane_slot = slot.clone();
-        lane_slot.ofe_index = 0;
-        slots.push(lane_slot);
-    }
-    let expected_slots = management
-        .schedule
-        .rotation_repeats
-        .checked_mul(management.schedule.rotation_years)
-        .ok_or_else(|| {
-            per_ofe_state_failure(format!(
-                "management rotation slot count overflow while projecting lane {}",
-                slice.ofe_id
-            ))
-        })?;
-    if slots.len() != expected_slots {
-        return Err(per_ofe_state_failure(format!(
-            "OFE {} management projection produced {} slots, expected {expected_slots}",
-            slice.ofe_id,
-            slots.len()
-        )));
-    }
-
-    let mut registries = management.registries.clone();
-    registries.management_meta.nofes = 1;
-    Ok(ManagementParseOutput {
-        datver: management.datver.clone(),
-        topology_count: 1,
-        declared_total_years: management.declared_total_years,
-        section_counts: management.section_counts.clone(),
-        registries,
-        schedule: openwepp_input_contract::parsers::management::ManagementSchedule {
-            ofe_initial_refs: vec![initial_ref],
-            rotation_repeats: management.schedule.rotation_repeats,
-            rotation_years: management.schedule.rotation_years,
-            slots,
-        },
+    openwepp_hillslope_orchestrator::runtime_inputs::select_management_ofe(
+        management,
+        slice.management_ofe_index + 1,
+    )
+    .map_err(|error| {
+        per_ofe_state_failure(format!(
+            "OFE {} management projection failed: {error}",
+            slice.ofe_id
+        ))
     })
 }
 

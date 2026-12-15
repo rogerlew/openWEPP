@@ -1,0 +1,644 @@
+--- a/crates/openwepp-hillslope-orchestrator/src/lib.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/lib.rs
+@@ -25,8 +25,8 @@
+     NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
+     NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt,
+     NativeGroundNumericalProfile, NativeGroundParameters, NativeGroundReceipt,
+-    NativeGroundResolvedReport, NativeGroundResolvedRequest, NativeGroundRunReport,
+-    NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
++    NativeGroundRemapReport, NativeGroundResolvedReport, NativeGroundResolvedRequest,
++    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundSeed, NativeGroundSnowContactReport,
+     NativeGroundSnowContactRequest, NativeGroundSnowDepositionRequest,
+     NativeGroundSnowExhaustionReport, NativeGroundSnowExhaustionRequest,
+     NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport, NativeGroundSnowMeltRequest,
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground.rs
+@@ -14,7 +14,9 @@
+ pub(crate) mod hourly_transport;
+ mod melt;
+ mod resolved;
+-pub use resolved::{NativeGroundCollapseReport, NativeGroundResolvedReport};
++pub use resolved::{
++    NativeGroundCollapseReport, NativeGroundRemapReport, NativeGroundResolvedReport,
++};
+ 
+ #[cfg(test)]
+ use std::cell::Cell;
+@@ -1304,12 +1306,7 @@
+             && live_cover.site().tile == 1
+             && live_cover.site().provider == 2
+             && live_cover.site().sigma_topo_m == 25.0
+-            && input.density_kg_m3 == 150.0
+-            && input.receipt.mass().as_kg_m2() == 0.125
+-            && deposit.lower_mass.is_none()
+-            && deposit.lower_enthalpy.is_none()
+-            && deposit.upper_mass.as_kg_m2() == 0.125
+-            && deposit.layer.thickness_m == 0.125 / 150.0
++            && resolved::eligible_material(&deposit, fraction)
+             && self.validate_june_column(&input.bare, true).is_ok();
+         let mut candidate = self.clone();
+         let report = candidate.consume(&input.bare)?;
+--- a/crates/openwepp-runner/src/hillslope/tests03/rme.rs
++++ b/crates/openwepp-runner/src/hillslope/tests03/rme.rs
+@@ -512,8 +512,17 @@
+     }
+ 
+     #[test]
+-    #[allow(clippy::too_many_lines)] // The live arrival is required to establish the revision-24 custody state.
+     fn rme_june_resolved_snow_collapses_at_the_next_forcing_boundary() {
++        check_june_collapse(150., 268.15, 321.376_634_853_943_24, 857.570_340_038_796_6);
++    }
++
++    #[test]
++    fn rme_june_resolved_snow_collapses_two_volume_arrival() {
++        check_june_collapse(25., 273.15, 611.15, 872.436_235_201_155_5);
++    }
++
++    #[allow(clippy::too_many_lines)] // Exercise both live trajectories and the same rollback controls.
++    fn check_june_collapse(density: f64, air: f64, pressure: f64, suspension: f64) {
+         use openwepp_hillslope_orchestrator::snow_cover::*;
+         use openwepp_meteorology::precipitation_caloric::*;
+         use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+@@ -548,9 +557,8 @@
+         let PrecipitationCaloricResult::Receipt(receipt) = produce(PrecipitationCaloricInput {
+             phase: PrescribedPrecipitationPhase::DrySnow,
+             mass: AreaMass::try_new(0.125).unwrap(),
+-            air_temperature: TemperatureKelvin::try_new(268.15).unwrap(),
+-            actual_vapor_pressure: ActualVaporPressurePascals::try_new(321.376_634_853_943_24)
+-                .unwrap(),
++            air_temperature: TemperatureKelvin::try_new(air).unwrap(),
++            actual_vapor_pressure: ActualVaporPressurePascals::try_new(pressure).unwrap(),
+             vapor_pressure_provenance: VaporPressureProvenance::try_new(
+                 HumidityConvention::DirectVaporPressure,
+                 "prescribed",
+@@ -585,7 +593,7 @@
+             event_id: 25,
+             source: source.clone(),
+             receipt,
+-            density_kg_m3: 150.,
++            density_kg_m3: density,
+             bare: first.clone(),
+         });
+         ground
+@@ -604,9 +612,23 @@
+             },
+             interval: resolved,
+         });
+-        ground
++        let first_report = ground
+             .consume_resolved_snow(&mut cover, &mut snow, &mut continuation)
+             .unwrap();
++        if density == 25. {
++            let remap = first_report.remap.as_ref().unwrap();
++            assert!((remap.elapsed_s - 1_369.332_536_271_559_5).abs() < 1e-6);
++            assert_eq!(remap.lower_mass.as_kg_m2(), cover.fraction().get());
++            assert_eq!(remap.upper_mass.as_kg_m2(), 6.25 * cover.fraction().get());
++            assert_eq!(first_report.warming_s, 0.);
++            assert!((remap.heat.as_j_m2() - 333_600. * remap.drainage.as_kg_m2()).abs() <= 1e-6);
++            let survivor = snow.as_ref().unwrap();
++            assert_eq!(survivor.lower_mass(), None);
++            assert_eq!(survivor.layer().density_kg_m3, density);
++            assert_eq!(survivor.upper_mass(), first_report.final_ice);
++        } else {
++            assert!(first_report.remap.is_none());
++        }
+ 
+         let mut second = inputs.requests()[1].clone();
+         second.duration_s = 1800.;
+@@ -673,7 +695,7 @@
+         assert!(snow.is_none());
+         assert_eq!(cover.fraction().get(), 0.);
+         assert_eq!(cover.next_clock().exact_start_seconds, 5400);
+-        assert!((report.elapsed_s - 857.570_340_038_796_6).abs() < 1e-6);
++        assert!((report.elapsed_s - suspension).abs() < 1e-6);
+         assert_eq!(
+             cover.prior_drainage().get(),
+             report.prefix.drainage.as_kg_m2()
+--- a/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
++++ b/docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+@@ -4,7 +4,7 @@
+ status: approved
+ maturity: active
+ owner: openWEPP maintainers + land-surface-energy/soil reviewer
+-contract_version: 24
++contract_version: 25
+ producer_scope: [default-off native-ground caller and forcing packet]
+ consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
+ evidence_level: static
+@@ -1559,6 +1559,7 @@
+ INV-NATIVEGROUND-023 governs only the separate draining melt branch below.
+ INV-NATIVEGROUND-024 governs the sealed one-volume continuation below.
+ INV-NATIVEGROUND-025 governs its next-clock collapse and exhaustive contact.
++INV-NATIVEGROUND-026 governs the isothermal two-volume remap below.
+ 
+ ## Binding Exposure Index
+ 
+@@ -1566,7 +1567,7 @@
+ |---|---|---|---|---|---|---|
+ | `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |
+ | `NATIVEGROUND-MELT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-023` | `hard-invariant-native-ground-runtime-v1` | Draining isothermal unresolved ice. |
+-| `NATIVEGROUND-RESOLVED` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-024, INV-NATIVEGROUND-025` | `hard-invariant-native-ground-runtime-v1` | Dry one-volume continuation of the live June arrival. |
++| `NATIVEGROUND-RESOLVED` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-024, INV-NATIVEGROUND-025, INV-NATIVEGROUND-026` | `hard-invariant-native-ground-runtime-v1` | Dry one-volume continuation of the live June arrival. |
+ | `NATIVEGROUND-CONTACT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-021` | `hard-invariant-native-ground-runtime-v1` | Dry clock-start projection and exhaustive contact only. |
+ | `NATIVEGROUND-EXHAUSTION` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-020` | `hard-invariant-native-ground-runtime-v1` | Localized snow-free receiver only. |
+ | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
+@@ -3644,3 +3645,66 @@
+ | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+ |---|---|---|---|
+ | `INV-NATIVEGROUND-025` | Carry live stores across a drainage-driven area change, suspend at the exact resolved threshold, exhaust on the common node and return only remaining time to bare ground. | INV-NATIVEGROUND-021/024 and INV-SNOWCOVER-003 [INFERENCE][Static] | Reject incorrect custody, forcing, replay, invalid contact, unsupported optical or time domain and failed closure atomically. |
++
++## Revision 25. Isothermal two-volume arrival through exhaustion
++
++2026-12-14 [INFERENCE][Static]. Extend only the same live June clocks
++and site as revisions 23 and 24. Preserve all existing guards outside
++the explicitly selected alternative arrival. Use revision 20's sealed
++0.125 kg m^-2 dry deposit with density 25 kg m^-3 and exactly zero
++supplied enthalpy, temperature Tf, two positive thermal masses and
++zero enthalpy in each. The demonstration uses 273.15 K and 611.15 Pa
++in the real external dry caloric producer. Never turn a small negative
++deficit into zero. Retain the previous 150 kg m^-3 branch unchanged.
++Bind eligibility on the original column and retain exact immutable
++witnesses and replay checks. Use the combined tile ice for cover.
++
++Apply SC-SNOWENERGY-001 INV-SNOWENERGY-020/021/026 and the revision
++23 shared material and vapor laws. For constant density rho=25,
++the active cut is U=f rho (0.25 m), in kg m^-2 tile. Let S be current
++tile ice and L=S-U the lower inventory while split. Initially and
++at equality L=f times 1 kg m^-2 keep both volumes. The threshold is
++St=U+f times 1 kg m^-2. For the strictly decreasing crossing use
++the two-volume limit up to and including St. The outgoing derivative
++for S<St belongs to the single whole pack. No positive duration
++at equality. Preserve the extensive masses and energies at the cut.
++A change in representation has zero external flux and zero elapsed time.
++
++Both volumes are at Tf with zero cold content. The SNOBAL interface
++flux is exactly zero. Conduct from litter to the center of the bottom
++volume using revision 23's half-cell formula with thickness L/(f rho)
++before remap and S/(f rho) after. Use actual rho in KTS and depth on
++both clocks. Solar and thermal optical depth depend on covered mass
++and the unchanged grain properties. For homogeneous equal-temperature
++ice the internal radiative exchanges cancel. Each part absorbs
++nonnegative solar power and exchanges thermal power with warmer sky
++and litter via passive reciprocal transport. Require sky and litter
++above Tf, nonnegative net snow solar and thermal power, positive
++sensible heating and condensation with positive net ice loss.
++Use a single whole-pack phase ledger per SC-SNOWENERGY-001. All
++heat first meets zero deficit. Immediate liquid release precludes
++retained water. Replenishing active melt from below carries zero
++specific enthalpy. With the fixed active cut the net lower loss is
++all net ice loss, independent of its local partition. This reduction
++is valid only on the melting plateau. It does not license averaging
++a gradient or assigning layer-specific radiative fluxes.
++
++Use the revision 24 depletion coordinate with St above and the
++first-hour revision 23 radiation. Locate the strictly interior
++remap time, check the prefix independently for all revision 23
++ledgers and require agreement of net loss with initial lower mass
++minus f times 1 kg m^-2. Record the elapsed time, both masses at
++equality, liquid release, condensation and signed heat supplied to
++snow through the crossing. Carry the actual accumulated prefix into
++the revision 23 time-coordinate drainage for exactly the remainder
++of 1800 s with no warming or frost. Require 4 <= S/f < 7.25 at
++clock end, single-volume geometry under INV-SNOWENERGY-026, unchanged
++density and zero retained liquid and deficit. Keep the original
++receipt as provenance only. Carry that actual state into revision 24
++at hour two, recompute the fraction and require its one-volume support
++before suspension, common-node contact and bare completion. No change
++to closure, numerical or time thresholds, C3, activation or publication.
++
++| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
++|---|---|---|---|
++| `INV-NATIVEGROUND-026` | Conserve a dry two-volume melting plateau through strict lower-volume remap, clock carry and exhaustive contact. | INV-NATIVEGROUND-024/025 and INV-SNOWENERGY-020/021/026 [INFERENCE][Static] | Reject cold, mismatched, unsupported or nonconservative starts and stages atomically. Check both one-sided balances and independent transition timing. |
+--- a/docs/specifications/science-contracts/index.md
++++ b/docs/specifications/science-contracts/index.md
+@@ -53,7 +53,7 @@
+ | `SC-IMPOUND-001` | Surface Impoundment Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-IMPOUND-001.md` | `static` | `2026-05-28` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+ | `SC-IRRIG-001` | Irrigation Event Coupling Process Contract | `in_review` | `draft` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-IRRIG-001.md` | `static` | `2026-05-23` |  | Lifecycle-only row; amendment history lives in the canonical contract. |
+ | `SC-LANDSURFACEENERGY-001` | Land-Surface Energy-Balance Process Contract | `in_review` | `draft` | openWEPP maintainers + land-surface-energy/hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-LANDSURFACEENERGY-001.md` | `static` | `2026-12-08` |  | v3 bounded native litter/soil and cross-caloric terminal-receipt authority; implementation/default activation remains HOLD. |
+-| `SC-NATIVEGROUND-001` | Native Snow-Free Litter and Soil Receiving-Ground Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md` | `static` | `2026-12-14` |  | v24 adds resolved collapse and exhaustive contact across the forcing boundary. Public/default activation remains open. |
++| `SC-NATIVEGROUND-001` | Native Snow-Free Litter and Soil Receiving-Ground Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md` | `static` | `2026-12-14` |  | v25 adds an isothermal two-volume arrival through remapping and exhaustion. Public/default activation remains open. |
+ | `SC-NATIVEPARAM-001` | Bounded External Native-Ground Parameter Producer Contract | `approved` | `active` | openWEPP maintainers + land-surface-energy/soil reviewer | `docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md` | `static` | `2026-12-13` |  | v6 binds the RME singleton column, point forcing, extrema and plant-free unit plot. No default activation. |
+ | `SC-OFEROUTE-001` | Hillslope OFE-by-OFE Overland-Flow Routing Process Contract | `approved` | `active` | openWEPP maintainers + hydrology reviewer | `docs/specifications/science-contracts/contracts/SC-OFEROUTE-001.md` | `static` | `2026-07-11` |  | Ratified D4 prerequisite; amendment history lives in the canonical contract. |
+ | `SC-OFEROUTE-002` | Hybrid Implicit-Explicit Kinematic-Wave Stepping Contract | `withdrawn` | `deprecated` | openWEPP maintainers + hydrology reviewer | `abandoned/hybrid-implicit-stepping:docs/specifications/science-contracts/contracts/SC-OFEROUTE-002.md` | `static` | `2026-07-07` |  | Withdrawn by ADR-0037; contract deleted from main with final working state archived on branch `abandoned/hybrid-implicit-stepping` at `b1d5fd4410b700012d857ef4056000163e6aa6a0`. |
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -1,11 +1,11 @@
+-//! Conservative warm-up and drainage of a single resolved ice volume.
++//! Conservative warm-up and drainage through resolved ice and isothermal remapping.
+ use super::super::{
+     CPV, LF, NativeGroundConsumer, NativeGroundDrySnow, NativeGroundError as Error,
+     NativeGroundRunRequest, NativeGroundState, TF, TrialFailure, cfl_limit, energy, litter_inverse,
+     mass, qsat, soil_inverse, stage_rates, temp,
+ };
+ use super::{
+-    NativeGroundResolvedReport as Report,
++    NativeGroundRemapReport, NativeGroundResolvedReport as Report,
+     coefficients::{BOUNDARY, PLANCK, THIN_BOUNDARY, THIN_PLANCK},
+ };
+ use openwepp_meteorology::snow_conduction::{
+@@ -127,13 +127,17 @@
+     fraction: f64,
+     initial_heat: f64,
+     initial_ice: f64,
++    density_kg_m3: f64,
+ }
+ 
+ #[derive(Clone, Copy)]
+ enum Segment {
+     Warming,
+     Draining(f64),
+-    Depleting,
++    Depleting {
++        target: f64,
++        lower_initial: Option<f64>,
++    },
+ }
+ 
+ impl Clock<'_> {
+@@ -171,6 +175,33 @@
+         Ok(state)
+     }
+ 
++    // Tile mass determines optical depth. Only the volume touching litter
++    // contributes its half-depth to the conductive resistance.
++    fn geometry(&self, y: &Ledger, segment: Segment, x: f64) -> (f64, f64, Optics) {
++        let f = self.fraction;
++        match segment {
++            Segment::Depleting {
++                target,
++                lower_initial,
++            } => {
++                let ice = target + (self.initial_ice - target) * (1. - x);
++                match lower_initial {
++                    // Evaluate the incoming limit at exactly one covered kg/m².
++                    Some(lower) => (ice, (f + (lower - f) * (1. - x)) / f, Optics::Arrival),
++                    None => (ice, ice / f, Optics::Depletion(f)),
++                }
++            }
++            Segment::Warming | Segment::Draining(_) => {
++                let ice = y.ice(self.initial_ice);
++                (ice, ice / f, Optics::Arrival)
++            }
++        }
++    }
++
++    #[allow(
++        clippy::float_cmp,
++        reason = "The prescribed density selects the exact isothermal trajectory."
++    )]
+     fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<(Ledger, f64), Error> {
+         let state = self.ground(y)?;
+         let p = &self.owner.parameters;
+@@ -181,11 +212,7 @@
+             _ => Error::Unsupported("resolved ground rates"),
+         })?;
+         let f = self.fraction;
+-        let (ice, optics) = match segment {
+-            // The one-sided contact endpoint is exactly one kg per covered m².
+-            Segment::Depleting => (f + (self.initial_ice - f) * (1. - x), Optics::Depletion(f)),
+-            _ => (y.ice(self.initial_ice), Optics::Arrival),
+-        };
++        let (ice, contact_m, optics) = self.geometry(y, segment, x);
+         let m = ice / f;
+         let warming = matches!(segment, Segment::Warming);
+         let offset = if warming {
+@@ -197,7 +224,7 @@
+         let tl = state.litter.temperature.as_kelvin();
+         let [solar, thermal, change, infrared] = radiation(optics, m, ts, tl)?;
+         let ks = snow_effective_thermal_conductivity_snobal(
+-            150.0,
++            self.density_kg_m3,
+             TemperatureCelsius::try_new(offset)
+                 .map_err(|_| Error::Invalid("resolved snow temperature"))?,
+             PressurePascals::try_new(b.pressure_pa)
+@@ -206,7 +233,8 @@
+         .map_err(|_| Error::Numerical("resolved conductivity"))?
+         .as_watts_per_meter_kelvin();
+         let kl = 0.1 + 0.03 * state.litter.liquid.as_kg_m2() / (1000. * p.litter_depth_m);
+-        let contact = 2. * f * (tl - ts) / (m / 150. / ks + p.litter_depth_m / kl);
++        let contact =
++            2. * f * (tl - ts) / (contact_m / self.density_kg_m3 / ks + p.litter_depth_m / kl);
+         let air = forcing.boundary_temperature.as_kelvin();
+         let transfer =
+             f * b.pressure_pa / (287.05 * air) * b.wind_m_s * (0.4 / 1000_f64.ln()).powi(2);
+@@ -218,18 +246,27 @@
+             transfer * 1004.64 * (air - ts),
+             vapor * (LF + 2.501e6 + CPV * (air - TF)),
+         ];
++        if self.density_kg_m3 == 25.
++            && !(thermal >= 0.
++                && snow[2] > 0.
++                && vapor > 0.
++                && contact > 0.
++                && forcing.lw_down_w_m2 > super::super::SIGMA * TF.powi(4))
++        {
++            return Err(Error::Unsupported("resolved isothermal heating"));
++        }
+         let power = snow.iter().sum::<f64>() + contact;
+         if !(power.is_finite() && power > 0. && vapor >= 0. && r.ei == 0. && r.qsw + change >= 0.) {
+             return Err(Error::Unsupported("resolved snow phase"));
+         }
+         let (seconds, frost, cond, drain) = match segment {
+             Segment::Warming => (-self.initial_heat / power, vapor, 0., 0.),
+-            Segment::Depleting => {
++            Segment::Depleting { target, .. } => {
+                 let loss = power / LF - vapor;
+                 if loss <= 0. || !loss.is_finite() {
+                     return Err(Error::Unsupported("resolved reverse melt"));
+                 }
+-                ((self.initial_ice - f) / loss, 0., vapor, power / LF)
++                ((self.initial_ice - target) / loss, 0., vapor, power / LF)
+             }
+             Segment::Draining(span) => {
+                 if power / LF <= vapor {
+@@ -387,12 +424,25 @@
+     deposit: &NativeGroundDrySnow,
+     fraction: f64,
+ ) -> Result<(NativeGroundState, Report), Error> {
++    if let (Some(lower_mass), Some(lower_enthalpy)) =
++        (deposit.lower_mass(), deposit.lower_enthalpy())
++    {
++        return advance_two_volume(
++            owner,
++            interval,
++            deposit,
++            fraction,
++            lower_mass.as_kg_m2(),
++            lower_enthalpy.as_j_m2(),
++        );
++    }
+     let clock = Clock {
+         owner,
+         interval,
+         fraction,
+         initial_heat: deposit.upper_enthalpy().as_j_m2(),
+         initial_ice: deposit.upper_mass().as_kg_m2(),
++        density_kg_m3: deposit.layer().density_kg_m3,
+     };
+     let mut counts = Counts::default();
+     let warm = clock.integrate(Segment::Warming, Ledger::default(), &mut counts)?;
+@@ -413,6 +463,81 @@
+     }
+     clock.close(y, &state, ice)?;
+     Ok((state, report(y, &counts, warm.seconds, ice)?))
++}
++
++#[allow(
++    clippy::float_cmp,
++    reason = "Only the exact isothermal June deposit can enter."
++)]
++fn advance_two_volume(
++    owner: &NativeGroundConsumer,
++    interval: &NativeGroundRunRequest,
++    deposit: &NativeGroundDrySnow,
++    fraction: f64,
++    lower_initial: f64,
++    lower_heat: f64,
++) -> Result<(NativeGroundState, Report), Error> {
++    let initial_ice = deposit.upper_mass().as_kg_m2() + lower_initial;
++    let density = deposit.layer().density_kg_m3;
++    let upper = fraction * density * 0.25;
++    let target = upper + fraction;
++    if !(density == 25.
++        && deposit.upper_enthalpy().as_j_m2() == 0.
++        && lower_heat == 0.
++        && initial_ice == 0.125
++        && deposit.upper_mass().as_kg_m2() == upper
++        && lower_initial > fraction
++        && target > fraction
++        && target < initial_ice)
++    {
++        return Err(Error::Unsupported("resolved split support"));
++    }
++    let clock = Clock {
++        owner,
++        interval,
++        fraction,
++        initial_heat: 0.,
++        initial_ice,
++        density_kg_m3: density,
++    };
++    let mut counts = Counts::default();
++    let prefix = clock.integrate(
++        Segment::Depleting {
++            target,
++            lower_initial: Some(lower_initial),
++        },
++        Ledger::default(),
++        &mut counts,
++    )?;
++    if !(prefix.seconds > 0. && prefix.seconds < 1800.)
++        || (prefix.ice(initial_ice) - target).abs() > 1e-9
++        || ((prefix.water[2] - prefix.water[1]) - (lower_initial - fraction)).abs() > 1e-9
++    {
++        return Err(Error::Conservation("resolved split remap"));
++    }
++    clock.close(prefix, &clock.ground(&prefix)?, target)?;
++    let remap = NativeGroundRemapReport {
++        elapsed_s: prefix.seconds,
++        upper_mass: mass(upper)?,
++        lower_mass: mass(fraction)?,
++        drainage: mass(prefix.water[2])?,
++        condensation: mass(prefix.water[1])?,
++        heat: energy(prefix.heat())?,
++    };
++    let y = clock.integrate(
++        Segment::Draining(1800. - prefix.seconds),
++        prefix,
++        &mut counts,
++    )?;
++    let state = clock.ground(&y)?;
++    let ice = y.ice(initial_ice);
++    if !((4.0..7.25).contains(&(ice / fraction)) && (y.seconds - 1800.).abs() <= 1e-6) {
++        return Err(Error::Unsupported("resolved split end mass"));
++    }
++    clock.close(y, &state, ice)?;
++    let mut report = report(y, &counts, 0., ice)?;
++    report.remap = Some(remap);
++    Ok((state, report))
+ }
+ 
+ pub(super) fn collapse(
+@@ -437,9 +562,17 @@
+         fraction,
+         initial_heat,
+         initial_ice,
++        density_kg_m3: deposit.layer().density_kg_m3,
+     };
+     let mut counts = Counts::default();
+-    let y = clock.integrate(Segment::Depleting, Ledger::default(), &mut counts)?;
++    let y = clock.integrate(
++        Segment::Depleting {
++            target: fraction,
++            lower_initial: None,
++        },
++        Ledger::default(),
++        &mut counts,
++    )?;
+     if !(y.seconds > 0. && y.seconds < 1800.) {
+         return Err(Error::Unsupported("resolved suspension time"));
+     }
+@@ -471,6 +604,7 @@
+         soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
+         accepted_pairs: counts.accepted,
+         rejected_pairs: counts.rejected,
++        remap: None,
+     })
+ }
+ 
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -35,6 +35,19 @@
+     pub soil_faces: Vec<AreaEnergy>,
+     pub accepted_pairs: usize,
+     pub rejected_pairs: usize,
++    /// Present only for the selected revision-25 two-volume remap.
++    pub remap: Option<NativeGroundRemapReport>,
++}
++
++/// Zero-duration conservative conversion from two resolved volumes to one.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundRemapReport {
++    pub elapsed_s: f64,
++    pub upper_mass: AreaMass,
++    pub lower_mass: AreaMass,
++    pub drainage: AreaMass,
++    pub condensation: AreaMass,
++    pub heat: AreaEnergy,
+ }
+ 
+ /// The bounded resolved prefix, common-node exhaustion, and bare remainder of
+@@ -49,6 +62,41 @@
+     pub paired_internal_heat: AreaEnergy,
+     pub bare: NativeGroundRunReport,
+     pub fraction: f64,
++}
++
++#[allow(
++    clippy::float_cmp,
++    reason = "Reproduce the exact sealed arrival and partition."
++)]
++pub(super) fn eligible_material(snow: &NativeGroundDrySnow, fraction: f64) -> bool {
++    let layer = snow.layer();
++    let h0 = snow.receipt().enthalpy().as_j_m2();
++    let s0 = snow.receipt().mass().as_kg_m2();
++    let single = layer.density_kg_m3 == 150.0
++        && layer.mass_swe_m * 1000.0 == s0
++        && layer.thickness_m == s0 / 150.0
++        && snow.lower_mass().is_none()
++        && snow.lower_enthalpy().is_none()
++        && snow.upper_mass().as_kg_m2() == s0
++        && (265.0..273.15).contains(&(273.15 + h0 / (2100.0 * s0)));
++    // Reproduce the same volume fractions as dry_snow_arrival_store.
++    // Subtracting the rounded upper mass from s0 loses a bit in the lower store.
++    let cut = 0.25 * fraction;
++    let split_upper = s0 * (cut / layer.thickness_m);
++    let split_lower = s0 * ((layer.thickness_m - cut) / layer.thickness_m);
++    let split = h0 == 0.
++        && layer.density_kg_m3 == 25.
++        && layer.mass_swe_m * 1000.0 == s0
++        && layer.thickness_m == s0 / 25.
++        && layer.temperature_c == 0.
++        && layer.cold_content_j_m2 == 0.
++        && snow.upper_mass().as_kg_m2() == split_upper
++        && snow.upper_enthalpy().as_j_m2() == 0.
++        && snow
++            .lower_mass()
++            .is_some_and(|m| m.as_kg_m2() == split_lower)
++        && snow.lower_enthalpy().is_some_and(|h| h.as_j_m2() == 0.);
++    s0 == 0.125 && h0.is_finite() && (single || split)
+ }
+ 
+ #[allow(
+@@ -68,9 +116,6 @@
+     let clock = cover.next_clock();
+     let expected_provider = format!("provider:{}", clock.provider);
+     let expected_area = format!("tile:{}", clock.tile);
+-    let layer = snow.layer();
+-    let h0 = snow.receipt().enthalpy().as_j_m2();
+-    let s0 = snow.receipt().mass().as_kg_m2();
+     if !matches!(witness.stage, OccupiedSnowStage::Arrival { eligible: true })
+         || witness.cover != *cover
+         || witness.snow != *snow
+@@ -104,15 +149,7 @@
+         || cover.history().get() == 0.0
+         || cover.prior_drainage().get() != 0.0
+         || snow.event_id() == 0
+-        || s0 != 0.125
+-        || layer.density_kg_m3 != 150.0
+-        || layer.mass_swe_m * 1000.0 != s0
+-        || layer.thickness_m != s0 / 150.0
+-        || snow.lower_mass().is_some()
+-        || snow.lower_enthalpy().is_some()
+-        || snow.upper_mass().as_kg_m2() != s0
+-        || !h0.is_finite()
+-        || !(265.0..273.15).contains(&(273.15 + h0 / (2100.0 * s0)))
++        || !eligible_material(snow, cover.fraction().get())
+         || owner.last_end_time_s != Some(1800.0)
+         || owner.binding.as_ref().is_none_or(|binding| {
+             binding.provider_id != expected_provider || binding.area_id != expected_area
+@@ -166,14 +203,14 @@
+         || snow.lower_mass().is_some()
+         || snow.lower_enthalpy().is_some()
+         || snow.upper_enthalpy().as_j_m2() != 0.
+-        || snow.layer().density_kg_m3 != 150.
++        || ![25., 150.].contains(&snow.layer().density_kg_m3)
+         || snow.layer().temperature_c != 0.
+         || snow.layer().cold_content_j_m2 != 0.
+         || snow.layer().liquid_water_m != 0.
+         || snow.layer().refrozen_liquid_m != 0.
+         || snow.layer().settle_day_count != 1800. / 86_400.
+         || (snow.layer().mass_swe_m * 1000. - snow.upper_mass().as_kg_m2()).abs() > 1e-9
+-        || snow.layer().thickness_m != snow.upper_mass().as_kg_m2() / 150.
++        || snow.layer().thickness_m != snow.upper_mass().as_kg_m2() / snow.layer().density_kg_m3
+         || owner.last_end_time_s != Some(3600.)
+         || owner
+             .binding
+@@ -218,15 +255,21 @@
+     deposit: &NativeGroundDrySnow,
+     final_ice: f64,
+ ) -> Result<NativeGroundDrySnow, NativeGroundError> {
++    let density = deposit.layer().density_kg_m3;
+     let layer = DirectSnowLayerState::new(
+         final_ice / 1000.0,
+-        final_ice / 150.0,
+-        150.0,
++        final_ice / density,
++        density,
+         1800.0 / 86_400.0,
+     )
+     .with_stage3_thermal_liquid_state(0.0, 0.0, 0.0, 0.0);
+     let readback = layer.mass_swe_m * 1000.0;
+-    if !final_ice.is_finite() || final_ice <= 0.0 || (readback - final_ice).abs() > 1e-9 {
++    if !density.is_finite()
++        || density <= 0.
++        || !final_ice.is_finite()
++        || final_ice <= 0.0
++        || (readback - final_ice).abs() > 1e-9
++    {
+         return Err(NativeGroundError::Conservation("resolved snow partition"));
+     }
+     let refreshed = NativeGroundDrySnow {
+@@ -296,8 +339,11 @@
+         cover,
+         SnowCoverStartObservation {
+             representation: SnowRepresentation::ResolvedIceLiquid,
+-            snow: SnowMassKgM2::new(deposit.upper_mass().as_kg_m2())
+-                .map_err(|_| NativeGroundError::Invalid("resolved snow mass"))?,
++            snow: SnowMassKgM2::new(
++                deposit.upper_mass().as_kg_m2()
++                    + deposit.lower_mass().map_or(0., AreaMass::as_kg_m2),
++            )
++            .map_err(|_| NativeGroundError::Invalid("resolved snow mass"))?,
+             snowfall: SnowMassKgM2::new(0.0)
+                 .map_err(|_| NativeGroundError::Invalid("resolved snow snowfall"))?,
+             snowfall_id: input.source.clone(),
+@@ -362,7 +408,7 @@
+ 
+ impl NativeGroundConsumer {
+     /// Advances only the live, sealed revision-20 arrival through its one
+-    /// authorized revision-23 resolved-volume clock.
++    /// authorized revision-23 or revision-25 resolved clock.
+     #[allow(clippy::float_cmp)]
+     pub fn consume_resolved_snow(
+         &mut self,

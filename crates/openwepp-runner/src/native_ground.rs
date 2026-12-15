@@ -1,10 +1,11 @@
 //! Compatibility reexports for the SC-NATIVEGROUND-001 transaction owner.
 
 pub use openwepp_hillslope_orchestrator::{
-    NativeGroundConsumer, NativeGroundIdentity, NativeGroundLiquidCaloricModel,
-    NativeGroundLiquidTransfer, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
-    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
-    NativeGroundMaterialTransferReceipt, NativeGroundRunReport, NativeGroundRunRequest,
+    NativeGroundCapacityContact, NativeGroundCapacityState, NativeGroundConsumer,
+    NativeGroundIdentity, NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer,
+    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
+    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt, NativeGroundRunReport,
+    NativeGroundRunRequest,
 };
 
 #[cfg(test)]
@@ -586,7 +587,7 @@ mod tests {
         let mut cursor = request(1, 0.0);
         cursor.forcing.boundary_temperature =
             TemperatureKelvin::try_new(250.0).expect("temperature");
-        cursor.forcing.lw_down_w_m2 = 5.670_374_419e-8 * 250.0_f64.powi(4);
+        cursor.forcing.lw_down_w_m2 = 5.670_374_419_184_429_4e-8 * 250.0_f64.powi(4);
         consumer.consume(&cursor).expect("equilibrium cursor");
         let before = consumer.clone();
         let event = material_event(

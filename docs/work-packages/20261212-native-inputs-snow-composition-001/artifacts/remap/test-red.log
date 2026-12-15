@@ -1,0 +1,16 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0609]: no field `remap` on type `NativeGroundResolvedReport`
+   --> crates/openwepp-runner/src/hillslope/tests03/rme.rs:803:34
+    |
+803 |         let remap = first_report.remap.as_ref().expect("two-volume remap");
+    |                                  ^^^^^ unknown field
+    |
+    = note: available fields are: `warming_s`, `final_ice`, `frost`, `condensation`, `melted` ... and 15 others
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

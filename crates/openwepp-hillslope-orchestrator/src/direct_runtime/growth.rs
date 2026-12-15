@@ -494,6 +494,22 @@ impl<D: Copy> DirectGrowthInputs<D> {
         Ok(())
     }
 
+    fn validate_biological_for_preview(
+        self,
+        management_class: DirectGrowthManagementClass,
+    ) -> Result<(), DirectRuntimeError> {
+        self.validate_context_for_management_class(management_class)?;
+        self.state_before.validate("growth.state_before")?;
+        self.validate_schedule_domain(management_class)?;
+        if self.active_context.is_active() && self.active_action.requires_equation_inputs() {
+            self.validate_weather_and_thermal_inputs()?;
+            self.validate_growth_shape_inputs()?;
+            self.validate_root_growth_inputs(management_class)?;
+            self.validate_monthly_gddmax_inputs_if_needed()?;
+        }
+        Ok(())
+    }
+
     fn validate_context_for_management_class(
         self,
         management_class: DirectGrowthManagementClass,
@@ -732,6 +748,13 @@ impl<D: Copy> DirectGrowthInputs<D> {
     ) -> Result<DirectGrowthStateSurface, DirectRuntimeError> {
         self.validate_for_preview(management_class)?;
 
+        self.compute_state_surface_for_management_class_unchecked(management_class)
+    }
+
+    fn compute_state_surface_for_management_class_unchecked(
+        self,
+        management_class: DirectGrowthManagementClass,
+    ) -> Result<DirectGrowthStateSurface, DirectRuntimeError> {
         let state_after = if self.active_context == DirectGrowthActiveContext::Inactive
             || self.active_action == DirectGrowthAction::PrePlantSkip
             || self.active_action == DirectGrowthAction::TypedStateOverride
@@ -911,12 +934,12 @@ impl<D: Copy> DirectGrowthInputs<D> {
     fn compute_equation_diagnostics(
         self,
         management_class: DirectGrowthManagementClass,
-        mut state: DirectGrowthState,
-    ) -> Result<DirectGrowthState, DirectRuntimeError> {
+        mut result: DirectGrowthBiologicalResult,
+    ) -> Result<DirectGrowthBiologicalResult, DirectRuntimeError> {
         let tave = f64::midpoint(self.temperature_max_c, self.temperature_min_c);
         let gdd = (tave - self.btemp).max(0.0);
         let gddmax_effective = self.resolve_effective_gddmax(management_class)?;
-        let fphu = (state.state_after.sumgdd / gddmax_effective).clamp(0.0, 1.0);
+        let fphu = (result.state_after.sumgdd / gddmax_effective).clamp(0.0, 1.0);
         let temp_ratio = (gdd / (self.otemp - self.btemp)).min(1.0);
         let temstr = (std::f64::consts::FRAC_PI_2 * temp_ratio)
             .sin()
@@ -937,16 +960,16 @@ impl<D: Copy> DirectGrowthInputs<D> {
             0.0
         };
 
-        state.temperature_stress = temstr;
-        state.regulation_factor = self.water_stress.min(temstr);
-        state.gdd = gdd;
-        state.gddmax_effective = gddmax_effective;
-        state.fphu = fphu;
-        state.par = par;
-        state.daily_biomass_increment_kg_m2 = PL_GROWTH_DDM_SCALE * self.beinp * par;
-        state.senescence_biomass_decline_fraction = biomass_decline;
-        state.senescence_canopy_decline_fraction = canopy_decline;
-        Ok(state)
+        result.temperature_stress = temstr;
+        result.regulation_factor = self.water_stress.min(temstr);
+        result.gdd = gdd;
+        result.gddmax_effective = gddmax_effective;
+        result.fphu = fphu;
+        result.par = par;
+        result.daily_biomass_increment_kg_m2 = PL_GROWTH_DDM_SCALE * self.beinp * par;
+        result.senescence_biomass_decline_fraction = biomass_decline;
+        result.senescence_canopy_decline_fraction = canopy_decline;
+        Ok(result)
     }
 
     fn resolve_effective_gddmax(
@@ -1067,8 +1090,25 @@ impl DirectGrowthInputs<f64> {
         management_class: DirectGrowthManagementClass,
     ) -> Result<DirectGrowthState, DirectRuntimeError> {
         self.validate_for_management_class(management_class)?;
-        let state_after = self.compute_state_surface_for_management_class(management_class)?;
-        let mut state = DirectGrowthState {
+        let biology = self.compute_biology_for_management_class(management_class)?;
+        Ok(biology.attach_legacy_downstream_inputs(
+            self.et_demand_m,
+            self.residue_interception_m,
+            self.plant_tolerance,
+        ))
+    }
+
+    /// The one biological calculation shared by legacy growth and the native
+    /// owner.  ET/interception/tolerance are deliberately not accepted here:
+    /// those are legacy R4N attachment operands, not plant-state equations.
+    fn compute_biology_for_management_class(
+        self,
+        management_class: DirectGrowthManagementClass,
+    ) -> Result<DirectGrowthBiologicalResult, DirectRuntimeError> {
+        self.validate_biological_for_preview(management_class)?;
+        let state_after =
+            self.compute_state_surface_for_management_class_unchecked(management_class)?;
+        let mut result = DirectGrowthBiologicalResult {
             active_context: self.active_context,
             active_action: self.active_action,
             state_before: self.state_before,
@@ -1083,14 +1123,58 @@ impl DirectGrowthInputs<f64> {
             daily_biomass_increment_kg_m2: 0.0,
             senescence_biomass_decline_fraction: 0.0,
             senescence_canopy_decline_fraction: 0.0,
-            et_demand_m: self.et_demand_m,
-            residue_interception_m: self.residue_interception_m,
-            plant_tolerance: self.plant_tolerance,
         };
         if self.active_context.is_active() && self.active_action.requires_equation_inputs() {
-            state = self.compute_equation_diagnostics(management_class, state)?;
+            result = self.compute_equation_diagnostics(management_class, result)?;
         }
-        Ok(state)
+        Ok(result)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct DirectGrowthBiologicalResult {
+    active_context: DirectGrowthActiveContext,
+    active_action: DirectGrowthAction,
+    state_before: DirectGrowthStateSurface,
+    state_after: DirectGrowthStateSurface,
+    water_stress: f64,
+    temperature_stress: f64,
+    regulation_factor: f64,
+    gdd: f64,
+    gddmax_effective: f64,
+    fphu: f64,
+    par: f64,
+    daily_biomass_increment_kg_m2: f64,
+    senescence_biomass_decline_fraction: f64,
+    senescence_canopy_decline_fraction: f64,
+}
+
+impl DirectGrowthBiologicalResult {
+    fn attach_legacy_downstream_inputs(
+        self,
+        et_demand_m: f64,
+        residue_interception_m: f64,
+        plant_tolerance: f64,
+    ) -> DirectGrowthState {
+        DirectGrowthState {
+            active_context: self.active_context,
+            active_action: self.active_action,
+            state_before: self.state_before,
+            state_after: self.state_after,
+            water_stress: self.water_stress,
+            temperature_stress: self.temperature_stress,
+            regulation_factor: self.regulation_factor,
+            gdd: self.gdd,
+            gddmax_effective: self.gddmax_effective,
+            fphu: self.fphu,
+            par: self.par,
+            daily_biomass_increment_kg_m2: self.daily_biomass_increment_kg_m2,
+            senescence_biomass_decline_fraction: self.senescence_biomass_decline_fraction,
+            senescence_canopy_decline_fraction: self.senescence_canopy_decline_fraction,
+            et_demand_m,
+            residue_interception_m,
+            plant_tolerance,
+        }
     }
 }
 
@@ -1445,6 +1529,30 @@ mod cqr_row6_growth_tests {
             residue_interception_m: 0.001,
             plant_tolerance: 0.25,
         }
+    }
+
+    #[test]
+    fn native_biology_is_typed_and_ignores_legacy_attachment_operands() {
+        let valid = annual_inputs();
+        let expected = valid
+            .compute_biology_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
+            .expect("valid biological calculation");
+        let poisoned = DirectGrowthInputs {
+            et_demand_m: -0.001,
+            residue_interception_m: -0.001,
+            plant_tolerance: f64::NAN,
+            ..valid
+        };
+        let actual = poisoned
+            .compute_biology_for_management_class(DirectGrowthManagementClass::AnnualOrFallow)
+            .expect("native biology excludes legacy attachment validation");
+        assert_eq!(actual, expected);
+        assert!(matches!(
+            poisoned.compute_annual_or_fallow(),
+            Err(DirectRuntimeError::NegativeDirectValue {
+                field: "growth.residue_interception_m"
+            })
+        ));
     }
 
     fn perennial_inputs() -> DirectGrowthInputs {

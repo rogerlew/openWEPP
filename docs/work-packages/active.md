@@ -2,11 +2,13 @@
 
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
-not rewrite historical outcomes.
+not rewrite historical outcomes. See the [principal roadmap](../ROADMAP.md#delivery-order)
+for delivery order and acceptance milestones.
 
 | Package | Current entrypoint | Authorization boundary |
 | --- | --- | --- |
-| Retained native-ground default adoption | [cutover prerequisites](20261210-native-ground-default-adoption-001/package.md) | Continuing cutover: material events and snow-cover component complete (2597 full-profile PASS); rain-capacity and hourly soil-transport development authorized. Default unchanged; retained V2. |
+| Qualified native inputs and zero-snow thermal composition | [execution](20261212-native-inputs-snow-composition-001/package.md) | June RME reaches Direct for 24 hours. Prescribed two-hour snow cases pass within bounded domains. Joined snow execution remains open. Runtime is owner-dispositioned NON-BLOCKING; preserve scientific and transaction requirements. |
+| Retained native-ground default adoption | [adoption record](20261210-native-ground-default-adoption-001/package.md) | Next delivery is native daily publication for June, then restart. Snow, growth, material transfer and release qualification remain open. Runtime non-blocking; default unchanged. |
 | Final native solver/controller optimization before adoption | [final optimization attempt](20261210-native-ground-final-optimization-001/package.md) | Final attempt concluded: four seven-day evaluations pass, adaptive runtime regresses, prior implementation retained. Workspace correctness passes; inherited dependency advisories prevent unconditional broader closure. Adoption handoff recorded; no further optimization round. |
 | Native ground integrated Radau optimization | [integrated execution](20261209-native-ground-radau-optimization-001/package.md) | Verified implementation gains; warm/frozen cost budgets still fail. Estimator/controller qualification remains open; no default activation. |
 | Native ground Radau nonlinear support proof | [executed negative support proof](20261209-native-ground-radau-support-001/package.md) | Smooth 1800 s protected outputs pass, local estimator admission and projected daily cost fail; no daily/default advancement. |

@@ -5,6 +5,34 @@ The [package guide](../work-packages/AGENTS.md) owns acceptance and review count
 [testing strategy](testing-and-gate-strategy.md) owns validation. Explicit owner budget boundaries
 stop execution, never convert incomplete acceptance into PASS.
 
+## Delegated project authority
+
+On 2026-12-13 the owner appointed Codex as openWEPP project principal
+with full autonomous project authority. This standing delegation applies
+across sessions, active packages and successor work until the owner changes
+it. The lead Codex agent exercises it. Reviewers, external advisers and
+workers keep their assigned roles.
+
+Choose priorities, scientific methods, models, parameters, numerical
+methods, architecture and implementation. Adopt or reject proposals,
+amend canonical contracts through their normal process, resolve defects,
+open and execute needed successor packages, and decide readiness from
+evidence. Record consequential decisions, rationale and validation in the
+maintained package. Continue through implementation, independent review,
+correction and verification without waiting for owner adoption, another
+kickoff or a "continue" message. Prior generic requirements to obtain owner
+approval for project decisions are satisfied by this delegation, including
+those in older packages and prompts.
+
+Preserve the owner's explicit objectives, exclusions, hard limits and
+pauses. Scientific qualification, independent review, conservation,
+typed failures, validation and honest reporting remain mandatory. Authority
+to select a method cannot substitute for evidence or relax acceptance.
+Respect higher-priority instructions and existing permissions for destructive
+actions, external communication, source publication and spending. Escalate
+only a genuine reserved decision, unavailable input or access that the
+principal cannot resolve. Continue independent work in the meantime.
+
 ## Package scope and checkpoints
 
 Keep the overall objective and backlog in package.md. Before execution, state the
@@ -12,14 +40,13 @@ package's source identity, bounded deliverables and internal checkpoints,
 permitted changes, selected checks, run allowance, and stopping condition there.
 Incoming `/tmp/openwepp*.md` documents are owner-adopted instructions; incorporate
 their current scope into package.md without creating a parallel live narrative.
-An external model's proposed authorization only becomes authorization when the
-owner adopts it. Preserve already granted permissions and explicit exclusions.
+The principal evaluates external proposals and records adopted decisions.
+Preserve already granted permissions and explicit exclusions.
 
 Astra owns execution through the authorized package outcome. It may sequence
 internal checkpoints and correct newly exposed in-scope failures under existing
-authority without a fresh owner/adviser prompt for each step. A package objective
-does not authorize new scientific methods, relaxed acceptance, successor scope,
-or resumption of an explicitly paused experiment.
+authority without a fresh owner/adviser prompt for each step. Record new methods and successor scope under the standing delegation.
+Do not relax acceptance or resume an explicitly paused experiment.
 
 Use two unsuccessful correction cycles or 60 active minutes as the default
 internal reassessment point. The worker returns to Astra, which checks evidence
@@ -42,11 +69,10 @@ run after focused checks. Required reproductions and comparison pairs must be
 named prospectively in the checkpoint allowance; "one run" never removes a
 required control or acceptance test. Preserve the first downstream failure and
 classify it against the package envelope: Astra manages authorized in-scope work;
-out-of-scope defects or explicit failure stops return to the owner. At a hard limit, finish only
+the principal routes other project defects to the appropriate package. At a hard limit, finish only
 safe state preservation and return an incomplete disposition with pending checks.
 Record ongoing job identity and collection command; do not kill useful long jobs
-or keep a reasoning agent polling them. Starting a successor package requires
-owner adoption or an already authorized sequence.
+or keep a reasoning agent polling them. The principal selects and starts the next package when needed.
 
 ## Models and delegation
 
@@ -79,7 +105,7 @@ Keep Astra's context centered on package decisions and decisive primary evidence
 fresh package sessions use the current brief, not full historical threads.
 
 Between packages, Codex Astra or ChatGPT Pro reviews the scientific/technical
-outcome and recommends next scope, acceptance and risks. The owner adopts the
+outcome and recommends next scope, acceptance and risks. The principal decides the
 direction. Within a package, escalate only a named unresolved scientific or
 architectural decision; ordinary execution friction stays with Astra. Direction
 review is not an additional generic closure gate or independent acceptance review

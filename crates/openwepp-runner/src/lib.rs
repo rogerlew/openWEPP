@@ -9,6 +9,7 @@ mod launch;
 mod native_ground;
 mod policy;
 mod release;
+mod rme;
 mod role;
 mod shared;
 mod totalwatsed3;
@@ -42,6 +43,7 @@ pub use hillslope::{
     fresh_snow_density_kg_m3, physics_bulk_constants, physics_bulk_constants_for_variant,
     run_physics_bulk_snowbench,
 };
+pub use hillslope::{RmePlantFreeError, RmePlantFreeJob, prepare_rme_june_plant_free_job};
 pub use hillslope::{
     execute_hillslope_run, execute_hillslope_run_with_runtime_policy,
     execute_hillslope_run_with_runtime_selection, export_openwepp_snow_csv_from_wat,
@@ -49,15 +51,17 @@ pub use hillslope::{
 };
 pub use launch::{build_hillslope_argv, launch_hillslope};
 pub use native_ground::{
-    NativeGroundConsumer, NativeGroundIdentity, NativeGroundLiquidCaloricModel,
-    NativeGroundLiquidTransfer, NativeGroundMaterialClosure, NativeGroundMaterialEvent,
-    NativeGroundMaterialEventReport, NativeGroundMaterialLayerReport,
-    NativeGroundMaterialTransferReceipt, NativeGroundRunReport, NativeGroundRunRequest,
+    NativeGroundCapacityContact, NativeGroundCapacityState, NativeGroundConsumer,
+    NativeGroundIdentity, NativeGroundLiquidCaloricModel, NativeGroundLiquidTransfer,
+    NativeGroundMaterialClosure, NativeGroundMaterialEvent, NativeGroundMaterialEventReport,
+    NativeGroundMaterialLayerReport, NativeGroundMaterialTransferReceipt, NativeGroundRunReport,
+    NativeGroundRunRequest,
 };
 pub use policy::SidecarPolicy;
 pub use release::{
     lint_release_directory, validate_release_sidecar, write_release_sidecar_for_binary,
 };
+pub use rme::{RmeJuneInputError, RmeJuneNativeInputs, prepare_rme_june_native_inputs};
 pub use role::BinaryRole;
 pub use totalwatsed3::{
     Totalwatsed3Config, Totalwatsed3Error, Totalwatsed3WriteSummary, write_totalwatsed3,

@@ -1,0 +1,57 @@
+whitespace exit=0 git diff --check 
+admission exit=0 bash tools/release/check_science_contract_admission.sh --base-ref 94e8cef7c0f52dcf1b60035af2a45af31a7d16e9 --worktree 
+A0_ADMITTED contracts=48 science_surfaces=46 base=94e8cef7c0f52dcf1b60035af2a45af31a7d16e9 head=WORKTREE authority_sha256=ef6063277758699cdf41e3f61f4a80fa00ed2fadd2c38faf2b0a483f5ed3111e
+exposure exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 12 binding exposure row(s) fully consolidated
+units exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md 
+PASS: SC unit compliance lint found no findings
+exposure-pc exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md 
+PASS docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md: 1 binding exposure row(s) fully consolidated
+units-pc exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-PRECIPCALORIC-001.md 
+PASS: SC unit compliance lint found no findings
+fixture exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/hydraulic/fixture.sh 
+sources exit=0 sha256sum --quiet -c docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/inputs.sha256 
+format exit=0 cargo fmt --all -- --check 
+lint exit=0 tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings 
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+focus exit=0 tools/dev/heavy cargo nextest run -p openwepp-runner -p openwepp-hillslope-orchestrator -E test\(resolved::solver\)\ \|\ test\(resolved_snow_collapses\)\ \|\ test\(snow_melt\)\ \|\ test\(melt::\)\ \|\ test\(snow_deposition\)\ \|\ test\(checkpoint\)\ \|\ test\(snow_custody\)\ \|\ test\(occupied_snow\)\ \|\ test\(snow_contact\)\ \|\ test\(snow_exhaustion\)\ \|\ test\(rme_june_dry_contact\) --status-level pass 
+────────────
+     Summary [   1.644s] 37 tests run: 37 passed, 1075 skipped
+docs exit=0 cargo test --doc -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-meteorology 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+anti exit=0 bash tools/release/check_authority_suite_antievasion.sh 
+PASS: authority suite anti-evasion checks passed.
+authority exit=0 cargo nextest run --test advisory_linter_authority_contract --test auth11_required_suite_obligation_guards_contract --status-level fail 
+────────────
+     Summary [   0.028s] 10 tests run: 10 passed, 0 skipped
+thermal exit=0 cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail 
+────────────
+     Summary [   0.542s] 17 tests run: 17 passed, 0 skipped
+stage0 exit=0 tools/dev/heavy cargo nextest run --test paradigm2_stage0_surface_energy_balance_contract --test snow_surface_eb03_contract --status-level pass 
+────────────
+     Summary [   0.096s] 15 tests run: 15 passed, 0 skipped
+generation exit=0 cargo nextest run --test assurance_v2_amendment_contract -E test\(production_generation_chain_and_recovery_inspection_are_current\) 
+────────────
+     Summary [   0.827s] 1 test run: 1 passed, 24 skipped
+a1 exit=0 tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-meteorology --status-level fail 
+────────────
+     Summary [  56.737s] 1145 tests run: 1145 passed, 6 skipped
+linked exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/linked.sh docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap 
+daily min and max C 12.85 25.95
+energy J/m2 13327200.000 13165459.200 salb 0.139755795295928617086502211148362184797213561709954733422910 PT m 0.00804664049123703045475448983916545602957381505285425834626842
+routes exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/routes.sh 
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+readback exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/consumer.sh 
+cold Invalid("resolved snow lineage"), inventories [0.0781209312438804, 0.0468790687561196, -1.1084963149750153e-7, -6.651901627157016e-8], rollback passed
+density Invalid("resolved snow lineage"), inventories [0.07812093124388042, 0.046879068756119587, 0.0, 0.0], rollback passed
+verify exit=0 .venv/bin/python docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/verify.py 
+max energy and mass closure 2.5640474632382393e-08 9.71445146547012e-17
+fraction, suspension seconds, resolved drain, terminal melt, liquid after contact, at hour end 0.03187330012651446 872.4362352011572 0.04890786828582259 0.03187330012651446 0.1253627001517047 0.1253627001517047
+regression exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/regression.sh 
+accepted 1337 rejected 7
+bracket-273.149 identical
+full exit=0 tools/dev/heavy cargo nextest run --workspace --profile full --status-level fail 
+────────────
+     Summary [ 775.572s] 2806 tests run: 2806 passed (3 slow), 39 skipped

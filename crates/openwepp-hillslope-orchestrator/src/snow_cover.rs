@@ -64,7 +64,7 @@ pub struct SnowReceiptIdentity {
     pub receipt_id: String,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SnowCoverState {
     fraction: SnowFraction,
     history: SnowMassKgM2,
@@ -171,8 +171,14 @@ pub struct SnowCoverProposal {
     snowfall: SnowMassKgM2,
     f_pre_flux: SnowFraction,
     working_history: SnowMassKgM2,
+    initial_representation: SnowRepresentation,
+    initial_snow: SnowMassKgM2,
 }
 impl SnowCoverProposal {
+    #[must_use]
+    pub(crate) const fn clock(&self) -> &SnowCoverClockIdentity {
+        &self.clock
+    }
     #[must_use]
     pub const fn f_pre_flux(&self) -> SnowFraction {
         self.f_pre_flux
@@ -180,6 +186,18 @@ impl SnowCoverProposal {
     #[must_use]
     pub const fn proposal_id(&self) -> u64 {
         self.proposal_id
+    }
+    #[must_use]
+    pub(crate) const fn initial_representation(&self) -> SnowRepresentation {
+        self.initial_representation
+    }
+    #[must_use]
+    pub(crate) const fn initial_snow(&self) -> SnowMassKgM2 {
+        self.initial_snow
+    }
+    #[must_use]
+    pub(crate) fn matches_live_state(&self, state: &SnowCoverState) -> bool {
+        self.state == *state
     }
 }
 #[derive(Clone, Debug)]
@@ -275,6 +293,8 @@ pub fn begin_cover_clock(
         snowfall: start.snowfall,
         f_pre_flux: f,
         working_history: a,
+        initial_representation: start.representation,
+        initial_snow: start.snow,
     })
 }
 

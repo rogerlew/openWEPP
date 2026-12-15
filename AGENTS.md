@@ -30,9 +30,14 @@
 - If pip is missing, run `.venv/bin/python -m ensurepip --upgrade` before installing packages.
 
 ## Core Directives
+- The owner delegated full openWEPP project authority to Codex as principal.
+  Decide and execute autonomously across packages, including science and
+  engineering choices. Follow [delegated project authority](docs/standards/bounded-agent-execution.md#delegated-project-authority).
+  Preserve explicit owner directions, including non-blocking runtime for
+  the native ecohydrology cutover.
 - `??` means critical analysis only; no implementation.
 - **Owner direction: deployable speed is a prerequisite, not later polish.**
-  A numerically correct model that misses the adopted runtime budget is not an
+  Unless specifically superseded by the owner, a numerically correct model that misses the adopted runtime budget is not an
   acceptable deployable result. Recover existing targets before proposing work;
   never ask the owner to restate recorded targets or silently replace them.
   Keep target, measured/estimated cost, evidence limits and remaining gap at the

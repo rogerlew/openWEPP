@@ -190,11 +190,31 @@ fn live_impact_map_has_no_planner_admission_rows() {
         22,
         "every changed WAT5 science-crate path requires an atomic contract binding"
     );
-    for shared_path in [
-        "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs",
-        "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs",
-        "crates/openwepp-runner/src/hillslope/03_tests.rs",
-        "crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs",
+    let native_authorities = ["SC-NATIVEGROUND-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
+    let runner_authorities = ["SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
+    let entry_authorities = ["SC-NATIVEPARAM-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
+    let plant_free_authorities = ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-PLANT-001"];
+    for (shared_path, expected_contracts) in [
+        (
+            "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs",
+            native_authorities.as_slice(),
+        ),
+        (
+            "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs",
+            native_authorities.as_slice(),
+        ),
+        (
+            "crates/openwepp-runner/src/hillslope/03_tests.rs",
+            runner_authorities.as_slice(),
+        ),
+        (
+            "crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs",
+            entry_authorities.as_slice(),
+        ),
+        (
+            "crates/openwepp-runner/src/hillslope/rme_plant_free.rs",
+            plant_free_authorities.as_slice(),
+        ),
     ] {
         let mut contracts = entries
             .iter()
@@ -207,9 +227,8 @@ fn live_impact_map_has_no_planner_admission_rows() {
             .collect::<Vec<_>>();
         contracts.sort_unstable();
         assert_eq!(
-            contracts,
-            ["SC-OUTPUT-WAT5-001", "SC-PLANT-001"],
-            "shared runtime path must retain both independent authorities: {shared_path}"
+            contracts, expected_contracts,
+            "shared runtime path must retain all independent authorities: {shared_path}"
         );
     }
 

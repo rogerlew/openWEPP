@@ -8,6 +8,8 @@ are prospective. The catalog below is historical evidence. Links to records not
 carried into this baseline point to exact archived main `dfd0926b`; that archive
 does not imply inclusion of local uncommitted evidence.
 
+- [20261212 Qualified native inputs and zero-snow thermal composition](20261212-native-inputs-snow-composition-001/package.md): model-derived RME column and conservative forcing reconstruction, with joined production qualification pending. Runtime is already owner-dispositioned non-blocking.
+
 - [20261210 Retained native-ground default adoption](20261210-native-ground-default-adoption-001/package.md): activation request investigated; retained API default and domain/rollback controls verified, but normal hillslope/watershed coupling and rain/snow receiving authority remain missing. No runtime activation.
 
 - [20261210 Final native solver/controller optimization before adoption](20261210-native-ground-final-optimization-001/package.md): final adaptive experiment: four seven-day accuracy evaluations pass, but completed-day CPU is 2.35–4.33× slower than the unchanged native consumer; retain the prior implementation for adoption, with runtime and integration limits explicit.

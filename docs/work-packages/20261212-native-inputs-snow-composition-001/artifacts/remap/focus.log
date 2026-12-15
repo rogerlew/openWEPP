@@ -1,0 +1,43 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 5f4aff28-c2aa-4816-8d53-c90c54eb2583 with nextest profile: default
+    Starting 37 tests across 19 binaries (1075 tests skipped)
+        PASS [   0.004s] ( 1/37) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.004s] ( 2/37) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::depletion_response_checks_both_limits_and_tile_weight
+        PASS [   0.004s] ( 3/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_malformed_temperature_is_invalid_not_numerical
+        PASS [   0.004s] ( 4/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_rejects_partial_binding_and_orphan_replay_history
+        PASS [   0.004s] ( 5/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_rejects_invalid_canonical_mass_and_cache_without_mutation
+        PASS [   0.005s] ( 6/37) openwepp-hillslope-orchestrator native_ground::melt::tests::snow_melt_optical_values_and_endpoints
+        PASS [   0.006s] ( 7/37) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.004s] ( 8/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_rejects_tampered_capacity_tag_without_mutation
+        PASS [   0.004s] ( 9/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_restores_cursor_replay_and_parameter_identity
+        PASS [   0.004s] (10/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_retains_zero_material_event_id_and_rejects_replay
+        PASS [   0.004s] (11/37) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_cold_and_mixed_are_typed_holds_without_mutation
+        PASS [   0.006s] (12/37) openwepp-hillslope-orchestrator native_ground::tests::checkpoint_round_trip_retains_canonical_litter_mass_tag_and_lineage
+        PASS [   0.007s] (13/37) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_distinguishes_litter_water_from_snow_melt
+        PASS [   0.005s] (14/37) openwepp-hillslope-orchestrator native_ground::tests::unoccupied_ground_checkpoint_remains_compatible
+        PASS [   0.005s] (15/37) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_exhausts_ordered_layers_then_runs_entire_clock
+        PASS [   0.003s] (16/37) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_late_bare_failure_rolls_back_all_owners
+        PASS [   0.006s] (17/37) openwepp-runner hillslope::snowbench_coe_melt::tests::canopy_series_accepts_ordered_finite_unit_interval_rows
+        PASS [   0.004s] (18/37) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_uses_direct_cache_direction_and_preserves_actual_deficit
+        PASS [   0.004s] (19/37) openwepp-runner hillslope::snowbench_coe_melt::tests::canopy_series_rejects_io_header_shape_sequence_and_domain_failures
+        PASS [   0.005s] (20/37) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody
+        PASS [   0.011s] (21/37) openwepp-hillslope-orchestrator native_ground::tests::snow_contact_rejects_invalid_donors_without_consumption
+        PASS [   0.004s] (22/37) openwepp-runner hillslope::snowbench_coe_melt::tests::coe_melt_consumer_fails_closed_on_material_daily_swe_residual
+        PASS [   0.004s] (23/37) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_partition_keeps_exactly_one_covered_kg
+        PASS [   0.005s] (24/37) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_late_bare_failure_rolls_back_all_owners
+        PASS [   0.004s] (25/37) openwepp-runner hillslope::snowbench_coe_melt::tests::forcing_line_accepts_and_converts_complete_physical_row
+        PASS [   0.004s] (26/37) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_rejects_stale_or_inconsistent_packets_atomically
+        PASS [   0.004s] (27/37) openwepp-runner hillslope::snowbench_coe_melt::tests::forcing_line_rejects_column_and_timestamp_failures
+        PASS [   0.005s] (28/37) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_runs_bare_clock_then_commits_sealed_two_volume_snow
+        PASS [   0.003s] (29/37) openwepp-runner hillslope::snowbench_coe_melt::tests::forcing_line_rejects_numeric_and_physical_domain_failures
+        PASS [   0.007s] (30/37) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_reconciles_terminal_and_remaining_time
+        PASS [   0.007s] (31/37) openwepp-hillslope-orchestrator native_ground::tests::snow_exhaustion_rolls_back_every_owner
+        PASS [   0.005s] (32/37) openwepp-runner hillslope::snowbench_coe_melt::tests::noncanonical_new_snow_density_fails_closed_at_consumer_storage_boundary
+        PASS [   0.446s] (33/37) openwepp-runner hillslope::tests::rme_june::rme_june_dry_contact_conserves_the_ten_layer_column
+        PASS [   0.620s] (34/37) openwepp-runner hillslope::tests::rme_june::rme_june_discrete_snow_deposition_preserves_the_bare_prefix
+        PASS [   0.936s] (35/37) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   0.524s] (36/37) openwepp-runner hillslope::tests::rme_june::snow_melt_june_event_and_rollback
+        PASS [   0.980s] (37/37) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+────────────
+     Summary [   1.644s] 37 tests run: 37 passed, 1075 skipped

@@ -57,7 +57,7 @@ verify corrections in this conversation without demanding a fresh reviewer wave.
 Follow docs/standards/bounded-agent-execution.md. Review the completed or blocked
 package's actual evidence, explain what it supports, and recommend a bounded next
 package: objective, scientific/technical basis, acceptance, risks and exclusions.
-Identify decisions requiring owner adoption. Keep the recommendation compact;
+Identify decisions for the project principal. Keep the recommendation compact;
 the orchestrator incorporates adopted direction in package.md. A separate prompt
 or `/tmp` authorization file is optional, not a routine prerequisite.
 
@@ -73,5 +73,5 @@ Use Astra for orchestration, Terra for detailed implementation and Luna for narr
 assistance under the canonical model routes. Do not require repeated external
 authorization for routine in-scope build, feature, fixture or integration fixes.
 
-Close with the specific next decision for the owner. A useful negative finding
+Close with the next decision for the project principal. A useful negative finding
 can end a checkpoint; it does not prove production readiness.

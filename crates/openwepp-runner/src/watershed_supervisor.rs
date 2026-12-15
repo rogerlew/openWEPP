@@ -318,6 +318,22 @@ impl HillslopeJob {
                 self.source_run_file_path.display()
             )
         })?;
+        let source_selected = crate::hillslope::rme_runfile::selected(&self.source_run_file_path);
+        let generated_selected =
+            crate::hillslope::rme_runfile::selected(&self.generated_run_file_path);
+        if source_selected || generated_selected {
+            if !(source_selected
+                && generated_selected
+                && payload == crate::hillslope::rme_runfile::SELECTOR)
+            {
+                return Err("CLIWAT-E-044 invalid RME plant-free selector binding".to_string());
+            }
+            return write_text_file(
+                &self.generated_run_file_path,
+                &payload,
+                "generated hillslope runfile",
+            );
+        }
         let mut document = payload.parse::<Value>().map_err(|error| {
             format!(
                 "CLIWAT-E-044 invalid TOML in hillslope source runfile {}: {error}",

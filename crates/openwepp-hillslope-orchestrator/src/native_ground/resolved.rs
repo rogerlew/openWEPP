@@ -1,0 +1,563 @@
+//! Custody transactions for the resolved June arrival and subsequent collapse.
+
+mod coefficients;
+mod solver;
+
+use super::{
+    AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,
+    NativeGroundDrySnow, NativeGroundError, NativeGroundIdentity, NativeGroundResolvedRequest,
+    NativeGroundRunReport, NativeGroundState, OccupiedSnowStage, SnowContactEquilibrium,
+    SnowCoverMaterialObservation, SnowCoverStartObservation, SnowCoverState, SnowHistoryKind,
+    SnowHistoryReceipt, SnowMassKgM2, SnowRepresentation, begin_cover_clock, complete_cover_clock,
+    energy, mass, snow_litter_contact_equilibrium, validate_pretrial,
+};
+
+/// Separate signed integrated receipts from the selected resolved-volume clock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundResolvedReport {
+    pub warming_s: f64,
+    pub final_ice: AreaMass,
+    pub frost: AreaMass,
+    pub condensation: AreaMass,
+    pub melted: AreaMass,
+    pub drainage: AreaMass,
+    pub snow_sw: AreaEnergy,
+    pub snow_lw: AreaEnergy,
+    pub snow_sensible: AreaEnergy,
+    pub snow_vapor: AreaEnergy,
+    pub litter_sw: AreaEnergy,
+    pub litter_lw: AreaEnergy,
+    pub litter_sensible: AreaEnergy,
+    pub litter_vapor: AreaEnergy,
+    pub litter_condensation: AreaMass,
+    pub litter_evaporation: AreaMass,
+    pub litter_to_snow: AreaEnergy,
+    pub soil_faces: Vec<AreaEnergy>,
+    pub accepted_pairs: usize,
+    pub rejected_pairs: usize,
+    /// Present only for the selected revision-25 two-volume remap.
+    pub remap: Option<NativeGroundRemapReport>,
+}
+
+/// Zero-duration conservative conversion from two resolved volumes to one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundRemapReport {
+    pub elapsed_s: f64,
+    pub upper_mass: AreaMass,
+    pub lower_mass: AreaMass,
+    pub drainage: AreaMass,
+    pub condensation: AreaMass,
+    pub heat: AreaEnergy,
+}
+
+/// The bounded resolved prefix, common-node exhaustion, and bare remainder of
+/// the third selected June clock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundCollapseReport {
+    pub prefix: NativeGroundResolvedReport,
+    pub elapsed_s: f64,
+    pub before_contact: NativeGroundState,
+    pub intermediate: NativeGroundState,
+    pub terminal_mass: AreaMass,
+    pub paired_internal_heat: AreaEnergy,
+    pub bare: NativeGroundRunReport,
+    pub fraction: f64,
+}
+
+#[allow(
+    clippy::float_cmp,
+    reason = "Reproduce the exact sealed arrival and partition."
+)]
+pub(super) fn eligible_material(snow: &NativeGroundDrySnow, fraction: f64) -> bool {
+    let layer = snow.layer();
+    let h0 = snow.receipt().enthalpy().as_j_m2();
+    let s0 = snow.receipt().mass().as_kg_m2();
+    let single = layer.density_kg_m3 == 150.0
+        && layer.mass_swe_m * 1000.0 == s0
+        && layer.thickness_m == s0 / 150.0
+        && snow.lower_mass().is_none()
+        && snow.lower_enthalpy().is_none()
+        && snow.upper_mass().as_kg_m2() == s0
+        && (265.0..273.15).contains(&(273.15 + h0 / (2100.0 * s0)));
+    // Reproduce the same volume fractions as dry_snow_arrival_store.
+    // Subtracting the rounded upper mass from s0 loses a bit in the lower store.
+    let cut = 0.25 * fraction;
+    let split_upper = s0 * (cut / layer.thickness_m);
+    let split_lower = s0 * ((layer.thickness_m - cut) / layer.thickness_m);
+    let split = h0 == 0.
+        && layer.density_kg_m3 == 25.
+        && layer.mass_swe_m * 1000.0 == s0
+        && layer.thickness_m == s0 / 25.
+        && layer.temperature_c == 0.
+        && layer.cold_content_j_m2 == 0.
+        && snow.upper_mass().as_kg_m2() == split_upper
+        && snow.upper_enthalpy().as_j_m2() == 0.
+        && snow
+            .lower_mass()
+            .is_some_and(|m| m.as_kg_m2() == split_lower)
+        && snow.lower_enthalpy().is_some_and(|h| h.as_j_m2() == 0.);
+    s0 == 0.125 && h0.is_finite() && (single || split)
+}
+
+#[allow(
+    clippy::float_cmp,
+    reason = "The prescribed June clock and sealed arrival require exact matches."
+)]
+fn resolved_lineage(
+    owner: &NativeGroundConsumer,
+    cover: &SnowCoverState,
+    snow: &NativeGroundDrySnow,
+    request: &NativeGroundResolvedRequest,
+) -> Result<(), NativeGroundError> {
+    let witness = owner
+        .occupied_snow_event
+        .as_deref()
+        .ok_or(NativeGroundError::Invalid("resolved snow custody"))?;
+    let clock = cover.next_clock();
+    let expected_provider = format!("provider:{}", clock.provider);
+    let expected_area = format!("tile:{}", clock.tile);
+    if !matches!(witness.stage, OccupiedSnowStage::Arrival { eligible: true })
+        || witness.cover != *cover
+        || witness.snow != *snow
+        || request.event_id == 0
+        || request.interval.interval.interval_id == 0
+        || request.event_id == request.interval.interval.interval_id
+        || owner.consumed_interval_ids.contains(&request.event_id)
+        || owner
+            .consumed_interval_ids
+            .contains(&request.interval.interval.interval_id)
+        || request.source.clock != *clock
+        || request.source.receipt_id.trim().is_empty()
+        || request.interval.interval.provider_id != expected_provider
+        || request.interval.interval.area_id != expected_area
+        || request.interval.boundary.provider_id != expected_provider
+        || request.interval.boundary.area_id != expected_area
+        || request.interval.start_time_s != 1800.0
+        || request.interval.duration_s != 1800.0
+        || request.interval.forcing.rain_kg_m2_s != 0.0
+        || request.interval.forcing.ground_snow_kg_m2 != 0.0
+        || request.interval.forcing.terminal_packet
+        || request.interval.boundary.pai != 0.0
+        || !request.interval.boundary.neutral
+        || clock.ordinal != 1
+        || clock.exact_start_seconds != 1800
+        || clock.exact_end_seconds != 3600
+        || cover.fraction().get() != (0.0125_f64).tanh()
+        || cover.site().tile != 1
+        || cover.site().provider != 2
+        || cover.site().sigma_topo_m != 25.0
+        || cover.history().get() == 0.0
+        || cover.prior_drainage().get() != 0.0
+        || snow.event_id() == 0
+        || !eligible_material(snow, cover.fraction().get())
+        || owner.last_end_time_s != Some(1800.0)
+        || owner.binding.as_ref().is_none_or(|binding| {
+            binding.provider_id != expected_provider || binding.area_id != expected_area
+        })
+    {
+        return Err(NativeGroundError::Invalid("resolved snow lineage"));
+    }
+    super::melt::validate_june_melt_forcing(&owner.state, &owner.parameters, &request.interval)?;
+    Ok(())
+}
+
+#[allow(
+    clippy::float_cmp,
+    reason = "Revision 24 binds the selected archive packet exactly."
+)]
+fn collapse_lineage(
+    owner: &NativeGroundConsumer,
+    cover: &SnowCoverState,
+    snow: &NativeGroundDrySnow,
+    request: &NativeGroundResolvedRequest,
+) -> Result<(), NativeGroundError> {
+    let witness = owner
+        .occupied_snow_event
+        .as_deref()
+        .ok_or(NativeGroundError::Invalid("resolved collapse custody"))?;
+    let clock = cover.next_clock();
+    let provider = format!("provider:{}", clock.provider);
+    let area = format!("tile:{}", clock.tile);
+    let b = &request.interval.boundary;
+    let f = &request.interval.forcing;
+    if witness.stage != OccupiedSnowStage::ResolvedClockOne
+        || witness.cover != *cover
+        || witness.snow != *snow
+        || request.event_id == 0
+        || request.interval.interval.interval_id == 0
+        || request.event_id == request.interval.interval.interval_id
+        || owner.consumed_interval_ids.contains(&request.event_id)
+        || owner
+            .consumed_interval_ids
+            .contains(&request.interval.interval.interval_id)
+        || request.source.clock != *clock
+        || request.source.receipt_id.trim().is_empty()
+        || clock.ordinal != 2
+        || clock.exact_start_seconds != 3600
+        || clock.exact_end_seconds != 5400
+        || cover.site().tile != 1
+        || cover.site().provider != 2
+        || cover.site().sigma_topo_m != 25.
+        || cover.prior_drainage().get() <= 0.
+        || snow.event_id() == 0
+        || snow.lower_mass().is_some()
+        || snow.lower_enthalpy().is_some()
+        || snow.upper_enthalpy().as_j_m2() != 0.
+        || ![25., 150.].contains(&snow.layer().density_kg_m3)
+        || snow.layer().temperature_c != 0.
+        || snow.layer().cold_content_j_m2 != 0.
+        || snow.layer().liquid_water_m != 0.
+        || snow.layer().refrozen_liquid_m != 0.
+        || snow.layer().settle_day_count != 1800. / 86_400.
+        || (snow.layer().mass_swe_m * 1000. - snow.upper_mass().as_kg_m2()).abs() > 1e-9
+        || snow.layer().thickness_m != snow.upper_mass().as_kg_m2() / snow.layer().density_kg_m3
+        || owner.last_end_time_s != Some(3600.)
+        || owner
+            .binding
+            .as_ref()
+            .is_none_or(|x| x.provider_id != provider || x.area_id != area)
+        || request.interval.interval.provider_id != provider
+        || request.interval.interval.area_id != area
+        || b.provider_id != provider
+        || b.area_id != area
+        || request.interval.start_time_s != 3600.
+        || request.interval.duration_s != 1800.
+        || f.rain_kg_m2_s != 0.
+        || f.ground_snow_kg_m2 != 0.
+        || f.terminal_packet
+        || b.pai != 0.
+        || !b.neutral
+        || b.canopy_provider_id.is_some()
+        || b.pressure_pa != 82_054.193_75
+        || b.wind_m_s != (-2.300_000_000_000_000_3_f64).hypot(-1.98)
+        || b.reference_height_m != 10.
+        || b.displacement_m != 0.
+        || b.momentum_roughness_m != 0.01
+        || b.ground_roughness_m != 0.01
+        || [b.vis_albedo, b.nir_albedo, b.emissivity] != [0.10, 0.18, 0.96]
+        || f.boundary_temperature.as_kelvin() != 297.8
+        || f.specific_humidity_kg_kg != 0.005_398_735_068_664_551_5
+        || [
+            f.sw_direct_vis_w_m2,
+            f.sw_diffuse_vis_w_m2,
+            f.sw_direct_nir_w_m2,
+            f.sw_diffuse_nir_w_m2,
+            f.lw_down_w_m2,
+        ] != [81.416, 55.016, 118.192, 27.024, 327.4]
+    {
+        return Err(NativeGroundError::Invalid("resolved collapse lineage"));
+    }
+    validate_pretrial(&owner.state, &owner.parameters, b, f)?;
+    Ok(())
+}
+
+fn melting_store(
+    deposit: &NativeGroundDrySnow,
+    final_ice: f64,
+) -> Result<NativeGroundDrySnow, NativeGroundError> {
+    let density = deposit.layer().density_kg_m3;
+    let layer = DirectSnowLayerState::new(
+        final_ice / 1000.0,
+        final_ice / density,
+        density,
+        1800.0 / 86_400.0,
+    )
+    .with_stage3_thermal_liquid_state(0.0, 0.0, 0.0, 0.0);
+    let readback = layer.mass_swe_m * 1000.0;
+    if !density.is_finite()
+        || density <= 0.
+        || !final_ice.is_finite()
+        || final_ice <= 0.0
+        || (readback - final_ice).abs() > 1e-9
+    {
+        return Err(NativeGroundError::Conservation("resolved snow partition"));
+    }
+    let refreshed = NativeGroundDrySnow {
+        event_id: deposit.event_id,
+        source: deposit.source.clone(),
+        receipt: deposit.receipt.clone(),
+        layer,
+        upper_mass: mass(final_ice)?,
+        upper_enthalpy: energy(0.0)?,
+        lower_mass: None,
+        lower_enthalpy: None,
+    };
+    Ok(refreshed)
+}
+
+// Compare the live column endpoints against only external transfers. Snow
+// conduction, resolved drainage and terminal melt are internal to this column.
+fn close_collapse(
+    pre: &NativeGroundState,
+    initial_ice: f64,
+    prefix: &NativeGroundResolvedReport,
+    bare: &NativeGroundRunReport,
+) -> Result<(), NativeGroundError> {
+    let post = &bare.poststate;
+    let r = &bare.receipt;
+    let l = &r.ledger;
+    let mut dh = post.litter.enthalpy.as_j_m2() - pre.litter.enthalpy.as_j_m2();
+    let mut dm = post.litter.total_water.as_kg_m2() - pre.litter.total_water.as_kg_m2();
+    for (after, before) in post.soil.iter().zip(&pre.soil) {
+        dh += after.enthalpy.as_j_m2() - before.enthalpy.as_j_m2();
+        dm += after.total_water.as_kg_m2() - before.total_water.as_kg_m2();
+    }
+    let heat = prefix.snow_sw.as_j_m2()
+        + prefix.snow_lw.as_j_m2()
+        + prefix.snow_sensible.as_j_m2()
+        + prefix.snow_vapor.as_j_m2()
+        + prefix.litter_sw.as_j_m2()
+        + prefix.litter_lw.as_j_m2()
+        + prefix.litter_sensible.as_j_m2()
+        + prefix.litter_vapor.as_j_m2()
+        + r.q_sw
+        + r.q_lw
+        - r.sensible
+        + l.vapor_energy_in
+        - l.vapor_energy_out
+        - l.drain_energy_out;
+    let water =
+        initial_ice + prefix.condensation.as_kg_m2() + prefix.litter_condensation.as_kg_m2()
+            - prefix.litter_evaporation.as_kg_m2()
+            + l.liquid_in
+            - l.liquid_out
+            + l.ice_in
+            - l.ice_out
+            - l.drain_mass_out;
+    if !((dh - heat).abs() <= 1e-6 && (dm - water).abs() <= 1e-9) {
+        return Err(NativeGroundError::Conservation("resolved collapse column"));
+    }
+    Ok(())
+}
+
+fn begin_resolved(
+    cover: &SnowCoverState,
+    deposit: &NativeGroundDrySnow,
+    input: &NativeGroundResolvedRequest,
+) -> Result<super::SnowCoverProposal, NativeGroundError> {
+    begin_cover_clock(
+        cover,
+        SnowCoverStartObservation {
+            representation: SnowRepresentation::ResolvedIceLiquid,
+            snow: SnowMassKgM2::new(
+                deposit.upper_mass().as_kg_m2()
+                    + deposit.lower_mass().map_or(0., AreaMass::as_kg_m2),
+            )
+            .map_err(|_| NativeGroundError::Invalid("resolved snow mass"))?,
+            snowfall: SnowMassKgM2::new(0.0)
+                .map_err(|_| NativeGroundError::Invalid("resolved snow snowfall"))?,
+            snowfall_id: input.source.clone(),
+        },
+        input.event_id,
+    )
+    .map_err(|_| NativeGroundError::Invalid("resolved snow cover"))
+}
+
+fn finish_resolved(
+    proposal: &super::SnowCoverProposal,
+    input: &NativeGroundResolvedRequest,
+    report: &NativeGroundResolvedReport,
+    final_ice: f64,
+) -> Result<super::SnowCoverCandidate, NativeGroundError> {
+    let final_snow = SnowMassKgM2::new(final_ice)
+        .map_err(|_| NativeGroundError::Invalid("resolved snow final mass"))?;
+    let frost = SnowMassKgM2::new(report.frost.as_kg_m2())
+        .map_err(|_| NativeGroundError::Invalid("resolved snow frost"))?;
+    let condensation = SnowMassKgM2::new(report.condensation.as_kg_m2())
+        .map_err(|_| NativeGroundError::Invalid("resolved snow condensation"))?;
+    let drainage = SnowMassKgM2::new(report.drainage.as_kg_m2())
+        .map_err(|_| NativeGroundError::Invalid("resolved snow drainage"))?;
+    complete_cover_clock(
+        proposal,
+        SnowCoverMaterialObservation {
+            proposal_id: input.event_id,
+            end_representation: if final_ice == 0. {
+                SnowRepresentation::Absent
+            } else {
+                SnowRepresentation::ResolvedIceLiquid
+            },
+            end_snow: final_snow,
+            current_drainage: drainage,
+            snowfall_id: input.source.clone(),
+            snowfall: SnowMassKgM2::new(0.0)
+                .map_err(|_| NativeGroundError::Invalid("resolved snow snowfall"))?,
+            history_receipts: vec![
+                SnowHistoryReceipt {
+                    kind: SnowHistoryKind::Frost,
+                    amount: frost,
+                    process_representation: SnowRepresentation::ResolvedIceLiquid,
+                    identity: super::SnowReceiptIdentity {
+                        clock: input.source.clock.clone(),
+                        receipt_id: format!("{}:frost", input.source.receipt_id),
+                    },
+                },
+                SnowHistoryReceipt {
+                    kind: SnowHistoryKind::Condensation,
+                    amount: condensation,
+                    process_representation: SnowRepresentation::ResolvedIceLiquid,
+                    identity: super::SnowReceiptIdentity {
+                        clock: input.source.clock.clone(),
+                        receipt_id: format!("{}:condensation", input.source.receipt_id),
+                    },
+                },
+            ],
+        },
+    )
+    .map_err(|_| NativeGroundError::Invalid("resolved snow cover"))
+}
+
+impl NativeGroundConsumer {
+    /// Advances only the live, sealed revision-20 arrival through its one
+    /// authorized revision-23 or revision-25 resolved clock.
+    #[allow(clippy::float_cmp)]
+    pub fn consume_resolved_snow(
+        &mut self,
+        cover: &mut SnowCoverState,
+        snow: &mut Option<NativeGroundDrySnow>,
+        request: &mut Option<NativeGroundResolvedRequest>,
+    ) -> Result<NativeGroundResolvedReport, NativeGroundError> {
+        let input = request
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("resolved snow donor"))?;
+        let deposit = snow
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("resolved snow custody"))?;
+        resolved_lineage(self, cover, deposit, input)?;
+
+        let proposal = begin_resolved(cover, deposit, input)?;
+        if proposal.f_pre_flux().get() != cover.fraction().get() {
+            return Err(NativeGroundError::Invalid("resolved snow fraction"));
+        }
+
+        let (state, report) =
+            solver::advance(self, &input.interval, deposit, proposal.f_pre_flux().get())?;
+        let final_ice = report.final_ice.as_kg_m2();
+        let completion = finish_resolved(&proposal, input, &report, final_ice)?;
+        let refreshed = melting_store(deposit, final_ice)?;
+        let mut candidate = self.clone();
+        candidate.state = state;
+        candidate.binding = Some(NativeGroundBinding {
+            provider_id: input.interval.interval.provider_id.clone(),
+            area_id: input.interval.interval.area_id.clone(),
+        });
+        candidate.last_end_time_s = Some(3600.0);
+        candidate.last = Some(NativeGroundIdentity {
+            interval_id: input.interval.interval.interval_id,
+            provider_id: input.interval.interval.provider_id.clone(),
+            area_id: input.interval.interval.area_id.clone(),
+        });
+        candidate.consumed_interval_ids.insert(input.event_id);
+        candidate
+            .consumed_interval_ids
+            .insert(input.interval.interval.interval_id);
+        candidate.occupied_snow_event = Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+            cover: completion.state.clone(),
+            snow: refreshed.clone(),
+            stage: OccupiedSnowStage::ResolvedClockOne,
+        }));
+        *self = candidate;
+        *cover = completion.state;
+        *snow = Some(refreshed);
+        *request = None;
+        Ok(report)
+    }
+
+    /// Carry the selected revision-23 survivor through one source-bound
+    /// clock, exhaust it at the common node, then advance the bare remainder.
+    #[allow(
+        clippy::float_cmp,
+        reason = "One atomic cover, thermal contact and remainder transaction."
+    )]
+    pub fn consume_resolved_collapse(
+        &mut self,
+        cover: &mut SnowCoverState,
+        snow: &mut Option<NativeGroundDrySnow>,
+        request: &mut Option<NativeGroundResolvedRequest>,
+    ) -> Result<NativeGroundCollapseReport, NativeGroundError> {
+        let input = request
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("resolved collapse donor"))?;
+        let deposit = snow
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("resolved collapse custody"))?;
+        collapse_lineage(self, cover, deposit, input)?;
+        let proposal = begin_resolved(cover, deposit, input)?;
+        let fraction = proposal.f_pre_flux().get();
+        let (before_contact, prefix, elapsed_s) =
+            solver::collapse(self, &input.interval, deposit, fraction)?;
+        let terminal = prefix.final_ice.as_kg_m2();
+        if !(elapsed_s > 0. && elapsed_s < 1800.) || terminal != fraction {
+            return Err(NativeGroundError::Conservation("resolved collapse prefix"));
+        }
+        if prefix.melted.as_kg_m2() <= 0.
+            || prefix.drainage.as_kg_m2() <= prefix.condensation.as_kg_m2()
+        {
+            return Err(NativeGroundError::Conservation("resolved collapse prefix"));
+        }
+        let pre = &before_contact.litter;
+        let joint_h = pre.enthalpy.as_j_m2();
+        if joint_h >= LF * (pre.liquid.as_kg_m2() + terminal) {
+            self.check_snow_litter_capacity(pre.total_water.as_kg_m2() + terminal, joint_h)?;
+        }
+        let SnowContactEquilibrium::Exhausted {
+            litter_liquid,
+            temperature,
+        } = snow_litter_contact_equilibrium(
+            terminal,
+            pre.total_water.as_kg_m2(),
+            pre.liquid.as_kg_m2(),
+            joint_h,
+            &self.parameters,
+        )?
+        else {
+            return Err(NativeGroundError::Unsupported(
+                "resolved collapse surviving ice",
+            ));
+        };
+        let terminal_mass = mass(terminal)?;
+        let paired_internal_heat = energy(LF * terminal)?;
+        let mut candidate = self.clone();
+        candidate.state = before_contact.clone();
+        let intermediate_litter = candidate.receive_snow_liquid(
+            terminal,
+            paired_internal_heat.as_j_m2(),
+            -paired_internal_heat.as_j_m2(),
+            joint_h,
+            (
+                temperature,
+                litter_liquid,
+                pre.total_water.as_kg_m2() + terminal - litter_liquid,
+            ),
+        )?;
+        let completion = finish_resolved(&proposal, input, &prefix, 0.)?;
+        let mut remainder = input.interval.clone();
+        remainder.start_time_s = 3600. + elapsed_s;
+        remainder.duration_s = 5400. - remainder.start_time_s;
+        candidate.last_end_time_s = Some(remainder.start_time_s);
+        candidate.consumed_interval_ids.insert(input.event_id);
+        candidate.occupied_snow_event = None;
+        let intermediate = NativeGroundState {
+            litter: intermediate_litter.clone(),
+            soil: before_contact.soil.clone(),
+        };
+        let bare = candidate.consume_bare_from_intermediate(intermediate_litter, &remainder)?;
+        if candidate.last_end_time_s != Some(5400.) {
+            return Err(NativeGroundError::Conservation("resolved collapse clock"));
+        }
+        close_collapse(&self.state, deposit.upper_mass().as_kg_m2(), &prefix, &bare)?;
+        *self = candidate;
+        *cover = completion.state;
+        *snow = None;
+        *request = None;
+        Ok(NativeGroundCollapseReport {
+            prefix,
+            elapsed_s,
+            before_contact,
+            intermediate,
+            terminal_mass,
+            paired_internal_heat,
+            bare,
+            fraction,
+        })
+    }
+}

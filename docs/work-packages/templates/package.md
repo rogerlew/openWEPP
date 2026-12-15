@@ -3,14 +3,14 @@
 Status: <in progress / complete / hold>. Source base: <commit or retained identity>.
 
 ## Objective and scope
-<User-authorized outcome, intended surfaces and protected boundaries.>
+<Project objective, principal decisions, intended surfaces and protected boundaries.>
 
 ## Execution envelope
 <Astra orchestrator; starting source and durable source/evidence paths; bounded
 deliverables, assigned implementer, checks and authentic-run allowance.
 Explicit owner time/cycle/failure stops and carried consumption, if any.
-Internal checkpoints/reassessment follow the standard; they do not reset owner
-limits or authorize successor scope. Overall package acceptance remains separate.
+The principal decides successor scope under delegated project authority.
+Internal reassessment preserves owner limits. Overall package acceptance remains separate.
 Record commit/push permissions and actual preservation/publication state.
 See ../AGENTS.md, ../role-orchestration.md and
 ../../standards/bounded-agent-execution.md.>

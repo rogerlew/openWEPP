@@ -84,9 +84,9 @@ use openwepp_input_contract::parsers::soil::{
 use openwepp_input_contract::parsers::wepp_ui::{
     WeppUiParseResult, WeppUiParserOptions, parse_wepp_ui_from_path,
 };
-use openwepp_kernel_contract::{
-    BoundarySymbol, BoundaryValue,
-};
+use openwepp_kernel_contract::BoundarySymbol;
+#[cfg(test)]
+use openwepp_kernel_contract::BoundaryValue;
 use openwepp_legacy_bridge::sidecar::{
     SidecarAdapterRequest, SidecarBinding, SidecarContract, SidecarDiscovery, SidecarId,
     SidecarRequirement, adapt_sidecar_bindings,

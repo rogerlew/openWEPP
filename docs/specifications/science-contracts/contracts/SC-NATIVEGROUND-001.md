@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 8
+contract_version: 25
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 supersedes: []
 superseded_by: []
 ---
@@ -59,6 +59,16 @@ normative authority; no draft companion grants runtime permission.
 | `native_ground_volumetric_heat` | `J m^-3 K^-1`, PositiveFinite | native boundary family; exact fields in Alias Map |
 | `native_ground_conductivity` | `W m^-1 K^-1`, PositiveFinite | native boundary family; exact fields in Alias Map |
 | `native_ground_elapsed_time` | `s`, NonNegativeFinite | native boundary family; exact fields in Alias Map |
+| `native_ground_hourly_hydraulic_view` | `m s^-1`, NonNegativeFinite | hourly hydraulic view effective conductivity; typed `LinearRateMetersPerSecond` boundary |
+| `native_ground_pmet_source_eto` | `mm d^-1`, SignedFinite | signed source ET_o for native PMET hour-24 demand; typed `SignedDailyDepthMillimeters` boundary |
+| `native_ground_pmet_source_coefficients` | `dimensionless`, SignedFinite | signed finite Kcb-adjusted/rawp/management PLTOL source coefficients; typed `FiniteDimensionless` boundary |
+| `native_ground_pmet_source_lai` | `dimensionless`, NonNegativeFinite | nonnegative source LAI for native root demand; typed finite-dimensionless boundary |
+| `native_ground_root_demand_depths` | `m`, NonNegativeFinite | root depth and supplied PT daily-event depth; typed `WaterDepthMeters` boundary |
+| `native_ground_hourly_hydraulic_depths` | `m`, NonNegativeFinite | matric potential, storage capacity, and depression-storage capacity; typed depth boundary |
+| `native_ground_event_time` | `s`, NonNegativeFinite | checked SI accepted-event evidence; exact fields in Alias Map |
+| `native_ground_contact_mass` | `kg m^-2`, NonNegativeFinite | checked SI accepted-event evidence; exact fields in Alias Map |
+| `native_ground_contact_residual` | `kg m^-2`, SignedFinite | checked SI accepted-event evidence; exact fields in Alias Map |
+| `native_ground_contact_rate` | `kg m^-2 s^-1`, PositiveFinite | checked SI accepted-event evidence; exact fields in Alias Map |
 | `native_ground_numerical_cap` | `s`, PositiveFinite | native boundary family; exact fields in Alias Map |
 | `native_ground_numerical_mass` | `kg m^-2`, PositiveFinite | native boundary family; exact fields in Alias Map |
 | `native_ground_numerical_energy` | `J m^-2`, PositiveFinite | native boundary family; exact fields in Alias Map |
@@ -131,7 +141,7 @@ paired receipts.
 Actual, never prescribed-net-heat components are `Q_SW=sum_b[(1-alpha_l,b)SW_l,b]`,
 `Q_LW=epsilon_l(LW_down-sigma*T_l^4)`,
 `H_sens=P/(287.05*T_boundary)*1004.64*g_ground*(T_l-T_boundary)`,
-`sigma=5.670374419e-8 W m^-2 K^-4`. Murphy--Koop/common-air vapor exports
+`sigma=5.6703744191844294e-8 W m^-2 K^-4`. Murphy--Koop/common-air vapor exports
 `E*h_v(T_l)` for `E>=0`, imports `abs(E)*h_v(T_boundary)` otherwise, once.
 
 `k_l=.1+.03W/(1000dz_l)`, `G=(T_l-T_1)/(dz_l/k_l+dz_1/k_1)`. Top interface
@@ -494,6 +504,11 @@ fallback is introduced.
 | `INV-NATIVEGROUND-003` | Snow, terminal, rain, non-neutral/calm, missing canopy provenance, receiverless overflow unsupported. | `NG-E-003` |
 | `INV-NATIVEGROUND-004` | One snow-free step-doubling/CFL algorithm; typed failure on exhaustion/nonconvergence. | `NG-E-004` |
 | `INV-NATIVEGROUND-005` | Independent floor/soil/interface/system reconstruction uses uncancelled operands: `1e-9 kg m^-2+1e-8 sum_abs_mass`; `1e-6 J m^-2+1e-8 sum_abs_energy`; LTE is not closure. | `NG-E-002` |
+| `INV-NATIVEGROUND-012` | Adopted v13 fixes hourly anchors and uses nonmutating plant availability; ingress/`fin`/`resint` cannot be double credited. | `NG-E-013` / runtime admission HOLD |
+| `INV-NATIVEGROUND-013` | Adopted v13 root overlap/PMET/SWU preserves source branches, prior-actual uptake and one actual plant mass/H receiver. | `NG-E-013` / runtime admission HOLD |
+| `INV-NATIVEGROUND-014` | Adopted v13 pore cap is sequential lower-to-upper then top saturation after drainage/lateral; no WB14 rewrite or cap coexecution. | `NG-E-014` / runtime admission HOLD |
+| `INV-NATIVEGROUND-015` | Adopted v13 seals gross edges before caloric admission and atomically restores state/cursors/outputs on rejection. | `NG-E-015` / runtime admission HOLD |
+| `OBL-NATIVEGROUND-P-001` | Adopted v13 implementation requires qualified custody, independent mass/root-H reconstruction and no-duplicate-writer proof. | runtime admission HOLD |
 
 ## Test vectors and gaps
 
@@ -521,19 +536,28 @@ and `NG-E-004` inversion/CFL/adaptive failure. Aliases are
 |---|---|---|---|---|
 | `native_ground_litter_mass` | `native_ground.litter_liquid_kg_m2` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_litter_mass` | `native_ground.litter_ice_kg_m2` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_litter_mass` | `native_ground.litter_total_water_kg_m2` | native API/checkpoint | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_litter_mass` | `native_ground.checkpoint.litter_total_water_kg_m2` | checkpoint | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_litter_mass` | `native_ground.checkpoint.litter_liquid_kg_m2` | checkpoint cache | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_litter_mass` | `native_ground.checkpoint.litter_ice_kg_m2` | checkpoint cache | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_litter_mass` | `native_ground.seed.litter_raw_liquid` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_litter_mass` | `native_ground.seed.litter_raw_ice` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_litter_mass` | `native_ground.mass_temperature_seed.litter_total_water` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_enthalpy` | `native_ground.litter_enthalpy_j_m2` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_enthalpy` | `native_ground.checkpoint.litter_enthalpy_j_m2` | checkpoint | `J m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_enthalpy` | `native_ground.checkpoint.soil_enthalpy_j_m2` | checkpoint | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_enthalpy` | `native_ground.soil_enthalpy_j_m2` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_enthalpy` | `native_ground.seed.litter_enthalpy` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_enthalpy` | `native_ground.seed.soil_enthalpy` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_temperature` | `native_ground.litter_temperature_k` | native API | `K` | SC-NATIVEGROUND-001 |
+| `native_ground_temperature` | `native_ground.checkpoint.litter_temperature_k` | checkpoint | `K` | SC-NATIVEGROUND-001 |
+| `native_ground_temperature` | `native_ground.checkpoint.soil_temperature_k` | checkpoint | `K` | SC-NATIVEGROUND-001 |
 | `native_ground_temperature` | `native_ground.soil_temperature_k` | native API | `K` | SC-NATIVEGROUND-001 |
 | `native_ground_temperature` | `native_ground.forcing.boundary_temperature` | native API | `K` | SC-NATIVEGROUND-001 |
 | `native_ground_temperature` | `native_ground.mass_temperature_seed.litter_temperature` | native API | `K` | SC-NATIVEGROUND-001 |
 | `native_ground_temperature` | `native_ground.mass_temperature_seed.soil_temperature` | native API | `K` | SC-NATIVEGROUND-001 |
 | `native_ground_soil_water` | `native_ground.soil_total_water_kg_m2` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_soil_water` | `native_ground.checkpoint.soil_total_water_kg_m2` | checkpoint | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_soil_water` | `native_ground.seed.soil_total_water` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_soil_water` | `native_ground.mass_temperature_seed.soil_total_water` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_soil_water` | `native_ground.soil_phase.liquid` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
@@ -568,9 +592,29 @@ and `NG-E-004` inversion/CFL/adaptive failure. Aliases are
 | `native_ground_conductivity` | `native_ground.parameters.soil_solid_k_w_m_k` | native API | `W m^-1 K^-1` | SC-NATIVEGROUND-001 |
 | `native_ground_conductivity` | `native_ground.parameters.soil_dry_k_w_m_k` | native API | `W m^-1 K^-1` | SC-NATIVEGROUND-001 |
 | `native_ground_elapsed_time` | `native_ground.request.start_time_s` | native API | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.checkpoint.last_end_time_s` | serialized checkpoint cursor | `s` | SC-NATIVEGROUND-001 |
 | `native_ground_elapsed_time` | `native_ground.request.duration_s` | native API | `s` | SC-NATIVEGROUND-001 |
 | `native_ground_elapsed_time` | `native_ground.trace.dt_s` | native API | `s` | SC-NATIVEGROUND-001 |
 | `native_ground_elapsed_time` | `native_ground.trace.event_time_s` | native API | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.receipt.capacity_contacts.bracket_lower_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.receipt.capacity_contacts.bracket_upper_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.receipt.capacity_contacts.support_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_mass` | `native_ground.receipt.capacity_contacts.certificate_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_mass` | `native_ground.receipt.capacity_contacts.capacity_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_mass` | `native_ground.receipt.capacity_contacts.initial_mass_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_residual` | `native_ground.receipt.capacity_contacts.residual_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_rate` | `native_ground.receipt.capacity_contacts.rate_kg_m2_s` | native accepted trace | `kg m^-2 s^-1` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.trace.capacity_contact.time_s` | native accepted evidence | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.receipt.capacity_contacts.time_s` | native accepted evidence | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.trace.start_time_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.trace.capacity_contact.bracket_lower_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.trace.capacity_contact.bracket_upper_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_event_time` | `native_ground.trace.capacity_contact.support_s` | native accepted trace | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_mass` | `native_ground.trace.capacity_contact.certificate_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_mass` | `native_ground.trace.capacity_contact.capacity_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_mass` | `native_ground.trace.capacity_contact.initial_mass_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_residual` | `native_ground.trace.capacity_contact.residual_kg_m2` | native accepted trace | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_contact_rate` | `native_ground.trace.capacity_contact.rate_kg_m2_s` | native accepted trace | `kg m^-2 s^-1` | SC-NATIVEGROUND-001 |
 | `native_ground_numerical_cap` | `native_ground.profile.proposal_cap_s` | native API | `s` | SC-NATIVEGROUND-001 |
 | `native_ground_numerical_mass` | `native_ground.profile.mass_abs` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_numerical_energy` | `native_ground.profile.energy_abs` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
@@ -590,14 +634,35 @@ and `NG-E-004` inversion/CFL/adaptive failure. Aliases are
 | `native_ground_phase_energy` | `native_ground.receipt.ledger.liquid_energy_out` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_energy` | `native_ground.receipt.ledger.ice_energy_in` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_energy` | `native_ground.receipt.ledger.ice_energy_out` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_phase_energy` | `native_ground.receipt.ledger.rain_energy_in` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_phase_energy` | `native_ground.receipt.ledger.drain_energy_out` | native API | `J m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.ledger.liquid_in` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.ledger.liquid_out` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.ledger.ice_in` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.ledger.ice_out` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.ledger.melt` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.ledger.freeze` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_phase_mass` | `native_ground.receipt.ledger.rain_mass_in` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_phase_mass` | `native_ground.receipt.ledger.drain_mass_out` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.soil_melt` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
 | `native_ground_phase_mass` | `native_ground.receipt.soil_freeze` | native API | `kg m^-2` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.day_identity.start_s` | native API identity | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.day_identity.end_s` | native API identity | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.wb14.identity.start_s` | native API identity | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.wb14.identity.end_s` | native API identity | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.root_demand.identity.start_s` | native API identity | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_elapsed_time` | `native_ground.root_demand.identity.end_s` | native API identity | `s` | SC-NATIVEGROUND-001 |
+| `native_ground_hourly_hydraulic_view` | `native_ground.hourly.hydraulic_view.effective_conductivity` | native Direct hourly packet | `m s^-1` | SC-NATIVEGROUND-001 |
+| `native_ground_pmet_source_eto` | `native_ground.hourly.root_demand.eto_mm_day` | native PMET hour-24 demand | `mm d^-1` | SC-NATIVEGROUND-001 |
+| `native_ground_pmet_source_coefficients` | `native_ground.hourly.root_demand.kcb_adjusted` | native PMET/SWU | dimensionless | SC-NATIVEGROUND-001 |
+| `native_ground_pmet_source_coefficients` | `native_ground.hourly.root_demand.rawp` | native PMET/SWU | dimensionless | SC-NATIVEGROUND-001 |
+| `native_ground_pmet_source_coefficients` | `native_ground.hourly.root_demand.management_pltol` | native PMET/SWU | dimensionless | SC-NATIVEGROUND-001 |
+| `native_ground_pmet_source_lai` | `native_ground.hourly.root_demand.lai` | native PMET/SWU | dimensionless | SC-NATIVEGROUND-001 |
+| `native_ground_root_demand_depths` | `native_ground.hourly.root_demand.root_depth_m` | native PMET/SWU | `m` | SC-NATIVEGROUND-001 |
+| `native_ground_root_demand_depths` | `native_ground.hourly.root_demand.eu_m` | native PMET/SWU | `m` | SC-NATIVEGROUND-001 |
+| `native_ground_hourly_hydraulic_depths` | `native_ground.hourly.hydraulic_view.matric_potential` | native Direct hourly packet | `m` | SC-NATIVEGROUND-001 |
+| `native_ground_hourly_hydraulic_depths` | `native_ground.hourly.hydraulic_view.storage_capacity` | native Direct hourly packet | `m` | SC-NATIVEGROUND-001 |
+| `native_ground_hourly_hydraulic_depths` | `native_ground.hourly.hydraulic_view.depression_storage_capacity` | native Direct hourly packet | `m` | SC-NATIVEGROUND-001 |
 
 ## Constants, unit governance, and calibration
 
@@ -620,7 +685,7 @@ printed equations are normative, not the package prose.
 |---|---|---|
 | Tf, Lf, ci, cw, cpv, Lv(Tf) | K / J kg^-1 / J kg^-1 K^-1; values above | adopted native caloric reference; fixed, distinct from snow calorics |
 | rho_w,rho_i,g,k_water,k_ice | kg m^-3 / m s^-2 / W m^-1 K^-1; values above | Niu–Yang/CLM5 soil equations REF-NG-004; fixed |
-| sigma,R_air,cp_air | 5.670374419e-8 W m^-2 K^-4, 287.05 J kg^-1 K^-1, 1004.64 J kg^-1 K^-1 | Stefan–Boltzmann/ideal moist-boundary approximation as selected; fixed |
+| sigma,R_air,cp_air | 5.6703744191844294e-8 W m^-2 K^-4, 287.05 J kg^-1 K^-1, 1004.64 J kg^-1 K^-1 | Stefan–Boltzmann/ideal moist-boundary approximation as selected; fixed |
 | kappa,.13,.004,1.5e-5 | 1,1,1,m² s^-1 | retained neutral ground conductance REF-NG-003; fixed selection |
 | .12,.1,.03 | m³ m^-3, W m^-1 K^-1, W m^-1 K^-1 | Napoly2017 litter storage/conductivity REF-NG-001; fixed selection |
 | MK coefficients | units implicit in T in K and output Pa | Murphy–Koop2005 liquid/ice equations REF-NG-002; fixed |
@@ -686,13 +751,846 @@ agreement cannot validate material values, ecosystem transferability or fit.
 | 7 closure/interface mismatch | conservation failure | NG-E-002, entire caller batch unchanged |
 | 8 valid snow-free trial | admitted regime | one atomic fine-state commit; next interval consumes it |
 
+## Revision 9: continuous hourly rain capacity and frozen transfer ledger
+
+Status: `APPROVED`; this is canonical scientific authority, not runtime permission.
+It preserves the v8 discrete material-event API and `OPENWEPP_NATIVE_GROUND_V1`
+profile. V8's rain rejection continues outside the named v9 hourly transaction.
+It neither selects C3/ET, snow/terminal material, solid overflow, heave or
+expulsion, nor claims a source within-hour thermal chronology or default activation.
+
+### Draft authority, source anchors, and bounded hydraulic adoption
+
+`REF-NG-009A` is the retained Napoly2017 primary PDF, SHA-256
+`2a8c14d912651457bf9205a4a963b78dd12f1aa7f243bccb025e4b81ce99716d`,
+Appendix A, pp. 1640--1641, equations A2/A3/A11/A12: ground liquid is
+`(1-sigma_v) Pr + Dc` (plus an actual melt receipt), litter capacity is
+`B=rho_w*.12*dz_l`, and the tipping-bucket excess is an integrated mass, not a
+rate to which a second `dt` may be applied. The retained shared `W+I<=B` is the
+already-selected native composition, rather than Napoly's ambiguous ice adjustment.
+`REF-NG-009B` is CTSM `fdfc03a0abec838ec0b66663a6a2f5e619cd2611`, retained as
+`inputs/ctsm-cover/HydrologyNoDrainageMod.F90`, SHA-256
+`f97c0cea7efb032b13221dcbf726b6463b884ae0da5d90bf3a6c54306edb521d`, lines
+439--480 (the density expression for diagnostic liquid-plus-ice volume and
+liquid-potential state).
+It does not supply the native frozen-conductivity law or a drain receiver.
+This contract, not the package approval or a draft companion, defines the
+caloric transport operator below.
+
+The preserved hourly hydraulic law is additionally anchored to baseline
+`/workdir/wepp-forest_260430_baseline` commit
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70`:
+`watbal_hourly.for:471--545` for hourly source/ingress and percolation order,
+and `purk.for:152--188` for the restrictive-bottom conductivity/deep-seepage
+branch. The runtime adoption is SC-WATBAL-001 `HPHYS0321` steps 1, 2, and 5,
+`INV-WATBAL-106`, and `OBL-WATBAL-P-042`: it retains one mutable hourly layer
+vector, current-law `I_GA,h+D_ret,h` ingress, WB18 then final-hour ET/cap/
+drainage/lateral/saturation order, and the existing `ksatadj` precedence. V9
+does not replace Green--Ampt, the fixed WB14 storage capacity, or the source
+percolation equations.
+
+The adopted bounded source view is the existing Direct WB14/hydrology ownership:
+`run_r4k_infiltration_depression_span` computes the 24 WB14 bins, and
+`run_hourly_hydrology_span/current_hourly_ingress` consumes precisely
+`I_GA+D_ret` after verifying the hourly source closure. The v9 transaction must
+therefore generate actual floor drainage and its WB14 producer supply before
+WB14 binning; it must not first freeze a hydraulic edge plan and then retrofit
+thermal drainage. Current source order is R4i liquid input, R4j runon, R4k WB14,
+hourly percolation/ET/subsurface, then saturation/runoff. V9 inserts its native
+hourly candidate at the R4i--R4k producer boundary and commits the native,
+WB14, and later hourly-hydrology candidate together. The receiver is therefore
+not a new physical partition: it appends one lineage-qualified native floor-drain
+amount to the existing WB14 `hourly_additional_supply_m` source vector, which
+WB14 partitions exactly once. Because the current all-day producer calculates
+the Green--Ampt cumulative state and earliest excess/depression allocation over
+the complete ordered segment sequence, the implementation must retain a
+behavior-preserving segmented WB14 receiver state: cumulative GA infiltration,
+source-segment cursor, depression-allocation state, completed hourly bins and
+their lineage. It may not replace that state with an arbitrary per-hour routing
+rule or add raw rain a second time. Whether the existing earliest-allocation
+calculation is causal is established by the retained finite recurrence printed
+below; implementation must preserve it and verify exact/floating equivalence,
+rather than change WB14.
+
+### Draft state, units, aliases, and transaction API
+
+For immutable hourly identity `q=(provider_id,tile_id,area_id,hour_id,start_s,
+end_s=start_s+3600 s)`, the candidate requires the persistent litter and soil
+prestate, parameter provenance, atmospheric thermal forcing, source rain and
+hydraulic receipts, and the actual WB14 producer state. All mass quantities are
+`kg m^-2`, all energy quantities `J m^-2`, rates are respectively `kg m^-2 s^-1`
+and `J m^-2 s^-1`, temperatures are K, clocks are exact seconds, and all fields
+are finite on the same tile-area basis.
+
+| Canonical symbol | Required field / units | Meaning and source lineage |
+|---|---|---|
+| `m_r,H_r,T_r` | rain mass / supplied energy / K | SC-CLIMATE phase/temperature rain receipt plus native-caloric supplied H; `H_r` is authoritative and `T_r` validates it, never substitutes for it |
+| `M_l,W_l,I_l,H_l,B_l` | litter mass, liquid, ice, enthalpy, capacity | persistent native state; `B_l=rho_w*.12*dz_l` and `M_l=W_l+I_l` |
+| `M_i,W_i,I_i,H_i,T_i,Cdry_i` | per-soil-layer state / `J m^-2 K^-1` dry capacity | actual caloric state and immutable parameter provenance |
+| `A_i,O_i,a_i` | incoming, outgoing, net gross masses / `kg m^-2` | hour totals from the source auxiliary view, `a_i=A_i-O_i` |
+| `E^ext_i,E^in_i,E^out_i` | directional energy / `J m^-2` | external supplied H and paired internal liquid-energy ledger |
+| `d_rate,m_d,H_d,receiver_id` | drainage rate `kg m^-2 s^-1`, integrated mass / energy / receiver identity | actual liquid-only receipt: `m_d=d_rate*dt`, appended to WB14 source; WB14 alone derives `I_GA+D_ret` and runoff |
+| `F_GA,D_ret,Q,cursor` | cumulative GA infiltration, depression retention, excess / `m`; ordered source cursor | persistent WB14 segmented-receiver state; preserves the source chronological partition |
+| `M_pool,H_pool,h_pool` | hourly WB14 source-pool mass / energy / `J kg^-1` | lineage-preserving well-mixed caloric ledger alongside the WB14 mass calculation |
+| `lambda,delta_lambda` | dimensionless | numerical progress, not a claim about source subhour timing |
+
+Aliases introduced by this amendment are `native_ground.hourly.rain_receipt`,
+`native_ground.hourly.hydraulic_view`, `native_ground.hourly.gross_edge`,
+`native_ground.hourly.floor_drain_receipt`,
+`direct.wb14.hourly_additional_supply_m`, and
+`direct.wb14.segmented_receiver_state`, and
+`direct.wb14.hourly_caloric_pool`. They are seven unpromoted checked-SI boundary
+fields until implementation registers concrete typed aliases and units. The
+unit-governance gap is explicit: the existing native registry families cover
+mass/energy/time, but these seven runtime aliases do not yet exist and cannot be
+silently represented as unitless `f64` API fields.
+
+Normal Direct input construction currently has no native forcing/parameter state:
+the existing `NativeGroundRunRequest` atmospheric SW4/LW/q/T, geometry/thermal
+parameters, and mass/T or raw-H seeds are campaign-only schema and do not become
+production inputs by implication. A later normal lane schema must explicitly
+carry those existing typed fields, immutable parameter/initial-state provenance,
+and the new supplied `m_r,H_r,T_r` receipt. SC-CLIMATE v24 is adopted only for
+phase/temperature rain production; it does not provide native-caloric `H_r`.
+Missing `H_r`, a mismatch between its declared caloric basis and the native
+reference, or use of air temperature to invent it is `NG-E-001` before mutation.
+The only accepted native-liquid basis is
+`NATIVEGROUND_LIQUID_V1`, `h_l(T)=Lf+cw*(T-Tf)`. Require `m_r=0 => H_r=0` and,
+for `m_r>0`, validate `H_r` against `m_r*h_l(T_r)` using the existing
+receipt validity bound `1e-6 + 1e-8*(abs(H_r)+abs(m_r*h_l(T_r))) J m^-2`;
+credit the supplied `H_r` unchanged.
+An explicitly versioned, independently adopted alternative caloric basis would
+need its conversion at this boundary before any native receipt exists; none is
+admitted by this revision.
+
+### External supplied-H producer allowance
+
+The non-C3 `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001` and
+`#INV-PRECIPCALORIC-003` external producer may prepare a sealed prescribed-rain
+`(phase,mass,H,donor_temperature,provenance)` receipt for a future native
+boundary. This allowance is source preparation only: a receiver credits
+supplied signed `H` once and preserves phase/mass; it does not invoke the
+producer, infer humidity, recompute `H`, add an atmospheric debit, repartition
+precipitation, or authorize Direct/default activation. Only a rain
+`NATIVEGROUND_LIQUID_V1` receipt may enter existing native liquid validation.
+Dry-snow `EXTERNAL_DRY_SNOW_V1` remains outside liquid validation.
+Revision 20 separately admits its discrete end-of-clock material receipt.
+
+The named `begin_native_hourly(q, forcing, state, parameters, wb14_producer)` is
+an immutable proposal constructor. It validates exact cursor and all provenance,
+builds the native hydraulic view, runs the coupled candidate, invokes the real
+transactional segmented WB14 receiver, and yields a single candidate containing
+native state, a rebuilt auxiliary view, WB14 producer/outcome, directed receipts
+and both cursors. `commit_native_hourly(candidate)` is the only mutation.
+Receiver success is not completion unless the final Direct hourly hydrology
+transaction consumes that exact WB14 outcome; no detached packet API completes
+this contract.
+
+### Auxiliary hydraulic view and rain-capacity operator
+
+Do not project temporary thermal ingress excess into the source hydraulic state.
+For its evolving soil auxiliary view at each admitted native state, define `L=W/rho_w`, `Z_mass=I/rho_w`,
+and `Z_pore=I/rho_i`; preserve source residual `R0=theta_r*dz` and thresholds
+`FC0,UL0` by `R=min(L,R0)`, `s=L-R`, `FC=FC0+R0-R`, and `UL=UL0+R0-R`. Its pore
+limit is `phi*dz-Z_pore`. Source frozen-water terms use `Z_mass`, never a
+legacy front. Apply the native ice impedance exactly once as
+`Theta_ice=10^(-6*thetaI/phi)`, `Ksat_native=Theta_ice*Ksat_unfrozen`, to the
+vertical and horizontal auxiliary conductivities only after the ordinary source
+conductivity selection. The source-owned day WB14 producer snapshot retains its
+fixed conductivity, storage-capacity, and matric-potential inputs over all 24
+hours; v9 does not rebuild WB14 conductivity from hourly native state. Before
+that snapshot's one native ice application, WB14 first selects `Ke`: default
+`Ke=ssc`; if `ksatadj=1`, `solwpv=9001` uses its exponential recovery,
+`solwpv>=9002` uses the retained Saxton--Rawls Brooks--Corey relation, and
+`solwpv=9003` then applies its positive `lkeff` floor. The rebuilt top-layer
+source snapshot feeds that unmodified selection, then native ice applies once as
+`Ke_native=Theta_ice*Ke`. This preserves the canonical ordering owned by
+SC-RUNOFFPART's WB14 coupling and SC-INFILE-SOIL `D-SOL-005`; the abbreviated
+forms here do not supersede those authorities. Evolving auxiliary vertical/
+horizontal anisotropy and restrictive-bottom conductivities follow their source
+selection and receive the same single native factor. There is no second
+impedance, altered `ksatadj` branch, or replacement of its domain guards. Any
+thermal pore excess is a no-heave typed failure, never source-state repair.
+
+Let `a` be the complete pre-drain litter mass rate and `b` the complete
+pre-drain litter enthalpy rate, including thermal terms and every signed
+material contribution. On a capacity branch, drainage rate `d_rate>=0` obeys
+`Mdot=a-d_rate` and `Hdot=b-d_rate*h_l(T_l)`. The finite operator is:
+
+| State/guard | Drain and next action |
+|---|---|
+| `M_l<B_l` | `d_rate=0`; localize the first capacity or caloric phase boundary. |
+| `M_l=B_l, a<=0` | `d_rate=0`; inward departure is valid. |
+| `M_l=B_l, a>0, H_l>0` | `d_rate=a`, retain `M_l=B_l`, integrate `Hdot=b-a*h_l(T_l)`, and localize `H_l=0`. |
+| `M_l=B_l, a>0, H_l<0` | `NG-E-003` solid overflow: no liquid bypass. |
+| `M_l=B_l, a>0, H_l=0` | form `j=b-Lf*a`; if `j>=0`, `d_rate=a`, `Hdot=j`; if `j<0`, `NG-E-003` solid overflow. |
+
+The `H_l=0` limit follows by taking equilibrated liquid support
+`W*=b*h/Lf` against excess `a*h`: admissibility is `j>=0`. Compute `j` as
+nonmaterial heat plus every signed material rate times `(h_donor-Lf)`, which
+keeps Tf-rain contribution exactly zero without subtracting large totals. The
+finite trial is first formed as `M*=M_l+a*h` and `H*=H_l+b*h`, then equilibrated
+under the existing caloric inversion. Its finite overflow is
+`D=max(M*-B_l,0)`, `D_l=min(W*,D)`, and `D_i=D-D_l`: liquid is removed first;
+positive `D_i` is the unsupported solid-overflow guard. The branch table is the
+continuous active-capacity limit of this exact finite operator, not a separate
+rain law.
+At an accepted fine stage its drain receipt is `(q, m_d, H_d, receiver_id,
+producer_lineage)`, where `m_d=integral(d_rate dt)` and
+`H_d=integral(d_rate*h_l(T_l(lambda)) dt)` over that same accepted stage. The
+litter debits exactly that `m_d,H_d`; no endpoint temperature shorthand is
+permitted. Stage sums are the hourly receipt and use the existing native
+mass/energy closure tolerances. It appends once to the existing WB14 source
+vector as `m_d/rho_w` metres; WB14 alone partitions infiltration, depression
+retention, and runoff.
+
+### Frozen-transfer finite operator, numerical admission, and closure
+
+After capacity has supplied the actual WB14 producer increment, WB14 computes
+the hour's ordinary outcome. The source hydraulic execution then supplies an
+ordered immutable gross-edge plan for the *same* hour. It is not advanced before
+the capacity/WB14 result. For edge `e`, exact progress is `m_e(lambda)=lambda m_e`.
+For each native soil owner, `M_i(lambda)=M_i0+lambda(A_i-O_i)` exactly, where
+`A_i` and `O_i` include all gross in/out edges. At every stage,
+
+`dH_i/dlambda = E^ext_i + sum_internal_in m_e*h_l(T_donor(lambda)) - sum_out m_e*h_l(T_i(lambda))`.
+
+External energy is its supplied `H`, not reconstructed from a diagnostic
+temperature. An internal edge debits its donor and credits its receiver by the
+same evolving-donor integral. Re-invert actual `M/H` to `W/I/T` at each stage;
+use raw `W_i+delta_lambda*a_i` and raw ice before phase projection, then validate
+finite calorics, liquid availability, pore capacity and no-heave. Gross melt and
+freeze are only the fine-path projected-minus-raw quantities.
+
+Use the existing coarse-full/fine-two-half Euler step-doubling controller, not a
+new solver. At every Euler stage,
+`delta_lambda <= min(1-lambda, 900/3600, min_{O_i>0} Cdry_i/(cw*O_i))`; the last
+term preserves nonnegative diagonal Euler derivative because caloric capacity is
+at least `Cdry_i`. If `O_i>A_i`, require
+`delta_lambda*(O_i-A_i)<=W_i` at that stage, including both fine stages. Gross
+`O_i*delta_lambda<=W_i` is prohibited because a simultaneous incoming edge may
+finance throughflow. Thermal conduction retains its existing CFL separately;
+transport introduces no conduction CFL. LTE retains the practical profile:
+mass absolute `1e-3 kg m^-2`, energy absolute `1 J m^-2`, relative `1e-2`, now
+over every soil `M/W/I/H`, litter, and cumulative directional energy receipt.
+
+A coarse domain excursion requests the existing fine/refinement/localization
+path; it is not physical infeasibility. A true outward physical boundary with no
+admissible continuation is typed `NG-E-003` plan infeasible; exhaustion of the
+existing numerical search is `NG-E-004`. No edge amount may be trimmed, no ice
+exported, no pore space created, and no clamp/fallback introduced. Close each
+directed mass and energy edge, litter, every soil store, system, WB14 source
+closure, and receiver once. Any receiver, phase, closure, or later Direct-hour
+failure restores all candidates and advances neither physical cursor.
+
+For the segmented WB14 receiver, let `x_h>=0` be chronological pre-depression
+excess and `C_0=B_dep` be its fixed depression capacity. Preserve
+`r_h=min(x_h,C_h)`, `C_(h+1)=C_h-r_h`, and `q_h=x_h-r_h`. Induction gives
+`sum_h r_h=min(sum_h x_h,B_dep)` with the same earliest-bin allocation as the
+existing all-day `remove_depth_from_bins_earliest` calculation. Green--Ampt also
+carries its cumulative `F_GA` and fixed `storage_capacity_m`, so identical
+ordered source segments give the same GA result by induction. The native route
+always uses the already-adopted hourly supply basis when a floor receipt exists:
+the native-hydraulic WB14 local-rain hyetograph is empty and the captured ground
+receipt is its one source, while the independent erosivity surface retains the
+raw-rain hyetograph and is not augmented by native ground supply. Alongside that mass source, form the source-hour
+well-mixed caloric pool `M_pool=sum receipt_m`, `H_pool=sum receipt_H`, and
+`h_pool=H_pool/M_pool`; every receipt retains its source lineage. `M_pool=0`
+requires `H_pool=0`. WB14's actual chronological mass partition gives
+`I_GA,D_ret,Q`, and the paired energetic partition is exactly
+`H_IGA=rho_w*I_GA*h_pool`, `H_Dret=rho_w*D_ret*h_pool`, and
+`H_Q=rho_w*Q*h_pool`. Thus
+`H_IGA+H_Dret+H_Q=H_pool`; `E^ext_top=H_IGA+H_Dret` is the actual soil ingress,
+and `H_Q` is the same-hour domain export, not unaccounted heat. The litter debit,
+pool credit, WB14 input, ingress credit and runoff export all close independently
+with the existing native receipt/closure tolerances. Implementation must retain
+an exact-arithmetic induction witness and floating regression against the all-day
+producer; a mismatch is `NG-E-002`, not a new routing law.
+
+### Ordered guards, invariants, and required vectors
+
+| Priority | Guard / result | Postcondition |
+|---|---|---|
+| 1 | missing/mismatched hour, provider/tile/area, duplicate receipt, nonfinite or invalid units/provenance: `NG-E-001` | no candidate or mutation |
+| 2 | snow, terminal packet, solid overflow, no-heave, unreceived drain, or unsupported source branch: `NG-E-003` | no WB14/hydrology mutation |
+| 3 | capacity then thermal/phase operator, before source hydraulic plan; failed coarse refines | no frozen premature source plan |
+| 4 | exhausted numerical/localization/inversion search: `NG-E-004` | atomic rollback |
+| 5 | directed/store/WB14/Direct-hour closure mismatch or late receiver failure: `NG-E-002` | atomic rollback of native and Direct candidates |
+| 6 | only a valid final Direct-hour consumer transaction | commit once; exact physical hour cursor advance |
+
+| ID | Binding | Guard / required vector |
+|---|---|---|
+| `INV-NATIVEGROUND-008` | rain/drainage has one caloric receipt and one actual WB14 receiver | below/exact capacity, warm-rain H, sustained drain, raw-rain duplicate, no receiver and late callback rollback |
+| `INV-NATIVEGROUND-009` | frozen source edges retain gross mass and evolving-donor energy | opposing edges/net-zero mass but nonzero gross H, unequal-T edge, exact debit/credit reconstruction |
+| `INV-NATIVEGROUND-010` | incoming-financed transfer is valid; phase/pore/no-heave failures remain atomic | `M=100,A=O=1` warm analytic witness, varying-M warm, out-only constant-T, tiny-W throughflow, frozen withdrawal, coarse excursion versus true infeasible |
+| `INV-NATIVEGROUND-011` | one source hour has one physical cursor, and numerical lambda is not a source subhour chronology | `delta_lambda<=900/3600`, replay exact gross totals, forcing/hour boundary and late Direct-hour failure rollback |
+
+For common liquid caloric inputs only, the warm witness is
+`T(1)=T_in+(T0-T_in)exp[-cw*m/(Cdry+cw*M)]`; it bounds temperature between
+common-liquid inputs. A donor-temperature diagnostic never replaces actual H.
+Required regression vectors additionally include: (a) `solwpv=9003`,
+`ssc=1e-5`, `sat_frac=1`, `Theta_ice=.01`, and canonical
+`lkeff=1.8 mm h^-1 (=5e-7 m s^-1)`, which selects the floor first and therefore
+gives `Ke_native=1e-7`, not `5e-7`; (b) one drained `kg m^-2` at constant drain
+rate with linearly time-evolving `T_l=273.15..283.15 K`, whose fine-stage integral is
+`354690 J m^-2`, not either endpoint `333600` or `375780`; (c) a `1 kg m^-2`,
+`375780 J m^-2` pool split half to ingress and half to Q, yielding `187890 J m^-2`
+to each, with the `kg m^-2` to m (`/rho_w`) mass conversion and equal energy
+closure; (d) two one-hour wet source segments, each with at least `.036 m`
+source and total fixed storage capacity at least `.072 m`, with `psi=0`,
+`K1=1e-5`, `K2=1e-7`, for which fixed-day K is distinguished from the prohibited
+varying-K result `0.03636 m` against fixed-K reference values `0.072 m` and
+`0.00072 m`; and (e) native
+hydraulic empty-local-rain/captured-ground supply alongside unchanged raw-rain
+erosivity, proving no duplicate rain ingress.
+
+### Draft gaps and promotability
+
+Independent QA and correctness review accepted this v9 authority and its
+source/first-law/operator reconstruction. It is the contract-first prerequisite
+for tests and code. Runtime and default/release acceptance remain HOLD pending concrete runner/day forcing
+and parameter provenance (there are currently no native fields in
+`DirectPublicationDayInput`/`DirectLaneFrame`), typed alias/unit registration,
+contract-derived vectors, exact/floating segmented-WB14 equivalence, real Direct
+hourly integration, and the package's runtime qualification. This introduces no
+unresolved saturated-throughflow physical partition: existing WB14 retains that
+partition after consuming one source supply.
+
+## Revision 10: event-resolved hourly capacity stage
+
+Status: `APPROVED` / `ACTIVE`, 2026-12-10. Primary correctness acceptance is
+recorded at contract SHA-256
+`b3a5681d6fdf7eda2b8753b0ecb013c2440e6982f32570f77972f367787b2451`; final QA
+acceptance, including the counter-scope clarification, is recorded at
+`e25b7d2c63a5ecced183b32b2e64417da77bbe00427696248c2ec4ba69ea4c01`. This is
+a bounded numerical amendment to the
+v9 real-receiver hourly capacity transaction only. It preserves v9's physical
+rain/capacity law, its supplied-enthalpy ownership, its frozen-transfer method,
+and `OPENWEPP_NATIVE_GROUND_V1`'s coarse-full/fine-two-half Euler controller,
+proposal cap, LTE tolerances, 64-consecutive-proposal-rejection limit and 1e-9 s
+controller minimum.
+It does not alter the public v8 rain-free entry, which retains its existing
+rain rejection and behavior. No new physical method, solver family, tolerance,
+fallback, finite bucket, endpoint clamp, or Direct/default authorization is
+introduced.
+
+### Canonical capacity state and cache migration
+
+The hourly litter owner persists canonical `(M_l,H_l,capacity_flag)` across
+accepted stages, hours, day candidates, rollback and restart; `capacity_flag`
+is either `Free` or `CapacityActive`. `W_l,I_l,T_l` are caloric projection
+caches, never the authoritative mass source after migration. A legacy seed maps
+once to `M_l=fl(W_l+I_l)` after validating the legacy caloric state. If its
+represented source mass is exactly `B_l`, initialize `CapacityActive`; otherwise
+initialize `Free`. No epsilon, cache repair, or later reconstruction of `M_l`
+from `W_l+I_l` is allowed.
+
+For each accepted/replayed stage, canonical `(M_l,H_l,capacity_flag)` projects
+to caches by the existing caloric inverse: at `H_l=0`, `W_l=H_l/Lf=0` and
+`I_l=fl(M_l-W_l)`; at `H_l=Lf*M_l`, use the explicit endpoint; cold gives
+`W_l=0,I_l=M_l`; warm gives `W_l=M_l,I_l=0`; mixed equilibrated states use the
+same inverse. The outward cache certificate is
+`|fl(fl(W_l+I_l)-M_l)| <= E_cache`, where
+`gamma_4=up_div(4u,1-4u)` (the dyadic denominator is exact) and
+`E_cache=up_add(up_mul(gamma_4,abs(M_l)),up_mul(4,eta_m))`; `u=2^-53` and
+`eta_m=2^-1074 kg m^-2` under binary64 nearest gradual-underflow arithmetic.
+A certificate failure is NG-E-004, not phase clipping or cache mass repair.
+Existing dry-heat calorics remain unchanged.
+
+### Event-resolved Euler map
+
+This supersedes the earlier literal-unsplit-Euler/localize-before-LTE wording
+only for a received-capacity hit and the `CapacityActive,H_l=0` constrained
+root. All other caloric/phase events, infeasible priorities and outer
+localization retain their prior order; equilibrium remains first at a coincident
+root. It is an explicit numerical-boundary amendment, not an implication of
+v9's physical approval.
+
+Arithmetic is binary64 nearest-ties-even with gradual underflow; FTZ is
+unsupported. For the certificate only, `fl` means one specified binary64
+operation with no reassociation, implicit contraction or FMA. `up_add`,
+`up_mul`, and `up_div` are `next_up(fl(x+y))`, `next_up(fl(x*y))`, and
+`next_up(fl(x/y))`; lower bounds use `next_down` and `max(0,.)` only for a
+known-nonnegative interval lower bound. Fixed associations are binding:
+`S=up_add(up_add(abs(B_l),abs(M_l)),abs(p))` and
+`gamma_8=up_div(8u,1-8u)`; each E term is accumulated left-to-right with the
+corresponding upward operation, and the dyadic gamma denominators are evaluated
+exactly. Centered rain H is multiply-then-subtract, never FMA.
+
+At a `Free` stage, attempt this map only when finite `B_l` and `a` are strictly
+positive and `g0=fl(B_l-M_l)` is strictly positive; a chosen tau must likewise
+be finite, strictly positive and representably advancing. Other inputs retain
+their existing finite/nonnegative/signed domain requirements. Let
+`gL=max(0,next_down(g0))`, `gU=next_up(g0)`,
+`tL=max(0,next_down(fl(gL/a)))`, and `tU=next_up(fl(gU/a))`.
+For proposed support `s`: `tU<s` is an interior physical hit and chooses
+`tau=fl(g0/a)`; `tL>s` is outside; otherwise the endpoint is ambiguous and
+chooses `tau=s`. At a chosen root form `p=fl(tau*a)` and
+`r=fl(fl(B_l-M_l)-p)`, with the outward bound
+
+```text
+E = up_add(up_add(up_mul(gamma_8,S),up_mul(8,eta_m)),
+           up_mul(up_mul(8,abs(a)),eta_t))
+eta_t = 2^-1074 s
+require |r| <= E
+```
+
+Its comparison is outward.
+
+The certificate covers the real residual through rounded canonical mass, gap,
+product and time; it never authorizes a balancing receipt or cache correction.
+Overflow/nonrepresentable progress/certificate failure is a numerical support
+rejection. For an interior hit, integrate every physical operand through tau,
+construct canonical `M_l=B_l`, retain integrated `H_l`, refresh all rates and
+caches, then apply the v9 `CapacityActive` remainder. An internal piece may be
+below 1e-9 s only if it representably advances; the controller proposal minimum
+is unchanged.
+
+When `tL>s`, compute ordinary `Mnew=fl(M_l+fl(s*a))`. If `Mnew<B_l`, remain
+`Free`; if `Mnew==B_l`, preserve computed M unchanged, set `CapacityActive`,
+and retain numerical-boundary-contact evidence `(time, root bracket, r, E,
+operands)` without a physical LitterCapacity identity. If `Mnew>B_l` or the
+endpoint certificate fails, reject numerical support. This is distinct from an
+interior physical entry even if the frozen real root lies far beyond 1e-6 s.
+Only accepted fine paths retain contact evidence; receipts are otherwise the
+ordinary unsplit result and the next piece refreshes from canonical `M_l=B_l`.
+
+Construct canonical `M_l=B_l` at the certified event, retain its integrated
+`H_l`, refresh every flux/cache from that state, then apply the v9
+`CapacityActive` remainder. In `CapacityActive`, mass remains directly `B_l`;
+an inward `a<0` leaves it as `Free` from `B_l`. The existing v9 `H_l>0`,
+`H_l=0` and `H_l<0` drain/solid-overflow branches apply unchanged, including
+the authoritative centered rain energy
+`(H_r-fl(Lf*m_r))/3600` at the freezing limit. Earlier caloric/phase constraints
+retain priority over capacity. No event is committed merely by a coarse result.
+
+For `CapacityActive,H_l>0`, finite negative active enthalpy tendency `c` uses
+`q=-c`, `h0=fl(H_l)`, `hL=max(0,next_down(h0))`, `hU=next_up(h0)`,
+`tL=max(0,next_down(fl(hL/q)))`, and `tU=next_up(fl(hU/q))`; the same
+below/equal/above support membership selects its strictly positive representable
+root. At a chosen root pin `H_l=0` only after
+`|fl(fl(H_l)+fl(t*c))| <= E_H`, where
+`S_H=up_add(abs(H_l),abs(fl(t*c)))` and
+`E_H=up_add(up_add(up_mul(gamma_8,S_H),up_mul(8,eta_energy)),
+up_mul(up_mul(8,abs(c)),eta_t))`; `eta_energy=2^-1074 J m^-2` and the same
+fixed outward associations apply.
+Refresh `j` and then the remainder. Ordinary uncancelled energy closure remains
+mandatory. This H=0 certificate is a numerical extension reviewed with v10,
+not an unreviewed v9 physical-law inference.
+
+Coarse uses this identical event-resolved map over `h`; fine uses it separately
+over two chronological `h/2` supports from the same immutable prestate. There
+is no coarse borrowing, fine replacement, or cross-trajectory event reuse.
+Only complete fine pieces own event identities, receipts, drain ledgers and
+closures; their sums enter existing LTE (including drain mass/energy) and only
+the accepted fine trajectory can commit. Each call
+`Eevent(start, requested_duration)` owns a private `piece_count=0`: coarse h is
+one call, fine first h/2 one call, and fine second h/2 a separate call. Every
+positive-duration Euler piece increments its call's count exactly once,
+including capacity/H0 pieces and active-to-free-to-reentry pieces; a
+zero-duration domain classification neither consumes a piece nor permits a
+nonprogress loop. The 64th piece that completes its requested interval succeeds;
+a required 65th piece is a support rejection. Each retry/localization probe is a
+fresh call with count zero; the outer localizer's existing iteration bound is
+unchanged. There is no global cumulative counter and no coarse/fine sharing.
+Re-evaluate CFL at each internal piece; a chosen piece above fresh CFL, a
+piece-limit/certificate failure, or support failure rejects the whole proposal
+and increments the unchanged 64-consecutive-proposal rejection counter once,
+regardless of the failing map or piece. An accepted fine proposal resets that
+counter; no hidden CFL substep exists. Fine owns physical classification; coarse-only
+infeasibility is scratch rejection, and an earlier phase event cannot be
+suppressed by a later failure. Rejected/localized trials commit no state,
+receipt, identity, cursor, drain, or contact evidence.
+
+Required vectors include: `B=1.2`, `M0=.973`, `a=.00037 kg m^-2 s^-1`,
+duration 3600 s, hit `613.5135135 s`, rain `1.332 kg m^-2`, drain `1.105 kg
+m^-2`, `H_final=Lf*1.2`, and `H_drain=Lf*1.105` under *all-liquid*
+`H0=Lf*.973`, rain `H=Lf*1.332`, all-liquid soil at Tf and zero Q/vapor; one
+calendar entry; roots below/equal/above endpoint; hits in either fine half;
+fresh CFL in coarse/either fine half; active-H0 j-positive/j-negative;
+piece-limit and proposal-rejection limit; legal varying proposals/vapor/T; and
+coarse-only scratch versus true fine boundary. Migration/cache-certificate,
+restart and rollback vectors include phase-cache sum unequal to canonical M and
+must distinguish numerical contact from physical capacity entry. Counter vectors
+must prove owner/reset isolation, 64th-piece completion and 65th-piece rejection.
+These augment, not replace, v9's active-capacity, caloric receipt, closure and
+rollback vectors.
+
+This derived numerical amendment is independently accepted by the named v9 QA
+and correctness reviewers. The acceptance promotes v10 authority only;
+dependent event code and default activation remain unauthorized here.
+
+## Revision 11: variable-mass transport boundary classification
+
+Status: APPROVED / ACTIVE. Independent primary correctness accepted the numerical
+policy at SHA-256 `7acf20790ebd2b2221b4f7aae8f6e3daf1a797af778db90cf2427bc5d0f618d5`;
+independent QA accepted the fully specified witness correction at SHA-256
+`848f0a57737fefeb857520d29772bcf2bfd5d58fbb67fe0eae272e82141d11c6`.
+These are authority reviews, not implementation or default activation acceptance.
+This clarifies the already owner-authorized v9
+hourly transport method. All v9/v10 physical laws, fixed gross edges, practical
+profile, fine-only ownership and atomic rollback remain unchanged. It introduces
+no solver, fallback, normalization, tolerance, or physical-hour subdivision.
+
+### Typed stage outcomes and physical boundary evidence
+
+Transport uses distinct `Complete`, `Support`, `BoundaryLimited`, and `Guard`
+outcomes. A finite candidate raw-liquid/thermal/pore excursion is support or
+boundary evidence, not proof that the whole plan is infeasible. Boundary evidence
+retains the valid chronological prefix, layer, boundary identity and signed
+crossing bracket. Evaluate all available owner arithmetic before returning soft
+support so it cannot hide another owner's nonfinite or invalid arithmetic.
+Inputs/provenance remain NG-E-001; nonfinite arithmetic and failure of an inverse
+inside its admitted bracket remain NG-E-004, and closure failures remain NG-E-002.
+None is erased into generic support. A coarse-only finite excursion is scratch;
+it cannot publish events or establish physical infeasibility.
+
+Fine boundary crossings retain the existing immutable replay/localization
+pattern, with bracket width `1e-6/3600` in lambda (the existing 1e-6 physical-second
+localization width). This width is a time uncertainty, never a state projection.
+Only admitted endpoints can continue; a later failure cannot suppress an earlier
+fine event. A true outward boundary with no admitted continuation is NG-E-003;
+unresolved refinement/localization exhaustion is NG-E-004. Neither minimum
+support nor a failed finite trial proves a physical boundary.
+
+### Changing-mass outward derivatives
+
+Write `a=dM/dlambda`, `b=dH/dlambda`, `h_i=ci*(T-Tf)`,
+`h_l=Lf+cw*(T-Tf)` and `Delta_h=h_l-h_i`. Derivatives below are from the printed
+caloric law, evaluated with the same current state and frozen gross edges:
+
+- All liquid: `H_M=h_l`, `H_T=Cdry+cw*M`, `T'=(b-h_l*a)/H_T`, `W'=a`.
+- Ice-bearing branch: `W_T=W*Tf/[B*T*(Tf-T)]`,
+  `H_M=h_i`, `H_T=Cdry+ci*M+(cw-ci)*W+Delta_h*W_T`,
+  `T'=(b-h_i*a)/H_T`, `W'=W_T*T'`.
+- Pore volume: `V=W/1000+(M-W)/917`,
+  `V'=a/917+(1/1000-1/917)*W'`.
+
+At a caloric kink use the outgoing one-sided branch determined by the same
+physical tendency; no finite-difference slope or epsilon-selected branch is
+admitted. A zero derivative supplies no independent continuation or rejection
+proof. At an admitted lower/upper temperature boundary the outward tests are
+`b-H_min'(M)*a<0` / `b-H_max'(M)*a>0`; `H_M` is taken at that boundary on its
+outgoing branch. At full pore volume `V'>0` is outward; at zero liquid,
+`O>A` is outward. These replace the earlier fixed-soil-mass Hdot-only rule only
+inside the v9 variable-mass transport operator. Every derivative operand must be
+finite, with `H_T>0`; otherwise preserve a hard numerical guard.
+
+Out-only frozen withdrawal can cool soil while melting ice. In particular,
+`T'=-O*Delta_h/H_T<0` and
+`I'=-O*[Cdry+ci*M+(cw-ci)*W]/H_T<0`. Consequently `O_remaining>W_current` is NOT
+a whole-plan infeasibility predicate. The v9 per-Euler-stage net-liquid support
+constraint still applies, including the second fine stage.
+
+### Optional sufficient rejection against the canonical computed domain
+
+For a layer with no incoming edges and no nonmaterial heat during this transport
+operator, any supported remaining withdrawal obeys
+`H_end <= H_current-O_remaining*h_l(250)` and must also obey
+`H_end >= H_min(M_end)`. Here `M_end` is the existing canonical affine final mass
+from the immutable hour origin and gross plan. Negative affine final mass is an
+immediate plan-domain failure. A strict disjoint energy bound is a sufficient
+NG-E-003 canonical-domain rejection. Overlap or equality is inconclusive and
+continues through the unchanged controller; incoming-financed layers bypass it.
+
+This comparison explicitly uses the SAME canonical computed
+`soil_enthalpy_bounds(M_end).lower` as ordinary stage admission. It does not claim
+an enclosure of the exact real-valued transcendental freezing curve. Its directed
+rounding conservatism applies to the withdrawal expression against that computed
+domain. Use binary64 nearest-ties-even, gradual underflow, and no contraction:
+`down(x op y)=next_down(fl(x op y))`, `up(x op y)=next_up(fl(x op y))`.
+The outgoing bound must start from the individual immutable gross edge masses,
+not an ordinarily rounded aggregate. In frozen plan order initialize `OL=0` and
+for each outgoing edge mass `m_e>=0` set `OL=max(0,down(OL+m_e))`. This directed
+sum is a lower bound on the exact sum of the represented source masses. For
+nonnegative remaining progress, let
+`rL=max(0,down(1-lambda))`, `oL=max(0,down(rL*OL))`,
+`dtL=down(250-Tf)`, `hlL=down(Lf+down(cw*dtL))`,
+`withdrawalL=down(oL*hlL)`, and `Hupper=up(H_current-withdrawalL)`.
+Require every input operand, every nearest-rounded `fl` result BEFORE applying
+`next_up`/`next_down`, and every directed intermediate to be finite, including
+each `OL` addition, product and H subtraction; require `hlL>0`. A nonfinite
+nearest-rounded result is a hard NG-E-004 guard even if next_down of positive
+infinity would produce finite MAX. Reject only
+`Hupper < canonical_computed_H_min(M_end)`. There is no epsilon, minimum-step
+inference, or inverse-residual tolerance in this comparison. This is a sufficient
+optional admission predicate, not a replacement trajectory or solver fallback.
+
+### Required discriminating evidence
+
+Retain the v9 vectors and add the following fully specified out-only witness:
+`M0=20 kg m^-2`, `T0=260 K`, `dz=0.2 m`, `phi=0.45`,
+`c_solid=2e6 J m^-3 K^-1`, `psi_sat=0.2 m`, `B=4`, no incoming edges and one
+outgoing edge of `15 kg m^-2`. Initialize `(W0,I0,H0)` by the canonical
+`soil_phase(T0,M0,parameters)` caloric projection (not an independently rounded
+H fixture), with the retained Tf/Lf/ci/cw constants. At `lambda=0`, evaluate the
+printed directed withdrawal expression and canonical affine `M_end=5 kg m^-2`:
+require `Hupper < soil_enthalpy_bounds(M_end).lower`, a gap approximately
+`214983 J m^-2`, and NG-E-003 without state/cursor mutation. Use otherwise
+identical `out=10 kg m^-2` as a feasible ice-bearing control whose outflow exceeds
+initial liquid; the out-only bound must not reject it. Also require equality and
+adjacent representable withdrawal-expression bounds, overflowing finite inputs
+that remain hard NG-E-004 before directed rounding, and multiple outgoing
+edges with adverse ordinary-sum rounding; incoming-financed bypass;
+full-pore outward versus inward departure; caloric-kink outgoing selection in
+both directions and zero/tangent inconclusive behavior; upper-temperature
+variable-mass outward/inward classification; coarse-only excursion versus actual
+fine boundary; nonfinite arithmetic or admitted-bracket inverse failure surviving
+another owner's support rejection; and nonzero fine melt/freeze with separate
+layer, phase and system closure. Directional-energy LTE compares previously
+accepted cumulative receipts plus each candidate's increment, never increments
+alone. Source caloric admission must reject nonfinite expected H and tolerance
+operands before candidate construction.
+
+## Revision 12: transport crossing evidence and sufficient pore-domain rejection
+
+Status: APPROVED / ACTIVE. Independent primary correctness and QA accepted
+the final policy/vector source at SHA-256
+`97762e13117015ef955d292dc63153fd9a9b97c13f3af79e05c63aef7bd94896`.
+This is authority acceptance, not implementation or default activation.
+Static [INFERENCE]: this clarifies the v11
+boundary-evidence obligations and derives a necessary consequence of the v9
+no-heave pore law. It changes no physical transfer, phase law, solver, profile,
+acceptance tolerance, or state. The owner's approved transport development and
+independent-review scope applies; dependent v12 implementation is now admitted
+subject to its separate code, workflow and independent acceptance obligations.
+
+### Interior evidence is not boundary membership
+
+Retain finite candidate excursions with owner/layer, boundary identity, admitted
+stage start, offset within the fine proposal, completed prefix state/integrals,
+and signed endpoint operands. Positive-inside margins are:
+
+- raw liquid: `W_start + delta_lambda*(A-O)` (numerical support only, not an
+  equilibrium-zero event);
+- lower thermal: `H-H_min(M)`;
+- upper thermal: `H_max(M)-H`;
+- full pore: `Vcap-(W/1000+I/917)` after admissible caloric inversion.
+
+A finite violating candidate is evidence, never an admitted state. Complete all
+available owner arithmetic before soft disposition; nonfinite arithmetic and
+admitted-bracket inverse failure retain their hard guards. A failed first fine
+half cannot seed the second. A failed second half retains the completed first
+half and its chronological offset. Keep earlier observed crossing evidence with
+later hard failure without publishing either. Coarse evidence remains scratch.
+Use one checked immutable view of the fixed per-layer incoming/outgoing/net mass
+rates for affine mass, support, derivatives and plan-domain checks; the optional
+energy proof still sums individual outgoing edges in its specified directed order.
+
+For each observed physical key, replay both equal fine halves afresh from the
+same immutable accepted proposal start. Retain the valid left prefix and finite
+violating right residual for that SAME layer/boundary; arbitrary soft failure
+cannot replace a signed right endpoint. Competing earlier crossings must be
+retained and selected chronologically, not by layer iteration order. A complete
+admissible replay can advance the left endpoint. Revalidate keys/signs when the
+support changes because the second-half donor trajectory also changes. Raw-liquid
+support returns to ordinary refinement. At most 64 localization iterations and
+width `1e-6/3600` in lambda retain the existing controller bounds.
+
+That width proves only time uncertainty. An interior-left/violating-right bracket
+alone does not prove an actually admitted boundary or an infeasible physical
+plan. Without sufficient domain evidence, unresolved refinement/localization
+remains NG-E-004. Minimum support, iteration exhaustion or an outward derivative
+evaluated at a substituted boundary state cannot become NG-E-003. No state is
+snapped to a surface. Existing sufficient NG-E-003 cases remain: negative affine
+final mass, v11 strict disjoint energy proof, or an actually admitted boundary
+with the prescribed strictly outward tendency. The final-pore consequence below
+adds a sufficient domain proof, not a continuation or alternative trajectory.
+
+### Thermal membership uses conserved-variable domain endpoints
+
+Exact equality of the stored conserved `H` to the canonical computed
+`soil_enthalpy_bounds(M).lower` or `.upper` establishes membership in that
+computed thermal domain. An approximate inverse-temperature cache need not have
+identical bits to 250 or 320 K. Only after this equality is established, evaluate
+the boundary phase/derivative at the corresponding canonical temperature with
+the same M and frozen plan. Use the outgoing one-sided branch from v11, including
+all-liquid states below Tf. This diagnostic does not overwrite the state's T,
+M, H or phase caches. For a strictly interior H, the same diagnostic establishes
+no boundary membership. Zero/tangent remains inconclusive.
+
+### Necessary final-mass pore-domain proof
+
+From v9's nonnegative phase partition and no-heave law,
+`V = M/1000 + I*(1/917-1/1000) >= M/1000`. Therefore a final mass provably greater
+than the maximum all-liquid pore mass cannot complete the fixed plan in ANY
+phase partition. This uses the canonical computed affine `M_end` already owned
+by the transport method; it makes no exact-real-sum claim about gross edges.
+
+Define `Vcap=fl(phi*dz)` using the same represented geometry as ordinary stage
+admission. With the v11 binary64 nearest/no-contraction and directed conventions,
+compute `M_low=max(0,down(M_end))`, `V_up=up(Vcap)`,
+`C_up=up(fl(1000*V_up))`. Negative final mass is handled by its existing guard
+before this calculation. Require every input, nearest-rounded product BEFORE
+next_up/down, and directed result to be finite; otherwise NG-E-004. The extra
+outward rounding intentionally leaves a conservative overlap region. Reject
+only `M_low>C_up`, with NG-E-003. Equality or overlapping bounds is inconclusive
+and proceeds through the unchanged controller. No state or edge amount is
+trimmed and no failed candidate is committed. This is a sufficient consequence
+of the canonical pore law, not a calibrated tolerance or a general feasibility
+solver.
+
+### Discriminating evidence
+
+Use warm all-liquid M0=89 kg/m2, dz=0.2 m, phi=0.45, T0=280 K, and supplied
+same-temperature ingress1.3 kg/m2: M_end=90.3 exceeds the approximately90 kg/m2
+all-liquid capacity and must reject atomically with NG-E-003. The corresponding
+ingress1.0 final-capacity control must not be rejected by this conservative
+precheck. Exercise adjacent representable bounds, zero/tangent inconclusiveness,
+and nonfinite NEAREST arithmetic before directed rounding. Keep calorically
+valid public-controller cases distinct from direct arithmetic-unit probes.
+
+At production support <=0.25, retain first-half and second-half physical crossing
+prefixes and signed same-key brackets, including competing owners and later hard
+arithmetic. Coarse-only finite excursions cannot publish physical events. A
+strictly interior state with an outward substituted-boundary diagnostic must not
+become NG-E-003. Exact computed thermal endpoint membership must work despite an
+approximate inverse-temperature cache. An unresolved interior bracket returns
+NG-E-004; it is not a waiver of the signed evidence/chronology requirements.
+
+### Reproducible v12 vector definitions
+
+These are synthetic contract controls, not calibration data. Unless overridden,
+every soil layer has dz=0.2 m, phi=0.45, c_solid=2e6 J/m3/K, psi_sat=0.2 m,
+B=4, k_solid=2.5 W/m/K and k_dry=0.2 W/m/K. Litter is dry at Tf with M=H=0,
+depth0.02 m, dry density100 kg/m3 and specific heat1500 J/kg/K. Construct soil
+H and W/I with canonical `soil_phase(T,M)`; retain caloric consistency. External
+liquid mass m at Tin supplies exactly `m*(Lf+cw*(Tin-Tf))`. Use distinct nonempty
+lineage strings and the listed edge order, lambda0, proposal0.25 and equal0.125
+fine halves. Unlisted edges are absent. Masses/rates are kg/m2 per full lambda.
+
+- **Pore proof/equality:** one layer M89,T280, ingress1.3 at280; control changes
+  ingress to1.0. Rejecting bounds are approximately90.29999999999998 versus
+  90.00000000000004; equality control M_low is89.99999999999999. Assert actual
+  directed expressions and strict classification, not printed approximations
+  as a tolerance. Input state remains unchanged on rejection.
+- **Successful thermal-localization family:** M20, constant mass, ordered
+  ingress200 at320 then egress200. Supplied ingress H is
+  `200*(Lf+cw*(320-Tf))+0.2 J/m2`; this small explicit excess is inside the
+  existing caloric receipt allowance (approximately2.12 J/m2) and must be
+  retained. Initialize canonical H at `T=320-delta`, then use its canonical
+  inverse T cache. The hydraulic net rate is0, pore capacity remains satisfied,
+  and `Cdry/(cw*O)` is approximately0.2608, above the0.25 proposal cap.
+  At exact computed H_max membership the outward b is approximately+0.2 J/m2
+  per lambda; there is no state snapping or altered input caloric tolerance.
+- **First-half crossing:** in that family set delta=1e-8 K. Initial upper-thermal
+  margin is positive; the first0.125 Euler candidate has negative margin
+  (approximately -0.0230109021 J/m2). Retain layer0/ThermalUpper and actual
+  positive/negative operands, with no completed first half. Do not seed a second
+  half from the invalid endpoint. Immutable two-half replay localizes contact
+  near lambda0.0147529089; the represented admitted left can attain exact
+  computed H_max, where strict outward membership permits NG-E-003.
+- **Second-half crossing:** set delta=1.5e-7 K. The first0.125 half is admitted
+  with upper margin approximately+0.00483649597 J/m2; the evolved-donor second
+  half has margin approximately -0.0218391754 J/m2. Retain first-half state and
+  directional integrals, second-stage offset0.125, layer0/ThermalUpper and signed
+  operands. Two-half replay localizes contact near lambda0.1568611885.
+- **Competing owners:** two M20 layers in that family, delta0=4e-8 K and
+  delta1=1e-8 K. List all layer0 edges before layer1 edges. Both crossings are
+  observable in the first0.125 half. Layer1 contact near0.0147529089 precedes
+  layer0 contact near0.0541133782 despite later owner index. Retain both keys
+  and select chronological earliest. With the specified binary64 edge-rate
+  association,30 bisections from[0,0.25] suffice to reach the prescribed time
+  width and an admitted-left zero upper margin for these controls. Assert
+  actual bracket width/signs and computed-H membership, not the approximate
+  contact times as a new tolerance.
+- **Nonlinear pore evidence and hard inverse control:** M89.998,T=Tf, ordered
+  ingress1.3 at250 then egress1.3. Its first0.125 Euler candidate has negative
+  pore margin approximately -2.04345e-6 m, with positive initial margin and no
+  final-mass proof. Retain FullPore evidence without treating its candidate as
+  admitted. Canonical replay can encounter hard inverse failure and must retain
+  NG-E-004. In particular, M89.995 with the same plan has first-candidate
+  H=30006464.41125 J/m2: after96 inverse iterations residual~8.18782e-5 exceeds
+  the bound~6.00136e-5 J/m2. This is a hard-inverse regression, not a successful
+  first half or a second-half seed. Neither fixture permits relaxing the
+  inverse guard or claiming successful localization when it cannot execute.
+- **Later hard arithmetic with valid inputs:** three layers. Layer0 is the
+  first-half-crossing fixture; layers1/2 have M20,T280. After layer0's two edges,
+  list internal1->2 mass1e308 and internal2->1 mass1e308. Inputs, initial calorics,
+  A/O sums and affine final masses are finite, with net mass0 in all layers.
+  The later donor-energy products overflow in a direct0.125 Euler arithmetic
+  probe. The isolated layer0 probe yields finite upper-thermal rejection; the combined
+  probe must preserve hard NG-E-004 rather than hide available hard arithmetic
+  behind soft evidence. The public controller may catch this scale earlier in
+  its finite-CFL arithmetic and must likewise fail NG-E-004 atomically. The
+  direct arithmetic probe does not claim an admissible0.125 support for the
+  huge-transfer plan.
+- **Nearest-operation overflow:** for the pore proof use one layer dz1e308,
+  phi0.5,c_solid1e-300, other positive parameters above, M20,T280, ingress1 at280
+  followed by egress1. Vcap/V_up are finite but nearest1000*V_up overflows; return
+  NG-E-004 before next_up. Direct proof arithmetic is distinguished from full
+  state admission, which retains any earlier hard guard. For v11's outgoing
+  directed sum use individual finite edge masses1e308 and1e308: the nearest
+  sum overflows before next_down and remains NG-E-004. This is an arithmetic
+  guard control, not a valid aggregate transfer plan.
+- **Conserved thermal membership:** M20, H=canonical H_min(M), T cache from the
+  canonical cold inverse of that H. Verify state admission and that membership
+  uses H equality even when inverse T is not bit-identical to250. With egress1
+  and no ingress, classify ThermalLower with strict outward tendency. Inspect
+  this membership directly so a sufficient energy precheck cannot mask it.
+  For the nonmember control use M20,T260 and canonical H with the same outflow:
+  a diagnostic at250 is outward, but actual H is interior and cannot establish
+  ThermalLower or NG-E-003 on that basis.
+- **Zero/tangent:** M20,T280, ingress1 at280 then egress1. Represented A-O=0 and
+  equal supplied/donor h give b=0; production derivatives T',W',V' are0 and no
+  strict outward rejection follows. Keep v11's exact freezing-curve kink tests
+  for both outgoing directions separately; this zero control cannot replace
+  them.
+
+The approximate crossing margins are independent arithmetic reconstructions of
+the printed caloric law. Assert canonical signs, identities, prefixes and guards
+with retained operands, and run the public cases as well as explicitly named
+arithmetic probes. No test-only inconsistent caloric state or NaN parameter may
+substitute for the valid-input controls above.
+
+### Plant-free scope (revision 17)
+
+INV-NATIVEGROUND-019 permits the prescribed June unit plot only when
+SC-NATIVEPARAM-001 binds the complete dated record and all source
+messages. No absent management or canopy value can select the exception.
+Preserve the no-crop withdrawal rule and reject any legacy publication.
+
+INV-NATIVEGROUND-020 governs only the separate post-exhaustion receiver in revision 18.
+
+INV-NATIVEGROUND-021 governs the instantaneous dry contact operation in revision 19.
+
+INV-NATIVEGROUND-022 governs the discrete dry arrival in revision 20.
+
+INV-NATIVEGROUND-023 governs only the separate draining melt branch below.
+INV-NATIVEGROUND-024 governs the sealed one-volume continuation below.
+INV-NATIVEGROUND-025 governs its next-clock collapse and exhaustive contact.
+INV-NATIVEGROUND-026 governs the isothermal two-volume remap below.
+
+## Binding Exposure Index
+
+| Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
+|---|---|---|---|---|---|---|
+| `NATIVEGROUND-ARRIVAL` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-022` | `hard-invariant-native-ground-runtime-v1` | Timed dry deposition and occupied-clock exclusion. |
+| `NATIVEGROUND-MELT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/melt.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-023` | `hard-invariant-native-ground-runtime-v1` | Draining isothermal unresolved ice. |
+| `NATIVEGROUND-RESOLVED` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-024, INV-NATIVEGROUND-025, INV-NATIVEGROUND-026` | `hard-invariant-native-ground-runtime-v1` | Dry one-volume continuation of the live June arrival. |
+| `NATIVEGROUND-CONTACT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-021` | `hard-invariant-native-ground-runtime-v1` | Dry clock-start projection and exhaustive contact only. |
+| `NATIVEGROUND-EXHAUSTION` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-020` | `hard-invariant-native-ground-runtime-v1` | Localized snow-free receiver only. |
+| `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
+| `NATIVE-GROUND-HOURLY-V12` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#v12-clarification-under-the-existing-transport-authorization` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved crossing evidence and necessary final-pore consequence; implementation/default acceptance remains open. |
+| `NATIVE-GROUND-HOURLY-V11` | `transport_boundary_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved variable-mass boundary clarification; implementation/default acceptance remain open. |
+| `NATIVE-GROUND-HOURLY-V10` | `capacity_event_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-008, INV-NATIVEGROUND-011` | same v9 QA + correctness reviewers accepted | Approved event-resolved capacity representation; no dependent code/default authorization. |
+| `NATIVE-GROUND-HOURLY-V9` | `20261210-native-ground-default-adoption-001`; `REF-NG-009A/B` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-008, INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved canonical authority; implementation/default activation remain HOLD. |
+| `NATIVE-GROUND-PMET-V13` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#owner-authorized-native-pmet-wetting--frozen-cap-development` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-012, INV-NATIVEGROUND-013, INV-NATIVEGROUND-014, INV-NATIVEGROUND-015, OBL-NATIVEGROUND-P-001` | `dual-review-complete` | Static authority adopted after dual review and disposition. Runtime/default admission separately requires contract-derived tests, A0/A1/A3 applicability, implementation evidence and qualification. |
+| `NATIVEGROUND-EXTERNAL-H-V15` | `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001, #INV-PRECIPCALORIC-003` | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-003` | `none` | Future supplied-H rain receipt only; dry snow remains producer-only; no receiver/runtime/default activation. |
+
 ## Gap register and promotability labels
 
 Thin-snow optics/vapor-history/geometry is `AUTHORITY_MISSING, NON_PROMOTABLE`.
 Full C3/ET, whole-OFE, calibration, release cost and activation are
 `IMPLEMENTATION_MISSING, NON_PROMOTABLE`.
 
-## Binding exposure and change log
+## Historical binding exposure and change log
+
+| Date UTC | Version | Author | Change |
+|---|---|---|---|
+| `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
+| `2026-12-11` | `16` | `Codex` | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
+| `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|
@@ -717,6 +1615,16 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 
 | 2026-12-10 | 8 | Reviewed persistent-consumer soil liquid material events with paired energy, exact cursor/replay ownership and rollback; atmospheric domain/default unchanged. |
 | 2026-12-10 | 7 | Final isolated adaptive Radau optimization: same-method step doubling, predictor and bounded matrix reuse, piecewise caloric admission, EXP-005-only derivative-hull range certification and transactional chronology; adoption handoff, no default activation. |
+| 2026-12-10 | 9 | Approved continuous native hourly rain-capacity and frozen gross-transfer ledger: pinned Napoly/CTSM/legacy/WB14 anchors, supplied caloric rain, exact capacity branches, evolving donor enthalpy, causal segmented WB14 state, and unchanged practical profile; runtime/default activation remains separate. |
+| 2026-12-10 | 10 | Approved event-resolved Euler representation for a v9 real-receiver below-capacity hit, canonical capacity state/cache certificate and same-map coarse/fine closure; dependent event code and default activation remain separate. |
+| 2026-12-10 | 11 | Approved variable-mass transport support/guard separation, outward caloric/pore derivatives and computed-domain out-only energy rejection; unchanged practical solver/profile; code and default acceptance separate. |
+
+| 2026-12-11 | 12 | Approved signed transport crossing evidence, conserved-H thermal membership and a conservative necessary final-pore proof with reproducible vectors; implementation/default acceptance remains separate. |
+| 2026-12-11 | 13 | Adopted native PMET availability, pore-volume cap, explicit source SWU/native conservation composition and scoped legacy applicability after independent correctness/QA review; runtime/default qualification remains open. |
+| 2026-12-11 | 14 | Added bounded native Direct daily receipt inventory, exact phase/directional/gross-credit and accepted-step-energy custody, atomic lane commit/next-day seed with unchanged qualified anchors, sealed `Ws` handoff, and private typed publication dispatch; no new physics or public-output authority. |
+| 2026-12-11 | 15 | External supplied-H preparation only. |
+| 2026-12-11 | 16 | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
+| 2026-12-13 | 17 | Added the guarded plant-free RME June diagnostic without public activation. |
 
 ## Amendment record
 
@@ -1840,3 +2748,963 @@ independent complete-day/prefix physical limits and all original hard guards.
 | `INV-NATIVEGROUND-RADAU-ADAPT-001` | EXP-002 tableau/order derivation above; accept fine-only doubled Radau with universal undivided indication, unchanged physics and physical limits. | Typed numerical rejection; independent reference qualification |
 | `INV-NATIVEGROUND-RADAU-ADAPT-002` | Printed caloric laws and conservation; piecewise admissible state, own-phase receipts and reconstructed gross variation preserve separate mass/energy balances. | Domain/closure/event-localization failures; receiverless-capacity failure |
 | `INV-NATIVEGROUND-RADAU-ADAPT-003` | Exact-one owner transaction and ADR-0044; bounded work, coherent reuse, complete rollback and one canonical solver. | Typed work/replay/identity errors; rollback and source-call-path tests |
+
+## Revision 13: native PMET hydraulic availability and pore-volume cap (ADOPTED AUTHORITY)
+
+**Lifecycle.** Adopted as static canonical authority following independent
+correctness and QA acceptance and finding disposition in the active package.
+This bounded v13 amendment preserves v9--v12 transport authority. Contract-derived
+controls, A0/A1/A3 applicability, implementation evidence and qualification remain
+required for runtime/default admission; scientific adoption does not establish
+production reachability or default activation. Evidence mode is `Static`.
+
+### Scoped regime selection and cross-contract supersession
+
+This section is the sole applicability authority for the selected native route.
+It applies only after a qualified native Direct boundary selects v13 and all
+named custody/receipt guards pass. It does not amend, promote, or replace the
+following inherited rules outside that selected route:
+
+| Existing authority | v13 relation |
+|---|---|
+| `SC-EVAP-001#INV-EVAP-015,017,020,021,022,026` | Retain their source demand, layer/receipt, branch, and legacy-regime obligations. In v13, native availability replaces only their legacy floor/`fin`/`wfevp` and SWU-storage composition; the old and native writers must not coexecute. |
+| `SC-WATBAL-001#INV-WATBAL-037,038,039,049,050,061,106` | Retain compatible hourly ordering, final flux/receipt custody, PMET branch evidence and WB14/WB19 requirements. v13 owns only the inserted anchored availability/cap and root edge; it is not a new WB14, WB18, or WB19 method. |
+| `SC-PERC-001#INV-PERC-018` | The native pore-volume cascade is not a substituted `UL/frzw` cap and never satisfies or relaxes PERC018. In the selected v13 regime, executing PERC018's legacy redistribution cap as an additional cap is a typed duplicate-cap failure; PERC018 remains binding in its legacy regime. |
+| `SC-SUBHYD-001#INV-SUBHYD-023` | Retain `Drainage -> LateralTransfer -> SaturationReturn` and actual receipt requirements. v13 runs its top-saturation edge at that tail without altering WB19 mechanics or adding another saturation writer. |
+
+This explicit scoped supersession is new native composition, `[INFERENCE][Static]`,
+not an assertion that legacy rules or current implementations are source-equivalent.
+Missing selected-regime identity, any simultaneous native/legacy floor, cap, root,
+or aggregate writer, or any unqualified receipt is a typed failure and blocks
+promotion.
+
+### Scope, provenance, and symbols
+
+This new native composition retains the selected atmospheric PT/PMET equations,
+coefficients, source `SWU` algorithm, source `K` selection, WB14 suction/storage
+law, and frozen-water empirical impedance. It is not baseline-equivalence: the
+native availability and pore-volume cap are an `[INFERENCE][Static]` composition
+from the physical pore-volume invariant and the retained source interfaces.
+`references/50201000` chapter 5 and pinned baseline
+`dac3c950d8b16cc73774bf5ce2e7e11f80baac70` (`evappm.for:181-297,365,407`,
+`swu.for:122-191`, `watbal_hourly.for:286,471-590`) are the source anchors.
+FAO-56 chapter 8 (`https://www.fao.org/4/X0490E/x0490e0e.htm`) supplies the
+root-domain `TAW`/`RAW`/`Ks` form only; its coefficient clipping is explicitly
+not imported.
+
+| Symbol | Units | Definition / owner |
+|---|---|---|
+| `W_i,I_i` | `kg m^-2` | post-thermal liquid and ice native area-mass state; numeric `/1000` and `/917` projections use liquid-water and ice density respectively |
+| `d_i,phi_i` | `m,1` | layer thickness and porosity |
+| `L0_i,Zmass_i,Zpore_i,Ra_i,s_i,FCa_i,ULa_i` | `m` | `W_i/1000`, `I_i/1000`, `I_i/917`, `min(L0_i,R0_i)`, scratch liquid, `FC0_i+R0_i-Ra_i`, `UL0_i+R0_i-Ra_i` |
+| `R0_i,FC0_i,UL0_i` | `m` | residual, field-capacity and upper-limit references; qualified initialization has `UL0=(phi-thetdr)d`, `FC0=(thetaFC-thetdr)d` |
+| `L*_i,Rplant_i,Aplant_i` | `m` | provisional total liquid `Ra+s`; plant view `min(L*,R0)` and `max(0,L*-R0)`; deliberately distinct from v9--v12 gross-mass `a_i` |
+| `f_i,Ks` | `1` | root-overlap fraction and water-stress coefficient |
+| `r` | `m` | effective root depth |
+| `Ar,TAW,RAW` | `mm` | root-domain actual availability, total available water, and readily available water |
+| `Etp,E,UP_i,U_i,Ep` | `m` daily-event depth | PMET/PT potential, SWU demand/uptake, and final transpiration; conversion to area mass occurs only at a plant edge |
+| `C_i,x_i,Qsat_i` | `m,m,m` | physical liquid cap `phi*d-I/917`, lower-to-upper cascade excess, top saturation return |
+| `Ws` | `1` | final stress ratio |
+
+Alias requirements: `W/I/thetdr/thetaFC/phi/d/ul/fc/rtd/pltol/LAI/Kcbadj/rawp/ET_o`
+retain their source meanings; any Rust boundary must map the above canonical
+symbols with the same stated units. `I/917` is an ice-volume conversion and
+`I/1000` remains the source empirical frozen-water depth; neither aliases the
+other. PMET pressure/elevation remains the source atmospheric input, never a
+native relative-pressure alias. Missing typed boundary wrappers/registry rows are
+an implementation HOLD, not permission for raw conversion literals.
+
+### `NativePmetHydraulicAvailability`
+
+After thermal/floor-drain work in an hour, anchor once: `L0=W/1000`,
+`Zmass=I/1000`, `Zpore=I/917`, `Ra=min(L0,R0)`, `s=L0-Ra`,
+`FCa=FC0+R0-Ra`, and `ULa=UL0+R0-Ra`. `Ra,I,FCa,ULa` remain fixed through the
+ordinary source hydraulic plan; percolation/drainage must not rebase them.
+Only scratch `s` evolves, and every hydraulic predictor reads `L*=Ra+s`.
+The plant view is nonmutating: `Rplant=min(L*,R0)`,
+`Aplant=max(0,L*-R0)`; the next
+actual view exists only after an accepted caloric state.
+
+For a qualified positive root, `r=min(rtd,zN)`. `z_i` is layer `i`'s lower
+interface and the rooted set is layers with `z_(i-1)<r`; set
+`g_i=min(z_i,r)` there and `f_i=max(0,g_i-z_(i-1))/d_i` (zero otherwise).
+At hour 24 after ingress/percolation, `Ar=1000 sum(f_i*Aplant_i)`,
+`TAW=1000 sum(f_i*FC0_i)`,
+`Kcbcon=Kcbadj*(1-exp(-.45*LAI))`,
+`p_adj=rawp+.04*(5-Kcbadj*ET_o)`, and `RAW=p_adj*TAW`.
+`Ks=1` if `TAW-RAW<=0` or `TAW-Ar<=RAW`; otherwise
+`Ks=Ar/(TAW-RAW)`. Pinned `evappm.for:280-297` sets `kcbadj` only when
+`LAI>0 && rtd>0`; otherwise `kcbadj=0`, `Kcbcon=0`, and `Etp=E=0`.
+In that qualified PMET branch, `Etp=max(0,.001*ET_o*Ks*Kcbcon)` and `E=Etp`.
+When PT is selected, retain `Etp=Eu*min(LAI/3,1)` in its existing LAI domain
+and set `E=Etp`; its potential may remain positive at `rtd=0`, but root extraction is zero,
+`Ep=0`, and the printed `Ws` threshold applies. Neither branch substitutes the
+other. No new `rawp` clipping/tuning is admitted.
+
+This supersedes, only in this selected native route, the additive `fin` use at
+`evappm:365` and the `wfevp+lastfraction` overwrite at `evappm:407`. Line 365
+does **not** overwrite a root accumulator; line 407 does, creating the boundary
+discontinuity. Do not add daily ingress,
+`fin`, `resint`, `wfevp`, `TEW`, `REW`, `etkr`, or legacy floor-`Es` to this
+availability calculation: ingress is already in `L*` and prior losses are
+already removed. Existing legacy rules remain binding in their regimes.
+
+### `NativePoreVolumeCap`, SWU, and chronology
+
+After demand, cap liquid by `C_i=phi_i*d_i-I_i/917` without a rain/runon/thaw
+switch. Traverse `i=N..2`: `x=max(0,L*_i-C_i)`, debit `s_i` by `x`, credit
+`s_(i-1)` by `x`, and record that actual directed liquid edge sequentially.
+Postthermal admission requires `C>=L0>=Ra`, so `C-Ra>=0`; no residual export or
+negative scratch store is permitted. After drainage/lateral, run the existing top
+saturation stage: `Qsat=max(0,L*_1-C_1)`, debit and record its actual runoff edge.
+It is not WB14 ingress again. Scratch may exceed cap before this cascade only;
+that predictor is not an admitted physical state. A thermal pore violation is a
+typed no-heave failure, never repair authority.
+
+At hour 24 retain source `swu.for:139-179`: with
+`B_i=E*(1-exp(-3.065*g_i/r))/.953346` and prior **actual**
+`Xprev=sum(U_previous)`, `UP_i=B_i-Xprev`. The existing prior-potential helper
+discrepancy is retained under `INV-EVAP-013/017` as an implementation obligation,
+not asserted source-equivalent. Preserve source-normalized `pltol`; with
+`ULplant=phi*d-Rplant`, use the source management branch only when
+`itype(nowcrp)>0`: normalize `pltol` with the source `.25` fallback and clamp
+`[.1,.4]`, then use `Aplant/(pltol*ULplant)` below its positive threshold and
+1 otherwise. At a threshold `<=0`, factor is 1 and division never occurs. For no crop,
+factor is 1. The adopted native positive-root branch
+governs `rtd<=0`: no root withdrawal, rather than the differing legacy root-zero
+fallback; this is an owner-authorized `[INFERENCE][Static]` boundary choice, not
+baseline equivalence. Invalid constitutive inputs fail closed separately. Then
+`U=min(UP*factor,Aplant,E-Xprev)`, debit `U<=Aplant<=s`, and set `Ep=sum(U)`;
+`Ws=1` when `Etp<=1e-12`, otherwise `Ws=Ep/Etp`. Tiny `U<1e-10` omission leaves
+storage unchanged. Retaining positive root-store remainder and the
+`E-Xprev` remaining-demand cap are owner-authorized native conservation
+`[INFERENCE][Static]` deviations from `swu.for:177`, not source equivalence and
+not `INV-EVAP-029` authority. The rounded cap `1.000000165874` changes no
+coefficient. PMET `f_i` does not add a
+fractional SWU availability cap: source whole-layer availability remains.
+
+The native route owns floor vapor/condensation. It must not execute legacy
+`Es/Er`, residue cleanup, PMET condensation return, stage-memory floor
+withdrawals/frost writers, or aggregate repair. A plant edge exports mass
+`1000U` and paired `H=integral h_liquid(T_i(lambda)) dm` on the approved
+transport plan to an identical external plant credit. It makes no leaf-latent
+soil debit or canopy-energy-closure claim. Actual WB14 ingress is once only:
+`I_GA+Dret` with its paired H; raw rain/litter-held/runoff are not added again.
+Runon/subsurface inflow requires actual qualified receipts with area/topology.
+
+The required hour order is thermal/floor-drain; segmented WB14; source
+ingress/percolation using the anchored view; hour-24 PMET plant demand; native
+cap; drainage/lateral/top saturation; hour-24 SWU; seal all gross edges including
+root export; then approved v9/v11/v12 caloric transport. The predictor is
+provisional source auxiliary state, not post-transport phase. Phase inadmission
+rolls back the same plan: it cannot recompute demand, trim edges, or invoke a
+new solver.
+
+### Native Direct daily custody, inventory, and private publication
+
+For an admitted 24-hour native Direct candidate, completed hourly receipts are
+the only daily inventory source. Retain initial/final litter and each soil-layer
+`M [kg m^-2]`, `W [kg m^-2]`, `I [kg m^-2]`, `H [J m^-2]`; supplied rain and
+floor-drain/WB14 ingress/retention/runoff `M/H`; and every gross edge.  Vapor
+and condensation retain mass and energy separately by liquid/ice phase and
+in/out direction.  Every internal layer transfer retains a paired donor debit
+and receiver credit; every external plant export retains its matching explicit
+plant `M/H` credit; and gross melt/freeze remain separate `W/I` closure operands.
+Vapor/condensation stay separate from `Es`, `Er`, and PMET storage-return
+aliases. Supplied `NATIVEGROUND_LIQUID_V1` M/H is copied unchanged and never
+rederived from air temperature.
+
+`Q_SW`, incoming-positive `Q_LW`, sensible, and conductive terms are rates
+`[W m^-2]`, not daily energy operands. The day audit retains their exact accepted-
+step quadrature `J m^-2` from the native receipt, including paired owner/receiver
+conductive faces. It must not sum endpoint or hourly flux samples to fabricate
+energy.
+
+An independent daily reconstruction applies existing `INV-NATIVEGROUND-005`
+uncancelled mass/energy tolerances to retained pre/post inventory and receipts.
+It exposes sealed PMET `Ep`/`Ws` without recomputation. The audit is read-only,
+never a second state writer. Before replacing a Direct lane, validate identity,
+inventory, closure and sealed final `Ws`; then atomically transfer the owner,
+retain the qualified prior `R0`/`FC0` (and `UL0` where stored/consumed) unchanged
+for next-day admission, and replace the existing lane
+`plant_water_stress` with sealed `Ws`. The native branch executes no legacy ET
+shadow/floor/`Es`/`Er` writer. Failure leaves owner, inventory, publication and
+cursors unchanged. The next candidate begins from the exact final retained
+litter/layer `M/W/I/H` and same owner/cursor, with no legacy reprojection, and
+consumes lane-owned `Ws` through the established plant-growth chronology.
+
+Existing publication dispatch selects a closed native/legacy record before the
+legacy row constructor and ET-shadow/frost closure. A native record contains
+only the validated structured audit and is rejected before legacy callbacks
+while public qualification is held: no fabricated legacy evaporation/water-
+balance fields. Legacy records retain their path unchanged. This does not amend
+five-minute WAT5, activate draft WATBAL/C3, restart, or normal input authority.
+
+**Thaw/freeze discriminator.** With no external hydraulic addition, thawing
+`dm>=0` changes liquid by `+dm/1000 m` and the cap by `+dm/917 m`; therefore
+`(L*-C)'-(L*-C)=dm*(1/1000-1/917)<=0`. It cannot create cap excess from an
+initially admitted state, so no native wetness switch or upward-flow rule is
+needed. The required vector starts at `L*<=C`, thaws a positive `dm`, and proves
+the nonincreasing excess algebraically and in the represented calculation.
+Freezing can reduce pore capacity; a resulting pore violation remains the
+thermal no-heave typed failure and is not cap-repair permission.
+
+### Invariants, guards, evidence, and gaps
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-012` | Frozen hourly anchors and nonmutating plant availability are fixed through ordinary hydraulic planning; no double ingress/`fin`/`resint` credit. | source anchors above `[DIRECT][Static]`; composition `[INFERENCE][Static]` | typed failure for nonfinite/negative auxiliary stores or invalid qualified initialization; no commit |
+| `INV-NATIVEGROUND-013` | Root overlap, PMET demand, prior-actual SWU recurrence and no-crop factor retain their pinned source branches. Positive-root eligibility composition, positive remainder, and `E-Xprev` cap are explicit owner-authorized native deviations with exactly one plant mass/H receiver. | `evappm:181-297,280-297,390-428,458`; `swu:122-191` `[DIRECT][Static]`; FAO Ch.8 URL above `[DIRECT][Static]`; deviations `[INFERENCE][Static]` | typed branch/domain/receiver/closure failure; no legacy duplicate writer |
+| `INV-NATIVEGROUND-014` | Ice-volume pore cap cascades lower-to-upper sequentially, then top saturation after drainage/lateral; it neither changes WB14 nor source frozen impedance. | physical pore invariant `[INFERENCE][Static]`; source order `[DIRECT][Static]` | typed nonfinite, cap, no-heave, or directed-edge closure failure |
+| `INV-NATIVEGROUND-015` | One immutable hourly plan seals gross hydraulic/root edges before caloric admission; rejection restores state, cursor and outputs. | v9--v12 transaction authority `[DIRECT][Static]` | typed stale/conflicting custody, grid, caloric-plan or rollback failure |
+| `INV-NATIVEGROUND-016` | Native Direct daily inventory is receipt-derived, preserves separate phase/direction, gross paired/internal/external credits, gross melt/freeze, supplied `M/H`, and accepted-step integrated energy; it independently closes before atomic lane commit, retains qualified prior `R0/FC0/UL0` unchanged, and carries sealed `Ws` to the lane stress surface. | v13 receipts/transport and `REF-NG-005` `[DIRECT][Static]` | typed inventory/closure/identity/stress failure; no lane/cursor mutation |
+| `INV-NATIVEGROUND-017` | Typed native publication dispatch occurs before legacy row/ET-shadow closure; native audit is private/read-only and cannot fabricate legacy fields or reach legacy callbacks while guarded. | v13 exclusive writer authority `[DIRECT][Static]` | typed native-publication rejection; no legacy coexecution |
+| `INV-NATIVEGROUND-018` | Except under INV-NATIVEGROUND-019, before the immutable hourly PMET/WB14 packet is consumed, native Direct executes the selected shared plant biological result after callback assembly using sealed prior biological state and `Ws`; its post-growth root depth and LAI must exactly agree with the immutable packet witness. The packet supplies native PMET demand only and is not rewritten from a preview. Native no-transfer material admission is limited to authenticated actual decomposition prestate/result/day/management provenance with explicit zero applicable incoming tissues, no event/pending-litter mutation, unchanged native litter geometry/dry capacity, and existing operator diagnostics proving exact unrounded zero gross transfer; rounded unchanged pools/factors, absent external-litter status, and net biomass are insufficient, and a positive occupied-pool source factor is rejected. Commit carries biological state, sealed `Ws`, native owner, cursor and hour-24 final state together; any late hourly or commit failure restores its candidate while preserving earlier committed lanes. | INV-PLANT-004,007,017,042,043; v13 receipt custody `[DIRECT][Static]` | typed provenance/witness/gross-transfer/identity failure; no hourly work or partial lane commit |
+| `INV-NATIVEGROUND-019` | Only for the authenticated one-lane, first and sole June day under INV-PLANT-044 and INV-NATIVEPARAM-010, the empty biological identity replaces shared growth and no-transfer proof. Require closed assembly from immutable sources, no unrelated overrides, unchanged dry material and the actual positive PT potential Eu. Root depth and LAI are zero, so Etp=Eu·min(LAI/3,1)=0, all uptake and actual Ep=0, the no-crop availability factor=1 and Ws=1. Keep the separate neutral hydraulic coca=1. Retain normal hourly PT/WB14 and thermal custody. Preserve INV-016/017, all material ledgers and rejection rollback. No continuation. | INV-PLANT-044, INV-NATIVEGROUND-013 [INFERENCE][Static] | reject conflict or unbound record before hourly consumption, retain publication guard |
+| `OBL-NATIVEGROUND-P-001` | Actual boundary implementation must retain forcing/parameter/crop/root/residue snapshots, demand branch/coefficient row, receipts, grid identity, independent mass/root-H reconstruction, and no-duplicate-writer proof. | unit/BEI governance `[INFERENCE][Static]` | runtime/default HOLD until vectors, A0/A1/A3 applicability and implementation evidence exist; not a precondition to static authority adoption |
+
+Reject nonfinite operands/intermediates, invalid `d/phi/R0/FC0/UL0`, invalid root
+geometry, missing/stale/conflicting custody, unqualified receipts, mismatched grid,
+negative auxiliary stores, and caloric plan/receiver closure failure. Preserve
+fixed WB14 suctions and native vapor-pressure bounds. Existing profile cap 900 s,
+mass LTE `1e-3 kg m^-2`, energy LTE `1 J m^-2`, and relative LTE `1e-2` remain
+unchanged. Cost is estimated O(24N) hourly gauge/cap plus O(N) daily demand/SWU; extra transport
+edges may add adaptive cost. No new performance claim: recorded targets are
+500/750/1500/2500 us per completed OFE-day and ET 250 us; prior 5.57--66.42 ms/day
+component measurements exceed targets and are not whole-model evidence.
+
+Required contract-derived vectors include: equal ingress/export yielding equal
+final predictor and `Ar`; runoff-only/no availability and ingress-once; `R0=.010,
+L0=.005` with `.003` ingress giving `Aplant=0`, `.007` giving `Aplant=.002`; root continuity
+and uniform refinement (`d=.1,.2;R0=.01,.02;L=.02,.04;FC0=.02,.04;r=.2` gives
+`Ar=20 mm,TAW=40 mm`); interface and outside-root-water controls; equal M with
+different W/I; `d=.2,phi=.45,I=18.34 kg m^-2` giving `C=.070 m` and a `.075 m`
+scratch excess `.005 m`; cascade/top return; compensating/noncompensating SWU,
+partial roots, zero demand, tiny uptake and retained remainder; hour-24 drainage
+before SWU, no earlier root edge, immutable phase failure and late-day full
+rollback; independent mass/root-H reconstruction; and no legacy duplicate writer
+or IRS-proof minting. Normal qualified forcing/parameters, snow transition,
+actual Direct join/restart, full hillslope and watershed remain open qualification
+gaps; this draft does not close unrelated legacy/C3 gaps.
+
+Growth/carry vectors additionally require: a genuine initial-provider receipt
+admits the pinned initial `Ws=1` while a generic constructor value does not; two
+connected committed days execute nonzero selected growth with `REG=min(Ws,TS)`
+from the sealed prior `Ws` and seed the third-day biological state; a callback
+attempt to replace prior stress/state fails; root-depth or LAI witness mismatch
+fails before hourly execution without rewriting the packet; a late hour failure
+rolls back biology, `Ws`, owner and cursor while preserving already committed
+lanes; and a no-transfer candidate rejects each missing/dirty provenance,
+pending/event, nonzero applicable incoming tissue, positive occupied-pool source
+factor without exact gross-zero diagnostics, or nonzero gross senescence/loss.
+
+V14 controls independently reconstruct phase/directional vapor/condensation,
+gross melt/freeze, paired internal and plant external credits, and accepted-step
+integrated signed incoming `Q_LW`; prove real commit→seed carries exact final
+litter/layer `M/W/I/H`, same owner/cursor, unchanged qualified `R0/FC0/UL0`, and
+sealed `Ws` to the existing consumer; prove malformed final closure rolls back
+owner, cursor and publication; and prove native dispatch does not execute legacy
+row or ET-shadow closure.
+
+`artifacts/pmet-native-design-witnesses.json` is a static arithmetic witness,
+not model, empirical, or independent-acceptance evidence. Its required exact
+controls are: `C=.070 m`; three-layer pre-cap `L=(.065,.068,.082) m` produces
+deep-to-mid `.012 m`, mid-to-top `.010 m`, top `Qsat=.005 m`, and final
+`(.070,.070,.070) m`; thaw pore-margin change per kg is `83/917000 m`; the root
+control reconstructs `Ar=20 mm, TAW=40 mm`; and SWU `E=.005` with a dry upper
+half-root and nonbinding wet lower layer produces source-actual compensated
+`.005` rather than the current noncompensating `.00088814114914`, with
+`Bfull=.005000000829` exercising the retained remaining-demand cap. These are
+implementation test obligations, not changed coefficients.
+
+## Revision 16: native actual biological growth and carry (CONTRACT AUTHORITY)
+
+This amendment adds custody and test obligations only. It neither changes a
+plant/decomposition/PMET equation nor admits normal inputs, snow, restart,
+public/default activation, a new solver, or a scientific fallback.
+
+
+## Revision 17: closed plant-free RME diagnostic
+
+Require the eight source extrema and dated scenario controls in
+SC-NATIVEPARAM-001. Exercise wrong sources, nonzero tissues and root
+conflicts, prior-frame preservation, zero plant uptake, actual rain,
+energy and inventory reconciliation before the publication guard.
+The exception is confined to the closed runner. The general biological
+join, native publication and default activation remain open.
+
+
+## Revision 18. Receiving ground at an interior exhaustion event
+
+This separate entry applies only after the snow owner has localized
+exhaustion and frozen its pre-event ledger and the corresponding ground
+state. The caller owns that localization and the new bare forcing.
+It supplies the live cover proposal, ending observation and a single
+terminal receipt for the same tile and provider. Require positive
+pre-flux cover, absent end representation and zero remaining snow.
+Complete the existing SC-SNOWCOVER-001 clock once, retaining its drainage
+and history rules. Require distinct event and remainder identities,
+consistent support and owner, and an unused receipt. Require the live
+ground cursor at the event time, bound to provider:<provider> and
+tile:<tile> using the cover clock's unsigned decimal identifiers. An
+unbound seed cannot establish a pre-event ledger. A real snow owner
+must supply this cursor before any production use.
+
+Bound this first receiver to unresolved ice at clock start. Exclude
+new snowfall, other history inputs and drainage before the transfer.
+Retain the start observation on the proposal. Reconcile its tile mass
+against terminal liquid plus explicitly ledgered prior sublimation.
+The donor must reproduce its stored starting mass by exact addition
+of those two binary quantities. Reject unrepresentable splits.
+Other pre-event mass paths are unsupported. The snow owner retains
+the sublimation energy debit. Never replay that debit in the receiver.
+The terminal identity is scoped by the original clock and proposal ID.
+Derive its lineage by appending `:terminal:<proposal ID>` to the
+snowfall receipt identifier, including on a zero-snowfall clock.
+The receipt type fixes tile area, liquid phase and the melting-point
+snow caloric law. Other phases, bases or laws require separate admission.
+
+For terminal liquid at freezing on tile area, validate the donor relation
+H = L_f m under SC-SNOWENERGY-001. Credit supplied H exactly once.
+With M in kg m^-2 and H and Q in J m^-2, the intermediate litter owns
+M' = M + m and H' = H_litter + H + Q_unallocated. Keep signed energy
+operands separate even when m = 0. Use the existing native inverse,
+capacity domain and material closure tests. Reject unsupported solid
+return or excess capacity. Do not route excess by clipping. Apply the
+ordinary dry, plant-free bare boundary from event time to the original
+clock end with no repeated precipitation or pre-event fluxes. Commit
+donor removal, cover, ground and replay state together after success.
+
+### Hard invariants
+
+| ID | Requirement | Authority | Failure |
+|---|---|---|---|
+| `INV-NATIVEGROUND-020` | Independently reconstruct intermediate and final mass and energy, including positive Q without liquid. Reject stale clock, foreign owner, invalid caloric receipt, overflow, replay and late failure without changing any owner. | INV-SNOWENERGY-035, INV-SNOWENERGY-036, INV-SNOWENERGY-037, INV-LANDSURFACEENERGY-046 [DIRECT][Static] | Typed native ground rejection with full rollback. |
+
+Ordinary terminal flags, positive-snow requests and publication remain
+guarded. This receiver grants no pre-event solver, restart schema change,
+production snow activation or waiver of P-006 or P-010.
+
+
+## Revision 19. Dry snow and litter contact at the clock boundary
+
+[DIRECT][Static] CTSM fdfc03a0abec838ec0b66663a6a2f5e619cd2611
+`SoilTemperatureMod.F90` lines 789–790, 1296–1311 and 1335–1365
+combine heat capacities and melt snow first. [INFERENCE][Static]
+Use the persistent native litter as the receiving floor, retaining
+its water labels. This operation is the instantaneous equilibrium
+on initial contact or collapse to unresolved dry ice. No external
+energy or mass enters during the projection. It does not integrate
+a snow-covered time interval or change the continuous-snow holds.
+
+Bind the input inventory to the next SC-SNOWCOVER-001 clock by
+tile, provider, time and source identity. Require positive initial
+cover, no new snowfall, no prior application of this event and a
+nonzero proposal ID. A fresh ground owner can start on the initial
+clock at zero only. Otherwise require its exact cursor and binding.
+Use the existing cover begin operation once and its sealed fraction f.
+At clock begin select the start observation from S and previous
+cover. Use ResolvedIceLiquid for S above the previous covered mass
+threshold, otherwise UnresolvedIce. The prior drainage update can
+change cover. Classify contact on the sealed new fraction only.
+For a resolved dry start the deposition layers already own the
+extensive ice and cold content across both thermal volumes. Collapse
+by summing the original strata once, regardless of the previous
+0.25 m active cut. No interpolation of volume temperatures is needed
+or permitted. There is no positive-time exchange in the old volumes.
+If the new fraction still requires a resolved state, reject without
+changing any stratum. Retain the original ordered
+DirectSnowLayerState strata on the horizontal tile basis. Each index
+identifies one stratum under the clock and source. Do not import a
+Stage 3 shadow trajectory, albedo, CoE state or a detached liquid store.
+
+For each stratum convert mass_swe_m with the named SWE to area mass
+conversion in INV-SNOWENERGY-027. Require represented mass above
+1e-9 kg m^-2, positive finite thickness and density at most 917 kg m^-3,
+consistent mass and geometry, finite nonnegative age, no liquid and a
+refrozen subset within ice. Require temperature from 250 K to melting.
+Use actual signed H_s = -sum(cold_content_j_m2) in J m^-2. Check
+each stratum in the producer's arithmetic direction. With m the
+converted layer mass, require thickness_m = m/density_kg_m3 and
+temperature_c = -cold_content_j_m2/(m × 2100) exactly, following
+SnowDensityLayerWorkState::depth_m and
+stage3_temperature_from_cold_content_values on the represented branch.
+Direct stores both caches as quotients. Multiplication back to an
+exact numerator is not generally representable. Require nonnegative
+finite deficit, nonpositive temperature and exactly zero deficit at
+zero offset. Reject inconsistent caches without rewriting them.
+Do not synthesize a missing deficit from temperature. The cover
+transformation divides extensive tile densities by f to obtain
+covered densities, preserving tile totals. Only S ≤ f times 1 kg m^-2
+is unresolved, where S is total tile ice. Reject unresolved positive
+mass at zero cover, invalid strata or unrepresentable stores.
+
+Let B be current litter total water, W its liquid, in kg m^-2, and
+H = H_litter + H_s. Use the existing dry litter heat capacity Cd
+in J m^-2 K^-1, latent heat Lf = 333600 J kg^-1, and temperature
+offset dT from 273.15 K. For negative H, all water is ice and
+dT = H/(Cd + 2100 S + 2106 B). For 0 ≤ H ≤ Lf (S+B), dT = 0 and
+total liquid is H/Lf. For higher H, all water is liquid and
+dT = (H - Lf (S+B))/(Cd + 4218 (S+B)). Allocate any increase
+in liquid to melting snow first, then litter ice. Cooling freezes
+litter liquid first. Preserve both owner masses and independently
+reconstruct signed heat with the respective ice capacities. Reject
+unsupported reverse solid transfers or capacity excess.
+
+For the complete melt branch require enough energy for all initial
+litter liquid and the full snow mass, H ≥ Lf (W+S). Compare energies
+before dividing. If snow survives, no bare interval is available.
+Return typed unsupported without committing a partial projection.
+For exhaustion the terminal material credit is Lf S. Paired internal
+heat from litter to snow is Lf S - H_s. Debit it exactly once and
+credit the melt once, so intermediate litter owns B+S and H. Keep
+this internal transfer separate from external unallocated heat,
+which is zero here. Preserve the existing material closure bounds.
+There is no elapsed time before this event. Reuse the revision 18
+bare receiver and its ordinary forcing checks over the full 1800 s
+from the exact clock start. The public interior event entry retains
+its strict interior cursor requirement. Commit donor removal, end
+cover, replay identities and ground together only on success.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-021` | Dry equilibrium conserves actual signed donor heat and snow-first mass labels. Test several strata, cold/plateau/warm boundaries, capacity, zero cover, foreign/replayed events, unsupported surviving ice and late rollback. | INV-SNOWENERGY-020/026/027/035–037, INV-SNOWCOVER-001/005, INV-NATIVEGROUND-020 [INFERENCE][Static] | Typed domain, unsupported or closure error without mutation. |
+
+No new optical law, precipitation adapter, C3 path, publication,
+default activation or new tolerance is admitted. P-006 and P-010
+remain in force for positive-duration snow.
+
+
+## Revision 20. Discrete right-endpoint dry snow arrival
+
+[DIRECT][Static] Adopt the SC-SNOWENERGY-001 revision 14 discrete
+solid balance and INV-SNOWENERGY-020/026/027 thermal geometry for
+a single new dry stratum. Use SC-PRECIPCALORIC-001 revision 3 and
+INV-SNOWCOVER-001 through 005. [INFERENCE][Static] Assign a genuine
+point event to the clock ending at its timestamp. A distributed
+source, an accumulation or an earlier arrival cannot use this entry.
+
+Start with the live cover at zero fraction and history, no ground snow
+material, no rain or canopy and the same dry bare request and clock
+checks as revision 19. The bare interval is exactly 1800 s, ending at
+the event. Require distinct nonzero unused interval and event IDs.
+The arrival source is a SnowReceiptIdentity with the identical cover
+clock and a nonblank receipt ID. Require an immutable positive-mass
+EXTERNAL_HP_CALORIC_V1 DrySnow / EXTERNAL_DRY_SNOW_V1 receipt whose
+source_identity equals that ID. The exact support string is
+`tile:<tile>:provider:<provider>:clock:<ordinal>:end:<exact_end_seconds>:event:<event_id>:kg_m2_tile`
+using unsigned decimal integers. This tags the original event and tile
+area. Reject aliases, wet material, duplicates or missing provenance.
+Do not call the precipitation solver from the receiver.
+
+Use supplied m in kg m^-2 and H in J m^-2 without recomputation.
+Require finite m > 1e-9 kg m^-2, H/m in [2100(250-273.15),0] J kg^-1,
+and explicit finite density in (0,917] kg m^-3. Initialize one
+DirectSnowLayerState on tile area with SWE m/1000 m, thickness
+z = m/density m, cold content -H, temperature_c = H/(2100 m),
+zero liquid, refrozen subset and age. Require lossless SWE readback
+through the named conversion and positive finite geometry. Preserve
+the sealed donor for provenance. Its diagnostic temperature is not
+the receiving ice temperature. Never normalize the source temperature.
+
+Begin cover once with Absent, S=0 and the sealed P=m. Its fraction
+f=tanh(0.1m) must be positive. It controls the new geometry only.
+No snow energy, vapor, conduction or melt acts before the timestamp.
+The new covered mass m/f exceeds 1 kg m^-2. Retain one ordered
+depositional layer. For its resolved thermal partition cut at
+tile volume 0.25f m. If z exceeds this cut, lower mass is
+m times (z-0.25f)/z. Keep two volumes when lower mass is at least
+f times 1 kg m^-2, including equality. Otherwise use one whole
+volume. Split actual signed H by the same geometric fraction and
+retain the complementary upper mass and H. Require positive finite
+retained mass and geometry and separate mass and heat closure within
+the existing 1e-9 kg m^-2 and 1e-6 J m^-2 absolute guards. These
+volumes describe the same material, never additional stores.
+
+Complete cover as ResolvedIceLiquid with end mass m, no in-clock
+history additions or drainage. Validate the entire candidate before
+the existing transactional bare advance. Only after that succeeds
+commit cover, the new material, the event ID and removal of the
+arrival packet, leaving no fallible work after ground commit. The
+caller owns ground, cover and material together. The ordinary bare
+advance must never be used to advance an occupied snow clock.
+There is no positive-time snow solver, integrated-rate conversion,
+C3, restart expansion, default activation or publication exception.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-022` | Check the preceding bare trajectory against an independent no-arrival run, reconstruct one and two volume mass and signed energy, and exercise timing, donor, replay, geometry and late rollback guards. | INV-SNOWENERGY-038, INV-SNOWCOVER-005, INV-PRECIPCALORIC-003 [INFERENCE][Static] | Typed rejection preserves all owners. |
+
+## Revision 21. Enforce occupied-clock exclusion
+
+[DIRECT][Static] Enforce INV-NATIVEGROUND-022 on subsequent calls.
+On successful deposition the consumer must retain the nonzero deposit
+event identity with its cursor. This records an outstanding obligation
+to the external material and cover owners. It carries no second mass
+or energy. Cloning must preserve the obligation. Empty external slots,
+replacement packets, changed IDs or cover cannot clear it.
+
+Before further bare advance (including nonempty batch and Direct
+hourly), material event, deposition, contact, interior exhaustion or
+ground-only checkpoint serialization, reject an occupied consumer
+with a typed unsupported error. Preserve all inputs and owners.
+An empty batch remains a no-op. Immutable reads remain available.
+No current transition has authority to retire this obligation. Only
+a future joint transition that consumes the matching snow and cover
+can do so. Never infer absence from caller omission or advance a
+clock by rejecting its snow. New bare owners and restored existing
+ground-only checkpoints have no deposit. Do not change the checkpoint
+schema or claim support for restoring snow. Prove post-deposit
+rejection, clone custody, rollback and bare checkpoint compatibility.
+
+The obligation belongs to the trajectory that committed deposition
+and its subsequent clones. An independent clone or checkpoint made
+before the event represents the earlier history. Restoring that history
+for rollback does not continue the occupied trajectory.
+
+## Revision 22. Draining isothermal unresolved ice
+
+[INFERENCE][Static] Select the common snow/litter node in the
+positive-power, ice-only, free-draining melting regime below.
+This approved contract alone resolves the continuous selection in
+OBL-LANDSURFACEENERGY-P-006 and OBL-SNOWENERGY-P-010 for this subset.
+Neither companion draft grants runtime permission. All other exclusions remain.
+This is a modeled forcing and material prescription, default off.
+The production bare and native snow branches share the same binary64
+Stefan-Boltzmann constant 5.6703744191844294e-8 W m^-2 K^-4, nearest
+to 2 pi^5 k^4/(15 h^3 c^2) using exact SI constants. This supersedes 5.670374419e-8 for all native
+bare and prefix stages, including equilibrium fixtures. Leave separate
+historical radiation branches unchanged. No adjustment of incident flux.
+
+### Support and chronology
+
+Use a separate explicit June 30 UTC first half-hour entry with a
+move-only request, ground consumer and actual cover. Require pristine
+ground cursor, start zero, ordinal zero, 1800 s, same nonzero distinct
+event and bare interval ID rules, provider/area, clock, receipt and
+pretrial checks as revisions 19 and 21. Require a nonblank source,
+no canopy, precipitation, terminal flag, prior drainage or occupied
+deposition. The only snow input is a single dry unresolved store with
+finite tile ice 0 < S <= 0.001 kg m^-2, zero deficit and liquid,
+at Tf=273.15 K and fixed effective ice radius 100 micrometres.
+This explicit initial inventory is independent of the June snow-free
+job. Begin cover exactly once as UnresolvedIce, P=0, with matching
+source and event identity. Require pre and working fraction f=0.4.
+Require initial dry or wholly liquid free litter at Tf with exact
+H_l=Lf B for total water B. Other regimes fail closed. Require the exact June provider parameters and ten initial soil
+states reconstructed for 20240630T00Z analysis SHA256
+1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1.
+Use the runner test's numeric aliases provider 2 and tile 1, site
+sigma_topo_m=25, no canopy identity. Match the first row of forcing
+SHA256 780b2ab912b1c76eb578e7aa8406dab5167a6b069164cdc21d30b5c5df13cc0c
+exactly, including 298.90000000000003 K, q=0.005375398786315919,
+82034.73125000001 Pa, wind hypot(−1.7,−2.49) m s^-1, height 10 m,
+zero displacement and momentum and ground roughness 0.01 m.
+These checks bind model values, without asserting observed snow. Require no ice formation in soil
+during this branch (temperatures at least Tf). Apply the normal
+bare solver to any admissible post-event state.
+
+### Radiative source
+
+Use the first RME GFS 20240630 00 UTC runner hour, exact binary64
+SW direct VIS, diffuse VIS, direct NIR, diffuse NIR and down LW
+(22.184,175,26.752,163.808,369.2) W m^-2, floor albedos .10 and .18,
+emissivity .96. Reject conflicting optical operands. The prescribed
+beam cosine is 0.503230284455169, the daylight horizontal-energy
+weighted NOAA solar cosine for that hour with uniform direct normal
+irradiance. Use the frozen response defined below.
+Let y=2 sqrt(S/0.001)−1. For each of four columns multiply S by
+the degree-31 Chebyshev series at y evaluated by Clenshaw recurrence.
+Column order is SW snow, SW litter change from bare, LW snow, LW
+litter change from bare. Add changes to the corresponding ordinary
+bare rates at Tf. At S=0 all four contributions are exactly zero.
+Require all finite and passive for the prescribed warmer sky.
+No threshold, endpoint projection or replacement of a missing table.
+
+### Fixed optical response
+
+For clean independent ice spheres of radius r=100 micrometres,
+density 917 kg m^-3 and tile ice S over f=0.4 use the direct and
+diffuse SNICAR five-band mass extinction, single-scattering albedo
+w and asymmetry g at radius index 100−30. Use the UCAR
+snicar_optics_5bnd_c090915.nc table SHA256
+a17f1b42616ce0b5c0534ccc0f92c33f0020db574bcc2888d326c7da6b69c305.
+Apply band 1 response to each GFS VIS component. For NIR take the
+weighted response of bands 2–5 with separate direct and diffuse
+weights divided by their respective sum (CTSM SnowSnicarMod.F90,
+SHA256 b88800d933c158ee4416d397ead0c067dbb20c5bfab28ca835c73848a9836a7a,
+lines 432–477, 563–575, 627, 957–968). These are modeled group
+coefficients, not recovered spectra. With tau=extinction S/f use
+delta quadrature (Toon family, doi:10.5194/tc-13-2325-2019).
+For a=1−w g², x=a tau, o=w(1−g²)/a, b=g/(1+g),
+p=sqrt(3)(2−o(1+b))/2, q=sqrt(3)o(1−b)/2,
+c=(1−sqrt(3)b mu)/2 integrate in x
+D'=−pD+qU+o(1−c)B/mu, U'=−qD+pU−ocB/mu, B'=−B/mu.
+D,B are supplied diffuse and beam irradiance. At the bottom
+U=albedo (B+D). Credit floor net and snow net flux divergence,
+checking against integrated absorption. Weight by f once with bare
+complement. All radiant powers are W m^-2 of tile.
+
+LW sky is diffuse Planck at (LW_down/sigma)^(1/4). Both materials
+emit at Tf. Use exact SI h, c_light and k, and the native SI sigma in
+INV-NATIVEGROUND-023. Use the Warren–Brandt 2008 ice table SHA256
+891d0e0690cc6c6ed2dfe81291fa20a3af177fa85ef93127c58c5f86d3c370af,
+linear interpolation of complex index, spherical Mie extinction Qext,
+scattering and azimuthal phase. In 2.5–1000 micrometres solve plane
+parallel discrete ordinates at depth 3 Qext S/(4·917·r·f) in SI.
+Use delta-free reciprocal transfer and the positive half-range rule
+and fine angular order of the reviewed broadband calculation (Fejer
+phase moments through twice the Mie coefficient count, half-range
+order 2 max(64,degree/2+2)). Integrate each table interval [a,b]
+in micrometres with 16-point Gauss-Legendre on equal panels, count
+max(ceil((b−a)/(.1a)),ceil(100 pi (1/a−1/b))). Outside this band
+assign a transparent snow layer with unchanged bare floor. Report
+the separate passive bound on the omitted correction. No rescale.
+
+Let R and T be diffuse slab reflection and transmission, e=.96,
+u=1−e. Multiply Planck sky minus node spectral exitance by
+f(1−R−T)(1+u T/(1−u R)) for snow and f e(T/(1−u R)−1) for the
+change from bare litter. These follow by summing floor reflections
+and Kirchhoff reciprocity for the isothermal system. Net changes
+vanish at zero depth. Precompute these two terms and the analogous
+solar pair at S_j=.001 sin^4(j pi/64), j=1..32. Interpolate each
+power divided by S_j at y_j=2 sqrt(S_j/.001)−1 as the unique
+Chebyshev polynomial of degree at most 31. Multiply back by actual
+S at every stage. Require all-node readback, alternating-knot and
+dense refinement below 1e-4 W m^-2, thermal angular refinement
+below 1e-6 W m^-2, integrated-vs-face absorption within 1e-8 W m^-2,
+and certified signs over the interval by the absolute coefficient
+sum bound. Use zero contributions at absence. This tabulation is
+exclusive to the fixed atmospheric and material domain. It cannot
+stand in for a wet, resolved, or changing-temperature layer.
+
+### Joint rates and event
+
+The melting interface drains immediately into the continuous litter.
+Use the same neutral sensible and liquid-facing condensation law as
+the native bare floor over the whole tile, including the covered
+part at the common temperature. Immediate drainage leaves no retained
+liquid optical layer. For positive melt power use the snow/litter
+and soil equations of INV-NATIVEGROUND-023. Snow exports each
+increment as liquid at melting, with actual energy 333600 J kg^-1.
+No liquid is exported twice at the endpoint. The only remaining
+advance is bare. Keep the entire preceding trajectory, including
+soil conduction, within the same rollback boundary.
+
+The unresolved node has no thermal gradient. Use native stage_rates
+for bare radiation, positive neutral conductance, sensible loss Hs,
+top conductive loss G, soil faces and vapor. Require humidity at or
+above liquid saturation at Tf. Condensate c=−E_l >=0 enters liquid
+litter with h_v(T_air). No ice vapor, retained snow liquid, snow
+vapor loss, rain, drainage from litter, refreeze or solid overflow.
+This is the liquid-facing melting boundary on the whole tile.
+The same vapor/sensible law applies at absence. Melt is immediately
+transferred from the ice to the liquid litter store. At every stage
+
+    F = SW_s + LW_s + SW_l + LW_l − Hs − G + c (h_v − Lf)
+    dS/dt = −F/Lf          dB/dt = c + F/Lf
+    dH_l/dt = Lf dB/dt     H_s = 0          Lf = 333600 J kg^-1
+
+Require F>0. Snow receives signed internal heat F−SW_s−LW_s from
+litter and releases melt with H=Lf dm. These balanced internal terms
+cancel in the column. For each soil layer use native face divergence
+and the existing enthalpy inverse at fixed soil water. Keep the top
+face paired and the bottom insulated. No exchange after the event
+may be charged to the prefix.
+
+For this strictly monotone branch use melted mass as the independent
+coordinate of the conservative first-order carrier step doubling
+(SC-VEGETATION-001 revision 6). This is the sole method in this
+regime. For proposed dm, h=Lf dm/F from stage inputs. Advance face
+energies and external ledgers by h, add dm+c h to B, project H_l=Lf B
+and debit dm from S. Compare one step with two half mass steps,
+recomputing all rates at the midpoint. Accept the fine path only.
+Compare every owner phase mass and enthalpy, cumulative external and
+internal mass and energy components including top conduction with
+abs(coarse−fine) <= a + 1e-8 max(abs(coarse),abs(fine)), a=1e-9
+kg m^-2 or 1e-6 J m^-2. Also require the local elapsed time difference
+<=1e-6 dm/S_initial seconds, budgeting at most 1e-6 s in total.
+Apply this same fractional budget at 1e-6 J m^-2 to each soil
+face divergence before adding stored enthalpy. Start with all S. Halve dm on numerical error estimate or time cap,
+grow by at most two after acceptance, bounded by remaining mass.
+Require finite advancing states, no step over 60 s, at least 1e-9 s
+per accepted pair, no more than 64 consecutive rejections. A time
+cap violation can be retried by halving before evaluating a candidate.
+Unsupported physics, domain failure or unrepresentable progress is
+typed failure. End at exact S=0 by consuming the remaining mass. The
+event is an exact coordinate endpoint, needing no time-root iteration.
+Verify independently against a refined time integration. Require
+strictly interior time. No truncation of a residual ice store.
+
+Close prefix snow, vapor, litter, paired heat, soil faces and column
+before commit at 1e-9 kg m^-2 and 1e-6 J m^-2 absolute. Export event
+state, duration, accepted counts and separate signed integrated
+operands. Material is already transferred continuously. No second
+terminal credit or unallocated heat. Finish the sealed clock once as
+Absent with current snow drainage S_initial, no history receipts and
+P=0. Advance the ordinary bare interval from event time for exactly
+1800 minus event time with unchanged forcing. The remainder uses the
+original interval ID. On a candidate owner bind the prefix cursor,
+provider/area and event ID, then run the remainder and commit ground,
+cover, replay identities and removal of the request together. Any
+failure preserves all owners, including on late bare rejection.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-023` | Resolve monotone ice exhaustion under a finite-depth radiative boundary, conserving all phase, conductive and external receipts and advancing only the remainder. | INV-NATIVEGROUND-020–022, OBL-SNOWENERGY-P-010, OBL-LANDSURFACEENERGY-P-006 [INFERENCE][Static] | Reject inconsistent support, underflow, cooling, capacity, missed event, duplicate ledger or failed closure atomically. |
+
+## Revision 23. One resolved volume after a sealed June arrival
+
+[INFERENCE][Static] Select this native branch only, retaining revision
+21 exclusions on every other entry. It advances the actual first
+deposit and its ground together. No Stage 3 shadow activation, C3,
+default, restart or publication authority. No claim of observed snow.
+The test is an imposed cold point arrival between two halves of one
+authenticated forcing hour. No new forecaster input.
+
+### Chronology and custody
+
+Require the exact June column (including initial dry litter at 307 K)
+and atmosphere of revision 22 on the first bare advance, the same
+numeric site aliases and initial zero cover, history and drainage,
+clock 0 and revision 20 deposition. Select tile mass 0.125 kg m^-2,
+density 150 kg m^-3 and one upper volume. Keep the original dry donor
+and its actual negative H0 with 265 K <= Tf+H0/(2100 S0) < Tf.
+Bind eligibility at arrival. Preserve ordinary valid deposition
+outside this subset, without granting continuation. The demonstration
+uses the prescribed 268.15 K air, 321.37663485394324 Pa vapor source
+of the dry caloric qualification vector. Do not regenerate its heat.
+
+Keep exact immutable material and cover witnesses with the occupied
+consumer for swap protection, without double counting them as stores.
+Require matched witnesses, ordinal one, 1800–3600 s, distinct nonzero
+unused event and interval IDs, exact cursor, binding, nonblank new
+receipt on the current clock, P=0, all atmospheric and surface operands
+unchanged. Begin actual cover once as ResolvedIceLiquid. Require
+f=tanh(.0125), fixed throughout. Apply SC-SNOWCOVER-001 revision
+in force, including separate tile frost and condensation receipts on
+unique identities, actual drainage to next clock, no history replay.
+Commit only after all checks. Refresh the external material, cover,
+occupied witnesses, clock cursor, identities and remove the request
+together. No partial state after any failure. The end state remains
+occupied and ineligible for another application of this branch.
+The original receipt remains provenance. Update current upper mass
+and enthalpy, SWE m=S/1000, tile thickness S/150, cold content and
+temperature zero upon melt onset, no retained liquid or refrozen
+subset, age 1800/86400 days. Upper mass is authoritative. Verify
+the redundant SWE readback with the mass closure bound.
+
+### Finite depth exchange
+
+Use revision 22 optical constants, Planck sky and separate direct
+and diffuse responses. Replace S/.4 by m=S/f in kg m^-2 of covered
+area, 4 <= m <= 11, z=m/150 m. Require z<=.25 m and all material
+resolved. For the common diffuse thermal slab use reflected and
+transmitted face fluxes R,T directly, A=1-R-T. Check both faces and
+the integrated absorption. No correction by clipping. With floor
+emissivity e=.96, u=1-e, d=1-uR, reciprocity and multiple reflection
+give spectral exchange factors
+
+    a=A(1+uT/d)        b=eT/d        c=eA/d.
+
+Multiply each by its own Planck difference. Snow receives
+f[a(Bsky-Bs)+c(Bl-Bs)] integrated over the ice band.
+Litter receives its full bare rate plus the integral of
+f[(b-e)(Bsky-Bl)-c(Bl-Bs)]. Thus the covered and uncovered floor,
+internal exchange and upward escape account for all incident and
+emitted energy. Outside the band snow is transparent, as in revision
+22. SW uses the same two recipients as revision 22 weighted by
+actual f. Use tensor Chebyshev interpolation of powers on 33 mass
+extrema and 17 temperature extrema (265–320 K). Subtract Planck at
+Tf before fitting temperature terms. Compare alternating nodes and
+interior points within 1e-4 W m^-2 tile, both angular resolutions
+within 1e-6 W m^-2 and integrated versus face snow absorption within
+1e-8 W m^-2 tile. For runtime retain mass degrees 0..20 for
+the SW and sky columns, and mass degrees 0..12 and temperature
+degrees 0..10 for emission terms. Require the absolute sum of
+omitted coefficients per column <=1e-12 W m^-2. This bounds
+uniform error because every Chebyshev basis factor has magnitude
+at most one on its support. Require passive optical inputs. Reject missing
+support. Prescribe fixed 100 micrometre radius and density during
+this single unaged clock. No use at other optical conditions.
+
+### Material and thermal balances
+
+[DIRECT][Static] Use INV-SNOWENERGY-020/021/025/026 for one volume,
+SNOBAL thermal conductivity and geometry. [INFERENCE][Static] Use
+the actual supplied June pressure in the existing SNOBAL KTS+efcon
+primitive in place of an elevation estimate. Both consumers share the
+meteorology `snow_conduction` material law. Native execution does not enter
+the Stage 3 surface flux path. Model center-to-center
+heat transfer with the same series half-cell rule as soil. For litter
+temperature Tl, snow temperature Ts and native conductivities kl,ks,
+G=f(Tl-Ts)/(.5 z/ks+.5 dz_l/kl) is positive into snow. Use native
+ground-to-soil and internal soil faces unscaled. Require unfrozen
+soil and liquid or dry litter strictly above Tf and below capacity.
+
+Use the native neutral air density and heat capacity. For exposed snow
+use the logarithmic neutral bulk limit with equal scalar and momentum
+roughness 0.005 m and virtual height 5 m (INV-SNOWENERGY-031),
+g=wind*(.4/ln(5/.005))². Use the supplied wind as the prescribed
+virtual wind. Snow sensible input is f rho cp g (Ta-Ts). Snow vapor
+input v=f rho g (q-qsat(Ts)) must be nonnegative. Use native Murphy–Koop
+ice during warming and liquid at active drainage, with the native
+incoming vapor enthalpy hv(Ta). Bare litter sensible and vapor rates
+are native stage rates times 1-f, with the native wetness law and
+donor enthalpy. No covered floor atmospheric exchange or precipitation.
+
+Q is total snow radiation plus sensible plus v hv plus G. Require
+positive Q throughout. While Hs<0, Ts=Tf+Hs/(2100 S), dHs/dt=Q
+and dS/dt=v as frost. At Hs=0 switch to liquid-facing free drainage,
+Ts=Tf. With Lf=333600 J kg^-1, export D=Q/Lf, containing condensation
+v and ice melt D-v>0. Set dS/dt=v-D. Require remaining resolved ice
+throughout. Add D to litter and debit and credit Lf D exactly once.
+Litter gains its radiative, signed sensible and vapor heat plus Lf D
+minus G and downward top conduction. Soil gains face divergence with
+insulated bottom. Reject refreeze, retained liquid, capacity contact
+and changes of representation. No snow-depth extrapolation.
+
+### Integration and verification
+
+Use classical four-stage explicit Runge–Kutta with step doubling
+on each smooth segment, stage rates from current reconstructed states.
+For monotone warming integrate time and every ledger in enthalpy
+coordinate d/dHs=(1/Q)d/dt up to exact Hs=0. Then integrate in
+seconds to the exact clock end. Use one-sided cold rates including
+the last warming stage. Reconstruct owner masses and enthalpies
+from initial extensive operands and accumulated fluxes. Compare
+one step and two half steps, accept only the latter. Bound proposals
+by the segment remainder. Require finite advancing support, <=60 s
+per step and native soil CFL, >=1e-9 s per accepted pair. Halve
+on excess time support or discrepancy, at most 64 consecutive
+rejections, grow by at most two. For coordinate fraction w of its
+segment bound each integrated discrepancy by w times 1e-6 J m^-2,
+1e-9 kg m^-2 or 1e-6 s respectively. Reject invalid physics with
+typed failure. Require independent time-domain refinement and
+phase timing within 1e-6 s. Close every material, internal heat,
+snow, litter, soil and whole column ledger to 1e-9 kg m^-2 and
+1e-6 J m^-2 absolute. Preserve separate signed flux receipts.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-024` | Advance only a matched one-volume deposit, preserving frost, drainage, signed energy, cover and live owner continuity across warming and melt. | INV-NATIVEGROUND-022/023 and INV-SNOWCOVER-003 [INFERENCE][Static] | Typed rejection of mismatch, invalid stages, missed phase, closure error or unsupported next clock. Verify replay and atomicity. |
+
+## Revision 24. Resolved depletion through the next forcing boundary
+
+2026-12-14 [INFERENCE][Static]. Extend revision 23 only by the following
+separate transaction. No change to its original eligibility or the
+exclusions on restart, C3, public output, defaults or wider snow regimes.
+Only its successful live result may enter. Require exact cover and material
+witnesses including the prior receipt, clock 2 at 3600–5400 s, current
+ground cursor and binding, the same site and unique identity checks as
+revision 23, positive prior drainage, zero deficit and no retained liquid.
+Use the second authenticated hour of the same June runner forcing. Preserve
+all surface properties and flags, changing air K, specific humidity kg/kg,
+wind components m/s, pressure Pa, rain kg m^-2 s^-1, LW and four SW
+fluxes W m^-2 in runner order to the binary64 values
+
+    297.8 0.0053987350686645515 -2.3000000000000003 -1.98 82054.19375 0 327.4 81.416 55.016 118.192 27.024
+
+Begin SC-SNOWCOVER-001 once with actual remaining tile ice S0, resolved
+representation and zero snowfall. Use its sealed depleted fraction f,
+including prior drainage and history cap. Preserve all extensive stores.
+Require 1 < S0/f <= 3 kg m^-2. Apply revision 23 with the same material,
+instantaneous drainage, liquid-facing vapor and heat rates, angular and
+wavelength rules, now over 1–3 covered kg m^-2. Use hour 1 UTC beam
+cosine 0.33582862332196667 from the same quadrature and the second
+hour sky. Fit the same powers per fixed reference fraction f0=tanh(.0125)
+and multiply only the four covered corrections by f/f0. Check the
+revision 23 interpolation, angular, absorption and omitted-series bounds
+after scaling up to f=0.04. Increase retained polynomial degrees as
+needed within the same 33 by 17 grid. Reject outside support.
+
+Integrate the draining equations to the exact 1 kg m^-2 suspension
+threshold of SC-SNOWENERGY-001. With x from zero to one, terminal
+tile mass St=f times 1 kg m^-2, S=St+(S0-St)(1-x) and
+dt/dx=(S0-St)/(Q/Lf-v), require positive finite rates. Use S for
+every stage including the one-sided endpoint. Independently check
+S0+condensation-drainage=St, all revision 23 balances and time against
+an independent integration to the original tolerances. Use the same
+adaptive method, bounds and typed failures. Require a strictly interior
+event and retain the signed prefix ledgers and state.
+
+At suspension apply revision 19 common-node equilibrium immediately
+to the actual litter and St at Tf with zero snow enthalpy. Require
+complete melt, valid phase and capacity. Debit Lf St from litter for
+melting and credit the same liquid energy exactly once. Litter total
+enthalpy is unchanged across contact. Preserve all soil stores. Complete
+cover once as absent, retaining resolved condensation and drainage
+receipts, with no unresolved history or drainage for the instantaneous
+contact. Clear occupied custody and consume the exact bare remainder
+on the candidate only, using the same interval ID and forcing, start
+3600 s plus prefix time, duration 5400 s minus that start. Require
+exact end and preserve event and interval replay protection. Verify
+combined water and energy including the bare receipt. Commit ground,
+cover, snow retirement and request together only on success.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-025` | Carry live stores across a drainage-driven area change, suspend at the exact resolved threshold, exhaust on the common node and return only remaining time to bare ground. | INV-NATIVEGROUND-021/024 and INV-SNOWCOVER-003 [INFERENCE][Static] | Reject incorrect custody, forcing, replay, invalid contact, unsupported optical or time domain and failed closure atomically. |
+
+## Revision 25. Isothermal two-volume arrival through exhaustion
+
+2026-12-14 [INFERENCE][Static]. Extend only the same live June clocks
+and site as revisions 23 and 24. Preserve all existing guards outside
+the explicitly selected alternative arrival. Use revision 20's sealed
+0.125 kg m^-2 dry deposit with density 25 kg m^-3 and exactly zero
+supplied enthalpy, temperature Tf, two positive thermal masses and
+zero enthalpy in each. The demonstration uses 273.15 K and 611.15 Pa
+in the real external dry caloric producer. Never turn a small negative
+deficit into zero. Retain the previous 150 kg m^-3 branch unchanged.
+Bind eligibility on the original column and retain exact immutable
+witnesses and replay checks. Use the combined tile ice for cover.
+
+Apply SC-SNOWENERGY-001 INV-SNOWENERGY-020/021/026 and the revision
+23 shared material and vapor laws. For constant density rho=25,
+the active cut is U=f rho (0.25 m), in kg m^-2 tile. Let S be current
+tile ice and L=S-U the lower inventory while split. Initially and
+at equality L=f times 1 kg m^-2 keep both volumes. The threshold is
+St=U+f times 1 kg m^-2. For the strictly decreasing crossing use
+the two-volume limit up to and including St. The outgoing derivative
+for S<St belongs to the single whole pack. No positive duration
+at equality. Preserve the extensive masses and energies at the cut.
+A change in representation has zero external flux and zero elapsed time.
+
+Both volumes are at Tf with zero cold content. The SNOBAL interface
+flux is exactly zero. Conduct from litter to the center of the bottom
+volume using revision 23's half-cell formula with thickness L/(f rho)
+before remap and S/(f rho) after. Use actual rho in KTS and depth on
+both clocks. Solar and thermal optical depth depend on covered mass
+and the unchanged grain properties. For homogeneous equal-temperature
+ice the internal radiative exchanges cancel. Each part absorbs
+nonnegative solar power and exchanges thermal power with warmer sky
+and litter via passive reciprocal transport. Require sky and litter
+above Tf, nonnegative net snow solar and thermal power, positive
+sensible heating and condensation with positive net ice loss.
+Use a single whole-pack phase ledger per SC-SNOWENERGY-001. All
+heat first meets zero deficit. Immediate liquid release precludes
+retained water. Replenishing active melt from below carries zero
+specific enthalpy. With the fixed active cut the net lower loss is
+all net ice loss, independent of its local partition. This reduction
+is valid only on the melting plateau. It does not license averaging
+a gradient or assigning layer-specific radiative fluxes.
+
+Use the revision 24 depletion coordinate with St above and the
+first-hour revision 23 radiation. Locate the strictly interior
+remap time, check the prefix independently for all revision 23
+ledgers and require agreement of net loss with initial lower mass
+minus f times 1 kg m^-2. Record the elapsed time, both masses at
+equality, liquid release, condensation and signed heat supplied to
+snow through the crossing. Carry the actual accumulated prefix into
+the revision 23 time-coordinate drainage for exactly the remainder
+of 1800 s with no warming or frost. Require 4 <= S/f < 7.25 at
+clock end, single-volume geometry under INV-SNOWENERGY-026, unchanged
+density and zero retained liquid and deficit. Keep the original
+receipt as provenance only. Carry that actual state into revision 24
+at hour two, recompute the fraction and require its one-volume support
+before suspension, common-node contact and bare completion. No change
+to closure, numerical or time thresholds, C3, activation or publication.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-026` | Conserve a dry two-volume melting plateau through strict lower-volume remap, clock carry and exhaustive contact. | INV-NATIVEGROUND-024/025 and INV-SNOWENERGY-020/021/026 [INFERENCE][Static] | Reject cold, mismatched, unsupported or nonconservative starts and stages atomically. Check both one-sided balances and independent transition timing. |
