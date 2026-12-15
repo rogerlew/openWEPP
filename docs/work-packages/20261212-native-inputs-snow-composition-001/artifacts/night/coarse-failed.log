@@ -1,0 +1,101 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.59s
+────────────
+ Nextest run ID eef806a9-7c6f-4f65-a90f-16c9bf1466af with nextest profile: default
+    Starting 13 tests across 19 binaries (1110 tests skipped)
+        PASS [   0.004s] ( 1/13) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.004s] ( 2/13) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.004s] ( 3/13) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::stage3_solver::stage3_evaluation_validation_tests::same_state_suppresses_day_start_pack_at_resolved_mass_boundary
+        PASS [   0.006s] ( 4/13) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::stage3_target_trim_preserves_coupled_mass_resolved_remainder
+        PASS [   0.006s] ( 5/13) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_night_response_uses_the_sealed_sky_and_cover_scale
+        PASS [   0.006s] ( 6/13) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::partial_sublimation_retains_mass_resolved_subnanometer_swe_remainder
+        PASS [   0.004s] ( 7/13) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+        PASS [   0.676s] ( 8/13) openwepp-runner hillslope::rme_plant_free::tests::may_direct_rejects_crossed_inputs_and_discards_occupied_candidate
+        FAIL [   0.905s] ( 9/13) openwepp-runner hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 240 filtered out; finished in 0.90s
+
+  stderr ───
+
+    thread 'hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour' (2283033) panicked at crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1089:45:
+    called `Result::unwrap()` on an `Err` value: NativeGroundAdmission(Unsupported("resolved optical domain"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 4 tests still running
+        PASS [   1.174s] (10/13) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   1.217s] (11/13) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+        PASS [   2.146s] (12/13) openwepp-runner hillslope::rme_plant_free::tests::rme_may_arrival_authenticates_and_blocks_bare_continuation
+        FAIL [   3.117s] (13/13) openwepp-runner hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 240 filtered out; finished in 3.11s
+
+  stderr ───
+
+    thread 'hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs' (2283030) panicked at crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1239:27:
+    called `Result::unwrap()` on an `Err` value: RuntimeSurfaceFailure { surface: "RME native result", detail: "native-ground initial-column admission failed: NG-E-003 resolved optical domain" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   3.125s] 13 tests run: 11 passed, 2 failed, 1110 skipped
+        FAIL [   0.905s] ( 9/13) openwepp-runner hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 240 filtered out; finished in 0.90s
+
+  stderr ───
+
+    thread 'hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour' (2283033) panicked at crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1089:45:
+    called `Result::unwrap()` on an `Err` value: NativeGroundAdmission(Unsupported("resolved optical domain"))
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        FAIL [   3.117s] (13/13) openwepp-runner hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 240 filtered out; finished in 3.11s
+
+  stderr ───
+
+    thread 'hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs' (2283030) panicked at crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1239:27:
+    called `Result::unwrap()` on an `Err` value: RuntimeSurfaceFailure { surface: "RME native result", detail: "native-ground initial-column admission failed: NG-E-003 resolved optical domain" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

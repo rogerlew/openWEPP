@@ -15,7 +15,8 @@ pub(crate) mod hourly_transport;
 mod melt;
 mod resolved;
 pub use resolved::{
-    NativeGroundCollapseReport, NativeGroundRemapReport, NativeGroundResolvedReport,
+    NativeGroundCollapseReport, NativeGroundNightReport, NativeGroundRemapReport,
+    NativeGroundResolvedReport,
 };
 
 #[cfg(test)]
@@ -622,8 +623,10 @@ struct NativeGroundOccupiedSnowEvent {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum OccupiedSnowStage {
+    CompletedClockArrival,
     Arrival { eligible: bool },
     ResolvedClockOne,
+    MayNight,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -1407,7 +1410,7 @@ impl NativeGroundConsumer {
         candidate.occupied_snow_event = Some(Box::new(NativeGroundOccupiedSnowEvent {
             cover: cover.state.clone(),
             snow: deposit.clone(),
-            stage: OccupiedSnowStage::Arrival { eligible: false },
+            stage: OccupiedSnowStage::CompletedClockArrival,
         }));
         *self = candidate;
         *live_cover = cover.state;

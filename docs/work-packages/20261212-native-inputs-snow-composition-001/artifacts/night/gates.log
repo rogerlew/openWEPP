@@ -1,0 +1,73 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+whitespace exit=0 git diff --check 630c473fe
+admission exit=0 bash tools/release/check_science_contract_admission.sh --base-ref 630c473fe2934722b4855275f0e52c7ea93872eb --worktree
+A0_ADMITTED contracts=48 science_surfaces=8 base=630c473fe2934722b4855275f0e52c7ea93872eb head=WORKTREE authority_sha256=51ab69022ad7a5bc934c87013132aef326363bcb606c5b5cbdec64d972ae706e
+exposure exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 17 binding exposure row(s) fully consolidated
+units exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS: SC unit compliance lint found no findings
+exposure-param exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 16 binding exposure row(s) fully consolidated
+units-param exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+PASS: SC unit compliance lint found no findings
+units-plant exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md
+PASS: SC unit compliance lint found no findings
+exposure-plant exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-PLANT-001.md
+PASS docs/specifications/science-contracts/contracts/SC-PLANT-001.md: 6 binding exposure row(s) fully consolidated
+may-point exit=0 cmp docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/point.txt crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt
+fixture exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/hydraulic/fixture.sh
+sources exit=0 sha256sum --quiet -c docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/remap/inputs.sha256
+screen exit=0 bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/screen.sh
+2025-06-17 00:00:00 2025-06-14 12:00:00 [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)] 0.0 kg/m2
+2025-06-29 00:00:00 2025-06-28 12:00:00 [Fraction(0, 1), Fraction(0, 1), Fraction(0, 1), Fraction(0, 1)] 0.0 kg/m2
+format exit=0 cargo fmt --all -- --check
+lint exit=0 tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.50s
+may exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/night/../may/runner.sh
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May Direct prefix, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed
+night exit=0 bash docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/night/runner.sh
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May occupied half hour, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed
+pair exit=0 bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/spatial/pair.sh
+CLIHILL-E-010 parse failure for RME plant-free job: Paired(AnalysisDigest)
+Pair CLI, supervised worker, independent receipt and manifest readback, restart, retry and negative controls passed
+docs exit=0 tools/dev/heavy cargo test --workspace --doc --locked
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+anti exit=0 bash tools/release/check_authority_suite_antievasion.sh
+PASS: authority suite anti-evasion checks passed.
+authority exit=0 cargo nextest run --test advisory_linter_authority_contract --test auth11_required_suite_obligation_guards_contract --status-level fail
+────────────
+     Summary [   0.021s] 10 tests run: 10 passed, 0 skipped
+thermal exit=0 cargo nextest run --test land_surface_energy_balance_authority_contract --test joint_native_enthalpy_authority_contract --test snow_terminal_enthalpy_event_numerics_contract --status-level fail
+────────────
+     Summary [   0.500s] 17 tests run: 17 passed, 0 skipped
+stage0 exit=0 tools/dev/heavy cargo nextest run --test paradigm2_stage0_surface_energy_balance_contract --test snow_surface_eb03_contract --status-level pass
+────────────
+     Summary [   0.098s] 15 tests run: 15 passed, 0 skipped
+verify-generation exit=0 /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-assurance verify-generation --base-ref 15763d7f6d5d4125333d9b7583424c714f5f5ea4
+current_generation: 63eee2b11ffe68058ad2445ea3502d2d9e55b7f7cbf61cb97a74524b352c1c2a
+transitions: 104
+generation exit=0 cargo nextest run --test assurance_v2_amendment_contract -E test\(production_generation_chain_and_recovery_inspection_are_current\)
+────────────
+     Summary [   0.837s] 1 test run: 1 passed, 24 skipped
+a1 exit=0 tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-meteorology --status-level fail
+────────────
+     Summary [  58.710s] 1157 tests run: 1157 passed, 6 skipped
+runners exit=0 bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/runner-check.sh
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/plan.RTwcMQJu/out/hillslope-jobs/H1/H1.manifest.json', 'result_path': '/tmp/owp-rme/plan.RTwcMQJu/out/hillslope-jobs/H1/rme-native-daily-result-v1
+CLI, supervised and production controller daily bytes match 1b8be61b1.
+checkpoint exit=0 bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/checkpoint.sh
+invalid-version
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }
+compare exit=0 bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/publication/compare-inventory.sh /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+rejected omission ('hours', 14, 'ledger', 'drain_mass_out') hourly schema
+rejected omission ('hours', 23, 'wb', 'wb14_retention_mass') hourly schema
+late exit=0 bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/publication/late-failure.sh /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/tmp.5XIhubC0uS/out/openwepp_hillslope_run_manifest.json', 'result_path': '/tmp/owp-rme/tmp.5XIhubC0uS/out/rme-native-daily-result-v1.json', 'resul
+Late manifest failure left an empty output directory and retry succeeded

@@ -1,4 +1,4 @@
-//! Conservative warm-up and drainage through resolved ice and isothermal remapping.
+//! Conservative cold evolution, warm-up and drainage of resolved ice.
 use super::super::{
     CPV, LF, NativeGroundConsumer, NativeGroundDrySnow, NativeGroundError as Error,
     NativeGroundRunRequest, NativeGroundState, TF, TrialFailure, cfl_limit, energy, litter_inverse,
@@ -6,7 +6,7 @@ use super::super::{
 };
 use super::{
     NativeGroundRemapReport, NativeGroundResolvedReport as Report,
-    coefficients::{BOUNDARY, PLANCK, THIN_BOUNDARY, THIN_PLANCK},
+    coefficients::{BOUNDARY, NIGHT_SKY, PLANCK, THIN_BOUNDARY, THIN_PLANCK},
 };
 use openwepp_meteorology::snow_conduction::{
     PressurePascals, snow_effective_thermal_conductivity_snobal,
@@ -28,6 +28,15 @@ fn chebyshev<const N: usize>(rows: &[[f64; N]], x: f64) -> [f64; N] {
 enum Optics {
     Arrival,
     Depletion(f64),
+    MayNight(f64),
+}
+
+fn require_thawed_soil(t: f64, ice: f64) -> Result<(), Error> {
+    if t > TF && ice == 0. {
+        Ok(())
+    } else {
+        Err(Error::Unsupported("resolved soil phase"))
+    }
 }
 
 // Return solar snow, thermal snow and the changes from bare litter.
@@ -35,20 +44,36 @@ enum Optics {
 fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4], Error> {
     let (x, boundary, planck, scale) = match optics {
         Optics::Arrival if (4.0..=11.).contains(&m) => {
-            ((m - 7.5) / 3.5, BOUNDARY.as_slice(), PLANCK.as_slice(), 1.)
+            let x = (m - 7.5) / 3.5;
+            (x, chebyshev(&BOUNDARY, x), PLANCK.as_slice(), 1.)
         }
         Optics::Depletion(f) if (1.0..=3.).contains(&m) && f > 0. && f <= 0.04 => (
             m - 2.,
-            THIN_BOUNDARY.as_slice(),
+            chebyshev(&THIN_BOUNDARY, m - 2.),
             THIN_PLANCK.as_slice(),
             f / 0.0125_f64.tanh(),
         ),
+        Optics::MayNight(f) if (4.0..=11.).contains(&m) && f > 0. && f <= 0.04 => {
+            let x = (m - 7.5) / 3.5;
+            let [sky, floor] = chebyshev(&NIGHT_SKY, x);
+            (
+                x,
+                [0., 0., sky, floor],
+                PLANCK.as_slice(),
+                f / 0.0125_f64.tanh(),
+            )
+        }
         _ => return Err(Error::Unsupported("resolved optical domain")),
     };
-    if !(265.0..=TF).contains(&snow) || !(TF..=320.).contains(&litter) {
+    let min_litter = if matches!(optics, Optics::MayNight(_)) {
+        snow
+    } else {
+        TF
+    };
+    if !(265.0..=TF).contains(&snow) || !(min_litter..=320.).contains(&litter) {
         return Err(Error::Unsupported("resolved optical domain"));
     }
-    let [solar, change, sky_snow, sky_floor] = chebyshev(boundary, x);
+    let [solar, change, sky_snow, sky_floor] = boundary;
     let width = planck.len() / 11;
     let rows: [[f64; 3]; 11] =
         std::array::from_fn(|j| chebyshev(&planck[width * j..width * (j + 1)], x));
@@ -70,7 +95,7 @@ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4],
 #[derive(Clone, Copy, Default)]
 struct Ledger {
     seconds: f64,
-    // Frost, snow condensation, drainage, litter condensation, litter evaporation.
+    // Signed ice vapor input, snow condensation, drainage, litter condensation, litter evaporation.
     water: [f64; 5],
     // Each surface retains shortwave, longwave, sensible and vapor heat.
     snow: [f64; 4],
@@ -132,6 +157,7 @@ struct Clock<'a> {
 
 #[derive(Clone, Copy)]
 enum Segment {
+    Cold,
     Warming,
     Draining(f64),
     Depleting {
@@ -141,7 +167,7 @@ enum Segment {
 }
 
 impl Clock<'_> {
-    fn ground(&self, y: &Ledger) -> Result<NativeGroundState, Error> {
+    fn ground(&self, y: &Ledger, cold: bool) -> Result<NativeGroundState, Error> {
         let p = &self.owner.parameters;
         let mut state = self.owner.state.clone();
         let l = &mut state.litter;
@@ -154,7 +180,7 @@ impl Clock<'_> {
             - y.contact
             - y.faces[0];
         let (t, _, ice) = litter_inverse(h, total, 0., p)?;
-        if t <= TF || ice != 0. {
+        if ice != 0. || (cold && total != 0.) || (!cold && t <= TF) {
             return Err(Error::Unsupported("resolved litter phase"));
         }
         l.total_water = mass(total)?;
@@ -165,9 +191,7 @@ impl Clock<'_> {
             let outgoing = if i == 9 { 0. } else { y.faces[i + 1] };
             let h = soil.enthalpy.as_j_m2() + (y.faces[i] - outgoing);
             let (t, _, ice) = soil_inverse(h, soil.total_water.as_kg_m2(), p, i)?;
-            if t < TF || ice != 0. {
-                return Err(Error::Unsupported("resolved soil phase"));
-            }
+            require_thawed_soil(t, ice)?;
             soil.enthalpy = energy(h)?;
             soil.temperature = temp(t)?;
         }
@@ -191,6 +215,10 @@ impl Clock<'_> {
                     None => (ice, ice / f, Optics::Depletion(f)),
                 }
             }
+            Segment::Cold => {
+                let ice = y.ice(self.initial_ice);
+                (ice, ice / f, Optics::MayNight(f))
+            }
             Segment::Warming | Segment::Draining(_) => {
                 let ice = y.ice(self.initial_ice);
                 (ice, ice / f, Optics::Arrival)
@@ -198,12 +226,38 @@ impl Clock<'_> {
         }
     }
 
+    fn segment_rates(
+        &self,
+        segment: Segment,
+        power: f64,
+        vapor: f64,
+    ) -> Result<(f64, f64, f64, f64), Error> {
+        Ok(match segment {
+            Segment::Cold => (self.interval.duration_s, vapor, 0., 0.),
+            Segment::Warming => (-self.initial_heat / power, vapor, 0., 0.),
+            Segment::Depleting { target, .. } => {
+                let loss = power / LF - vapor;
+                if loss <= 0. || !loss.is_finite() {
+                    return Err(Error::Unsupported("resolved reverse melt"));
+                }
+                ((self.initial_ice - target) / loss, 0., vapor, power / LF)
+            }
+            Segment::Draining(span) => {
+                if power / LF <= vapor {
+                    return Err(Error::Unsupported("resolved reverse melt"));
+                }
+                (span, 0., vapor, power / LF)
+            }
+        })
+    }
+
     #[allow(
         clippy::float_cmp,
         reason = "The prescribed density selects the exact isothermal trajectory."
     )]
     fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<(Ledger, f64), Error> {
-        let state = self.ground(y)?;
+        let cold = matches!(segment, Segment::Cold);
+        let state = self.ground(y, cold)?;
         let p = &self.owner.parameters;
         let b = &self.interval.boundary;
         let forcing = &self.interval.forcing;
@@ -215,7 +269,9 @@ impl Clock<'_> {
         let (ice, contact_m, optics) = self.geometry(y, segment, x);
         let m = ice / f;
         let warming = matches!(segment, Segment::Warming);
-        let offset = if warming {
+        let offset = if cold {
+            (self.initial_heat + y.heat()) / (2100. * ice)
+        } else if warming {
             self.initial_heat * (1. - x) / (2100. * ice)
         } else {
             0.
@@ -238,13 +294,14 @@ impl Clock<'_> {
         let air = forcing.boundary_temperature.as_kelvin();
         let transfer =
             f * b.pressure_pa / (287.05 * air) * b.wind_m_s * (0.4 / 1000_f64.ln()).powi(2);
-        let vapor =
-            transfer * (forcing.specific_humidity_kg_kg - qsat(ts, b.pressure_pa, warming)?);
+        let vapor = transfer
+            * (forcing.specific_humidity_kg_kg - qsat(ts, b.pressure_pa, warming || cold)?);
+        let donor = if cold { ts } else { air };
         let snow = [
             solar,
             thermal,
             transfer * 1004.64 * (air - ts),
-            vapor * (LF + 2.501e6 + CPV * (air - TF)),
+            vapor * (LF + 2.501e6 + CPV * (donor - TF)),
         ];
         if self.density_kg_m3 == 25.
             && !(thermal >= 0.
@@ -256,25 +313,16 @@ impl Clock<'_> {
             return Err(Error::Unsupported("resolved isothermal heating"));
         }
         let power = snow.iter().sum::<f64>() + contact;
-        if !(power.is_finite() && power > 0. && vapor >= 0. && r.ei == 0. && r.qsw + change >= 0.) {
+        let phase_ok = if cold {
+            ts < TF && vapor < 0. && r.el == 0. && r.qsw == 0.
+        } else {
+            power > 0. && vapor >= 0. && r.qsw + change >= 0.
+        };
+        if !power.is_finite() || !phase_ok || r.ei != 0. {
             return Err(Error::Unsupported("resolved snow phase"));
         }
-        let (seconds, frost, cond, drain) = match segment {
-            Segment::Warming => (-self.initial_heat / power, vapor, 0., 0.),
-            Segment::Depleting { target, .. } => {
-                let loss = power / LF - vapor;
-                if loss <= 0. || !loss.is_finite() {
-                    return Err(Error::Unsupported("resolved reverse melt"));
-                }
-                ((self.initial_ice - target) / loss, 0., vapor, power / LF)
-            }
-            Segment::Draining(span) => {
-                if power / LF <= vapor {
-                    return Err(Error::Unsupported("resolved reverse melt"));
-                }
-                (span, 0., vapor, power / LF)
-            }
-        };
+        let (seconds, ice_vapor, condensation, drain) =
+            self.segment_rates(segment, power, vapor)?;
         let exposed = 1. - f;
         let (incoming, outgoing) = if r.el > 0. {
             (0., exposed * r.el)
@@ -283,7 +331,7 @@ impl Clock<'_> {
         };
         let rates = Ledger {
             seconds: 1.,
-            water: [frost, cond, drain, incoming, outgoing],
+            water: [ice_vapor, condensation, drain, incoming, outgoing],
             snow,
             litter: [
                 r.qsw + change,
@@ -344,7 +392,12 @@ impl Clock<'_> {
         counts: &mut Counts,
     ) -> Result<Ledger, Error> {
         let mut x = 0.;
-        let mut dx = 1. / 32.;
+        // Bound the first cold trial during rapid dry-litter cooling (revision 30).
+        let mut dx = if matches!(segment, Segment::Cold) {
+            1. / 64.
+        } else {
+            1. / 32.
+        };
         let mut streak = 0;
         while x < 1. {
             if x + dx / 2. <= x {
@@ -379,7 +432,13 @@ impl Clock<'_> {
         Ok(start)
     }
 
-    fn close(&self, y: Ledger, state: &NativeGroundState, final_ice: f64) -> Result<(), Error> {
+    fn close(
+        &self,
+        y: Ledger,
+        state: &NativeGroundState,
+        final_ice: f64,
+        final_heat: f64,
+    ) -> Result<(), Error> {
         let before = &self.owner.state;
         let dl = state.litter.enthalpy.as_j_m2() - before.litter.enthalpy.as_j_m2();
         let db = state.litter.total_water.as_kg_m2() - before.litter.total_water.as_kg_m2();
@@ -388,7 +447,7 @@ impl Clock<'_> {
         let water = |v: f64| v.abs() <= 1e-9;
         let litter = y.litter.iter().sum::<f64>();
         let snow = y.snow.iter().sum::<f64>();
-        if !heat(self.initial_heat + y.heat() - LF * drain)
+        if !heat(self.initial_heat + y.heat() - LF * drain - final_heat)
             || !heat(dl - litter - LF * drain + y.contact + y.faces[0])
             || !water(final_ice - self.initial_ice - frost - cond + drain)
             || !water(db - drain - incoming + outgoing)
@@ -396,7 +455,7 @@ impl Clock<'_> {
         {
             return Err(Error::Conservation("resolved surface closure"));
         }
-        let mut column = dl - self.initial_heat;
+        let mut column = dl - self.initial_heat + final_heat;
         for (i, (a, b)) in before.soil.iter().zip(&state.soil).enumerate() {
             let delta = b.enthalpy.as_j_m2() - a.enthalpy.as_j_m2();
             let out = if i == 9 { 0. } else { y.faces[i + 1] };
@@ -453,7 +512,7 @@ pub(super) fn advance(
         return Err(Error::Conservation("resolved melt onset"));
     }
     let y = clock.integrate(Segment::Draining(1800. - warm.seconds), warm, &mut counts)?;
-    let state = clock.ground(&y)?;
+    let state = clock.ground(&y, false)?;
     if (y.seconds - 1800.).abs() > 1e-6 || !y.seconds.is_finite() {
         return Err(Error::Conservation("resolved end time"));
     }
@@ -461,7 +520,7 @@ pub(super) fn advance(
     if !(4.0..=11.).contains(&(ice / fraction)) {
         return Err(Error::Unsupported("resolved end mass"));
     }
-    clock.close(y, &state, ice)?;
+    clock.close(y, &state, ice, 0.)?;
     Ok((state, report(y, &counts, warm.seconds, ice)?))
 }
 
@@ -515,7 +574,7 @@ fn advance_two_volume(
     {
         return Err(Error::Conservation("resolved split remap"));
     }
-    clock.close(prefix, &clock.ground(&prefix)?, target)?;
+    clock.close(prefix, &clock.ground(&prefix, false)?, target, 0.)?;
     let remap = NativeGroundRemapReport {
         elapsed_s: prefix.seconds,
         upper_mass: mass(upper)?,
@@ -529,12 +588,12 @@ fn advance_two_volume(
         prefix,
         &mut counts,
     )?;
-    let state = clock.ground(&y)?;
+    let state = clock.ground(&y, false)?;
     let ice = y.ice(initial_ice);
     if !((4.0..7.25).contains(&(ice / fraction)) && (y.seconds - 1800.).abs() <= 1e-6) {
         return Err(Error::Unsupported("resolved split end mass"));
     }
-    clock.close(y, &state, ice)?;
+    clock.close(y, &state, ice, 0.)?;
     let mut report = report(y, &counts, 0., ice)?;
     report.remap = Some(remap);
     Ok((state, report))
@@ -576,9 +635,53 @@ pub(super) fn collapse(
     if !(y.seconds > 0. && y.seconds < 1800.) {
         return Err(Error::Unsupported("resolved suspension time"));
     }
-    let state = clock.ground(&y)?;
-    clock.close(y, &state, fraction)?;
+    let state = clock.ground(&y, false)?;
+    clock.close(y, &state, fraction, 0.)?;
     Ok((state, report(y, &counts, 0., fraction)?, y.seconds))
+}
+
+pub(super) fn may_night(
+    owner: &NativeGroundConsumer,
+    interval: &NativeGroundRunRequest,
+    deposit: &NativeGroundDrySnow,
+    fraction: f64,
+) -> Result<(NativeGroundState, f64, f64, super::NativeGroundNightReport), Error> {
+    let clock = Clock {
+        owner,
+        interval,
+        fraction,
+        initial_heat: deposit.upper_enthalpy().as_j_m2(),
+        initial_ice: deposit.upper_mass().as_kg_m2(),
+        density_kg_m3: deposit.layer().density_kg_m3,
+    };
+    let mut counts = Counts::default();
+    let y = clock.integrate(Segment::Cold, Ledger::default(), &mut counts)?;
+    // Verify the accepted endpoint as well as the four stages of each trial.
+    clock.stage(&y, Segment::Cold, 1.)?;
+    let state = clock.ground(&y, true)?;
+    let ice = y.ice(clock.initial_ice);
+    let heat = clock.initial_heat + y.heat();
+    if !y.seconds.is_finite() || (y.seconds - 1800.).abs() > 1e-6 || !(heat < 0. && ice > 0.) {
+        return Err(Error::Conservation("cold resolved endpoint"));
+    }
+    clock.close(y, &state, ice, heat)?;
+    Ok((
+        state,
+        ice,
+        heat,
+        super::NativeGroundNightReport {
+            sublimation: mass(-y.water[0])?,
+            snow_lw: energy(y.snow[1])?,
+            snow_sensible: energy(y.snow[2])?,
+            snow_vapor: energy(y.snow[3])?,
+            litter_lw: energy(y.litter[1])?,
+            litter_sensible: energy(y.litter[2])?,
+            litter_to_snow: energy(y.contact)?,
+            soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
+            accepted_pairs: counts.accepted,
+            rejected_pairs: counts.rejected,
+        },
+    ))
 }
 
 fn report(y: Ledger, counts: &Counts, warming_s: f64, final_ice: f64) -> Result<Report, Error> {
@@ -640,6 +743,35 @@ mod tests {
             let [solar, thermal, change, _] = radiation(Optics::Arrival, m, TF, 300.).unwrap();
             assert!(solar > 0. && thermal > 0. && change < 0.);
         }
+    }
+    #[test]
+    fn resolved_soil_requires_strictly_thawed_state() {
+        assert_eq!(
+            super::require_thawed_soil(TF, 0.),
+            Err(Error::Unsupported("resolved soil phase"))
+        );
+        assert!(super::require_thawed_soil(TF.next_up(), 0.).is_ok());
+        assert!(super::require_thawed_soil(TF.next_up(), 1e-12).is_err());
+    }
+
+    #[test]
+    fn may_night_response_uses_the_sealed_sky_and_cover_scale() {
+        let f = (0.00036_f64).tanh();
+        let cold = radiation(Optics::MayNight(f), 7.5, 265., 280.).unwrap();
+        let warm = radiation(Optics::MayNight(f), 7.5, 270., 280.).unwrap();
+        assert_eq!(cold[0].to_bits(), 0.0_f64.to_bits());
+        assert_eq!(cold[2].to_bits(), 0.0_f64.to_bits());
+        assert!(cold[1] > warm[1]);
+        assert!(cold[3] > 0.);
+        assert!(radiation(Optics::MayNight(f), 10., 268., 271.).is_ok());
+        for (m, s, l) in [(10., 268., 267.), (11.1, 268., 271.), (10., 264., 270.)] {
+            assert_eq!(
+                radiation(Optics::MayNight(f), m, s, l),
+                Err(Error::Unsupported("resolved optical domain"))
+            );
+        }
+        let double = radiation(Optics::MayNight(2. * f), 7.5, 265., 280.).unwrap();
+        assert_eq!(double.map(f64::to_bits), cold.map(|v| (2. * v).to_bits()));
     }
     #[test]
     fn resolved_error_budget_checks_each_receipt() {

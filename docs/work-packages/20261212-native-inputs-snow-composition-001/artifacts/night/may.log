@@ -1,0 +1,33 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+51df7f595c915c68233a9a25229a2284894f7f54f8c23608b7470a9d1da10161  /tmp/owp-rme/may.Au1kUO0M/supervise
+2dc43224c3eaeb619da14776c1376017c9c083d83b1fe07caf3c537a022679c8  /tmp/owp-rme/may.Au1kUO0M/caller
+81c6b86c073af0542155b49ef6d4c047a94611a8045ab6a3e9f869dd77d4acd6  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+a3831efed082cf8f83eb273d81f376db68d7d957d36764e2a14a15c60637f272  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+5 hours, 10 clocks, event 25, mass 0.0036 heat -17.540609330314524
+CLIHILL-E-017 io failure at /tmp/owp-rme/may.Au1kUO0M/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/may.Au1kUO0M/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/may.Au1kUO0M/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/may.Au1kUO0M/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+litter J/m2, ULP 23010.8850 0
+1 14.771471244819157785197240000 5756666.267421874068164145896523120325415042972294881 ULP 2 3
+2 15.99855055291679182127618960000 6170828.384145852996698258880115235030555089402838673 ULP 1 5
+3 31.645661352127930893048859536000 11971248.06944581824118187707613975896174934547524189 ULP 1 4
+4 30.28045377573501913585982160000 11519518.61893182737342694471147912281921187007712263 ULP 1 3
+5 63.9220637298085600395424896000 23925973.45086514441098563959582028861680444631264303 ULP 3 3
+6 55.393488127895985566038074240000 20751890.46234087525306410645679026005166226275903695 ULP 0 5
+7 54.437615640797273988776102496000 20448938.74061598708776701772196763325949788370493263 ULP 0 6
+8 30.9184382641736838117048908640000 12080662.93000307507775848491301805250282505130564008 ULP 1 9
+9 35.380993491330348631759535088000 13647616.97591523060227060647132033342386012946032775 ULP 1 6
+10 36.2130440964223779074183880000 14219643.24942272448424578363611493773795184252153026 ULP 2 6
+soil kg/m2 and J/m2 368.9617802760271295806215910240000 140492987.1491084095955628653592887427295329639916089
+{'steps': 770, 'water_residual_kg_m2': 0.0, 'energy_residual_j_m2': 2.9594961148404764e-08, 'caloric_residual_kg_m3': 3.279119597382474e-13, 'covered_mass_kg_m2': 10.000000431998556}
+seven mutations rejected and all manifests verified
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/may.Au1kUO0M/out/rme-may-arrival-v1.json
+/tmp/owp-rme/may.Au1kUO0M/out/rme-may-arrival-v1.json: OK
+/tmp/owp-rme/may.Au1kUO0M/out/openwepp_hillslope_run_manifest.json: OK
+CLIHILL-E-010 parse failure for RME plant-free job: May(AnalysisDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: May(ForcingDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ExtremaDigest { index: 7 }
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May Direct prefix, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed

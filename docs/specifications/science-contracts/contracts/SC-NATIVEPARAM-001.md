@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 9
+contract_version: 10
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -251,8 +251,8 @@ the `native-parameter-producer-*` impact-map entries.
 
 ## INV-NATIVEPARAM-012. May first solid receipt
 
-[INFERENCE][Static] Only the first five hours of 2024-05-01, under
-INV-NATIVEGROUND-030. Bind the existing 20240501T00Z analysis and
+[INFERENCE][Static] Only the first five hours of 2024-05-01 under
+INV-NATIVEGROUND-030 and the first half of hour six under INV-NATIVEGROUND-031. Bind the existing 20240501T00Z analysis and
 whole-layer modeled column to the 24-row point SHA-256
 `17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c`
 and the empty dated management record SHA-256
@@ -283,7 +283,8 @@ bare plot with INV-PLANT-044, no rain, no operation and no plant.
 For the prescribed dry hypothesis require the existing H&P solver
 with the same vapor conversion and each hourly right endpoint, no
 fallback. Hour 5 is the first positive receipt. Use only this receipt
-for the first snow event. No hour 6 or later thermal advance or deposit.
+for the first snow event. Keep the full sixth-hour mass at second 21600 outside the admitted
+thermal prefix. No second deposit.
 Reject missing, invalid or crossed input before result publication.
 Do not claim observed timing, phase, density or site calibration.
 
@@ -547,7 +548,7 @@ orchestrator audit alone cannot establish source identity.
 | `rme-plant-free-4` | `crates/openwepp-runner/src/watershed_supervisor.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-5` | `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
-| `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May first arrival only. |
+| `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May first arrival and first occupied half hour. |
 
 ## Change log
 
@@ -562,3 +563,4 @@ orchestrator audit alone cannot establish source identity.
 | 2026-12-14 | 7 | Admitted the sealed receipt-derived daily RME result under SC-NATIVEGROUND-001 revision 26. |
 | 2026-12-14 | 8 | Bound the dry RME pair and component-wise site conservation. |
 | 2026-12-15 | 9 | Bind the five-hour May first arrival. |
+| 2026-12-15 | 10 | Bind the first half of hour six for cold snow. |

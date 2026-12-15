@@ -1,0 +1,16 @@
+whitespace exit=0 git diff --check 630c473fe
+admission exit=0 bash tools/release/check_science_contract_admission.sh --base-ref 630c473fe2934722b4855275f0e52c7ea93872eb --worktree
+A0_ADMITTED contracts=48 science_surfaces=2 base=630c473fe2934722b4855275f0e52c7ea93872eb head=WORKTREE authority_sha256=ba9ad8a17e850c9774db8353298446102f8a89fa86bdafd2c9a8f6bef9f55c1f
+exposure exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 17 binding exposure row(s) fully consolidated
+units exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS: SC unit compliance lint found no findings
+exposure-param exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 16 binding exposure row(s) fully consolidated
+units-param exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+PASS: SC unit compliance lint found no findings
+units-plant exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md
+PASS: SC unit compliance lint found no findings
+exposure-plant exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-PLANT-001.md
+PASS docs/specifications/science-contracts/contracts/SC-PLANT-001.md: 6 binding exposure row(s) fully consolidated
+may-point exit=0 cmp docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/point.txt crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt

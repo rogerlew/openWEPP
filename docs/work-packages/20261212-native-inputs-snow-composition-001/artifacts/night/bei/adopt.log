@@ -1,0 +1,10 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-assurance amend adopt-report-source --report native-forest-canopy-phenology-evaluation --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md --if-generation f3520e7d8eb95a58b8e04c43c98520dcc1faed0bd98f4a5d84c8e3c4be8c3acf --check`
+  "invalidated_authority": [],
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-assurance amend adopt-report-source --report native-forest-canopy-phenology-evaluation --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md --if-generation f3520e7d8eb95a58b8e04c43c98520dcc1faed0bd98f4a5d84c8e3c4be8c3acf --apply`
+  "invalidated_authority": [],

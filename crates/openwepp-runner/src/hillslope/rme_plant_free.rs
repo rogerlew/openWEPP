@@ -1076,6 +1076,38 @@ mod tests {
     }
 
     #[test]
+    fn may_night_advances_only_the_sealed_half_hour() {
+        let (analysis, forcing, management, extrema) = may_inputs();
+        let arrival = run_rme_may_arrival(
+            &analysis,
+            &forcing,
+            &management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .unwrap();
+        let before = arrival.clone();
+        let night = arrival.advance_night().unwrap();
+        let report = night.report();
+        let ice = night.snow().upper_mass().as_kg_m2();
+        let h = night.snow().upper_enthalpy().as_j_m2();
+        // Independent time-domain DOP853 on the retained spectral factors.
+        assert!((ice - 0.003_595_578_424_407_042).abs() <= 1e-9);
+        assert!((h + 38.941_124_780_159_775).abs() <= 1e-6);
+        assert!((night.state().litter.enthalpy.as_j_m2() + 5_603.275_248_387_536_5).abs() <= 1e-6);
+        assert_eq!(night.cover().next_clock().exact_start_seconds, 19_800);
+        assert_eq!(night.cover().history(), arrival.cover().history());
+        assert_eq!(night.cover().fraction(), arrival.cover().fraction());
+        assert_eq!(night.snow().receipt(), arrival.snow().receipt());
+        assert!(report.snow_vapor.as_j_m2() < 0.);
+        assert!(
+            (ice + report.sublimation.as_kg_m2() - arrival.snow().upper_mass().as_kg_m2()).abs()
+                <= 1e-9
+        );
+        assert_eq!(arrival, before);
+        assert_eq!(arrival.advance_night().unwrap(), night);
+    }
+
+    #[test]
     fn may_direct_rejects_crossed_inputs_and_discards_occupied_candidate() {
         let (analysis, forcing, _, _) = may_inputs();
         let native = prepare_rme_may_native_inputs(&analysis, &forcing).unwrap();
@@ -1106,6 +1138,16 @@ mod tests {
                 field: "may_arrival.hourly_packet"
             })
         ));
+        let mut daylight = day.clone();
+        daylight.native_ground_day_input.as_mut().unwrap().requests[5]
+            .forcing
+            .sw_direct_vis_w_m2 = 0.1;
+        assert!(matches!(
+            executor.run_rme_may_arrival(&frame, &daylight, receipt),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.hourly_packet"
+            })
+        ));
         let mut duplicate = day.clone();
         duplicate.native_ground_day_input.as_mut().unwrap().requests[4]
             .forcing
@@ -1132,7 +1174,11 @@ mod tests {
         };
         use std::fs;
         let (analysis, forcing, management, extrema) = may_inputs();
-        let root = std::env::temp_dir().join(format!("rme-may-{}", std::process::id()));
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("rme-may-{}-{stamp}", std::process::id()));
         fs::create_dir(&root).unwrap();
         let out = root.join("out");
         fs::create_dir(&out).unwrap();
@@ -1181,6 +1227,29 @@ mod tests {
         assert_eq!(manifest["schema"], "openwepp-rme-arrival-manifest-v1");
         assert_eq!(manifest["result_sha256"], digest_hex(&bytes));
         assert_eq!(fs::read_dir(&out).unwrap().count(), 2);
+        fs::write(
+            root.join("test.rme-plant-free"),
+            b"schema = \"openwepp-rme-may-night-v1\"\n",
+        )
+        .unwrap();
+        // A prior manifest must survive, including when a second selector is used.
+        assert!(run().is_err());
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 2);
+        fs::remove_file(out.join("openwepp_hillslope_run_manifest.json")).unwrap();
+        let night = run().unwrap();
+        assert!(night.native_daily_result.is_none());
+        assert_eq!(
+            night.optional_outputs,
+            vec![out.join("rme-may-night-v1.json")]
+        );
+        let result: serde_json::Value =
+            serde_json::from_slice(&fs::read(&night.optional_outputs[0]).unwrap()).unwrap();
+        assert_eq!(result["arrival"], data);
+        assert_eq!(result["next_clock"], 11);
+        assert_eq!(result["end_s"], 19_800);
+        assert_eq!(result["completed_day"], false);
+        assert!(result["sublimation_kg_m2"].as_f64().unwrap() > 0.);
+        assert_eq!(fs::read(&report.optional_outputs[0]).unwrap(), bytes);
         fs::remove_dir_all(root).unwrap();
     }
 

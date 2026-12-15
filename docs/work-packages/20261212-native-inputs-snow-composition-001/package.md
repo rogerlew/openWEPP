@@ -1,6 +1,109 @@
 # Qualified native inputs and zero-snow thermal composition
 
 ## Active implementation
+### May occupied clock results
+
+**Ran, 2026-12-15.** The [05:30 UTC prefix](artifacts/night/night.json)
+continues the May 1 bare-litter case from the same five completed
+hydraulic hours. The first 1800 s of occupied ground lost 4.42157559
+mg m⁻² by sublimation. The surviving 0.003595578424407 kg m⁻² of ice
+holds −38.9411247802 J m⁻² at 267.992723 K. Litter cooled to 270.994977 K
+with no water to freeze. The 06 UTC precipitation remains unconsumed.
+This is a modeled prefix. Daily publication, default activation, C3,
+restart and site calibration remain outside this result. Runtime remains
+non-blocking. The cold interval took 1571 accepted step pairs.
+
+**Ran.** [Linked Direct, CLI and worker](artifacts/night/night.log)
+reproduced the result, including byte equality across CLI and worker.
+A forced second-link error left no files and retry succeeded. Altered
+inputs failed. The [earlier selector](artifacts/night/may.log) retained
+its original bytes. [Independent readback](artifacts/night/audit.py)
+found residuals of −1.35 × 10⁻¹⁹ kg m⁻² and −1.97 × 10⁻⁹ J m⁻².
+Largest receipt discrepancies against the independent time integration
+were 3.84 × 10⁻¹⁷ kg m⁻² and 1.94 × 10⁻⁹ J m⁻² or less.
+
+**Ran.** [Qualification](artifacts/night/qualify.log) regenerated all
+42 sky coefficients for the 213.7 W m⁻² blackbody prescription. Time
+refinement from 10 to 3 s maximum steps changed the DOP853 reference
+by at most 5.98 × 10⁻¹⁰ J m⁻². The [spectral tail](artifacts/night/tails.log)
+bounds omitted energy by 0.013233 J m⁻² per receiver, separately from
+numerical closure within the prescribed band. The [first production
+trial](artifacts/night/coarse-failed.log) rejected the coarse stage.
+[Stage reconstruction](artifacts/night/stages.log) showed a spurious
+temperature inversion at 56.25 s. The 28.125 s proposal preserved
+the physical domain. Only the initial cold step changed.
+
+**Independent review and disposition.** Accept only this thermal
+prefix on the [reviewed source](artifacts/night/source.sha256).
+The two [independent reviewers](artifacts/night/reviews.md) were
+separate from implementation and verified their own findings.
+`/root/nightreview` found a shared soil guard admitting exactly
+freezing soil. Restored strict thaw and checked the boundary and
+its next representable value. The reviewer also verified the distinct
+arrival witness, storage readback, reference limits, independent
+fixed-step integration and sky projection. `/root/nightqa` verified
+the [input inventory](artifacts/night/inputs.sha256), source hashes,
+tests and resolution of the [initial lint failure](artifacts/night/clippy.log).
+After the coarse-stage rejection and lint failures, retained the
+canonical stepper, separated segment rates and worker ID parsing
+and checked the negative controls again. No tolerance change.
+
+**Ran.** [14 focused tests](artifacts/night/focused.log) and all
+[29 checks](artifacts/night/gates.log) passed. These include admission,
+units, binding exposure, format, strict workspace Clippy, docs,
+anti-evasion, A0 authority, A1 domain (1157 passed), A3 production
+workflows, thermal and Stage 0 tests, and June controls including
+checkpoint and failure injection. Two generation-pinned SC-PLANT
+amendments cover the prefix and corrected scope note. Both retained
+all authority. [Generation verification](artifacts/night/verify-generation.log)
+replayed 104 transitions. [Full correctness](artifacts/night/full.log)
+passed 2818 tests with 39 skipped under the existing profile. Both
+hash inventories verified before and after with unchanged Git index.
+
+Terminal changes from 630c473fe comprise eight Rust files in Direct,
+native ground and the runner, three canonical contracts, two assurance
+locks and two transactions, this record, night evidence and the roadmap.
+Reproduce from the repository root with the package path as `p` and
+`d=$p/artifacts/night`. Run `bash "$d/qualify.sh"` with the NumPy and
+SciPy versions recorded in qualify.log available to .venv. The local
+run used `LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu PYTHONPATH=/tmp/rme-mie`
+for Python only. Run `tools/dev/develop env TMPDIR=/tmp/owp-rme bash "$d/gates.sh"`
+and then the same command with `frozen.sh`. Use a writable scratch
+directory and keep the index unchanged while executing. The adoption
+scripts document historical transactions and require their respective
+parent generations.
+
+### May occupied clock intent
+
+Base 630c473fe. Advance the actual occupied May owner through the first
+1800 seconds of hour six. Preserve the prior result schema and bytes.
+Use the existing resolved conservative solver, actual nighttime sky,
+one cold ice volume, dry litter and unfrozen soil. Check for vapor
+reversal and phase boundaries in an independent time integration before
+qualifying the subset. Require exact custody, the clock map, a distinct
+runner publication, negative controls, atomic retry, independent
+reconstruction of every receiver and coupled closure to 1e-9 kg m⁻² and
+1e-6 J m⁻². Require angular and spectral projection checks under
+revision 23, time refinement and typed rejection outside the supported
+domain. Run source admission, units, BEI, strict lint, authority,
+domain, CLI, supervisor, June controls and full correctness regression.
+Require two independent reviews including scientific qualification.
+No C3, day success, restart extension, clipping, fallback, tolerance
+change or performance gate. The sixth-hour precipitation remains a
+separate endpoint obligation at 06 UTC. Reassess if the phase or
+support assumptions fail.
+
+
+All following operands use projected tile area with no additional normalization.
+
+| Field | Units | Source and ownership |
+|---|---|---|
+| Starting state | kg m⁻² and J m⁻² | Authoritative hour-five hydraulic endpoint and arrival snow inventory |
+| Final soil, litter, upper ice | kg m⁻² and J m⁻² | Authoritative revision 30 occupied owner |
+| Sublimation | kg m⁻² outward | Integrated ice vapor export, authoritative mass loss |
+| Surface LW, sensible, vapor | J m⁻² inward | Signed atmospheric exchange by receiver, authoritative |
+| Contact and ten conducting faces | J m⁻² | Authoritative transfers into snow and downward respectively |
+| SWE, temperature, age, thickness, history, cover | m, K, d, m, kg m⁻², fraction | Derived diagnostics and cover state, no extra stores |
 
 ### May first arrival results
 
@@ -214,14 +317,13 @@ contract amendment or acceptance of snow follows from this experiment.
 
 Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
 package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
-For May, advance the occupied owner from 05 UTC without resetting
-hydraulic state. The [initial flux diagnostic](artifacts/may/next.log)
-finds undersaturated air over ice and zero incoming solar radiation.
-The existing resolved warming branch requires nonnegative vapor input
-and uses the earlier scenario's radiative forcing. Qualify signed
-sublimation, night longwave, cold ice evolution and exact source
-support through 05:30 first. Then close hour six including the next
-0.00072 kg m⁻², retaining any survivor. Check independent water and
+For May, advance from the sealed 05:30 UTC state. The
+[next clock screen](artifacts/night/next.log) under the same held
+forcing gives 0.00359338290942626 kg m⁻² and −39.65957458938 J m⁻²
+immediately before 06 UTC. This is an independent thermal prediction
+only. Complete the hourly hydraulic transaction once, account for the
+0.00072 kg m⁻² endpoint deposit and its enthalpy, retain the survivor,
+advance age and cover, and verify rollback. Check independent water and
 enthalpy balances at each transfer. Keep the June controls.
 
 **Cutover incomplete. Runtime remains non-blocking.** The

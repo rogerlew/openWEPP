@@ -101,6 +101,7 @@ pub struct DirectFrameExecutor {
 /// Direct-hydraulic endpoints that chained the prefix.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectMayArrival {
+    sixth_hour: crate::NativeGroundRunRequest,
     initial_state: crate::NativeGroundState,
     snow: crate::NativeGroundDrySnow,
     cover: crate::snow_cover::SnowCoverState,
@@ -109,7 +110,58 @@ pub struct DirectMayArrival {
     owner: crate::NativeGroundConsumer,
 }
 
+/// Occupied successor at 05:30 UTC. The full sixth hour remains open.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMayNight {
+    snow: crate::NativeGroundDrySnow,
+    cover: crate::snow_cover::SnowCoverState,
+    report: crate::NativeGroundNightReport,
+    owner: crate::NativeGroundConsumer,
+}
+
+impl DirectMayNight {
+    #[must_use]
+    pub const fn snow(&self) -> &crate::NativeGroundDrySnow {
+        &self.snow
+    }
+
+    #[must_use]
+    pub const fn cover(&self) -> &crate::snow_cover::SnowCoverState {
+        &self.cover
+    }
+
+    #[must_use]
+    pub const fn report(&self) -> &crate::NativeGroundNightReport {
+        &self.report
+    }
+
+    #[must_use]
+    pub fn state(&self) -> &crate::NativeGroundState {
+        self.owner.state()
+    }
+}
+
 impl DirectMayArrival {
+    /// Uses only the hour-six forcing sealed at Direct admission.
+    /// No full-hour precipitation or hydraulic transaction is consumed here.
+    pub fn advance_night(&self) -> Result<DirectMayNight, DirectRuntimeError> {
+        let mut request = self.sixth_hour.clone();
+        request.interval.interval_id = 26;
+        request.duration_s = 1800.0;
+        let mut owner = self.owner.clone();
+        let mut snow = self.snow.clone();
+        let mut cover = self.cover.clone();
+        let report = owner
+            .advance_may_night(&mut cover, &mut snow, &request)
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        Ok(DirectMayNight {
+            snow,
+            cover,
+            report,
+            owner,
+        })
+    }
+
     #[must_use]
     pub const fn initial_state(&self) -> &crate::NativeGroundState {
         &self.initial_state
@@ -631,7 +683,11 @@ impl DirectFrameExecutor {
         let snow = snow.ok_or(DirectRuntimeError::DirectDomainViolation {
             field: "may_arrival.snow",
         })?;
+        let packet = day.native_ground_day_input.as_ref().ok_or(
+            DirectRuntimeError::MissingDirectUpstream { upstream: "May sixth-hour source" },
+        )?;
         Ok(DirectMayArrival {
+            sixth_hour: packet.requests[5].clone(),
             initial_state,
             snow,
             cover,

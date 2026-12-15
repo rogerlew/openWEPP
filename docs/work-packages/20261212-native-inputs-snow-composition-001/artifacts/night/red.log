@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.93s
+────────────
+ Nextest run ID 9d0b6285-67d0-435a-9b52-5deebb00d8fe with nextest profile: default
+    Starting 1 test across 14 binaries (325 tests skipped)
+        FAIL [   0.004s] (1/1) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_runfile::closed_rme_selectors ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_runfile::closed_rme_selectors
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 239 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::rme_runfile::closed_rme_selectors' (2274250) panicked at crates/openwepp-runner/src/hillslope/rme_runfile.rs:513:5:
+    assertion failed: valid_selector(b"schema = \"openwepp-rme-may-night-v1\"\n")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure:
+────────────
+     Summary [   0.005s] 1 test run: 0 passed, 1 failed, 325 skipped
+        FAIL [   0.004s] (1/1) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_runfile::closed_rme_selectors ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_runfile::closed_rme_selectors
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 239 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::rme_runfile::closed_rme_selectors' (2274250) panicked at crates/openwepp-runner/src/hillslope/rme_runfile.rs:513:5:
+    assertion failed: valid_selector(b"schema = \"openwepp-rme-may-night-v1\"\n")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

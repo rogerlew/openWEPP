@@ -1,0 +1,29 @@
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: binding's name is too similar to existing binding
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:293:34
+    |
+293 |         let (seconds, ice_vapor, cond, drain) = match segment {
+    |                                  ^^^^
+    |
+note: existing binding defined here
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:228:13
+    |
+228 |         let cold = matches!(segment, Segment::Cold);
+    |             ^^^^
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+    = note: `-D clippy::similar-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::similar_names)]`
+
+error: this function has too many lines (108/100)
+   --> crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:227:5
+    |
+227 |     fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<(Ledger, f64), Error> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 2 previous errors

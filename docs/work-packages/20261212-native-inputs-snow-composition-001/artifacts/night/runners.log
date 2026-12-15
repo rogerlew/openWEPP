@@ -1,0 +1,42 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+5a47af923d19d3b4bec91e8edccf114d430040479bf77bfd17f8042dab2399e7  /tmp/owp-rme/publication.QWyZc9PB/supervise
+81c6b86c073af0542155b49ef6d4c047a94611a8045ab6a3e9f869dd77d4acd6  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+a3831efed082cf8f83eb273d81f376db68d7d957d36764e2a14a15c60637f272  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/publication.QWyZc9PB/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+accepted steps, water residual kg/m2, energy residual J/m2 (2342, -2.7200464103316335e-15, -9.596988093107939e-09)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/publication.QWyZc9PB/out/openwepp_hillslope_run_manifest.json', 'result_path': '/tmp/owp-rme/publication.QWyZc9PB/out/rme-native-daily-result-v1.json', 'result_sha256': '7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b', 'run_id': 20240630, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': None}
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/publication.QWyZc9PB/worker/manifest.json', 'result_path': '/tmp/owp-rme/publication.QWyZc9PB/worker/rme-native-daily-result-v1.json', 'result_sha256': '7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b', 'run_id': 20240630, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': 5}
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/publication.QWyZc9PB/worker/H5.hbp: No such file or directory (os error 2)
+worker rejected collision CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 5 failed: CLIWAT-E-043 hillslope job 5 exited non-zero; stdout=/tmp/owp-rme/publication.QWyZc9PB/worker/stdout.log, stderr=/tmp/owp-rme/publication.QWyZc9PB/worker/stderr.log
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/publication.QWyZc9PB/out/rme-native-daily-result-v1.json
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/publication.QWyZc9PB/out/rme-native-daily-result-v1.json
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/publication.QWyZc9PB/out/openwepp_hillslope_run_manifest.json
+preserve
+CLIHILL-E-017 io failure at /tmp/owp-rme/publication.QWyZc9PB/nonexistent/child: No such file or directory (os error 2)
+CLIHILL-E-011 runtime surface failure for RME native result: native result, manifest, and staging targets must be distinct
+CLIHILL-E-011 runtime surface failure for RME native result: native result, manifest, and staging targets must be distinct
+CLIHILL-E-011 runtime surface failure for RME native result: native result, manifest, and staging targets must be distinct
+CLIHILL-E-011 runtime surface failure for RME native result: native result, manifest, and staging targets must be distinct
+CLIHILL-E-011 runtime surface failure for RME native result: native result, manifest, and staging targets must be distinct
+CLIHILL-E-010 parse failure for RME plant-free job: legacy sidecar discovery conflicts with closed inputs
+CLIHILL-E-010 parse failure for RME plant-free job: legacy sidecar discovery conflicts with closed inputs
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/publication.QWyZc9PB/worker/H5.hbp: No such file or directory (os error 2)
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+Both routes, native daily readback, collisions and typed failure controls passed
+5c5f84da396bc89d4c739b54db09a57a0e5c2259b6b34aa61fc8dd6a15e3f38c  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-watershed
+81c6b86c073af0542155b49ef6d4c047a94611a8045ab6a3e9f869dd77d4acd6  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+CLIWAT-E-045 pass inventory missing hillslope 1 pass file /tmp/owp-rme/plan.RTwcMQJu/out/hillslope-jobs/H1/H1.hbp: No such file or directory (os error 2)
+CLIWAT-E-045 pass inventory missing hillslope 1 pass file /tmp/owp-rme/plan.RTwcMQJu/out/hillslope-jobs/H1/H1.hbp: No such file or directory (os error 2)
+  "success": true,
+accepted steps, water residual kg/m2, energy residual J/m2 (2342, -2.7200464103316335e-15, -9.596988093107939e-09)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/plan.RTwcMQJu/out/hillslope-jobs/H1/H1.manifest.json', 'result_path': '/tmp/owp-rme/plan.RTwcMQJu/out/hillslope-jobs/H1/rme-native-daily-result-v1.json', 'result_sha256': '7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b', 'run_id': 20240630, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': 1}
+CLI, supervised and production controller daily bytes match 1b8be61b1.

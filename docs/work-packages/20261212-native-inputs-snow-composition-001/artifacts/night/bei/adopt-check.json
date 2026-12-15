@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "operation": "adopt-report-source",
+  "impact_class": "scientific-full",
+  "changed": true,
+  "old_generation_id": "f3520e7d8eb95a58b8e04c43c98520dcc1faed0bd98f4a5d84c8e3c4be8c3acf",
+  "new_generation_id": "63eee2b11ffe68058ad2445ea3502d2d9e55b7f7cbf61cb97a74524b352c1c2a",
+  "affected_reports": [
+    "linear-groundwater-reservoir-recurrence",
+    "native-forest-canopy-phenology-evaluation",
+    "snow-and-frozen-soil-process-evaluation"
+  ],
+  "affected_paths": [
+    "assurance/v2/identity.lock.json",
+    "assurance/v2/reports/linear-groundwater-reservoir-recurrence/review.lock.json",
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/report.yaml",
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json",
+    "assurance/v2/reports/snow-and-frozen-soil-process-evaluation/review.lock.json",
+    "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+  ],
+  "old_roots": {
+    "linear-groundwater-reservoir-recurrence": {
+      "science_root": "1b2f0d0e3c8de9107d7ea5adca8d79c524840dd7555d6eee79538552b162e43d",
+      "communication_root": "4b5995f2dcd2f0a947061a62c83883d9db619748681fa25f0ec7660098ef128c",
+      "attribution_root": "4461f051ab8e6a4241724e3684ada62b4658448340648f7912af89eecf463d30",
+      "review_governance_root": "463beb19ec57b48462cd09593042beda17cda008612ecfe3f036deb108f958cb",
+      "content_review_subject_root": "3c6ae095861477de6671420bba53ac40d0e4b62d9be3d6118c0c894c2207fb1c",
+      "finding_ledger_root": null,
+      "preapproval_realization_root": "685a172815b2b8eeadc15e864dc20fad754419c52fbbf81301b8e104a11a9382",
+      "pre_steward_approval_root": null,
+      "approval_lock_root": null,
+      "realization_root": null,
+      "release_transfer_root": null
+    },
+    "native-forest-canopy-phenology-evaluation": {
+      "science_root": "88d0d69fed0bb5d7c13ecba51a079ced80d1ecfe9c3e891d8b6e5bdbef65d9c6",
+      "communication_root": "d37985541aae6f25cf5b19f68ead845be984173a72a59de76a27360f4c96aa88",
+      "attribution_root": "e6357a5eff61f1e58fb37b505be958076c1d648df376d590a9b135e0d04d2133",
+      "review_governance_root": "636695b8c615ae13dab99720ff344c86ec0aaa51ab2b0bbef9d5455069d38c62",
+      "content_review_subject_root": "668c640ed6304317ed1e2aa59f94a0b7e01893b7de6c2a524bec835f9d0c01c9",
+      "finding_ledger_root": null,
+      "preapproval_realization_root": "1b0789f26d593003470218c5447b3f799897234d83f5a9c11e522bec71cee91a",
+      "pre_steward_approval_root": null,
+      "approval_lock_root": null,
+      "realization_root": null,
+      "release_transfer_root": null
+    },
+    "snow-and-frozen-soil-process-evaluation": {
+      "science_root": "be208638730102b86fe37cf7b92fa81cb290412a699ade62a25ab92be5748311",
+      "communication_root": "165b881c884bb540a8de13f946fed33bcbed866548344a8e2a809cd7758af02f",
+      "attribution_root": "c05a07cb2f45d19fa7044e88206cc0c8a9ab5b54397de56e8de3ed101ebaf6a3",
+      "review_governance_root": "d1975e59596517ecb0268d6415aa5c18bc16ef40e5acc61b697d3ffd2026133c",
+      "content_review_subject_root": "d43a9e2f41741152d957f2c033dbcfa856de44c0ffeb1f3bcd64885eb32c8f6b",
+      "finding_ledger_root": null,
+      "preapproval_realization_root": "6540fb6e876afc44bc1d229def704bb0de67f96c8e3441c5db44cd5633253ce0",
+      "pre_steward_approval_root": null,
+      "approval_lock_root": null,
+      "realization_root": null,
+      "release_transfer_root": null
+    }
+  },
+  "new_roots": {
+    "linear-groundwater-reservoir-recurrence": {
+      "science_root": "1b2f0d0e3c8de9107d7ea5adca8d79c524840dd7555d6eee79538552b162e43d",
+      "communication_root": "4b5995f2dcd2f0a947061a62c83883d9db619748681fa25f0ec7660098ef128c",
+      "attribution_root": "4461f051ab8e6a4241724e3684ada62b4658448340648f7912af89eecf463d30",
+      "review_governance_root": "463beb19ec57b48462cd09593042beda17cda008612ecfe3f036deb108f958cb",
+      "content_review_subject_root": "3c6ae095861477de6671420bba53ac40d0e4b62d9be3d6118c0c894c2207fb1c",
+      "finding_ledger_root": null,
+      "preapproval_realization_root": "685a172815b2b8eeadc15e864dc20fad754419c52fbbf81301b8e104a11a9382",
+      "pre_steward_approval_root": null,
+      "approval_lock_root": null,
+      "realization_root": null,
+      "release_transfer_root": null
+    },
+    "native-forest-canopy-phenology-evaluation": {
+      "science_root": "1822efb2b8565478dfa620e1c550793841aa22fe0bac165582e8a420f97da365",
+      "communication_root": "d37985541aae6f25cf5b19f68ead845be984173a72a59de76a27360f4c96aa88",
+      "attribution_root": "e6357a5eff61f1e58fb37b505be958076c1d648df376d590a9b135e0d04d2133",
+      "review_governance_root": "636695b8c615ae13dab99720ff344c86ec0aaa51ab2b0bbef9d5455069d38c62",
+      "content_review_subject_root": "2aa8696e8c8c25dd49e79bb181984edd519e4dbda7f706ce4ab5f8176df9c998",
+      "finding_ledger_root": null,
+      "preapproval_realization_root": "e093fd0cb2993d03a3214700c8bd4f1d49f67ffa820a0ac81c852b070a63a370",
+      "pre_steward_approval_root": null,
+      "approval_lock_root": null,
+      "realization_root": null,
+      "release_transfer_root": null
+    },
+    "snow-and-frozen-soil-process-evaluation": {
+      "science_root": "be208638730102b86fe37cf7b92fa81cb290412a699ade62a25ab92be5748311",
+      "communication_root": "165b881c884bb540a8de13f946fed33bcbed866548344a8e2a809cd7758af02f",
+      "attribution_root": "c05a07cb2f45d19fa7044e88206cc0c8a9ab5b54397de56e8de3ed101ebaf6a3",
+      "review_governance_root": "d1975e59596517ecb0268d6415aa5c18bc16ef40e5acc61b697d3ffd2026133c",
+      "content_review_subject_root": "d43a9e2f41741152d957f2c033dbcfa856de44c0ffeb1f3bcd64885eb32c8f6b",
+      "finding_ledger_root": null,
+      "preapproval_realization_root": "6540fb6e876afc44bc1d229def704bb0de67f96c8e3441c5db44cd5633253ce0",
+      "pre_steward_approval_root": null,
+      "approval_lock_root": null,
+      "realization_root": null,
+      "release_transfer_root": null
+    }
+  },
+  "invalidated_authority": [],
+  "gate_ids": [
+    "assurance-implementation-package-v1"
+  ],
+  "gate_argv": []
+}
