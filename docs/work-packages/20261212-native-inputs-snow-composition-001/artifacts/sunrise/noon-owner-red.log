@@ -1,0 +1,70 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.34s
+────────────
+ Nextest run ID 54f34022-cf13-4c25-9aaf-27dc6169aa68 with nextest profile: default
+    Starting 19 tests across 19 binaries (1110 tests skipped)
+        PASS [   0.004s] ( 1/19) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_dark_vapor_exchange_preserves_both_donors
+        PASS [   0.004s] ( 2/19) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::stage3_target_trim_preserves_coupled_mass_resolved_remainder
+        PASS [   0.004s] ( 3/19) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.004s] ( 4/19) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_night_response_uses_the_sealed_sky_and_cover_scale
+        PASS [   0.006s] ( 5/19) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::stage3_solver::stage3_evaluation_validation_tests::same_state_suppresses_day_start_pack_at_resolved_mass_boundary
+        PASS [   0.006s] ( 6/19) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::partial_sublimation_retains_mass_resolved_subnanometer_swe_remainder
+        PASS [   0.006s] ( 7/19) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.004s] ( 8/19) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_soil_requires_strictly_thawed_state
+        PASS [   0.004s] ( 9/19) openwepp-hillslope-orchestrator native_ground::tests::may_snow_contact_requires_an_occupied_balanced_receipt
+        PASS [   1.755s] (10/19) openwepp-runner hillslope::rme_plant_free::tests::may_direct_rejects_crossed_inputs_and_discards_occupied_candidate
+        PASS [   0.005s] (11/19) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+        PASS [   1.975s] (12/19) openwepp-runner hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+        PASS [   2.470s] (13/19) openwepp-runner hillslope::rme_plant_free::tests::may_six_rejects_equal_heat_from_another_clock
+        PASS [   2.575s] (14/19) openwepp-runner hillslope::rme_plant_free::tests::rme_may_arrival_authenticates_and_blocks_bare_continuation
+        PASS [   1.210s] (15/19) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   4.233s] (16/19) openwepp-runner hillslope::rme_plant_free::tests::may_noon_tracks_frost_without_replaying_the_sixth_hour
+        PASS [   1.270s] (17/19) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+        FAIL [   6.087s] (18/19) openwepp-runner hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 243 filtered out; finished in 6.08s
+
+  stderr ───
+
+    thread 'hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits' (2720404) panicked at crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1316:14:
+    called `Result::unwrap()` on an `Err` value: DirectDomainViolation { field: "may_noon.owner" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 1 test still running
+        PASS [   7.954s] (19/19) openwepp-runner hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+────────────
+     Summary [   7.963s] 19 tests run: 18 passed, 1 failed, 1110 skipped
+        FAIL [   6.087s] (18/19) openwepp-runner hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits
+  stdout ───
+
+    running 1 test
+    test hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 243 filtered out; finished in 6.08s
+
+  stderr ───
+
+    thread 'hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits' (2720404) panicked at crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1316:14:
+    called `Result::unwrap()` on an `Err` value: DirectDomainViolation { field: "may_noon.owner" }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

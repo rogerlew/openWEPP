@@ -6,7 +6,7 @@ use super::super::{
 };
 use super::{
     NativeGroundRemapReport, NativeGroundResolvedReport as Report,
-    coefficients::{BOUNDARY, DARK_SKY, NIGHT_SKY, PLANCK, THIN_BOUNDARY, THIN_PLANCK},
+    coefficients::{BOUNDARY, DARK_SKY, NIGHT_SKY, PLANCK, SUNRISE, THIN_BOUNDARY, THIN_PLANCK},
 };
 use openwepp_meteorology::snow_conduction::{
     PressurePascals, snow_effective_thermal_conductivity_snobal,
@@ -30,6 +30,23 @@ enum Optics {
     Depletion(f64),
     MayNight(f64),
     MayNoon { fraction: f64, sky: usize },
+    MaySunrise { fraction: f64, illuminated: bool },
+}
+
+impl Optics {
+    fn accepts_cold_flux(self, vapor: f64, bare: f64, snow: f64, change: f64) -> bool {
+        match self {
+            Self::MayNight(_) => vapor < 0. && bare == 0.,
+            Self::MayNoon { .. } => bare == 0.,
+            Self::MaySunrise {
+                illuminated: true, ..
+            } => vapor > 0. && snow > 0. && bare + change > 0.,
+            Self::MaySunrise {
+                illuminated: false, ..
+            } => vapor > 0. && bare == 0. && snow == 0. && change == 0.,
+            _ => false,
+        }
+    }
 }
 
 fn require_thawed_soil(t: f64, ice: f64) -> Result<(), Error> {
@@ -79,9 +96,30 @@ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4],
                 fraction / 0.0125_f64.tanh(),
             )
         }
+        Optics::MaySunrise {
+            fraction,
+            illuminated,
+        } if (4.0..=11.).contains(&m) && fraction > 0. && fraction <= 0.04 => {
+            let x = (m - 7.5) / 3.5;
+            let [solar, change, sky_snow, sky_floor] = chebyshev(&SUNRISE, x);
+            (
+                x,
+                [
+                    if illuminated { solar } else { 0. },
+                    if illuminated { change } else { 0. },
+                    sky_snow,
+                    sky_floor,
+                ],
+                PLANCK.as_slice(),
+                fraction / 0.0125_f64.tanh(),
+            )
+        }
         _ => return Err(Error::Unsupported("resolved optical domain")),
     };
-    let min_litter = if matches!(optics, Optics::MayNight(_) | Optics::MayNoon { .. }) {
+    let min_litter = if matches!(
+        optics,
+        Optics::MayNight(_) | Optics::MayNoon { .. } | Optics::MaySunrise { .. }
+    ) {
         snow
     } else {
         TF
@@ -213,7 +251,7 @@ struct Clock<'a> {
 #[derive(Clone, Copy)]
 enum Segment {
     Cold {
-        sky: Option<usize>,
+        optics: Optics,
         initial_age: f64,
     },
     Warming,
@@ -273,12 +311,8 @@ impl Clock<'_> {
                     None => (ice, ice / f, Optics::Depletion(f)),
                 }
             }
-            Segment::Cold { sky, .. } => {
+            Segment::Cold { optics, .. } => {
                 let ice = y.ice(self.initial_ice);
-                let optics = match sky {
-                    Some(sky) => Optics::MayNoon { fraction: f, sky },
-                    None => Optics::MayNight(f),
-                };
                 (ice, ice / f, optics)
             }
             Segment::Warming | Segment::Draining(_) => {
@@ -380,10 +414,7 @@ impl Clock<'_> {
         }
         let power = snow.iter().sum::<f64>() + contact;
         let phase_ok = if cold {
-            ts < TF
-                && (vapor < 0. || matches!(segment, Segment::Cold { sky: Some(_), .. }))
-                && r.el == 0.
-                && r.qsw == 0.
+            ts < TF && r.el == 0. && optics.accepts_cold_flux(vapor, r.qsw, solar, change)
         } else {
             power > 0. && vapor >= 0. && r.qsw + change >= 0.
         };
@@ -415,10 +446,8 @@ impl Clock<'_> {
                 .map_err(|_| Error::Invalid("resolved soil faces"))?,
             ..Ledger::default()
         };
-        if let Segment::Cold {
-            sky: Some(_),
-            initial_age,
-        } = segment
+        if let Segment::Cold { initial_age, .. } = segment
+            && !matches!(optics, Optics::MayNight(_))
         {
             rates.record_ice_exchange(vapor, ice, initial_age + y.age_days)?;
         }
@@ -743,13 +772,25 @@ pub(super) fn may_night(
         density_kg_m3: deposit.layer().density_kg_m3,
     };
     let mut counts = Counts::default();
-    let sky = if interval.start_time_s >= 21_600. {
-        Some(dark_sky_index(interval.forcing.lw_down_w_m2)?)
+    let optics = if let Some(illuminated) = may_sunrise(interval)? {
+        Optics::MaySunrise {
+            fraction,
+            illuminated,
+        }
+    } else if interval.start_time_s >= 21_600. {
+        Optics::MayNoon {
+            fraction,
+            sky: dark_sky_index(interval.forcing.lw_down_w_m2)?,
+        }
     } else {
-        None
+        Optics::MayNight(fraction)
     };
+    let gross = !matches!(optics, Optics::MayNight(_));
     let initial_age = deposit.layer().settle_day_count;
-    let segment = Segment::Cold { sky, initial_age };
+    let segment = Segment::Cold {
+        optics,
+        initial_age,
+    };
     let y = clock.integrate(segment, Ledger::default(), &mut counts)?;
     // Verify the accepted endpoint as well as the four stages of each trial.
     clock.stage(&y, segment, 1.)?;
@@ -765,28 +806,17 @@ pub(super) fn may_night(
         ice,
         heat,
         super::NativeGroundNightReport {
-            sublimation: mass(if sky.is_some() {
-                y.sublimation
-            } else {
-                -y.water[0]
-            })?,
+            sublimation: mass(if gross { y.sublimation } else { -y.water[0] })?,
             frost: mass(y.frost)?,
             vapor_in: energy(y.vapor_in)?,
-            vapor_out: energy(if sky.is_some() {
-                y.vapor_out
-            } else {
-                -y.snow[3]
-            })?,
-            age_days: initial_age
-                + if sky.is_some() {
-                    y.age_days
-                } else {
-                    1800. / 86_400.
-                },
+            vapor_out: energy(if gross { y.vapor_out } else { -y.snow[3] })?,
+            age_days: initial_age + if gross { y.age_days } else { 1800. / 86_400. },
             reversal_s: counts.reversal_s,
+            snow_sw: energy(y.snow[0])?,
             snow_lw: energy(y.snow[1])?,
             snow_sensible: energy(y.snow[2])?,
             snow_vapor: energy(y.snow[3])?,
+            litter_sw: energy(y.litter[0])?,
             litter_lw: energy(y.litter[1])?,
             litter_sensible: energy(y.litter[2])?,
             litter_to_snow: energy(y.contact)?,
@@ -795,6 +825,44 @@ pub(super) fn may_night(
             rejected_pairs: counts.rejected,
         },
     ))
+}
+
+// The hour-13 GFS groups are held at their right endpoint. The first
+// half-hour ends before geometric sunrise. The second receives twice the
+// hourly mean groups, preserving the supplied hourly energy exactly.
+fn may_sunrise(interval: &NativeGroundRunRequest) -> Result<Option<bool>, Error> {
+    const FIRST: f64 = 43_200.;
+    const SECOND: f64 = 45_000.;
+    const LW: f64 = 200.;
+    const GROUPS: [f64; 4] = [
+        0.,
+        2. * 0.956_865_563_948_860_2,
+        2. * 0.030_942_923_246_998_696,
+        2. * 1.162_462_812_020_537_6,
+    ];
+    let first = interval.start_time_s.to_bits() == FIRST.to_bits();
+    let second = interval.start_time_s.to_bits() == SECOND.to_bits();
+    if !first && !second {
+        return Ok(None);
+    }
+    let f = &interval.forcing;
+    let groups = [
+        f.sw_direct_vis_w_m2,
+        f.sw_diffuse_vis_w_m2,
+        f.sw_direct_nir_w_m2,
+        f.sw_diffuse_nir_w_m2,
+    ];
+    let expected = if first { [0.; 4] } else { GROUPS };
+    if interval.duration_s.to_bits() != 1800_f64.to_bits()
+        || f.lw_down_w_m2.to_bits() != LW.to_bits()
+        || groups
+            .iter()
+            .zip(expected)
+            .any(|(actual, expected)| actual.to_bits() != expected.to_bits())
+    {
+        return Err(Error::Unsupported("resolved sunrise forcing"));
+    }
+    Ok(Some(second))
 }
 
 fn dark_sky_index(lw_down_w_m2: f64) -> Result<usize, Error> {
@@ -910,6 +978,36 @@ mod tests {
         }
         let double = radiation(Optics::MayNight(2. * f), 7.5, 265., 280.).unwrap();
         assert_eq!(double.map(f64::to_bits), cold.map(|v| (2. * v).to_bits()));
+    }
+
+    #[test]
+    fn may_sunrise_response_keeps_the_dark_half_hour_shortwave_free() {
+        let f = (0.000_36_f64).tanh();
+        let dark = radiation(
+            Optics::MaySunrise {
+                fraction: f,
+                illuminated: false,
+            },
+            10.,
+            266.,
+            269.,
+        )
+        .unwrap();
+        let light = radiation(
+            Optics::MaySunrise {
+                fraction: f,
+                illuminated: true,
+            },
+            10.,
+            266.,
+            269.,
+        )
+        .unwrap();
+        assert_eq!(dark[0].to_bits(), 0_f64.to_bits());
+        assert_eq!(dark[2].to_bits(), 0_f64.to_bits());
+        assert!(light[0] > 0. && light[2] < 0.);
+        assert_eq!(dark[1].to_bits(), light[1].to_bits());
+        assert_eq!(dark[3].to_bits(), light[3].to_bits());
     }
     #[test]
     fn resolved_error_budget_checks_each_receipt() {

@@ -16,6 +16,7 @@ pub(crate) const SELECTOR: &str = "schema = \"openwepp-rme-plant-free-v1\"\n";
 const NIGHT_SELECTOR: &str = "schema = \"openwepp-rme-may-night-v1\"\n";
 const MAY_SELECTOR: &str = "schema = \"openwepp-rme-may-arrival-v1\"\n";
 const MAY_NOON_SELECTOR: &str = "schema = \"openwepp-rme-may-noon-v1\"\n";
+const MAY_SUNRISE_SELECTOR: &str = "schema = \"openwepp-rme-may-sunrise-v1\"\n";
 const MAY_SIX_SELECTOR: &str = "schema = \"openwepp-rme-may-six-v1\"\n";
 const PAIR_SELECTOR: &str = "schema = \"openwepp-rme-pair-v1\"\n";
 
@@ -27,6 +28,7 @@ pub(crate) fn valid_selector(payload: &[u8]) -> bool {
         NIGHT_SELECTOR,
         MAY_SIX_SELECTOR,
         MAY_NOON_SELECTOR,
+        MAY_SUNRISE_SELECTOR,
     ]
     .iter()
     .any(|selector| payload == selector.as_bytes())
@@ -144,9 +146,10 @@ fn may_output(
     worker_hillslope_job_id: Option<u32>,
 ) -> Result<Option<HillslopeRunReport>, HillslopeCliError> {
     let night = payload == NIGHT_SELECTOR.as_bytes();
+    let sunrise = payload == MAY_SUNRISE_SELECTOR.as_bytes();
     let noon = payload == MAY_NOON_SELECTOR.as_bytes();
     let may_six = payload == MAY_SIX_SELECTOR.as_bytes();
-    if !night && payload != MAY_SELECTOR.as_bytes() && !may_six && !noon {
+    if !night && payload != MAY_SELECTOR.as_bytes() && !may_six && !noon && !sunrise {
         return Ok(None);
     }
     let extrema = read_extrema::<8>(&request.run_dir)?;
@@ -154,7 +157,20 @@ fn may_output(
         crate::RmePlantFreeError::Direct(source) => native_result_error(source.to_string()),
         other => reject(other.to_string()),
     };
-    let (filename, manifest_schema, value) = if noon {
+    let (filename, manifest_schema, value) = if sunrise {
+        let result = crate::run_rme_may_sunrise(
+            analysis,
+            forcing,
+            management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(may_error)?;
+        (
+            "rme-may-sunrise-v1.json",
+            "openwepp-rme-sunrise-manifest-v1",
+            sunrise_value(&result)?,
+        )
+    } else if noon {
         let result = crate::run_rme_may_noon(
             analysis,
             forcing,
@@ -440,23 +456,58 @@ fn may_snow_value(
         "refrozen_m": layer.refrozen_liquid_m
     })
 }
-fn noon_value(
-    result: &openwepp_hillslope_orchestrator::DirectMayNoon,
-) -> Result<serde_json::Value, HillslopeCliError> {
-    let hours=result.hours().iter().map(|hour|{
-        let clocks=hour.clocks().iter().map(|c|{
+fn may_hour_value(hour: &openwepp_hillslope_orchestrator::DirectMayHour) -> serde_json::Value {
+    let clocks=hour.clocks().iter().map(|c|{
             let mut thermal=night_report_value(&c.report);
             thermal["frost_kg_m2"]=serde_json::json!(c.report.frost.as_kg_m2());
             thermal["vapor_in_j_m2"]=serde_json::json!(c.report.vapor_in.as_j_m2());
             thermal["vapor_out_j_m2"]=serde_json::json!(c.report.vapor_out.as_j_m2());
             thermal["reversal_s"]=serde_json::json!(c.report.reversal_s);
+            if c.ordinal>=24 {
+                thermal["snow_sw_j_m2"]=serde_json::json!(c.report.snow_sw.as_j_m2());
+                thermal["litter_sw_j_m2"]=serde_json::json!(c.report.litter_sw.as_j_m2());
+            }
             serde_json::json!({"ordinal":c.ordinal,"thermal":thermal,"cover":may_cover_value(&c.cover),
                 "snow":may_snow_value(&c.snow),"state":state_json(&c.state)})
         }).collect::<Vec<_>>();
-        serde_json::json!({"clocks":clocks, "end_s":hour.clocks()[1].cover.next_clock().exact_start_seconds,
+    serde_json::json!({"clocks":clocks, "end_s":hour.clocks()[1].cover.next_clock().exact_start_seconds,
             "ground":ground_receipt_value(hour.ground_receipt()),"transport":transport_value(&hour.transport()),
             "state":state_json(hour.state())})
-    }).collect::<Vec<_>>();
+}
+
+fn sunrise_value(
+    result: &openwepp_hillslope_orchestrator::DirectMaySunrise,
+) -> Result<serde_json::Value, HillslopeCliError> {
+    let deposit = result.deposit();
+    let provenance = deposit.vapor_pressure_provenance();
+    Ok(
+        serde_json::json!({"schema":"openwepp-rme-may-sunrise-v1","run_id":20_240_501,
+            "hillslope_id":1,"lane_id":1,"completed_day":false,"end_s":46_800,
+            "noon":noon_value(result.noon())?,"hour":may_hour_value(result.hour()),
+            "deposit": {
+                "source": provenance.source_identity(),
+                "support": provenance.support(),
+                "phase": "prescribed_dry_snow",
+                "mass_kg_m2": deposit.mass().as_kg_m2(),
+                "enthalpy_j_m2": deposit.enthalpy().as_j_m2(),
+                "donor_temperature_k": deposit.temperature().as_kelvin(),
+                "humidity_convention": format!("{:?}", provenance.convention()),
+                "humidity_conversion": provenance.conversion_method(),
+                "humidity_reference": provenance.conversion_reference(),
+                "humidity_units": provenance.units()
+            }
+        }),
+    )
+}
+
+fn noon_value(
+    result: &openwepp_hillslope_orchestrator::DirectMayNoon,
+) -> Result<serde_json::Value, HillslopeCliError> {
+    let hours = result
+        .hours()
+        .iter()
+        .map(may_hour_value)
+        .collect::<Vec<_>>();
     Ok(
         serde_json::json!({"schema":"openwepp-rme-may-noon-v1","run_id":20_240_501,
         "hillslope_id":1,"lane_id":1,"completed_day":false,"end_s":43_200,
@@ -795,6 +846,8 @@ fn publish_bytes(
 
 #[test]
 fn closed_rme_selectors() {
+    assert!(valid_selector(MAY_SUNRISE_SELECTOR.as_bytes()));
+    assert!(!valid_selector(MAY_SUNRISE_SELECTOR.trim().as_bytes()));
     assert!(valid_selector(MAY_NOON_SELECTOR.as_bytes()));
     assert!(!valid_selector(MAY_NOON_SELECTOR.trim().as_bytes()));
     assert!(valid_selector(b"schema = \"openwepp-rme-may-six-v1\"\n"));

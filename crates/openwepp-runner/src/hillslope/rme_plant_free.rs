@@ -705,6 +705,34 @@ pub fn run_rme_may_noon(
         .map_err(RmePlantFreeError::Direct)
 }
 
+/// Runs the authenticated May sequence through sunrise. This private
+/// prefix retains three sealed dry receipts and never publishes a daily result.
+///
+/// # Errors
+///
+/// Returns typed source, scenario, PT, WB14, or Direct rejection before any
+/// caller-owned frame can mutate.
+pub fn run_rme_may_sunrise(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 8],
+) -> Result<openwepp_hillslope_orchestrator::DirectMaySunrise, RmePlantFreeError> {
+    let (native, frame, day) = prepare_rme_may_execution(analysis, forcing, management, extrema)?;
+    let first = native
+        .fifth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let second = native
+        .sixth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let third = native
+        .thirteenth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_may_sunrise(&frame, &day, first, second, third)
+        .map_err(RmePlantFreeError::Direct)
+}
+
 fn prepare_rme_may_execution(
     analysis: &[u8],
     forcing: &[u8],
@@ -1250,6 +1278,54 @@ mod tests {
         assert_eq!(six.deposit(), second);
         assert_eq!(six.transport().edge_count, 0);
         assert_eq!(six.state(), six.thermal_state());
+    }
+
+    #[test]
+    fn may_sunrise_preserves_clock_support_and_rejects_crossed_deposits() {
+        let (analysis, forcing, management, extrema) = may_inputs();
+        let (native, frame, day) = prepare_rme_may_execution(
+            &analysis,
+            &forcing,
+            &management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .unwrap();
+        let before = frame.clone();
+        let first = native.fifth_hour_receipt().unwrap();
+        let second = native.sixth_hour_receipt().unwrap();
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        let third = native.thirteenth_hour_receipt().unwrap();
+        let mut crossed = day.clone();
+        crossed.native_ground_day_input.as_mut().unwrap().requests[12]
+            .forcing
+            .sw_direct_nir_w_m2 = 0.;
+        assert!(matches!(
+            executor.run_rme_may_sunrise(&frame, &crossed, first, second, third),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.hourly_packet"
+            })
+        ));
+        assert!(matches!(
+            executor.run_rme_may_sunrise(&frame, &day, first, second, second),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                openwepp_hillslope_orchestrator::NativeGroundError::Invalid("May sunrise endpoint")
+            ))
+        ));
+        let result = executor
+            .run_rme_may_sunrise(&frame, &day, first, second, third)
+            .unwrap();
+        assert_eq!(before, frame);
+        assert_eq!(result.deposit(), third);
+        let [dark, light] = result.hour().clocks();
+        assert_eq!(dark.report.snow_sw.as_j_m2().to_bits(), 0_f64.to_bits());
+        assert_eq!(dark.report.litter_sw.as_j_m2().to_bits(), 0_f64.to_bits());
+        assert_eq!(dark.snow.event_id(), 29);
+        assert_eq!(light.snow.event_id(), 57);
+        assert_eq!(light.cover.next_clock().exact_start_seconds, 46_800);
+        assert!((light.report.snow_sw.as_j_m2() - 0.442_712_015_955_177_2).abs() < 1e-6);
+        assert!((light.report.litter_sw.as_j_m2() - 6_620.443_952_250_384).abs() < 1e-6);
+        assert!((light.snow.upper_mass().as_kg_m2() - 0.005_753_742_842_407_773).abs() < 1e-9);
+        assert!((light.snow.upper_enthalpy().as_j_m2() + 76.083_546_012_597_42).abs() < 1e-6);
     }
 
     #[test]

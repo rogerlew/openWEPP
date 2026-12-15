@@ -1,0 +1,69 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+dcca40467ad58303d80442080852a403da2ea1ea85113104423025c1d78246fa  /tmp/owp-rme/publication.ImX2aHu0/supervise
+0416bfc9b26e07f65c78577dc4d71e3d5cb182bb7edcfd9834c5775a4b724227  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+bcde7f5a31533de7b417e44da51e84cf489d26df01dd5cbd792f274e186fa806  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+Breakpoint 1 at 0x1045211: file crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs, line 3772.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+
+Breakpoint 1, openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffffa63b8, counters=0x7ffffffaa0a0, may=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3772
+3772	        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+
+Breakpoint 1, openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffffa8d48, counters=0x7ffffffaca30, may=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3772
+3772	        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+[Inferior 1 (process 2737109) exited normally]
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/publication.ImX2aHu0/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+CLIHILL-E-017 io failure at /tmp/owp-rme/publication.ImX2aHu0/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/publication.ImX2aHu0/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/publication.ImX2aHu0/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+Breakpoint 1 at 0xf6221: file crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs, line 3772.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+
+Breakpoint 1, openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffffc9068, counters=0x7ffffffccd50, may=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3772
+3772	        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+[Inferior 1 (process 2737180) exited normally]
+f162cbe75ed3365ff81a4152d918d9cd41822a63d09494f95b729379fc39caf1  /tmp/owp-rme/publication.ImX2aHu0/1.json
+f162cbe75ed3365ff81a4152d918d9cd41822a63d09494f95b729379fc39caf1  /tmp/owp-rme/publication.ImX2aHu0/restored-inventory.json
+/tmp/owp-rme/publication.ImX2aHu0/out/rme-20220622.json: OK
+/tmp/owp-rme/publication.ImX2aHu0/out/rme-20220622.manifest.json: OK
+3354e989631b8e68e3b7386a49decbfbeb2b69223eec8c2dd5559dc46b719b0b  /tmp/owp-rme/publication.ImX2aHu0/first.json
+59d1b87af8357b3e4292175b3ba2a985b282001f700bf2fe05407a61ce5e8984  /tmp/owp-rme/publication.ImX2aHu0/continuous.json
+59d1b87af8357b3e4292175b3ba2a985b282001f700bf2fe05407a61ce5e8984  /tmp/owp-rme/publication.ImX2aHu0/restored.json
+69610b9936f307045ff7eee1af20cb18c3291a407435304919e2b912d4a9df0b  /tmp/owp-rme/publication.ImX2aHu0/midnight.bin
+accepted steps, water residual kg/m2, energy residual J/m2 (2016, 0.0, 6.705522537231445e-08)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/publication.ImX2aHu0/out/rme-20220622.manifest.json', 'result_path': '/tmp/owp-rme/publication.ImX2aHu0/out/rme-20220622.json', 'result_sha256': '3354e989631b8e68e3b7386a49decbfbeb2b69223eec8c2dd5559dc46b719b0b', 'run_id': 20220622, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': None}
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/publication.ImX2aHu0/worker/rme-20220622.manifest.json', 'result_path': '/tmp/owp-rme/publication.ImX2aHu0/worker/rme-20220622.json', 'result_sha256': '3354e989631b8e68e3b7386a49decbfbeb2b69223eec8c2dd5559dc46b719b0b', 'run_id': 20220622, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': 5}
+accepted steps, water residual kg/m2, energy residual J/m2 (2102, 0.0, 1.2479722499847412e-07)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/publication.ImX2aHu0/out/openwepp_hillslope_run_manifest.json', 'result_path': '/tmp/owp-rme/publication.ImX2aHu0/out/rme-native-daily-result-v1.json', 'result_sha256': '59d1b87af8357b3e4292175b3ba2a985b282001f700bf2fe05407a61ce5e8984', 'run_id': 20220622, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': None}
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/publication.ImX2aHu0/worker/manifest.json', 'result_path': '/tmp/owp-rme/publication.ImX2aHu0/worker/rme-native-daily-result-v1.json', 'result_sha256': '59d1b87af8357b3e4292175b3ba2a985b282001f700bf2fe05407a61ce5e8984', 'run_id': 20220622, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': 5}
+CLIHILL-E-011 runtime surface failure for RME native result: daily publication paths overlap
+CLIHILL-E-010 parse failure for RME plant-free job: ExtremaDigest { index: 15 }
+CLIHILL-E-010 parse failure for RME plant-free job: Paired(ForcingDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: Paired(AnalysisDigest)
+Pair CLI, supervised worker, independent receipt and manifest readback, restart, retry and negative controls passed

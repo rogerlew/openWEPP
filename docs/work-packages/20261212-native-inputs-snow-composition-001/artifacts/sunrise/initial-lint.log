@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: digits grouped inconsistently by underscores
+    --> crates/openwepp-runner/src/hillslope/rme_plant_free.rs:1326:53
+     |
+1326 |         assert!((light.report.litter_sw.as_j_m2() - 6620.443_952_250_384).abs() < 1e-6);
+     |                                                     ^^^^^^^^^^^^^^^^^^^^ help: consider: `6_620.443_952_250_384`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#inconsistent_digit_grouping
+     = note: `-D clippy::inconsistent-digit-grouping` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::inconsistent_digit_grouping)]`
+
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

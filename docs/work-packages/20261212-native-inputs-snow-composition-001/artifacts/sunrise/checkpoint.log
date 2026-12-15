@@ -1,0 +1,39 @@
+save
+native day entries 1
+producer 49578762c433bc2d8473ce063ed1031cdbb81ca034b0917b7f209ae56ed77c60
+restore
+native day entries 0
+fresh process 49578762c433bc2d8473ce063ed1031cdbb81ca034b0917b7f209ae56ed77c60
+Exact f64 match for litter, ten soil layers and sealed stress.
+{'interval_id': 24, 'provider_id': 'Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1', 'area_id': 'OFE-ground'} seconds 86400.0 consumed 1..24
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_digest" }
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_digest" }
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.deserialize" }
+invalid-binding
+rejected NativeGroundAdmission(Invalid("native-ground checkpoint cursor"))
+invalid-consumed_interval_ids
+rejected NativeGroundAdmission(Invalid("native-ground checkpoint replay lineage"))
+invalid-crossed
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-gap
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-hydraulics
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }
+invalid-inner_unknown
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-lane_id
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }
+invalid-last_end_time_s
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-plant_water_stress_bits
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-profile
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.cursor" }
+invalid-run_id
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }
+invalid-stress
+rejected DirectDomainViolation { field: "rme_plant_free.checkpoint_stress" }
+invalid-unknown
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.deserialize" }
+invalid-version
+rejected DirectDomainViolation { field: "native_midnight_checkpoint.binding" }

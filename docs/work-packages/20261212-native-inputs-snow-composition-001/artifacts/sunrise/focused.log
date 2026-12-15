@@ -1,0 +1,32 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.85s
+────────────
+ Nextest run ID a6cf779b-daa1-4f77-9425-d087cd9257b7 with nextest profile: default
+    Starting 20 tests across 19 binaries (1110 tests skipped)
+        PASS [   0.004s] ( 1/20) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_sunrise_response_keeps_the_dark_half_hour_shortwave_free
+        PASS [   0.004s] ( 2/20) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_dark_vapor_exchange_preserves_both_donors
+        PASS [   0.004s] ( 3/20) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::stage3_target_trim_preserves_coupled_mass_resolved_remainder
+        PASS [   0.004s] ( 4/20) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::stage3_solver::stage3_evaluation_validation_tests::same_state_suppresses_day_start_pack_at_resolved_mass_boundary
+        PASS [   0.005s] ( 5/20) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::partial_sublimation_retains_mass_resolved_subnanometer_swe_remainder
+        PASS [   0.005s] ( 6/20) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.006s] ( 7/20) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_night_response_uses_the_sealed_sky_and_cover_scale
+        PASS [   0.004s] ( 8/20) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_soil_requires_strictly_thawed_state
+        PASS [   0.004s] ( 9/20) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.005s] (10/20) openwepp-hillslope-orchestrator native_ground::tests::may_snow_contact_requires_an_occupied_balanced_receipt
+        PASS [   1.600s] (11/20) openwepp-runner hillslope::rme_plant_free::tests::may_six_rejects_equal_heat_from_another_clock
+        PASS [   0.004s] (12/20) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+        PASS [   1.695s] (13/20) openwepp-runner hillslope::rme_plant_free::tests::may_direct_rejects_crossed_inputs_and_discards_occupied_candidate
+        PASS [   2.559s] (14/20) openwepp-runner hillslope::rme_plant_free::tests::rme_may_arrival_authenticates_and_blocks_bare_continuation
+        PASS [   2.615s] (15/20) openwepp-runner hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+        PASS [   1.261s] (16/20) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   4.178s] (17/20) openwepp-runner hillslope::rme_plant_free::tests::may_noon_tracks_frost_without_replaying_the_sixth_hour
+        PASS [   1.257s] (18/20) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+        PASS [   6.038s] (19/20) openwepp-runner hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits
+        PASS [   7.892s] (20/20) openwepp-runner hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+────────────
+     Summary [   7.903s] 20 tests run: 20 passed, 1110 skipped

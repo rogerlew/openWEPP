@@ -156,6 +156,21 @@ impl RmeMayNativeInputs {
             }),
         }
     }
+
+    /// The unique positive thirteenth-hour dry caloric receipt.
+    pub(crate) fn thirteenth_hour_receipt(
+        &self,
+    ) -> Result<
+        &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+        RmeMayInputError,
+    > {
+        match &self.caloric_results[12] {
+            PrecipitationCaloricResult::Receipt(receipt) => Ok(receipt),
+            PrecipitationCaloricResult::ZeroMass(_) => Err(RmeMayInputError::Arrival {
+                field: "thirteenth_hour_dry_receipt",
+            }),
+        }
+    }
 }
 
 impl RmeJuneNativeInputs {
@@ -556,6 +571,11 @@ fn point_hour(
             PrescribedPrecipitationPhase::DrySnow,
             "GFS-sflux-20240501T00Z-f006-RME-dry-endpoint".to_owned(),
             "tile:1:provider:2:clock:11:end:21600:event:29:kg_m2_tile".to_owned(),
+        ),
+        PointSource::May if hour == 13 => (
+            PrescribedPrecipitationPhase::DrySnow,
+            "GFS-sflux-20240501T00Z-f013-RME-dry-endpoint".to_owned(),
+            "tile:1:provider:2:clock:25:end:46800:event:57:kg_m2_tile".to_owned(),
         ),
         PointSource::May => (
             PrescribedPrecipitationPhase::DrySnow,

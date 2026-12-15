@@ -47,7 +47,7 @@ pub use hillslope::{
     RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePairJob, RmePairMidnight,
     RmePlantFreeError, RmePlantFreeJob, RmePlantFreeRestoredCheckpoint,
     prepare_rme_june_plant_free_job, prepare_rme_pair, run_rme_may_arrival, run_rme_may_noon,
-    run_rme_may_six,
+    run_rme_may_six, run_rme_may_sunrise,
 };
 pub use hillslope::{
     execute_hillslope_run, execute_hillslope_run_with_runtime_policy,

@@ -1,0 +1,21 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+0ed9f605c9703a56c3180bd6262bc6859808644f1a4e74ad6af843d2f913f071  /tmp/owp-rme/may.KtdaonYV/supervise
+d74d132b355e1a906f03f9cab72d7498d1083ab3709806a10b4d42f0a6172aa6  /tmp/owp-rme/may.KtdaonYV/caller
+0416bfc9b26e07f65c78577dc4d71e3d5cb182bb7edcfd9834c5775a4b724227  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+bcde7f5a31533de7b417e44da51e84cf489d26df01dd5cbd792f274e186fa806  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+Ice at noon 0.004306232503690337 kg/m2, frost at [360.902341757901] s into hour ten
+CLIHILL-E-017 io failure at /tmp/owp-rme/may.KtdaonYV/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/may.KtdaonYV/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/may.KtdaonYV/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/may.KtdaonYV/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+{'water_kg_m2': 1.0864785735312504e-18, 'heat_j_m2': 1.6060909713289107e-08, 'max_mass': 2.2898349882893854e-16, 'max_heat': 1.076841726899147e-08, 'max_age': 5.800915303666443e-15, 'frost': 1.1714413798110357e-05, 'sublimated': 1.8864819534056084e-05}
+12 mutations rejected including balanced bias, all supplied manifests verified
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/may.KtdaonYV/out/rme-may-noon-v1.json
+/tmp/owp-rme/may.KtdaonYV/out/rme-may-noon-v1.json: OK
+/tmp/owp-rme/may.KtdaonYV/out/openwepp_hillslope_run_manifest.json: OK
+CLIHILL-E-010 parse failure for RME plant-free job: May(AnalysisDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: May(ForcingDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ExtremaDigest { index: 7 }
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May noon, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed

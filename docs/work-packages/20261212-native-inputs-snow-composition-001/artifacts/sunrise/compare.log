@@ -1,0 +1,55 @@
+0416bfc9b26e07f65c78577dc4d71e3d5cb182bb7edcfd9834c5775a4b724227  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+84128fb50281f493e397099a2845f18ead33fa7c52504125cde6b18f1f2d9a15  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/hydraulic/read_inventory.py
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+Breakpoint 1 at 0x1045211: file crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs, line 3772.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+
+Breakpoint 1, openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffffa8f58, counters=0x7ffffffacc40, may=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3772
+3772	        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+[Inferior 1 (process 2742471) exited normally]
+b1e22ca1a84936fcd17b7fe72c110700b044293875dedcdea79cb51fcfdc6783  /tmp/owp-rme/tmp.W5OglAHNE1/inventory.json
+{
+  "accepted": 2342,
+  "maximum_absolute_errors": {
+    "kg": 5.551115123125783e-17,
+    "J": 8.568167686462402e-08
+  },
+  "delta_mass": 0.09676800000000005,
+  "delta_heat": 78627.3633445318,
+  "mass_residual": 5.551115123125783e-17,
+  "heat_residual": -8.568167686462402e-08,
+  "fluxes": {
+    "q_sw": 22790156.544,
+    "q_lw": -8133546.564611603,
+    "sensible": 14614428.918126222,
+    "top_litter_debit": 61546.96066962315,
+    "top_soil_credit": -61546.96066962315,
+    "internal_owner_debits": 9149828.468656013,
+    "internal_receiver_credits": -9149828.468656013,
+    "rain_mass_in": 0.09676799999999999,
+    "rain_energy_in": 36446.30208244203
+  }
+}
+rejected ('hours', 23, 'duration_s') clock
+rejected ('hours', 14, 'ledger', 'rain_energy_in') ('supplied heat', 1.0, 'J')
+rejected ('hours', 15, 'rain', 'mass') rain source
+rejected ('hours', 2, 'internal_owner_debits', 4) ('soil energy', 0.9999999926949386, 'J')
+rejected ('hours', 0, 'pre', 1, 'total_water') state custody
+rejected ('hours', 1, 'wb', 'wb14_runoff_mass') unexpected flux
+rejected ('daily', 'q_lw') ('q_lw', 1.0000000018626451, 'J')
+rejected ('final', 9, 'enthalpy') terminal state
+rejected omission ('daily', 'gross_freeze') daily keys
+rejected omission ('hours', 14, 'ledger', 'drain_mass_out') hourly schema
+rejected omission ('hours', 23, 'wb', 'wb14_retention_mass') hourly schema

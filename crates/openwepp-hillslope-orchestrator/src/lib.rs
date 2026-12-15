@@ -109,7 +109,7 @@ pub use direct_runtime::{
     DirectLedgerDownstreamOperands, DirectLedgerShadowProjection, DirectLedgerSpanReport,
     DirectLiquidInputDownstreamOperands, DirectLiquidInputInputs,
     DirectLiquidInputShadowProjection, DirectLiquidInputSpanReport, DirectLiquidInputState,
-    DirectMayArrival, DirectMayHour, DirectMayNight, DirectMayNoon, DirectMaySix,
+    DirectMayArrival, DirectMayHour, DirectMayNight, DirectMayNoon, DirectMaySix, DirectMaySunrise,
     DirectMayTransport, DirectNativeDailyAudit, DirectNativeDailyAuditExecution,
     DirectNativeGroundBinding, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
     DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,

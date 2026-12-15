@@ -1,0 +1,22 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+────────────
+ Nextest run ID 48dec3f0-b0e0-4458-8981-89fef0fb9eb9 with nextest profile: default
+    Starting 15 tests across 2 binaries
+        PASS [   0.003s] ( 1/15) openwepp::snow_surface_eb03_contract cold_content_closure_includes_exported_cold_content
+        PASS [   0.003s] ( 2/15) openwepp::snow_surface_eb03_contract active_layer_crosses_depositional_boundaries_and_reconstructs_mass
+        PASS [   0.004s] ( 3/15) openwepp::snow_surface_eb03_contract canonical_sky_view_differs_from_direct_gap_fraction
+        PASS [   0.005s] ( 4/15) openwepp::paradigm2_stage0_surface_energy_balance_contract clean_room_provenance_records_cc0_and_equation_sources
+        PASS [   0.005s] ( 5/15) openwepp::paradigm2_stage0_surface_energy_balance_contract meteorology_surface_energy_module_is_public_and_complete
+        PASS [   0.004s] ( 6/15) openwepp::snow_surface_eb03_contract eb03_roadmap_requires_four_orthogonal_cells
+        PASS [   0.004s] ( 7/15) openwepp::snow_surface_eb03_contract eb04c_contract_binds_exact_minimum_resolved_thermal_domain
+        PASS [   0.003s] ( 8/15) openwepp::paradigm2_stage0_surface_energy_balance_contract stage0_package_declares_pure_surface_energy_boundary
+        PASS [   0.007s] ( 9/15) openwepp::snow_surface_eb03_contract eb04_trace_publishes_component_and_closure_operands
+        PASS [   0.003s] (10/15) openwepp::snow_surface_eb03_contract harmonic_conduction_is_equal_and_opposite
+        PASS [   0.003s] (11/15) openwepp::snow_surface_eb03_contract marks_mass_thresholds_select_authoritative_substeps
+        PASS [   0.004s] (12/15) openwepp::snow_surface_eb03_contract signed_sublimation_latent_identity_rejects_wrong_sign_and_double_debit
+        PASS [   0.006s] (13/15) openwepp::snow_surface_eb03_contract eb04d_contract_separates_layer_mass_lifecycle_from_residual_tolerance
+        PASS [   0.017s] (14/15) openwepp::snow_surface_eb03_contract eb03_contract_binds_provider_selectors_and_exact_one_exchange
+        PASS [   0.097s] (15/15) openwepp::paradigm2_stage0_surface_energy_balance_contract production_runtime_sources_only_wire_stage0_flux_primitives_through_stage3_opt_in
+────────────
+     Summary [   0.102s] 15 tests run: 15 passed, 0 skipped
