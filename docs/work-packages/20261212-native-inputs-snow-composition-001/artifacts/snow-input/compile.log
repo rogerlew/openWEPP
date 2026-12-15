@@ -1,0 +1,5 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/publish-native-result
+  scratch: /tmp/openwepp-roger-publish-native-result
+  cache:   /workdir/.cache/openwepp
+error: another heavy openWEPP command is already running on this host

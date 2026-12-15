@@ -323,7 +323,7 @@ impl HillslopeJob {
         if source_selected || generated_selected {
             if !(source_selected
                 && generated_selected
-                && payload == crate::hillslope::rme_runfile::SELECTOR)
+                && crate::hillslope::rme_runfile::valid_selector(payload.as_bytes()))
             {
                 return Err("CLIWAT-E-044 invalid RME plant-free selector binding".to_string());
             }

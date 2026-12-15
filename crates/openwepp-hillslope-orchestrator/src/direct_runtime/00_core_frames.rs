@@ -2156,10 +2156,13 @@ impl DirectRunFrame {
         use crate::native_parameters::{
             PROFILE_AREA_ID, RME_MODELED_HYDRAULIC_METHOD, RME_NATIVE_TILE_ID,
         };
+        let singleton = self.identity == DirectRunIdentity::new(20_240_630, 1, 1, 1)?;
+        let pair = self.identity == DirectRunIdentity::new(20_220_622, 1, 1, 2)?;
         let admitted = self.lanes.first().is_some_and(|lane| {
             lane.lane_id == 1
                 && lane.native_ground_owner.as_ref().is_some_and(|owner| {
-                    owner.binding.source_id == "GFS-sflux-20240630T00Z-f000-diagnostic-only"
+                    ((singleton && owner.binding.source_id == "GFS-sflux-20240630T00Z-f000-diagnostic-only")
+                        || (pair && owner.binding.source_id == "GFS-sflux-20220622T00Z-f000-diagnostic-only"))
                         && owner.binding.provider_id == RME_MODELED_HYDRAULIC_METHOD
                         && owner.binding.tile_id == RME_NATIVE_TILE_ID
                         && owner.binding.area_id == PROFILE_AREA_ID
@@ -2169,7 +2172,6 @@ impl DirectRunFrame {
             || lane_index != 0
             || self.lanes.len() != 1
             || self.laned_active.is_some()
-            || self.identity != DirectRunIdentity::new(20_240_630, 1, 1, 1)?
         {
             return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
                 source: "RME midnight checkpoint scope",

@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: allocating a local array larger than 16384 bytes
+   --> crates/openwepp-runner/src/rme.rs:156:8
+    |
+156 |       Ok([
+    |  ________^
+157 | |         (assemble(model.clone(), first, 0, provenance)?, first),
+158 | |         (assemble(model, second, 24, provenance)?, second),
+159 | |     ])
+    | |_____^
+    |
+    = help: consider allocating on the heap with `vec![
+                    (assemble(model.clone(), first, 0, provenance)?, first),
+                    (assemble(model, second, 24, provenance)?, second),
+                ].into_boxed_slice()`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#large_stack_arrays
+    = note: `-D clippy::large-stack-arrays` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::large_stack_arrays)]`
+
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error

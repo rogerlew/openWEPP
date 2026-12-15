@@ -1,0 +1,33 @@
+{
+  "accepted": 2102,
+  "maximum_absolute_errors": {
+    "kg": 0.0,
+    "J": 1.4039687812328339e-07
+  },
+  "delta_mass": 0.0,
+  "delta_heat": 1553771.805220832,
+  "mass_residual": 0.0,
+  "heat_residual": 1.4039687812328339e-07,
+  "fluxes": {
+    "q_sw": 27017702.383544665,
+    "q_lw": -10361511.252201017,
+    "sensible": 15102419.326122956,
+    "top_litter_debit": 1563480.8910920592,
+    "top_soil_credit": -1563480.8910920592,
+    "internal_owner_debits": 7977457.220286317,
+    "internal_receiver_credits": -7977457.220286317,
+    "rain_mass_in": 0.0,
+    "rain_energy_in": 0.0
+  }
+}
+rejected ('hours', 23, 'duration_s') clock
+rejected ('hours', 14, 'ledger', 'rain_energy_in') ('supplied heat', 1.0, 'J')
+rejected ('hours', 15, 'rain', 'mass') rain source
+rejected ('hours', 2, 'internal_owner_debits', 4) ('soil energy', 1.0000000026484486, 'J')
+rejected ('hours', 0, 'pre', 1, 'total_water') state custody
+rejected ('hours', 1, 'wb', 'wb14_runoff_mass') unexpected flux
+rejected ('daily', 'q_lw') ('q_lw', 0.9999999981373549, 'J')
+rejected ('final', 9, 'enthalpy') terminal state
+rejected omission ('daily', 'gross_freeze') daily keys
+rejected omission ('hours', 14, 'ledger', 'drain_mass_out') hourly schema
+rejected omission ('hours', 23, 'wb', 'wb14_retention_mass') hourly schema

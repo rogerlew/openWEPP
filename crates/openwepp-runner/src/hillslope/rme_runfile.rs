@@ -13,6 +13,12 @@ use crate::{
 
 pub(crate) const SELECTOR: &str = "schema = \"openwepp-rme-plant-free-v1\"\n";
 
+const PAIR_SELECTOR: &str = "schema = \"openwepp-rme-pair-v1\"\n";
+
+pub(crate) fn valid_selector(payload: &[u8]) -> bool {
+    payload == SELECTOR.as_bytes() || payload == PAIR_SELECTOR.as_bytes()
+}
+
 pub(crate) fn selected(path: &Path) -> bool {
     path.extension()
         .is_some_and(|extension| extension == "rme-plant-free")
@@ -38,7 +44,8 @@ pub(super) fn execute(
 ) -> Result<HillslopeRunReport, HillslopeCliError> {
     let root = &request.run_dir;
     let file = super::intake_lane_setup::resolve_run_file(root, &request.run_file);
-    if read(&file)? != SELECTOR.as_bytes() {
+    let payload = read(&file)?;
+    if !valid_selector(&payload) {
         return Err(reject("invalid diagnostic selector"));
     }
     if request.legacy_sidecar_discovery {
@@ -55,25 +62,6 @@ pub(super) fn execute(
     let analysis = read(&root.join("column.grib2"))?;
     let forcing = read(&root.join("forcing.txt"))?;
     let management = read(&root.join("management.txt"))?;
-    let mut extrema: [Vec<u8>; 8] = std::array::from_fn(|_| Vec::new());
-    for (pair, hour) in extrema.chunks_exact_mut(2).zip([6, 12, 18, 24]) {
-        for (field, kind) in pair.iter_mut().zip(["max", "min"]) {
-            *field = read(&root.join(format!("extrema/{hour}-{kind}.grib2")))?;
-        }
-    }
-    let job = prepare_rme_june_plant_free_job(
-        &analysis,
-        &forcing,
-        &management,
-        extrema.each_ref().map(Vec::as_slice),
-    )
-    .map_err(|error| reject(error.to_string()))?;
-    let result = job
-        .execute()
-        .map_err(|error| HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "RME plant-free ProductionDirect",
-            detail: error.to_string(),
-        })?;
     let result_path = request.output_dir.join("rme-native-daily-result-v1.json");
     let manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
         request
@@ -93,6 +81,45 @@ pub(super) fn execute(
             ));
         }
     };
+    let runtime_error = |error: openwepp_hillslope_orchestrator::DirectRuntimeError| {
+        HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "RME plant-free ProductionDirect",
+            detail: error.to_string(),
+        }
+    };
+    let result = if payload == PAIR_SELECTOR.as_bytes() {
+        let extrema = read_extrema::<16>(root)?;
+        let job = crate::prepare_rme_pair(
+            &analysis,
+            &forcing,
+            &management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(|error| reject(error.to_string()))?;
+        let first_path = request.output_dir.join("rme-20220622.json");
+        let first_manifest = request.output_dir.join("rme-20220622.manifest.json");
+        let final_manifest = resolved_target_path(&manifest_path)?;
+        for path in [&first_path, &first_manifest] {
+            if final_manifest == resolved_target_path(path)?
+                || final_manifest == resolved_target_path(&staged_path(path)?)?
+            {
+                return Err(native_result_error("daily publication paths overlap"));
+            }
+        }
+        job.start_for_worker(&request.output_dir, worker_hillslope_job_id)?
+            .finish()?
+    } else {
+        let extrema = read_extrema::<8>(root)?;
+        prepare_rme_june_plant_free_job(
+            &analysis,
+            &forcing,
+            &management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(|error| reject(error.to_string()))?
+        .execute()
+        .map_err(runtime_error)?
+    };
     publish_native_result(
         &result_path,
         &manifest_path,
@@ -107,6 +134,17 @@ pub(super) fn execute(
         sidecar_warnings: Vec::new(),
         native_daily_result: Some(result_path),
     })
+}
+
+fn read_extrema<const N: usize>(root: &Path) -> Result<[Vec<u8>; N], HillslopeCliError> {
+    let mut extrema = std::array::from_fn(|_| Vec::new());
+    for (index, pair) in extrema.chunks_exact_mut(2).enumerate() {
+        let hour = 6 * (index + 1);
+        for (field, kind) in pair.iter_mut().zip(["max", "min"]) {
+            *field = read(&root.join(format!("extrema/{hour}-{kind}.grib2")))?;
+        }
+    }
+    Ok(extrema)
 }
 
 fn native_result_error(detail: impl Into<String>) -> HillslopeCliError {
@@ -188,7 +226,7 @@ fn resolved_target_path(path: &Path) -> Result<std::path::PathBuf, HillslopeCliE
         })
 }
 
-fn result_json(result: &RmeNativeDailyResult) -> Result<String, HillslopeCliError> {
+pub(super) fn result_json(result: &RmeNativeDailyResult) -> Result<String, HillslopeCliError> {
     let result = result.audit();
     serde_json::to_string_pretty(&serde_json::json!({
         "schema": "openwepp-native-daily-result-v1",
@@ -229,12 +267,12 @@ fn result_json(result: &RmeNativeDailyResult) -> Result<String, HillslopeCliErro
     .map_err(|error| native_result_error(format!("serializing native result: {error}")))
 }
 
-fn publish_native_result(
+pub(super) fn publish_native_result(
     result_path: &Path,
     manifest_path: &Path,
     result: &RmeNativeDailyResult,
     worker_hillslope_job_id: Option<u32>,
-) -> Result<(), HillslopeCliError> {
+) -> Result<[u8; 32], HillslopeCliError> {
     let audit = result.audit();
     let result_stage = staged_path(result_path)?;
     let manifest_stage = staged_path(manifest_path)?;
@@ -297,7 +335,10 @@ fn publish_native_result(
             source,
         })?;
         published_manifest = true;
-        Ok(())
+        let mut commit = Sha256::new();
+        commit.update(Sha256::digest(json.as_bytes()));
+        commit.update(Sha256::digest(manifest.as_bytes()));
+        Ok(commit.finalize().into())
     })();
     if published_result && !published_manifest {
         let _ = fs::remove_file(result_path);
@@ -309,4 +350,14 @@ fn publish_native_result(
         let _ = fs::remove_file(&manifest_stage);
     }
     write_result
+}
+
+#[test]
+fn closed_rme_selectors() {
+    assert!(valid_selector(b"schema = \"openwepp-rme-pair-v1\"\n"));
+    assert!(valid_selector(SELECTOR.as_bytes()));
+    assert!(!valid_selector(PAIR_SELECTOR.trim().as_bytes()));
+    assert!(!valid_selector(
+        format!("{PAIR_SELECTOR}day=2\n").as_bytes()
+    ));
 }

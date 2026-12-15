@@ -24,32 +24,29 @@ remapping cases. A complete snowy job remains unproven.
 | Priority | Deliverable | Evidence required to advance |
 | --- | --- | --- |
 | 1. Published June day | Run the existing June case successfully through both real entry points with native execution selected explicitly. | Read the daily result back from each sink. Match dated lane identity, units, fluxes and storage changes to independent water and enthalpy reconstructions. A failed write leaves no committed day or partial output. |
-| 2. Next — continue and restart | Qualify a contiguous forcing window at the same site. Carry the first day's actual soil, litter, thermal and management state into the next day without reinitializing. | Compare uninterrupted execution with a restart at midnight. Require equivalent state, cursors, transfers and outputs under the existing contracts. Fail late on day two, preserve day one and retry without duplicates. |
-| 3. Close snow transitions | Use the same runner, state and publication path for an admitted forcing sequence spanning bare ground, accumulation, persistent cover, refreeze, melt and bare return. | Pass the [composition requirements](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance), including independent balances across changing area, remapping, transfer and restart. Force failure after melt during the bare remainder and verify rollback. |
+| 2. Published dry pair and restart | Qualify a contiguous forcing window at the same site. Carry the first day's actual soil, litter, thermal and management state into the next day without reinitializing. | Compare uninterrupted execution with a restart at midnight. Require equivalent state, cursors, transfers and outputs under the existing contracts. Fail late on day two, preserve day one and retry without duplicates. |
+| 3. Next — close snow transitions | Use the same runner, state and publication path for an admitted forcing sequence spanning bare ground, accumulation, persistent cover, refreeze, melt and bare return. | Pass the [composition requirements](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance), including independent balances across changing area, remapping, transfer and restart. Force failure after melt during the bare remainder and verify rollback. |
 | 4. Qualify the release domain | Integrate supported vegetation, growth, root demand, tissue transfers, soil water and downstream routing. Exercise multiple connected OFEs and both runners. | Show prior stress drives next-day growth. Trace each transfer to exactly one receiver. Verify dry, rainy, frozen, snow-covered and disappearance days, including restart and rejected inputs. The plant-free singleton cannot establish this coverage. |
 | 5. Switch the default | Amend activation authority and remove superseded ownership in the same change. | Run ordinary jobs without a native override. Verify native dispatch, output compatibility, restart and conservation across the release matrix. Unsupported inputs fail explicitly. Complete [adoption acceptance](work-packages/20261210-native-ground-default-adoption-001/package.md#execution-sequence-and-acceptance) on the final source. |
 
 ### Next implementation decision
 
-The [expanded precision screen](work-packages/20261210-native-ground-default-adoption-001/package.md#extended-screen-and-restart-boundary)
-found no adjacent passing dates among 1,843 forecasts. Prioritize a source
-with independently integrated hourly radiation at RME. Test two consecutive days
-with a qualified first-day analysis and verify both days against the same
-source, precision, phase and management requirements. Keep June 30 as a regression case. Never infer
-missing hours or replace carried state with another initial analysis.
+The [June 22–23 RME job](work-packages/20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery)
+publishes two consecutive dry days. The CLI, supervised worker and
+library agree. After an injected failure linking the second manifest,
+a fresh library process authenticated the first commit and reproduced
+all second-day receipts and output bytes. Keep the June 30 rain control.
 
-Amend the one-day restriction only for a verified sequence. Exercise actual
-day-two consumption and fail it after the final hourly update. Require
-published day one to remain unchanged, no day-two manifest, then one
-successful retry. Compare against restart from the same boundary. Keep the
-native manifest separate from legacy PASS and LOSS.
+The [May 1 Direct probe](work-packages/20261212-native-inputs-snow-composition-001/package.md#source-driven-may-rejection)
+reaches the first modeled snowfall at 04 UTC. Direct rejects the positive
+mass at admission and rolls back the day. Connect the authenticated
+solid mass and enthalpy receipt to the existing snow clock. Require
+matched management, density, time support and explicit source ownership.
+Do not reinterpret the mass field alone as a complete snow event.
+Keep the ordinary runner and worker, dated outputs and midnight recovery
+as the delivery path.
 
-The [first midnight](work-packages/20261210-native-ground-default-adoption-001/package.md#first-midnight-and-continuation-evidence)
-is recoverable in a fresh process for June 30. Day-two equivalence and
-retry have separate Direct fixture coverage. Priority 2 stays open until
-the real two-day job produces both dated results. For snow, first connect the forcing
-producer to the occupied clock and reproduce the first unsupported transition
-in a real job. Cold two-volume remapping requires separate energy balances
+Cold two-volume remapping requires separate energy balances
 for each volume, including absorbed radiation and enthalpy crossing the cut.
 Exercise surviving common-node ice and reverse transfer before accepting
 refreeze. Extend optical or numerical methods only when a required trajectory

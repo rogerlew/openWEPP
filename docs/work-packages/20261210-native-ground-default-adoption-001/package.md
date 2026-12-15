@@ -3,9 +3,10 @@
 ## Principal direction for default adoption
 
 The [cutover roadmap](../../ROADMAP.md#delivery-order) sets the delivery order.
-The June job now publishes one native result through both real runners.
-The June library job can recover midnight state. The second real day remains
-open. The legacy callback and watershed routing guards remain in force.
+The [June 2022 pair](#june-2223-continuation-and-recovery) now publishes
+two days through the real CLI and supervised worker. Fresh-process restart
+reproduces the uninterrupted second day down to individual hourly receipts.
+The legacy callback and watershed routing guards remain in force.
 The [inputs and snow record](../20261212-native-inputs-snow-composition-001/package.md)
 owns the remaining physical transitions. Earlier checkpoints below describe
 their respective source revisions. Runtime remains non-blocking.
@@ -22,6 +23,225 @@ before any expansion. Verify independent mass and enthalpy reconstruction,
 production runner execution, carry without reseeding, same-source replay,
 late failure and retry, independent reviews and critical regression before
 acceptance. No C3, optimization, tolerance or default change.
+
+### Four-point RME feasibility protocol
+
+Before any production amendment, test a site radiation series using the
+four surrounding GFS Gaussian nodes. The single nearest node failed to
+supply consecutive daily records. Use the fixed RME coordinates and the
+[ECMWF bilinear construction](https://confluence.ecmwf.int/download/attachments/55117807/interpolation.pdf?api=v2#page=12)
+on geographic coordinates. This is an external diagnostic. It does not
+change the June singleton, introduce new solver physics or admit another
+forcing product. Use one 00 UTC forecast through 48 hours. Start with
+June 30 through July 3, 2024 cycles. No replacement hours, phase transfer,
+TOA substitution or rounding-bound changes.
+
+For every node require a common sunset integral strictly inside each
+packed prefix cell at 4, 5 and 6 hours, since the last two hours are dark.
+The bilinear combination of these feasible node integrals must equal the
+bilinear combination of the encoded six-hour totals exactly. All four
+bands must pass on both days. This tests the site integral, not independent
+preservation of four separate encoded gridpoint totals. Never use this
+test to accept a failed single-node record. Reject missing fields, changed
+support, invalid geometry and cell ties. Verify fractional arithmetic,
+replay, negative controls and independent review before disposition.
+Passing this necessary check would still require full time series, phase,
+analysis, production runner and regression qualification.
+
+For survivors, check all 48 hours. Use the same cycle and grid for all
+fields. Apply bilinear sampling to the four SW bands only. All other
+inputs retain nearest-node support including DLWRF, PRATE, 2 m extrema,
+soil and skin temperatures. This selection keeps the original column
+and thermodynamic support together. For sunset use the same fractional
+position within each feasible node interval, chosen to close the site
+total. Preserve the first three prefixes, require nonnegative increments,
+zero dark hours and exact weighted closure. For remaining blocks use the
+existing fixed-endpoint monotone projection separately on each node
+before interpolation. Reject any infeasible node. Check exact precipitation
+and positive temperature support before considering phase. Prefer a
+genuinely dry 48-hour window. Exact arithmetic precedes binary64 output.
+
+### Two-day implementation intent
+
+The SC-PLANT change also affects the draft canopy report identity.
+Use generation-pinned adopt-report-source on this contract only. Verify
+the check and applied receipt, preserve prior transactions and rerun
+scientific-full validation. No promotion or review authority change.
+
+Base `0444c6246`. The four initial cycles failed. Extend the screen to
+13 selected summer cycles with small nearest-point prefix discrepancies.
+The June 22, 2022 00 UTC forecast is the only two-day survivor of the
+17 tested. Its matched analysis, zero PRATE and 48 hours of complete
+forcing provide a bounded route to priority 2. Under delegated authority
+adopt the modeled site radiation procedure for this pair alone, conditional
+on independent source and science verification. The change is a diagnostic
+two-day runner and Direct adapter with authenticated input, continued empty
+management, midnight restart and dated outputs. Keep June 2024 intact.
+No change to physics, default, runtime disposition, C3, routing or tolerances.
+
+Apply SC-NATIVEPARAM-001 revision 8, SC-PLANT-001 INV-044 and SC-NATIVEGROUND-001
+revision 28. Freeze the inputs, reproduce a missing API before coding, then
+exercise production and restored paths, tampered inputs, late rollback and
+retry. Require separate reconstruction of water and energy, both runners,
+dual review, A0, binding, unit and authority checks, formatting, strict lint,
+affected tests and critical full regression on unchanged sources. Allow
+bounded reruns for corrections. Reassess after two failed corrections or an
+hour. No new admission until validation completes.
+
+### June 22–23 continuation and recovery
+
+**Ran.** The [two-day run](artifacts/spatial/pair.log) used one GFS
+20220622T00Z analysis and forecasts f001–048. The CLI, a supervised
+hillslope worker and an external Rust caller produced the same two daily
+results. The worker still correctly rejects PASS inventory for routing.
+This is a modeled dry, plant-free, litter-covered RME plot. It does not
+establish forest behavior, site calibration, normal default activation,
+or a snow or routing result. The June 30, 2024 liquid-rain control remains
+a separate case. Runtime is non-blocking. The regression elapsed times
+are not OFE-day measurements. Retain the [cost record](#cost-and-evidence-limits-carried-forward).
+
+| UTC date | Receipts | Accepted steps | Water residual (kg/m²) | Heat residual from layer changes (J/m²) | Published balance (J/m²) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [June 22](artifacts/spatial/first.json) | 24 | 2016 | 0 | 7.078052e-8 | 6.705523e-8 |
+| [June 23](artifacts/spatial/continuous.json) | 24 | 2102 | 0 | 1.403969e-7 | 1.247972e-7 |
+
+[Independent reconstruction](artifacts/spatial/replay.log) recomputes
+Saxton–Rawls field capacity, heat capacities and overlap enthalpy from
+the original soil profile and decoded temperatures. The dry litter
+starts at 300.30 K. The ten soil layers hold 368.9617802760271 kg/m².
+The [first](artifacts/spatial/audit-0.log) and
+[second](artifacts/spatial/audit-1.log) audits use GDB readback of the
+actual Direct hourly inventories before aggregation. They check the
+source clock, absorbed sunlight, paired transfers, caloric state, all
+inactive ledgers and pre/post continuity. The two balance columns differ
+by summation order. Both meet the existing 1e-6 J/m² limit. Day two
+starts at interval 25, second 86400 with the exact prior eleven-volume
+state. No second initialization is applied.
+
+#### Source and projection checks
+
+The [17-cycle test](artifacts/spatial/spatial-screen.log) used six
+sunset prefixes for four bands per candidate. Each letter is a band-day
+feasibility result. Only June 22 passed all eight. The four-node
+prescription is confined to solar terms. Nearest-node thermodynamic
+forcing, precipitation and longwave remain unchanged. Rain and snow
+are zero throughout this pair. The [column decode](artifacts/spatial/column.log)
+records both initial snow fields and all sixteen extrema.
+The [independent NOAA audit](artifacts/spatial/refetch.log) reacquired
+all 48 archive indexes and 528 hourly GRIB messages and checked hashes,
+spans, metadata and point values. The archive retains decoded records
+and indexes in [cache.tar.gz](artifacts/spatial/cache.tar.gz), analysis
+and extrema as full messages, and the input text and rational witnesses
+under [20220622](artifacts/spatial/20220622). Hourly global fields are
+retrievable by byte range. The acquisition log includes an initial
+concurrent index creation failure. The corrected acquirer checks
+existing bytes and the independent refetch covers the complete selection.
+
+Independent verifier /root/solar_review identified missing solar geometry,
+variable GRIB scale and the loss of rational equality on serialization.
+After correction the verifier reproduced 1,152 strict node prefixes,
+288 rational hourly rates, all 48 exact component block totals and the
+288 nearest-even binary64 projections with no ties. The [signed errors](artifacts/spatial/hours.log)
+are exact binary64-minus-rational differences. Do not claim exact real
+arithmetic for the consumer's floating-point sums. Eight source tests
+include a one-ULP mutation, wrong scale, crossed date and winter darkness.
+The acceptance applies only to this pair.
+
+#### Publication and independent review
+
+The exact selector is `schema = "openwepp-rme-pair-v1"` followed by LF
+in a .rme-plant-free runfile. Use column.grib2, management.txt, point.txt
+as forcing.txt, and sixteen extrema/{hour}-{max,min}.grib2 files. The
+[executable recipe](artifacts/spatial/pair.sh) assembles this directory.
+The first result and manifest are dated. The second uses the ordinary
+result name and requested manifest. Existing targets are never replaced.
+
+The external [library caller](artifacts/spatial/caller.rs) exports an
+opaque checkpoint after day one. Retain its digest separately. Restore
+validates the envelope and the original result and manifest. A forced
+EIO on the fourth hard link left only the two first-day files. A fresh
+process used the saved checkpoint and authenticated the identical first
+commit, then published day two with ordinary library identity. Both daily
+files and manifests matched uninterrupted execution, including the
+unchanged first commit. The restored hourly inventory was byte-identical.
+This does not add CLI auto-resume or a worker retry protocol.
+
+Correctness reviewer /root/pair_review blocked the initial public API
+because it could advance before publication and because the restart guard
+allowed crossed source/run keys. The same reviewer verified both fixes,
+the typed negative cases and independent balances and approved the code
+subject to terminal execution. The public capability now follows the
+commit. Its envelope binds the two expected file hashes and Direct bytes.
+The paired key is checked before export and import. A first development
+run of pair.sh stopped at a missing readback script. The complete rerun
+checks all 28 fields per result, seven perturbations, both manifests,
+altered source bytes, path collisions, late failure and recovery.
+
+#### Reproduction and validation
+
+Run from the repository root with z set to this package's artifacts/spatial.
+Use the [decoder pins](../20261212-native-inputs-snow-composition-001/inputs/decoder-requirements.txt)
+with ecCodes 2.50.0. The offline replay extracts the cache to a temporary
+sibling directory. For online refetch, extract it under z and run
+`.venv/bin/python -B "$z/refetch.py"`.
+
+```sh
+PYTHONPATH=/tmp/rme-decoder LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu bash "$z/replay.sh"
+sha256sum --quiet -c "$z/source.sha256"
+tools/dev/develop env TMPDIR=/tmp/owp-rme bash "$z/gates.sh"
+```
+
+The [source snapshot](artifacts/spatial/source.sha256) covers nine Rust
+files, three contracts and three induced assurance paths relative to
+0444c6246. The SC-PLANT change tripped generation inspection. The
+[generation-pinned check](artifacts/spatial/adopt-check.log) and
+[apply](artifacts/spatial/adopt-apply.log) produced identical receipts
+with no invalidated authority. Only the identity lock, draft canopy
+review lock and new transaction changed. Verification requires the
+migration genesis, not the implementation base. The corrected
+[verification](artifacts/spatial/verify-generation.log) passed all
+101 transitions. No dependencies, cohort, thresholds or assurance
+approvals changed. The production diff contained no new stubs. The
+affected mappings select no external A3 suite. The [gate transcript](artifacts/spatial/gates.log)
+records actual commands and exit codes.
+
+The first QA review by /root/pair_qa required actual readback, Rust
+coverage for both selectors and the public pair API, a complete binding
+map, and terminal checks. On recheck the reviewer verified all fixes,
+including the new in-tree commit, collision, split, date, restart and
+retry tests, matched all source hashes, and found no remaining QA blocker
+apart from the running full regression. Cargo-deny is conditional under
+the [increment strategy](../../standards/testing-and-gate-strategy.md).
+There is no dependency, resolution, toolchain or license change here.
+Campaign closure remains separate.
+
+#### Two-day disposition
+
+**Ran.** A0 admitted 48 contracts and nine surfaces. All three strict
+exposure and unit audits passed. Formatting, workspace all-target
+Clippy with warnings denied, workspace doctests, source anti-evasion,
+ten authority guards, seventeen thermal cases, fifteen stage-zero
+cases, generation verification, the 1,151 affected tests and the June
+control, restart, collision and replay checks passed. The first
+[full attempt](artifacts/spatial/full-index-change.log) had one failure
+in 2,812 tests. Staging documents during the inventory self-test changed
+its Git index digest. No reviewed Rust or authority file changed.
+For the bounded infrastructure correction, freeze the index and verify
+its digest and all fifteen reviewed paths before and after the full run.
+The [fresh full run](artifacts/spatial/full.log) via
+`tools/dev/develop env TMPDIR=/tmp/owp-rme bash "$z/frozen.sh"`
+passed 2,812 tests, with 39 skipped by the profile, in 768.865 s.
+The index digests matched. QA reviewer /root/pair_qa verified the frozen
+run and source hashes and cleared the remaining evidence requirement.
+Logs retain earlier failures, with trailing
+whitespace normalized. The source and evidence replay passed.
+
+Accept priority 2 for this pair only. Keep general restart, snow, routing
+and default cutover open. The next boundary is the [May rejection](../20261212-native-inputs-snow-composition-001/package.md#source-driven-may-rejection).
+The May diagnostic is separate from production qualification. Its new
+acquisition exposed a race reading an incomplete index. The shared
+acquisition script now links complete files atomically. The June archive
+and all decoded values replayed unchanged.
 
 ### First midnight and continuation evidence
 

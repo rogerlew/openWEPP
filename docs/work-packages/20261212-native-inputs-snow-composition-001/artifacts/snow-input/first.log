@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/publish-native-result
+  scratch: /tmp/openwepp-roger-publish-native-result
+  cache:   /workdir/.cache/openwepp
+analysis GFS-sflux-20240501T00Z-f000-diagnostic-only 40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8
+snow 5 0.0036 270.83642379836516 AreaEnergy(-17.540609330314524)
+snow 6 0.0007199999999999999 269.83492690887067 AreaEnergy(-5.0267116295411896)
+snow 13 0.0014399999999999999 268.3498625588021 AreaEnergy(-14.557088809674324)
+snow 14 0.0014399999999999999 268.64707088206194 AreaEnergy(-13.65576296022361)
+snow 15 0.0014399999999999999 269.2048658820393 AreaEnergy(-11.964171531492223)
+snow 16 0.0072 269.96819915612565 AreaEnergy(-48.2462825558352)
+snow 17 0.03168 270.68239366392356 AreaEnergy(-164.63395693885315)
+snow 18 0.03456 271.231278342966 AreaEnergy(-139.651009103701)
+snow 19 0.06047999999999999 271.6522400595743 AreaEnergy(-190.77100164076649)
+snow 20 0.07488 272.00089937201994 AreaEnergy(-181.21004347874313)
+snow 21 0.0024000000000000002 272.03622368025833 AreaEnergy(-5.6294710305021765)
+snow 24 0.00048 271.70068373440887 AreaEnergy(-1.465084826560739)
+lane liquid m 0.36896178027602705, layer aggregate m 0.36896178027602705
+daily precipitation m 0.00022032
+Direct Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime kernel guard failed in native_ground_admission: native Direct hourly route admits snow-free non-terminal liquid packets only" })
+rollback exact

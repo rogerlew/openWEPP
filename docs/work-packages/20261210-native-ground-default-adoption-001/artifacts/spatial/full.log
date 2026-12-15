@@ -1,0 +1,8 @@
+git index before 5552292dc94837863379b3bf7660d11593fae31150d1a55e1ed843533f6046fc  -
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+────────────
+ Nextest run ID 876160f1-39c5-4de7-a55e-0ed489b71ab4 with nextest profile: full
+    Starting 2812 tests across 222 binaries (39 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [ 768.865s] 2812 tests run: 2812 passed (3 slow), 39 skipped
+git index after 5552292dc94837863379b3bf7660d11593fae31150d1a55e1ed843533f6046fc  -

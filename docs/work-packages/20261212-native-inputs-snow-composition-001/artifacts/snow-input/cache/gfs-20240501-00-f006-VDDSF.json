@@ -1,0 +1,82 @@
+{
+  "archive": "NOAA GFS BDP public S3",
+  "decoder": {
+    "eccodes_api_version": "2.50.0",
+    "npoints": 4
+  },
+  "field": "VDDSF",
+  "field_kind": "mean",
+  "index_line": "107:286983813:d=2024050100:VDDSF:surface:0-6 hour ave fcst:",
+  "index_sha256": "00e8bcab60d33f0c6c0c5bdb34ac6e9084b5b47f1b16e1e3bbffec37451dab6a",
+  "metadata": {
+    "Ni": 3072,
+    "Nj": 1536,
+    "binaryScaleFactor": 3,
+    "bitsPerValue": 16,
+    "dataDate": 20240501,
+    "dataTime": 0,
+    "decimalScaleFactor": 3,
+    "discipline": 0,
+    "endStep": 6,
+    "gridType": "regular_gg",
+    "iScansNegatively": 0,
+    "jScansPositively": 0,
+    "packingType": "grid_complex_spatial_differencing",
+    "parameterCategory": 4,
+    "parameterNumber": 201,
+    "referenceValue": 0.0,
+    "startStep": 0,
+    "stepType": "avg",
+    "units": "W m**-2"
+  },
+  "payload_bytes": 4098710,
+  "payload_sha256": "737d7130cb8ffc5ef67292eab5a1da01678927d2c9b8da35b7e12fcbdf350000",
+  "points": [
+    {
+      "distance_km": 3.725677311536509,
+      "index": 1230876,
+      "latitude_deg": 43.05238896541755,
+      "longitude_deg_east": 243.2812503379874,
+      "value": 31.488,
+      "x": 2076,
+      "y": 400
+    },
+    {
+      "distance_km": 6.513394489711473,
+      "index": 1230875,
+      "latitude_deg": 43.05238896541755,
+      "longitude_deg_east": 243.1640628378246,
+      "value": 35.048,
+      "x": 2075,
+      "y": 400
+    },
+    {
+      "distance_km": 11.689284493513737,
+      "index": 1227804,
+      "latitude_deg": 43.16953831921985,
+      "longitude_deg_east": 243.2812503379874,
+      "value": 25.392,
+      "x": 2076,
+      "y": 399
+    },
+    {
+      "distance_km": 12.850231133842643,
+      "index": 1227803,
+      "latitude_deg": 43.16953831921985,
+      "longitude_deg_east": 243.1640628378246,
+      "value": 34.792,
+      "x": 2075,
+      "y": 399
+    }
+  ],
+  "schema": "rme-gfs-sflux-spatial-message-v1",
+  "span": [
+    286983813,
+    291082522
+  ],
+  "target": {
+    "latitude_deg": 43.068584402488334,
+    "longitude_deg_east": 243.24110665529216
+  },
+  "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240501/00/atmos/gfs.t00z.sfluxgrbf006.grib2"
+}

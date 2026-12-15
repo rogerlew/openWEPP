@@ -1,0 +1,14 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+8063729822e829660a77f98e6673577136060f154c8d15d0849ac2538b75118a  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+error[E0432]: unresolved import `openwepp_runner::prepare_rme_pair`
+ --> docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/spatial/caller.rs:1:5
+  |
+1 | use openwepp_runner::prepare_rme_pair;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `prepare_rme_pair` in the root
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.

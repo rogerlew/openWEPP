@@ -379,6 +379,10 @@ impl DirectFrameExecutor {
 
     /// Capture the one committed native daily result without entering any
     /// legacy row, ET, erosion, routing, or output callback path.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The closed native result boundary validates topology, committed cursor, calendar, and source before it can advance custody."
+    )]
     pub fn run_rme_native_daily_audit_capture_with_interleaved_day_inputs<F>(
         &self,
         frame: &mut DirectRunFrame,
@@ -391,11 +395,15 @@ impl DirectFrameExecutor {
             usize,
         ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
     {
-        if frame.identity.run_id != 20_240_630
-            || frame.identity.hillslope_id != 1
-            || frame.identity.lane_count != 1
-            || frame.identity.day_count != 1
-        {
+        let june_singleton = frame.identity.run_id == 20_240_630
+            && frame.identity.hillslope_id == 1
+            && frame.identity.lane_count == 1
+            && frame.identity.day_count == 1;
+        let june_2022_pair = frame.identity.run_id == 20_220_622
+            && frame.identity.hillslope_id == 1
+            && frame.identity.lane_count == 1
+            && frame.identity.day_count == 2;
+        if !june_singleton && !june_2022_pair {
             return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
                 source: "native daily result topology",
             });
@@ -407,31 +415,67 @@ impl DirectFrameExecutor {
         }
         let before = frame.clone();
         let result = (|| {
-            let day_input = build_day_input(frame, 0, 0)?;
-            let lane_has_native_owner = frame
+            let lane = frame
                 .lanes
                 .first()
-                .is_some_and(|lane| lane.native_ground_owner.is_some());
-            if day_input.calendar.year != 2024
-                || day_input.calendar.julian_day != 182
+                .ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+                    lane_index: 0,
+                    lane_count: 0,
+                })?;
+            let owner = lane.native_ground_owner.as_ref().ok_or(
+                DirectRuntimeError::UnsupportedNativeGroundJoin {
+                    source: "native daily result owner",
+                },
+            )?;
+            // The existing native owner is the sole cursor authority.  This
+            // intentionally has no caller-controlled day argument: a pair
+            // can advance only from no committed interval to 1--24, then
+            // from its committed midnight to 25--48.
+            let day_index = match owner.consumer.last_identity() {
+                None if june_singleton || june_2022_pair => 0,
+                Some(cursor)
+                    if june_2022_pair
+                        && cursor.interval_id == 24
+                        && owner.consumer.last_end_time_s().is_some_and(|end| {
+                            end.to_bits() == 86_400.0_f64.to_bits()
+                        }) =>
+                {
+                    1
+                }
+                _ => {
+                    return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                        source: "native daily result cursor",
+                    });
+                }
+            };
+            let day_input = build_day_input(frame, day_index, 0)?;
+            let expected = if june_singleton {
+                (2024, 182, 30, 2024, "GFS-sflux-20240630T00Z-f000-diagnostic-only")
+            } else {
+                match day_index {
+                    0 => (2022, 173, 22, 2022, "GFS-sflux-20220622T00Z-f000-diagnostic-only"),
+                    1 => (2022, 174, 23, 2022, "GFS-sflux-20220622T00Z-f000-diagnostic-only"),
+                    _ => return Err(DirectRuntimeError::UnsupportedNativeGroundJoin { source: "native daily result day" }),
+                }
+            };
+            if day_input.calendar.year != expected.0
+                || day_input.calendar.julian_day != expected.1
                 || day_input.calendar.month != 6
-                || day_input.calendar.day_of_month != 30
-                || day_input.calendar.water_year != 2024
+                || day_input.calendar.day_of_month != expected.2
+                || day_input.calendar.water_year != expected.3
                 || day_input.native_ground_day_input.as_ref().is_none_or(|input| {
-                    input.source_id != "GFS-sflux-20240630T00Z-f000-diagnostic-only"
-                        || input.identity.day_index != 0
+                    input.source_id != expected.4 || input.identity.day_index != day_index
                 })
-                || !lane_has_native_owner
             {
                 return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
                     source: "native daily result input",
                 });
             }
-            let mut day_frame = frame.seed_day_frame(0, 0)?;
+            let mut day_frame = frame.seed_day_frame(0, day_index)?;
             Self::apply_publication_day_input(&mut day_frame, &day_input)?;
             let mut counters = DirectExecutionCounters::default();
             Self::run_day_spans_hydrology(&mut day_frame, &mut counters, None).map_err(
-                |source| Self::day_execution_failure(&day_frame, 0, 0, &source),
+                |source| Self::day_execution_failure(&day_frame, 0, day_index, &source),
             )?;
             let lane = frame.lanes.first().ok_or(DirectRuntimeError::LaneIndexOutOfRange {
                 lane_index: 0,

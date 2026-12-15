@@ -1,4 +1,4 @@
-//! Authenticated, immutable June 2024 RME diagnostic input preparation.
+//! Authenticated, immutable June RME diagnostic inputs.
 
 use std::error::Error;
 use std::fmt;
@@ -63,6 +63,8 @@ impl Error for RmeJuneInputError {
 #[derive(Debug, Clone, PartialEq)]
 pub struct RmeJuneNativeInputs {
     model: RmeModeledNativeColumn,
+    analysis_digest: &'static str,
+    forcing_digest: &'static str,
     requests: [NativeGroundRunRequest; 24],
     rain_receipts: [NativeGroundHourlyRainReceipt; 24],
     caloric_results: [PrecipitationCaloricResult; 24],
@@ -78,13 +80,13 @@ impl RmeJuneNativeInputs {
     /// The SHA-256 authenticated analysis identity.
     #[must_use]
     pub const fn analysis_sha256(&self) -> &'static str {
-        ANALYSIS_SHA256
+        self.analysis_digest
     }
 
     /// The SHA-256 authenticated point-product identity.
     #[must_use]
     pub const fn forcing_sha256(&self) -> &'static str {
-        FORCING_SHA256
+        self.forcing_digest
     }
 
     /// Exactly 24 ordered, snow-free native requests.
@@ -125,13 +127,60 @@ pub fn prepare_rme_june_native_inputs(
     }
     let model = produce_rme_modeled_native_initial_column_for_analysis(CYCLE_UTC, ANALYSIS_SHA256)
         .map_err(RmeJuneInputError::Model)?;
+    assemble(model, forcing, 0, "GFS sflux 2024063000 point 1230876")
+}
+
+const PAIR_COLUMN: &str = "2066a15fa92ee51cb2987815f4c1629789b1cd27948a3b31ebf1ebb0683a3929";
+const PAIR_FORCING: &str = "a29ea616a743269c49e98f0aea872ad245fb1e5f91322b85a9b1130b41a54e35";
+
+type PairDay<'a> = (Box<RmeJuneNativeInputs>, &'a [u8]);
+
+pub(crate) fn pair_inputs<'a>(
+    analysis: &[u8],
+    forcing: &'a [u8],
+) -> Result<[PairDay<'a>; 2], RmeJuneInputError> {
+    if digest_hex(analysis) != PAIR_COLUMN {
+        return Err(RmeJuneInputError::AnalysisDigest);
+    }
+    if digest_hex(forcing) != PAIR_FORCING {
+        return Err(RmeJuneInputError::ForcingDigest);
+    }
+    let model = produce_rme_modeled_native_initial_column_for_analysis("20220622T00Z", PAIR_COLUMN)
+        .map_err(RmeJuneInputError::Model)?;
+    let (end, _) = forcing
+        .iter()
+        .enumerate()
+        .filter(|(_, byte)| **byte == b'\n')
+        .nth(23)
+        .ok_or(RmeJuneInputError::Format { hour: 24 })?;
+    let (first, second) = forcing.split_at(end + 1);
+    let provenance = "GFS sflux 2022062200 point 1230876";
+    Ok([
+        (
+            Box::new(assemble(model.clone(), first, 0, provenance)?),
+            first,
+        ),
+        (Box::new(assemble(model, second, 24, provenance)?), second),
+    ])
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "One complete authenticated day of matched source and caloric receipts."
+)]
+fn assemble(
+    model: RmeModeledNativeColumn,
+    forcing: &[u8],
+    offset: usize,
+    provenance: &'static str,
+) -> Result<RmeJuneNativeInputs, RmeJuneInputError> {
     let column = model.direct_initial_column();
     let text = std::str::from_utf8(forcing).map_err(|_| RmeJuneInputError::Format { hour: 0 })?;
     let mut requests = Vec::with_capacity(24);
     let mut receipts = Vec::with_capacity(24);
     let mut calorics = Vec::with_capacity(24);
     for (index, line) in text.lines().enumerate() {
-        let hour = index + 1;
+        let hour = offset + index + 1;
         let values = line
             .split_ascii_whitespace()
             .map(str::parse::<f64>)
@@ -153,6 +202,12 @@ pub fn prepare_rme_june_native_inputs(
         else {
             return Err(RmeJuneInputError::Format { hour });
         };
+        if model.analysis_sha256() == PAIR_COLUMN && rain != 0.0 {
+            return Err(RmeJuneInputError::Unit {
+                hour,
+                field: "dry_pair_precipitation",
+            });
+        }
         validate_hour(
             hour,
             temperature,
@@ -197,7 +252,7 @@ pub fn prepare_rme_june_native_inputs(
                 HumidityConvention::DirectVaporPressure,
                 "External e=PS*q/(0.622+0.378*q)",
                 "NOAA flux handbook PSD-311v3 specific humidity",
-                "GFS sflux 2024063000 point 1230876",
+                provenance,
                 format!("UTC hour ending {hour} prescribed right endpoint"),
                 "Pa",
             )
@@ -223,7 +278,7 @@ pub fn prepare_rme_june_native_inputs(
                 area_id: column.area_id.clone(),
             },
             start_time_s: f64::from(
-                u32::try_from(index).map_err(|_| RmeJuneInputError::Format { hour })?,
+                u32::try_from(offset + index).map_err(|_| RmeJuneInputError::Format { hour })?,
             ) * 3600.0,
             duration_s: 3600.0,
             trace: false,
@@ -273,7 +328,10 @@ pub fn prepare_rme_june_native_inputs(
     let caloric_results = calorics
         .try_into()
         .map_err(|_| RmeJuneInputError::Format { hour: 25 })?;
+    let pair = model.analysis_sha256() == PAIR_COLUMN;
     Ok(RmeJuneNativeInputs {
+        analysis_digest: if pair { PAIR_COLUMN } else { ANALYSIS_SHA256 },
+        forcing_digest: if pair { PAIR_FORCING } else { FORCING_SHA256 },
         model,
         requests,
         rain_receipts,

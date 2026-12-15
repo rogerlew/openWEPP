@@ -1,0 +1,21 @@
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.021s
+
+OK
+binary64 minus exact PRATE 0 0
+binary64 minus exact PRATE 6 0
+binary64 minus exact PRATE 12 0
+binary64 minus exact PRATE 18 0
+binary64 minus exact PRATE 24 0
+binary64 minus exact PRATE 30 0
+binary64 minus exact PRATE 36 0
+binary64 minus exact PRATE 42 0
+binary64 minus exact DLWRF 0 1/87960930222080
+binary64 minus exact DLWRF 6 -1/87960930222080
+binary64 minus exact DLWRF 12 -1/87960930222080
+binary64 minus exact DLWRF 18 -1/87960930222080
+binary64 minus exact DLWRF 24 1/43980465111040
+binary64 minus exact DLWRF 30 0
+binary64 minus exact DLWRF 36 -1/87960930222080
+binary64 minus exact DLWRF 42 -1/87960930222080

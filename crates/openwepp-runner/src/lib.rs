@@ -44,8 +44,9 @@ pub use hillslope::{
     run_physics_bulk_snowbench,
 };
 pub use hillslope::{
-    RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePlantFreeError, RmePlantFreeJob,
-    RmePlantFreeRestoredCheckpoint, prepare_rme_june_plant_free_job,
+    RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePairJob, RmePairMidnight,
+    RmePlantFreeError, RmePlantFreeJob, RmePlantFreeRestoredCheckpoint,
+    prepare_rme_june_plant_free_job, prepare_rme_pair,
 };
 pub use hillslope::{
     execute_hillslope_run, execute_hillslope_run_with_runtime_policy,

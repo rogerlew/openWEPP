@@ -1,0 +1,88 @@
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.29s
+d79a1a2cb826a401969f96426f40716e2dbb00b12d626700c71d5997964ec255  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/direct.rs
+dd66aeba7a07a49fdc1e751373e77e64344c008595e31f3d4ea659a8ddcb0553  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/brackets.rs
+17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/point.txt
+7496a724cef56def7a81d3acf58dbaf59abba13bf47c14360ffb6215e2491adc  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_unit_boundary.rlib
+8337c63d3a0942b71550c6667b058269953f1365f14c02e83c62e708df593476  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_meteorology.rlib
+52f66abe1d8c73e7faa1b8608ad92fb94da185d91e67a999ff8756e843afb8f8  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_hillslope_orchestrator.rlib
+e92df79d3c45663f5431e28cec34beed88d50cc8240d5791359f3c3d92174faf  crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+cd2f91eb92fd8484ee62726a78840b2ab65bc2a34e2ea71cb79f833a0298a981  crates/openwepp-meteorology/src/precipitation_caloric.rs
+5 Rain 0.0036 IncompatibleBracket { lower_residual: 0.001728837152028984, upper_residual: 0.091291538594501 }
+5 DrySnow 0.0036 270.83642379836516 AreaEnergy(-17.540609330314524)
+6 Rain 0.0007199999999999999 IncompatibleBracket { lower_residual: 0.002564627248079842, upper_residual: 0.09233219834410558 }
+6 DrySnow 0.0007199999999999999 269.83492690887067 AreaEnergy(-5.0267116295411896)
+13 Rain 0.0014399999999999999 IncompatibleBracket { lower_residual: 0.0037769230271309144, upper_residual: 0.09385220482578899 }
+13 DrySnow 0.0014399999999999999 268.3498625588021 AreaEnergy(-14.557088809674324)
+14 Rain 0.0014399999999999999 IncompatibleBracket { lower_residual: 0.0035150596255377237, upper_residual: 0.09349066926687659 }
+14 DrySnow 0.0014399999999999999 268.64707088206194 AreaEnergy(-13.65576296022361)
+15 Rain 0.0014399999999999999 IncompatibleBracket { lower_residual: 0.003039944703585807, upper_residual: 0.09286195252477103 }
+15 DrySnow 0.0014399999999999999 269.2048658820393 AreaEnergy(-11.964171531492223)
+16 Rain 0.0072 IncompatibleBracket { lower_residual: 0.002409445689590132, upper_residual: 0.09206880031232595 }
+16 DrySnow 0.0072 269.96819915612565 AreaEnergy(-48.2462825558352)
+17 Rain 0.03168 IncompatibleBracket { lower_residual: 0.0018006372125242325, upper_residual: 0.0912886445946833 }
+17 DrySnow 0.03168 270.68239366392356 AreaEnergy(-164.63395693885315)
+18 Rain 0.03456 IncompatibleBracket { lower_residual: 0.001329586551807527, upper_residual: 0.09069051435438406 }
+18 DrySnow 0.03456 271.231278342966 AreaEnergy(-139.651009103701)
+19 Rain 0.06047999999999999 IncompatibleBracket { lower_residual: 0.0009663432930320736, upper_residual: 0.0902327542897485 }
+19 DrySnow 0.06047999999999999 271.6522400595743 AreaEnergy(-190.77100164076649)
+20 Rain 0.07488 IncompatibleBracket { lower_residual: 0.0006548560316601113, upper_residual: 0.08982742166298727 }
+20 DrySnow 0.07488 272.00089937201994 AreaEnergy(-181.21004347874313)
+21 Rain 0.0024000000000000002 IncompatibleBracket { lower_residual: 0.00059004766856879, upper_residual: 0.08969008202803871 }
+21 DrySnow 0.0024000000000000002 272.03622368025833 AreaEnergy(-5.6294710305021765)
+24 Rain 0.00048 IncompatibleBracket { lower_residual: 0.0008363524832463052, upper_residual: 0.0899260578357842 }
+24 DrySnow 0.00048 271.70068373440887 AreaEnergy(-1.465084826560739)
+analysis GFS-sflux-20240501T00Z-f000-diagnostic-only 40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8
+snow 5 0.0036 270.83642379836516 AreaEnergy(-17.540609330314524)
+snow 6 0.0007199999999999999 269.83492690887067 AreaEnergy(-5.0267116295411896)
+snow 13 0.0014399999999999999 268.3498625588021 AreaEnergy(-14.557088809674324)
+snow 14 0.0014399999999999999 268.64707088206194 AreaEnergy(-13.65576296022361)
+snow 15 0.0014399999999999999 269.2048658820393 AreaEnergy(-11.964171531492223)
+snow 16 0.0072 269.96819915612565 AreaEnergy(-48.2462825558352)
+snow 17 0.03168 270.68239366392356 AreaEnergy(-164.63395693885315)
+snow 18 0.03456 271.231278342966 AreaEnergy(-139.651009103701)
+snow 19 0.06047999999999999 271.6522400595743 AreaEnergy(-190.77100164076649)
+snow 20 0.07488 272.00089937201994 AreaEnergy(-181.21004347874313)
+snow 21 0.0024000000000000002 272.03622368025833 AreaEnergy(-5.6294710305021765)
+snow 24 0.00048 271.70068373440887 AreaEnergy(-1.465084826560739)
+lane liquid m 0.36896178027602705, layer aggregate m 0.36896178027602705
+daily precipitation m 0.00022032
+Direct Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime kernel guard failed in native_ground_admission: native Direct hourly route admits snow-free non-terminal liquid packets only" })
+rollback exact
+Breakpoint 1 at 0x14adee: file crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs, line 2478.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+analysis GFS-sflux-20240501T00Z-f000-diagnostic-only 40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8
+snow 5 0.0036 270.83642379836516 AreaEnergy(-17.540609330314524)
+snow 6 0.0007199999999999999 269.83492690887067 AreaEnergy(-5.0267116295411896)
+snow 13 0.0014399999999999999 268.3498625588021 AreaEnergy(-14.557088809674324)
+snow 14 0.0014399999999999999 268.64707088206194 AreaEnergy(-13.65576296022361)
+snow 15 0.0014399999999999999 269.2048658820393 AreaEnergy(-11.964171531492223)
+snow 16 0.0072 269.96819915612565 AreaEnergy(-48.2462825558352)
+snow 17 0.03168 270.68239366392356 AreaEnergy(-164.63395693885315)
+snow 18 0.03456 271.231278342966 AreaEnergy(-139.651009103701)
+snow 19 0.06047999999999999 271.6522400595743 AreaEnergy(-190.77100164076649)
+snow 20 0.07488 272.00089937201994 AreaEnergy(-181.21004347874313)
+snow 21 0.0024000000000000002 272.03622368025833 AreaEnergy(-5.6294710305021765)
+snow 24 0.00048 271.70068373440887 AreaEnergy(-1.465084826560739)
+lane liquid m 0.36896178027602705, layer aggregate m 0.36896178027602705
+daily precipitation m 0.00022032
+0 0.0 0.0
+1 3600.0 0.0
+2 7200.0 0.0
+3 10800.0 0.0
+4 14400.0 0.0036
+Direct Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime kernel guard failed in native_ground_admission: native Direct hourly route admits snow-free non-terminal liquid packets only" })
+rollback exact
+[Inferior 1 (process 2014216) exited normally]
+4 14400.0 0.0036
+rollback exact

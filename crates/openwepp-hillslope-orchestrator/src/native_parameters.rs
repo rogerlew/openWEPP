@@ -63,6 +63,13 @@ const JUNE_ANALYSIS: RmeAnalysis = RmeAnalysis {
     litter_centikelvin: 30_700,
     method: "FC33-mass-exact-GFS-temperature-overlap-dry-Napoly-307K-v1",
 };
+const JUNE_2022_ANALYSIS: RmeAnalysis = RmeAnalysis {
+    cycle_utc: "20220622T00Z",
+    column_sha256: "2066a15fa92ee51cb2987815f4c1629789b1cd27948a3b31ebf1ebb0683a3929",
+    soil_k: [292.90, 285.14, 283.79, 281.75],
+    litter_centikelvin: 30_030,
+    method: "FC33-mass-exact-GFS-temperature-overlap-dry-Napoly-300.30K-v1",
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HydraulicContentBasis {
@@ -676,7 +683,7 @@ pub fn produce_rme_modeled_native_initial_column_for_analysis(
     cycle_utc: &str,
     column_sha256: &str,
 ) -> Result<RmeModeledNativeColumn, NativeParameterError> {
-    let analysis = [MAY_ANALYSIS, JUNE_ANALYSIS]
+    let analysis = [MAY_ANALYSIS, JUNE_ANALYSIS, JUNE_2022_ANALYSIS]
         .into_iter()
         .find(|a| a.cycle_utc == cycle_utc && a.column_sha256 == column_sha256)
         .ok_or(NativeParameterError::InitialAnalysis)?;
@@ -891,4 +898,30 @@ fn validate_hydraulic(
         return Err(NativeParameterError::HydraulicDomain { index });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn closed_20220622_analysis_key_selects_only_its_frozen_column() {
+        let column = produce_rme_modeled_native_initial_column_for_analysis(
+            "20220622T00Z",
+            "2066a15fa92ee51cb2987815f4c1629789b1cd27948a3b31ebf1ebb0683a3929",
+        )
+        .expect("contract-bound 2022 analysis");
+        assert_eq!(column.analysis.cycle_utc, "20220622T00Z");
+        assert_eq!(
+            column.analysis.column_sha256,
+            "2066a15fa92ee51cb2987815f4c1629789b1cd27948a3b31ebf1ebb0683a3929"
+        );
+        assert!(matches!(
+            produce_rme_modeled_native_initial_column_for_analysis(
+                "20220622T00Z",
+                "1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1",
+            ),
+            Err(NativeParameterError::InitialAnalysis)
+        ));
+    }
 }

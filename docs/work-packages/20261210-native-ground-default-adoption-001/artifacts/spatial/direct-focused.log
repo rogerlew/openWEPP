@@ -1,0 +1,35 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/publish-native-result
+  scratch: /tmp/openwepp-roger-publish-native-result
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-management-schema v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-management-schema)
+    Checking openwepp-input-contract v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-input-contract)
+    Checking openwepp-climate-runtime-adapter v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-climate-runtime-adapter)
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+error: this function has too many lines (114/100)
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:382:5
+    |
+382 | /     pub fn run_rme_native_daily_audit_capture_with_interleaved_day_inputs<F>(
+383 | |         &self,
+384 | |         frame: &mut DirectRunFrame,
+385 | |         mut build_day_input: F,
+...   |
+391 | |             usize,
+392 | |         ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
+    | |___________________________________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp-hillslope-orchestrator` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-orchestrator` (lib test) due to 1 previous error
+development-cache: allocated 1661976576 after build, 1661976576 after budget closeout bytes
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/publish-native-result
+  scratch: /tmp/openwepp-roger-publish-native-result
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.17s
+development-cache: allocated 1703251968 after build, 1703251968 after budget closeout bytes

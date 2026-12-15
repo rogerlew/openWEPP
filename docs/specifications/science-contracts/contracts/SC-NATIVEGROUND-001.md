@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 27
+contract_version: 28
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1577,6 +1577,11 @@ crossed binding, progressed owners without custody, changed static references, a
 failed cursor/profile/owner validation before mutation. No date expansion, routing,
 legacy output or physics is admitted.
 
+### INV-NATIVEGROUND-029. RME two-day custody
+
+Revision 28 below is the only two-day exception to the singleton limits
+of INV-019, INV-027 and INV-028. Preserve the original case unchanged.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1588,6 +1593,7 @@ legacy output or physics is admitted.
 | `NATIVEGROUND-EXHAUSTION` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-020` | `hard-invariant-native-ground-runtime-v1` | Localized snow-free receiver only. |
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
+| `NATIVEGROUND-PAIR` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/watershed_supervisor.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-029` | `hard-invariant-native-ground-runtime-v1` | Closed June 2022 pair only. |
 | `NATIVEGROUND-MIDNIGHT-CUSTODY` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-028` | `hard-invariant-native-ground-runtime-v1` | Opaque authenticated Direct custody only; no date expansion or public daily-result minting. |
 | `NATIVE-GROUND-HOURLY-V12` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#v12-clarification-under-the-existing-transport-authorization` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved crossing evidence and necessary final-pore consequence; implementation/default acceptance remains open. |
 | `NATIVE-GROUND-HOURLY-V11` | `transport_boundary_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved variable-mass boundary clarification; implementation/default acceptance remain open. |
@@ -1608,6 +1614,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 |---|---|---|---|
 | `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
 | `2026-12-14` | `26` | `Codex` | Added the sealed, receipt-derived RME result with an untrusted audit boundary and no legacy publication. |
+| `2026-12-14` | `28` | `Codex` | Two contiguous dry RME days with first-midnight restart. |
 | `2026-12-14` | `27` | `Codex` | Added bounded opaque Direct midnight custody for the closed RME job. |
 | `2026-12-11` | `16` | `Codex` | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
 | `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
@@ -3809,3 +3816,36 @@ second date, general restart, routing, legacy output or physics is admitted.
 | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
 |---|---|---|---|
 | `INV-NATIVEGROUND-028` | Native Direct midnight custody preserves committed owner, binding, sealed stress, cursor and exact static hydraulic admission state for one validated continuation. | revision 27 `[INFERENCE][Static]` | typed checkpoint, digest, binding, cursor or static-reference failure before hourly work or mutation |
+
+## Revision 28. Dry RME continuation
+
+[INFERENCE][Static] INV-NATIVEGROUND-029 admits the exact pair under
+INV-NATIVEPARAM-011 with run 20220622, hillslope and lane 1, one lane,
+two days, production Direct, source `GFS-sflux-20220622T00Z-f000-diagnostic-only`.
+Use June 22 and 23 2022 UTC, ordinal days 173 and 174, water year 2022.
+Apply INV-019, INV-PLANT-044 and INV-027 separately on each day. Commit
+day index 0 before 1. Its actual ten-layer and litter state, binding,
+hydraulic references, stress, cursor and complete replay lineage are the
+only prestate for day 1. No fresh water seed on continuation. Do not
+expose general multi-day or replacement-day admission. Retain the complete
+INV-028 validation for the pair's first midnight. Reject skips, replay,
+changed source, clock, stress or configuration before advancement.
+
+Use the exact selector `schema = "openwepp-rme-pair-v1"` plus LF.
+The first commit uses `rme-20220622.json` and `rme-20220622.manifest.json`.
+The last commit uses the existing result and requested manifest paths.
+Allow ordinary day-two recovery via the sealed library with externally
+trusted midnight digest. Prefix Direct bytes with SHA-256 of the concatenated
+raw SHA-256 digests of the first result and its manifest, in that order.
+Validate the complete envelope and both committed files on restore.
+Recheck the commit before advancement. Ordinary library publication carries
+no worker identity. The CLI does not infer restart from existing files.
+
+Stage dated result and independent manifest for day one before starting
+day two. Use the existing manifest commit protocol for each result. A
+failure in the second day or its publication must preserve day one and
+publish no second manifest. Allow retry from the immutable midnight state.
+Require equivalent uninterrupted and separately restored outputs and
+receipt-derived balances for both dates, including actual CLI and worker
+runs, late fault injection, independent accounting and full regression.
+No legacy publication, routing, general biological activation or default change.

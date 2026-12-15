@@ -1,0 +1,17 @@
+060d630f6dc40f5865c0258688f18bed42c8ad4d56d6d40f9adc25ab23ef7a63  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+CLIHILL-E-017 io failure at /tmp/owp-rme/tmp.KYNLtlefSl/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/.rme-native-daily-result-v1.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/rme-native-daily-result-v1.json", 0) = 0
+linkat(AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+unlink("/tmp/owp-rme/tmp.KYNLtlefSl/out/rme-native-daily-result-v1.json") = 0
+unlink("/tmp/owp-rme/tmp.KYNLtlefSl/out/.rme-native-daily-result-v1.json.rme-stage") = 0
+unlink("/tmp/owp-rme/tmp.KYNLtlefSl/out/.openwepp_hillslope_run_manifest.json.rme-stage") = 0
++++ exited with 1 +++
+CLIHILL-E-017 io failure at /tmp/owp-rme/tmp.KYNLtlefSl/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/.rme-native-daily-result-v1.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/rme-native-daily-result-v1.json", 0) = 0
+unlink("/tmp/owp-rme/tmp.KYNLtlefSl/out/rme-native-daily-result-v1.json") = 0
+linkat(AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/tmp.KYNLtlefSl/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+accepted steps, water residual kg/m2, energy residual J/m2 (2342, -2.7200464103316335e-15, -9.596988093107939e-09)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/tmp.KYNLtlefSl/out/openwepp_hillslope_run_manifest.json', 'result_path': '/tmp/owp-rme/tmp.KYNLtlefSl/out/rme-native-daily-result-v1.json', 'result_sha256': '7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b', 'run_id': 20240630, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': None}
+Late manifest failure left an empty output directory and retry succeeded

@@ -1,0 +1,15 @@
+Ran from repository root:
+
+PYTHONPATH=/tmp/rme-decoder LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu .venv/bin/python -Bu docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/may-verify.py
+
+{"eccodes_api_version": "2.50.0", "indexes": 24, "messages": 96, "night_zero_hours": "04-12 UTC", "precipitation_depth_kg_m2": "13770000000000000009/62500000000000000000", "precipitation_nonzero_hours": [5, 6, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24], "solar_code_sha256": "bf90f30a8eed38b4f2a0b2859432bf70fce599967509e79f3b19a74d59d177f5", "solar_energy_j_m2": {"NBDSF": "1965183160332776233311418600653552/214506873715296032015850625", "NDDSF": "6584321333318318947087799989536/1198362422990480625786875", "VBDSF": "1432282815598844671454539412949456/214506873715296032015850625", "VDDSF": "1363356278316283806563885681748336/214506873715296032015850625"}, "status": "PASS"}
+
+The verifier fetched each current NOAA index and compared it byte-for-byte with
+the retained index. It then range-fetched all 96 selected solar GRIB messages
+with at most four concurrent downloads, verified each retained JSON span,
+payload digest, metadata, ordered four selected points and strict packed lattice
+coordinates. Independently reconstructed the 24 hourly four-band site series:
+all source cells remain open, every six-hour endpoint closes exactly, rates are
+nonnegative, hours 04--12 UTC are exact zero, and the retained `solar.json` and
+binary64 `point.txt` projections match. Precipitation is reported only as a
+source diagnostic; no phase inference was made. No GRIB payload was retained.

@@ -4,15 +4,16 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 7
+contract_version: 8
 producer_scope:
+  - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
   - authenticated external June 30 2024 point forcing and supplied rain receipts for the bare RME scenario
   - authenticated June management and 2 m temperature extrema for the plant-free unit plot
 consumer_scope:
-  - explicit native-ground configuration assembly and one authenticated RME native daily result
+  - explicit native-ground configuration assembly and authenticated RME native daily results
 evidence_level: static
-last_reviewed: 2026-12-13
+last_reviewed: 2026-12-14
 supersedes: []
 superseded_by: []
 ---
@@ -121,20 +122,21 @@ overlap `ik`, `d_ik` is its integer-cm intersection divided by 100 and
 `(M_i,H_i)` seed per layer and perform exactly one canonical inversion through
 `NativeGroundSeed`.  This preserves mass and enthalpy rather than averaging a
 temperature across unequal supports.  Use the following closed analysis set for NOAA GFS sflux f000.
-Both analyses are DIAGNOSTIC_ONLY. Use soil temperature in depth order
+All analyses are DIAGNOSTIC_ONLY. Use soil temperature in depth order
 and prescribe surface skin temperature as initial dry litter temperature.
-The two column hashes refer to the retained GRIB2 messages 7 through 24,
+The column hashes refer to the retained GRIB2 messages 7 through 24,
 not the full forecast file or its index.
 
 | Cycle UTC | Column SHA-256 | Soil temperatures (K) | Litter (K) |
 |---|---|---|---|
 | `20240501T00Z` | `40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8` | 280.23, 279.06, 277.79, 277.24 | 282 |
 | `20240630T00Z` | `1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1` | 299, 289.8, 286.76, 283.74 | 307 |
+| `20220622T00Z` | `2066a15fa92ee51cb2987815f4c1629789b1cd27948a3b31ebf1ebb0683a3929` | 292.90, 285.14, 283.79, 281.75 | 300.30 |
 
 Source custody in work package 20261212-native-inputs-snow-composition-001
 under `inputs/initial/column.grib2` and `inputs/summer/20240630/column.grib2`
 uses point 1230876. [DIRECT][Static] The analysis supplies temperature only.
-[INFERENCE] Both dates use the same dry Napoly mass, zero water and
+[INFERENCE] All dates use the same dry Napoly mass, zero water and
 enthalpy `(.03*45*1926)*((T_centikelvin-27315)/100)` J m-2. Use integer
 centikelvin subtraction for the litter temperature difference. This
 prescription implies neither pit equivalence nor calibration.
@@ -149,7 +151,7 @@ bytes. Intake must authenticate the archive before supplying its identity.
 No cold-start alias, zero-energy
 default, phase inference, remap, clipping, or measurement claim is admitted.
 
-For these two warm initial states only, export the ten Direct subsurface
+For these warm initial states only, export the ten Direct subsurface
 layers in source order. For thickness dz (m) and whole-layer dimensionless
 WP, FC and phi, retain absolute residual WP, field capacity FC and porosity
 phi. Form available initial water FC*dz − WP*dz, field capacity (FC−WP)*dz
@@ -246,6 +248,87 @@ the `native-parameter-producer-*` impact-map entries.
 | INV-NATIVEPARAM-008 | Both dated warm columns export whole-layer Direct water, limits, zero frozen stores, isotropic Ks and neutral coca exactly as specified. | closed modeled source and ten-layer reconstruction for each date |
 | INV-NATIVEPARAM-009 | The external June runner intake authenticates both byte sequences before emitting one dated column and exactly 24 ordered snow-free requests and supplied rain receipts. | typed analysis, forcing, format, unit or caloric failure before return, no caller digest, no duplicate raw rain |
 | INV-NATIVEPARAM-010 | Only the prescribed June management bytes and eight registered extrema messages together with INV-009 may construct the closed plant-free job and its one native daily result. | typed source, scenario, operand, result or Direct rejection, no alternate source |
+
+## INV-NATIVEPARAM-011. Closed two-day RME site product
+
+[INFERENCE][Static] This sole extension of INV-007 through INV-010 uses
+GFS sflux 20220622T00Z f000 messages 7–24 above, and f001–048 of that
+cycle only. The source region is pit IERCO00TW. Initial conditions use
+the same ten layers, nearest node 1230876 and integer overlap prescription.
+Require the SHA-256 of the complete analysis, 48-line 11-column point
+product `a29ea616a743269c49e98f0aea872ad245fb1e5f91322b85a9b1130b41a54e35`,
+dated empty management `3fce1463e6371098baac92e05edc5273411178d16311a97d49257146f7443d7d`
+and every complete extrema message below before emission. Source files are
+under package 20261210-native-ground-default-adoption-001, artifacts/spatial/20220622.
+The management record spans 2022-06-22 00 UTC through 2022-06-24 00 UTC
+exclusive, with the same empty plant, operation and tissue sets and dry
+material as INV-010. Preserve INV-PLANT-044 throughout both days. Use
+the daily PT, hourly caloric, WB14, wind, humidity, boundary and radiation
+units and equations below independently on consecutive 24-hour slices.
+Both days require zero precipitation, zero snow and no phase inference.
+Hourly identities run from 1 to 48 with no clock reset. Use daily extrema
+from each day's four six-hour pairs in forecast order.
+
+[DIRECT][Static] Temperatures in K and SHA-256 of the sflux messages at
+2 m, node 1230876. Authenticate in the listed order.
+
+| End hour | Statistic | K | SHA-256 |
+|---|---|---|---|
+| 6 | max | 291.6 | `43ccc8e98aafccc03edc5065bdd9a5305fc44468794f15ae67585f0b0e6c4602` |
+| 6 | min | 285.12 | `ba241600ef25ecda878de3c61da6a2ef66c59fd13b9878cbd8393279d11af9a5` |
+| 12 | max | 285.1 | `6271364b209e238663c2ecc5b29f25bea5d502e0dc232b72b72e357e3bfe7d0c` |
+| 12 | min | 283.9 | `0686fb854523a7d846e10449dec9da3fe7f1dcb10813c8fcb901a1c1362b8466` |
+| 18 | max | 293.5 | `79f85c3f776cca3907a4c143860efc80a3f4e5e993fbb6c83c23138d435bc058` |
+| 18 | min | 284.1 | `f9c80edc9b7fdf8d84ca20eeb102709a813b00955ff28643cc79cd1aad163ca4` |
+| 24 | max | 297.6 | `1954c5fe6bcbbc626c0e369d50a536a3a831027af8d46b4aee36d1b41f1640a2` |
+| 24 | min | 293.5 | `13d9fa0af6a78c384cd6fd33c5a5bbd8ecf3710334c87b7587430db959b2a412` |
+| 30 | max | 297.3 | `4916d7eab7b479bad18b24a142cf14955be03386ad44b549f3f1f60e76c1a6d6` |
+| 30 | min | 290.4 | `91e7bfbe194174c0ea35a91af396ef63ee177931945dc6e1ec8ce4ef9695fea4` |
+| 36 | max | 290.9 | `f5cf528e1f326269230b928e5d8b9a4d5d35ece4331c6b3f9d7f24352966308a` |
+| 36 | min | 288.0 | `77f950870e2041ed826168b04fcc6f95876f009e4705f33f698aaee150d7fb22` |
+| 42 | max | 295.0 | `f7d5850dcbbf43bb7790d740f556855bdd2b6eb80a8c7bc13c39935f97f9f617` |
+| 42 | min | 287.6 | `32a067fd79e7d8ea34e29ec8a96b67657f43c84a22b47ef7f94b998afe70b536` |
+| 48 | max | 296.5 | `4fb45498f3df9c663c20a0ff9c1b2a3609a5af27c3510949634201f807afdf2b` |
+| 48 | min | 294.9 | `705a0220baef1ec747117b6d9b2943db08b6977d01b2ac7461e1324dd848f20a` |
+
+[INFERENCE][Static] External reconstruction only. Keep the INV-009
+nearest-node convention for all fields except the four SW components.
+For each SW component sample RME (43.068584402488334 N, 243.24110665529216 E)
+by [geographic bilinear interpolation](https://confluence.ecmwf.int/download/attachments/55117807/interpolation.pdf?api=v2#page=12)
+on surrounding Gaussian nodes 1230876, 1230875, 1227804, 1227803. Use
+the two longitude and two latitude fractions and product weights w.
+Require the original GRIB lattice and unique packed code. For each node,
+the j-hour prefix integral is j times the mean in W h m^-2, with open
+cell radius j times half the message quantum. Preserve nonnegative hourly
+increments and enforce zero SW in hours starting 04 through 11 UTC on both
+dates. Check UTC daylight at all nodes and site by the NOAA GML fractional
+year geometry from the June diagnostic, including the next valid date.
+
+At both sunsets retain the first three prefixes. For each node i, intersect
+cells 4, 5, 6 with nonnegative support, endpoints L_i, U_i. The required
+site total T is the weighted sum of the encoded hour-six integrals. Choose
+the same fractional position t=(T−ΣwL)/(ΣwU−ΣwL) in all intervals. Use
+L_i+t(U_i−L_i) for prefixes 4 through 6 only if each lies strictly inside
+its three packing cells and increments are nonnegative. Reject an empty
+intersection, tie, failed daylight or conservation check. This conserves
+the encoded site total, without claiming each node's sixth decoded number
+is the exact unrounded integral. Elsewhere keep node endpoints fixed and
+apply the existing equal-weight monotone least-squares prefix reconstruction
+under fixed endpoints and strict source cells. Require exact rational closure
+of all 48 component blocks before binary64 encoding. Retain canonical hourly
+rational rates in `exact.json` with SHA-256
+`86ab6eae8f128a3a72e07db43aedca1b231f904567d0d1e92000c977d0bd1a95`.
+Require every parsed point rate to equal the nearest-even binary64 projection
+of that rate and record the exact signed block conversion error. Require
+exact zero support. No residual redistribution. This product makes no
+change to the one-node prescription. No site calibration is claimed.
+
+The separate selector line `schema = "openwepp-rme-pair-v1"` plus LF
+uses the same extension and paths as the singleton with all 16 extrema.
+Require production Direct, no sidecars or fallback, and the same worker
+selector checks. No user-provided physical overrides. Reject invalid
+source digests, calendar, constructor or clock inputs with typed errors.
+Require the INV-NATIVEGROUND-029 tests and nonpromotion boundaries.
 
 ## Plant-free daily job
 
@@ -425,6 +508,7 @@ orchestrator audit alone cannot establish source identity.
 | `rme-plant-free-3` | `crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-4` | `crates/openwepp-runner/src/watershed_supervisor.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-5` | `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
+| `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
 
 ## Change log
 
@@ -437,3 +521,4 @@ orchestrator audit alone cannot establish source identity.
 | 2026-12-13 | 5 | Bound the June external point product to the matching analysis and prescribed liquid rain receipts. |
 | 2026-12-13 | 6 | Authenticated June extrema and the explicit plant-free management record for guarded Direct execution. |
 | 2026-12-14 | 7 | Admitted the sealed receipt-derived daily RME result under SC-NATIVEGROUND-001 revision 26. |
+| 2026-12-14 | 8 | Bound the dry RME pair and component-wise site conservation. |

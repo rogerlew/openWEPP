@@ -2,11 +2,114 @@
 
 ## Active implementation
 
-Follow the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
-package owns daily publication and restart. This package remains open for
-connected forcing and snow qualification. The next snow integration test
-must trace a forcing-driven arrival through Direct and identify the first
-unsupported transition. Keep the prescribed arrivals as regression controls.
+### Snow forcing follow-on intent
+
+Test the retained 2024-05-01 00 UTC cycle before new acquisitions. It
+has a qualified RME initialization and cold precipitation hours. Apply
+the four-node solar feasibility test to May sunset, keeping all node
+prefixes at hours 3 through 6 within their open GRIB cells, since hours
+starting 03 through 05 UTC are dark. Require exact modeled site endpoint
+conservation. A disjoint node rules out that source even before phase
+qualification. This diagnostic cannot authorize production use. No date
+splicing, instantaneous phase assignment or new solver development.
+
+If all four sunset bands pass, extend to all 24 hours. Require the
+existing fixed endpoints and nearest-node non-solar inputs. Keep the
+first two sunset prefixes and use the common fractional position for
+hours 3–6. Require open cells, zero darkness, nonnegative increments
+and exact six-hour conservation. Test precipitation with the adopted
+caloric brackets before attempting a production adapter.
+
+Run the dry-snow hypothesis alone through the real Direct publication
+executor as a rejection test. Require the same dated column and
+nonnegative rates. Use 24 dry-snow caloric calculations and zero
+liquid receipts, plant-free zero root demand as a test witness and the
+prior hydraulic diagnostic fixture. Only mass can enter the current
+snow slot. Keep heat explicit in the source readback. Require no
+commit and identical prestate on rejection. This is not an adopted
+phase rule, daily PT result or an authorized bypass of the runner.
+
+### Source-driven May rejection
+
+**Ran.** The [May source replay](artifacts/snow-input/product.log)
+passed the four-site sunset constraints for all bands. The earlier
+single-node failure stands. At the four bracketing nodes and the site,
+peak geometric elevation in the minute samples from 03 through 12 UTC
+was below −3°. The first two prefixes stay fixed. The common fraction
+within the four remaining open cells preserves the exact weighted
+six-hour endpoint. The remaining three blocks use the fixed-endpoint
+projection independently at each node. No replacement hours or changes
+to the precision bounds. The prior identical-cycle scalar extraction
+and the authenticated packing manifest supply thermodynamic variables,
+longwave and precipitation. The [hourly candidate](artifacts/snow-input/point.txt)
+is a model scenario only.
+
+[Separate phase tests](artifacts/snow-input/brackets.log) evaluated
+the production Harder–Pomeroy producer with each of two fixed hypotheses.
+All twelve positive hours admit dry ice and all twelve reject liquid
+under the existing non-supercooled bracket. This cannot measure the
+phase. No runtime phase switching is authorized. Test dry snow for
+the whole record. Total water is 0.22032 kg/m². The first positive
+hour spans 04–05 UTC, with 0.0036 kg/m², 270.83642379836516 K and
+−17.540609330314524 J/m² relative to melting ice.
+
+[Direct rejection](artifacts/snow-input/first.log) used the real May
+analysis and the existing production publication executor. A
+[read-only trace](artifacts/snow-input/trace-first.log) locates the
+first failure at zero-based hour 4, second 14400. Direct rejects a
+positive ground snow input before proposal. The test compares the entire
+frame to its original value and would fail on either publication callback.
+The packet exposes only the mass. No caloric receipt is consumed, no
+state commits, and no real snowy day succeeds. This diagnostic uses
+the hydraulic test fixture and zero plant demand. It does not supply
+a qualified PT carrier, a managed runner or observed new-snow density.
+
+The first index download exposed a concurrent partial read. The downloader
+now links a complete temporary file and compares concurrent responses
+byte for byte. A clean acquisition reproduced the previous seven complete
+files. For replay from the repo root, set u to this package's
+artifacts/snow-input. Use the [decoder environment](inputs/decoder-requirements.txt)
+only for acquisition. Run `.venv/bin/python -B "$u/product.py"` and
+`tools/dev/develop bash "$u/probe.sh"` for reconstruction and Direct.
+Keep this failure as the negative control for unsourced mass.
+
+#### Independent verification of the rejection
+
+**Ran.** /root/solar_review [refetched and verified](artifacts/snow-input/may-verify.log)
+24 NOAA indexes and 96 solar messages. Separate arithmetic matched
+all node constraints, exact site endpoints, hourly signs and binary64
+values. The nine zero hours end at 04 through 12 UTC. The four daily
+totals in beam-visible, diffuse-visible, beam-near-IR and diffuse-near-IR
+order are 6.677095, 6.355770, 9.161399 and 5.494432 MJ/m².
+The verification establishes a diagnostic candidate only.
+
+**Static and ran evidence.** /root/pair_review verified the actual
+ProductionDirect guard, full-frame rollback and absence of callbacks.
+The first four candidate hours precede the guard. No test here establishes
+rollback after snow mutation. The reviewer requested explicit assertions
+in the bracket comparison. The corrected test requires twelve positive
+hours, a typed incompatible bracket for each liquid hypothesis and a
+positive receipt for each dry-ice hypothesis. It compares the entire
+transcript to the retained values. The initial build attempt encountered
+the shared heavy command lock. [The terminal probe](artifacts/snow-input/probe.log)
+identifies its sources and linked libraries. On recheck /root/pair_review
+confirmed all twelve discriminators, the observed sequence of four bare
+hours and the rejection at second 14400, and the exact frame comparison.
+No Rust production change,
+contract amendment or acceptance of snow follows from this experiment.
+
+### Next production boundary
+
+Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
+package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
+For the May job, admit a dated source packet only after qualifying the
+solid receipt, within-hour support, fresh density, tile, provider,
+management and daily forcing. Carry the receipt once through the existing
+cover clock, with zero duplicate rain or unbound snow mass. Check both
+half hours against the parent input and preserve lineage. The next
+positive hour requires handling additional snow on an occupied clock
+if any ice survives. Require water and heat closure and atomic rollback
+before extending admission. Keep the prescribed arrivals as controls.
 
 **Cutover incomplete. Runtime remains non-blocking.** The
 [June plant-free job](#connected-june-results) runs 24 hours through

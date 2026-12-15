@@ -1,0 +1,47 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.25s
+────────────
+ Nextest run ID 1107ba44-1225-41b1-9cde-a1b990f07515 with nextest profile: default
+    Starting 1 test across 1 binary (24 tests skipped)
+        FAIL [   0.021s] (1/1) openwepp::assurance_v2_amendment_contract production_generation_chain_and_recovery_inspection_are_current
+  stdout ───
+
+    running 1 test
+    test production_generation_chain_and_recovery_inspection_are_current ... FAILED
+
+    failures:
+
+    failures:
+        production_generation_chain_and_recovery_inspection_are_current
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'production_generation_chain_and_recovery_inspection_are_current' (1931115) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure:
+────────────
+     Summary [   0.021s] 1 test run: 0 passed, 1 failed, 24 skipped
+        FAIL [   0.021s] (1/1) openwepp::assurance_v2_amendment_contract production_generation_chain_and_recovery_inspection_are_current
+  stdout ───
+
+    running 1 test
+    test production_generation_chain_and_recovery_inspection_are_current ... FAILED
+
+    failures:
+
+    failures:
+        production_generation_chain_and_recovery_inspection_are_current
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.02s
+
+  stderr ───
+
+    thread 'production_generation_chain_and_recovery_inspection_are_current' (1931115) panicked at tests/integration/assurance_v2_amendment_contract.rs:627:55:
+    called `Result::unwrap()` on an `Err` value: Drift("generated identity member changed: docs/specifications/science-contracts/contracts/SC-PLANT-001.md")
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

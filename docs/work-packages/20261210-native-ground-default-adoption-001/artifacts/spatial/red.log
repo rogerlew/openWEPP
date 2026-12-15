@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/spatial/test_screen.py", line 4, in <module>
+    from screen import Invalid, Infeasible, geometry, solve
+ModuleNotFoundError: No module named 'screen'

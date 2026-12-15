@@ -1,0 +1,7 @@
+Ran from repository root after the cache contained all 528 JSON messages and 48 retained index files:
+
+PYTHONPATH=/tmp/rme-decoder LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu .venv/bin/python -Bu docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/spatial/refetch.py
+
+{"day": "20220622", "eccodes_api_version": "2.50.0", "indexes": 48, "records": 528, "solar_code_sha256": "bacf2303667bf19658495c64ec56cfb56107bdabbebc4dc7f1ba5b03adc8a6e0", "solar_lattice_records": 192, "status": "PASS"}
+
+The verifier independently fetched each current NOAA index and compared it byte-for-byte with the retained index; for every cached record it range-fetched the selected message, verified its retained JSON digest, span, byte count, decoded metadata, and ordered four selected points.  For the 192 solar messages it also recovered and exactly round-tripped the declared per-message GRIB E/D lattice code.  No downloaded GRIB payload was retained.

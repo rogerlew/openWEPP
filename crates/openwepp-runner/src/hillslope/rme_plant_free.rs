@@ -1,16 +1,17 @@
 //! Closed, owner-prescribed plant-free RME June diagnostic.
 
+use crate::HillslopeCliError;
 use std::error::Error;
 use std::fmt;
+use std::path::{Path, PathBuf};
 
 use openwepp_hillslope_orchestrator::runtime_inputs::HillslopeDirectClimateDayForcing;
 use openwepp_hillslope_orchestrator::{
     DirectExecutorMode, DirectFrameExecutor, DirectNativeGroundDayIdentity,
     DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
     DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness, DirectPercolationInputs,
-    DirectPublicationCalendarDay, DirectPublicationDayInput, DirectPublicationRunMetadata,
-    DirectRunConstructorInputs, DirectRunFrame, DirectRunIdentity, DirectRuntimeError,
-    DirectSubsurfaceComputeInputs,
+    DirectPublicationCalendarDay, DirectPublicationDayInput, DirectRunConstructorInputs,
+    DirectRunFrame, DirectRunIdentity, DirectRuntimeError, DirectSubsurfaceComputeInputs,
 };
 use openwepp_meteorology::psychrometrics::{
     dew_point_from_relative_humidity, saturation_vapor_pressure_water_kpa,
@@ -60,6 +61,107 @@ const EXTREMA: [(&str, f64); 8] = [
         291.9,
     ),
 ];
+
+const PAIR_MANAGEMENT: &str = "3fce1463e6371098baac92e05edc5273411178d16311a97d49257146f7443d7d";
+const PAIR_EXTREMA: [(&str, f64); 16] = [
+    (
+        "43ccc8e98aafccc03edc5065bdd9a5305fc44468794f15ae67585f0b0e6c4602",
+        291.6,
+    ),
+    (
+        "ba241600ef25ecda878de3c61da6a2ef66c59fd13b9878cbd8393279d11af9a5",
+        285.12,
+    ),
+    (
+        "6271364b209e238663c2ecc5b29f25bea5d502e0dc232b72b72e357e3bfe7d0c",
+        285.1,
+    ),
+    (
+        "0686fb854523a7d846e10449dec9da3fe7f1dcb10813c8fcb901a1c1362b8466",
+        283.9,
+    ),
+    (
+        "79f85c3f776cca3907a4c143860efc80a3f4e5e993fbb6c83c23138d435bc058",
+        293.5,
+    ),
+    (
+        "f9c80edc9b7fdf8d84ca20eeb102709a813b00955ff28643cc79cd1aad163ca4",
+        284.1,
+    ),
+    (
+        "1954c5fe6bcbbc626c0e369d50a536a3a831027af8d46b4aee36d1b41f1640a2",
+        297.6,
+    ),
+    (
+        "13d9fa0af6a78c384cd6fd33c5a5bbd8ecf3710334c87b7587430db959b2a412",
+        293.5,
+    ),
+    (
+        "4916d7eab7b479bad18b24a142cf14955be03386ad44b549f3f1f60e76c1a6d6",
+        297.3,
+    ),
+    (
+        "91e7bfbe194174c0ea35a91af396ef63ee177931945dc6e1ec8ce4ef9695fea4",
+        290.4,
+    ),
+    (
+        "f5cf528e1f326269230b928e5d8b9a4d5d35ece4331c6b3f9d7f24352966308a",
+        290.9,
+    ),
+    (
+        "77f950870e2041ed826168b04fcc6f95876f009e4705f33f698aaee150d7fb22",
+        288.0,
+    ),
+    (
+        "f7d5850dcbbf43bb7790d740f556855bdd2b6eb80a8c7bc13c39935f97f9f617",
+        295.0,
+    ),
+    (
+        "32a067fd79e7d8ea34e29ec8a96b67657f43c84a22b47ef7f94b998afe70b536",
+        287.6,
+    ),
+    (
+        "4fb45498f3df9c663c20a0ff9c1b2a3609a5af27c3510949634201f807afdf2b",
+        296.5,
+    ),
+    (
+        "705a0220baef1ec747117b6d9b2943db08b6977d01b2ac7461e1324dd848f20a",
+        294.9,
+    ),
+];
+
+#[derive(Clone, Copy)]
+enum RmeDate {
+    JuneControl,
+    First,
+    Second,
+}
+
+impl RmeDate {
+    fn calendar(self) -> DirectPublicationCalendarDay {
+        let (year, julian_day, day_of_month) = match self {
+            Self::JuneControl => (2024, 182, 30),
+            Self::First => (2022, 173, 22),
+            Self::Second => (2022, 174, 23),
+        };
+        DirectPublicationCalendarDay {
+            year: i32::from(year),
+            julian_day,
+            month: 6,
+            day_of_month,
+            water_year: year,
+        }
+    }
+    fn index(self) -> usize {
+        usize::from(matches!(self, Self::Second))
+    }
+    fn management(self) -> &'static str {
+        match self {
+            Self::JuneControl => MANAGEMENT_SHA256,
+            Self::First | Self::Second => PAIR_MANAGEMENT,
+        }
+    }
+}
 
 /// Typed rejection at the closed RME plant-free boundary.
 #[derive(Debug)]
@@ -151,21 +253,29 @@ impl RmePlantFreeRestoredCheckpoint {
 }
 
 impl RmeNativeDailyResult {
+    /// Serialize this sealed result with the same schema as the CLI.
+    pub fn to_json(&self) -> Result<String, crate::HillslopeCliError> {
+        super::rme_runfile::result_json(self)
+    }
+
     fn seal(
         audit: openwepp_hillslope_orchestrator::DirectNativeDailyAudit,
     ) -> Result<Self, DirectRuntimeError> {
-        if audit.run_id != 20_240_630
-            || audit.hillslope_id != 1
+        let date = match (audit.run_id, audit.day_index, audit.source_id.as_str()) {
+            (20_240_630, 0, "GFS-sflux-20240630T00Z-f000-diagnostic-only") => RmeDate::JuneControl,
+            (20_220_622, 0, "GFS-sflux-20220622T00Z-f000-diagnostic-only") => RmeDate::First,
+            (20_220_622, 1, "GFS-sflux-20220622T00Z-f000-diagnostic-only") => RmeDate::Second,
+            _ => {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "rme_plant_free.native_result_seal",
+                });
+            }
+        };
+        if audit.hillslope_id != 1
             || audit.lane_id != 1
             || audit.lane_index != 0
-            || audit.day_index != 0
-            || audit.calendar.year != 2024
-            || audit.calendar.julian_day != 182
-            || audit.calendar.month != 6
-            || audit.calendar.day_of_month != 30
-            || audit.calendar.water_year != 2024
+            || audit.calendar != date.calendar()
             || audit.receipt_count != 24
-            || audit.source_id != "GFS-sflux-20240630T00Z-f000-diagnostic-only"
             || audit.vapor_liquid_mass_in_kg_m2 != 0.0
             || audit.vapor_liquid_mass_out_kg_m2 != 0.0
             || audit.vapor_ice_mass_in_kg_m2 != 0.0
@@ -261,18 +371,7 @@ impl RmePlantFreeJob {
     }
 
     fn run(&self, frame: &mut DirectRunFrame) -> Result<RmeNativeDailyResult, DirectRuntimeError> {
-        DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
-            .run_rme_native_daily_audit_capture_with_interleaved_day_inputs(frame, |_, _, _| {
-                Ok(self.day.clone())
-            })
-            .and_then(|execution| {
-                execution.audits.into_iter().next().ok_or(
-                    DirectRuntimeError::DirectDomainViolation {
-                        field: "rme_plant_free.native_result",
-                    },
-                )
-            })
-            .and_then(RmeNativeDailyResult::seal)
+        run_day(frame, &self.day)
     }
 
     #[cfg(test)]
@@ -281,18 +380,31 @@ impl RmePlantFreeJob {
     }
 }
 
-#[allow(clippy::too_many_lines)] // Closed construction keeps all custody bindings together.
-fn make_packet(
+fn run_day(
+    frame: &mut DirectRunFrame,
+    day: &DirectPublicationDayInput,
+) -> Result<RmeNativeDailyResult, DirectRuntimeError> {
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_native_daily_audit_capture_with_interleaved_day_inputs(frame, |_, _, _| {
+            Ok(day.clone())
+        })
+        .and_then(|execution| {
+            execution
+                .audits
+                .into_iter()
+                .next()
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "rme_plant_free.native_result",
+                })
+        })
+        .and_then(RmeNativeDailyResult::seal)
+}
+
+fn initial_frame(
     native: &RmeJuneNativeInputs,
-    pt_demand_m: f64,
-) -> Result<
-    (
-        DirectRunFrame,
-        DirectPublicationDayInput,
-        DirectPublicationRunMetadata,
-    ),
-    RmePlantFreeError,
-> {
+    run_id: u64,
+    count: usize,
+) -> Result<DirectRunFrame, RmePlantFreeError> {
     let model = native.model();
     let column = model.direct_initial_column();
     let layers = model.direct_subsurface_layers();
@@ -304,27 +416,42 @@ fn make_packet(
         .sum::<f64>()
         / 1000.0;
     let mut lane =
-        openwepp_hillslope_orchestrator::DirectLaneConstructorInputs::from_topology(0, 1, 1)
+        openwepp_hillslope_orchestrator::DirectLaneConstructorInputs::from_topology(0, 1, count)
             .map_err(RmePlantFreeError::Direct)?;
     lane.subsurface_layers.clone_from(&layers);
     lane.water.soil_water_m = soil_water;
-    let frame = DirectRunFrame::from_typed_inputs_with_native(
+    DirectRunFrame::from_typed_inputs_with_native(
         DirectRunConstructorInputs::new(
-            DirectRunIdentity::new(20_240_630, 1, 1, 1).map_err(RmePlantFreeError::Direct)?,
+            DirectRunIdentity::new(run_id, 1, 1, count).map_err(RmePlantFreeError::Direct)?,
             vec![lane],
         ),
-        vec![Some(Box::new(column.clone()))],
+        vec![Some(Box::new(column))],
     )
-    .map_err(RmePlantFreeError::Direct)?;
+    .map_err(RmePlantFreeError::Direct)
+}
+
+fn make_packet(
+    native: &RmeJuneNativeInputs,
+    pt_demand_m: f64,
+    date: RmeDate,
+) -> Result<DirectPublicationDayInput, RmePlantFreeError> {
+    let model = native.model();
+    let column = model.direct_initial_column();
+    let layers = model.direct_subsurface_layers();
+    let start = if matches!(date, RmeDate::Second) {
+        86_400.0
+    } else {
+        0.0
+    };
     let identity = DirectNativeGroundDayIdentity {
         source_id: column.source_id.clone(),
         provider_id: column.provider_id.clone(),
         area_id: column.area_id.clone(),
         tile_id: column.tile_id.clone(),
-        day_index: 0,
-        start: ElapsedTimeSeconds::try_new(0.0)
+        day_index: date.index(),
+        start: ElapsedTimeSeconds::try_new(start)
             .map_err(|_| RmePlantFreeError::Scenario("clock"))?,
-        end: ElapsedTimeSeconds::try_new(86_400.0)
+        end: ElapsedTimeSeconds::try_new(start + 86_400.0)
             .map_err(|_| RmePlantFreeError::Scenario("clock"))?,
     };
     let wb = DirectProductionInfiltrationAuthority {
@@ -337,35 +464,40 @@ fn make_packet(
     .map_err(RmePlantFreeError::Wb14)?
     .producer_inputs
     .ok_or(RmePlantFreeError::Scenario("wb14"))?;
-    let mut day = DirectPublicationDayInput::calendar_only(DirectPublicationCalendarDay {
-        year: 2024,
-        julian_day: 182,
-        month: 6,
-        day_of_month: 30,
-        water_year: 2024,
-    });
+    let mut day = DirectPublicationDayInput::calendar_only(date.calendar());
     day.precipitation_m = native
         .rain_receipts()
         .iter()
         .map(|receipt| receipt.mass.as_kg_m2())
         .sum::<f64>()
         / 1000.0;
-    day.initial_soil_water_m = Some(soil_water);
-    day.percolation_inputs = Some(DirectPercolationInputs {
-        water_balance_cadence: openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Hourly,
-        soil_water_initial_m: soil_water,
-        lane_substeps: 24,
-        layers: layers.clone(),
-        ..DirectPercolationInputs::neutral()
-    });
-    day.subsurface_compute_inputs = Some(DirectSubsurfaceComputeInputs {
-        avg_slope: 13.2_f64.to_radians().tan(),
-        slope_length_m: 1.0,
-        lane_substeps: 24,
-        soil_depth_m: 1.42,
-        layers: layers.iter().cloned().map(Into::into).collect(),
-        ..DirectSubsurfaceComputeInputs::neutral()
-    });
+    // Day two must use the actual inputs carried by the committed lane.
+    if date.index() == 0 {
+        let soil_water = column
+            .state
+            .soil
+            .iter()
+            .map(|layer| layer.total_water.as_kg_m2())
+            .sum::<f64>()
+            / 1000.0;
+        day.initial_soil_water_m = Some(soil_water);
+        day.percolation_inputs = Some(DirectPercolationInputs {
+            water_balance_cadence:
+                openwepp_hillslope_orchestrator::DirectWaterBalanceCadence::Hourly,
+            soil_water_initial_m: soil_water,
+            lane_substeps: 24,
+            layers: layers.clone(),
+            ..DirectPercolationInputs::neutral()
+        });
+        day.subsurface_compute_inputs = Some(DirectSubsurfaceComputeInputs {
+            avg_slope: 13.2_f64.to_radians().tan(),
+            slope_length_m: 1.0,
+            lane_substeps: 24,
+            soil_depth_m: 1.42,
+            layers: layers.iter().cloned().map(Into::into).collect(),
+            ..DirectSubsurfaceComputeInputs::neutral()
+        });
+    }
     day.native_ground_day_input = Some(Box::new(DirectNativeGroundHourlyDayInput {
         identity: identity.clone(),
         source_id: column.source_id.clone(),
@@ -388,7 +520,8 @@ fn make_packet(
         root_demand: DirectNativeGroundRootDemandWitness {
             identity,
             source_lineage: format!(
-                "RME-owner-plant-free-v1;management-sha256={MANAGEMENT_SHA256}"
+                "RME-owner-plant-free-v1;management-sha256={}",
+                date.management()
             ),
             root_depth_m: depth(0.0)?,
             lai: FiniteDimensionless::try_new(0.0)
@@ -399,15 +532,7 @@ fn make_packet(
             },
         },
     }));
-    Ok((
-        frame,
-        day,
-        DirectPublicationRunMetadata {
-            run_name: "RME-plant-free".into(),
-            runtime_selection: "ProductionDirect".into(),
-            output_policy: "no legacy output".into(),
-        },
-    ))
+    Ok(day)
 }
 
 /// Authenticates and constructs the one admitted RME plant-free June job.
@@ -427,6 +552,24 @@ pub fn prepare_rme_june_plant_free_job(
     }
     let native =
         prepare_rme_june_native_inputs(analysis, forcing).map_err(RmePlantFreeError::Paired)?;
+    let pt_demand_m = daily_pt(forcing, &native, &EXTREMA)?;
+    let frame = initial_frame(&native, 20_240_630, 1)?;
+    let day = make_packet(&native, pt_demand_m, RmeDate::JuneControl)?;
+    if frame.identity.lane_count != 1 || frame.identity.day_count != 1 || frame.lanes.len() != 1 {
+        return Err(RmePlantFreeError::Scenario("unit plant-free topology"));
+    }
+    Ok(RmePlantFreeJob {
+        pt_demand_m,
+        frame,
+        day,
+    })
+}
+
+fn daily_pt(
+    forcing: &[u8],
+    native: &RmeJuneNativeInputs,
+    extrema: &[(&str, f64)],
+) -> Result<f64, RmePlantFreeError> {
     let (vis, nir) = native
         .requests()
         .iter()
@@ -437,18 +580,18 @@ pub fn prepare_rme_june_plant_free_job(
                 nir + 3600.0 * (forcing.sw_direct_nir_w_m2 + forcing.sw_diffuse_nir_w_m2),
             )
         });
-    let max = EXTREMA
+    let max = extrema
         .iter()
         .step_by(2)
         .map(|(_, value)| *value)
         .fold(f64::NEG_INFINITY, f64::max);
-    let min = EXTREMA
+    let min = extrema
         .iter()
         .skip(1)
         .step_by(2)
         .map(|(_, value)| *value)
         .fold(f64::INFINITY, f64::min);
-    let carrier = authenticated_daily_carrier(forcing, &native, vis, nir, max, min)?;
+    let carrier = authenticated_daily_carrier(forcing, native, vis, nir, max, min)?;
     let pt_demand_m = DirectProductionPriestleyTaylorAuthority {
         salb: (0.10 * vis + 0.18 * nir) / (vis + nir),
     }
@@ -457,14 +600,154 @@ pub fn prepare_rme_june_plant_free_job(
     if !pt_demand_m.is_finite() || pt_demand_m <= 0.0 {
         return Err(RmePlantFreeError::Scenario("positive pt"));
     }
-    let (frame, day, _) = make_packet(&native, pt_demand_m)?;
-    if frame.identity.lane_count != 1 || frame.identity.day_count != 1 || frame.lanes.len() != 1 {
-        return Err(RmePlantFreeError::Scenario("unit plant-free topology"));
+    Ok(pt_demand_m)
+}
+
+/// Immutable two-day diagnostic. There is no caller-supplied packet.
+pub struct RmePairJob {
+    first: RmePlantFreeJob,
+    second: DirectPublicationDayInput,
+}
+
+/// The only public continuation is day two of the same authenticated pair.
+pub struct RmePairMidnight {
+    state: RmePlantFreeRestoredCheckpoint,
+    second: DirectPublicationDayInput,
+    output: PathBuf,
+    commit: [u8; 32],
+}
+
+fn pair_error(error: impl fmt::Display) -> HillslopeCliError {
+    HillslopeCliError::RuntimeSurfaceFailure {
+        surface: "RME pair custody",
+        detail: error.to_string(),
     }
-    Ok(RmePlantFreeJob {
-        pt_demand_m,
-        frame,
-        day,
+}
+
+fn commit_hash(output: &Path) -> Result<[u8; 32], HillslopeCliError> {
+    let mut hash = Sha256::new();
+    for name in ["rme-20220622.json", "rme-20220622.manifest.json"] {
+        let path = output.join(name);
+        if !path.symlink_metadata().map_err(pair_error)?.is_file() {
+            return Err(pair_error("expected regular committed file"));
+        }
+        hash.update(Sha256::digest(std::fs::read(path).map_err(pair_error)?));
+    }
+    Ok(hash.finalize().into())
+}
+
+impl RmePairJob {
+    /// Commit the first result and manifest into an existing output directory.
+    pub fn start(&self, output: &Path) -> Result<RmePairMidnight, HillslopeCliError> {
+        self.start_for_worker(output, None)
+    }
+
+    pub(super) fn start_for_worker(
+        &self,
+        output: &Path,
+        worker: Option<u32>,
+    ) -> Result<RmePairMidnight, HillslopeCliError> {
+        let mut frame = self.first.frame.clone();
+        let first = self.first.run(&mut frame).map_err(pair_error)?;
+        let commit = super::rme_runfile::publish_native_result(
+            &output.join("rme-20220622.json"),
+            &output.join("rme-20220622.manifest.json"),
+            &first,
+            worker,
+        )?;
+        Ok(RmePairMidnight {
+            state: RmePlantFreeRestoredCheckpoint { frame },
+            second: self.second.clone(),
+            output: output.to_owned(),
+            commit,
+        })
+    }
+
+    /// The independently retained digest covers both Direct state and
+    /// the hashes of the dated result and manifest from the first commit.
+    pub fn restore(
+        &self,
+        output: &Path,
+        bytes: &[u8],
+        trusted_sha256: &[u8; 32],
+    ) -> Result<RmePairMidnight, HillslopeCliError> {
+        if Sha256::digest(bytes)[..] != trusted_sha256[..] || bytes.len() <= 32 {
+            return Err(pair_error("invalid pair checkpoint"));
+        }
+        let (binding, direct) = bytes.split_at(32);
+        let commit = commit_hash(output)?;
+        if binding != commit {
+            return Err(pair_error("changed first-day commit"));
+        }
+        let state = self
+            .first
+            .restore_checkpoint(direct, &Sha256::digest(direct).into())
+            .map_err(pair_error)?;
+        Ok(RmePairMidnight {
+            state,
+            second: self.second.clone(),
+            output: output.to_owned(),
+            commit,
+        })
+    }
+}
+
+impl RmePairMidnight {
+    /// Retry the ordinary second-day publication without touching the first commit.
+    pub fn publish_second(&self) -> Result<RmeNativeDailyResult, HillslopeCliError> {
+        let result = self.finish()?;
+        super::rme_runfile::publish_native_result(
+            &self.output.join("rme-native-daily-result-v1.json"),
+            &self.output.join("openwepp_hillslope_run_manifest.json"),
+            &result,
+            None,
+        )?;
+        Ok(result)
+    }
+
+    pub fn checkpoint(&self) -> Result<RmeNativeMidnightCheckpoint, DirectRuntimeError> {
+        let mut bytes = self.commit.to_vec();
+        bytes.extend_from_slice(self.state.checkpoint()?.as_bytes());
+        Ok(RmeNativeMidnightCheckpoint { bytes })
+    }
+
+    pub(super) fn finish(&self) -> Result<RmeNativeDailyResult, HillslopeCliError> {
+        if commit_hash(&self.output)? != self.commit {
+            return Err(pair_error("changed first-day commit"));
+        }
+        run_day(&mut self.state.frame.clone(), &self.second).map_err(pair_error)
+    }
+}
+
+/// Accept only the complete matched June 2022 analysis, forcing, empty
+/// management and 16 GRIB messages in chronological max/min order.
+pub fn prepare_rme_pair(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 16],
+) -> Result<RmePairJob, RmePlantFreeError> {
+    if digest_hex(management) != PAIR_MANAGEMENT {
+        return Err(RmePlantFreeError::ManagementDigest);
+    }
+    for (index, (bytes, (digest, _))) in extrema.iter().zip(PAIR_EXTREMA).enumerate() {
+        if digest_hex(bytes) != digest {
+            return Err(RmePlantFreeError::ExtremaDigest { index });
+        }
+    }
+    let [(first, a), (second, b)] =
+        crate::rme::pair_inputs(analysis, forcing).map_err(RmePlantFreeError::Paired)?;
+    let pt_demand_m = daily_pt(a, &first, &PAIR_EXTREMA[..8])?;
+    let pt_two = daily_pt(b, &second, &PAIR_EXTREMA[8..])?;
+    let frame = initial_frame(&first, 20_220_622, 2)?;
+    let day = make_packet(&first, pt_demand_m, RmeDate::First)?;
+    Ok(RmePairJob {
+        first: RmePlantFreeJob {
+            pt_demand_m,
+            frame,
+            day,
+        },
+        second: make_packet(&second, pt_two, RmeDate::Second)?,
     })
 }
 
@@ -595,6 +878,79 @@ mod tests {
     }
 
     #[test]
+    fn rme_pair_authentication_commit_and_restart() {
+        use std::fs;
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join(
+            "../../docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/spatial/20220622",
+        );
+        let analysis = fs::read(source.join("column.grib2")).unwrap();
+        let mut forcing = fs::read(source.join("point.txt")).unwrap();
+        let management = fs::read(source.join("management.txt")).unwrap();
+        let extrema: [Vec<u8>; 16] = std::array::from_fn(|i| {
+            let end = 6 * (i / 2 + 1);
+            let field = ["max", "min"][i % 2];
+            fs::read(source.join(format!("{end}-{field}.grib2"))).unwrap()
+        });
+        let messages = extrema.each_ref().map(Vec::as_slice);
+        let mut crossed = messages;
+        crossed.swap(0, 8);
+        assert!(matches!(
+            prepare_rme_pair(&analysis, &forcing, &management, crossed),
+            Err(RmePlantFreeError::ExtremaDigest { index: 0 })
+        ));
+        let job = prepare_rme_pair(&analysis, &forcing, &management, messages).unwrap();
+        forcing.pop();
+        assert!(matches!(
+            prepare_rme_pair(&analysis, &forcing, &management, messages),
+            Err(RmePlantFreeError::Paired(
+                crate::RmeJuneInputError::ForcingDigest
+            ))
+        ));
+        for (day, packet) in [&job.first.day, &job.second].into_iter().enumerate() {
+            assert_eq!(
+                usize::try_from(packet.calendar.day_of_month).unwrap(),
+                22 + day
+            );
+            let input = packet.native_ground_day_input.as_ref().unwrap();
+            for (index, req) in input.requests.iter().enumerate() {
+                let hour = 24 * day + index;
+                assert_eq!(req.interval.interval_id, hour as u64 + 1);
+                assert_eq!(
+                    req.start_time_s.to_bits(),
+                    (f64::from(u32::try_from(hour).unwrap()) * 3600.0).to_bits()
+                );
+            }
+        }
+        assert!(job.second.initial_soil_water_m.is_none());
+        let output = std::env::temp_dir().join(format!("rme-pair-{}", std::process::id()));
+        fs::create_dir(&output).unwrap();
+        let manifest = output.join("rme-20220622.manifest.json");
+        fs::write(&manifest, b"occupied").unwrap();
+        assert!(job.start(&output).is_err());
+        assert!(!output.join("rme-20220622.json").exists());
+        fs::remove_file(&manifest).unwrap();
+        let midnight = job.start(&output).unwrap();
+        let checkpoint = midnight.checkpoint().unwrap();
+        let bytes = checkpoint.as_bytes();
+        let digest = Sha256::digest(bytes).into();
+        let saved = fs::read(&manifest).unwrap();
+        fs::write(&manifest, b"changed").unwrap();
+        assert!(job.restore(&output, bytes, &digest).is_err());
+        assert!(midnight.publish_second().is_err());
+        fs::write(&manifest, saved).unwrap();
+        let restored = job.restore(&output, bytes, &digest).unwrap();
+        assert_eq!(restored.checkpoint().unwrap(), checkpoint);
+        let continuous = midnight.finish().unwrap();
+        let replay = restored.publish_second().unwrap();
+        assert_eq!(replay, continuous);
+        assert_eq!(replay.audit().day_index, 1);
+        assert_eq!(replay.audit().calendar.day_of_month, 23);
+        assert!(restored.publish_second().is_err());
+        assert_eq!(restored.checkpoint().unwrap(), checkpoint);
+        fs::remove_dir_all(output).unwrap();
+    }
+
+    #[test]
     fn rme_checkpoint_rejects_uncommitted_and_out_of_scope_frames() {
         let (analysis, forcing, management, extrema) = inputs();
         let job = prepare(&analysis, &forcing, &management, &extrema).expect("job");
@@ -605,6 +961,17 @@ mod tests {
         let (_, checkpoint) = job.execute_with_checkpoint().expect("day");
         let digest: [u8; 32] = Sha256::digest(checkpoint.as_bytes()).into();
         for change in [
+            |frame: &mut DirectRunFrame| {
+                frame.identity = DirectRunIdentity::new(20_220_622, 1, 1, 2).expect("pair");
+            },
+            |frame: &mut DirectRunFrame| {
+                frame.lanes[0]
+                    .native_ground_owner
+                    .as_mut()
+                    .expect("owner")
+                    .binding
+                    .source_id = "GFS-sflux-20220622T00Z-f000-diagnostic-only".to_owned();
+            },
             |frame: &mut DirectRunFrame| frame.identity.run_id += 1,
             |frame: &mut DirectRunFrame| frame.identity.day_count += 1,
             |frame: &mut DirectRunFrame| {
@@ -619,6 +986,10 @@ mod tests {
         ] {
             let mut crossed = prepare(&analysis, &forcing, &management, &extrema).expect("job");
             change(&mut crossed.frame);
+            assert!(matches!(
+                crossed.frame.serialize_native_midnight_checkpoint(0),
+                Err(DirectRuntimeError::UnsupportedNativeGroundJoin { .. })
+            ));
             assert!(matches!(
                 crossed.restore_checkpoint(checkpoint.as_bytes(), &digest),
                 Err(DirectRuntimeError::UnsupportedNativeGroundJoin { .. })
