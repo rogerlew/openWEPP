@@ -2,7 +2,8 @@
 
 Status authority for new or resumed work is the named package record. This
 reset-era locator overrides older queue text in the historical catalog; it does
-not rewrite historical outcomes. Resume under the [functional model recovery plan](../ROADMAP.md#functional-model-recovery)
+not rewrite historical outcomes. Start with the [functional model ExecPlan](20261210-native-ground-default-adoption-001/package.md#functional-model-execplan).
+Follow the [functional model recovery plan](../ROADMAP.md#functional-model-recovery)
 and [shared effort ledger](20261210-native-ground-default-adoption-001/package.md#recovery-effort-ledger).
 
 | Package | Current entrypoint | Authorization boundary |

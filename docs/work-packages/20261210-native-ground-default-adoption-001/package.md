@@ -1,5 +1,274 @@
 # Retained native-ground implementation: default adoption
 
+## Functional model ExecPlan
+
+**Ready for execution, 2026-12-15.** Execute this record from the first
+unmet outcome through qualified default adoption. The lead agent acts as
+principal under [delegated authority](../../standards/bounded-agent-execution.md#delegated-project-authority).
+Continue across internal checkpoints without another kickoff. Honor the
+[recovery plan](../../ROADMAP.md#functional-model-recovery) and the
+[shared ledger](#recovery-effort-ledger). This section controls sequencing
+over older checkpoint notes. The [snow package](../20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance)
+owns detailed input and composition evidence. Keep one budget here.
+
+**Deliverable.** An ordinary supported hillslope job runs across consecutive
+days and multiple connected overland flow elements (OFEs), publishes daily
+water and energy balances, runoff, soil water, evapotranspiration and snow
+storage, and resumes from committed state. Then route its PASS output
+through a real watershed job and qualify native execution as the default.
+A user must never have to choose a date, hour, diagnostic selector or
+fixture-specific branch to advance the model.
+
+**Starting evidence.** Planning base `52cf66476`, implementation baseline
+`c20d5f4af`, branch `main` in the reset worktree. Legacy Direct still owns
+ordinary runs. The [June pair](#june-2223-continuation-and-recovery)
+demonstrates dry restart. June 30 covers rain. The [May result](../20261212-native-inputs-snow-composition-001/package.md#may-daylight-results)
+ends at 16 UTC with cold snow. Its date-bound controls and precomputed
+radiation tables do not establish general forcing support. The June native
+job lacks watershed PASS output. No complete native snowy day is proven.
+This plan authorizes execution. The recovery outcomes below are **NOT RUN**.
+
+### Start here
+
+1. Read the latest ledger rows and disposition first. Recover unposted
+   work and elapsed effort before choosing the next test. Record UTC start,
+   actual HEAD, relevant worktree changes and remaining hours. Preserve
+   unrelated files and staged work. Do not switch branches or reset the tree.
+2. Read root and nearest guides, `docs/work-packages/AGENTS.md`,
+   `role-orchestration.md`, the applicable sections of `science-obligations.md`
+   and the [testing strategy](../../standards/testing-and-gate-strategy.md).
+   For kernel work read the [science guide](../../specifications/science-contracts/AGENTS.md)
+   and [preparation standard](../../standards/kernel-work-package-preparation.md).
+   Expand into relevant authority and prior evidence as needed.
+3. Run the ordinary control below in a disposable copy. Record dispatch,
+   the first missing native input or ownership handoff, and the failing
+   acceptance test for it. The stock fixture tests ordinary intake and
+   output. Confirm its eligibility before using it for any native claim.
+   Preserve its control behavior while qualifying actual native inputs.
+
+```bash
+cd /workdir/openWEPP-ecohydrology-reset
+git status --short --branch
+git rev-parse HEAD
+tools/agents/find-agents --for crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+tools/dev/develop bash -eu -c '
+  tools/dev/heavy cargo build --locked -p openwepp-runner --bin openwepp-cli-hill --bin openwepp-cli-watershed
+  run=$(mktemp -d)
+  echo "Control directory $run"
+  cp -R tests/fixtures/cli01/hillslope_run_dir/. "$run/"
+  "$CARGO_TARGET_DIR/debug/openwepp-cli-hill" --run-dir "$run" --run-file case.run --output-dir "$run/output" --policy compat
+'
+```
+
+Follow `HillslopeRuntimeSelectionPolicy::resolve` in runner `src/api.rs`,
+`execute_hillslope_direct_production_days` and
+`execute_direct_publication_stream` in `hillslope/05_runner_execution_and_outputs.rs`,
+then the day builder in `hillslope/direct_publication`. In the orchestrator
+trace `direct_runtime/{00_core_frames,01_publication,03_executor}.rs` through
+the thermal proposal, hydraulic receiver, accepted state and publication.
+Contrast this trace with the actual working column in `rme_plant_free.rs`.
+First add a test that fails if the ordinary job bypasses the retained native
+owner. Prove reachability by checking committed state and receipts, including
+a negative control that would fail under the old mutation path.
+
+### Budget and decisions
+
+The dated [targets](../../ROADMAP.md#delivery-targets) are forecasts.
+The following allocations are planning choices within **24 cumulative active
+engineering hours for hillslope delivery**. Reallocate against evidence and
+record the tradeoff. They neither renew the total nor authorize spending.
+
+| Target in December 2026 | Planned active hours | Cumulative | Required outcome |
+| --- | ---: | ---: | --- |
+| 16 | 3 | 3 | A. Continuous ordinary input and execution across dates |
+| 17 | 6 | 9 | B. Conserved accumulation through disappearance |
+| 18 | 4 | 13 | C. Consecutive days, publication, recovery and retry |
+| 19 | 4 | 17 | D. Vegetation, management and water transfers |
+| 20 | 3 | 20 | E. Connected multi-OFE hillslope delivery |
+| Through Dec 20 | 4 | 24 | Reserve throughout for independent review, fixes and validation |
+| 21–23 | Separate forecast | No automatic allocation | F. Watershed, release qualification and default cutover |
+
+- Charge reading, reasoning, coding, orchestration, review, fixes and
+  validation work across both packages and all sessions. Count overlapping
+  wall time once, itemize delegated effort, and subtract only recorded pure
+  waits. Record start/end UTC, waits and work in progress at handoff. Carry
+  the previous total forward. Never infer a fresh allowance from an empty
+  session, another branch, a missed date or a new task. Report dollars only
+  from actual billing evidence.
+- Reassess internally after two failed correction cycles or 60 active minutes.
+  After **4 active hours without a functional milestone**, record the last
+  working job, first failing operation, evidence, change of approach,
+  remaining hours and revised forecast. Reset only the milestone clock on a
+  demonstrated, materially new end-to-end capability. A test-only fixture,
+  intermediate timestamp, review or commit cannot reset it.
+- At **24 active hours**, pause implementation for the mandatory cost and
+  feasibility assessment. Also assess at earlier hillslope completion before
+  entering F. Report delivered capabilities, missing acceptance, consumed
+  effort, known costs, uncertainties, remaining work and a forecast for F.
+  Record the decision and applicable spending authority before further
+  implementation. Do not infer a second allowance for F. Preserve any
+  stricter owner stop, leave incomplete work explicitly open and continue
+  under standing authority where available. Calendar dates alone grant
+  neither execution time nor a waiver of checks.
+
+### Implementation and exit tests
+
+**A. Generalize the running owner.** Inventory the ordinary lane input
+builder, native parameter and forcing adapters, hourly request validation,
+`NativeGroundConsumer`, snow cover, WB14/19 hydrology and publication.
+Use SC-NATIVEPARAM-001, SC-CLIMATE-001, SC-PRECIPCALORIC-001 and
+SC-NATIVEGROUND-001. Map every required operand to a qualified producer
+and reject missing or inconsistent provenance before mutation. Resolve
+missing inputs at the documented engine interface while keeping GIS and
+climate acquisition in wepppy. Replace calendar, fixture hash and ordinal
+dispatch in the general path with validated input support, actual state and
+physical regime. Preserve source integrity checks. Keep existing diagnostic
+selectors as regression controls only. Support different qualified dates
+through the same ordinary job path and show changed forcing reaches the
+correct receiver. Reject recycled receipts, inconsistent units, missing
+radiation and invalid chronology atomically.
+
+**B. Complete snow on that path.** Follow SC-LANDSURFACEENERGY-001,
+SC-SNOWENERGY-001, SC-SNOWCOVER-001, SC-SNOWFREEZE-001 and the native ground
+and precipitation authorities. Reuse the canonical thermal solver and
+qualified optical response within their domains. Generalize coefficients
+by actual forcing and physical support. New optics research requires a
+specific failure on a required trajectory. Exercise the [May transition](../20261212-native-inputs-snow-composition-001/package.md#next-production-boundary)
+through A. The earlier rejected trial about 846 seconds into hour 18 is
+only a search hint. Locate zero cold content independently, reconcile
+one- and two-volume remapping, phase change, latent heat, refreeze,
+drainage and bare remainder. Conserve contact and material heat once.
+Prove exact zero, small positive storage, accumulation, persistent cover,
+area changes, unequal caloric laws and nonzero unallocated heat at zero
+liquid. Require actual snow-covered hydraulic transfers. Complete a snowy
+day and a source-supported sequence through disappearance, extending the
+forcing window if necessary. Inject failure after melt and verify rollback.
+Do not manufacture a bare return by truncating forcing or clipping ice.
+
+**C. Commit and resume.** Extend the real daily sink, output transaction
+and restart codec. Carry soil, litter, snow stores and age, cover/history,
+hydraulic and plant state, forcing identity, receipt ownership and cursors.
+Check uninterrupted versus fresh-process restart across a snowy midnight.
+Compare all authoritative stores, receipts and output bytes where
+determinism is required. Reject stale or corrupt state, foreign bindings,
+duplicate publication and out-of-order forcing. A failed late write must
+preserve the last good commit and permit a single successful retry.
+
+**D. Connect biological and hydraulic ownership.** Trace SC-VEGETATION-001,
+SC-PLANT-001, SC-RESIDUE-001, SC-EVAP-001 and SC-SUBHYD-001 into growth,
+decomposition, evapotranspiration, storage, runoff and subsurface modules.
+Replace conflicting writers in the admitted path. Demonstrate prior stress
+driving subsequent growth, management changes, tissue inputs, root demand,
+actual withdrawal and soil-water feedback, with one donor and one receiver
+per transfer. Test a supported vegetated case with nonzero exchange and
+retain the plant-free controls. Preserve all existing C3 exclusions.
+
+**E. Deliver the hillslope.** Use SC-OFEROUTE-001 and the actual publication
+contracts. Run an ordinary connected multi-OFE job through the library,
+standalone CLI and supervised worker. Verify inflow/outflow, area-weighted
+storage, runoff, downstream receipt identity and daily files, including
+restart and downstream failure rollback. Supply a reproducible input path,
+exact invocation, output paths, units and a short readback example in this
+record. The user must be able to reproduce the deliverable without editing
+Rust or selecting a diagnostic case. Require A–E evidence and independent
+signoff before claiming functional hillslope delivery.
+
+**F. Qualify and switch.** After the assessment, trace the watershed
+supervisor's PASS inventory, serialization and SC-ROUTE-001 consumers.
+Produce and consume actual PASS files. Verify routing and outlet balances,
+reject missing, malformed and foreign passes and exercise late-worker
+failure. Run dry, rainy, frozen, snow-covered and disappearance cases
+through both ordinary runners. Amend canonical activation authority
+before changing selection. Remove superseded ownership in the same change,
+prove native dispatch without an override, and verify unsupported jobs
+fail explicitly. Keep legacy default until the qualified release domain
+passes. If activation fails, withhold the switch and retain a reproducible
+pre-activation commit. Never install an automatic runtime fallback.
+
+### Scientific and validation protocol
+
+Before each implementation increment, record actual base, touched paths,
+relevant SC sections and dependencies, predicates, input identities,
+supported bounds, expected failures and check selection here or in the
+owning snow record. Confirm or amend authority, write derived tests, retain
+pre-implementation evidence, then change code. Follow the
+[solver standard](../../standards/numerical-solver-architecture.md) and
+[science obligations](../science-obligations.md). One solver per physical
+regime. No clipping, silent defaults, tolerance relaxation, provisional
+physics, fallback chains or expansion of C3. Runtime stays non-blocking.
+No performance campaign. Intent is implementation. Preserve ADR-0042
+readiness and identifiability reporting for parameter changes. Modeled
+prescriptions and synthetic checks establish no empirical calibration.
+
+Freeze the operand map before measurement. For each storage and flux give
+source, receiver, sign, unit, time support, area basis and authoritative
+or diagnostic role. Reconstruct initial stores plus external inputs minus
+exports minus final stores independently at receiver, layer, OFE, day and
+whole-run scales. Cancel paired internal transfers only after checking
+both sides. Retain applicable SC limits, including the May prefix limits
+of 1e-9 kg m⁻² and 1e-6 J m⁻² on their specified supports. Check magnitude
+and reject compensating errors, wrong denominators and duplicate transfers.
+A comparator delta alone cannot classify an openWEPP defect. Require
+like-for-like lineage and independent correctness authority under ADR-0017.
+
+Plan one authentic result-bearing run per declared case after focused
+checks, with the required entry-point comparisons, refinement pairs,
+restart and failure/retry controls above. Preserve the first failure.
+Reproduce after corrections on the affected source. Use focused tests
+during editing. Group work by functional outcome without deferring any
+critical regression or repeating unchanged evidence unnecessarily.
+
+Run applicable checks directly. From the repository root use
+`tools/dev/develop` for Cargo commands and the repo-local Python for
+scripts. Set `base` to the recorded pre-edit commit and `sc` to each
+affected canonical contract path in the same shell. The following are
+starting commands. Extend them for all touched consumers and obligations.
+
+```bash
+git diff --check "$base"
+bash tools/release/check_science_contract_admission.sh --base-ref "$base" --worktree
+.venv/bin/python tools/check_sc_binding_exposure.py --strict "$sc"
+.venv/bin/python tools/release/check_sc_unit_compliance.py --path "$sc"
+tools/dev/develop tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator -p openwepp-runner -p openwepp-meteorology --status-level fail
+tools/dev/develop tools/dev/heavy cargo nextest run --test cli01_runner_hillslope_integration --test cli03_runner_contract_derived_tests --status-level fail
+tools/dev/develop cargo fmt --all -- --check
+tools/dev/develop tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings
+tools/dev/develop tools/dev/heavy cargo test --workspace --doc --locked
+bash tools/release/check_authority_suite_antievasion.sh
+tools/dev/develop cargo nextest run --test auth11_required_suite_obligation_guards_contract
+tools/dev/develop tools/dev/heavy cargo nextest run --workspace --profile full --status-level fail
+```
+
+For every critical change run immediate full correctness. Reconcile the
+terminal diff, A0 admission, A1 invariant and A3 constitutive suites,
+authority generation, schema, placeholder, assurance, fixture and
+real-consumer checks. Use the [previous checks](../20261212-native-inputs-snow-composition-001/artifacts/daylight/gates.sh)
+as a source of commands only. Its base and output directory belong to a
+past run. Preserve historical evidence. Run cargo-deny when triggered.
+At campaign close and release apply sections 6.4–6.5 of the testing
+strategy on an exact clean commit, including applicable packaging,
+security, downstream and release checks. No TESTGATE or gate planner.
+
+Use bounded implementer assignments and two independent reviewers
+separate from authors and design advisers. Assign science, conservation
+and transaction correctness to one and QA, consumer behavior and evidence
+to the other. Require same-reviewer verification of fixes. Retain original
+responses, identities, source scope, findings and dispositions. No
+acceptance with an unresolved required finding or missing evidence.
+
+### Progress and handoff
+
+At each material change update the ledger and this record with the last
+successful ordinary job, first failure, next decisive test, exact source
+and input identities, measured result, outstanding risks and current
+forecast. Mark A–F individually PASS, FAIL, BLOCKED or NOT RUN with
+evidence. Report separate hillslope, watershed and default status. Keep
+raw evidence compact and durable. Reuse verified inputs and controls.
+Before a pause preserve recoverable source, pending commands, job IDs,
+results and the next action. Scope commits to owned changes and verify
+authorized pushes to main. Do not claim a scheduled outcome from elapsed
+time, a green build or a successful diagnostic.
+
 ## Recovery effort ledger
 
 **Active direction, 2026-12-15.** Follow the [functional model recovery

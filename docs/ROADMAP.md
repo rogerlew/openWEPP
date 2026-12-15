@@ -21,6 +21,8 @@ remapping cases. A complete snowy job remains unproven.
 
 ## Functional model recovery
 
+Execute the [functional model ExecPlan](work-packages/20261210-native-ground-default-adoption-001/package.md#functional-model-execplan) from the first unmet outcome.
+
 **Principal decision, 2026-12-15.** Deliver a usable native hillslope
 model first. This plan supersedes instructions to deliver another
 date-specific or hour-specific execution path. The release criteria
