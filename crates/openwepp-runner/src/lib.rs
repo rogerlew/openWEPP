@@ -46,7 +46,7 @@ pub use hillslope::{
 pub use hillslope::{
     RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePairJob, RmePairMidnight,
     RmePlantFreeError, RmePlantFreeJob, RmePlantFreeRestoredCheckpoint,
-    prepare_rme_june_plant_free_job, prepare_rme_pair,
+    prepare_rme_june_plant_free_job, prepare_rme_pair, run_rme_may_arrival,
 };
 pub use hillslope::{
     execute_hillslope_run, execute_hillslope_run_with_runtime_policy,
@@ -65,7 +65,9 @@ pub use policy::SidecarPolicy;
 pub use release::{
     lint_release_directory, validate_release_sidecar, write_release_sidecar_for_binary,
 };
-pub use rme::{RmeJuneInputError, RmeJuneNativeInputs, prepare_rme_june_native_inputs};
+pub use rme::{
+    RmeJuneInputError, RmeJuneNativeInputs, RmeMayInputError, prepare_rme_june_native_inputs,
+};
 pub use role::BinaryRole;
 pub use totalwatsed3::{
     Totalwatsed3Config, Totalwatsed3Error, Totalwatsed3WriteSummary, write_totalwatsed3,

@@ -1,0 +1,237 @@
+{
+  "role": "DIAGNOSTIC_ONLY",
+  "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240501/00/atmos/gfs.t00z.sfluxgrbf000.grib2",
+  "inclusive_range": [
+    18793120,
+    53419806
+  ],
+  "sha256": "40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8",
+  "index_sha256": "edda495744a8b833d1135ba22c4ad1f6d9303e6fa41a0a8d6a53bb74401612c2",
+  "eccodes": "2.50.0",
+  "pyproj": "3.8.0",
+  "pit_lon_lat": [
+    -116.75889334470784,
+    43.068584402488334
+  ],
+  "cell_distance_km": {
+    "lat": 43.05238896541755,
+    "lon": 243.2812503379874,
+    "index": 1230876,
+    "distance": 3.725677311536509
+  },
+  "records": [
+    {
+      "record": "7:18793120:d=2024050100:HGT:surface:anl:",
+      "value": 1770.1371484375,
+      "units": "m"
+    },
+    {
+      "record": "8:20692098:d=2024050100:TMP:surface:anl:",
+      "value": 282.0,
+      "units": "K"
+    },
+    {
+      "record": "9:23192416:d=2024050100:TSOIL:0-0.1 m below ground:anl:",
+      "value": 280.23,
+      "units": "K"
+    },
+    {
+      "record": "10:25913031:d=2024050100:SOILW:0-0.1 m below ground:anl:",
+      "value": 0.273,
+      "units": "Proportion"
+    },
+    {
+      "record": "11:27512611:d=2024050100:SOILL:0-0.1 m below ground:anl:",
+      "value": 0.273,
+      "units": "Proportion"
+    },
+    {
+      "record": "12:29095339:d=2024050100:TSOIL:0.1-0.4 m below ground:anl:",
+      "value": 279.06,
+      "units": "K"
+    },
+    {
+      "record": "13:31726879:d=2024050100:SOILW:0.1-0.4 m below ground:anl:",
+      "value": 0.28,
+      "units": "Proportion"
+    },
+    {
+      "record": "14:33356944:d=2024050100:SOILL:0.1-0.4 m below ground:anl:",
+      "value": 0.28,
+      "units": "Proportion"
+    },
+    {
+      "record": "15:34977183:d=2024050100:TSOIL:0.4-1 m below ground:anl:",
+      "value": 277.79,
+      "units": "K"
+    },
+    {
+      "record": "16:37339649:d=2024050100:SOILW:0.4-1 m below ground:anl:",
+      "value": 0.293,
+      "units": "Proportion"
+    },
+    {
+      "record": "17:38984249:d=2024050100:SOILL:0.4-1 m below ground:anl:",
+      "value": 0.293,
+      "units": "Proportion"
+    },
+    {
+      "record": "18:40606052:d=2024050100:TSOIL:1-2 m below ground:anl:",
+      "value": 277.24,
+      "units": "K"
+    },
+    {
+      "record": "19:42960671:d=2024050100:SOILW:1-2 m below ground:anl:",
+      "value": 0.303,
+      "units": "Proportion"
+    },
+    {
+      "record": "20:44555956:d=2024050100:SOILL:1-2 m below ground:anl:",
+      "value": 0.303,
+      "units": "Proportion"
+    },
+    {
+      "record": "21:46153417:d=2024050100:SOIL_M:0-2 m below ground:anl:",
+      "value": 590.0,
+      "units": "kg m**-3"
+    },
+    {
+      "record": "22:47479944:d=2024050100:CNWAT:surface:anl:",
+      "value": 0.0,
+      "units": "kg m**-2"
+    },
+    {
+      "record": "23:48706564:d=2024050100:WEASD:surface:anl:",
+      "value": 0.0,
+      "units": "kg m**-2"
+    },
+    {
+      "record": "24:51116969:d=2024050100:SNOD:surface:anl:",
+      "value": 0.0,
+      "units": "m"
+    }
+  ],
+  "overlaps": [
+    {
+      "top_m": "0",
+      "dz_m": "0.05",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.05",
+          "280.23",
+          "13.65000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.05",
+      "dz_m": "0.05",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.05",
+          "280.23",
+          "13.65000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.1",
+      "dz_m": "0.1",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.1",
+          "279.06",
+          "28.000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.2",
+      "dz_m": "0.1",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.1",
+          "279.06",
+          "28.000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.3",
+      "dz_m": "0.2",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.1",
+          "279.06",
+          "28.000"
+        ],
+        [
+          "0.1",
+          "277.79",
+          "29.3000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.5",
+      "dz_m": "0.2",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.2",
+          "277.79",
+          "58.6000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.7",
+      "dz_m": "0.2",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.2",
+          "277.79",
+          "58.6000"
+        ]
+      ]
+    },
+    {
+      "top_m": "0.9",
+      "dz_m": "0.15",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.1",
+          "277.79",
+          "29.3000"
+        ],
+        [
+          "0.05",
+          "277.24",
+          "15.15000"
+        ]
+      ]
+    },
+    {
+      "top_m": "1.05",
+      "dz_m": "0.17",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.17",
+          "277.24",
+          "51.51000"
+        ]
+      ]
+    },
+    {
+      "top_m": "1.22",
+      "dz_m": "0.2",
+      "parts_dz_m_T_K_water_kg_m2": [
+        [
+          "0.20",
+          "277.24",
+          "60.60000"
+        ]
+      ]
+    }
+  ],
+  "water_kg_m2": "414.36000"
+}

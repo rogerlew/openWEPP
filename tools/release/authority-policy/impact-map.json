@@ -1233,6 +1233,21 @@
       "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
     },
     {
+      "entry_id": "native-ground-direct-may-point",
+      "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt" },
+      "owner": "openwepp-native-ground-owner",
+      "semantic_surface": "native-ground-direct-custody",
+      "risk_floor": "CRITICAL",
+      "reason_codes": ["SCIENCE_CONTRACT_IMPACT"],
+      "affected_packages": ["openwepp-hillslope-orchestrator", "openwepp-runner"],
+      "test_targets": ["openwepp-hillslope-orchestrator", "openwepp-runner"],
+      "covering_test_targets": ["openwepp-hillslope-orchestrator", "openwepp-runner"],
+      "contracts": ["SC-NATIVEGROUND-001"],
+      "authority_suites": [], "assurance_watches": [],
+      "gate_definition_ids": ["hard-invariant-native-ground-runtime-v1"],
+      "documentation_paths": ["docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"]
+    },
+    {
       "entry_id": "native-ground-direct-day-packets",
       "matcher": { "kind": "exact_path", "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs" },
       "owner": "openwepp-native-ground-owner",

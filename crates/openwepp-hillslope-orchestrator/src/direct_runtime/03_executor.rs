@@ -96,6 +96,57 @@ pub struct DirectFrameExecutor {
     mode: DirectExecutorMode,
 }
 
+/// Private-candidate result for the narrowly admitted May 2024 dry arrival.
+/// Its reports retain thermal endpoints; `poststates` retain the actual
+/// Direct-hydraulic endpoints that chained the prefix.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMayArrival {
+    initial_state: crate::NativeGroundState,
+    snow: crate::NativeGroundDrySnow,
+    cover: crate::snow_cover::SnowCoverState,
+    hours: Vec<crate::NativeGroundRunReport>,
+    poststates: Vec<crate::NativeGroundState>,
+    owner: crate::NativeGroundConsumer,
+}
+
+impl DirectMayArrival {
+    #[must_use]
+    pub const fn initial_state(&self) -> &crate::NativeGroundState {
+        &self.initial_state
+    }
+    #[must_use]
+    pub const fn snow(&self) -> &crate::NativeGroundDrySnow {
+        &self.snow
+    }
+    #[must_use]
+    pub const fn cover(&self) -> &crate::snow_cover::SnowCoverState {
+        &self.cover
+    }
+    #[must_use]
+    pub fn hours(&self) -> &[crate::NativeGroundRunReport] {
+        &self.hours
+    }
+    #[must_use]
+    pub fn poststates(&self) -> &[crate::NativeGroundState] {
+        &self.poststates
+    }
+    #[must_use]
+    pub fn state(&self) -> &crate::NativeGroundState {
+        self.owner.state()
+    }
+
+    pub fn check_next_bare(
+        &self,
+        request: &crate::NativeGroundRunRequest,
+    ) -> Result<(), DirectRuntimeError> {
+        let mut candidate = self.owner.clone();
+        candidate
+            .consume(request)
+            .map(|_| ())
+            .map_err(DirectRuntimeError::NativeGroundAdmission)
+    }
+}
+
 /// Private, non-cloneable actual-hydraulics operand bundle.  It is made only
 /// after the hourly proposal has minted its capability and it owns copies of
 /// every mutable-looking Direct source operand used after thermal admission.
@@ -272,6 +323,322 @@ impl DirectFrameExecutor {
     #[must_use]
     pub const fn mode(&self) -> DirectExecutorMode {
         self.mode
+    }
+
+    // INV-NATIVEGROUND-030. The lower operator has no file custody. Match
+    // every numerical operand to the admitted projection before execution.
+    #[allow(clippy::float_cmp, reason = "Closed, exact projection equality.")]
+    fn validate_may_inputs(
+        frame: &DirectRunFrame,
+        day: &DirectPublicationDayInput,
+    ) -> Result<(), DirectRuntimeError> {
+        let invalid = || DirectRuntimeError::DirectDomainViolation {
+            field: "may_arrival.initial_frame",
+        };
+        let model = crate::produce_rme_modeled_native_initial_column().map_err(|_| invalid())?;
+        let column = model.direct_initial_column();
+        let layers = model.direct_subsurface_layers();
+        let water = column
+            .state
+            .soil
+            .iter()
+            .map(|l| l.total_water.as_kg_m2())
+            .sum::<f64>()
+            / 1000.0;
+        let mut lane = DirectLaneConstructorInputs::from_topology(0, 1, 1)?;
+        lane.water.soil_water_m = water;
+        lane.subsurface_layers.clone_from(&layers);
+        let expected = DirectRunFrame::from_typed_inputs_with_native(
+            DirectRunConstructorInputs::new(frame.identity, vec![lane]),
+            vec![Some(Box::new(column))],
+        )?;
+        if frame != &expected {
+            return Err(invalid());
+        }
+        let invalid = || DirectRuntimeError::DirectDomainViolation {
+            field: "may_arrival.hourly_packet",
+        };
+        let packet = day.native_ground_day_input.as_ref().ok_or_else(invalid)?;
+        let mut expected = DirectPublicationDayInput::calendar_only(day.calendar);
+        expected.initial_soil_water_m = Some(water);
+        expected.percolation_inputs = Some(DirectPercolationInputs {
+            water_balance_cadence: DirectWaterBalanceCadence::Hourly,
+            soil_water_initial_m: water,
+            lane_substeps: 24,
+            layers: layers.clone(),
+            ..DirectPercolationInputs::neutral()
+        });
+        expected.subsurface_compute_inputs = Some(DirectSubsurfaceComputeInputs {
+            avg_slope: 13.2_f64.to_radians().tan(),
+            slope_length_m: 1.0,
+            lane_substeps: 24,
+            soil_depth_m: 1.42,
+            layers: layers.into_iter().map(Into::into).collect(),
+            ..DirectSubsurfaceComputeInputs::neutral()
+        });
+        expected
+            .native_ground_day_input
+            .clone_from(&day.native_ground_day_input);
+        let wb = &packet.wb14;
+        let root = &packet.root_demand;
+        if day != &expected
+            || packet.identity.start.as_seconds() != 0.0
+            || wb.effective_conductivity.as_meters_per_second() != 8.616_542_538_007_411e-6
+            || wb.matric_potential.as_meters() != 0.006_648_492_597_523_755
+            || wb.storage_capacity.as_meters() != 0.022_841_766_739_259_27
+            || wb.depression_storage_capacity.as_meters() != 0.0
+            || wb.receiver_lineage != "RME-plant-free-unadjusted"
+            || root.source_lineage
+                != "RME-owner-plant-free-v1;management-sha256=6f5556700c45f29a917f4a0a40339a9c1a60413485037e0ed9f4284cb3fb58e9"
+            || root.root_depth_m.as_meters() != 0.0
+            || root.lai.as_f64() != 0.0
+            || root.management_pltol.is_some()
+            || !matches!(&root.demand, DirectNativeGroundDemandWitness::Pt {eu_m} if eu_m.as_meters() == 0.005_004_554_742_927_971)
+        {
+            return Err(invalid());
+        }
+        Self::validate_may_point(packet)
+    }
+
+    #[allow(
+        clippy::float_cmp,
+        reason = "Frozen hourly inputs require exact agreement."
+    )]
+    fn validate_may_point(
+        packet: &DirectNativeGroundHourlyDayInput,
+    ) -> Result<(), DirectRuntimeError> {
+        let invalid = || DirectRuntimeError::DirectDomainViolation {
+            field: "may_arrival.hourly_packet",
+        };
+        let mut lines = include_str!("may_point.txt").lines();
+        for (index, (request, rain)) in packet
+            .requests
+            .iter()
+            .zip(&packet.rain_receipts)
+            .enumerate()
+        {
+            let row = lines
+                .next()
+                .ok_or_else(invalid)?
+                .split_ascii_whitespace()
+                .map(str::parse::<f64>)
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|_| invalid())?;
+            let [air, q, east, north, p, _, lw, vb, vd, nb, nd] = row[..] else {
+                return Err(invalid());
+            };
+            let b = &request.boundary;
+            let f = &request.forcing;
+            if request.interval.interval_id != index as u64 + 1
+                || request.trace
+                || b.pai != 0.0
+                || b.canopy_provider_id.is_some()
+                || !b.neutral
+                || [
+                    b.pressure_pa,
+                    b.wind_m_s,
+                    b.reference_height_m,
+                    b.displacement_m,
+                    b.momentum_roughness_m,
+                    b.ground_roughness_m,
+                    b.vis_albedo,
+                    b.nir_albedo,
+                    b.emissivity,
+                ] != [
+                    p,
+                    east.hypot(north),
+                    10.0,
+                    0.0,
+                    0.01,
+                    0.01,
+                    0.10,
+                    0.18,
+                    0.96,
+                ]
+                || [
+                    f.boundary_temperature.as_kelvin(),
+                    f.specific_humidity_kg_kg,
+                    f.lw_down_w_m2,
+                    f.sw_direct_vis_w_m2,
+                    f.sw_diffuse_vis_w_m2,
+                    f.sw_direct_nir_w_m2,
+                    f.sw_diffuse_nir_w_m2,
+                ] != [air, q, lw, vb, vd, nb, nd]
+                || f.rain_kg_m2_s != 0.0
+                || f.ground_snow_kg_m2 != 0.0
+                || f.terminal_packet
+                || rain.mass.as_kg_m2() != 0.0
+                || rain.enthalpy.as_j_m2() != 0.0
+                || rain.temperature.as_kelvin() != 273.15
+                || rain.receiver_lineage != format!("RME-May-no-rain-{}", index + 1)
+            {
+                return Err(invalid());
+            }
+        }
+        if lines.next().is_some() {
+            return Err(invalid());
+        }
+        Ok(())
+    }
+
+    /// Executes only the authenticated five-hour May candidate prefix and
+    /// installs its right-endpoint dry receipt.  The caller frame is borrowed
+    /// immutably and therefore cannot receive a day commit from this route.
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The closed May selector keeps its custody checks adjacent to the actual Direct candidate."
+    )]
+    pub fn run_rme_may_arrival(
+        &self,
+        frame: &DirectRunFrame,
+        day: &DirectPublicationDayInput,
+        receipt: &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+    ) -> Result<DirectMayArrival, DirectRuntimeError> {
+        use crate::snow_cover::{
+            SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverSiteIdentity,
+            SnowCoverSourceRegime, SnowCoverStartObservation, SnowCoverState, SnowFraction,
+            SnowMassKgM2, SnowReceiptIdentity, SnowRepresentation, begin_cover_clock,
+            complete_cover_clock,
+        };
+        if self.mode != DirectExecutorMode::ProductionDirect
+            || frame.identity != DirectRunIdentity::new(20_240_501, 1, 1, 1)?
+            || frame.laned_active.is_some()
+            || day.calendar.year != 2024
+            || day.calendar.month != 5
+            || day.calendar.day_of_month != 1
+            || day.calendar.julian_day != 122
+            || day.calendar.water_year != 2024
+        {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "May arrival selector",
+            });
+        }
+        let provenance = receipt.vapor_pressure_provenance();
+        if provenance.convention()
+            != openwepp_meteorology::precipitation_caloric::HumidityConvention::DirectVaporPressure
+            || provenance.conversion_method() != "External e=PS*q/(0.622+0.378*q)"
+            || provenance.conversion_reference() != "NOAA flux handbook PSD-311v3 specific humidity"
+            || provenance.units() != "Pa"
+            || receipt.mass().as_kg_m2().to_bits() != 0.0036_f64.to_bits()
+            || receipt.enthalpy().as_j_m2().to_bits() != (-17.540_609_330_314_524_f64).to_bits()
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.receipt",
+            });
+        }
+        Self::validate_may_inputs(frame, day)?;
+        let mut day_frame = frame.seed_day_frame(0, 0)?;
+        Self::apply_publication_day_input(&mut day_frame, day)?;
+        let initial_state = day_frame
+            .native_ground_owner
+            .as_ref()
+            .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "May native owner",
+            })?
+            .consumer
+            .state()
+            .clone();
+        let mut counters = DirectExecutionCounters::default();
+        let completed =
+            Self::run_native_hour_prefix_hydrology_candidate(&mut day_frame, &mut counters, 5)?;
+        let hours = completed
+            .iter()
+            .map(|hour| hour.thermal.clone())
+            .collect::<Vec<_>>();
+        let poststates = completed
+            .iter()
+            .map(|hour| hour.transport.poststate.clone())
+            .collect::<Vec<_>>();
+        let zero =
+            SnowMassKgM2::new(0.0).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.cover",
+            })?;
+        let mut cover = SnowCoverState::new(
+            SnowFraction::new(0.0).map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.cover",
+            })?,
+            zero,
+            zero,
+            SnowCoverSiteIdentity {
+                tile: 1,
+                provider: 2,
+                sigma_topo_m: 25.0,
+            },
+            SnowCoverClockIdentity {
+                tile: 1,
+                provider: 2,
+                ordinal: 0,
+                exact_start_seconds: 0,
+                exact_end_seconds: 1800,
+            },
+            SnowCoverSourceRegime::SelectedNonlakeNonurban,
+        )
+        .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+            field: "may_arrival.cover",
+        })?;
+        for ordinal in 0..9_u64 {
+            let clock = cover.next_clock().clone();
+            let source = SnowReceiptIdentity {
+                clock,
+                receipt_id: format!("May absent cover clock {ordinal}"),
+            };
+            let proposal = begin_cover_clock(
+                &cover,
+                SnowCoverStartObservation {
+                    representation: SnowRepresentation::Absent,
+                    snow: zero,
+                    snowfall: zero,
+                    snowfall_id: source.clone(),
+                },
+                ordinal + 1,
+            )
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.cover",
+            })?;
+            cover = complete_cover_clock(
+                &proposal,
+                SnowCoverMaterialObservation {
+                    proposal_id: ordinal + 1,
+                    end_representation: SnowRepresentation::Absent,
+                    end_snow: zero,
+                    current_drainage: zero,
+                    snowfall_id: source,
+                    snowfall: zero,
+                    history_receipts: Vec::new(),
+                },
+            )
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.cover",
+            })?
+            .state;
+        }
+        let source = SnowReceiptIdentity {
+            clock: cover.next_clock().clone(),
+            receipt_id: "GFS-sflux-20240501T00Z-f005-RME-dry-endpoint".to_string(),
+        };
+        let owner = day_frame.native_ground_owner.as_mut().ok_or(
+            DirectRuntimeError::MissingDirectUpstream {
+                upstream: "May native owner",
+            },
+        )?;
+        let mut snow = None;
+        owner
+            .consumer
+            .install_snow_deposition_at_completed_clock(
+                &mut cover, &mut snow, 25, source, receipt, 100.0,
+            )
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        let snow = snow.ok_or(DirectRuntimeError::DirectDomainViolation {
+            field: "may_arrival.snow",
+        })?;
+        Ok(DirectMayArrival {
+            initial_state,
+            snow,
+            cover,
+            hours,
+            poststates,
+            owner: (*owner.consumer).clone(),
+        })
     }
 
     pub fn run_skeleton(
@@ -2371,6 +2738,18 @@ impl DirectFrameExecutor {
         day_frame: &mut DirectDayFrame,
         counters: &mut DirectExecutionCounters,
     ) -> Result<(), DirectRuntimeError> {
+        Self::run_native_hour_prefix_hydrology_candidate(day_frame, counters, 24).map(|_| ())
+    }
+
+    #[allow(
+        clippy::too_many_lines,
+        reason = "This is the existing one-pass Direct native hourly transaction with a bounded prefix endpoint."
+    )]
+    fn run_native_hour_prefix_hydrology_candidate(
+        day_frame: &mut DirectDayFrame,
+        counters: &mut DirectExecutionCounters,
+        hour_count: usize,
+    ) -> Result<Vec<crate::native_ground::NativeGroundCompletedHourly>, DirectRuntimeError> {
         use crate::direct_runtime::runoff::native_wb14_receiver::{
             Binding, NativeWb14HourlyReceipt, NativeWb14Receiver,
         };
@@ -2445,8 +2824,13 @@ impl DirectFrameExecutor {
         let mut total_rain_m = 0.0;
         let mut total_infiltration_m = 0.0;
         let mut total_runoff_m = 0.0;
-        let mut sealed_native_hours = Vec::with_capacity(24);
-        let mut native_hourly_receipts = Vec::with_capacity(24);
+        if hour_count == 0 || hour_count > 24 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_ground_day_input.hour_count",
+            });
+        }
+        let mut sealed_native_hours = Vec::with_capacity(hour_count);
+        let mut native_hourly_receipts = Vec::with_capacity(hour_count);
         let mut native_tail = crate::direct_runtime::subsurface::NativeDrainageLateralRun::new(
             day_frame.subsurface_compute_inputs.layers.len(),
         )?;
@@ -2474,7 +2858,7 @@ impl DirectFrameExecutor {
             .iter()
             .map(|layer| layer.field_capacity_m)
             .collect();
-        for hour in 0..24 {
+        for hour in 0..hour_count {
             let request = &packet.requests[hour];
             if request.forcing.ground_snow_kg_m2 > 0.0 || request.forcing.terminal_packet {
                 return Err(DirectRuntimeError::DirectKernelGuardFailure {
@@ -2644,6 +3028,14 @@ impl DirectFrameExecutor {
             day_frame.wb14_hourly_excess_m[hour] = wb14_hour.runoff.as_meters();
             day_frame.wb14_hourly_rainfall_m[hour] = rain_m;
         }
+        if hour_count != 24 {
+            counters.mutations += hour_count as u64;
+            counters.computes += hour_count as u64;
+            return Ok(native_hourly_receipts
+                .into_iter()
+                .map(|hour| hour.completed)
+                .collect());
+        }
         let mut native_drainage_m = 0.0;
         let mut native_lateral_m = 0.0;
         let mut native_top_saturation_m = 0.0;
@@ -2693,7 +3085,7 @@ impl DirectFrameExecutor {
         day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
         counters.mutations += 24;
         counters.computes += 24;
-        Ok(())
+        Ok(Vec::new())
     }
 
     fn native_ingress_recorder_closure(

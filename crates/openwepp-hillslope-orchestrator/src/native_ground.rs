@@ -690,25 +690,27 @@ fn snow_litter_contact_equilibrium(
 }
 
 fn dry_snow_arrival_store(
-    input: &NativeGroundSnowDepositionRequest,
+    event_id: u64,
+    source: &SnowReceiptIdentity,
+    receipt: &PrecipitationCaloricReceipt,
+    density_kg_m3: f64,
     clock: &SnowCoverClockIdentity,
     fraction: f64,
 ) -> Result<NativeGroundDrySnow, NativeGroundError> {
-    let receipt = &input.receipt;
     let mass_value = receipt.mass().as_kg_m2();
     let enthalpy_value = receipt.enthalpy().as_j_m2();
     let ice_capacity = 2100.0 * mass_value;
     let expected_support = format!(
         "tile:{}:provider:{}:clock:{}:end:{}:event:{}:kg_m2_tile",
-        clock.tile, clock.provider, clock.ordinal, clock.exact_end_seconds, input.event_id
+        clock.tile, clock.provider, clock.ordinal, clock.exact_end_seconds, event_id
     );
-    if input.event_id == 0
-        || input.source.clock != *clock
-        || input.source.receipt_id.trim().is_empty()
+    if event_id == 0
+        || source.clock != *clock
+        || source.receipt_id.trim().is_empty()
         || receipt.phase() != PrescribedPrecipitationPhase::DrySnow
         || receipt.caloric_model_id() != PrecipitationCaloricModelId::ExternalDrySnowV1
         || receipt.producer_profile() != PrecipitationCaloricProducerProfile::ExternalHpCaloricV1
-        || receipt.vapor_pressure_provenance().source_identity() != input.source.receipt_id
+        || receipt.vapor_pressure_provenance().source_identity() != source.receipt_id
         || receipt.vapor_pressure_provenance().support() != expected_support
         || !valid(mass_value)
         || mass_value <= 1e-9
@@ -716,20 +718,20 @@ fn dry_snow_arrival_store(
         || !valid(ice_capacity)
         || ice_capacity <= 0.0
         || !(2100.0 * (250.0 - TF)..=0.0).contains(&(enthalpy_value / mass_value))
-        || !valid(input.density_kg_m3)
-        || !(0.0..=917.0).contains(&input.density_kg_m3)
-        || input.density_kg_m3 == 0.0
+        || !valid(density_kg_m3)
+        || !(0.0..=917.0).contains(&density_kg_m3)
+        || density_kg_m3 == 0.0
         || !valid(fraction)
         || fraction <= 0.0
     {
         return Err(NativeGroundError::Invalid("snow deposition donor"));
     }
-    let thickness = mass_value / input.density_kg_m3;
+    let thickness = mass_value / density_kg_m3;
     let covered_thickness = thickness / fraction;
     let mass_swe_m = mass_value / 1000.0;
     let cold_content = -enthalpy_value;
     let temperature_c = enthalpy_value / ice_capacity;
-    let layer = DirectSnowLayerState::new(mass_swe_m, thickness, input.density_kg_m3, 0.0)
+    let layer = DirectSnowLayerState::new(mass_swe_m, thickness, density_kg_m3, 0.0)
         .with_stage3_thermal_liquid_state(temperature_c, 0.0, cold_content, 0.0);
     let readback =
         openwepp_unit_boundary::conversions::snow_water_equivalent_meters_to_area_mass_kg_m2(
@@ -782,8 +784,8 @@ fn dry_snow_arrival_store(
         return Err(NativeGroundError::Conservation("snow deposition partition"));
     }
     Ok(NativeGroundDrySnow {
-        event_id: input.event_id,
-        source: input.source.clone(),
+        event_id,
+        source: source.clone(),
         receipt: receipt.clone(),
         layer,
         upper_mass: mass(upper_value)?,
@@ -1288,7 +1290,14 @@ impl NativeGroundConsumer {
         )
         .map_err(|_| NativeGroundError::Invalid("snow deposition cover"))?;
         let fraction = proposal.f_pre_flux().get();
-        let deposit = dry_snow_arrival_store(input, clock, fraction)?;
+        let deposit = dry_snow_arrival_store(
+            input.event_id,
+            &input.source,
+            &input.receipt,
+            input.density_kg_m3,
+            clock,
+            fraction,
+        )?;
         let completion = SnowCoverMaterialObservation {
             proposal_id: input.event_id,
             end_representation: SnowRepresentation::ResolvedIceLiquid,
@@ -1324,6 +1333,86 @@ impl NativeGroundConsumer {
         *snow = Some(deposit);
         *request = None;
         Ok(report)
+    }
+
+    /// Installs a sealed dry arrival at the right endpoint of an already
+    /// completed Direct candidate clock.  This shares the arrival geometry and
+    /// cover transaction with `consume_snow_deposition` but never replays bare
+    /// ground duration.
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "The cover clock is bounded by its exact integer constructor."
+    )]
+    pub(crate) fn install_snow_deposition_at_completed_clock(
+        &mut self,
+        live_cover: &mut SnowCoverState,
+        snow: &mut Option<NativeGroundDrySnow>,
+        event_id: u64,
+        source: SnowReceiptIdentity,
+        receipt: &PrecipitationCaloricReceipt,
+        density_kg_m3: f64,
+    ) -> Result<(), NativeGroundError> {
+        self.reject_occupied_snow_clock()?;
+        let clock = live_cover.next_clock();
+        if snow.is_some()
+            || live_cover.fraction().get() != 0.0
+            || live_cover.history().get() != 0.0
+            || event_id == 0
+            || source.clock != *clock
+            || source.receipt_id.trim().is_empty()
+            || self.consumed_interval_ids.contains(&event_id)
+            || self.last_end_time_s != Some(clock.exact_end_seconds as f64)
+        {
+            return Err(NativeGroundError::Invalid("snow deposition lineage"));
+        }
+        let proposal = begin_cover_clock(
+            live_cover,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::Absent,
+                snow: SnowMassKgM2::new(0.0)
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+                snowfall: SnowMassKgM2::new(receipt.mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+                snowfall_id: source.clone(),
+            },
+            event_id,
+        )
+        .map_err(|_| NativeGroundError::Invalid("snow deposition cover"))?;
+        let deposit = dry_snow_arrival_store(
+            event_id,
+            &source,
+            receipt,
+            density_kg_m3,
+            clock,
+            proposal.f_pre_flux().get(),
+        )?;
+        let cover = complete_cover_clock(
+            &proposal,
+            SnowCoverMaterialObservation {
+                proposal_id: event_id,
+                end_representation: SnowRepresentation::ResolvedIceLiquid,
+                end_snow: SnowMassKgM2::new(deposit.receipt().mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+                current_drainage: SnowMassKgM2::new(0.0)
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition drainage"))?,
+                snowfall_id: source,
+                snowfall: SnowMassKgM2::new(deposit.receipt().mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("snow deposition mass"))?,
+                history_receipts: Vec::new(),
+            },
+        )
+        .map_err(|_| NativeGroundError::Invalid("snow deposition cover"))?;
+        let mut candidate = self.clone();
+        candidate.consumed_interval_ids.insert(event_id);
+        candidate.occupied_snow_event = Some(Box::new(NativeGroundOccupiedSnowEvent {
+            cover: cover.state.clone(),
+            snow: deposit.clone(),
+            stage: OccupiedSnowStage::Arrival { eligible: false },
+        }));
+        *self = candidate;
+        *live_cover = cover.state;
+        *snow = Some(deposit);
+        Ok(())
     }
 
     /// Atomically contacts ordered dry snow strata with native litter at the
@@ -8183,11 +8272,27 @@ mod tests {
         // caller instead supplies the live cover proposal.
         let (_, cover, mut input) = dry_snow_deposition_fixture();
         input.density_kg_m3 = 4.;
-        let split = dry_snow_arrival_store(&input, cover.next_clock(), 0.25).unwrap();
+        let split = dry_snow_arrival_store(
+            input.event_id,
+            &input.source,
+            &input.receipt,
+            input.density_kg_m3,
+            cover.next_clock(),
+            0.25,
+        )
+        .unwrap();
         assert_eq!(split.lower_mass(), Some(AreaMass::try_new(0.25).unwrap()));
         assert_eq!(split.upper_mass(), AreaMass::try_new(0.25).unwrap());
         input.density_kg_m3 = 5.;
-        let whole = dry_snow_arrival_store(&input, cover.next_clock(), 0.25).unwrap();
+        let whole = dry_snow_arrival_store(
+            input.event_id,
+            &input.source,
+            &input.receipt,
+            input.density_kg_m3,
+            cover.next_clock(),
+            0.25,
+        )
+        .unwrap();
         assert_eq!(whole.lower_mass(), None);
         assert_eq!(whole.lower_enthalpy(), None);
         assert_eq!(whole.upper_mass(), input.receipt.mass());

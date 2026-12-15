@@ -1,4 +1,4 @@
-//! Closed, owner-prescribed plant-free RME June diagnostic.
+//! Closed, owner-prescribed plant-free RME diagnostics.
 
 use crate::HillslopeCliError;
 use std::error::Error;
@@ -17,16 +17,53 @@ use openwepp_meteorology::psychrometrics::{
     dew_point_from_relative_humidity, saturation_vapor_pressure_water_kpa,
 };
 use openwepp_unit_boundary::{
-    ElapsedTimeSeconds, FiniteDimensionless, FractionUnitInterval, LinearRateMetersPerSecond,
-    TemperatureCelsius, WaterDepthMeters,
+    AreaEnergy, AreaMass, ElapsedTimeSeconds, FiniteDimensionless, FractionUnitInterval,
+    LinearRateMetersPerSecond, TemperatureCelsius, TemperatureKelvin, WaterDepthMeters,
 };
 use sha2::{Digest, Sha256};
 
+use crate::rme::{RmeMayInputError, RmeMayNativeInputs, prepare_rme_may_native_inputs};
 use crate::{RmeJuneInputError, RmeJuneNativeInputs, prepare_rme_june_native_inputs};
 
 use super::{DirectProductionInfiltrationAuthority, DirectProductionPriestleyTaylorAuthority};
 
 const MANAGEMENT_SHA256: &str = "dbc78c7960a989a4a1bde1c8af9b4dbe173106aaac44bd0036322bf9e3f368a3";
+const MAY_MANAGEMENT_SHA256: &str =
+    "6f5556700c45f29a917f4a0a40339a9c1a60413485037e0ed9f4284cb3fb58e9";
+const MAY_EXTREMA: [(&str, f64); 8] = [
+    (
+        "034669e40f0a027daa07e55b421bc0cbdb6e868543b597829cb0dbce625b0f37",
+        277.4,
+    ),
+    (
+        "4d79de9f12b476bce6776592b7c6e0a1bdffdc309d2b585ee7a811dfe3c3f66d",
+        271.85,
+    ),
+    (
+        "242ac98a21c93657518d93907a7cc800dc8687c6239e47ff81edde62f12123da",
+        271.8,
+    ),
+    (
+        "8e5bb412536e984f1f03785836ddf4668edcb648d479dc934050ee5cfc3b45f3",
+        269.0,
+    ),
+    (
+        "9e5ed55ff8ab227ff316ef7d4d6d7fdce817c58ddebc50e8106a82f32ef0824a",
+        275.6,
+    ),
+    (
+        "36ab8af640cc78bc5e9843ea411a139e684a473c5a131059d6f9decff7f07268",
+        269.0,
+    ),
+    (
+        "a6c2d736f963492a88c1c1045b8485ba84f6d1bfabd255c0b08cdde290e7b74a",
+        278.3,
+    ),
+    (
+        "420d6e12f0574d3bceaa2afb7920cc0d01ac58cc845b8cebd0b886e71d7033dc",
+        275.7,
+    ),
+];
 const EXTREMA: [(&str, f64); 8] = [
     (
         "032bd8a9586f0ac60bb7a0d8c16887608309f7a3c8b716b04d25891613d39c77",
@@ -132,6 +169,7 @@ const PAIR_EXTREMA: [(&str, f64); 16] = [
 
 #[derive(Clone, Copy)]
 enum RmeDate {
+    MayArrival,
     JuneControl,
     First,
     Second,
@@ -140,6 +178,7 @@ enum RmeDate {
 impl RmeDate {
     fn calendar(self) -> DirectPublicationCalendarDay {
         let (year, julian_day, day_of_month) = match self {
+            Self::MayArrival => (2024, 122, 1),
             Self::JuneControl => (2024, 182, 30),
             Self::First => (2022, 173, 22),
             Self::Second => (2022, 174, 23),
@@ -147,7 +186,11 @@ impl RmeDate {
         DirectPublicationCalendarDay {
             year: i32::from(year),
             julian_day,
-            month: 6,
+            month: if matches!(self, Self::MayArrival) {
+                5
+            } else {
+                6
+            },
             day_of_month,
             water_year: year,
         }
@@ -157,6 +200,7 @@ impl RmeDate {
     }
     fn management(self) -> &'static str {
         match self {
+            Self::MayArrival => MAY_MANAGEMENT_SHA256,
             Self::JuneControl => MANAGEMENT_SHA256,
             Self::First | Self::Second => PAIR_MANAGEMENT,
         }
@@ -168,6 +212,8 @@ impl RmeDate {
 pub enum RmePlantFreeError {
     /// The paired June input source did not authenticate.
     Paired(RmeJuneInputError),
+    /// The closed May source packet did not authenticate or qualify.
+    May(RmeMayInputError),
     /// The owner-prescribed management record did not authenticate.
     ManagementDigest,
     /// A registered source message was missing or foreign.
@@ -194,6 +240,7 @@ impl Error for RmePlantFreeError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
             Self::Paired(source) => Some(source),
+            Self::May(source) => Some(source),
             Self::Pt(source) | Self::Wb14(source) => Some(source),
             Self::Direct(source) => Some(source),
             Self::ManagementDigest
@@ -405,7 +452,14 @@ fn initial_frame(
     run_id: u64,
     count: usize,
 ) -> Result<DirectRunFrame, RmePlantFreeError> {
-    let model = native.model();
+    initial_frame_from_model(native.model(), run_id, count)
+}
+
+fn initial_frame_from_model(
+    model: &openwepp_hillslope_orchestrator::RmeModeledNativeColumn,
+    run_id: u64,
+    count: usize,
+) -> Result<DirectRunFrame, RmePlantFreeError> {
     let column = model.direct_initial_column();
     let layers = model.direct_subsurface_layers();
     let soil_water = column
@@ -435,7 +489,22 @@ fn make_packet(
     pt_demand_m: f64,
     date: RmeDate,
 ) -> Result<DirectPublicationDayInput, RmePlantFreeError> {
-    let model = native.model();
+    packet_from_sources(
+        native.model(),
+        native.requests(),
+        native.rain_receipts().clone(),
+        pt_demand_m,
+        date,
+    )
+}
+
+fn packet_from_sources(
+    model: &openwepp_hillslope_orchestrator::RmeModeledNativeColumn,
+    requests: &[openwepp_hillslope_orchestrator::NativeGroundRunRequest; 24],
+    rain_receipts: [openwepp_hillslope_orchestrator::NativeGroundHourlyRainReceipt; 24],
+    pt_demand_m: f64,
+    date: RmeDate,
+) -> Result<DirectPublicationDayInput, RmePlantFreeError> {
     let column = model.direct_initial_column();
     let layers = model.direct_subsurface_layers();
     let start = if matches!(date, RmeDate::Second) {
@@ -465,8 +534,7 @@ fn make_packet(
     .producer_inputs
     .ok_or(RmePlantFreeError::Scenario("wb14"))?;
     let mut day = DirectPublicationDayInput::calendar_only(date.calendar());
-    day.precipitation_m = native
-        .rain_receipts()
+    day.precipitation_m = rain_receipts
         .iter()
         .map(|receipt| receipt.mass.as_kg_m2())
         .sum::<f64>()
@@ -503,8 +571,8 @@ fn make_packet(
         source_id: column.source_id.clone(),
         provider_id: column.provider_id.clone(),
         area_id: column.area_id.clone(),
-        requests: native.requests().clone(),
-        rain_receipts: native.rain_receipts().clone(),
+        requests: requests.clone(),
+        rain_receipts,
         wb14: DirectNativeGroundWb14Witness {
             identity: identity.clone(),
             tile_id: column.tile_id,
@@ -565,21 +633,108 @@ pub fn prepare_rme_june_plant_free_job(
     })
 }
 
+/// Runs the sole authenticated May first-arrival candidate.  This function
+/// returns a private prefix result only; it never publishes a daily outcome.
+///
+/// # Errors
+///
+/// Returns typed source, scenario, PT, WB14, or Direct rejection before any
+/// caller-owned frame can mutate.
+pub fn run_rme_may_arrival(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 8],
+) -> Result<openwepp_hillslope_orchestrator::DirectMayArrival, RmePlantFreeError> {
+    if digest_hex(management) != MAY_MANAGEMENT_SHA256 {
+        return Err(RmePlantFreeError::ManagementDigest);
+    }
+    for (index, (bytes, (digest, _))) in extrema.iter().zip(MAY_EXTREMA).enumerate() {
+        if digest_hex(bytes) != digest {
+            return Err(RmePlantFreeError::ExtremaDigest { index });
+        }
+    }
+    let native =
+        prepare_rme_may_native_inputs(analysis, forcing).map_err(RmePlantFreeError::May)?;
+    let pt_demand_m = may_daily_pt(forcing, &native, &MAY_EXTREMA)?;
+    let frame = may_initial_frame(&native)?;
+    let day = may_packet(&native, pt_demand_m)?;
+    let receipt = native
+        .fifth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_may_arrival(&frame, &day, receipt)
+        .map_err(RmePlantFreeError::Direct)
+}
+
+fn may_initial_frame(native: &RmeMayNativeInputs) -> Result<DirectRunFrame, RmePlantFreeError> {
+    initial_frame_from_model(native.model(), 20_240_501, 1)
+}
+
+fn may_packet(
+    native: &RmeMayNativeInputs,
+    pt_demand_m: f64,
+) -> Result<DirectPublicationDayInput, RmePlantFreeError> {
+    let zero_mass =
+        AreaMass::try_new(0.0).map_err(|_| RmePlantFreeError::Scenario("zero rain mass"))?;
+    let zero_energy =
+        AreaEnergy::try_new(0.0).map_err(|_| RmePlantFreeError::Scenario("zero rain energy"))?;
+    let zero_temperature = TemperatureKelvin::try_new(273.15)
+        .map_err(|_| RmePlantFreeError::Scenario("zero rain temperature"))?;
+    // Only the PT carrier uses the daily precipitation. Direct receives
+    // the single solid receipt separately at the end of hour five.
+    let rain = std::array::from_fn(|hour| {
+        openwepp_hillslope_orchestrator::NativeGroundHourlyRainReceipt {
+            mass: zero_mass,
+            enthalpy: zero_energy,
+            temperature: zero_temperature,
+            receiver_lineage: format!("RME-May-no-rain-{}", hour + 1),
+        }
+    });
+    packet_from_sources(
+        native.model(),
+        native.requests(),
+        rain,
+        pt_demand_m,
+        RmeDate::MayArrival,
+    )
+}
+
+fn may_daily_pt(
+    forcing: &[u8],
+    native: &RmeMayNativeInputs,
+    extrema: &[(&str, f64)],
+) -> Result<f64, RmePlantFreeError> {
+    pt_from_sources(forcing, native.requests(), extrema, 0.000_220_32)
+}
+
 fn daily_pt(
     forcing: &[u8],
     native: &RmeJuneNativeInputs,
     extrema: &[(&str, f64)],
 ) -> Result<f64, RmePlantFreeError> {
-    let (vis, nir) = native
-        .requests()
+    let precipitation_m = native
+        .rain_receipts()
         .iter()
-        .fold((0.0, 0.0), |(vis, nir), request| {
-            let forcing = &request.forcing;
-            (
-                vis + 3600.0 * (forcing.sw_direct_vis_w_m2 + forcing.sw_diffuse_vis_w_m2),
-                nir + 3600.0 * (forcing.sw_direct_nir_w_m2 + forcing.sw_diffuse_nir_w_m2),
-            )
-        });
+        .map(|receipt| receipt.mass.as_kg_m2())
+        .sum::<f64>()
+        / 1000.0;
+    pt_from_sources(forcing, native.requests(), extrema, precipitation_m)
+}
+
+fn pt_from_sources(
+    forcing: &[u8],
+    requests: &[openwepp_hillslope_orchestrator::NativeGroundRunRequest; 24],
+    extrema: &[(&str, f64)],
+    precipitation_m: f64,
+) -> Result<f64, RmePlantFreeError> {
+    let (vis, nir) = requests.iter().fold((0.0, 0.0), |(vis, nir), request| {
+        let forcing = &request.forcing;
+        (
+            vis + 3600.0 * (forcing.sw_direct_vis_w_m2 + forcing.sw_diffuse_vis_w_m2),
+            nir + 3600.0 * (forcing.sw_direct_nir_w_m2 + forcing.sw_diffuse_nir_w_m2),
+        )
+    });
     let max = extrema
         .iter()
         .step_by(2)
@@ -591,7 +746,7 @@ fn daily_pt(
         .step_by(2)
         .map(|(_, value)| *value)
         .fold(f64::INFINITY, f64::min);
-    let carrier = authenticated_daily_carrier(forcing, native, vis, nir, max, min)?;
+    let carrier = authenticated_daily_carrier(forcing, vis, nir, max, min, precipitation_m)?;
     let pt_demand_m = DirectProductionPriestleyTaylorAuthority {
         salb: (0.10 * vis + 0.18 * nir) / (vis + nir),
     }
@@ -753,11 +908,11 @@ pub fn prepare_rme_pair(
 
 fn authenticated_daily_carrier(
     forcing: &[u8],
-    native: &RmeJuneNativeInputs,
     vis: f64,
     nir: f64,
     maximum_temperature_k: f64,
     minimum_temperature_k: f64,
+    precipitation_m: f64,
 ) -> Result<HillslopeDirectClimateDayForcing, RmePlantFreeError> {
     let text =
         std::str::from_utf8(forcing).map_err(|_| RmePlantFreeError::Carrier("forcing utf8"))?;
@@ -795,12 +950,6 @@ fn authenticated_daily_carrier(
     if text.lines().count() != 24 || !vis.is_finite() || !nir.is_finite() || vis + nir <= 0.0 {
         return Err(RmePlantFreeError::Carrier("forcing support"));
     }
-    let precipitation_m = native
-        .rain_receipts()
-        .iter()
-        .map(|receipt| receipt.mass.as_kg_m2())
-        .sum::<f64>()
-        / 1000.0;
     if east_sum.hypot(north_sum) <= 0.0 {
         return Err(RmePlantFreeError::Carrier("mean wind direction"));
     }
@@ -875,6 +1024,164 @@ mod tests {
             management,
             std::array::from_fn(|index| extrema[index].as_slice()),
         )
+    }
+
+    fn may_inputs() -> (Vec<u8>, Vec<u8>, Vec<u8>, [Vec<u8>; 8]) {
+        let analysis = package("inputs/initial/column.grib2");
+        let forcing = package("artifacts/snow-input/point.txt");
+        let management = package("artifacts/may/management.txt");
+        let extrema = [
+            package("artifacts/may/6-max.grib2"),
+            package("artifacts/may/6-min.grib2"),
+            package("artifacts/may/12-max.grib2"),
+            package("artifacts/may/12-min.grib2"),
+            package("artifacts/may/18-max.grib2"),
+            package("artifacts/may/18-min.grib2"),
+            package("artifacts/may/24-max.grib2"),
+            package("artifacts/may/24-min.grib2"),
+        ];
+        (analysis, forcing, management, extrema)
+    }
+
+    #[test]
+    fn rme_may_arrival_authenticates_and_blocks_bare_continuation() {
+        let (analysis, forcing, management, extrema) = may_inputs();
+        let messages = extrema.each_ref().map(Vec::as_slice);
+        let mut bad_forcing = forcing.clone();
+        bad_forcing[0] ^= 1;
+        assert!(matches!(
+            run_rme_may_arrival(&analysis, &bad_forcing, &management, messages),
+            Err(RmePlantFreeError::May(RmeMayInputError::ForcingDigest))
+        ));
+        let mut crossed = messages;
+        crossed.swap(0, 1);
+        assert!(matches!(
+            run_rme_may_arrival(&analysis, &forcing, &management, crossed),
+            Err(RmePlantFreeError::ExtremaDigest { index: 0 })
+        ));
+        let result = run_rme_may_arrival(&analysis, &forcing, &management, messages)
+            .expect("authenticated May first arrival");
+        assert_eq!(result.hours().len(), 5);
+        assert_eq!(result.poststates().len(), 5);
+        assert_eq!(result.cover().next_clock().ordinal, 10);
+        let native = prepare_rme_may_native_inputs(&analysis, &forcing).expect("May inputs");
+        assert!(matches!(
+            result.check_next_bare(&native.requests()[5]),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                openwepp_hillslope_orchestrator::NativeGroundError::Unsupported(
+                    "occupied snow clock"
+                )
+            ))
+        ));
+    }
+
+    #[test]
+    fn may_direct_rejects_crossed_inputs_and_discards_occupied_candidate() {
+        let (analysis, forcing, _, _) = may_inputs();
+        let native = prepare_rme_may_native_inputs(&analysis, &forcing).unwrap();
+        let frame = may_initial_frame(&native).unwrap();
+        let day = may_packet(
+            &native,
+            may_daily_pt(&forcing, &native, &MAY_EXTREMA).unwrap(),
+        )
+        .unwrap();
+        let receipt = native.fifth_hour_receipt().unwrap();
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        let mut crossed = frame.clone();
+        crossed.lanes[0].water.soil_water_m += 0.001;
+        assert!(matches!(
+            executor.run_rme_may_arrival(&crossed, &day, receipt),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.initial_frame"
+            })
+        ));
+        let before = frame.clone();
+        let mut altered = day.clone();
+        altered.native_ground_day_input.as_mut().unwrap().requests[2]
+            .forcing
+            .lw_down_w_m2 += 1.0;
+        assert!(matches!(
+            executor.run_rme_may_arrival(&frame, &altered, receipt),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.hourly_packet"
+            })
+        ));
+        let mut duplicate = day.clone();
+        duplicate.native_ground_day_input.as_mut().unwrap().requests[4]
+            .forcing
+            .ground_snow_kg_m2 = receipt.mass().as_kg_m2();
+        assert!(
+            executor
+                .run_rme_may_arrival(&frame, &duplicate, receipt)
+                .is_err()
+        );
+        let occupied = executor.run_rme_may_arrival(&frame, &day, receipt).unwrap();
+        assert!(occupied.check_next_bare(&native.requests()[5]).is_err());
+        assert_eq!(before, frame);
+        assert_eq!(
+            executor.run_rme_may_arrival(&frame, &day, receipt).unwrap(),
+            occupied
+        );
+    }
+
+    #[test]
+    fn may_selector_publishes_only_a_prefix_and_rejects_bad_inputs() {
+        use crate::{
+            HillslopeRunRequest, HillslopeRuntimeSelection, HillslopeRuntimeSelectionPolicy,
+            SidecarPolicy,
+        };
+        use std::fs;
+        let (analysis, forcing, management, extrema) = may_inputs();
+        let root = std::env::temp_dir().join(format!("rme-may-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let out = root.join("out");
+        fs::create_dir(&out).unwrap();
+        fs::create_dir(root.join("extrema")).unwrap();
+        fs::write(
+            root.join("test.rme-plant-free"),
+            b"schema = \"openwepp-rme-may-arrival-v1\"\n",
+        )
+        .unwrap();
+        fs::write(root.join("column.grib2"), analysis).unwrap();
+        fs::write(root.join("management.txt"), management).unwrap();
+        for (i, bytes) in extrema.iter().enumerate() {
+            let h = 6 * (1 + i / 2);
+            let kind = ["max", "min"][i % 2];
+            fs::write(root.join(format!("extrema/{h}-{kind}.grib2")), bytes).unwrap();
+        }
+        let request = HillslopeRunRequest {
+            run_dir: root.clone(),
+            run_file: "test.rme-plant-free".into(),
+            output_dir: out.clone(),
+            sidecar_policy: SidecarPolicy::Compat,
+            legacy_sidecar_discovery: false,
+            manifest_path: None,
+        };
+        let policy = HillslopeRuntimeSelectionPolicy::new(
+            HillslopeRuntimeSelection::DirectProductionExecutor,
+            crate::HillslopeDefaultRuntimeActivation::default(),
+        );
+        let run = || super::super::rme_runfile::execute(&request, policy);
+        fs::write(root.join("forcing.txt"), &forcing[1..]).unwrap();
+        assert!(matches!(run(), Err(HillslopeCliError::ParseFailure { .. })));
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 0);
+        fs::write(root.join("forcing.txt"), forcing).unwrap();
+        let report = run().unwrap();
+        assert!(report.native_daily_result.is_none());
+        assert_eq!(
+            report.optional_outputs,
+            vec![out.join("rme-may-arrival-v1.json")]
+        );
+        let bytes = fs::read(&report.optional_outputs[0]).unwrap();
+        let data: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(report.manifest_path).unwrap()).unwrap();
+        assert_eq!(data["completed_day"], false);
+        assert_eq!(data["end_s"], 18000);
+        assert_eq!(manifest["schema"], "openwepp-rme-arrival-manifest-v1");
+        assert_eq!(manifest["result_sha256"], digest_hex(&bytes));
+        assert_eq!(fs::read_dir(&out).unwrap().count(), 2);
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

@@ -13,10 +13,13 @@ use crate::{
 
 pub(crate) const SELECTOR: &str = "schema = \"openwepp-rme-plant-free-v1\"\n";
 
+const MAY_SELECTOR: &str = "schema = \"openwepp-rme-may-arrival-v1\"\n";
 const PAIR_SELECTOR: &str = "schema = \"openwepp-rme-pair-v1\"\n";
 
 pub(crate) fn valid_selector(payload: &[u8]) -> bool {
-    payload == SELECTOR.as_bytes() || payload == PAIR_SELECTOR.as_bytes()
+    [SELECTOR, PAIR_SELECTOR, MAY_SELECTOR]
+        .iter()
+        .any(|selector| payload == selector.as_bytes())
 }
 
 pub(crate) fn selected(path: &Path) -> bool {
@@ -81,45 +84,46 @@ pub(super) fn execute(
             ));
         }
     };
-    let runtime_error = |error: openwepp_hillslope_orchestrator::DirectRuntimeError| {
-        HillslopeCliError::RuntimeSurfaceFailure {
-            surface: "RME plant-free ProductionDirect",
-            detail: error.to_string(),
-        }
-    };
-    let result = if payload == PAIR_SELECTOR.as_bytes() {
-        let extrema = read_extrema::<16>(root)?;
-        let job = crate::prepare_rme_pair(
-            &analysis,
-            &forcing,
-            &management,
-            extrema.each_ref().map(Vec::as_slice),
-        )
-        .map_err(|error| reject(error.to_string()))?;
-        let first_path = request.output_dir.join("rme-20220622.json");
-        let first_manifest = request.output_dir.join("rme-20220622.manifest.json");
-        let final_manifest = resolved_target_path(&manifest_path)?;
-        for path in [&first_path, &first_manifest] {
-            if final_manifest == resolved_target_path(path)?
-                || final_manifest == resolved_target_path(&staged_path(path)?)?
-            {
-                return Err(native_result_error("daily publication paths overlap"));
-            }
-        }
-        job.start_for_worker(&request.output_dir, worker_hillslope_job_id)?
-            .finish()?
-    } else {
+    if payload == MAY_SELECTOR.as_bytes() {
         let extrema = read_extrema::<8>(root)?;
-        prepare_rme_june_plant_free_job(
+        let result = crate::run_rme_may_arrival(
             &analysis,
             &forcing,
             &management,
             extrema.each_ref().map(Vec::as_slice),
         )
-        .map_err(|error| reject(error.to_string()))?
-        .execute()
-        .map_err(runtime_error)?
-    };
+        .map_err(|error| match error {
+            crate::RmePlantFreeError::Direct(source) => native_result_error(source.to_string()),
+            other => reject(other.to_string()),
+        })?;
+        let path = request.output_dir.join("rme-may-arrival-v1.json");
+        let json = arrival_json(&result)?;
+        publish_bytes(
+            &path,
+            &manifest_path,
+            &json,
+            "openwepp-rme-arrival-manifest-v1",
+            (20_240_501, 1, 1),
+            worker_hillslope_job_id,
+        )?;
+        return Ok(HillslopeRunReport {
+            output_pass: std::path::PathBuf::new(),
+            output_loss: std::path::PathBuf::new(),
+            optional_outputs: vec![path],
+            manifest_path,
+            sidecar_warnings: Vec::new(),
+            native_daily_result: None,
+        });
+    }
+    let result = execute_daily(
+        request,
+        &payload,
+        &analysis,
+        &forcing,
+        &management,
+        &manifest_path,
+        worker_hillslope_job_id,
+    )?;
     publish_native_result(
         &result_path,
         &manifest_path,
@@ -136,6 +140,141 @@ pub(super) fn execute(
     })
 }
 
+fn execute_daily(
+    request: &HillslopeRunRequest,
+    payload: &[u8],
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    manifest_path: &Path,
+    worker_hillslope_job_id: Option<u32>,
+) -> Result<RmeNativeDailyResult, HillslopeCliError> {
+    let root = &request.run_dir;
+    let runtime_error = |error: openwepp_hillslope_orchestrator::DirectRuntimeError| {
+        HillslopeCliError::RuntimeSurfaceFailure {
+            surface: "RME plant-free ProductionDirect",
+            detail: error.to_string(),
+        }
+    };
+    if payload == PAIR_SELECTOR.as_bytes() {
+        let extrema = read_extrema::<16>(root)?;
+        let job = crate::prepare_rme_pair(
+            analysis,
+            forcing,
+            management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(|error| reject(error.to_string()))?;
+        let first_path = request.output_dir.join("rme-20220622.json");
+        let first_manifest = request.output_dir.join("rme-20220622.manifest.json");
+        let final_manifest = resolved_target_path(manifest_path)?;
+        for path in [&first_path, &first_manifest] {
+            if final_manifest == resolved_target_path(path)?
+                || final_manifest == resolved_target_path(&staged_path(path)?)?
+            {
+                return Err(native_result_error("daily publication paths overlap"));
+            }
+        }
+        job.start_for_worker(&request.output_dir, worker_hillslope_job_id)?
+            .finish()
+    } else {
+        let extrema = read_extrema::<8>(root)?;
+        prepare_rme_june_plant_free_job(
+            analysis,
+            forcing,
+            management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(|error| reject(error.to_string()))?
+        .execute()
+        .map_err(runtime_error)
+    }
+}
+
+fn state_json(state: &openwepp_hillslope_orchestrator::NativeGroundState) -> serde_json::Value {
+    let soil: Vec<_> = state
+        .soil
+        .iter()
+        .map(|layer| {
+            serde_json::json!([
+                layer.total_water.as_kg_m2(),
+                layer.enthalpy.as_j_m2(),
+                layer.temperature.as_kelvin()
+            ])
+        })
+        .collect();
+    let litter = &state.litter;
+    serde_json::json!({
+        "litter":[litter.total_water.as_kg_m2(),litter.enthalpy.as_j_m2(),litter.temperature.as_kelvin()],
+        "soil":soil,
+    })
+}
+
+fn arrival_json(
+    result: &openwepp_hillslope_orchestrator::DirectMayArrival,
+) -> Result<String, HillslopeCliError> {
+    let snow = result.snow();
+    let receipt = snow.receipt();
+    let layer = snow.layer();
+    let cover = result.cover();
+    if result.hours().len() != 5 || result.poststates().len() != 5 {
+        return Err(native_result_error("incomplete first-arrival prefix"));
+    }
+    let hours: Vec<_> = result
+        .hours()
+        .iter()
+        .zip(result.poststates())
+        .map(|(hour, state)| {
+            let r = &hour.receipt;
+            serde_json::json!({
+                "accepted_steps": r.accepted_steps,
+                "q_sw_j_m2": r.q_sw,
+                "q_lw_j_m2": r.q_lw,
+                "sensible_out_j_m2": r.sensible,
+                "litter_debit_j_m2": r.top_litter_debit,
+                "soil_credit_j_m2": r.top_soil_credit,
+                "internal_debits_j_m2": r.internal_owner_debits,
+                "internal_credits_j_m2": r.internal_receiver_credits,
+                "thermal": state_json(&hour.poststate),
+                "post": state_json(state)
+            })
+        })
+        .collect();
+    serde_json::to_string_pretty(&serde_json::json!({
+        "schema": "openwepp-rme-may-arrival-v1",
+        "run_id": 20_240_501,
+        "hillslope_id": 1,
+        "lane_id": 1,
+        "completed_day": false,
+        "start_utc": "2024-05-01T00:00:00Z",
+        "end_s": snow.source().clock.exact_end_seconds,
+        "state_columns": ["water_kg_m2", "enthalpy_j_m2", "temperature_k"],
+        "initial": state_json(result.initial_state()),
+        "hours": hours,
+        "snow": {
+            "source": snow.source().receipt_id,
+            "support": receipt.vapor_pressure_provenance().support(),
+            "event_id": snow.event_id(),
+            "phase": "prescribed_dry_snow",
+            "mass_kg_m2": receipt.mass().as_kg_m2(),
+            "enthalpy_j_m2": receipt.enthalpy().as_j_m2(),
+            "donor_temperature_k": receipt.temperature().as_kelvin(),
+            "layer_temperature_c": layer.temperature_c,
+            "cold_content_j_m2": layer.cold_content_j_m2,
+            "thickness_m": layer.thickness_m,
+            "density_kg_m3": layer.density_kg_m3,
+            "swe_m": layer.mass_swe_m,
+            "upper_mass_kg_m2": snow.upper_mass().as_kg_m2(),
+            "upper_enthalpy_j_m2": snow.upper_enthalpy().as_j_m2(),
+            "lower_mass_kg_m2": snow.lower_mass().map(openwepp_unit_boundary::AreaMass::as_kg_m2),
+            "cover_fraction": cover.fraction().get(),
+            "history_kg_m2": cover.history().get(),
+            "next_clock": cover.next_clock().ordinal
+        }
+    }))
+    .map_err(|error| native_result_error(format!("serializing first arrival: {error}")))
+}
+
 fn read_extrema<const N: usize>(root: &Path) -> Result<[Vec<u8>; N], HillslopeCliError> {
     let mut extrema = std::array::from_fn(|_| Vec::new());
     for (index, pair) in extrema.chunks_exact_mut(2).enumerate() {
@@ -149,7 +288,7 @@ fn read_extrema<const N: usize>(root: &Path) -> Result<[Vec<u8>; N], HillslopeCl
 
 fn native_result_error(detail: impl Into<String>) -> HillslopeCliError {
     HillslopeCliError::RuntimeSurfaceFailure {
-        surface: "RME native daily result",
+        surface: "RME native result",
         detail: detail.into(),
     }
 }
@@ -274,6 +413,24 @@ pub(super) fn publish_native_result(
     worker_hillslope_job_id: Option<u32>,
 ) -> Result<[u8; 32], HillslopeCliError> {
     let audit = result.audit();
+    publish_bytes(
+        result_path,
+        manifest_path,
+        &result_json(result)?,
+        "openwepp-rme-native-result-manifest-v1",
+        (audit.run_id, audit.hillslope_id, audit.lane_id),
+        worker_hillslope_job_id,
+    )
+}
+
+fn publish_bytes(
+    result_path: &Path,
+    manifest_path: &Path,
+    json: &str,
+    schema: &str,
+    (run_id, hillslope_id, lane_id): (u64, u32, u32),
+    worker_hillslope_job_id: Option<u32>,
+) -> Result<[u8; 32], HillslopeCliError> {
     let result_stage = staged_path(result_path)?;
     let manifest_stage = staged_path(manifest_path)?;
     let resolved = [
@@ -303,7 +460,6 @@ pub(super) fn publish_native_result(
     let manifest_path_text = manifest_path
         .to_str()
         .ok_or_else(|| native_result_error("native manifest path is not UTF-8"))?;
-    let json = result_json(result)?;
     let mut published_result = false;
     let mut published_manifest = false;
     let mut result_stage_created = false;
@@ -313,13 +469,13 @@ pub(super) fn publish_native_result(
         result_stage_created = true;
         let digest = format!("{:x}", Sha256::digest(json.as_bytes()));
         let manifest = serde_json::to_string_pretty(&serde_json::json!({
-            "schema": "openwepp-rme-native-result-manifest-v1",
+            "schema": schema,
             "result_path": result_path_text,
             "manifest_path": manifest_path_text,
             "result_sha256": digest,
-            "run_id": audit.run_id,
-            "hillslope_id": audit.hillslope_id,
-            "lane_id": audit.lane_id,
+            "run_id": run_id,
+            "hillslope_id": hillslope_id,
+            "lane_id": lane_id,
             "worker_hillslope_job_id": worker_hillslope_job_id,
         }))
         .map_err(|error| native_result_error(format!("serializing native manifest: {error}")))?;
@@ -354,6 +510,9 @@ pub(super) fn publish_native_result(
 
 #[test]
 fn closed_rme_selectors() {
+    assert!(valid_selector(
+        b"schema = \"openwepp-rme-may-arrival-v1\"\n"
+    ));
     assert!(valid_selector(b"schema = \"openwepp-rme-pair-v1\"\n"));
     assert!(valid_selector(SELECTOR.as_bytes()));
     assert!(!valid_selector(PAIR_SELECTOR.trim().as_bytes()));

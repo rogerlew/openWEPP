@@ -1,4 +1,4 @@
-//! Authenticated, immutable June RME diagnostic inputs.
+//! Authenticated, immutable RME diagnostic inputs.
 
 use std::error::Error;
 use std::fmt;
@@ -19,6 +19,11 @@ use sha2::{Digest, Sha256};
 const ANALYSIS_SHA256: &str = "1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1";
 const FORCING_SHA256: &str = "780b2ab912b1c76eb578e7aa8406dab5167a6b069164cdc21d30b5c5df13cc0c";
 const CYCLE_UTC: &str = "20240630T00Z";
+
+const MAY_ANALYSIS_SHA256: &str =
+    "40b03e93cfc5ff96d4d97271cdf4ec9e5f7f42b3409554ff822494b25f2e50b8";
+const MAY_FORCING_SHA256: &str = "17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c";
+const MAY_CYCLE_UTC: &str = "20240501T00Z";
 
 /// Typed rejection from the closed June native input boundary.
 #[derive(Debug)]
@@ -68,6 +73,74 @@ pub struct RmeJuneNativeInputs {
     requests: [NativeGroundRunRequest; 24],
     rain_receipts: [NativeGroundHourlyRainReceipt; 24],
     caloric_results: [PrecipitationCaloricResult; 24],
+}
+
+/// Typed rejection from the closed May solid-arrival input boundary.
+#[derive(Debug)]
+pub enum RmeMayInputError {
+    /// The supplied retained analysis does not match the adopted column digest.
+    AnalysisDigest,
+    /// The supplied point product does not match its adopted digest.
+    ForcingDigest,
+    /// The shared RME column, forcing or caloric producer rejected this source.
+    Input(RmeJuneInputError),
+    /// The closed first-arrival predicate did not hold.
+    Arrival { field: &'static str },
+}
+
+impl fmt::Display for RmeMayInputError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{self:?}")
+    }
+}
+
+impl Error for RmeMayInputError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Input(source) => Some(source),
+            Self::AnalysisDigest | Self::ForcingDigest | Self::Arrival { .. } => None,
+        }
+    }
+}
+
+/// Closed May native inputs.  The entire dry caloric transcript and daily
+/// forcing are retained, while only the five completed intervals may be
+/// consumed by the arrival candidate.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct RmeMayNativeInputs {
+    model: RmeModeledNativeColumn,
+    requests: [NativeGroundRunRequest; 24],
+    caloric_results: [PrecipitationCaloricResult; 24],
+}
+
+impl RmeMayNativeInputs {
+    /// Immutable modeled column selected by the authenticated analysis bytes.
+    #[must_use]
+    pub(crate) const fn model(&self) -> &RmeModeledNativeColumn {
+        &self.model
+    }
+
+    /// The full authenticated daily forcing, whose first five intervals form
+    /// the admitted candidate prefix.
+    #[must_use]
+    pub(crate) const fn requests(&self) -> &[NativeGroundRunRequest; 24] {
+        &self.requests
+    }
+
+    /// The unique positive fifth-hour dry caloric receipt.
+    pub(crate) fn fifth_hour_receipt(
+        &self,
+    ) -> Result<
+        &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+        RmeMayInputError,
+    > {
+        match &self.caloric_results[4] {
+            PrecipitationCaloricResult::Receipt(receipt) => Ok(receipt),
+            PrecipitationCaloricResult::ZeroMass(_) => Err(RmeMayInputError::Arrival {
+                field: "fifth_hour_dry_receipt",
+            }),
+        }
+    }
 }
 
 impl RmeJuneNativeInputs {
@@ -130,6 +203,68 @@ pub fn prepare_rme_june_native_inputs(
     assemble(model, forcing, 0, "GFS sflux 2024063000 point 1230876")
 }
 
+/// Authenticates the May source packet and constructs its closed first-arrival
+/// prefix.  Hourly forcing retains no rain receipt: the separately sealed
+/// fifth-hour dry receipt is the sole material event.
+///
+/// # Errors
+///
+/// Returns a typed authentication, source-format, unit, caloric, or arrival
+/// predicate failure before a partial packet can be returned.
+#[allow(clippy::too_many_lines)]
+pub(crate) fn prepare_rme_may_native_inputs(
+    analysis: &[u8],
+    forcing: &[u8],
+) -> Result<RmeMayNativeInputs, RmeMayInputError> {
+    if digest_hex(analysis) != MAY_ANALYSIS_SHA256 {
+        return Err(RmeMayInputError::AnalysisDigest);
+    }
+    if digest_hex(forcing) != MAY_FORCING_SHA256 {
+        return Err(RmeMayInputError::ForcingDigest);
+    }
+    let model =
+        produce_rme_modeled_native_initial_column_for_analysis(MAY_CYCLE_UTC, MAY_ANALYSIS_SHA256)
+            .map_err(|e| RmeMayInputError::Input(RmeJuneInputError::Model(e)))?;
+    let text = std::str::from_utf8(forcing)
+        .map_err(|_| RmeMayInputError::Input(RmeJuneInputError::Format { hour: 0 }))?;
+    let mut requests = Vec::with_capacity(24);
+    let mut calorics = Vec::with_capacity(24);
+    let mut total_mass = 0.0;
+    let column = model.direct_initial_column();
+    for (index, line) in text.lines().enumerate() {
+        let (request, result, mass) = point_hour(&column, line, index + 1, PointSource::May)
+            .map_err(RmeMayInputError::Input)?;
+        total_mass += mass.as_kg_m2();
+        requests.push(request);
+        calorics.push(result);
+    }
+    let format = |_| RmeMayInputError::Input(RmeJuneInputError::Format { hour: 25 });
+    let requests: [NativeGroundRunRequest; 24] = requests.try_into().map_err(format)?;
+    let caloric_results: [PrecipitationCaloricResult; 24] = calorics
+        .try_into()
+        .map_err(|_| RmeMayInputError::Input(RmeJuneInputError::Format { hour: 25 }))?;
+    if requests[..4]
+        .iter()
+        .any(|request| request.forcing.rain_kg_m2_s != 0.0)
+        || requests[4].forcing.rain_kg_m2_s != 0.0
+        || caloric_results[..4]
+            .iter()
+            .any(|result| !matches!(result, PrecipitationCaloricResult::ZeroMass(_)))
+        || !matches!(caloric_results[4], PrecipitationCaloricResult::Receipt(_))
+        // Chronological binary64 sum of the authenticated 24 hourly masses.
+        || total_mass.to_bits() != 0.220_320_000_000_000_02_f64.to_bits()
+    {
+        return Err(RmeMayInputError::Arrival {
+            field: "first_dry_arrival",
+        });
+    }
+    Ok(RmeMayNativeInputs {
+        model,
+        requests,
+        caloric_results,
+    })
+}
+
 const PAIR_COLUMN: &str = "2066a15fa92ee51cb2987815f4c1629789b1cd27948a3b31ebf1ebb0683a3929";
 const PAIR_FORCING: &str = "a29ea616a743269c49e98f0aea872ad245fb1e5f91322b85a9b1130b41a54e35";
 
@@ -181,84 +316,12 @@ fn assemble(
     let mut calorics = Vec::with_capacity(24);
     for (index, line) in text.lines().enumerate() {
         let hour = offset + index + 1;
-        let values = line
-            .split_ascii_whitespace()
-            .map(str::parse::<f64>)
-            .collect::<Result<Vec<_>, _>>()
-            .map_err(|_| RmeJuneInputError::Format { hour })?;
-        let [
-            temperature,
-            humidity,
-            east_wind,
-            north_wind,
-            pressure,
-            rain,
-            longwave,
-            vis_beam,
-            vis_diffuse,
-            nir_beam,
-            nir_diffuse,
-        ] = values[..]
-        else {
-            return Err(RmeJuneInputError::Format { hour });
+        let source = if model.analysis_sha256() == PAIR_COLUMN {
+            PointSource::DryPair(provenance)
+        } else {
+            PointSource::Rain(provenance)
         };
-        if model.analysis_sha256() == PAIR_COLUMN && rain != 0.0 {
-            return Err(RmeJuneInputError::Unit {
-                hour,
-                field: "dry_pair_precipitation",
-            });
-        }
-        validate_hour(
-            hour,
-            temperature,
-            humidity,
-            east_wind,
-            north_wind,
-            pressure,
-            rain,
-            longwave,
-            vis_beam,
-            vis_diffuse,
-            nir_beam,
-            nir_diffuse,
-        )?;
-        let boundary_temperature =
-            TemperatureKelvin::try_new(temperature).map_err(|_| RmeJuneInputError::Unit {
-                hour,
-                field: "temperature_k",
-            })?;
-        let mass = AreaMass::try_new(rain * 3600.0).map_err(|_| RmeJuneInputError::Unit {
-            hour,
-            field: "rain_kg_m2_s",
-        })?;
-        let vapor_pressure = pressure * humidity / (0.622 + 0.378 * humidity);
-        if !vapor_pressure.is_finite() || vapor_pressure < 0.0 || vapor_pressure >= pressure {
-            return Err(RmeJuneInputError::Unit {
-                hour,
-                field: "actual_vapor_pressure_pa",
-            });
-        }
-        let result = produce(PrecipitationCaloricInput {
-            phase: PrescribedPrecipitationPhase::Rain,
-            mass,
-            air_temperature: boundary_temperature,
-            actual_vapor_pressure: ActualVaporPressurePascals::try_new(vapor_pressure).map_err(
-                |_| RmeJuneInputError::Unit {
-                    hour,
-                    field: "actual_vapor_pressure_pa",
-                },
-            )?,
-            vapor_pressure_provenance: VaporPressureProvenance::try_new(
-                HumidityConvention::DirectVaporPressure,
-                "External e=PS*q/(0.622+0.378*q)",
-                "NOAA flux handbook PSD-311v3 specific humidity",
-                provenance,
-                format!("UTC hour ending {hour} prescribed right endpoint"),
-                "Pa",
-            )
-            .map_err(|source| RmeJuneInputError::Caloric { hour, source })?,
-        })
-        .map_err(|source| RmeJuneInputError::Caloric { hour, source })?;
+        let (request, result, mass) = point_hour(&column, line, hour, source)?;
         let (receipt_temperature, receipt_enthalpy) = match &result {
             PrecipitationCaloricResult::ZeroMass(receipt) => (
                 TemperatureKelvin::try_new(273.15).map_err(|_| RmeJuneInputError::Unit {
@@ -271,46 +334,7 @@ fn assemble(
                 (receipt.temperature(), receipt.enthalpy())
             }
         };
-        requests.push(NativeGroundRunRequest {
-            interval: NativeGroundInterval {
-                interval_id: hour as u64,
-                provider_id: column.provider_id.clone(),
-                area_id: column.area_id.clone(),
-            },
-            start_time_s: f64::from(
-                u32::try_from(offset + index).map_err(|_| RmeJuneInputError::Format { hour })?,
-            ) * 3600.0,
-            duration_s: 3600.0,
-            trace: false,
-            boundary: NativeGroundBoundary {
-                provider_id: column.provider_id.clone(),
-                area_id: column.area_id.clone(),
-                pai: 0.0,
-                canopy_provider_id: None,
-                pressure_pa: pressure,
-                wind_m_s: east_wind.hypot(north_wind),
-                reference_height_m: 10.0,
-                displacement_m: 0.0,
-                momentum_roughness_m: 0.01,
-                ground_roughness_m: 0.01,
-                vis_albedo: 0.10,
-                nir_albedo: 0.18,
-                emissivity: 0.96,
-                neutral: true,
-            },
-            forcing: NativeGroundForcing {
-                boundary_temperature,
-                specific_humidity_kg_kg: humidity,
-                sw_direct_vis_w_m2: vis_beam,
-                sw_diffuse_vis_w_m2: vis_diffuse,
-                sw_direct_nir_w_m2: nir_beam,
-                sw_diffuse_nir_w_m2: nir_diffuse,
-                lw_down_w_m2: longwave,
-                rain_kg_m2_s: 0.0,
-                ground_snow_kg_m2: 0.0,
-                terminal_packet: false,
-            },
-        });
+        requests.push(request);
         receipts.push(NativeGroundHourlyRainReceipt {
             mass,
             enthalpy: receipt_enthalpy,
@@ -416,4 +440,158 @@ fn validate_hour(
         }
     }
     Ok(())
+}
+
+#[derive(Clone, Copy)]
+enum PointSource {
+    Rain(&'static str),
+    DryPair(&'static str),
+    May,
+}
+
+#[allow(
+    clippy::too_many_lines,
+    reason = "One authenticated point record binds the caloric and atmospheric operands together."
+)]
+fn point_hour(
+    column: &openwepp_hillslope_orchestrator::DirectNativeGroundInitialColumn,
+    line: &str,
+    hour: usize,
+    source: PointSource,
+) -> Result<(NativeGroundRunRequest, PrecipitationCaloricResult, AreaMass), RmeJuneInputError> {
+    let values = line
+        .split_ascii_whitespace()
+        .map(str::parse::<f64>)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| RmeJuneInputError::Format { hour })?;
+    let [
+        temperature,
+        humidity,
+        east_wind,
+        north_wind,
+        pressure,
+        precipitation,
+        longwave,
+        vis_beam,
+        vis_diffuse,
+        nir_beam,
+        nir_diffuse,
+    ] = values[..]
+    else {
+        return Err(RmeJuneInputError::Format { hour });
+    };
+    if matches!(source, PointSource::DryPair(_)) && precipitation != 0.0 {
+        return Err(RmeJuneInputError::Unit {
+            hour,
+            field: "dry_pair_precipitation",
+        });
+    }
+    validate_hour(
+        hour,
+        temperature,
+        humidity,
+        east_wind,
+        north_wind,
+        pressure,
+        precipitation,
+        longwave,
+        vis_beam,
+        vis_diffuse,
+        nir_beam,
+        nir_diffuse,
+    )?;
+    let boundary_temperature =
+        TemperatureKelvin::try_new(temperature).map_err(|_| RmeJuneInputError::Unit {
+            hour,
+            field: "temperature_k",
+        })?;
+    let mass = AreaMass::try_new(precipitation * 3600.0).map_err(|_| RmeJuneInputError::Unit {
+        hour,
+        field: "rain_kg_m2_s",
+    })?;
+    let vapor_pressure = pressure * humidity / (0.622 + 0.378 * humidity);
+    if !vapor_pressure.is_finite() || vapor_pressure < 0.0 || vapor_pressure >= pressure {
+        return Err(RmeJuneInputError::Unit {
+            hour,
+            field: "actual_vapor_pressure_pa",
+        });
+    }
+    let support = format!("UTC hour ending {hour} prescribed right endpoint");
+    let (phase, provenance, support) = match source {
+        PointSource::Rain(id) | PointSource::DryPair(id) => {
+            (PrescribedPrecipitationPhase::Rain, id.to_owned(), support)
+        }
+        PointSource::May if hour == 5 => (
+            PrescribedPrecipitationPhase::DrySnow,
+            "GFS-sflux-20240501T00Z-f005-RME-dry-endpoint".to_owned(),
+            "tile:1:provider:2:clock:9:end:18000:event:25:kg_m2_tile".to_owned(),
+        ),
+        PointSource::May => (
+            PrescribedPrecipitationPhase::DrySnow,
+            format!("GFS-sflux-20240501T00Z-f{hour:03}"),
+            format!("UTC hour ending {hour} phase diagnostic"),
+        ),
+    };
+    let result = produce(PrecipitationCaloricInput {
+        phase,
+        mass,
+        air_temperature: boundary_temperature,
+        actual_vapor_pressure: ActualVaporPressurePascals::try_new(vapor_pressure).map_err(
+            |_| RmeJuneInputError::Unit {
+                hour,
+                field: "actual_vapor_pressure_pa",
+            },
+        )?,
+        vapor_pressure_provenance: VaporPressureProvenance::try_new(
+            HumidityConvention::DirectVaporPressure,
+            "External e=PS*q/(0.622+0.378*q)",
+            "NOAA flux handbook PSD-311v3 specific humidity",
+            provenance,
+            support,
+            "Pa",
+        )
+        .map_err(|source| RmeJuneInputError::Caloric { hour, source })?,
+    })
+    .map_err(|source| RmeJuneInputError::Caloric { hour, source })?;
+    let request = NativeGroundRunRequest {
+        interval: NativeGroundInterval {
+            interval_id: hour as u64,
+            provider_id: column.provider_id.clone(),
+            area_id: column.area_id.clone(),
+        },
+        start_time_s: f64::from(
+            u32::try_from(hour - 1).map_err(|_| RmeJuneInputError::Format { hour })?,
+        ) * 3600.0,
+        duration_s: 3600.0,
+        trace: false,
+        boundary: NativeGroundBoundary {
+            provider_id: column.provider_id.clone(),
+            area_id: column.area_id.clone(),
+            pai: 0.0,
+            canopy_provider_id: None,
+            pressure_pa: pressure,
+            wind_m_s: east_wind.hypot(north_wind),
+            reference_height_m: 10.0,
+            displacement_m: 0.0,
+            momentum_roughness_m: 0.01,
+            ground_roughness_m: 0.01,
+            vis_albedo: 0.10,
+            nir_albedo: 0.18,
+            emissivity: 0.96,
+            neutral: true,
+        },
+        forcing: NativeGroundForcing {
+            boundary_temperature,
+            specific_humidity_kg_kg: humidity,
+            sw_direct_vis_w_m2: vis_beam,
+            sw_diffuse_vis_w_m2: vis_diffuse,
+            sw_direct_nir_w_m2: nir_beam,
+            sw_diffuse_nir_w_m2: nir_diffuse,
+            lw_down_w_m2: longwave,
+            rain_kg_m2_s: 0.0,
+            ground_snow_kg_m2: 0.0,
+            terminal_packet: false,
+        },
+    };
+    Ok((request, result, mass))
 }

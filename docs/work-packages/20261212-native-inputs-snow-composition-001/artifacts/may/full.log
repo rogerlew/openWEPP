@@ -1,0 +1,15 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+git index before 9dbfa9f1d9c3a89f49735a8e6a0b67df16f9176e97b86a076c582b30258bc4af  -
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 42.53s
+────────────
+ Nextest run ID 50416dcf-6473-4dfa-ad6e-6ea841d5a50e with nextest profile: full
+    Starting 2815 tests across 222 binaries (39 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+────────────
+     Summary [ 778.737s] 2815 tests run: 2815 passed (2 slow), 39 skipped
+git index after 9dbfa9f1d9c3a89f49735a8e6a0b67df16f9176e97b86a076c582b30258bc4af  -

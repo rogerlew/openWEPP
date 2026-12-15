@@ -6,7 +6,7 @@ pub(crate) mod rme_runfile;
 pub use rme_plant_free::{
     RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePairJob, RmePairMidnight,
     RmePlantFreeError, RmePlantFreeJob, RmePlantFreeRestoredCheckpoint,
-    prepare_rme_june_plant_free_job, prepare_rme_pair,
+    prepare_rme_june_plant_free_job, prepare_rme_pair, run_rme_may_arrival,
 };
 mod snowbench;
 mod snowbench_coe_density;

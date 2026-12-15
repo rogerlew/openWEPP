@@ -1,0 +1,7 @@
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s
+────────────
+ Nextest run ID ca32d75b-c32f-47ce-ac17-49407043121d with nextest profile: default
+    Starting 1 test across 1 binary (24 tests skipped)
+────────────
+     Summary [   0.820s] 1 test run: 1 passed, 24 skipped

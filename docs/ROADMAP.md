@@ -37,14 +37,14 @@ library agree. After an injected failure linking the second manifest,
 a fresh library process authenticated the first commit and reproduced
 all second-day receipts and output bytes. Keep the June 30 rain control.
 
-The [May 1 Direct probe](work-packages/20261212-native-inputs-snow-composition-001/package.md#source-driven-may-rejection)
-reaches the first modeled snowfall at 04 UTC. Direct rejects the positive
-mass at admission and rolls back the day. Connect the authenticated
-solid mass and enthalpy receipt to the existing snow clock. Require
-matched management, density, time support and explicit source ownership.
-Do not reinterpret the mass field alone as a complete snow event.
-Keep the ordinary runner and worker, dated outputs and midnight recovery
-as the delivery path.
+The [May 1 first arrival](work-packages/20261212-native-inputs-snow-composition-001/package.md#may-first-arrival-results)
+now reaches 05 UTC through Direct, the CLI and the supervised worker.
+The five-hour prefix retains the modeled dry deposit and occupied
+ground. Air at 05 UTC is undersaturated over ice. Advance the first
+occupied half hour with the correct sign of vapor transfer, cold snow
+and nighttime longwave. Then close hour six and its additional
+0.00072 kg m⁻². Preserve the same hydraulic trajectory and test
+conservation and rollback before extending publication or restart.
 
 Cold two-volume remapping requires separate energy balances
 for each volume, including absorbed radiation and enthalpy crossing the cut.

@@ -2,6 +2,118 @@
 
 ## Active implementation
 
+### May first arrival results
+
+**Ran, 2026-12-15.** The [May 1 result](artifacts/may/arrival.json)
+reaches 05 UTC on the modeled RME bare-litter plot. The CLI and
+supervised worker produced identical bytes. The linked caller inspected
+the occupied owner. The prefix completes five Direct thermal and
+hydraulic transactions, ten cover clocks and one dry arrival at second
+18000. The modeled phase and point timing are prescriptions. The GFS
+record supplies the integrated mass. This experiment covers no positive
+duration with snow and publishes no daily result. Default activation,
+C3 and restart scope are unchanged. Runtime remains non-blocking.
+
+**Ran.** [Eight GRIB2 messages](artifacts/may/extrema.log) bind the
+matched 2 m temperature extrema. Replay with ecCodes using
+`artifacts/may/extrema.py 20240501` from this package. The earlier
+[forcing audit](artifacts/snow-input/may-verify.log) covers the hourly
+solar projection. The empty [management record](artifacts/may/management.txt)
+applies only to this dated plot. The 24-hour PT carrier uses 0.00022032 m
+of precipitation. The only material input consumed by 05 UTC is
+0.0036 kg m⁻² with −17.540609330314524 J m⁻². The modeled dry ice
+is 100 kg m⁻³. The total water residual is zero and the absolute
+heat residual is 2.96 × 10⁻⁸ J m⁻² over 770 accepted thermal steps.
+
+**Ran.** [The pre-change selector](artifacts/may/cli-red.log) failed
+closed. The [first audit](artifacts/may/first-audit-failed.log)
+incorrectly equated CTSM history with stored mass. SC-SNOWCOVER-001
+defines history by the inverse cover curve. The corrected
+[audit](artifacts/may/audit.py) checks that history separately and
+counts the deposited layer exactly once. The first build warnings were
+resolved by restricting internal interfaces and sharing the forcing,
+daily PT and packet code. The [final replay](artifacts/may/may.log)
+passed linked Direct, standalone CLI and supervised worker execution,
+independent initial-state and balance checks, seven receipt mutations
+and all manifest checks. Injecting EIO on the manifest link left no
+committed result. Retry succeeded and duplicate publication preserved
+both files. Tampering with each input class or selector left no output.
+The [focused run](artifacts/may/focused.log) includes the Rust
+publication test, occupied-owner refusal, changed frame, competing snow
+input and altered atmospheric forcing.
+
+**Independent review.** /root/may_review found that the public Direct
+operator could accept modified caller inputs. It now compares the
+complete unadvanced frame, full day and all 24 hourly operands to the
+frozen scenario. The reviewer verified the correction, reconstructed
+zero water imbalance and paired-face residuals, and bounded hourly
+heat error at 4.63 × 10⁻⁸ J m⁻². The [initial admission
+failure](artifacts/may/unbound-point.log) exposed a missing impact
+binding for the embedded source. The new critical mapping and byte
+comparison keep that projection bound to the reviewed product.
+The [generation amendment](artifacts/may/adopt-apply.json) records
+SC-PLANT-001 v35 with identical check and apply output and no invalidated
+authority.
+
+**Review closure.** /root/may_qa independently replayed all eight
+extrema from the retained GRIB2 messages at node 1230876. QA flagged
+the failed audit, missing disposition, warnings and lack of an automated
+publication test. The same reviewer verified those corrections. The
+test uses a PID-based directory, so a killed process can leave a stale
+directory if the PID is reused. Both reviewers worked independently
+of the authors and each other. Their [final responses](artifacts/may/reviews.md)
+apply to [17 source files](artifacts/may/source.sha256) over 52565dd13.
+Execution and final regression evidence are maintained by the parent.
+
+**Ran, terminal disposition.** The [29 package checks](artifacts/may/gates.log)
+passed, including A0 admission, strict binding and units, source and
+authority checks, 15 surface-energy tests, 17 thermal authority tests,
+1,154 domain tests, workspace lint and doctests. June 30 and the
+June 22–23 pair passed publication, independent readback, restart
+and fault controls. The [full workspace profile](artifacts/may/full.log)
+passed all 2,815 selected tests with 39 skipped. The index and
+[fixture hashes](artifacts/may/inputs.sha256) stayed fixed. The
+terminal scope includes nine Rust files, one embedded point file,
+three science contracts, the critical impact-map entry and the three
+assurance records. The remaining changes preserve fixtures, evidence,
+the package and roadmap. The previously local May analysis, metadata,
+index and extraction script are included for clean-checkout replay.
+Replaying `inputs/initial/extract.py` reproduced the retained JSON.
+The runner uses the existing pinned development toolchain. No extra
+environment pin or retained executable is required. From repository
+root run the package's `artifacts/may/gates.sh` then
+`artifacts/may/frozen.sh` via `tools/dev/develop env TMPDIR=/tmp/owp-rme bash`
+with a writable scratch directory. The generation amendment script
+records the historical parent generation and is not a replay step.
+
+**Accepted boundary.** Only the May first arrival qualifies.
+The next occupied interval, snow-day publication, full snow lifecycle
+and default cutover remain open.
+
+### May arrival implementation intent
+
+Base 52565dd13. Integrate a closed May 1 modeled first-event prefix
+through the production runner and the Direct hourly candidate. Preserve
+all five complete thermal and hydraulic transactions and advance ten
+cover clocks. The modeled endpoint impulse is a separate prescription
+for this admitted sequence, never a relabeling of a measured event.
+Use authoritative density, actual matched extrema, empty dated
+management, closed source identities and signed heat. No provisional
+physics, clipping, fallback, new default, C3, routing or time-budget gate.
+Do not publish a partial day as daily success. Verify the first unsupported
+occupied continuation and post-deposit rollback. Amend canonical authority
+first, then RED, focused and negative tests, independent reconstruction,
+linked caller and real CLI and worker, dual review, source admission,
+BEI, unit, A1, applicable A3, full workspace correctness and strict lint.
+Reassess at a scientific failure or two failed corrections. Permit bounded
+infrastructure retries on verified unchanged sources. Keep the index
+fixed during full regression.
+
+Add a critical SC-NATIVEGROUND-001 impact-map binding for the exact
+point projection required by independent review. Keep source equality
+in the regression and exercise the low-level altered-forcing rejection.
+
+
 ### Snow forcing follow-on intent
 
 Test the retained 2024-05-01 00 UTC cycle before new acquisitions. It
@@ -102,14 +214,15 @@ contract amendment or acceptance of snow follows from this experiment.
 
 Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
 package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
-For the May job, admit a dated source packet only after qualifying the
-solid receipt, within-hour support, fresh density, tile, provider,
-management and daily forcing. Carry the receipt once through the existing
-cover clock, with zero duplicate rain or unbound snow mass. Check both
-half hours against the parent input and preserve lineage. The next
-positive hour requires handling additional snow on an occupied clock
-if any ice survives. Require water and heat closure and atomic rollback
-before extending admission. Keep the prescribed arrivals as controls.
+For May, advance the occupied owner from 05 UTC without resetting
+hydraulic state. The [initial flux diagnostic](artifacts/may/next.log)
+finds undersaturated air over ice and zero incoming solar radiation.
+The existing resolved warming branch requires nonnegative vapor input
+and uses the earlier scenario's radiative forcing. Qualify signed
+sublimation, night longwave, cold ice evolution and exact source
+support through 05:30 first. Then close hour six including the next
+0.00072 kg m⁻², retaining any survivor. Check independent water and
+enthalpy balances at each transfer. Keep the June controls.
 
 **Cutover incomplete. Runtime remains non-blocking.** The
 [June plant-free job](#connected-june-results) runs 24 hours through

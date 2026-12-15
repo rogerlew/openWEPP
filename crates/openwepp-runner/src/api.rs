@@ -144,12 +144,13 @@ impl HillslopeRuntimeSelectionResolution {
 
 #[derive(Debug, Clone)]
 pub struct HillslopeRunReport {
-    /// Empty only for the explicit native-daily result route, which cannot
+    /// Empty only for the explicit native result route, which cannot
     /// manufacture a legacy PASS file.
     pub output_pass: PathBuf,
-    /// Empty only for the explicit native-daily result route, which cannot
+    /// Empty only for the explicit native result route, which cannot
     /// manufacture a legacy LOSS file.
     pub output_loss: PathBuf,
+    /// The May prefix is reported here with no completed native day.
     pub optional_outputs: Vec<PathBuf>,
     pub manifest_path: PathBuf,
     pub sidecar_warnings: Vec<String>,

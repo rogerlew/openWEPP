@@ -1,0 +1,22 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.86s
+────────────
+ Nextest run ID e11745d3-85da-4c76-bf6b-9ced123ad2d1 with nextest profile: default
+    Starting 10 tests across 19 binaries (1111 tests skipped)
+        PASS [   0.004s] ( 1/10) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_late_bare_failure_rolls_back_all_owners
+        PASS [   0.004s] ( 2/10) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_blocks_every_unjoined_owner_entry_and_preserves_custody
+        PASS [   0.008s] ( 3/10) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+        PASS [   0.005s] ( 4/10) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_partition_keeps_exactly_one_covered_kg
+        PASS [   0.005s] ( 5/10) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_rejects_stale_or_inconsistent_packets_atomically
+        PASS [   0.006s] ( 6/10) openwepp-hillslope-orchestrator native_ground::tests::snow_deposition_runs_bare_clock_then_commits_sealed_two_volume_snow
+        PASS [   0.603s] ( 7/10) openwepp-runner hillslope::rme_plant_free::tests::may_direct_rejects_crossed_inputs_and_discards_occupied_candidate
+        PASS [   0.686s] ( 8/10) openwepp-runner hillslope::tests::rme_june::rme_june_discrete_snow_deposition_preserves_the_bare_prefix
+        PASS [   1.508s] ( 9/10) openwepp-runner hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+        PASS [   1.954s] (10/10) openwepp-runner hillslope::rme_plant_free::tests::rme_may_arrival_authenticates_and_blocks_bare_continuation
+────────────
+     Summary [   1.957s] 10 tests run: 10 passed, 1111 skipped

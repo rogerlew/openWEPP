@@ -1,0 +1,114 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: method `caloric_results` is never used
+   --> crates/openwepp-runner/src/rme.rs:146:18
+    |
+130 | impl RmeMayNativeInputs {
+    | ----------------------- method in this implementation
+...
+146 |     pub const fn caloric_results(&self) -> &[PrecipitationCaloricResult; 24] {
+    |                  ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable `pub` item
+   --> crates/openwepp-runner/src/rme.rs:124:1
+    |
+124 | pub struct RmeMayNativeInputs {
+    | ---^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | |
+    | help: consider restricting its visibility: `pub(crate)`
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+warning: unreachable `pub` item
+   --> crates/openwepp-runner/src/rme.rs:133:5
+    |
+133 |     pub const fn model(&self) -> &RmeModeledNativeColumn {
+    |     ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     |
+    |     help: consider restricting its visibility: `pub(crate)`
+
+warning: unreachable `pub` item
+   --> crates/openwepp-runner/src/rme.rs:140:5
+    |
+140 |     pub const fn requests(&self) -> &[NativeGroundRunRequest; 24] {
+    |     ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     |
+    |     help: consider restricting its visibility: `pub(crate)`
+
+warning: unreachable `pub` item
+   --> crates/openwepp-runner/src/rme.rs:146:5
+    |
+146 |     pub const fn caloric_results(&self) -> &[PrecipitationCaloricResult; 24] {
+    |     ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     |
+    |     help: consider restricting its visibility: `pub(crate)`
+
+warning: unreachable `pub` item
+   --> crates/openwepp-runner/src/rme.rs:151:5
+    |
+151 |       pub fn fifth_hour_receipt(
+    |       ^--
+    |       |
+    |  _____help: consider restricting its visibility: `pub(crate)`
+    | |
+152 | |         &self,
+153 | |     ) -> Result<
+154 | |         &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+155 | |         RmeMayInputError,
+156 | |     > {
+    | |_____^
+
+warning: unreachable `pub` item
+   --> crates/openwepp-runner/src/rme.rs:235:1
+    |
+235 |   pub fn prepare_rme_may_native_inputs(
+    |   ^--
+    |   |
+    |  _help: consider restricting its visibility: `pub(crate)`
+    | |
+236 | |     analysis: &[u8],
+237 | |     forcing: &[u8],
+238 | | ) -> Result<RmeMayNativeInputs, RmeMayInputError> {
+    | |_________________________________________________^
+    |
+    = help: or consider exporting it for use by other crates
+
+warning: `openwepp-runner` (lib) generated 7 warnings (run `cargo fix --lib -p openwepp-runner` to apply 6 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.94s
+fa6b3e1a665fd28e251a751b93d6251adbeb77ab58b54a8dcc3aab7f58d115cf  /tmp/owp-rme/may.yFTXKuDn/supervise
+0357da38c9dcebc191082f5abc3d95b375b658b744c35b391d3316f73dbea0a4  /tmp/owp-rme/may.yFTXKuDn/caller
+b6fb6ed73af2f2321c445f5a35a30f42287f10cfb76e88f372660cefa2faba24  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+8e0eecfbd706fe9c81630fd2dbbdc81eb4046f7ca80d0db5d5583945796ff97b  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+5 hours, 10 clocks, event 25, mass 0.0036 heat -17.540609330314524
+CLIHILL-E-017 io failure at /tmp/owp-rme/may.yFTXKuDn/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/may.yFTXKuDn/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/may.yFTXKuDn/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/may.yFTXKuDn/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+litter J/m2, ULP 23010.8850 0
+1 14.771471244819157785197240000 5756666.267421874068164145896523120325415042972294881 ULP 2 3
+2 15.99855055291679182127618960000 6170828.384145852996698258880115235030555089402838673 ULP 1 5
+3 31.645661352127930893048859536000 11971248.06944581824118187707613975896174934547524189 ULP 1 4
+4 30.28045377573501913585982160000 11519518.61893182737342694471147912281921187007712263 ULP 1 3
+5 63.9220637298085600395424896000 23925973.45086514441098563959582028861680444631264303 ULP 3 3
+6 55.393488127895985566038074240000 20751890.46234087525306410645679026005166226275903695 ULP 0 5
+7 54.437615640797273988776102496000 20448938.74061598708776701772196763325949788370493263 ULP 0 6
+8 30.9184382641736838117048908640000 12080662.93000307507775848491301805250282505130564008 ULP 1 9
+9 35.380993491330348631759535088000 13647616.97591523060227060647132033342386012946032775 ULP 1 6
+10 36.2130440964223779074183880000 14219643.24942272448424578363611493773795184252153026 ULP 2 6
+soil kg/m2 and J/m2 368.9617802760271295806215910240000 140492987.1491084095955628653592887427295329639916089
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/may/audit.py", line 90, in <module>
+    print(audit(data))
+          ^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/may/audit.py", line 65, in audit
+    require(mass==snow['mass_kg_m2']==snow['upper_mass_kg_m2']==snow['history_kg_m2']
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/may/audit.py", line 13, in require
+    raise ValueError(detail)
+ValueError: one mass

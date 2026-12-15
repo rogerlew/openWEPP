@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 8
+contract_version: 9
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -13,7 +13,7 @@ producer_scope:
 consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
 evidence_level: static
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 supersedes: []
 superseded_by: []
 ---
@@ -248,6 +248,44 @@ the `native-parameter-producer-*` impact-map entries.
 | INV-NATIVEPARAM-008 | Both dated warm columns export whole-layer Direct water, limits, zero frozen stores, isotropic Ks and neutral coca exactly as specified. | closed modeled source and ten-layer reconstruction for each date |
 | INV-NATIVEPARAM-009 | The external June runner intake authenticates both byte sequences before emitting one dated column and exactly 24 ordered snow-free requests and supplied rain receipts. | typed analysis, forcing, format, unit or caloric failure before return, no caller digest, no duplicate raw rain |
 | INV-NATIVEPARAM-010 | Only the prescribed June management bytes and eight registered extrema messages together with INV-009 may construct the closed plant-free job and its one native daily result. | typed source, scenario, operand, result or Direct rejection, no alternate source |
+
+## INV-NATIVEPARAM-012. May first solid receipt
+
+[INFERENCE][Static] Only the first five hours of 2024-05-01, under
+INV-NATIVEGROUND-030. Bind the existing 20240501T00Z analysis and
+whole-layer modeled column to the 24-row point SHA-256
+`17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c`
+and the empty dated management record SHA-256
+`6f5556700c45f29a917f4a0a40339a9c1a60413485037e0ed9f4284cb3fb58e9`.
+Use INV-011 site weights, non-solar support and strict cells. In the
+first block retain prefixes 1 and 2 and intersect 3–6 with one common
+fraction. Require dark hours starting 03 through 11 UTC. The exact
+hourly rational solar authority in package 20261212-native-inputs-snow-composition-001
+artifacts/snow-input/solar.json has SHA-256
+`493f06b2249a4cfbc920bf283479a4406a96e04360fc19da6f53975c6c251a62`.
+Use the existing daily PT equations with the following ordered 2 m
+extrema at node 1230876 and the complete precipitation depth 0.00022032 m.
+Keep daily forcing distinct from the five-hour material budget.
+
+| End hour and statistic | K | SHA-256 |
+|---|---|---|
+| 6-max | 277.4 | `034669e40f0a027daa07e55b421bc0cbdb6e868543b597829cb0dbce625b0f37` |
+| 6-min | 271.85 | `4d79de9f12b476bce6776592b7c6e0a1bdffdc309d2b585ee7a811dfe3c3f66d` |
+| 12-max | 271.8 | `242ac98a21c93657518d93907a7cc800dc8687c6239e47ff81edde62f12123da` |
+| 12-min | 269 | `8e5bb412536e984f1f03785836ddf4668edcb648d479dc934050ee5cfc3b45f3` |
+| 18-max | 275.6 | `9e5ed55ff8ab227ff316ef7d4d6d7fdce817c58ddebc50e8106a82f32ef0824a` |
+| 18-min | 269 | `36ab8af640cc78bc5e9843ea411a139e684a473c5a131059d6f9decff7f07268` |
+| 24-max | 278.3 | `a6c2d736f963492a88c1c1045b8485ba84f6d1bfabd255c0b08cdde290e7b74a` |
+| 24-min | 275.7 | `420d6e12f0574d3bceaa2afb7920cc0d01ac58cc845b8cebd0b886e71d7033dc` |
+
+Require all complete message hashes before processing. Use the INV-010
+bare plot with INV-PLANT-044, no rain, no operation and no plant.
+For the prescribed dry hypothesis require the existing H&P solver
+with the same vapor conversion and each hourly right endpoint, no
+fallback. Hour 5 is the first positive receipt. Use only this receipt
+for the first snow event. No hour 6 or later thermal advance or deposit.
+Reject missing, invalid or crossed input before result publication.
+Do not claim observed timing, phase, density or site calibration.
 
 ## INV-NATIVEPARAM-011. Closed two-day RME site product
 
@@ -509,6 +547,7 @@ orchestrator audit alone cannot establish source identity.
 | `rme-plant-free-4` | `crates/openwepp-runner/src/watershed_supervisor.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-5` | `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
+| `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May first arrival only. |
 
 ## Change log
 
@@ -522,3 +561,4 @@ orchestrator audit alone cannot establish source identity.
 | 2026-12-13 | 6 | Authenticated June extrema and the explicit plant-free management record for guarded Direct execution. |
 | 2026-12-14 | 7 | Admitted the sealed receipt-derived daily RME result under SC-NATIVEGROUND-001 revision 26. |
 | 2026-12-14 | 8 | Bound the dry RME pair and component-wise site conservation. |
+| 2026-12-15 | 9 | Bind the five-hour May first arrival. |
