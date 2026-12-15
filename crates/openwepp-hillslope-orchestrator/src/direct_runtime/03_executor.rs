@@ -122,6 +122,7 @@ pub struct DirectMayNight {
 type MayDeposit = openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt;
 
 struct MayInputs<'a> {
+    through_noon: bool,
     first: &'a MayDeposit,
     second: Option<&'a MayDeposit>,
 }
@@ -130,6 +131,7 @@ enum NativePrefix {
     Day,
     Arrival(Box<DirectMayArrival>),
     Six(Box<DirectMaySix>),
+    Noon(Box<DirectMayNoon>),
 }
 
 /// Immutable hour-six endpoint. The actual hydraulic carrier remains private.
@@ -160,69 +162,78 @@ pub struct DirectMayTransport {
     pub energy_residual_j_m2: f64,
 }
 
-impl DirectMaySix {
-    /// Check the enclosing clock using its actual ground and mixed-ice stores.
-    fn validate_balance(&self) -> Result<(), DirectRuntimeError> {
-        let pre = self.arrival.state();
-        let post = self.state();
-        let ground = self.ground_receipt();
-        let first = self.night.report();
-        let second = self.report();
-        let err = || {
-            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Conservation(
-                "May sixth hour balance",
-            ))
+/// Reconstruct a full occupied hour independently of each half-hour balance.
+fn validate_occupied_hour(
+    (pre, old): (&crate::NativeGroundState, &crate::NativeGroundDrySnow),
+    (post, new): (&crate::NativeGroundState, &crate::NativeGroundDrySnow),
+    [first, second]: [&crate::NativeGroundNightReport; 2],
+    ground: &crate::NativeGroundReceipt,
+    deposit: Option<&MayDeposit>,
+) -> Result<(), DirectRuntimeError> {
+    let err = || {
+        DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Conservation(
+            "May occupied hour balance",
+        ))
+    };
+    let check = |value: f64| value.is_finite() && value.abs() <= 1e-6;
+    let contact = first.litter_to_snow.as_j_m2() + second.litter_to_snow.as_j_m2();
+    let mut water = new.upper_mass().as_kg_m2() - old.upper_mass().as_kg_m2();
+    let mut ice = new.upper_enthalpy().as_j_m2() - old.upper_enthalpy().as_j_m2();
+    if let Some(input) = deposit {
+        water -= input.mass().as_kg_m2();
+        ice -= input.enthalpy().as_j_m2();
+    }
+    for clock in [first, second] {
+        water += clock.sublimation.as_kg_m2() - clock.frost.as_kg_m2();
+        ice -= clock.snow_lw.as_j_m2() + clock.snow_sensible.as_j_m2() + clock.snow_vapor.as_j_m2();
+    }
+    let litter = post.litter.enthalpy.as_j_m2() - pre.litter.enthalpy.as_j_m2() - ground.q_lw
+        + ground.sensible;
+    if !check(ground.snow_contact_out - contact)
+        || !water.is_finite()
+        || water.abs() > 1e-9
+        || !check(ice - contact)
+        || !check(litter + contact + ground.top_litter_debit)
+        || pre.litter.total_water != post.litter.total_water
+        || pre.soil.len() != 10
+        || post.soil.len() != 10
+        || ground.internal_owner_debits.len() != 9
+        || ground.internal_receiver_credits.len() != 9
+    {
+        return Err(err());
+    }
+    let mut column = ice + litter;
+    let mut credit = ground.top_soil_credit;
+    for (i, (start, end)) in pre.soil.iter().zip(&post.soil).enumerate() {
+        let delta = end.enthalpy.as_j_m2() - start.enthalpy.as_j_m2();
+        let debit = if i == 9 {
+            0.0
+        } else {
+            ground.internal_owner_debits[i]
         };
-        let check = |value: f64| value.is_finite() && value.abs() <= 1e-6;
-        let contact = first.litter_to_snow.as_j_m2() + second.litter_to_snow.as_j_m2();
-        let mut water = self.snow.upper_mass().as_kg_m2()
-            - self.arrival.snow.upper_mass().as_kg_m2()
-            - self.deposit().mass().as_kg_m2();
-        let mut ice = self.snow.upper_enthalpy().as_j_m2()
-            - self.arrival.snow.upper_enthalpy().as_j_m2()
-            - self.deposit().enthalpy().as_j_m2();
-        for clock in [first, second] {
-            water += clock.sublimation.as_kg_m2();
-            ice -= clock.snow_lw.as_j_m2()
-                + clock.snow_sensible.as_j_m2()
-                + clock.snow_vapor.as_j_m2();
-        }
-        let litter = post.litter.enthalpy.as_j_m2() - pre.litter.enthalpy.as_j_m2() - ground.q_lw
-            + ground.sensible;
-        if !check(ground.snow_contact_out - contact)
-            || !water.is_finite()
-            || water.abs() > 1e-9
-            || !check(ice - contact)
-            || !check(litter + contact + ground.top_litter_debit)
-            || pre.litter.total_water != post.litter.total_water
-            || pre.soil.len() != 10
-            || post.soil.len() != 10
-            || ground.internal_owner_debits.len() != 9
-            || ground.internal_receiver_credits.len() != 9
-        {
+        if start.total_water != end.total_water || !check(delta + credit + debit) {
             return Err(err());
         }
-        let mut column = ice + litter;
-        let mut credit = ground.top_soil_credit;
-        for (i, (start, end)) in pre.soil.iter().zip(&post.soil).enumerate() {
-            let delta = end.enthalpy.as_j_m2() - start.enthalpy.as_j_m2();
-            let debit = if i == 9 {
-                0.0
-            } else {
-                ground.internal_owner_debits[i]
-            };
-            if start.total_water != end.total_water || !check(delta + credit + debit) {
-                return Err(err());
-            }
-            column += delta;
-            if i < 9 {
-                credit = ground.internal_receiver_credits[i];
-            }
+        column += delta;
+        if i < 9 {
+            credit = ground.internal_receiver_credits[i];
         }
-        if !check(column) {
-            return Err(err());
-        }
-        Ok(())
+    }
+    if !check(column) {
+        return Err(err());
+    }
+    Ok(())
+}
+
+impl DirectMaySix {
+    fn validate_balance(&self) -> Result<(), DirectRuntimeError> {
+        validate_occupied_hour(
+            (self.arrival.state(), self.arrival.snow()),
+            (self.state(), self.snow()),
+            [self.night.report(), self.report()],
+            self.ground_receipt(),
+            Some(self.deposit()),
+        )
     }
 
     #[must_use]
@@ -263,21 +274,187 @@ impl DirectMaySix {
     }
     #[must_use]
     pub fn transport(&self) -> DirectMayTransport {
-        let t = &self.hour.completed.transport;
+        DirectMayTransport::from_hour(&self.hour)
+    }
+}
+
+impl DirectMayTransport {
+    fn from_hour(hour: &DirectNativeHourlyReceipt) -> Self {
+        let t = &hour.completed.transport;
         DirectMayTransport {
-            gross_edges: self.hour.gross_edges.len(),
+            gross_edges: hour.gross_edges.len(),
             edge_count: t.edge_receipts.len(),
             accepted_lambda_steps: t.accepted_lambda_steps,
-            ingress_kg_m2: self.hour.wb14_ingress_mass.as_kg_m2(),
-            ingress_j_m2: self.hour.wb14_ingress_energy.as_j_m2(),
-            runoff_kg_m2: self.hour.wb14_runoff_mass.as_kg_m2(),
-            runoff_j_m2: self.hour.wb14_runoff_energy.as_j_m2(),
+            ingress_kg_m2: hour.wb14_ingress_mass.as_kg_m2(),
+            ingress_j_m2: hour.wb14_ingress_energy.as_j_m2(),
+            runoff_kg_m2: hour.wb14_runoff_mass.as_kg_m2(),
+            runoff_j_m2: hour.wb14_runoff_energy.as_j_m2(),
             soil_melt_kg_m2: t.soil_melt.iter().map(|m| m.as_kg_m2()).collect(),
             soil_freeze_kg_m2: t.soil_freeze.iter().map(|m| m.as_kg_m2()).collect(),
             mass_residual_kg_m2: t.closure.mass_residual,
             energy_residual_j_m2: t.closure.energy_residual,
         }
     }
+}
+
+/// One completed hydraulic hour with its two occupied thermal clocks.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMayHour {
+    clocks: [crate::NativeGroundMayClock; 2],
+    hour: DirectNativeHourlyReceipt,
+}
+
+impl DirectMayHour {
+    #[must_use]
+    pub const fn clocks(&self) -> &[crate::NativeGroundMayClock; 2] {
+        &self.clocks
+    }
+    #[must_use]
+    pub fn transport(&self) -> DirectMayTransport {
+        DirectMayTransport::from_hour(&self.hour)
+    }
+    #[must_use]
+    pub const fn state(&self) -> &crate::NativeGroundState {
+        &self.hour.completed.transport.poststate
+    }
+    #[must_use]
+    pub const fn ground_receipt(&self) -> &crate::NativeGroundReceipt {
+        &self.hour.completed.thermal.receipt
+    }
+}
+
+/// Private-candidate prefix through twelve completed May hours.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMayNoon {
+    six: DirectMaySix,
+    hours: Vec<DirectMayHour>,
+    owner: crate::NativeGroundConsumer,
+}
+
+impl DirectMayNoon {
+    #[must_use]
+    pub const fn six(&self) -> &DirectMaySix {
+        &self.six
+    }
+    #[must_use]
+    pub fn hours(&self) -> &[DirectMayHour] {
+        &self.hours
+    }
+    #[must_use]
+    pub fn state(&self) -> &crate::NativeGroundState {
+        self.owner.state()
+    }
+
+    fn complete(
+        six: DirectMaySix,
+        clocks: Vec<[crate::NativeGroundMayClock; 2]>,
+        records: Vec<DirectNativeHourlyReceipt>,
+        owner: crate::NativeGroundConsumer,
+    ) -> Result<Self, DirectRuntimeError> {
+        if records.len() != 6 || clocks.len() != 6 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_noon.hour_count",
+            });
+        }
+        let mut hours = Vec::with_capacity(6);
+        for (pair, hour) in clocks.into_iter().zip(records) {
+            let pre = hours.last().map_or(six.state(), DirectMayHour::state);
+            validate_may_transport(&hour, hours.len() + 6, pre, &pair[1].state)?;
+            let old = hours.last().map_or(six.snow(), |last| &last.clocks[1].snow);
+            validate_occupied_hour(
+                (pre, old),
+                (&pair[1].state, &pair[1].snow),
+                [&pair[0].report, &pair[1].report],
+                &hour.completed.thermal.receipt,
+                None,
+            )?;
+            hours.push(DirectMayHour { clocks: pair, hour });
+        }
+        if hours
+            .last()
+            .is_none_or(|hour| hour.state() != owner.state())
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_noon.owner",
+            });
+        }
+        let result = Self { six, hours, owner };
+        result.validate_prefix()?;
+        Ok(result)
+    }
+
+    fn validate_prefix(&self) -> Result<(), DirectRuntimeError> {
+        let arrival = self.six.arrival();
+        let initial = arrival.initial_state();
+        let end = self.state();
+        let last = self
+            .hours
+            .last()
+            .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "May noon hour",
+            })?;
+        let snow = &last.clocks[1].snow;
+        let mut water = snow.upper_mass().as_kg_m2();
+        let mut heat = snow.upper_enthalpy().as_j_m2();
+        for input in [arrival.snow().receipt(), self.six.deposit()] {
+            water -= input.mass().as_kg_m2();
+            heat -= input.enthalpy().as_j_m2();
+        }
+        for bare in arrival.hours() {
+            let r = &bare.receipt;
+            heat -= r.q_sw + r.q_lw - r.sensible;
+        }
+        for r in [self.six.night().report(), self.six.report()]
+            .into_iter()
+            .chain(
+                self.hours
+                    .iter()
+                    .flat_map(|h| h.clocks.iter().map(|c| &c.report)),
+            )
+        {
+            water += r.sublimation.as_kg_m2() - r.frost.as_kg_m2();
+            heat -= r.snow_lw.as_j_m2() + r.snow_sensible.as_j_m2() + r.vapor_in.as_j_m2()
+                - r.vapor_out.as_j_m2()
+                + r.litter_lw.as_j_m2()
+                + r.litter_sensible.as_j_m2();
+        }
+        water += end.litter.total_water.as_kg_m2() - initial.litter.total_water.as_kg_m2();
+        heat += end.litter.enthalpy.as_j_m2() - initial.litter.enthalpy.as_j_m2();
+        for (a, b) in initial.soil.iter().zip(&end.soil) {
+            water += b.total_water.as_kg_m2() - a.total_water.as_kg_m2();
+            heat += b.enthalpy.as_j_m2() - a.enthalpy.as_j_m2();
+        }
+        if initial.soil.len() != end.soil.len() || !(water.abs() <= 1e-9 && heat.abs() <= 1e-6) {
+            return Err(DirectRuntimeError::NativeGroundAdmission(
+                crate::NativeGroundError::Conservation("May noon prefix"),
+            ));
+        }
+        Ok(())
+    }
+}
+
+fn validate_may_transport(
+    hour: &DirectNativeHourlyReceipt,
+    index: usize,
+    pre: &crate::NativeGroundState,
+    post: &crate::NativeGroundState,
+) -> Result<(), DirectRuntimeError> {
+    if usize::from(hour.completed.hour_index) != index
+        || hour.thermal_prestate != *pre
+        || !hour.gross_edges.is_empty()
+        || !hour.completed.transport.edge_receipts.is_empty()
+        || hour.completed.thermal.poststate != hour.completed.transport.poststate
+        || post != &hour.completed.transport.poststate
+        || hour.wb14_ingress_mass.as_kg_m2() != 0.0
+        || hour.wb14_ingress_energy.as_j_m2() != 0.0
+        || hour.wb14_runoff_mass.as_kg_m2() != 0.0
+        || hour.wb14_runoff_energy.as_j_m2() != 0.0
+    {
+        return Err(DirectRuntimeError::DirectDomainViolation {
+            field: "may_occupied.transport",
+        });
+    }
+    Ok(())
 }
 
 impl DirectMayNight {
@@ -703,7 +880,7 @@ impl DirectFrameExecutor {
         day: &DirectPublicationDayInput,
         receipt: &MayDeposit,
     ) -> Result<DirectMayArrival, DirectRuntimeError> {
-        match self.may_prefix(frame, day, receipt, None)? {
+        match self.may_prefix(frame, day, receipt, None, false)? {
             NativePrefix::Arrival(value) => Ok(*value),
             _ => Err(DirectRuntimeError::DirectDomainViolation {
                 field: "may_arrival.endpoint",
@@ -719,10 +896,26 @@ impl DirectFrameExecutor {
         first: &MayDeposit,
         second: &MayDeposit,
     ) -> Result<DirectMaySix, DirectRuntimeError> {
-        match self.may_prefix(frame, day, first, Some(second))? {
+        match self.may_prefix(frame, day, first, Some(second), false)? {
             NativePrefix::Six(value) => Ok(*value),
             _ => Err(DirectRuntimeError::DirectDomainViolation {
                 field: "may_six.endpoint",
+            }),
+        }
+    }
+
+    /// Continue the sealed May candidate through the final dark hour.
+    pub fn run_rme_may_noon(
+        &self,
+        frame: &DirectRunFrame,
+        day: &DirectPublicationDayInput,
+        first: &MayDeposit,
+        second: &MayDeposit,
+    ) -> Result<DirectMayNoon, DirectRuntimeError> {
+        match self.may_prefix(frame, day, first, Some(second), true)? {
+            NativePrefix::Noon(result) => Ok(*result),
+            _ => Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_noon.endpoint",
             }),
         }
     }
@@ -733,6 +926,7 @@ impl DirectFrameExecutor {
         day: &DirectPublicationDayInput,
         receipt: &MayDeposit,
         second: Option<&MayDeposit>,
+        through_noon: bool,
     ) -> Result<NativePrefix, DirectRuntimeError> {
         if self.mode != DirectExecutorMode::ProductionDirect
             || frame.identity != DirectRunIdentity::new(20_240_501, 1, 1, 1)?
@@ -768,6 +962,7 @@ impl DirectFrameExecutor {
             &mut DirectExecutionCounters::default(),
             Some(&MayInputs {
                 first: receipt,
+                through_noon,
                 second,
             }),
         )
@@ -3064,7 +3259,13 @@ impl DirectFrameExecutor {
         let mut total_rain_m = 0.0;
         let mut total_infiltration_m = 0.0;
         let mut total_runoff_m = 0.0;
-        let hour_count = if may.is_some() { 6 } else { 24 };
+        let hour_count = match may {
+            Some(inputs) if inputs.through_noon => 12,
+            Some(_) => 6,
+            None => 24,
+        };
+        let mut sixth_owner = None;
+        let mut dark_clocks = Vec::new();
         let mut arrival = None;
         let mut occupied = None;
         let mut sealed_native_hours = Vec::with_capacity(hour_count);
@@ -3111,7 +3312,14 @@ impl DirectFrameExecutor {
                 tile_id: packet.identity.tile_id.clone(),
                 day_index: packet.identity.day_index,
             };
-            let pending = if let Some((prior, second)) = arrival.take() {
+            let pending = if may.is_some() && hour >= 6 {
+                let (pending, pair) = owner
+                    .consumer
+                    .propose_may_dark_hour(request, rain, source)
+                    .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+                dark_clocks.push(pair);
+                pending
+            } else if let Some((prior, second)) = arrival.take() {
                 let prior: DirectMayArrival = prior;
                 let night = prior.advance_night()?;
                 let mut snow = night.snow.clone();
@@ -3298,13 +3506,16 @@ impl DirectFrameExecutor {
                         return Ok(NativePrefix::Arrival(Box::new(prior)));
                     };
                     arrival = Some((prior, second));
+                } else if hour == 5 {
+                    sixth_owner = Some((*owner.consumer).clone());
                 }
             }
         }
         if may.is_some() {
-            let invalid = DirectRuntimeError::DirectDomainViolation {
-                field: "may_six.transport",
-            };
+            let endpoint = sixth_owner.ok_or(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "May sixth owner",
+            })?;
+            let dark_hours = native_hourly_receipts.split_off(6);
             let (arrival, night, cover, snow, report) =
                 occupied.ok_or(DirectRuntimeError::MissingDirectUpstream {
                     upstream: "May sixth thermal hour",
@@ -3315,26 +3526,28 @@ impl DirectFrameExecutor {
                     .ok_or(DirectRuntimeError::MissingDirectUpstream {
                         upstream: "May sixth hydraulic hour",
                     })?;
-            if hour.completed.hour_index != 5
-                || hour.thermal_prestate != *arrival.state()
-                || !hour.gross_edges.is_empty()
-                || !hour.completed.transport.edge_receipts.is_empty()
-                || hour.completed.thermal.poststate != hour.completed.transport.poststate
-                || owner.consumer.state() != &hour.completed.transport.poststate
-                || hour.wb14_ingress_mass.as_kg_m2() != 0.0
-                || hour.wb14_ingress_energy.as_j_m2() != 0.0
-                || hour.wb14_runoff_mass.as_kg_m2() != 0.0
-                || hour.wb14_runoff_energy.as_j_m2() != 0.0
-            {
-                return Err(invalid);
-            }
-            counters.mutations += 6;
-            counters.computes += 6;
+            validate_may_transport(&hour, 5, arrival.state(), endpoint.state())?;
+            counters.mutations += hour_count as u64;
+            counters.computes += hour_count as u64;
             let result = DirectMaySix {
-                arrival, night, cover, snow, report, owner: (*owner.consumer).clone(),
+                arrival,
+                night,
+                cover,
+                snow,
+                report,
+                owner: endpoint,
                 hour: Box::new(hour),
             };
             result.validate_balance()?;
+            if hour_count == 12 {
+                let noon = DirectMayNoon::complete(
+                    result,
+                    dark_clocks,
+                    dark_hours,
+                    (*owner.consumer).clone(),
+                )?;
+                return Ok(NativePrefix::Noon(Box::new(noon)));
+            }
             return Ok(NativePrefix::Six(Box::new(result)));
         }
         let mut native_drainage_m = 0.0;

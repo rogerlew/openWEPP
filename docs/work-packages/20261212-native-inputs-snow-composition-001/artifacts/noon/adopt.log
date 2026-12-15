@@ -1,0 +1,6 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-assurance amend adopt-report-source --report native-forest-canopy-phenology-evaluation --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md --if-generation 9a4f6fd4f2ec8213c073719b42dbeed29e8956e80b3d8191b27b858dd9365956 --check`
+  "invalidated_authority": [],
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-assurance amend adopt-report-source --report native-forest-canopy-phenology-evaluation --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md --if-generation 9a4f6fd4f2ec8213c073719b42dbeed29e8956e80b3d8191b27b858dd9365956 --apply`
+  "invalidated_authority": [],

@@ -15,8 +15,8 @@ pub(crate) mod hourly_transport;
 mod melt;
 mod resolved;
 pub use resolved::{
-    NativeGroundCollapseReport, NativeGroundNightReport, NativeGroundRemapReport,
-    NativeGroundResolvedReport,
+    NativeGroundCollapseReport, NativeGroundMayClock, NativeGroundNightReport,
+    NativeGroundRemapReport, NativeGroundResolvedReport,
 };
 
 #[cfg(test)]
@@ -628,6 +628,7 @@ enum OccupiedSnowStage {
     ResolvedClockOne,
     MayNight,
     MaySix,
+    MayDark,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -1,6 +1,96 @@
 # Qualified native inputs and zero-snow thermal composition
 
 ## Active implementation
+### May noon intent
+
+From da69fbba8, advance the existing Direct run through hours 7–12 without replay. Resolve the change of vapor donor under cold dark forcing, preserve separate sublimation and frost integrals and history, verify each thermal and hydraulic transaction, independent dense time and spectral reconstruction, rollback, earlier bytes and real runner and worker. Require two independent reviews and full correctness. Runtime remains non-blocking. Preserve C3 and default exclusions, typed guards, tolerances and the single production solver.
+
+### May noon results
+
+**Ran, 2026-12-15.** [Direct, CLI and worker](artifacts/noon/trial.log)
+advanced the May 1 bare-litter plot through 12 UTC. The [noon
+result](artifacts/noon/noon.json) embeds the unchanged six-hour
+record. Six more WB14 and drainage transactions used the same live
+state. All six recorded zero hydraulic edges, ingress and runoff.
+From 06 to 12 UTC sublimation removed 18.8648195 mg m⁻² and frost
+returned 11.7144138 mg m⁻². The ice ended at 0.00430623250369 kg m⁻²,
+266.59497776 K and −59.27764469 J m⁻² with mean age 0.284042797 days.
+
+The common adaptive solver located the vapor reversal at
+09:06:00.902342 UTC, within 0.060 µs of the [independent
+root](artifacts/noon/oracle.log). Ice temperature sets the outgoing
+vapor heat and air temperature sets incoming heat. Gross frost enters
+cover history and dilutes mean age even when sublimation occurs in the
+same clock. [Independent integration](artifacts/noon/oracle.py) tracks
+the extensive age moment and reconstructs exchange from the spectral
+nodes. Tightening the reference step cap from 10 to 3 seconds changed
+heat by at most 2.22 × 10⁻⁹ J m⁻². [Six separate sky
+projections](artifacts/noon/sky.log) pass the retained refinement checks.
+The [omitted band bound](artifacts/noon/tails.log) of 0.015918 J m⁻²
+per receiver per half hour is a physical approximation bound separate
+from numerical conservation.
+
+[Independent readback](artifacts/noon/audit.py) checked the prior
+prefix, both gross transfers and donor heats, paired contact, all
+ten conductive faces and soil storage changes, snow and litter,
+cover history and each thermal to hydraulic handoff. Twelve-hour
+residuals were 1.09 × 10⁻¹⁸ kg m⁻² and 1.61 × 10⁻⁸ J m⁻². The largest
+discrepancies from the independent calculation were 2.29 × 10⁻¹⁶ kg m⁻²,
+1.08 × 10⁻⁸ J m⁻² and 5.81 × 10⁻¹⁵ days. The audit rejected twelve
+mutations. The runner rejected conflicting inputs and existing targets.
+A failed second link left no result and retry reproduced the bytes.
+
+This qualification is confined to the modeled cold, dark prefix.
+It establishes neither empirical site calibration nor performance
+at nonzero hydraulic transfer under snow. Daily May completion,
+restart under snow, C3 and default activation remain excluded.
+Runtime remains non-blocking. External Rust literals for
+`NativeGroundNightReport` must supply frost, incoming and outgoing
+vapor heat, age and optional reversal time.
+
+**Review and integration.** [Review responses](artifacts/noon/reviews.md)
+are from two independent reviewers separate from each other and
+from the authors. During integration I removed the draft second
+integrator, put the new receipts on the common solver, generalized
+hour-six transport and added complete hourly and prefix reconstruction
+before publication. `/root/noonreview` verified the balance changes
+against the pinned inventory and reran the oracle and mutation audit.
+The reviewer found no outstanding science or correctness issue.
+`/root/noonqa` rechecked the staged changes, both balance guards,
+input custody, rollback, earlier results and full regression evidence.
+QA passed without findings. Both reviews are complete. Accepted
+for the guarded noon prefix only.
+
+**Ran.** [18 focused tests](artifacts/noon/focused.log) and [31
+additional checks](artifacts/noon/gates.log) passed. A0 covered
+admission, units, binding and fixtures. The workspace passed formatting,
+strict lint, doctests, anti-evasion, authority, thermal and Stage 0.
+[A1](artifacts/noon/a1.log) passed 1161 tests with 6 skipped. A3 covered
+the linked Direct caller, CLI and worker, earlier May bytes, June pair,
+restart, inventory and late publication failure. The [terminal
+runner](artifacts/noon/noon.log) reproduced the archived result. The
+generation-pinned scope change invalidated no authority. [Generation
+verification](artifacts/noon/verify-generation.log) replayed 106 transitions.
+[Full workspace correctness](artifacts/noon/full.log) passed 2822
+tests with 39 skipped under the existing profile. Both inventories
+and the Git index verified before and after execution.
+
+The [source inventory](artifacts/noon/source.sha256) from da69fbba8
+covers ten Rust files in the orchestrator and runner, SC-NATIVEGROUND
+revision 32, SC-NATIVEPARAM revision 12, SC-PLANT revision 38, two
+assurance locks and one transaction. Remaining changes are this
+record, noon evidence and the roadmap. The [input inventory](artifacts/noon/inputs.sha256)
+binds earlier sources, scripts, coefficients and the checked results.
+Reproduce from the repository root using the hour-six numerical
+environment and the pinned development environment.
+
+```sh
+b=docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/noon
+bash "$b/qualify.sh"
+tools/dev/develop bash "$b/gates.sh"
+tools/dev/develop bash "$b/frozen.sh"
+```
+
 ### May hour six results
 
 **Ran, 2026-12-15.** The [06 UTC result](artifacts/six/six.json)
@@ -433,15 +523,15 @@ contract amendment or acceptance of snow follows from this experiment.
 
 Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
 package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
-For May, carry the same Direct state through the remaining dark hours
-as a single sequence. The [conditional reference](artifacts/six/forward.log)
-retains the 06 UTC material, cover, and unchanged soil water. It changes
-the air and sky each hour. The first trial outside the sublimation-only
-domain occurred about 362 s into hour ten when specific humidity
-exceeded saturation over ice. That trial identifies a potential sign
-change. Resolve the event before admitting frost. Account for the
-donor change, gross frost in cover history and conservation on both
-sides. Preserve dry June and previous May results.
+For May, continue the noon state through hour 13. The [hourly point](artifacts/snow-input/point.txt)
+supplies the first solar forcing and 0.00144 kg m⁻² precipitation.
+Resolve each direct and diffuse group against the actual cover and
+snow geometry. The first half hour is still dark. Reconstruct the
+daylight support within the second half hour using the [May site
+geometry](artifacts/snow-input/product.py) and conserve each hourly
+group integral across the two clocks. Account for the arriving material and its heat at
+the correct endpoint and verify the complete column. Preserve
+the earlier May selectors and dry and rain June controls.
 
 **Cutover incomplete. Runtime remains non-blocking.** The
 [June plant-free job](#connected-june-results) runs 24 hours through

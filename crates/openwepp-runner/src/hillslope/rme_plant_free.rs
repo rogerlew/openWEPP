@@ -680,6 +680,31 @@ pub fn run_rme_may_six(
         .map_err(RmePlantFreeError::Direct)
 }
 
+/// Runs the authenticated May sequence through noon. This private
+/// prefix retains both sealed dry receipts and never publishes a daily result.
+///
+/// # Errors
+///
+/// Returns typed source, scenario, PT, WB14, or Direct rejection before any
+/// caller-owned frame can mutate.
+pub fn run_rme_may_noon(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 8],
+) -> Result<openwepp_hillslope_orchestrator::DirectMayNoon, RmePlantFreeError> {
+    let (native, frame, day) = prepare_rme_may_execution(analysis, forcing, management, extrema)?;
+    let first = native
+        .fifth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let second = native
+        .sixth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_may_noon(&frame, &day, first, second)
+        .map_err(RmePlantFreeError::Direct)
+}
+
 fn prepare_rme_may_execution(
     analysis: &[u8],
     forcing: &[u8],
@@ -1225,6 +1250,62 @@ mod tests {
         assert_eq!(six.deposit(), second);
         assert_eq!(six.transport().edge_count, 0);
         assert_eq!(six.state(), six.thermal_state());
+    }
+
+    #[test]
+    fn may_noon_tracks_frost_without_replaying_the_sixth_hour() {
+        let (analysis, forcing, management, extrema) = may_inputs();
+        let (native, frame, day) = prepare_rme_may_execution(
+            &analysis,
+            &forcing,
+            &management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .unwrap();
+        let before = frame.clone();
+        let first = native.fifth_hour_receipt().unwrap();
+        let second = native.sixth_hour_receipt().unwrap();
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        let mut crossed = day.clone();
+        crossed.native_ground_day_input.as_mut().unwrap().requests[9]
+            .forcing
+            .lw_down_w_m2 = 199.;
+        assert!(matches!(
+            executor.run_rme_may_noon(&frame, &crossed, first, second),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.hourly_packet"
+            })
+        ));
+        assert!(
+            executor
+                .run_rme_may_noon(&frame, &day, first, first)
+                .is_err()
+        );
+        let result = executor
+            .run_rme_may_noon(&frame, &day, first, second)
+            .unwrap();
+        assert_eq!(before, frame);
+        assert_eq!(result.hours().len(), 6);
+        let crossing = &result.hours()[3].clocks()[0];
+        let report = &crossing.report;
+        assert!((report.reversal_s.unwrap() - 360.902_341_698_13).abs() <= 1e-6);
+        assert!(
+            report.frost.as_kg_m2() > report.sublimation.as_kg_m2()
+                && report.sublimation.as_kg_m2() > 0.
+        );
+        let history = result.hours()[2].clocks()[1].cover.history().get();
+        assert_eq!(
+            crossing.cover.history().get().to_bits(),
+            (history + report.frost.as_kg_m2()).to_bits()
+        );
+        assert!(report.vapor_in.as_j_m2() > 0. && report.vapor_out.as_j_m2() > 0.);
+        assert_eq!(result.hours()[5].clocks()[1].cover.next_clock().ordinal, 24);
+        assert_eq!(
+            result.six(),
+            &executor
+                .run_rme_may_six(&frame, &day, first, second)
+                .unwrap()
+        );
     }
 
     #[test]

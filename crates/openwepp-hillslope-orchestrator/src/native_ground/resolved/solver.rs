@@ -6,7 +6,7 @@ use super::super::{
 };
 use super::{
     NativeGroundRemapReport, NativeGroundResolvedReport as Report,
-    coefficients::{BOUNDARY, NIGHT_SKY, PLANCK, THIN_BOUNDARY, THIN_PLANCK},
+    coefficients::{BOUNDARY, DARK_SKY, NIGHT_SKY, PLANCK, THIN_BOUNDARY, THIN_PLANCK},
 };
 use openwepp_meteorology::snow_conduction::{
     PressurePascals, snow_effective_thermal_conductivity_snobal,
@@ -29,6 +29,7 @@ enum Optics {
     Arrival,
     Depletion(f64),
     MayNight(f64),
+    MayNoon { fraction: f64, sky: usize },
 }
 
 fn require_thawed_soil(t: f64, ice: f64) -> Result<(), Error> {
@@ -63,9 +64,24 @@ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4],
                 f / 0.0125_f64.tanh(),
             )
         }
+        Optics::MayNoon { fraction, sky }
+            if (4.0..=11.).contains(&m)
+                && fraction > 0.
+                && fraction <= 0.04
+                && sky < DARK_SKY.len() =>
+        {
+            let x = (m - 7.5) / 3.5;
+            let [sky_snow, sky_floor] = chebyshev(&DARK_SKY[sky], x);
+            (
+                x,
+                [0., 0., sky_snow, sky_floor],
+                PLANCK.as_slice(),
+                fraction / 0.0125_f64.tanh(),
+            )
+        }
         _ => return Err(Error::Unsupported("resolved optical domain")),
     };
-    let min_litter = if matches!(optics, Optics::MayNight(_)) {
+    let min_litter = if matches!(optics, Optics::MayNight(_) | Optics::MayNoon { .. }) {
         snow
     } else {
         TF
@@ -102,12 +118,44 @@ struct Ledger {
     litter: [f64; 4],
     contact: f64,
     faces: [f64; 10],
+    // Revision 32 retains gross, direction-specific ice exchange and the
+    // increment of the diagnostic mean age independently of net vapor.
+    frost: f64,
+    sublimation: f64,
+    vapor_in: f64,
+    vapor_out: f64,
+    age_days: f64,
 }
 
 impl Ledger {
+    // Mixing zero-age frost dilutes mean age. Uniform sublimation exports
+    // the existing mean, leaving only the ordinary passage of time.
+    fn record_ice_exchange(&mut self, vapor: f64, ice: f64, age: f64) -> Result<(), Error> {
+        if !age.is_finite() || age < 0. || !vapor.is_finite() || !ice.is_finite() || ice <= 0. {
+            return Err(Error::Invalid("cold ice exchange"));
+        }
+        if vapor > 0. {
+            self.frost = vapor;
+            self.vapor_in = self.snow[3];
+        } else {
+            self.sublimation = -vapor;
+            self.vapor_out = -self.snow[3];
+        }
+        self.age_days = 1. / 86_400. - self.frost * age / ice;
+        Ok(())
+    }
+    fn crosses(self) -> bool {
+        self.frost > 0. && self.sublimation > 0.
+    }
+
     fn add(mut self, other: Self, factor: f64) -> Self {
         self.seconds += factor * other.seconds;
         self.contact += factor * other.contact;
+        self.frost += factor * other.frost;
+        self.sublimation += factor * other.sublimation;
+        self.vapor_in += factor * other.vapor_in;
+        self.vapor_out += factor * other.vapor_out;
+        self.age_days += factor * other.age_days;
         for (value, change) in self
             .water
             .iter_mut()
@@ -132,6 +180,13 @@ impl Ledger {
         d.seconds.abs() <= fraction * 1e-6
             && d.contact.abs() <= fraction * 1e-6
             && d.water.iter().all(|x| x.abs() <= fraction * 1e-9)
+            && [d.frost, d.sublimation]
+                .iter()
+                .all(|x| x.abs() <= fraction * 1e-9)
+            && [d.vapor_in, d.vapor_out]
+                .iter()
+                .all(|x| x.abs() <= fraction * 1e-6)
+            && d.age_days.abs() <= fraction * 1e-9
             && d.snow
                 .iter()
                 .chain(&d.litter)
@@ -157,7 +212,10 @@ struct Clock<'a> {
 
 #[derive(Clone, Copy)]
 enum Segment {
-    Cold,
+    Cold {
+        sky: Option<usize>,
+        initial_age: f64,
+    },
     Warming,
     Draining(f64),
     Depleting {
@@ -215,9 +273,13 @@ impl Clock<'_> {
                     None => (ice, ice / f, Optics::Depletion(f)),
                 }
             }
-            Segment::Cold => {
+            Segment::Cold { sky, .. } => {
                 let ice = y.ice(self.initial_ice);
-                (ice, ice / f, Optics::MayNight(f))
+                let optics = match sky {
+                    Some(sky) => Optics::MayNoon { fraction: f, sky },
+                    None => Optics::MayNight(f),
+                };
+                (ice, ice / f, optics)
             }
             Segment::Warming | Segment::Draining(_) => {
                 let ice = y.ice(self.initial_ice);
@@ -233,7 +295,7 @@ impl Clock<'_> {
         vapor: f64,
     ) -> Result<(f64, f64, f64, f64), Error> {
         Ok(match segment {
-            Segment::Cold => (self.interval.duration_s, vapor, 0., 0.),
+            Segment::Cold { .. } => (self.interval.duration_s, vapor, 0., 0.),
             Segment::Warming => (-self.initial_heat / power, vapor, 0., 0.),
             Segment::Depleting { target, .. } => {
                 let loss = power / LF - vapor;
@@ -251,12 +313,24 @@ impl Clock<'_> {
         })
     }
 
+    fn conductivity(&self, offset: f64) -> Result<f64, Error> {
+        Ok(snow_effective_thermal_conductivity_snobal(
+            self.density_kg_m3,
+            TemperatureCelsius::try_new(offset)
+                .map_err(|_| Error::Invalid("resolved snow temperature"))?,
+            PressurePascals::try_new(self.interval.boundary.pressure_pa)
+                .map_err(|_| Error::Invalid("resolved pressure"))?,
+        )
+        .map_err(|_| Error::Numerical("resolved conductivity"))?
+        .as_watts_per_meter_kelvin())
+    }
+
     #[allow(
         clippy::float_cmp,
         reason = "The prescribed density selects the exact isothermal trajectory."
     )]
     fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<(Ledger, f64), Error> {
-        let cold = matches!(segment, Segment::Cold);
+        let cold = matches!(segment, Segment::Cold { .. });
         let state = self.ground(y, cold)?;
         let p = &self.owner.parameters;
         let b = &self.interval.boundary;
@@ -279,15 +353,7 @@ impl Clock<'_> {
         let ts = TF + offset;
         let tl = state.litter.temperature.as_kelvin();
         let [solar, thermal, change, infrared] = radiation(optics, m, ts, tl)?;
-        let ks = snow_effective_thermal_conductivity_snobal(
-            self.density_kg_m3,
-            TemperatureCelsius::try_new(offset)
-                .map_err(|_| Error::Invalid("resolved snow temperature"))?,
-            PressurePascals::try_new(b.pressure_pa)
-                .map_err(|_| Error::Invalid("resolved pressure"))?,
-        )
-        .map_err(|_| Error::Numerical("resolved conductivity"))?
-        .as_watts_per_meter_kelvin();
+        let ks = self.conductivity(offset)?;
         let kl = 0.1 + 0.03 * state.litter.liquid.as_kg_m2() / (1000. * p.litter_depth_m);
         let contact =
             2. * f * (tl - ts) / (contact_m / self.density_kg_m3 / ks + p.litter_depth_m / kl);
@@ -296,7 +362,7 @@ impl Clock<'_> {
             f * b.pressure_pa / (287.05 * air) * b.wind_m_s * (0.4 / 1000_f64.ln()).powi(2);
         let vapor = transfer
             * (forcing.specific_humidity_kg_kg - qsat(ts, b.pressure_pa, warming || cold)?);
-        let donor = if cold { ts } else { air };
+        let donor = if cold && vapor < 0. { ts } else { air };
         let snow = [
             solar,
             thermal,
@@ -314,7 +380,10 @@ impl Clock<'_> {
         }
         let power = snow.iter().sum::<f64>() + contact;
         let phase_ok = if cold {
-            ts < TF && vapor < 0. && r.el == 0. && r.qsw == 0.
+            ts < TF
+                && (vapor < 0. || matches!(segment, Segment::Cold { sky: Some(_), .. }))
+                && r.el == 0.
+                && r.qsw == 0.
         } else {
             power > 0. && vapor >= 0. && r.qsw + change >= 0.
         };
@@ -329,7 +398,7 @@ impl Clock<'_> {
         } else {
             (-exposed * r.el, 0.)
         };
-        let rates = Ledger {
+        let mut rates = Ledger {
             seconds: 1.,
             water: [ice_vapor, condensation, drain, incoming, outgoing],
             snow,
@@ -344,7 +413,15 @@ impl Clock<'_> {
                 .faces
                 .try_into()
                 .map_err(|_| Error::Invalid("resolved soil faces"))?,
+            ..Ledger::default()
         };
+        if let Segment::Cold {
+            sky: Some(_),
+            initial_age,
+        } = segment
+        {
+            rates.record_ice_exchange(vapor, ice, initial_age + y.age_days)?;
+        }
         Ok((
             Ledger::default().add(rates, seconds),
             cfl_limit(&state, p)?.min(60.),
@@ -393,7 +470,7 @@ impl Clock<'_> {
     ) -> Result<Ledger, Error> {
         let mut x = 0.;
         // Bound the first cold trial during rapid dry-litter cooling (revision 30).
-        let mut dx = if matches!(segment, Segment::Cold) {
+        let mut dx = if matches!(segment, Segment::Cold { .. }) {
             1. / 64.
         } else {
             1. / 32.
@@ -408,9 +485,19 @@ impl Clock<'_> {
                 && let Some(last) = self.rk4(start.add(first, 1.), segment, x + dx / 2., dx / 2.)?
                 && let fine = first.add(last, 1.)
                 && fine.agrees(coarse, dx)
+                && (!fine.crosses() || fine.seconds <= 5e-7)
             {
                 if fine.seconds < 1e-9 || !fine.seconds.is_finite() {
                     return Err(Error::Numerical("resolved time support"));
+                }
+                if fine.crosses() {
+                    if counts.reversal_s.is_some() || start.frost > 0. {
+                        return Err(Error::Unsupported("multiple cold vapor reversals"));
+                    }
+                    counts.reversal_s = Some(start.seconds + fine.seconds / 2.);
+                }
+                if start.frost > 0. && fine.sublimation > 0. {
+                    return Err(Error::Unsupported("reverse frost trajectory"));
                 }
                 start = start.add(fine, 1.);
                 x += dx;
@@ -473,6 +560,7 @@ impl Clock<'_> {
 
 #[derive(Default)]
 struct Counts {
+    reversal_s: Option<f64>,
     accepted: usize,
     rejected: usize,
 }
@@ -655,9 +743,16 @@ pub(super) fn may_night(
         density_kg_m3: deposit.layer().density_kg_m3,
     };
     let mut counts = Counts::default();
-    let y = clock.integrate(Segment::Cold, Ledger::default(), &mut counts)?;
+    let sky = if interval.start_time_s >= 21_600. {
+        Some(dark_sky_index(interval.forcing.lw_down_w_m2)?)
+    } else {
+        None
+    };
+    let initial_age = deposit.layer().settle_day_count;
+    let segment = Segment::Cold { sky, initial_age };
+    let y = clock.integrate(segment, Ledger::default(), &mut counts)?;
     // Verify the accepted endpoint as well as the four stages of each trial.
-    clock.stage(&y, Segment::Cold, 1.)?;
+    clock.stage(&y, segment, 1.)?;
     let state = clock.ground(&y, true)?;
     let ice = y.ice(clock.initial_ice);
     let heat = clock.initial_heat + y.heat();
@@ -670,7 +765,25 @@ pub(super) fn may_night(
         ice,
         heat,
         super::NativeGroundNightReport {
-            sublimation: mass(-y.water[0])?,
+            sublimation: mass(if sky.is_some() {
+                y.sublimation
+            } else {
+                -y.water[0]
+            })?,
+            frost: mass(y.frost)?,
+            vapor_in: energy(y.vapor_in)?,
+            vapor_out: energy(if sky.is_some() {
+                y.vapor_out
+            } else {
+                -y.snow[3]
+            })?,
+            age_days: initial_age
+                + if sky.is_some() {
+                    y.age_days
+                } else {
+                    1800. / 86_400.
+                },
+            reversal_s: counts.reversal_s,
             snow_lw: energy(y.snow[1])?,
             snow_sensible: energy(y.snow[2])?,
             snow_vapor: energy(y.snow[3])?,
@@ -682,6 +795,14 @@ pub(super) fn may_night(
             rejected_pairs: counts.rejected,
         },
     ))
+}
+
+fn dark_sky_index(lw_down_w_m2: f64) -> Result<usize, Error> {
+    const DARK_LW: [f64; 6] = [204.9, 210.3, 203.4, 200.6, 199.8, 199.0];
+    DARK_LW
+        .iter()
+        .position(|candidate| candidate.to_bits() == lw_down_w_m2.to_bits())
+        .ok_or(Error::Unsupported("resolved dark-sky forcing"))
 }
 
 fn report(y: Ledger, counts: &Counts, warming_s: f64, final_ice: f64) -> Result<Report, Error> {
@@ -752,6 +873,23 @@ mod tests {
         );
         assert!(super::require_thawed_soil(TF.next_up(), 0.).is_ok());
         assert!(super::require_thawed_soil(TF.next_up(), 1e-12).is_err());
+    }
+
+    #[test]
+    fn may_dark_vapor_exchange_preserves_both_donors() {
+        let mut frost = Ledger::default();
+        frost.snow[3] = 3.;
+        frost.record_ice_exchange(1e-6, 0.004, 0.2).unwrap();
+        let mut loss = Ledger::default();
+        loss.snow[3] = -3.;
+        loss.record_ice_exchange(-1e-6, 0.004, 0.2).unwrap();
+        assert!(loss.age_days > frost.age_days);
+        let mixed = frost.add(loss, 1.);
+        assert!(mixed.crosses());
+        assert!(!mixed.agrees(Ledger::default(), 1.));
+        assert!(frost.record_ice_exchange(1e-6, 0., 0.).is_err());
+        assert!(super::dark_sky_index(199.0_f64.next_up()).is_err());
+        assert_eq!(super::dark_sky_index(199.).unwrap(), 5);
     }
 
     #[test]

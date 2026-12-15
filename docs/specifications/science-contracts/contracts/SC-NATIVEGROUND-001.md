@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 31
+contract_version: 32
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1595,6 +1595,10 @@ Revision 30 extends the sealed first arrival only through 05:30 UTC.
 
 Revision 31 governs the occupied endpoint and one Direct hydraulic transaction.
 
+### INV-NATIVEGROUND-033. May dark continuation
+
+Revision 32 governs the sealed hour-seven through twelve transactions.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1607,6 +1611,7 @@ Revision 31 governs the occupied endpoint and one Direct hydraulic transaction.
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
 | `NATIVEGROUND-PAIR` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/watershed_supervisor.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-029` | `hard-invariant-native-ground-runtime-v1` | Closed June 2022 pair only. |
+| `NATIVEGROUND-MAY-NOON` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-033` | `hard-invariant-native-ground-runtime-v1` | Dark thermal sequence and gross frost. |
 | `NATIVEGROUND-MAY-SIX` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-032` | `hard-invariant-native-ground-runtime-v1` | May occupied hour six. |
 | `NATIVEGROUND-MAY-NIGHT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-031` | `hard-invariant-native-ground-runtime-v1` | Cold resolved continuation. |
 | `NATIVEGROUND-MAY` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-030` | `hard-invariant-native-ground-runtime-v1` | May prefix and distinct output. |
@@ -4050,3 +4055,67 @@ independent mass, heat and cover reconstruction. No continuation beyond
 | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
 |---|---|---|---|
 | `INV-NATIVEGROUND-032` | Advance May through the second deposition and sixth hydraulic transaction exactly once. | INV-NATIVEGROUND-030/031, INV-SNOWCOVER-002 | Reject altered custody, phase, support or balance before commit. |
+
+## Revision 32. Dark May sequence through noon, 2026-12-15
+
+[INFERENCE][Static] INV-NATIVEGROUND-033 extends revision 31 on the
+same immutable May day under INV-NATIVEPARAM-012 and INV-PLANT-044.
+Continue the actual Direct chronology, with the original WB14 and
+drainage state. Take hourly requests 7 through 12 inclusive, two
+1800 s cover clocks per hour on [21600,43200] s, ordinals 12–23.
+Require authenticated point rows, zero solar and precipitation, no
+plant demand, drainage, melt, liquid, soil freezing or litter vapor.
+Use the revision 30 optical and temperature domain, density, geometry,
+dry transfer and conductivity laws unchanged. At each right-endpoint
+air state hold forcing through its hour. Use the revision 30 Planck
+projection separately at 204.9, 210.3, 203.4, 200.6, 199.8 and 199.0
+W m^-2, in this order. Require the same refinement and omission checks.
+
+[DIRECT][Static] Extend the signed ice exchange of revisions 23 and 30.
+At every stage v=f rho g (q-qsat_ice(Ts)). Integrate gross sublimation
+L=-v when negative and gross frost F=v when positive, zero otherwise.
+Use Ts for exported vapor and air temperature for imported vapor in
+hv of revision 30. Credit v hv once. Retain both gross mass integrals
+and both directional vapor heat magnitudes. Require their differences
+to reproduce net mass and vapor heat. Evolve dS/dt=F-L and dHs/dt as
+in revision 30. Keep one well-mixed cold volume, diagnostic mean age
+a in days. Zero-age frost enters and uniformly removed ice exports its
+current age. Differentiating S a gives da/dt=1/86400-F a/S.
+Require finite nonnegative age. Never infer gross history from net v.
+
+Use the single revision 23 RK4 step doubling solver with the cold
+initial proposal. Apply its discrepancy limits to each gross mass and
+heat integral as well as net receipts and 1e-9 days times coordinate
+fraction to age. Refine a trial spanning opposite signs until the
+accepted transition is localized to at most 5e-7 s. Evaluate both
+donors by stage sign, retain the crossing offset from the start of
+the physical clock and check against an independent zero of q-qsat
+within 1e-6 s. Require one sublimation-to-frost change on ordinal 18,
+sublimation before and frost after, for this qualified trajectory.
+Reject unresolved or additional changes. Preserve all prior guards
+for the earlier occupied clocks and warming and depletion paths.
+
+Apply SC-SNOWCOVER-001 once per clock with zero snowfall and drainage,
+start S, preserved f and actual end S. Add positive gross F integral
+as one resolved Frost history receipt with distinct clock-bound source.
+No cover change on sublimation. Retain original event 29 source, mixed
+inventory and advancing age. Use interval and cover IDs 30+2(k-12)
+and 31+2(k-12) for ordinal k. Reserve the enclosing ID 7–12 once per
+hour. Bind both clocks on the same occupied owner to the actual hourly
+request before minting its single-use proposal. Apply revision 31
+paired contact, ground closure and hydraulic conditions. Require
+actual zero gross edges and unchanged thermal stores after transport.
+Verify each layer, snow, litter, clock, enclosing hour and complete
+prefix within 1e-9 kg m^-2 and 1e-6 J m^-2. Preserve typed invalid
+lineage, conservation, unsupported and numerical failures NG-E-001
+through NG-E-004 respectively and atomic Direct rollback.
+
+Publish only with selector `schema = "openwepp-rme-may-noon-v1"`
+plus LF via the revision 29 protocol. Preserve earlier schemas and
+bytes. Test crossed inputs, gross versus net history, onset and donor
+heat, independent reconstruction, real CLI and worker and late retry.
+No later forcing, daily success, restart, C3 or default activation.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-033` | Complete the next twelve cold clocks with separate frost and sublimation receipts. | INV-NATIVEGROUND-031/032, INV-SNOWCOVER-002 | Reject unsupported chronology, forcing, transfer or closure before commit. |

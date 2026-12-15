@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 11
+contract_version: 12
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -252,7 +252,7 @@ the `native-parameter-producer-*` impact-map entries.
 ## INV-NATIVEPARAM-012. May first solid receipt
 
 [INFERENCE][Static] Only the first five hours of 2024-05-01 under
-INV-NATIVEGROUND-030 and hour six under INV-NATIVEGROUND-031 and INV-NATIVEGROUND-032. Bind the existing 20240501T00Z analysis and
+INV-NATIVEGROUND-030 and hour six under INV-NATIVEGROUND-031 and INV-NATIVEGROUND-032, then the six dark hours through 12 UTC under INV-NATIVEGROUND-033. Bind the existing 20240501T00Z analysis and
 whole-layer modeled column to the 24-row point SHA-256
 `17f7711f39fb9fe9c41d1a2c0d654a19b96c97bfa070bb26d78aecd9070f051c`
 and the empty dated management record SHA-256
@@ -547,7 +547,7 @@ orchestrator audit alone cannot establish source identity.
 | `rme-plant-free-4` | `crates/openwepp-runner/src/watershed_supervisor.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-5` | `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
-| `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 06 UTC. |
+| `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 12 UTC. |
 
 ## Change log
 
@@ -564,3 +564,4 @@ orchestrator audit alone cannot establish source identity.
 | 2026-12-15 | 9 | Bind the five-hour May first arrival. |
 | 2026-12-15 | 10 | Bind the first half of hour six for cold snow. |
 | 2026-12-15 | 11 | Bind the second dry point source and complete hour six. |
+| 2026-12-15 | 12 | Bind the May dark hours through noon. |

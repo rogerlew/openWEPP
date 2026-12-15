@@ -74,6 +74,11 @@ pub struct NativeGroundCollapseReport {
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundNightReport {
     pub sublimation: AreaMass,
+    pub frost: AreaMass,
+    pub vapor_in: AreaEnergy,
+    pub vapor_out: AreaEnergy,
+    pub age_days: f64,
+    pub reversal_s: Option<f64>,
     pub snow_lw: AreaEnergy,
     pub snow_sensible: AreaEnergy,
     pub snow_vapor: AreaEnergy,
@@ -425,6 +430,225 @@ fn finish_resolved(
         },
     )
     .map_err(|_| NativeGroundError::Invalid("resolved snow cover"))
+}
+
+/// One sealed May half-hour before the enclosing hydraulic transaction.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NativeGroundMayClock {
+    pub ordinal: u64,
+    pub report: NativeGroundNightReport,
+    pub snow: NativeGroundDrySnow,
+    pub cover: SnowCoverState,
+    pub state: NativeGroundState,
+}
+
+impl NativeGroundConsumer {
+    /// Called only from the validated Direct point packet, after hour six.
+    pub(crate) fn propose_may_dark_hour(
+        &self,
+        request: &NativeGroundRunRequest,
+        rain: &NativeGroundHourlyRainReceipt,
+        source: NativeGroundDirectSourceIdentity,
+    ) -> Result<(NativeGroundPendingHourly, [NativeGroundMayClock; 2]), NativeGroundError> {
+        let id = request.interval.interval_id;
+        let invalid = NativeGroundError::Invalid("May dark hour custody");
+        let hour = u32::try_from(id).map_err(|_| invalid.clone())?;
+        let binding = self.binding.as_ref().ok_or_else(|| invalid.clone())?;
+        if !(7..=12).contains(&hour)
+            || self.last.as_ref().is_none_or(|last| {
+                last.interval_id != id - 1
+                    || last.provider_id != request.interval.provider_id
+                    || last.area_id != request.interval.area_id
+            })
+            || binding.provider_id != request.interval.provider_id
+            || binding.area_id != request.interval.area_id
+            || request.boundary.provider_id != binding.provider_id
+            || request.boundary.area_id != binding.area_id
+            || self.consumed_interval_ids.contains(&id)
+            || self.last_end_time_s != Some(request.start_time_s)
+            || request.start_time_s.to_bits() != (3600. * f64::from(hour - 1)).to_bits()
+            || request.duration_s.to_bits() != 3600_f64.to_bits()
+            || request.forcing.rain_kg_m2_s != 0.
+            || request.forcing.ground_snow_kg_m2 != 0.
+            || request.forcing.terminal_packet
+            || rain.mass.as_kg_m2() != 0.
+            || rain.enthalpy.as_j_m2() != 0.
+        {
+            return Err(invalid);
+        }
+        let mut candidate = self.clone();
+        let first = candidate.dark_clock(request, 2 * hour - 2)?;
+        let second = candidate.dark_clock(request, 2 * hour - 1)?;
+        let receipt = Self::occupied_receipt(&first.report, &second.report)?;
+        super::thermal_closure(&self.state, &candidate.state, &self.parameters, &receipt)?;
+        let identity = NativeGroundIdentity {
+            interval_id: id,
+            provider_id: request.interval.provider_id.clone(),
+            area_id: request.interval.area_id.clone(),
+        };
+        candidate.last = Some(identity.clone());
+        candidate.consumed_interval_ids.insert(id);
+        candidate.last_end_time_s = Some(request.start_time_s + request.duration_s);
+        let poststate = candidate.state.clone();
+        Ok((
+            NativeGroundPendingHourly {
+                consumer: candidate,
+                report: NativeGroundRunReport {
+                    receipt,
+                    poststate,
+                    trace: Vec::new(),
+                },
+                identity,
+                request: request.clone(),
+                rain: rain.clone(),
+                source,
+                capability: Arc::new(()),
+            },
+            [first, second],
+        ))
+    }
+
+    fn dark_clock(
+        &mut self,
+        request: &NativeGroundRunRequest,
+        k: u32,
+    ) -> Result<NativeGroundMayClock, NativeGroundError> {
+        let invalid = NativeGroundError::Invalid("May dark cover clock");
+        let event = self
+            .occupied_snow_event
+            .as_deref()
+            .ok_or_else(|| invalid.clone())?;
+        let clock = event.cover.next_clock();
+        let ordinal = u64::from(k);
+        let interval_id = 30 + 2 * (ordinal - 12);
+        let proposal_id = interval_id + 1;
+        let expected = if k == 12 {
+            OccupiedSnowStage::MaySix
+        } else {
+            OccupiedSnowStage::MayDark
+        };
+        if event.stage != expected
+            || event.snow.event_id() != 29
+            || clock.ordinal != ordinal
+            || clock.exact_start_seconds != ordinal * 1800
+            || clock.exact_end_seconds != (ordinal + 1) * 1800
+            || !self.consumed_interval_ids.contains(&(interval_id - 1))
+            || self.consumed_interval_ids.contains(&interval_id)
+            || self.consumed_interval_ids.contains(&proposal_id)
+        {
+            return Err(invalid);
+        }
+        let mut interval = request.clone();
+        interval.interval.interval_id = interval_id;
+        interval.start_time_s = f64::from(k) * 1800.;
+        interval.duration_s = 1800.;
+        let id = SnowReceiptIdentity {
+            clock: clock.clone(),
+            receipt_id: format!("May-clock-{ordinal}-no-snowfall"),
+        };
+        let zero = SnowMassKgM2::new(0.).map_err(|_| invalid.clone())?;
+        let proposal = begin_cover_clock(
+            &event.cover,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::ResolvedIceLiquid,
+                snow: SnowMassKgM2::new(event.snow.upper_mass().as_kg_m2())
+                    .map_err(|_| invalid.clone())?,
+                snowfall: zero,
+                snowfall_id: id.clone(),
+            },
+            proposal_id,
+        )
+        .map_err(|_| invalid.clone())?;
+        let (state, m, h, report) =
+            solver::may_night(self, &interval, &event.snow, proposal.f_pre_flux().get())?;
+        let snow = Self::dark_store(&event.snow, ordinal, m, h, &report)?;
+        let mut history_receipts = Vec::new();
+        if report.frost.as_kg_m2() > 0. {
+            history_receipts.push(SnowHistoryReceipt {
+                kind: SnowHistoryKind::Frost,
+                amount: SnowMassKgM2::new(report.frost.as_kg_m2()).map_err(|_| invalid.clone())?,
+                process_representation: SnowRepresentation::ResolvedIceLiquid,
+                identity: SnowReceiptIdentity {
+                    clock: clock.clone(),
+                    receipt_id: format!("May-clock-{ordinal}-frost"),
+                },
+            });
+        }
+        let cover = complete_cover_clock(
+            &proposal,
+            SnowCoverMaterialObservation {
+                proposal_id,
+                end_representation: SnowRepresentation::ResolvedIceLiquid,
+                end_snow: SnowMassKgM2::new(m).map_err(|_| invalid.clone())?,
+                current_drainage: zero,
+                snowfall_id: id,
+                snowfall: zero,
+                history_receipts,
+            },
+        )
+        .map_err(|_| invalid)?
+        .state;
+        self.consumed_interval_ids
+            .extend([interval_id, proposal_id]);
+        self.occupied_snow_event = Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+            snow: snow.clone(),
+            cover: cover.clone(),
+            stage: OccupiedSnowStage::MayDark,
+        }));
+        self.state = state.clone();
+        Ok(NativeGroundMayClock {
+            ordinal,
+            report,
+            snow,
+            cover,
+            state,
+        })
+    }
+
+    fn dark_store(
+        initial: &NativeGroundDrySnow,
+        k: u64,
+        m: f64,
+        h: f64,
+        r: &NativeGroundNightReport,
+    ) -> Result<NativeGroundDrySnow, NativeGroundError> {
+        let gain = r.frost.as_kg_m2();
+        let loss = r.sublimation.as_kg_m2();
+        let incoming = r.vapor_in.as_j_m2();
+        let outgoing = r.vapor_out.as_j_m2();
+        if (gain > 0.) != (k >= 18)
+            || (loss > 0.) != (k <= 18)
+            || gain < 0.
+            || loss < 0.
+            || (incoming > 0.) != (gain > 0.)
+            || (outgoing > 0.) != (loss > 0.)
+            || incoming < 0.
+            || outgoing < 0.
+            || r.reversal_s.is_some() != (k == 18)
+            || r.reversal_s.is_some_and(|t| !(0.0..1800.).contains(&t))
+            || !r.age_days.is_finite()
+            || r.age_days < 0.
+        {
+            return Err(NativeGroundError::Unsupported("May cold vapor trajectory"));
+        }
+        let density = initial.layer().density_kg_m3;
+        let layer = DirectSnowLayerState::new(m / 1000., m / density, density, r.age_days)
+            .with_stage3_thermal_liquid_state(h / (2100. * m), 0., -h, 0.);
+        let stored = layer.mass_swe_m * 1000.;
+        if (stored - initial.upper_mass().as_kg_m2() - gain + loss).abs() > 1e-9
+            || (stored * 2100. * layer.temperature_c - h).abs() > 1e-6
+            || (layer.cold_content_j_m2 + h).abs() > 1e-6
+            || (incoming - outgoing - r.snow_vapor.as_j_m2()).abs() > 1e-6
+        {
+            return Err(NativeGroundError::Conservation("May dark snow readback"));
+        }
+        Ok(NativeGroundDrySnow {
+            layer,
+            upper_mass: mass(m)?,
+            upper_enthalpy: energy(h)?,
+            ..initial.clone()
+        })
+    }
 }
 
 impl NativeGroundConsumer {
