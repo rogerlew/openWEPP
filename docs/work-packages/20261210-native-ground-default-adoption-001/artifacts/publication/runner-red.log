@@ -1,0 +1,39 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: struct `DirectNativeDailyResult` is never constructed
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:434:12
+    |
+434 | pub struct DirectNativeDailyResult {
+    |            ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `from_committed_candidate` is never used
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:465:19
+    |
+464 | impl DirectNativeDailyResult {
+    | ---------------------------- associated function in this implementation
+465 |     pub(crate) fn from_committed_candidate(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unreachable `pub` item
+   --> crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs:434:1
+    |
+434 | pub struct DirectNativeDailyResult {
+    | ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | |
+    | help: consider restricting its visibility: `pub(crate)`
+    |
+    = help: or consider exporting it for use by other crates
+    = note: requested on the command line with `-W unreachable-pub`
+
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: `openwepp-hillslope-orchestrator` (lib) generated 3 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.12s
+695b40faa7371c1f63dc10f825810f1c7c5c679d8c66114d0e226dcda7741a96  /tmp/owp-rme/publication.bQwakd5L/supervise
+8ef8c092a7bb059be7922fc8475cd47d49d6b90f672b0cd56fefbdaa2af6adde  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+3d3b17adb172fe802bebf2c15b28cc84cfb4ba6ad0a2be538b7f43c36aed7525  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+CLIHILL-E-011 runtime surface failure for RME plant-free ProductionDirect: UnsupportedNativeGroundJoin { source: "native daily publication record" }

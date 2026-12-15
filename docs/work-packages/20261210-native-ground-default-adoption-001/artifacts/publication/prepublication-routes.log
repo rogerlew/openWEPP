@@ -1,0 +1,89 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+ebc477228adc1d4aaac1ef060fe70beb5030407279be868f56a9130176d04099  /tmp/owp-rme/rme-routes.VGmtvaFi/routes
+800a741b8d8d3a493755d6a3654a41f9da277ed9de97e05d235df61a3d9ca184  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+070dedc72982436c239b64c7bd168be56a3d4981eefbcc6a15b10e5cb585569f  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/routes.sh
+1e7b6d55148d04fc2ffb5531754b676321c7e864c8491890057888a3d3bc7020  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/routes.rs
+041bdf4b256070245225c16c739b7d3de3d6ba194e429b4cf1924fbe62b8f4bd  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+780b2ab912b1c76eb578e7aa8406dab5167a6b069164cdc21d30b5c5df13cc0c  /tmp/owp-rme/rme-routes.VGmtvaFi/forcing.txt
+dbc78c7960a989a4a1bde1c8af9b4dbe173106aaac44bd0036322bf9e3f368a3  /tmp/owp-rme/rme-routes.VGmtvaFi/management.txt
+1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1  /tmp/owp-rme/rme-routes.VGmtvaFi/column.grib2
+39a6edf8ab365f499e098963049b11b320347aa49120b1257c28e4ca4ba1ee51  /tmp/owp-rme/rme-routes.VGmtvaFi/case.rme-plant-free
+f24878f36f8f941d72ddd5a9173cd55d7130a570deeef57c10fefa6a37621cc0  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/12-max.grib2
+4f4ce8fb9b2ae3aa9bcea45ff9a9c1d3f1be9a4bc4148de4ed47ab78173692cb  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/12-min.grib2
+47ad4b1a28f88f0a32e808e0dde33705f55f0080cfeddb6c87222df90b4a7eaf  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/18-max.grib2
+37a8f5203998fba6a50a12efc1027c06ffecc0d26c25a423a548f449c0411230  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/18-min.grib2
+323443d9abc2fdfa339dbe5a8a149cfd4c54da48e4a641fe75dcccb082b60334  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/24-max.grib2
+6ae6ca57b57a91a4bc4cad5e16ba849ab95087e7369e6a49d76e14d3a0791e48  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/24-min.grib2
+032bd8a9586f0ac60bb7a0d8c16887608309f7a3c8b716b04d25891613d39c77  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/6-max.grib2
+acdad2b2b5eb72f3dfd5751bd42f9ff62839150886eb2dd64eef437d92f26500  /tmp/owp-rme/rme-routes.VGmtvaFi/extrema/6-min.grib2
+CLIHILL-E-011 runtime surface failure for RME plant-free ProductionDirect: UnsupportedNativeGroundJoin { source: "native daily publication record" }
+CLIHILL-E-011 runtime surface failure for RME plant-free ProductionDirect: UnsupportedNativeGroundJoin { source: "native daily publication record" }
+CLIHILL-E-011 runtime surface failure for RME plant-free ProductionDirect: UnsupportedNativeGroundJoin { source: "native daily publication record" }
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/rme-routes.VGmtvaFi/worker/H5.hbp: No such file or directory (os error 2)
+worker CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 5 failed: CLIWAT-E-043 hillslope job 5 exited non-zero; stdout=/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stdout.log, stderr=/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stderr.log
+CLIHILL-E-011 runtime surface failure for RME plant-free ProductionDirect: UnsupportedNativeGroundJoin { source: "native daily publication record" }
+{
+  "argv": [
+    "--run-dir",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi",
+    "--run-file",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/generated.rme-plant-free",
+    "--output-dir",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi/worker",
+    "--policy",
+    "compat",
+    "--manifest-path",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/manifest.json"
+  ],
+  "elapsed_ms": 703,
+  "expected_manifest": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/manifest.json",
+  "expected_pass": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/H5.hbp",
+  "failure_policy": "stop-launching-pending-jobs-after-first-hard-failure;wait-for-in-flight-jobs",
+  "freshness_marker": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/marker",
+  "hillslope_id": 5,
+  "schema": "openwepp-watershed-hillslope-job-timing-v1",
+  "status_code": 1,
+  "stderr_log": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stderr.log",
+  "stdout_log": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stdout.log",
+  "success": false,
+  "worker_concurrency": 1
+}  "success": false,
+CLIHILL-E-010 parse failure for RME plant-free job: legacy sidecar discovery conflicts with closed inputs
+CLIHILL-E-010 parse failure for RME plant-free job: legacy sidecar discovery conflicts with closed inputs
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/rme-routes.VGmtvaFi/worker/H5.hbp: No such file or directory (os error 2)
+worker CLIWAT-E-043 hillslope worker pool failed; launched=1, completed=1, skipped_pending=0; hillslope job 5 failed: CLIWAT-E-043 hillslope job 5 exited non-zero; stdout=/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stdout.log, stderr=/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stderr.log
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+{
+  "argv": [
+    "--run-dir",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi",
+    "--run-file",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/generated.rme-plant-free",
+    "--output-dir",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi/worker",
+    "--policy",
+    "compat",
+    "--manifest-path",
+    "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/manifest.json"
+  ],
+  "elapsed_ms": 17,
+  "expected_manifest": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/manifest.json",
+  "expected_pass": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/H5.hbp",
+  "failure_policy": "stop-launching-pending-jobs-after-first-hard-failure;wait-for-in-flight-jobs",
+  "freshness_marker": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/marker",
+  "hillslope_id": 5,
+  "schema": "openwepp-watershed-hillslope-job-timing-v1",
+  "status_code": 1,
+  "stderr_log": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stderr.log",
+  "stdout_log": "/tmp/owp-rme/rme-routes.VGmtvaFi/worker/stdout.log",
+  "success": false,
+  "worker_concurrency": 1
+}  "success": false,
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector

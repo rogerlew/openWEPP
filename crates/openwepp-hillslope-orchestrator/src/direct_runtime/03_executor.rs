@@ -377,6 +377,100 @@ impl DirectFrameExecutor {
         self.run_publication_capture_with_day_inputs(frame, metadata, &day_inputs)
     }
 
+    /// Capture the one committed native daily result without entering any
+    /// legacy row, ET, erosion, routing, or output callback path.
+    pub fn run_rme_native_daily_audit_capture_with_interleaved_day_inputs<F>(
+        &self,
+        frame: &mut DirectRunFrame,
+        mut build_day_input: F,
+    ) -> Result<DirectNativeDailyAuditExecution, DirectRuntimeError>
+    where
+        F: FnMut(
+            &DirectRunFrame,
+            usize,
+            usize,
+        ) -> Result<DirectPublicationDayInput, DirectRuntimeError>,
+    {
+        if frame.identity.run_id != 20_240_630
+            || frame.identity.hillslope_id != 1
+            || frame.identity.lane_count != 1
+            || frame.identity.day_count != 1
+        {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native daily result topology",
+            });
+        }
+        if self.mode != DirectExecutorMode::ProductionDirect || frame.laned_active.is_some() {
+            return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native daily audit mode",
+            });
+        }
+        let before = frame.clone();
+        let result = (|| {
+            let day_input = build_day_input(frame, 0, 0)?;
+            let lane_has_native_owner = frame
+                .lanes
+                .first()
+                .is_some_and(|lane| lane.native_ground_owner.is_some());
+            if day_input.calendar.year != 2024
+                || day_input.calendar.julian_day != 182
+                || day_input.calendar.month != 6
+                || day_input.calendar.day_of_month != 30
+                || day_input.calendar.water_year != 2024
+                || day_input.native_ground_day_input.as_ref().is_none_or(|input| {
+                    input.source_id != "GFS-sflux-20240630T00Z-f000-diagnostic-only"
+                        || input.identity.day_index != 0
+                })
+                || !lane_has_native_owner
+            {
+                return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                    source: "native daily result input",
+                });
+            }
+            let mut day_frame = frame.seed_day_frame(0, 0)?;
+            Self::apply_publication_day_input(&mut day_frame, &day_input)?;
+            let mut counters = DirectExecutionCounters::default();
+            Self::run_day_spans_hydrology(&mut day_frame, &mut counters, None).map_err(
+                |source| Self::day_execution_failure(&day_frame, 0, 0, &source),
+            )?;
+            let lane = frame.lanes.first().ok_or(DirectRuntimeError::LaneIndexOutOfRange {
+                lane_index: 0,
+                lane_count: 0,
+            })?;
+            let native_audit = DirectNativeDailyAudit::from_committed_candidate(
+                &day_frame,
+                &day_input,
+                lane,
+            )?;
+            frame.commit_day_frame(&day_frame)?;
+            counters.record_day_frame_commit();
+            Ok(DirectNativeDailyAuditExecution {
+                report: DirectExecutionReport {
+                    mode: self.mode,
+                    lane_count: 1,
+                    day_count: 1,
+                    planned_phase_count: frame.phase_plan.len(),
+                    canonical_phase_entry_count: 0,
+                    phase_view_count: 0,
+                    phase_status_counts: counters.phase_status_counts(),
+                    phase_span_run_count: counters.spans,
+                    direct_phase_entry_count: counters.entries,
+                    direct_compute_count: counters.computes,
+                    state_mutation_count: counters.mutations,
+                    downstream_operand_count: counters.downstream_operands,
+                    shadow_projection_count: counters.shadows,
+                    compatibility_edge_invocation_count: counters.compatibility_edges,
+                    day_frame_commit_count: counters.day_frame_commits,
+                },
+                audits: vec![native_audit],
+            })
+        })();
+        if result.is_err() {
+            *frame = before;
+        }
+        result
+    }
+
     pub fn run_publication_capture_with_day_inputs(
         &self,
         frame: &mut DirectRunFrame,

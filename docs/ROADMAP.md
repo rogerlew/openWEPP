@@ -11,8 +11,10 @@ cutover. Keep [cost measurements and their limits](work-packages/20261210-native
 visible. No further optimization campaign is planned.
 
 The [June 30 RME job](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-june-results)
-runs 24 snow-free hours through Direct from both entry points. It stops at
-the [native publication guard](../crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs).
+publishes a [native daily result](work-packages/20261210-native-ground-default-adoption-001/package.md#native-daily-result)
+after 24 snow-free hours. The standalone CLI and the controller-launched
+worker agree. Watershed routing still requires a PASS file and rejects
+this case at the inventory check.
 The [two-hour snow tests](work-packages/20261212-native-inputs-snow-composition-001/package.md#two-volume-results)
 use a separately prescribed deposit. They demonstrate specific melt and
 remapping cases. A complete snowy job remains unproven.
@@ -21,23 +23,27 @@ remapping cases. A complete snowy job remains unproven.
 
 | Priority | Deliverable | Evidence required to advance |
 | --- | --- | --- |
-| 1. Publish one day | Run the existing June case successfully through both real entry points with native execution selected explicitly. | Read the daily result back from each sink. Match dated lane identity, units, fluxes and storage changes to independent water and enthalpy reconstructions. A failed write leaves no committed day or partial output. |
-| 2. Continue and restart | Qualify a contiguous forcing window at the same site. Carry the first day's actual soil, litter, thermal and management state into the next day without reinitializing. | Compare uninterrupted execution with a restart at midnight. Require equivalent state, cursors, transfers and outputs under the existing contracts. Fail late on day two, preserve day one and retry without duplicates. |
+| 1. Published June day | Run the existing June case successfully through both real entry points with native execution selected explicitly. | Read the daily result back from each sink. Match dated lane identity, units, fluxes and storage changes to independent water and enthalpy reconstructions. A failed write leaves no committed day or partial output. |
+| 2. Next — continue and restart | Qualify a contiguous forcing window at the same site. Carry the first day's actual soil, litter, thermal and management state into the next day without reinitializing. | Compare uninterrupted execution with a restart at midnight. Require equivalent state, cursors, transfers and outputs under the existing contracts. Fail late on day two, preserve day one and retry without duplicates. |
 | 3. Close snow transitions | Use the same runner, state and publication path for an admitted forcing sequence spanning bare ground, accumulation, persistent cover, refreeze, melt and bare return. | Pass the [composition requirements](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance), including independent balances across changing area, remapping, transfer and restart. Force failure after melt during the bare remainder and verify rollback. |
 | 4. Qualify the release domain | Integrate supported vegetation, growth, root demand, tissue transfers, soil water and downstream routing. Exercise multiple connected OFEs and both runners. | Show prior stress drives next-day growth. Trace each transfer to exactly one receiver. Verify dry, rainy, frozen, snow-covered and disappearance days, including restart and rejected inputs. The plant-free singleton cannot establish this coverage. |
 | 5. Switch the default | Amend activation authority and remove superseded ownership in the same change. | Run ordinary jobs without a native override. Verify native dispatch, output compatibility, restart and conservation across the release matrix. Unsupported inputs fail explicitly. Complete [adoption acceptance](work-packages/20261210-native-ground-default-adoption-001/package.md#execution-sequence-and-acceptance) on the final source. |
 
-### First implementation decision
+### Next implementation decision
 
-Start with the existing June publication failure. Under the adoption package,
-trace the required output fields to the native receipt inventory and actual
-downstream readers. Define the native record and commit boundary in the
-owning contracts before changing dispatch. Test the missing record, malformed
-inventory and sink failure before implementing the writer. Keep the legacy
-callback guard. Missing mandatory data must identify the missing producer.
-Never invent zero values or run legacy ET to complete a native row.
+The [July 1 precision screen](work-packages/20261210-native-ground-default-adoption-001/package.md#contiguous-forcing-screen)
+rejected all five tested forecasts. Select a contiguous two-day RME window
+with a qualified first-day analysis and verify both days against the same
+source, precision, phase and management requirements. Keep June 30 as a regression case. Never infer
+missing hours or replace carried state with another initial analysis.
 
-Publication and restart can advance on the qualified snow-free case while
+Amend the one-day restriction only for a verified sequence. Exercise actual
+day-two consumption and fail it after the final hourly update. Require
+published day one to remain unchanged, no day-two manifest, then one
+successful retry. Compare against restart from the same boundary. Keep the
+native manifest separate from legacy PASS and LOSS.
+
+Restart can advance on the qualified snow-free case while
 the inputs and snow package stays open. For snow, first connect the forcing
 producer to the occupied clock and reproduce the first unsupported transition
 in a real job. Cold two-volume remapping requires separate energy balances

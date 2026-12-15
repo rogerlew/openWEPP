@@ -436,6 +436,14 @@ pub struct DirectPublicationExecution {
     pub publication_frame: DirectRunPublicationFrame,
 }
 
+/// Successful untrusted native-only audit capture. It is distinct from legacy
+/// Direct publication and cannot contain a `DirectPublicationDayRow`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeDailyAuditExecution {
+    pub report: DirectExecutionReport,
+    pub audits: Vec<DirectNativeDailyAudit>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectStreamingPublicationExecution {
     pub report: DirectExecutionReport,

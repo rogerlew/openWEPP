@@ -1997,6 +1997,7 @@ pub fn execute_hillslope_run_with_runtime_policy(
         optional_outputs: final_targets.optional_outputs,
         manifest_path,
         sidecar_warnings,
+        native_daily_result: None,
     })
 }
 

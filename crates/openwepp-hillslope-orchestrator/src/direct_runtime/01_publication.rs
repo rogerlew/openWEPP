@@ -428,6 +428,154 @@ impl DirectRunPublicationFrame {
     }
 }
 
+/// Untrusted receipt-derived native daily audit. It deliberately has no legacy
+/// daily-row fields and is not an authenticated or publishable RME result.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectNativeDailyAudit {
+    pub run_id: u64,
+    pub hillslope_id: u32,
+    pub lane_id: u32,
+    pub lane_index: usize,
+    pub day_index: usize,
+    pub calendar: DirectPublicationCalendarDay,
+    pub source_id: String,
+    pub receipt_count: usize,
+    pub initial_total_water_kg_m2: f64,
+    pub final_total_water_kg_m2: f64,
+    pub initial_enthalpy_j_m2: f64,
+    pub final_enthalpy_j_m2: f64,
+    pub rain_mass_in_kg_m2: f64,
+    pub floor_drain_mass_out_kg_m2: f64,
+    pub vapor_liquid_mass_in_kg_m2: f64,
+    pub vapor_liquid_mass_out_kg_m2: f64,
+    pub vapor_ice_mass_in_kg_m2: f64,
+    pub vapor_ice_mass_out_kg_m2: f64,
+    pub rain_energy_in_j_m2: f64,
+    pub floor_drain_energy_out_j_m2: f64,
+    pub vapor_energy_in_j_m2: f64,
+    pub vapor_energy_out_j_m2: f64,
+    pub q_sw_j_m2: f64,
+    pub q_lw_j_m2: f64,
+    pub sensible_energy_out_j_m2: f64,
+    pub sealed_ep_m: f64,
+    pub sealed_ws: f64,
+}
+
+impl DirectNativeDailyAudit {
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The result projection validates every published contract operand at one boundary."
+    )]
+    pub(crate) fn from_committed_candidate(
+        day_frame: &DirectDayFrame,
+        day_input: &DirectPublicationDayInput,
+        lane: &DirectLaneFrame,
+    ) -> Result<Self, DirectRuntimeError> {
+        let inventory = day_frame.native_daily_inventory.as_deref().ok_or(
+            DirectRuntimeError::MissingDirectUpstream {
+                upstream: "native daily receipt inventory",
+            },
+        )?;
+        let source_id = day_frame
+            .native_ground_owner
+            .as_ref()
+            .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                upstream: "native committed owner",
+            })?
+            .binding
+            .source_id
+            .clone();
+        let total_water = |state: &crate::native_ground::NativeGroundState| {
+            state.litter.total_water.as_kg_m2()
+                + state
+                    .soil
+                    .iter()
+                    .map(|layer| layer.total_water.as_kg_m2())
+                    .sum::<f64>()
+        };
+        let total_enthalpy = |state: &crate::native_ground::NativeGroundState| {
+            state.litter.enthalpy.as_j_m2()
+                + state
+                    .soil
+                    .iter()
+                    .map(|layer| layer.enthalpy.as_j_m2())
+                    .sum::<f64>()
+        };
+        let closure = &inventory.closure;
+        let result = Self {
+            run_id: day_frame.identity.run_id,
+            hillslope_id: day_frame.identity.hillslope_id,
+            lane_id: lane.lane_id,
+            lane_index: day_frame.lane_index,
+            day_index: day_frame.day_index,
+            calendar: day_input.calendar,
+            source_id,
+            receipt_count: inventory.receipts.len(),
+            initial_total_water_kg_m2: total_water(&inventory.initial),
+            final_total_water_kg_m2: total_water(&inventory.final_state),
+            initial_enthalpy_j_m2: total_enthalpy(&inventory.initial),
+            final_enthalpy_j_m2: total_enthalpy(&inventory.final_state),
+            rain_mass_in_kg_m2: closure.rain_mass_in,
+            floor_drain_mass_out_kg_m2: closure.floor_drain_mass_out,
+            vapor_liquid_mass_in_kg_m2: closure.vapor_liquid_mass_in,
+            vapor_liquid_mass_out_kg_m2: closure.vapor_liquid_mass_out,
+            vapor_ice_mass_in_kg_m2: closure.vapor_ice_mass_in,
+            vapor_ice_mass_out_kg_m2: closure.vapor_ice_mass_out,
+            rain_energy_in_j_m2: closure.rain_energy_in,
+            floor_drain_energy_out_j_m2: closure.floor_drain_energy_out,
+            vapor_energy_in_j_m2: closure.vapor_energy_in,
+            vapor_energy_out_j_m2: closure.vapor_energy_out,
+            q_sw_j_m2: closure.q_sw,
+            q_lw_j_m2: closure.q_lw,
+            sensible_energy_out_j_m2: closure.sensible,
+            sealed_ep_m: inventory.final_ep_m,
+            sealed_ws: inventory.final_ws,
+        };
+        let finite = [
+            result.initial_total_water_kg_m2,
+            result.final_total_water_kg_m2,
+            result.initial_enthalpy_j_m2,
+            result.final_enthalpy_j_m2,
+            result.rain_mass_in_kg_m2,
+            result.floor_drain_mass_out_kg_m2,
+            result.vapor_liquid_mass_in_kg_m2,
+            result.vapor_liquid_mass_out_kg_m2,
+            result.vapor_ice_mass_in_kg_m2,
+            result.vapor_ice_mass_out_kg_m2,
+            result.rain_energy_in_j_m2,
+            result.floor_drain_energy_out_j_m2,
+            result.vapor_energy_in_j_m2,
+            result.vapor_energy_out_j_m2,
+            result.q_sw_j_m2,
+            result.q_lw_j_m2,
+            result.sensible_energy_out_j_m2,
+            result.sealed_ep_m,
+            result.sealed_ws,
+        ];
+        if result.receipt_count != DIRECT_TRANSFER_HOUR_COUNT
+            || result.source_id.is_empty()
+            || finite.iter().any(|value| !value.is_finite())
+            || result.initial_total_water_kg_m2 < 0.0
+            || result.final_total_water_kg_m2 < 0.0
+            || result.rain_mass_in_kg_m2 < 0.0
+            || result.floor_drain_mass_out_kg_m2 < 0.0
+            || result.vapor_liquid_mass_in_kg_m2 < 0.0
+            || result.vapor_liquid_mass_out_kg_m2 < 0.0
+            || result.vapor_ice_mass_in_kg_m2 < 0.0
+            || result.vapor_ice_mass_out_kg_m2 < 0.0
+            || result.floor_drain_energy_out_j_m2 < 0.0
+            || result.vapor_energy_out_j_m2 < 0.0
+            || result.sensible_energy_out_j_m2 < 0.0
+            || !(0.0..=1.0).contains(&result.sealed_ws)
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_result",
+            });
+        }
+        Ok(result)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectPublicationDayRow {
     pub run_id: u64,

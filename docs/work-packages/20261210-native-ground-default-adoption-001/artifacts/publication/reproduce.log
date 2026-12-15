@@ -1,0 +1,19 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running `/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill --run-dir /tmp/tmp.pvrmk9oUBI --run-file case.rme-plant-free --output-dir /tmp/tmp.pvrmk9oUBI/out`
+{
+  "hillslope_id": 1,
+  "lane_id": 1,
+  "manifest_path": "/tmp/tmp.pvrmk9oUBI/out/openwepp_hillslope_run_manifest.json",
+  "result_path": "/tmp/tmp.pvrmk9oUBI/out/rme-native-daily-result-v1.json",
+  "result_sha256": "7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b",
+  "run_id": 20240630,
+  "schema": "openwepp-rme-native-result-manifest-v1",
+  "worker_hillslope_job_id": null
+}accepted steps, water residual kg/m2, energy residual J/m2 (2342, -2.7200464103316335e-15, -9.596988093107939e-09)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/tmp.pvrmk9oUBI/out/openwepp_hillslope_run_manifest.json', 'result_path': '/tmp/tmp.pvrmk9oUBI/out/rme-native-daily-result-v1.json', 'result_sha256': '7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b', 'run_id': 20240630, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': None}

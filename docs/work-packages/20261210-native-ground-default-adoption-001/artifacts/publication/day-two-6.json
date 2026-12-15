@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240630/18/atmos/gfs.t18z.sfluxgrbf010.grib2",
+    "index_sha256": "3387c7ba55249c5cfedb44baaf2e89f958176174f0fef1d46184add9065d3341",
+    "line": "106:275708941:d=2024063018:VBDSF:surface:6-10 hour ave fcst:",
+    "span": [
+      275708941,
+      278939735
+    ],
+    "sha256": "d762de077a0fad40c05ee03aa6ae36344a47279cbe3f16297c12fc4a165bc9dc",
+    "point": 1230876,
+    "packingType": "grid_complex_spatial_differencing",
+    "binaryScaleFactor": 3,
+    "decimalScaleFactor": 3,
+    "referenceValue": 0.0,
+    "bitsPerValue": 17,
+    "dataDate": 20240630,
+    "dataTime": 1800,
+    "startStep": 6,
+    "endStep": 10,
+    "stepType": "avg",
+    "units": "W m**-2",
+    "discipline": 0,
+    "parameterCategory": 4,
+    "parameterNumber": 200,
+    "value": 9.664,
+    "field": "visible_beam_downwelling_w_m-2"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240630/18/atmos/gfs.t18z.sfluxgrbf012.grib2",
+    "index_sha256": "75952c32e332b9dfce2366a40025d9e2dae00e9a71461529f97a4bf706c64b7b",
+    "line": "106:280641606:d=2024063018:VBDSF:surface:6-12 hour ave fcst:",
+    "span": [
+      280641606,
+      284170645
+    ],
+    "sha256": "b04bea3dc08aa441f4ab86220d337b5fcae3f04da5f2014748a5c9f679820ddd",
+    "point": 1230876,
+    "packingType": "grid_complex_spatial_differencing",
+    "binaryScaleFactor": 3,
+    "decimalScaleFactor": 3,
+    "referenceValue": 0.0,
+    "bitsPerValue": 16,
+    "dataDate": 20240630,
+    "dataTime": 1800,
+    "startStep": 6,
+    "endStep": 12,
+    "stepType": "avg",
+    "units": "W m**-2",
+    "discipline": 0,
+    "parameterCategory": 4,
+    "parameterNumber": 200,
+    "value": 6.44,
+    "field": "visible_beam_downwelling_w_m-2"
+  },
+  {
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240630/18/atmos/gfs.t18z.sfluxgrbf011.grib2",
+    "index_sha256": "c1577fc649b161682ae6659df4628111ed32b732afdf95f4e9d54f44bbb20fa2",
+    "line": "106:278107165:d=2024063018:VBDSF:surface:6-11 hour ave fcst:",
+    "span": [
+      278107165,
+      281503271
+    ],
+    "sha256": "d8c235d86383b8a052fea961cdb2c7ee3a71b32e874ee94f590718d375cfbe61",
+    "point": 1230876,
+    "packingType": "grid_complex_spatial_differencing",
+    "binaryScaleFactor": 3,
+    "decimalScaleFactor": 3,
+    "referenceValue": 0.0,
+    "bitsPerValue": 17,
+    "dataDate": 20240630,
+    "dataTime": 1800,
+    "startStep": 6,
+    "endStep": 11,
+    "stepType": "avg",
+    "units": "W m**-2",
+    "discipline": 0,
+    "parameterCategory": 4,
+    "parameterNumber": 200,
+    "value": 7.736,
+    "field": "visible_beam_downwelling_w_m-2"
+  }
+]

@@ -144,11 +144,18 @@ impl HillslopeRuntimeSelectionResolution {
 
 #[derive(Debug, Clone)]
 pub struct HillslopeRunReport {
+    /// Empty only for the explicit native-daily result route, which cannot
+    /// manufacture a legacy PASS file.
     pub output_pass: PathBuf,
+    /// Empty only for the explicit native-daily result route, which cannot
+    /// manufacture a legacy LOSS file.
     pub output_loss: PathBuf,
     pub optional_outputs: Vec<PathBuf>,
     pub manifest_path: PathBuf,
     pub sidecar_warnings: Vec<String>,
+    /// Separate receipt-derived native result. Legacy reports leave this
+    /// absent and continue to use their existing output fields.
+    pub native_daily_result: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone)]

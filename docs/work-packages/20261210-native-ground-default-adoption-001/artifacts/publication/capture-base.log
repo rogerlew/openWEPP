@@ -1,0 +1,8 @@
+GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1
+CLIHILL-E-011 runtime surface failure for RME plant-free ProductionDirect: UnsupportedNativeGroundJoin { source: "native daily publication record" }
+[Inferior 1 (process 1552674) exited with code 01]
+/tmp/owp-rme/june-base.AUSNlsON/target/debug/openwepp-cli-hill: OK
+docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/../hydraulic/read_inventory.py: OK
+docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/observe_cli.sh: OK
+docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/history/check_packet.gdb: OK
+b1e22ca1a84936fcd17b7fe72c110700b044293875dedcdea79cb51fcfdc6783  /tmp/owp-rme/june-base.AUSNlsON/capture/inventory.json

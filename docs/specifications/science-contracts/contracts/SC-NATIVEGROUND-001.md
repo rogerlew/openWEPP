@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 25
+contract_version: 26
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1561,6 +1561,10 @@ INV-NATIVEGROUND-024 governs the sealed one-volume continuation below.
 INV-NATIVEGROUND-025 governs its next-clock collapse and exhaustive contact.
 INV-NATIVEGROUND-026 governs the isothermal two-volume remap below.
 
+INV-NATIVEGROUND-017 excludes native inventory from legacy callbacks.
+INV-NATIVEGROUND-027 governs the separate authenticated June daily result
+and its manifest commit boundary in revision 26.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1571,6 +1575,7 @@ INV-NATIVEGROUND-026 governs the isothermal two-volume remap below.
 | `NATIVEGROUND-CONTACT` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-021` | `hard-invariant-native-ground-runtime-v1` | Dry clock-start projection and exhaustive contact only. |
 | `NATIVEGROUND-EXHAUSTION` | `crates/openwepp-hillslope-orchestrator/src/native_ground.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-020` | `hard-invariant-native-ground-runtime-v1` | Localized snow-free receiver only. |
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
+| `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
 | `NATIVE-GROUND-HOURLY-V12` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#v12-clarification-under-the-existing-transport-authorization` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved crossing evidence and necessary final-pore consequence; implementation/default acceptance remains open. |
 | `NATIVE-GROUND-HOURLY-V11` | `transport_boundary_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved variable-mass boundary clarification; implementation/default acceptance remain open. |
 | `NATIVE-GROUND-HOURLY-V10` | `capacity_event_advice`; `20261210-native-ground-default-adoption-001` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-008, INV-NATIVEGROUND-011` | same v9 QA + correctness reviewers accepted | Approved event-resolved capacity representation; no dependent code/default authorization. |
@@ -1589,6 +1594,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | Date UTC | Version | Author | Change |
 |---|---|---|---|
 | `2026-12-13` | `17` | `Codex` | Added the guarded plant-free RME June diagnostic without public activation. |
+| `2026-12-14` | `26` | `Codex` | Added the sealed, receipt-derived RME result with an untrusted audit boundary and no legacy publication. |
 | `2026-12-11` | `16` | `Codex` | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
 | `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
 
@@ -2936,9 +2942,10 @@ consumes lane-owned `Ws` through the established plant-growth chronology.
 Existing publication dispatch selects a closed native/legacy record before the
 legacy row constructor and ET-shadow/frost closure. A native record contains
 only the validated structured audit and is rejected before legacy callbacks
-while public qualification is held: no fabricated legacy evaporation/water-
+outside the revision-26 RME singleton: no fabricated legacy evaporation/water-
 balance fields. Legacy records retain their path unchanged. This does not amend
-five-minute WAT5, activate draft WATBAL/C3, restart, or normal input authority.
+five-minute WAT5, activate draft WATBAL/C3, restart, routing, or normal input
+authority.
 
 **Thaw/freeze discriminator.** With no external hydraulic addition, thawing
 `dm>=0` changes liquid by `+dm/1000 m` and the cap by `+dm/917 m`; therefore
@@ -2958,7 +2965,7 @@ thermal no-heave typed failure and is not cap-repair permission.
 | `INV-NATIVEGROUND-014` | Ice-volume pore cap cascades lower-to-upper sequentially, then top saturation after drainage/lateral; it neither changes WB14 nor source frozen impedance. | physical pore invariant `[INFERENCE][Static]`; source order `[DIRECT][Static]` | typed nonfinite, cap, no-heave, or directed-edge closure failure |
 | `INV-NATIVEGROUND-015` | One immutable hourly plan seals gross hydraulic/root edges before caloric admission; rejection restores state, cursor and outputs. | v9--v12 transaction authority `[DIRECT][Static]` | typed stale/conflicting custody, grid, caloric-plan or rollback failure |
 | `INV-NATIVEGROUND-016` | Native Direct daily inventory is receipt-derived, preserves separate phase/direction, gross paired/internal/external credits, gross melt/freeze, supplied `M/H`, and accepted-step integrated energy; it independently closes before atomic lane commit, retains qualified prior `R0/FC0/UL0` unchanged, and carries sealed `Ws` to the lane stress surface. | v13 receipts/transport and `REF-NG-005` `[DIRECT][Static]` | typed inventory/closure/identity/stress failure; no lane/cursor mutation |
-| `INV-NATIVEGROUND-017` | Typed native publication dispatch occurs before legacy row/ET-shadow closure; native audit is private/read-only and cannot fabricate legacy fields or reach legacy callbacks while guarded. | v13 exclusive writer authority `[DIRECT][Static]` | typed native-publication rejection; no legacy coexecution |
+| `INV-NATIVEGROUND-017` | Typed native publication dispatch occurs before legacy row/ET-shadow closure. The general native audit is private/read-only and cannot fabricate legacy fields or reach legacy callbacks. Revision 26 admits one separately typed RME result projection. | v13 exclusive writer authority and revision 26 `[DIRECT][Static]` | typed rejection outside the revision-26 singleton; no legacy coexecution |
 | `INV-NATIVEGROUND-018` | Except under INV-NATIVEGROUND-019, before the immutable hourly PMET/WB14 packet is consumed, native Direct executes the selected shared plant biological result after callback assembly using sealed prior biological state and `Ws`; its post-growth root depth and LAI must exactly agree with the immutable packet witness. The packet supplies native PMET demand only and is not rewritten from a preview. Native no-transfer material admission is limited to authenticated actual decomposition prestate/result/day/management provenance with explicit zero applicable incoming tissues, no event/pending-litter mutation, unchanged native litter geometry/dry capacity, and existing operator diagnostics proving exact unrounded zero gross transfer; rounded unchanged pools/factors, absent external-litter status, and net biomass are insufficient, and a positive occupied-pool source factor is rejected. Commit carries biological state, sealed `Ws`, native owner, cursor and hour-24 final state together; any late hourly or commit failure restores its candidate while preserving earlier committed lanes. | INV-PLANT-004,007,017,042,043; v13 receipt custody `[DIRECT][Static]` | typed provenance/witness/gross-transfer/identity failure; no hourly work or partial lane commit |
 | `INV-NATIVEGROUND-019` | Only for the authenticated one-lane, first and sole June day under INV-PLANT-044 and INV-NATIVEPARAM-010, the empty biological identity replaces shared growth and no-transfer proof. Require closed assembly from immutable sources, no unrelated overrides, unchanged dry material and the actual positive PT potential Eu. Root depth and LAI are zero, so Etp=Eu·min(LAI/3,1)=0, all uptake and actual Ep=0, the no-crop availability factor=1 and Ws=1. Keep the separate neutral hydraulic coca=1. Retain normal hourly PT/WB14 and thermal custody. Preserve INV-016/017, all material ledgers and rejection rollback. No continuation. | INV-PLANT-044, INV-NATIVEGROUND-013 [INFERENCE][Static] | reject conflict or unbound record before hourly consumption, retain publication guard |
 | `OBL-NATIVEGROUND-P-001` | Actual boundary implementation must retain forcing/parameter/crop/root/residue snapshots, demand branch/coefficient row, receipts, grid identity, independent mass/root-H reconstruction, and no-duplicate-writer proof. | unit/BEI governance `[INFERENCE][Static]` | runtime/default HOLD until vectors, A0/A1/A3 applicability and implementation evidence exist; not a precondition to static authority adoption |
@@ -3708,3 +3715,54 @@ to closure, numerical or time thresholds, C3, activation or publication.
 | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
 |---|---|---|---|
 | `INV-NATIVEGROUND-026` | Conserve a dry two-volume melting plateau through strict lower-volume remap, clock carry and exhaustive contact. | INV-NATIVEGROUND-024/025 and INV-SNOWENERGY-020/021/026 [INFERENCE][Static] | Reject cold, mismatched, unsupported or nonconservative starts and stages atomically. Check both one-sided balances and independent transition timing. |
+
+## Revision 26. Authenticated RME native daily result
+
+2026-12-14 [INFERENCE][Static]. The closed one-lane, one-day RME job under
+INV-NATIVEGROUND-019 may mint one sealed `NativeDailyResultV1` after its native
+inventory has passed the existing independent closure and the lane commit has
+succeeded. The orchestrator may compute an explicitly untrusted daily audit,
+which carries no authentication or publication claim and cannot reach a writer.
+Only the runner-private closed RME job may validate that audit and mint the
+sealed result. The result contains its run/lane/calendar identity, immutable source
+binding, receipt count, initial and final total water and enthalpy, signed rain,
+vapor and floor-drain daily operands, signed radiative and sensible daily energy,
+and sealed `Ep` and `Ws`. Values come only from the validated inventory and
+committed native state. It is not a legacy row projection. Native audit capture
+admits ProductionDirect only, rejects lane-active routing, and cannot relax
+existing native guards.
+
+The RME runner and supervised worker may stage the one result file, validate its
+identity and finite values, then publish new regular files only through atomic
+create-if-absent hard links. The manifest is the sole commit marker. A result
+is not successful or visible to a reader until the manifest and its linked
+digest verify. A write, validation, link or digest error publishes no result
+and never replaces a prior target. The private candidate frame is discarded on
+any native execution error, so no owner, cursor or daily result survives. The
+result cannot call legacy ET, erosion,
+WAT, WAT5, PASS, HBP, routing, restart, or any downstream legacy callback.
+The general `DirectPublicationDayRow` path continues to reject native records.
+
+| JSON member | Units | Sign or domain |
+|---|---|---|
+| `schema` | text | exactly `openwepp-native-daily-result-v1` |
+| `run_id`, `hillslope_id`, `lane_id`, `lane_index`, `day_index`, `calendar`, `source_id` | declared identity | exact committed native RME identity. A watershed worker job identifier is external provenance and cannot replace `hillslope_id`. |
+| `receipt_count` | count | exactly 24 |
+| `initial_total_water_kg_m2`, `final_total_water_kg_m2` | `kg m^-2` | finite and nonnegative |
+| `initial_enthalpy_j_m2`, `final_enthalpy_j_m2` | `J m^-2` | finite, native enthalpy sign convention |
+| `rain_mass_in_kg_m2`, `floor_drain_mass_out_kg_m2`, `vapor_liquid_mass_in_kg_m2`, `vapor_liquid_mass_out_kg_m2`, `vapor_ice_mass_in_kg_m2`, `vapor_ice_mass_out_kg_m2` | `kg m^-2` | finite and nonnegative. The closed bare RME case asserts all vapor terms are zero. |
+| `rain_energy_in_j_m2`, `floor_drain_energy_out_j_m2`, `vapor_energy_in_j_m2`, `vapor_energy_out_j_m2`, `q_sw_j_m2`, `q_lw_j_m2` | `J m^-2` | energy into the native column is positive. Outgoing drain and vapor values are nonnegative magnitudes. |
+| `sensible_energy_out_j_m2` | `J m^-2` | finite nonnegative outgoing magnitude. The daily balance uses `q_sw + q_lw - sensible_energy_out + rain_energy_in`. |
+| `sealed_ep_m`, `sealed_ws` | `m`, dimensionless | finite, `sealed_ws` in `[0,1]` |
+
+The companion manifest has schema `openwepp-rme-native-result-manifest-v1`, the
+native result path and SHA-256, the Direct identity above, and the external
+worker job identifier where one exists. The worker supplies that identifier in
+its launch environment and the ordinary CLI records null. Result and manifest are staged as new
+regular files only. Existing files, symlinks and nonregular targets reject
+before a write. On either write, digest, validation or link failure, remove
+only newly created staging files and any result link created by that attempt.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-027` | The RME native result is receipt-derived, committed before publication, identifiable, finite and written atomically through both admitted runners. | revision 26 `[INFERENCE][Static]` | typed native inventory, result, file or sink failure; no legacy callback or published result |

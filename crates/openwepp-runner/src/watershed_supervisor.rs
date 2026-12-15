@@ -311,7 +311,6 @@ impl HillslopeJob {
                 self.output_root.display()
             )
         })?;
-        self.remove_stale_outputs()?;
         let payload = fs::read_to_string(&self.source_run_file_path).map_err(|error| {
             format!(
                 "CLIWAT-E-044 failed reading hillslope source runfile {}: {error}",
@@ -334,6 +333,7 @@ impl HillslopeJob {
                 "generated hillslope runfile",
             );
         }
+        self.remove_stale_outputs()?;
         let mut document = payload.parse::<Value>().map_err(|error| {
             format!(
                 "CLIWAT-E-044 invalid TOML in hillslope source runfile {}: {error}",
@@ -407,6 +407,10 @@ impl HillslopeJob {
         let started = Instant::now();
         let status = Command::new(hillslope_binary)
             .args(&argv)
+            .env(
+                "OPENWEPP_RME_WORKER_HILLSLOPE_ID",
+                self.hillslope_id.to_string(),
+            )
             .stdout(Stdio::from(stdout_file))
             .stderr(Stdio::from(stderr_file))
             .status()

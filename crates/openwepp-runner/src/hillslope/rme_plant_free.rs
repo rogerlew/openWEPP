@@ -108,7 +108,53 @@ pub struct RmePlantFreeJob {
     pt_demand_m: f64,
     frame: DirectRunFrame,
     day: DirectPublicationDayInput,
-    metadata: DirectPublicationRunMetadata,
+}
+
+/// Sealed receipt-derived RME result. Only the authenticated closed job can
+/// mint it from an untrusted orchestrator audit.
+///
+/// ```compile_fail
+/// let _ = openwepp_runner::RmeNativeDailyResult { audit: unreachable!() };
+/// ```
+#[derive(Debug, Clone, PartialEq)]
+pub struct RmeNativeDailyResult {
+    audit: openwepp_hillslope_orchestrator::DirectNativeDailyAudit,
+}
+
+impl RmeNativeDailyResult {
+    fn seal(
+        audit: openwepp_hillslope_orchestrator::DirectNativeDailyAudit,
+    ) -> Result<Self, DirectRuntimeError> {
+        if audit.run_id != 20_240_630
+            || audit.hillslope_id != 1
+            || audit.lane_id != 1
+            || audit.lane_index != 0
+            || audit.day_index != 0
+            || audit.calendar.year != 2024
+            || audit.calendar.julian_day != 182
+            || audit.calendar.month != 6
+            || audit.calendar.day_of_month != 30
+            || audit.calendar.water_year != 2024
+            || audit.receipt_count != 24
+            || audit.source_id != "GFS-sflux-20240630T00Z-f000-diagnostic-only"
+            || audit.vapor_liquid_mass_in_kg_m2 != 0.0
+            || audit.vapor_liquid_mass_out_kg_m2 != 0.0
+            || audit.vapor_ice_mass_in_kg_m2 != 0.0
+            || audit.vapor_ice_mass_out_kg_m2 != 0.0
+            || audit.vapor_energy_in_j_m2 != 0.0
+            || audit.vapor_energy_out_j_m2 != 0.0
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "rme_plant_free.native_result_seal",
+            });
+        }
+        Ok(Self { audit })
+    }
+
+    #[must_use]
+    pub fn audit(&self) -> &openwepp_hillslope_orchestrator::DirectNativeDailyAudit {
+        &self.audit
+    }
 }
 
 impl RmePlantFreeJob {
@@ -124,30 +170,29 @@ impl RmePlantFreeJob {
         self.pt_demand_m
     }
 
-    /// Runs the immutable frame through `ProductionDirect` up to its publication guard.
+    /// Runs the immutable frame and returns its sole committed native daily result.
     ///
     /// # Errors
     ///
-    /// Returns the normal Direct error. The admitted job reaches the existing
-    /// unsupported-publication guard without committing its frame.
-    pub fn execute(&self) -> Result<(), DirectRuntimeError> {
+    /// Returns the normal Direct error without publishing a legacy row.
+    pub fn execute(&self) -> Result<RmeNativeDailyResult, DirectRuntimeError> {
         let mut frame = self.frame.clone();
         self.run(&mut frame)
     }
 
-    fn run(&self, frame: &mut DirectRunFrame) -> Result<(), DirectRuntimeError> {
+    fn run(&self, frame: &mut DirectRunFrame) -> Result<RmeNativeDailyResult, DirectRuntimeError> {
         DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
-            .run_publication_stream_with_interleaved_day_inputs(
-                frame,
-                self.metadata.clone(),
-                |_, _, _| Ok(self.day.clone()),
-                |_| {
-                    Err(DirectRuntimeError::DirectDomainViolation {
-                        field: "rme_plant_free.unexpected_publication",
-                    })
-                },
-            )
-            .map(|_| ())
+            .run_rme_native_daily_audit_capture_with_interleaved_day_inputs(frame, |_, _, _| {
+                Ok(self.day.clone())
+            })
+            .and_then(|execution| {
+                execution.audits.into_iter().next().ok_or(
+                    DirectRuntimeError::DirectDomainViolation {
+                        field: "rme_plant_free.native_result",
+                    },
+                )
+            })
+            .and_then(RmeNativeDailyResult::seal)
     }
 
     #[cfg(test)]
@@ -332,7 +377,7 @@ pub fn prepare_rme_june_plant_free_job(
     if !pt_demand_m.is_finite() || pt_demand_m <= 0.0 {
         return Err(RmePlantFreeError::Scenario("positive pt"));
     }
-    let (frame, day, metadata) = make_packet(&native, pt_demand_m)?;
+    let (frame, day, _) = make_packet(&native, pt_demand_m)?;
     if frame.identity.lane_count != 1 || frame.identity.day_count != 1 || frame.lanes.len() != 1 {
         return Err(RmePlantFreeError::Scenario("unit plant-free topology"));
     }
@@ -340,7 +385,6 @@ pub fn prepare_rme_june_plant_free_job(
         pt_demand_m,
         frame,
         day,
-        metadata,
     })
 }
 
@@ -471,8 +515,9 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::float_cmp)] // Closed receipt values are exact contract controls.
     #[allow(clippy::too_many_lines)]
-    fn rme_plant_free_reaches_guard() {
+    fn rme_plant_free_captures_only_native_result() {
         let (analysis, forcing, management, extrema) = inputs();
         let mut bad_analysis = analysis.clone();
         bad_analysis[0] ^= 1;
@@ -553,15 +598,28 @@ mod tests {
                 .to_bits()
         );
         let mut trial = frame.clone();
-        let before = trial.clone();
-        let result = job.run(&mut trial);
-        println!("Direct plant-free result {result:?}");
+        let result = job.run(&mut trial).expect("native daily result");
+        let audit = result.audit();
+        assert_eq!(audit.run_id, 20_240_630);
+        assert_eq!(audit.hillslope_id, 1);
+        assert_eq!(audit.receipt_count, 24);
+        assert!(audit.initial_total_water_kg_m2 > 0.0);
+        assert!(audit.final_total_water_kg_m2 > 0.0);
+        assert_eq!(audit.vapor_liquid_mass_in_kg_m2, 0.0);
+        assert_eq!(audit.vapor_liquid_mass_out_kg_m2, 0.0);
+        assert_eq!(audit.vapor_ice_mass_in_kg_m2, 0.0);
+        assert_eq!(audit.vapor_ice_mass_out_kg_m2, 0.0);
+        assert_eq!(audit.sealed_ws, 1.0);
+
+        let mut forged = frame.clone();
+        forged.identity.hillslope_id = 2;
+        let before = forged.clone();
         assert!(matches!(
-            result,
+            job.run(&mut forged),
             Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
-                source: "native daily publication record"
+                source: "native daily result topology"
             })
         ));
-        assert_eq!(trial, before);
+        assert_eq!(forged, before);
     }
 }

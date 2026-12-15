@@ -1,0 +1,7768 @@
+{
+ "daily": {
+  "floor_drain_energy_out": 0.0,
+  "floor_drain_mass_out": 0.0,
+  "gross_freeze": 0.0,
+  "gross_melt": 0.0,
+  "ice_energy_in": 0.0,
+  "ice_energy_out": 0.0,
+  "internal_owner_debits": 9149828.468656015,
+  "internal_receiver_credits": -9149828.468656015,
+  "liquid_energy_in": 0.0,
+  "liquid_energy_out": 0.0,
+  "plant_export_energy_credit": -0.0,
+  "plant_export_energy_debit": 0.0,
+  "plant_export_mass_credit": -0.0,
+  "plant_export_mass_debit": 0.0,
+  "q_lw": -8133546.564611601,
+  "q_sw": 22790156.544,
+  "rain_energy_in": 36446.30208244203,
+  "rain_mass_in": 0.09676800000000002,
+  "sensible": 14614428.918126222,
+  "top_litter_debit": 61546.96066962325,
+  "top_soil_credit": -61546.96066962325,
+  "vapor_energy_in": 0.0,
+  "vapor_energy_out": 0.0,
+  "vapor_ice_mass_in": 0.0,
+  "vapor_ice_mass_out": 0.0,
+  "vapor_liquid_mass_in": 0.0,
+  "vapor_liquid_mass_out": 0.0,
+  "wb14_ingress_energy": 0.0,
+  "wb14_ingress_mass": 0.0,
+  "wb14_retention_energy": 0.0,
+  "wb14_retention_mass": 0.0,
+  "wb14_runoff_energy": 0.0,
+  "wb14_runoff_mass": 0.0
+ },
+ "ep": 0.0,
+ "final": [
+  {
+   "enthalpy": 105093.78767499472,
+   "ice": 0.0,
+   "liquid": 0.09676800000000005,
+   "temperature": 297.3539594931287,
+   "total_water": 0.09676800000000005
+  },
+  {
+   "enthalpy": 7188074.897879842,
+   "temperature": 292.4562405585881,
+   "total_water": 14.771471244819153
+  },
+  {
+   "enthalpy": 7541190.402114931,
+   "temperature": 291.867308833003,
+   "total_water": 15.99855055291679
+  },
+  {
+   "enthalpy": 14825055.475851223,
+   "temperature": 290.985711060741,
+   "total_water": 31.645661352127934
+  },
+  {
+   "enthalpy": 14160794.827729275,
+   "temperature": 290.06873844666063,
+   "total_water": 30.280453775735015
+  },
+  {
+   "enthalpy": 29083108.62387317,
+   "temperature": 288.88170759033085,
+   "total_water": 63.92206372980854
+  },
+  {
+   "enthalpy": 25486275.20158755,
+   "temperature": 287.4561641205893,
+   "total_water": 55.393488127895985
+  },
+  {
+   "enthalpy": 24676217.642930947,
+   "temperature": 286.36074248368186,
+   "total_water": 54.437615640797276
+  },
+  {
+   "enthalpy": 15232417.76770061,
+   "temperature": 285.55919114903236,
+   "total_water": 30.91843826417368
+  },
+  {
+   "enthalpy": 17121470.748280987,
+   "temperature": 284.9428608106693,
+   "total_water": 35.380993491330344
+  },
+  {
+   "enthalpy": 18032023.36804155,
+   "temperature": 284.52978059966745,
+   "total_water": 36.213044096422365
+  }
+ ],
+ "hours": [
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82034.73125000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.014979270243827
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 298.90000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 369.2,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.005375398786315919,
+    "sw_diffuse_nir_w_m2": 163.808,
+    "sw_diffuse_vis_w_m2": 175.0,
+    "sw_direct_nir_w_m2": 26.752,
+    "sw_direct_vis_w_m2": 22.184
+   },
+   "hour_index": 0.0,
+   "internal_owner_debits": [
+    119282.96965729145,
+    415757.45309623046,
+    43647.45507966439,
+    50734.995736182645,
+    42934.603544816826,
+    2676.992781618712,
+    41231.11239276288,
+    80685.31152337622,
+    3242.2323305337395
+   ],
+   "internal_receiver_credits": [
+    -119282.96965729145,
+    -415757.45309623046,
+    -43647.45507966439,
+    -50734.995736182645,
+    -42934.603544816826,
+    -2676.992781618712,
+    -41231.11239276288,
+    -80685.31152337622,
+    -3242.2323305337395
+   ],
+   "interval": 1,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 76372.3171994322,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 302.5228384290728,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7875451.170158661,
+     "temperature": 298.3273995556228,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 8084632.535259742,
+     "temperature": 296.48229659050435,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14913426.333302941,
+     "temperature": 291.35500203314285,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14089230.102062581,
+     "temperature": 289.77045940100555,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28794153.335449476,
+     "temperature": 288.2958162269358,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25185559.004394297,
+     "temperature": 286.84219371558754,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24834586.12116191,
+     "temperature": 286.6818321197848,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15269906.25135314,
+     "temperature": 285.6537822893354,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16656444.910083214,
+     "temperature": 283.91172088949673,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17622229.321011327,
+     "temperature": 283.7461995817855,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 88013.385,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 307.0,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7954197.050899179,
+     "temperature": 299.0,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 8381107.018698689,
+     "temperature": 299.0,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14541316.33528637,
+     "temperature": 289.8,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14096317.642719103,
+     "temperature": 289.8,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28786352.943258125,
+     "temperature": 288.28,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25145301.393631123,
+     "temperature": 286.76,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24873140.240773056,
+     "temperature": 286.76,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15309360.45048375,
+     "temperature": 285.75333333333333,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16579001.830890369,
+     "temperature": 283.74,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17618987.088680785,
+     "temperature": 283.74,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -366893.9085304185,
+   "q_sw": 1201409.2799999998,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 805619.350353378,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 0.0,
+   "steps": 94,
+   "thermal": [
+    {
+     "enthalpy": 76372.3171994322,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 302.5228384290728,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7875451.170158661,
+     "temperature": 298.3273995556228,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 8084632.535259742,
+     "temperature": 296.48229659050435,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14913426.333302941,
+     "temperature": 291.35500203314285,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14089230.102062581,
+     "temperature": 289.77045940100555,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28794153.335449476,
+     "temperature": 288.2958162269358,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25185559.004394297,
+     "temperature": 286.84219371558754,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24834586.12116191,
+     "temperature": 286.6818321197848,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15269906.25135314,
+     "temperature": 285.6537822893354,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16656444.910083214,
+     "temperature": 283.91172088949673,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17622229.321011327,
+     "temperature": 283.7461995817855,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 40537.088916771,
+   "top_soil_credit": -40537.088916771,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82054.19375,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.0348640826238005
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 297.8,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 327.4,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.0053987350686645515,
+    "sw_diffuse_nir_w_m2": 27.024,
+    "sw_diffuse_vis_w_m2": 55.016,
+    "sw_direct_nir_w_m2": 118.192,
+    "sw_direct_vis_w_m2": 81.416
+   },
+   "hour_index": 1.0,
+   "internal_owner_debits": [
+    158375.62478684646,
+    259948.89780804378,
+    91983.49070886493,
+    52965.44184055953,
+    41288.43419803165,
+    7754.382512591406,
+    41717.77225733479,
+    70330.82586003684,
+    8777.535368188483
+   ],
+   "internal_receiver_credits": [
+    -158375.62478684646,
+    -259948.89780804378,
+    -91983.49070886493,
+    -52965.44184055953,
+    -41288.43419803165,
+    -7754.382512591406,
+    -41717.77225733479,
+    -70330.82586003684,
+    -8777.535368188483
+   ],
+   "interval": 2,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 68786.88546662773,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 299.6054768918994,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7737693.341229121,
+     "temperature": 297.15075417324687,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7983059.262238543,
+     "temperature": 295.61972193371514,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15081391.740402125,
+     "temperature": 292.0569088642656,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14128248.150930885,
+     "temperature": 289.9330851397524,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28805830.34309202,
+     "temperature": 288.31949275476603,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25219093.05607973,
+     "temperature": 286.91065998207677,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24800622.731417157,
+     "temperature": 286.6129718732523,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15241293.197750436,
+     "temperature": 285.5815856810938,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16717998.200575061,
+     "temperature": 284.04820804761175,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17631006.85637952,
+     "temperature": 283.7629834031908,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 76372.3171994322,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 302.5228384290728,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7875451.170158661,
+     "temperature": 298.3273995556228,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 8084632.535259742,
+     "temperature": 296.48229659050435,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14913426.333302941,
+     "temperature": 291.35500203314285,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14089230.102062581,
+     "temperature": 289.77045940100555,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28794153.335449476,
+     "temperature": 288.2958162269358,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25185559.004394297,
+     "temperature": 286.84219371558754,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24834586.12116191,
+     "temperature": 286.6818321197848,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15269906.25135314,
+     "temperature": 285.6537822893354,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16656444.910083214,
+     "temperature": 283.91172088949673,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17622229.321011327,
+     "temperature": 283.7461995817855,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -448640.8185012413,
+   "q_sw": 870717.3119999996,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 409044.1293742561,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 3600.0,
+   "steps": 106,
+   "thermal": [
+    {
+     "enthalpy": 68786.88546662773,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 299.6054768918994,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7737693.341229121,
+     "temperature": 297.15075417324687,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7983059.262238543,
+     "temperature": 295.61972193371514,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15081391.740402125,
+     "temperature": 292.0569088642656,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14128248.150930885,
+     "temperature": 289.9330851397524,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28805830.34309202,
+     "temperature": 288.31949275476603,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25219093.05607973,
+     "temperature": 286.91065998207677,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24800622.731417157,
+     "temperature": 286.6129718732523,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15241293.197750436,
+     "temperature": 285.5815856810938,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16717998.200575061,
+     "temperature": 284.04820804761175,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17631006.85637952,
+     "temperature": 283.7629834031908,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 20617.795857306955,
+   "top_soil_credit": -20617.795857306955,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82050.59375,
+    "vis_albedo": 0.1,
+    "wind_m_s": 2.1305398376937243
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 294.90000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 321.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006025227691345216,
+    "sw_diffuse_nir_w_m2": 28.528,
+    "sw_diffuse_vis_w_m2": 36.576,
+    "sw_direct_nir_w_m2": 24.808,
+    "sw_direct_vis_w_m2": 10.832
+   },
+   "hour_index": 2.0,
+   "internal_owner_debits": [
+    114682.6749613422,
+    186748.20299537404,
+    107183.01555068273,
+    58472.94714106482,
+    40334.719122326635,
+    12078.655586693982,
+    41619.2496228339,
+    62366.231337676356,
+    12740.786163447126
+   ],
+   "internal_receiver_credits": [
+    -114682.6749613422,
+    -186748.20299537404,
+    -107183.01555068273,
+    -58472.94714106482,
+    -40334.719122326635,
+    -12078.655586693982,
+    -41619.2496228339,
+    -62366.231337676356,
+    -12740.786163447126
+   ],
+   "interval": 3,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 55972.516674461905,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 294.67706306467517,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7603908.6654925095,
+     "temperature": 296.00804510065643,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7910993.734204517,
+     "temperature": 295.0077312371339,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15160956.92784681,
+     "temperature": 292.38940202194306,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14176958.219340501,
+     "temperature": 290.13610684609813,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28823968.57111075,
+     "temperature": 288.35627017871093,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25247349.119615354,
+     "temperature": 286.96835021271494,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24771082.137381036,
+     "temperature": 286.5530787764992,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15220546.216035577,
+     "temperature": 285.52923678705895,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16767623.645749297,
+     "temperature": 284.1582466162716,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17643747.64254297,
+     "temperature": 283.78734549010477,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 68786.88546662773,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 299.6054768918994,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7737693.341229121,
+     "temperature": 297.15075417324687,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7983059.262238543,
+     "temperature": 295.61972193371514,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15081391.740402125,
+     "temperature": 292.0569088642656,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14128248.150930885,
+     "temperature": 289.9330851397524,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28805830.34309202,
+     "temperature": 288.31949275476603,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25219093.05607973,
+     "temperature": 286.91065998207677,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24800622.731417157,
+     "temperature": 286.6129718732523,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15241293.197750436,
+     "temperature": 285.5815856810938,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16717998.200575061,
+     "temperature": 284.04820804761175,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17631006.85637952,
+     "temperature": 283.7629834031908,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -367946.17264534405,
+   "q_sw": 311049.79199999996,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -24980.011077908017,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 7200.0,
+   "steps": 220,
+   "thermal": [
+    {
+     "enthalpy": 55972.516674461905,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 294.67706306467517,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7603908.6654925095,
+     "temperature": 296.00804510065643,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7910993.734204517,
+     "temperature": 295.0077312371339,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15160956.92784681,
+     "temperature": 292.38940202194306,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14176958.219340501,
+     "temperature": 290.13610684609813,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28823968.57111075,
+     "temperature": 288.35627017871093,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25247349.119615354,
+     "temperature": 286.96835021271494,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24771082.137381036,
+     "temperature": 286.5530787764992,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15220546.216035577,
+     "temperature": 285.52923678705895,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16767623.645749297,
+     "temperature": 284.1582466162716,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17643747.64254297,
+     "temperature": 283.78734549010477,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -19102.000775270295,
+   "top_soil_credit": 19102.000775270295,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82079.659375,
+    "vis_albedo": 0.1,
+    "wind_m_s": 1.8817013578142523
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 292.5,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 314.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.005553781379394532,
+    "sw_diffuse_nir_w_m2": 2.688,
+    "sw_diffuse_vis_w_m2": 2.592,
+    "sw_direct_nir_w_m2": 0.072,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 3.0,
+   "internal_owner_debits": [
+    70448.53213295677,
+    137813.80432968264,
+    108383.8151100915,
+    63785.569564716505,
+    40019.579343824844,
+    15759.32495825885,
+    41183.37350344992,
+    56178.8290787394,
+    15539.20478589668
+   ],
+   "internal_receiver_credits": [
+    -70448.53213295677,
+    -137813.80432968264,
+    -108383.8151100915,
+    -63785.569564716505,
+    -40019.579343824844,
+    -15759.32495825885,
+    -41183.37350344992,
+    -56178.8290787394,
+    -15539.20478589668
+   ],
+   "interval": 4,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 46422.281485877465,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 291.0040369546854,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7486290.059378142,
+     "temperature": 295.003416972866,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7843628.462007791,
+     "temperature": 294.4356557805079,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15190386.917066399,
+     "temperature": 292.5123863365698,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14221556.464885876,
+     "temperature": 290.32199063165365,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28847734.561331604,
+     "temperature": 288.40445856276466,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25271609.374000914,
+     "temperature": 287.0178822244575,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24745658.088835817,
+     "temperature": 286.5015319119537,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15205550.760460278,
+     "temperature": 285.49140017421064,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16808263.270042136,
+     "temperature": 284.24836018749204,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17659286.847328883,
+     "temperature": 283.8170585276451,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 55972.516674461905,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 294.67706306467517,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7603908.6654925095,
+     "temperature": 296.00804510065643,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7910993.734204517,
+     "temperature": 295.0077312371339,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15160956.92784681,
+     "temperature": 292.38940202194306,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14176958.219340501,
+     "temperature": 290.13610684609813,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28823968.57111075,
+     "temperature": 288.35627017871093,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25247349.119615354,
+     "temperature": 286.96835021271494,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24771082.137381036,
+     "temperature": 286.5530787764992,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15220546.216035577,
+     "temperature": 285.52923678705895,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16767623.645749297,
+     "temperature": 284.1582466162716,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17643747.64254297,
+     "temperature": 283.78734549010477,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -319397.31665377825,
+   "q_sw": 16545.6,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -246131.40748377482,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 10800.0,
+   "steps": 196,
+   "thermal": [
+    {
+     "enthalpy": 46422.281485877465,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 291.0040369546854,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7486290.059378142,
+     "temperature": 295.003416972866,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7843628.462007791,
+     "temperature": 294.4356557805079,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15190386.917066399,
+     "temperature": 292.5123863365698,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14221556.464885876,
+     "temperature": 290.32199063165365,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28847734.561331604,
+     "temperature": 288.40445856276466,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25271609.374000914,
+     "temperature": 287.0178822244575,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24745658.088835817,
+     "temperature": 286.5015319119537,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15205550.760460278,
+     "temperature": 285.49140017421064,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16808263.270042136,
+     "temperature": 284.24836018749204,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17659286.847328883,
+     "temperature": 283.8170585276451,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -47170.07398141894,
+   "top_soil_credit": 47170.07398141894,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82108.046875,
+    "vis_albedo": 0.1,
+    "wind_m_s": 2.7761844319137015
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 291.90000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 310.7,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.005604556364135743,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 4.0,
+   "internal_owner_debits": [
+    41737.067503699654,
+    101338.87076393062,
+    102911.90509592838,
+    67771.0762178474,
+    40187.748792394144,
+    18948.098440803293,
+    40559.7910349114,
+    51249.350159224035,
+    17502.113217241218
+   ],
+   "internal_receiver_credits": [
+    -41737.067503699654,
+    -101338.87076393062,
+    -102911.90509592838,
+    -67771.0762178474,
+    -40187.748792394144,
+    -18948.098440803293,
+    -40559.7910349114,
+    -51249.350159224035,
+    -17502.113217241218
+   ],
+   "interval": 5,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 45304.21752189431,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 290.574028891925,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7401413.697399031,
+     "temperature": 294.2784536065613,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7784026.658747562,
+     "temperature": 293.9295088044182,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15188813.8827344,
+     "temperature": 292.50581281906824,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14256697.293763962,
+     "temperature": 290.4684562654367,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28875317.88875706,
+     "temperature": 288.46038705398706,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25292849.024352502,
+     "temperature": 287.0612470875749,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24724046.396241717,
+     "temperature": 286.4577145400365,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15194861.201335963,
+     "temperature": 285.46442822206984,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16842010.506984103,
+     "temperature": 284.3231907030931,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17676788.960546132,
+     "temperature": 283.8505249085973,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 46422.281485877465,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 291.0040369546854,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7486290.059378142,
+     "temperature": 295.003416972866,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7843628.462007791,
+     "temperature": 294.4356557805079,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15190386.917066399,
+     "temperature": 292.5123863365698,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14221556.464885876,
+     "temperature": 290.32199063165365,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28847734.561331604,
+     "temperature": 288.40445856276466,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25271609.374000914,
+     "temperature": 287.0178822244575,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24745658.088835817,
+     "temperature": 286.5015319119537,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15205550.760460278,
+     "temperature": 285.49140017421064,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16808263.270042136,
+     "temperature": 284.24836018749204,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17659286.847328883,
+     "temperature": 283.8170585276451,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -323656.0027818401,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -279398.64434244897,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 14400.0,
+   "steps": 60,
+   "thermal": [
+    {
+     "enthalpy": 45304.21752189431,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 290.574028891925,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7401413.697399031,
+     "temperature": 294.2784536065613,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7784026.658747562,
+     "temperature": 293.9295088044182,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15188813.8827344,
+     "temperature": 292.50581281906824,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14256697.293763962,
+     "temperature": 290.4684562654367,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28875317.88875706,
+     "temperature": 288.46038705398706,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25292849.024352502,
+     "temperature": 287.0612470875749,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24724046.396241717,
+     "temperature": 286.4577145400365,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15194861.201335963,
+     "temperature": 285.46442822206984,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16842010.506984103,
+     "temperature": 284.3231907030931,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17676788.960546132,
+     "temperature": 283.8505249085973,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -43139.294475407965,
+   "top_soil_credit": 43139.294475407965,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82146.534375,
+    "vis_albedo": 0.1,
+    "wind_m_s": 2.7266096163550806
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 291.3,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 305.9,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.0054870481262207045,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 5.0,
+   "internal_owner_debits": [
+    24932.413808371944,
+    75646.61269960835,
+    94646.23272756921,
+    70088.19743429056,
+    40678.44601762146,
+    21706.834881235434,
+    39850.60354323625,
+    47302.1854351509,
+    18824.766815959705
+   ],
+   "internal_receiver_credits": [
+    -24932.413808371944,
+    -75646.61269960835,
+    -94646.23272756921,
+    -70088.19743429056,
+    -40678.44601762146,
+    -21706.834881235434,
+    -39850.60354323625,
+    -47302.1854351509,
+    -18824.766815959705
+   ],
+   "interval": 6,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 43669.359320511554,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 289.94526145937135,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7333554.997618254,
+     "temperature": 293.6988449819805,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7733312.459856329,
+     "temperature": 293.49883662657265,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15169814.262706438,
+     "temperature": 292.42641573774847,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14281255.329057235,
+     "temperature": 290.5708132193997,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28904727.64017373,
+     "temperature": 288.5200188380206,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25311820.63548889,
+     "temperature": 287.09998130901573,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24705902.62757973,
+     "temperature": 286.4209283301651,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15187409.619444046,
+     "temperature": 285.44562635121395,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16870487.92560329,
+     "temperature": 284.38633601842434,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17695613.72736209,
+     "temperature": 283.88652038010287,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 45304.21752189431,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 290.574028891925,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7401413.697399031,
+     "temperature": 294.2784536065613,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7784026.658747562,
+     "temperature": 293.9295088044182,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15188813.8827344,
+     "temperature": 292.50581281906824,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14256697.293763962,
+     "temperature": 290.4684562654367,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28875317.88875706,
+     "temperature": 288.46038705398706,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25292849.024352502,
+     "temperature": 287.0612470875749,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24724046.396241717,
+     "temperature": 286.4577145400365,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15194861.201335963,
+     "temperature": 285.46442822206984,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16842010.506984103,
+     "temperature": 284.3231907030931,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17676788.960546132,
+     "temperature": 283.8505249085973,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -328174.8513985115,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -283613.7072247193,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 18000.0,
+   "steps": 70,
+   "thermal": [
+    {
+     "enthalpy": 43669.359320511554,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 289.94526145937135,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7333554.997618254,
+     "temperature": 293.6988449819805,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7733312.459856329,
+     "temperature": 293.49883662657265,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15169814.262706438,
+     "temperature": 292.42641573774847,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14281255.329057235,
+     "temperature": 290.5708132193997,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28904727.64017373,
+     "temperature": 288.5200188380206,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25311820.63548889,
+     "temperature": 287.09998130901573,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24705902.62757973,
+     "temperature": 286.4209283301651,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15187409.619444046,
+     "temperature": 285.44562635121395,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16870487.92560329,
+     "temperature": 284.38633601842434,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17695613.72736209,
+     "temperature": 283.88652038010287,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -42926.28597240957,
+   "top_soil_credit": 42926.28597240957,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82169.07500000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.469020034534249
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 291.1,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 305.9,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.00541013478881836,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 6.0,
+   "internal_owner_debits": [
+    14484.84168223576,
+    57495.486812207186,
+    85780.35764014564,
+    70866.2932802266,
+    41343.43195106424,
+    24100.453495538884,
+    39121.77664891432,
+    44107.57997626043,
+    19668.48034770051
+   ],
+   "internal_receiver_credits": [
+    -14484.84168223576,
+    -57495.486812207186,
+    -85780.35764014564,
+    -70866.2932802266,
+    -41343.43195106424,
+    -24100.453495538884,
+    -39121.77664891432,
+    -44107.57997626043,
+    -19668.48034770051
+   ],
+   "interval": 7,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 43552.08514788413,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 289.90015774311917,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7281016.827935191,
+     "temperature": 293.25009520683943,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7690301.814726359,
+     "temperature": 293.133584121088,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15141529.3918785,
+     "temperature": 292.30821673240314,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14296169.393417154,
+     "temperature": 290.6329744705283,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28934250.50150288,
+     "temperature": 288.57987996591277,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25329063.613944408,
+     "temperature": 287.13518619177427,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24690881.304426342,
+     "temperature": 286.39047283018823,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15182423.816116704,
+     "temperature": 285.43304614587856,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16894927.02523185,
+     "temperature": 284.44052683793274,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17715282.2077098,
+     "temperature": 283.9241291447073,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 43669.359320511554,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 289.94526145937135,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7333554.997618254,
+     "temperature": 293.6988449819805,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7733312.459856329,
+     "temperature": 293.49883662657265,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15169814.262706438,
+     "temperature": 292.42641573774847,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14281255.329057235,
+     "temperature": 290.5708132193997,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28904727.64017373,
+     "temperature": 288.5200188380206,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25311820.63548889,
+     "temperature": 287.09998130901573,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24705902.62757973,
+     "temperature": 286.4209283301651,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15187409.619444046,
+     "temperature": 285.44562635121395,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16870487.92560329,
+     "temperature": 284.38633601842434,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17695613.72736209,
+     "temperature": 283.88652038010287,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -327120.32448470686,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -288949.7223112528,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 21600.0,
+   "steps": 46,
+   "thermal": [
+    {
+     "enthalpy": 43552.08514788413,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 289.90015774311917,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7281016.827935191,
+     "temperature": 293.25009520683943,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7690301.814726359,
+     "temperature": 293.133584121088,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15141529.3918785,
+     "temperature": 292.30821673240314,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14296169.393417154,
+     "temperature": 290.6329744705283,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28934250.50150288,
+     "temperature": 288.57987996591277,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25329063.613944408,
+     "temperature": 287.13518619177427,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24690881.304426342,
+     "temperature": 286.39047283018823,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15182423.816116704,
+     "temperature": 285.43304614587856,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16894927.02523185,
+     "temperature": 284.44052683793274,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17715282.2077098,
+     "temperature": 283.9241291447073,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -38053.32800082657,
+   "top_soil_credit": 38053.32800082657,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82188.365625,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.8341883104511183
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 289.90000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 301.3,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.005544187805175782,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 7.0,
+   "internal_owner_debits": [
+    5576.792121479603,
+    44369.02852967959,
+    77332.49445989805,
+    70406.92233126427,
+    42067.59586505009,
+    26184.90514295259,
+    38412.768213036084,
+    41488.98707399621,
+    20157.087388649477
+   ],
+   "internal_receiver_credits": [
+    -5576.792121479603,
+    -44369.02852967959,
+    -77332.49445989805,
+    -70406.92233126427,
+    -42067.59586505009,
+    -26184.90514295259,
+    -38412.768213036084,
+    -41488.98707399621,
+    -20157.087388649477
+   ],
+   "interval": 8,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 40729.99462422502,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 288.8147800562382,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7230599.110832367,
+     "temperature": 292.8194570755626,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7651509.578318163,
+     "temperature": 292.8041549414366,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15108565.925948279,
+     "temperature": 292.17046645207165,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14303094.965545775,
+     "temperature": 290.6618399908793,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28962589.827969108,
+     "temperature": 288.63734133549553,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25344946.304666497,
+     "temperature": 287.1676137834576,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24678653.441356245,
+     "temperature": 286.3656810272527,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15179347.597255746,
+     "temperature": 285.4252842141724,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16916258.92491719,
+     "temperature": 284.4878278082299,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17735439.295098457,
+     "temperature": 283.9626721913133,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 43552.08514788413,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 289.90015774311917,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7281016.827935191,
+     "temperature": 293.25009520683943,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7690301.814726359,
+     "temperature": 293.133584121088,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15141529.3918785,
+     "temperature": 292.30821673240314,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14296169.393417154,
+     "temperature": 290.6329744705283,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28934250.50150288,
+     "temperature": 288.57987996591277,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25329063.613944408,
+     "temperature": 287.13518619177427,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24690881.304426342,
+     "temperature": 286.39047283018823,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15182423.816116704,
+     "temperature": 285.43304614587856,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16894927.02523185,
+     "temperature": 284.44052683793274,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17715282.2077098,
+     "temperature": 283.9241291447073,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -322566.5713658398,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -274903.55586083035,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 25200.0,
+   "steps": 116,
+   "thermal": [
+    {
+     "enthalpy": 40729.99462422502,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 288.8147800562382,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7230599.110832367,
+     "temperature": 292.8194570755626,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7651509.578318163,
+     "temperature": 292.8041549414366,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15108565.925948279,
+     "temperature": 292.17046645207165,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14303094.965545775,
+     "temperature": 290.6618399908793,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28962589.827969108,
+     "temperature": 288.63734133549553,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25344946.304666497,
+     "temperature": 287.1676137834576,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24678653.441356245,
+     "temperature": 286.3656810272527,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15179347.597255746,
+     "temperature": 285.4252842141724,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16916258.92491719,
+     "temperature": 284.4878278082299,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17735439.295098457,
+     "temperature": 283.9626721913133,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -44840.92498135036,
+   "top_soil_credit": 44840.92498135036,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82233.740625,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.873422259449646
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 288.5,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 296.7,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006055951230468751,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 8.0,
+   "internal_owner_debits": [
+    -4231.470171242353,
+    33473.93873076806,
+    69575.57198992501,
+    69028.96091569147,
+    42768.12057248502,
+    28001.828646491347,
+    37746.72206936694,
+    39318.17907072657,
+    20383.325691464375
+   ],
+   "internal_receiver_credits": [
+    4231.470171242353,
+    -33473.93873076806,
+    -69575.57198992501,
+    -69028.96091569147,
+    -42768.12057248502,
+    -28001.828646491347,
+    -37746.72206936694,
+    -39318.17907072657,
+    -20383.325691464375
+   ],
+   "interval": 9,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 37303.67241676416,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 287.4970145058898,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7180529.333901859,
+     "temperature": 292.3917908421465,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7613804.169416154,
+     "temperature": 292.4839552552853,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15072464.292689122,
+     "temperature": 292.019602155447,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14303641.576620009,
+     "temperature": 290.6641182449779,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28988850.66831229,
+     "temperature": 288.69058832618566,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25359712.596592505,
+     "temperature": 287.19776203060496,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24668908.54793337,
+     "temperature": 286.3459234068098,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15177776.140254386,
+     "temperature": 285.421319105552,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16935193.778296463,
+     "temperature": 284.52981361120504,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17755822.6207899,
+     "temperature": 284.00164783580806,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 40729.99462422502,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 288.8147800562382,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7230599.110832367,
+     "temperature": 292.8194570755626,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7651509.578318163,
+     "temperature": 292.8041549414366,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15108565.925948279,
+     "temperature": 292.17046645207165,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14303094.965545775,
+     "temperature": 290.6618399908793,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28962589.827969108,
+     "temperature": 288.63734133549553,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25344946.304666497,
+     "temperature": 287.1676137834576,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24678653.441356245,
+     "temperature": 286.3656810272527,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15179347.597255746,
+     "temperature": 285.4252842141724,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16916258.92491719,
+     "temperature": 284.4878278082299,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17735439.295098457,
+     "temperature": 283.9626721913133,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -313778.800986441,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -256051.2316772304,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 28800.0,
+   "steps": 134,
+   "thermal": [
+    {
+     "enthalpy": 37303.67241676416,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 287.4970145058898,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7180529.333901859,
+     "temperature": 292.3917908421465,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7613804.169416154,
+     "temperature": 292.4839552552853,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15072464.292689122,
+     "temperature": 292.019602155447,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14303641.576620009,
+     "temperature": 290.6641182449779,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28988850.66831229,
+     "temperature": 288.69058832618566,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25359712.596592505,
+     "temperature": 287.19776203060496,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24668908.54793337,
+     "temperature": 286.3459234068098,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15177776.140254386,
+     "temperature": 285.421319105552,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16935193.778296463,
+     "temperature": 284.52981361120504,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17755822.6207899,
+     "temperature": 284.00164783580806,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -54301.24710174973,
+   "top_soil_credit": 54301.24710174973,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82262.12187500001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.6366605560596383
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 287.5,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 294.5,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006811512637939454,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 9.0,
+   "internal_owner_debits": [
+    -13188.128026684688,
+    23694.010880635033,
+    62399.49079843367,
+    66990.60241054455,
+    43390.36934113558,
+    29586.05253201295,
+    37134.58387685586,
+    37496.9562980199,
+    20417.760695756595
+   ],
+   "internal_receiver_credits": [
+    13188.128026684688,
+    -23694.010880635033,
+    -62399.49079843367,
+    -66990.60241054455,
+    -43390.36934113558,
+    -29586.05253201295,
+    -37134.58387685586,
+    -37496.9562980199,
+    -20417.760695756595
+   ],
+   "interval": 10,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 34790.08143483771,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.5302859254789,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7133483.425212686,
+     "temperature": 291.9899526914661,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7576922.030508836,
+     "temperature": 292.1707468948243,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15033758.812771326,
+     "temperature": 291.8578567030626,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14299050.465007894,
+     "temperature": 290.64498266697626,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29012450.901381698,
+     "temperature": 288.73844061781494,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25373516.9134016,
+     "temperature": 287.2259462190895,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24661360.01658852,
+     "temperature": 286.3306188764531,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15177413.767833227,
+     "temperature": 285.42040476554166,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16952272.973898742,
+     "temperature": 284.5676847120352,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17776240.381485656,
+     "temperature": 284.0406893246359,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 37303.67241676416,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 287.4970145058898,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7180529.333901859,
+     "temperature": 292.3917908421465,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7613804.169416154,
+     "temperature": 292.4839552552853,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15072464.292689122,
+     "temperature": 292.019602155447,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14303641.576620009,
+     "temperature": 290.6641182449779,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 28988850.66831229,
+     "temperature": 288.69058832618566,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25359712.596592505,
+     "temperature": 287.19776203060496,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24668908.54793337,
+     "temperature": 286.3459234068098,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15177776.140254386,
+     "temperature": 285.421319105552,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16935193.778296463,
+     "temperature": 284.52981361120504,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17755822.6207899,
+     "temperature": 284.00164783580806,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -303403.69340793643,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -240656.06571015195,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 32400.0,
+   "steps": 112,
+   "thermal": [
+    {
+     "enthalpy": 34790.08143483771,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.5302859254789,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7133483.425212686,
+     "temperature": 291.9899526914661,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7576922.030508836,
+     "temperature": 292.1707468948243,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15033758.812771326,
+     "temperature": 291.8578567030626,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14299050.465007894,
+     "temperature": 290.64498266697626,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29012450.901381698,
+     "temperature": 288.73844061781494,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25373516.9134016,
+     "temperature": 287.2259462190895,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24661360.01658852,
+     "temperature": 286.3306188764531,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15177413.767833227,
+     "temperature": 285.42040476554166,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16952272.973898742,
+     "temperature": 284.5676847120352,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17776240.381485656,
+     "temperature": 284.0406893246359,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -60234.036715858034,
+   "top_soil_credit": 60234.036715858034,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82293.45625,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.738047618744309
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 287.40000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 306.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006949523395996095,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 10.0,
+   "internal_owner_debits": [
+    -18399.363774491085,
+    15369.021288641929,
+    55716.229374924274,
+    64481.843425820276,
+    43899.64457505829,
+    30964.829964348013,
+    36580.02967119022,
+    35952.119851617084,
+    20313.604831861543
+   ],
+   "internal_receiver_credits": [
+    18399.363774491085,
+    -15369.021288641929,
+    -55716.229374924274,
+    -64481.843425820276,
+    -43899.64457505829,
+    -30964.829964348013,
+    -36580.02967119022,
+    -35952.119851617084,
+    -20313.604831861543
+   ],
+   "interval": 11,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 34941.53353053978,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.5885344911887,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7095983.859447085,
+     "temperature": 291.6696537201331,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7543153.645445702,
+     "temperature": 291.883980974127,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14993411.604685048,
+     "temperature": 291.689250670061,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14290284.850956999,
+     "temperature": 290.6084479221097,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29033033.100232456,
+     "temperature": 288.7801734845575,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25386451.728012316,
+     "temperature": 287.2523551502987,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24655744.816881657,
+     "temperature": 286.31923414604046,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15178041.677652795,
+     "temperature": 285.4219891109206,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16967911.4889185,
+     "temperature": 284.60236127368006,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17796553.98631753,
+     "temperature": 284.0795316535237,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 34790.08143483771,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.5302859254789,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7133483.425212686,
+     "temperature": 291.9899526914661,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7576922.030508836,
+     "temperature": 292.1707468948243,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 15033758.812771326,
+     "temperature": 291.8578567030626,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14299050.465007894,
+     "temperature": 290.64498266697626,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29012450.901381698,
+     "temperature": 288.73844061781494,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25373516.9134016,
+     "temperature": 287.2259462190895,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24661360.01658852,
+     "temperature": 286.3306188764531,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15177413.767833227,
+     "temperature": 285.42040476554166,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16952272.973898742,
+     "temperature": 284.5676847120352,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17776240.381485656,
+     "temperature": 284.0406893246359,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -262459.05479119264,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -206711.57734680377,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 36000.0,
+   "steps": 50,
+   "thermal": [
+    {
+     "enthalpy": 34941.53353053978,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.5885344911887,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7095983.859447085,
+     "temperature": 291.6696537201331,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7543153.645445702,
+     "temperature": 291.883980974127,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14993411.604685048,
+     "temperature": 291.689250670061,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14290284.850956999,
+     "temperature": 290.6084479221097,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29033033.100232456,
+     "temperature": 288.7801734845575,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25386451.728012316,
+     "temperature": 287.2523551502987,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24655744.816881657,
+     "temperature": 286.31923414604046,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15178041.677652795,
+     "temperature": 285.4219891109206,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16967911.4889185,
+     "temperature": 284.60236127368006,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17796553.98631753,
+     "temperature": 284.0795316535237,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -55898.929540090925,
+   "top_soil_credit": 55898.929540090925,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82328.48125000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 4.2856154750513955
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 286.7,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 328.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.007005535426025392,
+    "sw_diffuse_nir_w_m2": 0.0,
+    "sw_diffuse_vis_w_m2": 0.0,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 11.0,
+   "internal_owner_debits": [
+    -21640.73721513452,
+    9067.00824470775,
+    49606.02721051481,
+    61652.43465997837,
+    44275.99621802087,
+    32160.88595255719,
+    36081.68843605116,
+    34627.39952399142,
+    20110.972817376813
+   ],
+   "internal_receiver_credits": [
+    21640.73721513452,
+    -9067.00824470775,
+    -49606.02721051481,
+    -61652.43465997837,
+    -44275.99621802087,
+    -32160.88595255719,
+    -36081.68843605116,
+    -34627.39952399142,
+    -20110.972817376813
+   ],
+   "interval": 12,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 34056.305571882665,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.248075293982,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7061406.8703971,
+     "temperature": 291.37431765961105,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7512445.899985861,
+     "temperature": 291.62320643951824,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14952872.585719248,
+     "temperature": 291.5198430829243,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14278238.443507532,
+     "temperature": 290.5582389555535,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29050409.538674418,
+     "temperature": 288.8154062891386,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25398566.838277776,
+     "temperature": 287.27709049620205,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24651824.014398158,
+     "temperature": 286.31128477974784,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15179495.966564856,
+     "temperature": 285.42565858039814,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16982427.91562512,
+     "temperature": 284.6345497369018,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17816664.959134914,
+     "temperature": 284.1179865229027,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 34941.53353053978,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.5885344911887,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7095983.859447085,
+     "temperature": 291.6696537201331,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7543153.645445702,
+     "temperature": 291.883980974127,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14993411.604685048,
+     "temperature": 291.689250670061,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14290284.850956999,
+     "temperature": 290.6084479221097,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29033033.100232456,
+     "temperature": 288.7801734845575,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25386451.728012316,
+     "temperature": 287.2523551502987,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24655744.816881657,
+     "temperature": 286.31923414604046,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15178041.677652795,
+     "temperature": 285.4219891109206,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16967911.4889185,
+     "temperature": 284.60236127368006,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17796553.98631753,
+     "temperature": 284.0795316535237,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -180202.09665035846,
+   "q_sw": 0.0,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -123099.14242658214,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 39600.0,
+   "steps": 84,
+   "thermal": [
+    {
+     "enthalpy": 34056.305571882665,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.248075293982,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7061406.8703971,
+     "temperature": 291.37431765961105,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7512445.899985861,
+     "temperature": 291.62320643951824,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14952872.585719248,
+     "temperature": 291.5198430829243,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14278238.443507532,
+     "temperature": 290.5582389555535,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29050409.538674418,
+     "temperature": 288.8154062891386,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25398566.838277776,
+     "temperature": 287.27709049620205,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24651824.014398158,
+     "temperature": 286.31128477974784,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15179495.966564856,
+     "temperature": 285.42565858039814,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16982427.91562512,
+     "temperature": 284.6345497369018,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17816664.959134914,
+     "temperature": 284.1179865229027,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -56217.726265119294,
+   "top_soil_credit": 56217.726265119294,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82373.003125,
+    "vis_albedo": 0.1,
+    "wind_m_s": 4.464302857109943
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 286.0,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 322.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.00717242230407715,
+    "sw_diffuse_nir_w_m2": 8.072,
+    "sw_diffuse_vis_w_m2": 7.608,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 12.0,
+   "internal_owner_debits": [
+    -25212.158048860267,
+    3920.961452687971,
+    44107.88758747206,
+    58635.35586664337,
+    44510.292940030005,
+    33191.88423828027,
+    35635.76942912277,
+    33480.801637093784,
+    19840.27595073512
+   ],
+   "internal_receiver_credits": [
+    25212.158048860267,
+    -3920.961452687971,
+    -44107.88758747206,
+    -58635.35586664337,
+    -44510.292940030005,
+    -33191.88423828027,
+    -35635.76942912277,
+    -33480.801637093784,
+    -19840.27595073512
+   ],
+   "interval": 13,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 32636.080954258035,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 285.701856064866,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7027703.131688859,
+     "temperature": 291.0864403837566,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7483312.7804843085,
+     "temperature": 291.3758038521269,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14912685.659584466,
+     "temperature": 291.35190684853546,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14263710.97522835,
+     "temperature": 290.49768902213685,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29064534.601601038,
+     "temperature": 288.844046541481,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25409885.246979516,
+     "temperature": 287.30019922143686,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24649380.129207306,
+     "temperature": 286.3063298403851,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15181650.934356887,
+     "temperature": 285.4310960065329,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16996068.441311486,
+     "temperature": 284.66479599297116,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17836505.235085655,
+     "temperature": 284.1559237836736,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 34056.305571882665,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 286.248075293982,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7061406.8703971,
+     "temperature": 291.37431765961105,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7512445.899985861,
+     "temperature": 291.62320643951824,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14952872.585719248,
+     "temperature": 291.5198430829243,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14278238.443507532,
+     "temperature": 290.5582389555535,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29050409.538674418,
+     "temperature": 288.8154062891386,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25398566.838277776,
+     "temperature": 287.27709049620205,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24651824.014398158,
+     "temperature": 286.31128477974784,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15179495.966564856,
+     "temperature": 285.42565858039814,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16982427.91562512,
+     "temperature": 284.6345497369018,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17816664.959134914,
+     "temperature": 284.1179865229027,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -190949.04401995972,
+   "q_sw": 48478.464,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": -82134.45864523093,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 43200.0,
+   "steps": 108,
+   "thermal": [
+    {
+     "enthalpy": 32636.080954258035,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 285.701856064866,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7027703.131688859,
+     "temperature": 291.0864403837566,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7483312.7804843085,
+     "temperature": 291.3758038521269,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14912685.659584466,
+     "temperature": 291.35190684853546,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14263710.97522835,
+     "temperature": 290.49768902213685,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29064534.601601038,
+     "temperature": 288.844046541481,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25409885.246979516,
+     "temperature": 287.30019922143686,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24649380.129207306,
+     "temperature": 286.3063298403851,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15181650.934356887,
+     "temperature": 285.4310960065329,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16996068.441311486,
+     "temperature": 284.66479599297116,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17836505.235085655,
+     "temperature": 284.1559237836736,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -58915.89675710409,
+   "top_soil_credit": 58915.89675710409,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82398.49375000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 4.272294465506796
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 286.90000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 321.4,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.007301303535156251,
+    "sw_diffuse_nir_w_m2": 48.328,
+    "sw_diffuse_vis_w_m2": 48.696,
+    "sw_direct_nir_w_m2": 0.0,
+    "sw_direct_vis_w_m2": 0.0
+   },
+   "hour_index": 13.0,
+   "internal_owner_debits": [
+    -23399.439304629963,
+    108.46702839653132,
+    39161.88510851558,
+    55532.26083229133,
+    44602.10968779552,
+    34073.27282710231,
+    35236.59248504893,
+    32479.19201118006,
+    19524.35435369219
+   ],
+   "internal_receiver_credits": [
+    23399.439304629963,
+    -108.46702839653132,
+    -39161.88510851558,
+    -55532.26083229133,
+    -44602.10968779552,
+    -34073.27282710231,
+    -35236.59248504893,
+    -32479.19201118006,
+    -19524.35435369219
+   ],
+   "interval": 14,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 36827.49398522423,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 287.31387599908624,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7011409.183202554,
+     "temperature": 290.9472671738123,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7459804.874151278,
+     "temperature": 291.17617137368137,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14873632.241504345,
+     "temperature": 291.188707405254,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14247340.599504566,
+     "temperature": 290.4294579208168,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29075464.75274557,
+     "temperature": 288.8662087285485,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25420414.083840195,
+     "temperature": 287.32169588271375,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24648216.809549373,
+     "temperature": 286.30397122780124,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15184408.33483076,
+     "temperature": 285.4380534939979,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17009023.27896898,
+     "temperature": 284.69352181675055,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17856029.58943935,
+     "temperature": 284.1932569601041,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 32636.080954258035,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 285.701856064866,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7027703.131688859,
+     "temperature": 291.0864403837566,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7483312.7804843085,
+     "temperature": 291.3758038521269,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14912685.659584466,
+     "temperature": 291.35190684853546,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14263710.97522835,
+     "temperature": 290.49768902213685,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29064534.601601038,
+     "temperature": 288.844046541481,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25409885.246979516,
+     "temperature": 287.30019922143686,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24649380.129207306,
+     "temperature": 286.3063298403851,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15181650.934356887,
+     "temperature": 285.4310960065329,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 16996068.441311486,
+     "temperature": 284.66479599297116,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17836505.235085655,
+     "temperature": 284.1559237836736,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -224437.2298580095,
+   "q_sw": 300439.296,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 111504.04090195574,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 46800.0,
+   "steps": 164,
+   "thermal": [
+    {
+     "enthalpy": 36827.49398522423,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 287.31387599908624,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7011409.183202554,
+     "temperature": 290.9472671738123,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7459804.874151278,
+     "temperature": 291.17617137368137,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14873632.241504345,
+     "temperature": 291.188707405254,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14247340.599504566,
+     "temperature": 290.4294579208168,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29075464.75274557,
+     "temperature": 288.8662087285485,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25420414.083840195,
+     "temperature": 287.32169588271375,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24648216.809549373,
+     "temperature": 286.30397122780124,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15184408.33483076,
+     "temperature": 285.4380534939979,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17009023.27896898,
+     "temperature": 284.69352181675055,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17856029.58943935,
+     "temperature": 284.1932569601041,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -39693.38779093141,
+   "top_soil_credit": 39693.38779093141,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82453.1625,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.621380952067871
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 287.90000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 323.8,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.0075178859429931655,
+    "sw_diffuse_nir_w_m2": 111.552,
+    "sw_diffuse_vis_w_m2": 116.352,
+    "sw_direct_nir_w_m2": 1.344,
+    "sw_direct_vis_w_m2": 0.984
+   },
+   "hour_index": 14.0,
+   "internal_owner_debits": [
+    -14229.432926590076,
+    -241.11583368093682,
+    34994.830948001945,
+    52433.79484764908,
+    44556.9230054217,
+    34817.92748905201,
+    34877.92534740211,
+    31597.09693421635,
+    19180.457226358427
+   ],
+   "internal_receiver_credits": [
+    14229.432926590076,
+    241.11583368093682,
+    -34994.830948001945,
+    -52433.79484764908,
+    -44556.9230054217,
+    -34817.92748905201,
+    -34877.92534740211,
+    -31597.09693421635,
+    -19180.457226358427
+   ],
+   "interval": 15,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 17888.950727602605,
+    "rain_mass_in": 0.047520000000000014,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 62306.06789455446,
+     "ice": 0.0,
+     "liquid": 0.047520000000000014,
+     "temperature": 289.7373033452222,
+     "total_water": 0.047520000000000014
+    },
+    {
+     "enthalpy": 7012364.773312262,
+     "temperature": 290.95542925576996,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7445816.557058369,
+     "temperature": 291.05738059874045,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14838396.294722661,
+     "temperature": 291.0414607062207,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14229901.635604907,
+     "temperature": 290.35677298475724,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083341.624587797,
+     "temperature": 288.88218002711204,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25430153.079356577,
+     "temperature": 287.34157992978976,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24648156.81169103,
+     "temperature": 286.303849583073,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15187689.163243942,
+     "temperature": 285.4463316976089,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17021439.918676835,
+     "temperature": 284.72105425008635,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17875210.046665717,
+     "temperature": 284.22993255923933,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 36827.49398522423,
+     "ice": 0.0,
+     "liquid": 0.0,
+     "temperature": 287.31387599908624,
+     "total_water": 0.0
+    },
+    {
+     "enthalpy": 7011409.183202554,
+     "temperature": 290.9472671738123,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7459804.874151278,
+     "temperature": 291.17617137368137,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14873632.241504345,
+     "temperature": 291.188707405254,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14247340.599504566,
+     "temperature": 290.4294579208168,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29075464.75274557,
+     "temperature": 288.8662087285485,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25420414.083840195,
+     "temperature": 287.32169588271375,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24648216.809549373,
+     "temperature": 286.30397122780124,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15184408.33483076,
+     "temperature": 285.4380534939979,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17009023.27896898,
+     "temperature": 284.69352181675055,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17856029.58943935,
+     "temperature": 284.1932569601041,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -261556.25593495113,
+   "q_sw": 713437.632,
+   "rain": {
+    "enthalpy": 17888.950727602605,
+    "mass": 0.04752,
+    "temperature": 283.30907617946195
+   },
+   "sensible": 457565.5957002047,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 50400.0,
+   "steps": 144,
+   "thermal": [
+    {
+     "enthalpy": 62306.06789455446,
+     "ice": 0.0,
+     "liquid": 0.047520000000000014,
+     "temperature": 289.7373033452222,
+     "total_water": 0.047520000000000014
+    },
+    {
+     "enthalpy": 7012364.773312262,
+     "temperature": 290.95542925576996,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7445816.557058369,
+     "temperature": 291.05738059874045,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14838396.294722661,
+     "temperature": 291.0414607062207,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14229901.635604907,
+     "temperature": 290.35677298475724,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083341.624587797,
+     "temperature": 288.88218002711204,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25430153.079356577,
+     "temperature": 287.34157992978976,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24648156.81169103,
+     "temperature": 286.303849583073,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15187689.163243942,
+     "temperature": 285.4463316976089,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17021439.918676835,
+     "temperature": 284.72105425008635,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17875210.046665717,
+     "temperature": 284.22993255923933,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": -13273.842816883243,
+   "top_soil_credit": 13273.842816883243,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82459.46562500001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 2.929846412356798
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 288.7,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 346.2,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.00727593810119629,
+    "sw_diffuse_nir_w_m2": 131.376,
+    "sw_diffuse_vis_w_m2": 151.856,
+    "sw_direct_nir_w_m2": 0.352,
+    "sw_direct_vis_w_m2": 0.232
+   },
+   "hour_index": 15.0,
+   "internal_owner_debits": [
+    -2686.549812675153,
+    2953.4317095840306,
+    31978.6836268575,
+    49455.81560083298,
+    44385.86047404214,
+    35437.65298088089,
+    34553.133561275245,
+    30813.847860744638,
+    18821.225544422003
+   ],
+   "internal_receiver_credits": [
+    2686.549812675153,
+    -2953.4317095840306,
+    -31978.6836268575,
+    -49455.81560083298,
+    -44385.86047404214,
+    -35437.65298088089,
+    -34553.133561275245,
+    -30813.847860744638,
+    -18821.225544422003
+   ],
+   "interval": 16,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 18557.351354839426,
+    "rain_mass_in": 0.04924800000000001,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 87816.99155640755,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 291.6108543487015,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7021410.987726632,
+     "temperature": 291.0326966350642,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7440176.575536108,
+     "temperature": 291.00948507483776,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14809371.042805387,
+     "temperature": 290.92016773912917,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14212424.503630932,
+     "temperature": 290.2839289656204,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29088411.579714593,
+     "temperature": 288.89245996674487,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25439101.286849733,
+     "temperature": 287.3598494298363,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24649041.331110645,
+     "temperature": 286.3056429324929,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15191428.44894448,
+     "temperature": 285.455766683073,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17033432.54099315,
+     "temperature": 284.74764647489224,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17894031.272210147,
+     "temperature": 284.2659212593602,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 62306.06789455446,
+     "ice": 0.0,
+     "liquid": 0.047520000000000014,
+     "temperature": 289.7373033452222,
+     "total_water": 0.047520000000000014
+    },
+    {
+     "enthalpy": 7012364.773312262,
+     "temperature": 290.95542925576996,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7445816.557058369,
+     "temperature": 291.05738059874045,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14838396.294722661,
+     "temperature": 291.0414607062207,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14229901.635604907,
+     "temperature": 290.35677298475724,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083341.624587797,
+     "temperature": 288.88218002711204,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25430153.079356577,
+     "temperature": 287.34157992978976,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24648156.81169103,
+     "temperature": 286.303849583073,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15187689.163243942,
+     "temperature": 285.4463316976089,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17021439.918676835,
+     "temperature": 284.72105425008635,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17875210.046665717,
+     "temperature": 284.22993255923933,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -220343.3813372366,
+   "q_sw": 881626.176,
+   "rain": {
+    "enthalpy": 18557.351354839426,
+    "mass": 0.049248,
+    "temperature": 283.39521441089164
+   },
+   "sensible": 647969.5577540552,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 54000.0,
+   "steps": 92,
+   "thermal": [
+    {
+     "enthalpy": 87816.99155640755,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 291.6108543487015,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7021410.987726632,
+     "temperature": 291.0326966350642,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7440176.575536108,
+     "temperature": 291.00948507483776,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14809371.042805387,
+     "temperature": 290.92016773912917,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14212424.503630932,
+     "temperature": 290.2839289656204,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29088411.579714593,
+     "temperature": 288.89245996674487,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25439101.286849733,
+     "temperature": 287.3598494298363,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24649041.331110645,
+     "temperature": 286.3056429324929,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15191428.44894448,
+     "temperature": 285.455766683073,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17033432.54099315,
+     "temperature": 284.74764647489224,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17894031.272210147,
+     "temperature": 284.2659212593602,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 6359.664601694476,
+   "top_soil_credit": -6359.664601694476,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82479.078125,
+    "vis_albedo": 0.1,
+    "wind_m_s": 3.488266044899672
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 289.8,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 353.5,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.007106350498046876,
+    "sw_diffuse_nir_w_m2": 176.472,
+    "sw_diffuse_vis_w_m2": 207.888,
+    "sw_direct_nir_w_m2": 0.304,
+    "sw_direct_vis_w_m2": 0.304
+   },
+   "hour_index": 16.0,
+   "internal_owner_debits": [
+    9434.638038085657,
+    8278.216395676234,
+    30229.421231570752,
+    46729.16483336827,
+    44106.47857827815,
+    35942.679033170534,
+    34256.08802654436,
+    30113.568815545506,
+    18456.246344877418
+   ],
+   "internal_receiver_credits": [
+    -9434.638038085657,
+    -8278.216395676234,
+    -30229.421231570752,
+    -46729.16483336827,
+    -44106.47857827815,
+    -35942.679033170534,
+    -34256.08802654436,
+    -30113.568815545506,
+    -18456.246344877418
+   ],
+   "interval": 17,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 93824.5573434605,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 293.6078728780798,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7038432.005452514,
+     "temperature": 291.1780800377073,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7441332.9971785145,
+     "temperature": 291.0193055716243,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14787419.837969497,
+     "temperature": 290.8284363469825,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14195924.76002913,
+     "temperature": 290.2151586639215,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29091034.26596969,
+     "temperature": 288.89777777641063,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25447265.08639485,
+     "temperature": 287.3765174090135,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24650727.92211727,
+     "temperature": 286.30906246962945,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15195570.968155475,
+     "temperature": 285.4662191094642,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17045089.863463808,
+     "temperature": 284.77349521185715,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17912487.518555034,
+     "temperature": 284.3012120704445,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 87816.99155640755,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 291.6108543487015,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7021410.987726632,
+     "temperature": 291.0326966350642,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7440176.575536108,
+     "temperature": 291.00948507483776,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14809371.042805387,
+     "temperature": 290.92016773912917,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14212424.503630932,
+     "temperature": 290.2839289656204,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29088411.579714593,
+     "temperature": 288.89245996674487,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25439101.286849733,
+     "temperature": 287.3598494298363,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24649041.331110645,
+     "temperature": 286.3056429324929,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15191428.44894448,
+     "temperature": 285.455766683073,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17033432.54099315,
+     "temperature": 284.74764647489224,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17894031.272210147,
+     "temperature": 284.2659212593602,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -234236.0967820159,
+   "q_sw": 1196384.832,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 929685.5136669633,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 57600.0,
+   "steps": 82,
+   "thermal": [
+    {
+     "enthalpy": 93824.5573434605,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 293.6078728780798,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7038432.005452514,
+     "temperature": 291.1780800377073,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7441332.9971785145,
+     "temperature": 291.0193055716243,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14787419.837969497,
+     "temperature": 290.8284363469825,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14195924.76002913,
+     "temperature": 290.2151586639215,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29091034.26596969,
+     "temperature": 288.89777777641063,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25447265.08639485,
+     "temperature": 287.3765174090135,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24650727.92211727,
+     "temperature": 286.30906246962945,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15195570.968155475,
+     "temperature": 285.4662191094642,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17045089.863463808,
+     "temperature": 284.77349521185715,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17912487.518555034,
+     "temperature": 284.3012120704445,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 26455.65576396797,
+   "top_soil_credit": -26455.65576396797,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82475.82500000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 4.113939717594317
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 291.7,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 315.5,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006992683201293946,
+    "sw_diffuse_nir_w_m2": 183.24,
+    "sw_diffuse_vis_w_m2": 211.36,
+    "sw_direct_nir_w_m2": 206.944,
+    "sw_direct_vis_w_m2": 179.872
+   },
+   "hour_index": 17.0,
+   "internal_owner_debits": [
+    30248.70979239273,
+    16255.956062328782,
+    29721.87782970023,
+    44363.136325594285,
+    43742.13016838655,
+    36342.76245910916,
+    33981.27780765677,
+    29483.797737839493,
+    18092.838683697082
+   ],
+   "internal_receiver_credits": [
+    -30248.70979239273,
+    -16255.956062328782,
+    -29721.87782970023,
+    -44363.136325594285,
+    -43742.13016838655,
+    -36342.76245910916,
+    -33981.27780765677,
+    -29483.797737839493,
+    -18092.838683697082
+   ],
+   "interval": 18,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 109193.53963733594,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 298.7167877874596,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7085805.141811796,
+     "temperature": 291.5827131723825,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7455325.750908578,
+     "temperature": 291.1381340231179,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14773953.91620211,
+     "temperature": 290.77216391184766,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14181283.501533229,
+     "temperature": 290.1541344572238,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29091655.27212691,
+     "temperature": 288.8990369405745,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25454664.45410412,
+     "temperature": 287.39162465242646,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24653089.406768735,
+     "temperature": 286.3138503431752,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15200068.448225297,
+     "temperature": 285.4775671749725,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17056480.822517954,
+     "temperature": 284.798753319378,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17930580.357238747,
+     "temperature": 284.33580799748364,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 93824.5573434605,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 293.6078728780798,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7038432.005452514,
+     "temperature": 291.1780800377073,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7441332.9971785145,
+     "temperature": 291.0193055716243,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14787419.837969497,
+     "temperature": 290.8284363469825,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14195924.76002913,
+     "temperature": 290.2151586639215,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29091034.26596969,
+     "temperature": 288.89777777641063,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25447265.08639485,
+     "temperature": 287.3765174090135,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24650727.92211727,
+     "temperature": 286.30906246962945,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15195570.968155475,
+     "temperature": 285.4662191094642,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17045089.863463808,
+     "temperature": 284.77349521185715,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17912487.518555034,
+     "temperature": 284.3012120704445,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -468786.1286348611,
+   "q_sw": 2419414.848,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 1857637.8909195925,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 61200.0,
+   "steps": 114,
+   "thermal": [
+    {
+     "enthalpy": 109193.53963733594,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 298.7167877874596,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7085805.141811796,
+     "temperature": 291.5827131723825,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7455325.750908578,
+     "temperature": 291.1381340231179,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14773953.91620211,
+     "temperature": 290.77216391184766,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14181283.501533229,
+     "temperature": 290.1541344572238,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29091655.27212691,
+     "temperature": 288.8990369405745,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25454664.45410412,
+     "temperature": 287.39162465242646,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24653089.406768735,
+     "temperature": 286.3138503431752,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15200068.448225297,
+     "temperature": 285.4775671749725,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17056480.822517954,
+     "temperature": 284.798753319378,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17930580.357238747,
+     "temperature": 284.33580799748364,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 77621.84615167174,
+   "top_soil_credit": -77621.84615167174,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82469.65000000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 6.580463509510558
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 293.40000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 322.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.0067945116760253915,
+    "sw_diffuse_nir_w_m2": 129.488,
+    "sw_diffuse_vis_w_m2": 172.12,
+    "sw_direct_nir_w_m2": 322.312,
+    "sw_direct_vis_w_m2": 278.584
+   },
+   "hour_index": 18.0,
+   "internal_owner_debits": [
+    48960.72595645051,
+    27947.897760899952,
+    30744.70806868603,
+    42451.889053868355,
+    43316.96873075255,
+    36649.549102104815,
+    33722.11945554093,
+    28910.73470069266,
+    17733.9909240484
+   ],
+   "internal_receiver_credits": [
+    -48960.72595645051,
+    -27947.897760899952,
+    -30744.70806868603,
+    -42451.889053868355,
+    -43316.96873075255,
+    -36649.549102104815,
+    -33722.11945554093,
+    -28910.73470069266,
+    -17733.9909240484
+   ],
+   "interval": 19,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 112789.73506560312,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 299.91222520089457,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7123868.790252981,
+     "temperature": 291.9078302021929,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7476338.5791041255,
+     "temperature": 291.3165779437461,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14771157.105894327,
+     "temperature": 290.76047638466997,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14169576.320548046,
+     "temperature": 290.10533937362584,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29090790.19245003,
+     "temperature": 288.89728288819464,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25461331.873732783,
+     "temperature": 287.40523748195784,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24656016.83641531,
+     "temperature": 286.31978566143067,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15204879.832980148,
+     "temperature": 285.48970728644287,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17067657.5662946,
+     "temperature": 284.82353642979933,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17948314.348162785,
+     "temperature": 284.3697177596192,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 109193.53963733594,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 298.7167877874596,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7085805.141811796,
+     "temperature": 291.5827131723825,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7455325.750908578,
+     "temperature": 291.1381340231179,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14773953.91620211,
+     "temperature": 290.77216391184766,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14181283.501533229,
+     "temperature": 290.1541344572238,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29091655.27212691,
+     "temperature": 288.8990369405745,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25454664.45410412,
+     "temperature": 287.39162465242646,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24653089.406768735,
+     "temperature": 286.3138503431752,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15200068.448225297,
+     "temperature": 285.4775671749725,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17056480.822517954,
+     "temperature": 284.798753319378,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17930580.357238747,
+     "temperature": 284.33580799748364,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -470291.73743768065,
+   "q_sw": 2793994.56,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 2233082.252736416,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 64800.0,
+   "steps": 60,
+   "thermal": [
+    {
+     "enthalpy": 112789.73506560312,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 299.91222520089457,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7123868.790252981,
+     "temperature": 291.9078302021929,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7476338.5791041255,
+     "temperature": 291.3165779437461,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14771157.105894327,
+     "temperature": 290.76047638466997,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14169576.320548046,
+     "temperature": 290.10533937362584,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29090790.19245003,
+     "temperature": 288.89728288819464,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25461331.873732783,
+     "temperature": 287.40523748195784,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24656016.83641531,
+     "temperature": 286.31978566143067,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15204879.832980148,
+     "temperature": 285.48970728644287,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17067657.5662946,
+     "temperature": 284.82353642979933,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17948314.348162785,
+     "temperature": 284.3697177596192,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 87024.3743976363,
+   "top_soil_credit": -87024.3743976363,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82453.27500000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 7.290850430505347
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 294.2,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 319.6,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006601380416259767,
+    "sw_diffuse_nir_w_m2": 42.48,
+    "sw_diffuse_vis_w_m2": 101.72,
+    "sw_direct_nir_w_m2": 445.976,
+    "sw_direct_vis_w_m2": 382.344
+   },
+   "hour_index": 19.0,
+   "internal_owner_debits": [
+    60264.37465178738,
+    38649.98172658208,
+    33064.585598543075,
+    41112.509173898434,
+    42864.458425212295,
+    36870.80400418024,
+    33476.153457094086,
+    28390.006098069152,
+    17385.91154917666
+   ],
+   "internal_receiver_credits": [
+    -60264.37465178738,
+    -38649.98172658208,
+    -33064.585598543075,
+    -41112.509173898434,
+    -42864.458425212295,
+    -36870.80400418024,
+    -33476.153457094086,
+    -28390.006098069152,
+    -17385.91154917666
+   ],
+   "interval": 20,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 115630.73487567187,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 300.85662255978735,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7157594.893673293,
+     "temperature": 292.19589850410654,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7497952.97202933,
+     "temperature": 291.50013043747424,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14776742.502022363,
+     "temperature": 290.7838170699009,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14161528.396972695,
+     "temperature": 290.0717959352741,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29089038.243198715,
+     "temperature": 288.89373060181475,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25467325.52815381,
+     "temperature": 287.4174746892206,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24659411.486962397,
+     "temperature": 286.32666826282355,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15209965.980339173,
+     "temperature": 285.5025406803699,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17078661.66084349,
+     "temperature": 284.84793671093144,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17965700.25971196,
+     "temperature": 284.4029619474429,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 112789.73506560312,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 299.91222520089457,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7123868.790252981,
+     "temperature": 291.9078302021929,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7476338.5791041255,
+     "temperature": 291.3165779437461,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14771157.105894327,
+     "temperature": 290.76047638466997,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14169576.320548046,
+     "temperature": 290.10533937362584,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29090790.19245003,
+     "temperature": 288.89728288819464,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25461331.873732783,
+     "temperature": 287.40523748195784,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24656016.83641531,
+     "temperature": 286.31978566143067,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15204879.832980148,
+     "temperature": 285.48970728644287,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17067657.5662946,
+     "temperature": 284.82353642979933,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17948314.348162785,
+     "temperature": 284.3697177596192,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -500981.697712879,
+   "q_sw": 3010289.4719999987,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 2412476.296404954,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 68400.0,
+   "steps": 58,
+   "thermal": [
+    {
+     "enthalpy": 115630.73487567187,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 300.85662255978735,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7157594.893673293,
+     "temperature": 292.19589850410654,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7497952.97202933,
+     "temperature": 291.50013043747424,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14776742.502022363,
+     "temperature": 290.7838170699009,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14161528.396972695,
+     "temperature": 290.0717959352741,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29089038.243198715,
+     "temperature": 288.89373060181475,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25467325.52815381,
+     "temperature": 287.4174746892206,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24659411.486962397,
+     "temperature": 286.32666826282355,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15209965.980339173,
+     "temperature": 285.5025406803699,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17078661.66084349,
+     "temperature": 284.84793671093144,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17965700.25971196,
+     "temperature": 284.4029619474429,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 93990.47807209809,
+   "top_soil_credit": -93990.47807209809,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82439.765625,
+    "vis_albedo": 0.1,
+    "wind_m_s": 8.29154388518809
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 294.6,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 324.7,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.006302043010253907,
+    "sw_diffuse_nir_w_m2": 181.408,
+    "sw_diffuse_vis_w_m2": 217.464,
+    "sw_direct_nir_w_m2": 284.928,
+    "sw_direct_vis_w_m2": 244.688
+   },
+   "hour_index": 20.0,
+   "internal_owner_debits": [
+    65896.06601064268,
+    47088.79091495815,
+    36038.9175706378,
+    40355.227486161755,
+    42415.704819503786,
+    37018.25937696053,
+    33239.57087186752,
+    27913.636535037436,
+    17050.738858753117
+   ],
+   "internal_receiver_credits": [
+    -65896.06601064268,
+    -47088.79091495815,
+    -36038.9175706378,
+    -40355.227486161755,
+    -42415.704819503786,
+    -37018.25937696053,
+    -33239.57087186752,
+    -27913.636535037436,
+    -17050.738858753117
+   ],
+   "interval": 21,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 114697.5792933844,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 300.54642554244685,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7179878.09536404,
+     "temperature": 292.3862283501683,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7516760.247125012,
+     "temperature": 291.65984448801396,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14787792.375366684,
+     "temperature": 290.8299931350644,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14157212.08705717,
+     "temperature": 290.0538057202574,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29086977.765865374,
+     "temperature": 288.8895527378945,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25472722.973596357,
+     "temperature": 287.42849462028937,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24663190.17546748,
+     "temperature": 286.3343294952266,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15215291.914676007,
+     "temperature": 285.515979106068,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17089524.55851977,
+     "temperature": 284.87202390466035,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17982750.998570703,
+     "temperature": 284.4355652402614,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 115630.73487567187,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 300.85662255978735,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7157594.893673293,
+     "temperature": 292.19589850410654,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7497952.97202933,
+     "temperature": 291.50013043747424,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14776742.502022363,
+     "temperature": 290.7838170699009,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14161528.396972695,
+     "temperature": 290.0717959352741,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29089038.243198715,
+     "temperature": 288.89373060181475,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25467325.52815381,
+     "temperature": 287.4174746892206,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24659411.486962397,
+     "temperature": 286.32666826282355,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15209965.980339173,
+     "temperature": 285.5025406803699,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17078661.66084349,
+     "temperature": 284.84793671093144,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17965700.25971196,
+     "temperature": 284.4029619474429,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -476771.72972118366,
+   "q_sw": 2873996.3519999986,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 2309978.510159714,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 72000.0,
+   "steps": 48,
+   "thermal": [
+    {
+     "enthalpy": 114697.5792933844,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 300.54642554244685,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7179878.09536404,
+     "temperature": 292.3862283501683,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7516760.247125012,
+     "temperature": 291.65984448801396,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14787792.375366684,
+     "temperature": 290.8299931350644,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14157212.08705717,
+     "temperature": 290.0538057202574,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29086977.765865374,
+     "temperature": 288.8895527378945,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25472722.973596357,
+     "temperature": 287.42849462028937,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24663190.17546748,
+     "temperature": 286.3343294952266,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15215291.914676007,
+     "temperature": 285.515979106068,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17089524.55851977,
+     "temperature": 284.87202390466035,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17982750.998570703,
+     "temperature": 284.4355652402614,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 88179.26770138902,
+   "top_soil_credit": -88179.26770138902,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82426.21875,
+    "vis_albedo": 0.1,
+    "wind_m_s": 8.593933907123093
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 294.7,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 328.3,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.00596028056213379,
+    "sw_diffuse_nir_w_m2": 235.52,
+    "sw_diffuse_vis_w_m2": 260.408,
+    "sw_direct_nir_w_m2": 187.904,
+    "sw_direct_vis_w_m2": 161.2
+   },
+   "hour_index": 21.0,
+   "internal_owner_debits": [
+    66821.01727818396,
+    52524.913431968336,
+    39094.025685711764,
+    40111.5691427358,
+    41995.28795575747,
+    37103.71699830758,
+    33008.545845048764,
+    27473.409557905856,
+    16728.44573261827
+   ],
+   "internal_receiver_credits": [
+    -66821.01727818396,
+    -52524.913431968336,
+    -39094.025685711764,
+    -40111.5691427358,
+    -41995.28795575747,
+    -37103.71699830758,
+    -33008.545845048764,
+    -27473.409557905856,
+    -16728.44573261827
+   ],
+   "interval": 22,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 112944.49467031828,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 299.96366996391015,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7193420.8996745525,
+     "temperature": 292.5019029240217,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7531056.35097123,
+     "temperature": 291.7812490317664,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14801223.263112936,
+     "temperature": 290.88611916732276,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14156194.543600142,
+     "temperature": 290.04956463795816,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29085094.047052346,
+     "temperature": 288.8857332729882,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25477614.5445538,
+     "temperature": 287.43848171054213,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24667285.346620742,
+     "temperature": 286.34263239129575,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15220827.050963148,
+     "temperature": 285.5299453912341,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17100269.522345066,
+     "temperature": 284.8958495939914,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17999479.44430331,
+     "temperature": 284.46755226552375,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 114697.5792933844,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 300.54642554244685,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7179878.09536404,
+     "temperature": 292.3862283501683,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7516760.247125012,
+     "temperature": 291.65984448801396,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14787792.375366684,
+     "temperature": 290.8299931350644,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14157212.08705717,
+     "temperature": 290.0538057202574,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29086977.765865374,
+     "temperature": 288.8895527378945,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25472722.973596357,
+     "temperature": 287.42849462028937,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24663190.17546748,
+     "temperature": 286.3343294952266,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15215291.914676007,
+     "temperature": 285.515979106068,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17089524.55851977,
+     "temperature": 284.87202390466035,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17982750.998570703,
+     "temperature": 284.4355652402614,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -452015.9591613752,
+   "q_sw": 2615957.568,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 2085330.8718729967,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 75600.0,
+   "steps": 56,
+   "thermal": [
+    {
+     "enthalpy": 112944.49467031828,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 299.96366996391015,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7193420.8996745525,
+     "temperature": 292.5019029240217,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7531056.35097123,
+     "temperature": 291.7812490317664,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14801223.263112936,
+     "temperature": 290.88611916732276,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14156194.543600142,
+     "temperature": 290.04956463795816,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29085094.047052346,
+     "temperature": 288.8857332729882,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25477614.5445538,
+     "temperature": 287.43848171054213,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24667285.346620742,
+     "temperature": 286.34263239129575,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15220827.050963148,
+     "temperature": 285.5299453912341,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17100269.522345066,
+     "temperature": 284.8958495939914,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17999479.44430331,
+     "temperature": 284.46755226552375,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 80363.82158869425,
+   "top_soil_credit": -80363.82158869425,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82396.9125,
+    "vis_albedo": 0.1,
+    "wind_m_s": 8.150956999027782
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 294.40000000000003,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 338.3,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.005637337937622071,
+    "sw_diffuse_nir_w_m2": 286.824,
+    "sw_diffuse_vis_w_m2": 298.128,
+    "sw_direct_nir_w_m2": 22.32,
+    "sw_direct_vis_w_m2": 18.464
+   },
+   "hour_index": 22.0,
+   "internal_owner_debits": [
+    62701.65819143075,
+    54958.059072810225,
+    41783.989667331,
+    40266.42023995603,
+    41622.139861239026,
+    37137.76298061142,
+    32780.87525563955,
+    27064.058146101183,
+    16419.609794834778
+   ],
+   "internal_receiver_credits": [
+    -62701.65819143075,
+    -54958.059072810225,
+    -41783.989667331,
+    -40266.42023995603,
+    -41622.139861239026,
+    -37137.76298061142,
+    -32780.87525563955,
+    -27064.058146101183,
+    -16419.609794834778
+   ],
+   "interval": 23,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 107887.25502913957,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 298.28255624349026,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7192673.883136969,
+     "temperature": 292.4955223533758,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7538799.950089851,
+     "temperature": 291.847008774988,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14814397.33251842,
+     "temperature": 290.9411719872402,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14157712.113027517,
+     "temperature": 290.0558898094207,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083738.327431057,
+     "temperature": 288.88298438951347,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25482098.921434436,
+     "temperature": 287.44763743515983,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24671642.234345708,
+     "temperature": 286.3514659136594,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15226543.868072681,
+     "temperature": 285.54437009441244,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17110913.970696323,
+     "temperature": 284.91945240212004,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 18015899.05409816,
+     "temperature": 284.4989487551739,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 112944.49467031828,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 299.96366996391015,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7193420.8996745525,
+     "temperature": 292.5019029240217,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7531056.35097123,
+     "temperature": 291.7812490317664,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14801223.263112936,
+     "temperature": 290.88611916732276,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14156194.543600142,
+     "temperature": 290.04956463795816,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29085094.047052346,
+     "temperature": 288.8857332729882,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25477614.5445538,
+     "temperature": 287.43848171054213,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24667285.346620742,
+     "temperature": 286.34263239129575,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15220827.050963148,
+     "temperature": 285.5299453912341,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17100269.522345066,
+     "temperature": 284.8958495939914,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 17999479.44430331,
+     "temperature": 284.46755226552375,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -382392.3075160625,
+   "q_sw": 1938351.1680000005,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 1499061.4584712698,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 79200.0,
+   "steps": 66,
+   "thermal": [
+    {
+     "enthalpy": 107887.25502913957,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 298.28255624349026,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7192673.883136969,
+     "temperature": 292.4955223533758,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7538799.950089851,
+     "temperature": 291.847008774988,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14814397.33251842,
+     "temperature": 290.9411719872402,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14157712.113027517,
+     "temperature": 290.0558898094207,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083738.327431057,
+     "temperature": 288.88298438951347,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25482098.921434436,
+     "temperature": 287.44763743515983,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24671642.234345708,
+     "temperature": 286.3514659136594,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15226543.868072681,
+     "temperature": 285.54437009441244,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17110913.970696323,
+     "temperature": 284.91945240212004,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 18015899.05409816,
+     "temperature": 284.4989487551739,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 61954.64165384657,
+   "top_soil_credit": -61954.64165384657,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  },
+  {
+   "boundary": {
+    "emissivity": 0.96,
+    "nir_albedo": 0.18,
+    "pai": 0.0,
+    "pressure_pa": 82375.70000000001,
+    "vis_albedo": 0.1,
+    "wind_m_s": 7.951477850060328
+   },
+   "day_end_s": 86400.0,
+   "day_start_s": 0.0,
+   "duration_s": 3600.0,
+   "edges": 0,
+   "forcing": {
+    "boundary_temperature": 294.3,
+    "ground_snow_kg_m2": 0.0,
+    "lw_down_w_m2": 331.5,
+    "rain_kg_m2_s": 0.0,
+    "specific_humidity_kg_kg": 0.005358012044677735,
+    "sw_diffuse_nir_w_m2": 234.664,
+    "sw_diffuse_vis_w_m2": 240.112,
+    "sw_direct_nir_w_m2": 23.392,
+    "sw_direct_vis_w_m2": 18.0
+   },
+   "hour_index": 23.0,
+   "internal_owner_debits": [
+    56808.28639609485,
+    54417.834371015415,
+    43759.69103821206,
+    40676.9763364509,
+    41306.67989432848,
+    37130.39974120415,
+    32554.99115597577,
+    26681.09152804845,
+    16124.313943388648
+   ],
+   "internal_receiver_credits": [
+    -56808.28639609485,
+    -54417.834371015415,
+    -43759.69103821206,
+    -40676.9763364509,
+    -41306.67989432848,
+    -37130.39974120415,
+    -32554.99115597577,
+    -26681.09152804845,
+    -16124.313943388648
+   ],
+   "interval": 24,
+   "lane_index": 0.0,
+   "ledger": {
+    "drain_energy_out": 0.0,
+    "drain_mass_out": 0.0,
+    "freeze": 0.0,
+    "ice_energy_in": 0.0,
+    "ice_energy_out": 0.0,
+    "ice_in": 0.0,
+    "ice_out": 0.0,
+    "liquid_energy_in": 0.0,
+    "liquid_energy_out": 0.0,
+    "liquid_in": 0.0,
+    "liquid_out": 0.0,
+    "melt": 0.0,
+    "rain_energy_in": 0.0,
+    "rain_mass_in": 0.0,
+    "vapor_energy_in": 0.0,
+    "vapor_energy_out": 0.0
+   },
+   "post": [
+    {
+     "enthalpy": 105093.78767499472,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 297.3539594931287,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7188074.897879842,
+     "temperature": 292.4562405585881,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7541190.402114931,
+     "temperature": 291.867308833003,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14825055.475851223,
+     "temperature": 290.985711060741,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14160794.827729275,
+     "temperature": 290.06873844666063,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083108.62387317,
+     "temperature": 288.88170759033085,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25486275.20158755,
+     "temperature": 287.4561641205893,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24676217.642930947,
+     "temperature": 286.36074248368186,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15232417.76770061,
+     "temperature": 285.55919114903236,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17121470.748280987,
+     "temperature": 284.9428608106693,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 18032023.36804155,
+     "temperature": 284.52978059966745,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "pre": [
+    {
+     "enthalpy": 107887.25502913957,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 298.28255624349026,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7192673.883136969,
+     "temperature": 292.4955223533758,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7538799.950089851,
+     "temperature": 291.847008774988,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14814397.33251842,
+     "temperature": 290.9411719872402,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14157712.113027517,
+     "temperature": 290.0558898094207,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083738.327431057,
+     "temperature": 288.88298438951347,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25482098.921434436,
+     "temperature": 287.44763743515983,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24671642.234345708,
+     "temperature": 286.3514659136594,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15226543.868072681,
+     "temperature": 285.54437009441244,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17110913.970696323,
+     "temperature": 284.91945240212004,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 18015899.05409816,
+     "temperature": 284.4989487551739,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "q_lw": -386545.38429777854,
+   "q_sw": 1598064.1919999998,
+   "rain": {
+    "enthalpy": 0.0,
+    "mass": 0.0,
+    "temperature": 273.15
+   },
+   "sensible": 1162102.9739173988,
+   "soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "start_time_s": 82800.0,
+   "steps": 62,
+   "thermal": [
+    {
+     "enthalpy": 105093.78767499472,
+     "ice": 0.0,
+     "liquid": 0.09676800000000005,
+     "temperature": 297.3539594931287,
+     "total_water": 0.09676800000000005
+    },
+    {
+     "enthalpy": 7188074.897879842,
+     "temperature": 292.4562405585881,
+     "total_water": 14.771471244819153
+    },
+    {
+     "enthalpy": 7541190.402114931,
+     "temperature": 291.867308833003,
+     "total_water": 15.99855055291679
+    },
+    {
+     "enthalpy": 14825055.475851223,
+     "temperature": 290.985711060741,
+     "total_water": 31.645661352127934
+    },
+    {
+     "enthalpy": 14160794.827729275,
+     "temperature": 290.06873844666063,
+     "total_water": 30.280453775735015
+    },
+    {
+     "enthalpy": 29083108.62387317,
+     "temperature": 288.88170759033085,
+     "total_water": 63.92206372980854
+    },
+    {
+     "enthalpy": 25486275.20158755,
+     "temperature": 287.4561641205893,
+     "total_water": 55.393488127895985
+    },
+    {
+     "enthalpy": 24676217.642930947,
+     "temperature": 286.36074248368186,
+     "total_water": 54.437615640797276
+    },
+    {
+     "enthalpy": 15232417.76770061,
+     "temperature": 285.55919114903236,
+     "total_water": 30.91843826417368
+    },
+    {
+     "enthalpy": 17121470.748280987,
+     "temperature": 284.9428608106693,
+     "total_water": 35.380993491330344
+    },
+    {
+     "enthalpy": 18032023.36804155,
+     "temperature": 284.52978059966745,
+     "total_water": 36.213044096422365
+    }
+   ],
+   "top_litter_debit": 52209.3011389672,
+   "top_soil_credit": -52209.3011389672,
+   "transport_edges": 0,
+   "transport_soil_freeze": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "transport_soil_melt": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "wb": {
+    "recorder_ingress_mass": 0.0,
+    "wb14_infiltration_energy": 0.0,
+    "wb14_infiltration_mass": 0.0,
+    "wb14_ingress_energy": 0.0,
+    "wb14_ingress_mass": 0.0,
+    "wb14_retention_energy": 0.0,
+    "wb14_retention_mass": 0.0,
+    "wb14_runoff_energy": 0.0,
+    "wb14_runoff_mass": 0.0
+   }
+  }
+ ],
+ "initial": [
+  {
+   "enthalpy": 88013.385,
+   "ice": 0.0,
+   "liquid": 0.0,
+   "temperature": 307.0,
+   "total_water": 0.0
+  },
+  {
+   "enthalpy": 7954197.050899179,
+   "temperature": 299.0,
+   "total_water": 14.771471244819153
+  },
+  {
+   "enthalpy": 8381107.018698689,
+   "temperature": 299.0,
+   "total_water": 15.99855055291679
+  },
+  {
+   "enthalpy": 14541316.33528637,
+   "temperature": 289.8,
+   "total_water": 31.645661352127934
+  },
+  {
+   "enthalpy": 14096317.642719103,
+   "temperature": 289.8,
+   "total_water": 30.280453775735015
+  },
+  {
+   "enthalpy": 28786352.943258125,
+   "temperature": 288.28,
+   "total_water": 63.92206372980854
+  },
+  {
+   "enthalpy": 25145301.393631123,
+   "temperature": 286.76,
+   "total_water": 55.393488127895985
+  },
+  {
+   "enthalpy": 24873140.240773056,
+   "temperature": 286.76,
+   "total_water": 54.437615640797276
+  },
+  {
+   "enthalpy": 15309360.45048375,
+   "temperature": 285.75333333333333,
+   "total_water": 30.91843826417368
+  },
+  {
+   "enthalpy": 16579001.830890369,
+   "temperature": 283.74,
+   "total_water": 35.380993491330344
+  },
+  {
+   "enthalpy": 17618987.088680785,
+   "temperature": 283.74,
+   "total_water": 36.213044096422365
+  }
+ ],
+ "plant_edges": 0,
+ "ws": 1.0
+}

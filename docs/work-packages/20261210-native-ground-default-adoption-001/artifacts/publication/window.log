@@ -1,0 +1,18 @@
+July 1 analysis cycle
+20240701 0 visible_diffuse_downwelling_w_m-2 4 distance 2/125 exclusive bound 2/125
+Forecast reference 2024-06-30 18:00:00
+20240630 6 visible_beam_downwelling_w_m-2 4 distance 2/125 exclusive bound 2/125
+Candidate rejected at VBDSF
+Forecast reference 2024-06-30 12:00:00
+20240630 12 visible_beam_downwelling_w_m-2 4 distance 0 exclusive bound 2/125
+20240630 12 visible_beam_downwelling_w_m-2 5 distance 2/125 exclusive bound 1/50
+20240630 12 visible_diffuse_downwelling_w_m-2 4 distance 2/125 exclusive bound 2/125
+Candidate rejected at VDDSF
+Forecast reference 2024-06-30 06:00:00
+20240630 18 visible_beam_downwelling_w_m-2 4 distance 0 exclusive bound 2/125
+20240630 18 visible_beam_downwelling_w_m-2 5 distance 1/125 exclusive bound 1/50
+20240630 18 visible_diffuse_downwelling_w_m-2 4 distance 2/125 exclusive bound 2/125
+Candidate rejected at VDDSF
+Forecast reference 2024-06-30 00:00:00
+20240630 24 visible_beam_downwelling_w_m-2 4 distance 4/125 exclusive bound 2/125
+Candidate rejected at VBDSF

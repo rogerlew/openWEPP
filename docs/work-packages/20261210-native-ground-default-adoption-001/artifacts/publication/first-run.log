@@ -1,0 +1,21 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.11s
+8fb41a93efdc091a64b7c1129f95652c62ceb279eab2f9dafd4af836bcb4a019  /tmp/owp-rme/publication.MaIvyzbv/supervise
+2df42543dff2b7680bb6fca3d3cac03c417e6097a2350d4b03b0c1b8cb2b4a49  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+ca6cf96ee2261bf5e51ac76eea6c84e3abed275af1c2755c787bfea577b8cef1  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/publication.MaIvyzbv/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/publication/readback.py", line 68, in <module>
+    print('accepted steps, water residual kg/m2, energy residual J/m2', check(result))
+                                                                        ^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/publication/readback.py", line 54, in check
+    require(abs(value-actual) <= bound if value else actual == 0, key)
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/publication/readback.py", line 23, in require
+    raise ValueError(field)
+ValueError: final_enthalpy_j_m2

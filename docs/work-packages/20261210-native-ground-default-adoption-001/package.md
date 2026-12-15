@@ -3,12 +3,179 @@
 ## Principal direction for default adoption
 
 The [cutover roadmap](../../ROADMAP.md#delivery-order) sets the delivery order.
-This package owns the next change to publish the June native daily record
-through both real runners, followed by continuity and restart. The current
-guard remains in force pending contract amendment and qualification.
+The June job now publishes one native result through both real runners.
+Continuity and restart are next. The legacy callback and watershed routing
+guards remain in force.
 The [inputs and snow record](../20261212-native-inputs-snow-composition-001/package.md)
 owns the remaining physical transitions. Earlier checkpoints below describe
 their respective source revisions. Runtime remains non-blocking.
+
+### Native daily result
+
+The June 30, 2024 plant-free scenario produces
+[`rme-native-daily-result-v1.json`](artifacts/publication/native-day.json).
+Read the manifest first and verify its SHA-256 against the result. The
+manifest link commits the pair. Staging and publication require a filesystem
+that supports hard links. This protocol handles reported I/O failures.
+A process killed between links can leave an uncommitted file. Do not
+consume it. Existing destinations fail closed.
+
+Reproduce the standalone output from the repository root using a new directory.
+
+```bash
+case_dir=$(mktemp -d)
+p=docs/work-packages/20261212-native-inputs-snow-composition-001
+cp "$p/inputs/summer/20240630/column.grib2" "$p/artifacts/history/management.txt" "$case_dir"
+cp -r "$p/artifacts/history/extrema" "$case_dir/"
+tail -24 "$p/artifacts/june/point.txt" >"$case_dir/forcing.txt"
+printf 'schema = "openwepp-rme-plant-free-v1"\n' >"$case_dir/case.rme-plant-free"
+tools/dev/develop tools/dev/heavy cargo run --locked -p openwepp-runner --bin openwepp-cli-hill -- \
+  --run-dir "$case_dir" --run-file case.rme-plant-free --output-dir "$case_dir/out"
+cat "$case_dir/out/openwepp_hillslope_run_manifest.json"
+```
+
+`HillslopeRunReport.native_daily_result` is present only for this explicit
+selector. PASS and LOSS paths are empty for this route. Rust callers using
+report literals must account for the new field. The sealed result exposes
+read-only `audit()` access. The standalone manifest records a null worker
+identifier. A supervised launch includes the external job identifier alongside
+the fixed Direct hillslope identity. Worker success does not qualify channel
+routing or provide HBP. The production controller rejects missing PASS
+inventory at CLIWAT-E-045 after worker success.
+
+### Native daily publication implementation intent
+
+On 2026-12-14 I selected the June singleton for the first public native
+daily record. The existing private audit and legacy callback rejection in
+SC-NATIVEGROUND-001 INV-016/017/019 remain the starting authority. Amend
+the native output boundary before tests and code. Project only validated
+receipt operands with lane, date and units. Use an isolated candidate so
+a failed write cannot advance state or expose a partial day. Exercise the
+actual CLI and supervised job and read back the native result independently.
+Preserve legacy PASS, LOSS and ET ownership, including typed rejection by
+incompatible consumers. No release switch, restart, new physics, changed
+tolerances or C3 expansion. Runtime remains non-blocking.
+
+Treat this as critical transaction and output work. Retain the failing
+baseline, run authority, unit, affected, serialization and rollback checks,
+strict lint and full correctness, then resolve independent correctness and
+QA findings against the final source.
+
+### Published baseline and reproduction
+
+The remote advanced by fast-forward to `00ea4175c` and then `3e5f6fe1c`.
+GitHub rejected a 3,824,888,826-byte LFS object. I split the original
+`v2-correctness.jsonl.gz` into two byte ranges before pushing and kept
+the unsplit local lineage at `refs/backup/native-before-lfs-split-590acbce7`.
+The [revision mapping](artifacts/publication/lfs-history.tsv) covers the
+16 previously unpublished commits affected. In each pair the only changed
+paths are the archive, two parts and its reassembly checksum. Fetching
+the two objects from origin into an empty LFS store and concatenating
+them reproduced SHA-256
+`6c6154babb2ee35644f7e38908721b664ea33ea809b7232b4687bea29ddb2ce5`.
+The adjacent checksum file includes the reconstruction command.
+
+Ran the previous [two-route control](artifacts/publication/prepublication-routes.log).
+Both jobs reached the native daily record rejection. The new
+[success assertion](artifacts/publication/runner-red.log) also failed at that
+guard while the independent result type was present but unconnected.
+[Reconstruction](artifacts/publication/prepublication-audit.log) from the
+frozen hourly June inventory uses 2,342 accepted steps. It gives a net
+water gain of 0.096768 kg m^-2 and an enthalpy gain of 78,627.36337546
+J m^-2. That historical trace predates the final
+snow changes. Its longwave integral differs from the first output
+by 0.0010564 J m^-2. The historical comparison failed and is retained
+in [the first run](artifacts/publication/first-run.log).
+
+To distinguish publication changes from older model revisions, I rebuilt
+the untouched `3e5f6fe1c` baseline from `git archive` of Cargo.toml, Cargo.lock,
+crates, src and rust-toolchain.toml in an isolated directory. I used
+`tools/dev/develop` with `tools/dev/heavy cargo build --locked` for
+`openwepp-runner --bin openwepp-cli-hill` and ran the prior
+`artifacts/history/observe_cli.sh` from the inputs package on that binary.
+The [pre-change inventory](artifacts/publication/base-inventory.json)
+and the first new CLI inventory matched byte for byte, including all
+24 hours. The [independent reconstruction](artifacts/publication/base-closure.log)
+gives 78,627.36334453 J m^-2. The sink check binds this exact baseline
+digest and retains the existing absolute 1e-9 kg m^-2 and 1e-6 J m^-2
+readback bounds. No model equation or tolerance changed.
+
+The initial independent correctness review found a public caller could
+label constructed inputs as authenticated. It also found the production
+watershed plan builder generated a TOML filename for a native selector.
+The [controller reproduction](artifacts/publication/controller-red.log)
+failed at CLIWAT-E-044 before worker launch. QA identified possible staging
+and output name collisions and requested a late manifest failure check.
+The [injection test](artifacts/publication/late-failure.sh) uses system
+strace to return EIO on the second file link and verifies cleanup and retry.
+
+### Independent review and transaction evidence
+
+The correctness reviewer `pub_correct` verified both fixes against
+`3e5f6fe1c`. The orchestrator now produces an explicitly untrusted
+`DirectNativeDailyAudit`. Only the authenticated job can seal it. The
+writer takes the sealed result. A compile-fail doctest protects private
+construction. The [production controller](artifacts/publication/controller.log)
+now preserves the selector extension, launches the actual worker and
+stops only at the excluded routing inventory. QA reviewer `pub_qa`
+verified the corrected test access, pairwise path collision controls,
+symlink-parent case, and [second-link failure and retry](artifacts/publication/late-failure.log).
+Both reviews were static with reuse of lead-run execution evidence.
+Both approved the corrected scope. The initial required change from rename
+to create-if-absent links is explicit in revision 26. I chose this protocol
+because rename can overwrite an existing destination after a preflight check.
+
+The [normal and supervisor readbacks](artifacts/publication/runners.log)
+agree byte for byte. The [field check](artifacts/publication/readback.py)
+rejects all 28 individual omissions and seven changed operands. Daily
+publication residuals were −2.72e-15 kg m^-2 and −9.60e-9 J m^-2.
+The [debugger comparison](artifacts/publication/compare.log) independently
+confirms the exact pre-publication receipt inventory. The worker launch
+environment carries job provenance only. It never selects the native
+column or supplies the physical hillslope identity.
+
+### Publication disposition
+
+Accepted for the one authenticated snow-free day only. Ran
+`tools/dev/develop env TMPDIR=/tmp/owp-rme bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/publication/qualification.sh`
+from the repository root. All [20 commands](artifacts/publication/qualification.log)
+passed on the [frozen sources](artifacts/publication/source.sha256).
+The [full profile](artifacts/publication/full.log) passed 2,806 tests
+across 222 binaries with 39 skipped. The affected run passed 1,145 tests.
+The sealed-result compile-fail doctest, workspace formatting and strict
+all-target Clippy passed. A0 admitted 48 contracts and 12 science surfaces.
+The two strict binding checks cover 13 and 14 rows, respectively.
+Unit, anti-evasion, auth11, thermal and Stage 0 checks passed. No new
+constitutive law, dependency, toolchain or resolution change triggered
+additional A3 or cargo-deny work. Existing deployment advisories remain
+separate. No added placeholder or stub, or direct changed file in the
+assurance identity lock, was found. The generation inspection passed.
+
+The terminal implementation diff against `3e5f6fe1c` comprises 12 Rust
+files in the orchestrator and runner, two canonical contracts and the
+impact map, plus package evidence and roadmap updates. After the build,
+I ran `compare-inventory.sh` and `late-failure.sh` in the publication
+artifact directory from the checkout root, each with the built debug
+hillslope CLI path as its sole argument. Both passed. The
+[standalone instructions](artifacts/publication/reproduce.log) reproduced
+the daily result byte for byte in a fresh directory. General activation,
+multi-day restart and snow qualification remain open. Runtime remains
+non-blocking.
+
+### Contiguous forcing screen
+
+Ran [the candidate screen](artifacts/publication/window.py) with the retained
+ecCodes 2.50.0 decoder against the July 1 00 UTC source and four June 30
+GFS forecasts valid on July 1. The [results](artifacts/publication/window.log)
+reject all five candidates. At 00 UTC July 1 the four-hour visible diffuse
+integral differs from its fixed dark-hour endpoint by exactly 0.016 W h m^-2,
+the excluded half-cell. For June 30 00 UTC lead 28 the visible beam mismatch
+is 0.032 W h m^-2. The intermediate cycles also hit excluded boundaries.
+The screen uses the original ecCodes scaling order before exact rational
+comparison. It is a rejection test only. Do not splice cycles, relax the
+strict cells, reuse June forcing or invent a day-two analysis. Select a
+matched consecutive window before adding restart and retain June as the
+publication control.
 
 ## Owner intent and current disposition
 

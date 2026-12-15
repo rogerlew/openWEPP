@@ -4,13 +4,13 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 6
+contract_version: 7
 producer_scope:
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
   - authenticated external June 30 2024 point forcing and supplied rain receipts for the bare RME scenario
   - authenticated June management and 2 m temperature extrema for the plant-free unit plot
 consumer_scope:
-  - explicit native-ground configuration assembly and guarded one-day RME Direct execution only
+  - explicit native-ground configuration assembly and one authenticated RME native daily result
 evidence_level: static
 last_reviewed: 2026-12-13
 supersedes: []
@@ -245,7 +245,7 @@ the `native-parameter-producer-*` impact-map entries.
 | INV-NATIVEPARAM-007 | The modeled column retains frozen source/analysis provenance and enters native state via exact-overlap all-liquid `(M,H)` construction; dry litter uses the matching cycle temperature. | private result metadata, typed seed projection, independent overlap reconstruction |
 | INV-NATIVEPARAM-008 | Both dated warm columns export whole-layer Direct water, limits, zero frozen stores, isotropic Ks and neutral coca exactly as specified. | closed modeled source and ten-layer reconstruction for each date |
 | INV-NATIVEPARAM-009 | The external June runner intake authenticates both byte sequences before emitting one dated column and exactly 24 ordered snow-free requests and supplied rain receipts. | typed analysis, forcing, format, unit or caloric failure before return, no caller digest, no duplicate raw rain |
-| INV-NATIVEPARAM-010 | Only the prescribed June management bytes and eight registered extrema messages together with INV-009 may construct the closed plant-free job. | typed source, scenario, operand or Direct rejection, no alternate source |
+| INV-NATIVEPARAM-010 | Only the prescribed June management bytes and eight registered extrema messages together with INV-009 may construct the closed plant-free job and its one native daily result. | typed source, scenario, operand, result or Direct rejection, no alternate source |
 
 ## Plant-free daily job
 
@@ -308,8 +308,10 @@ worker selector must match. Resolve `column.grib2`, `forcing.txt`,
 the request run directory, which for the worker is the source selector
 directory. Require the same exact bytes, order and guards as the library
 job. Reject sidecar discovery or any extra selector content. Require
-ProductionDirect, no fallback, no successful output or pass. Preserve
-v1 hillslope processing for ordinary runfiles.
+ProductionDirect, no fallback, and no legacy PASS, LOSS, WAT, WAT5, HBP or
+routing output. Revision 7 admits only the separate receipt-derived native
+daily result defined by SC-NATIVEGROUND-001 revision 26. Preserve v1 hillslope
+processing for ordinary runfiles.
 
 ## Authenticated external June point product
 
@@ -401,6 +403,10 @@ authenticated June point product, optics, broader
 native activation, watershed entry, and default rollout remain separately
 required. Both are `OPEN`, `NON_PROMOTABLE`.
 
+The authenticated job under INV-NATIVEPARAM-010 is the sole producer
+admitted by SC-NATIVEGROUND-001 INV-NATIVEGROUND-027. The untrusted
+orchestrator audit alone cannot establish source identity.
+
 ## Binding Exposure Index
 
 | Entry | Source | Status | Classification | Canonical IDs | Gate | Notes |
@@ -413,7 +419,7 @@ required. Both are `OPEN`, `NON_PROMOTABLE`.
 | `native-parameter-runner-projection-forcing` | `crates/openwepp-runner/src/hillslope/tests03/rme_june.txt` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-007, INV-NATIVEPARAM-008, INV-NATIVEPARAM-009` | `hard-invariant-native-ground-runtime-v1` | June diagnostic forcing fixture for the guarded warm column regression only. |
 | `rme-runner-paired-input` | `crates/openwepp-runner/src/rme.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-007, INV-NATIVEPARAM-009` | `hard-invariant-native-ground-runtime-v1` | Paired diagnostic input, no managed or default activation. |
 | `rme-runner-paired-api` | `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-009` | `hard-invariant-native-ground-runtime-v1` | External paired intake API. |
-| `rme-plant-free-0` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
+| `rme-plant-free-0` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed June job mints the sealed receipt-derived native result only. |
 | `rme-plant-free-1` | `crates/openwepp-runner/src/hillslope/mod.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-2` | `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-plant-free-3` | `crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
@@ -430,3 +436,4 @@ required. Both are `OPEN`, `NON_PROMOTABLE`.
 | 2026-12-12 | 4 | Adopted Direct hydraulic layer export with neutral air correction for the two modeled warm RME columns. |
 | 2026-12-13 | 5 | Bound the June external point product to the matching analysis and prescribed liquid rain receipts. |
 | 2026-12-13 | 6 | Authenticated June extrema and the explicit plant-free management record for guarded Direct execution. |
+| 2026-12-14 | 7 | Admitted the sealed receipt-derived daily RME result under SC-NATIVEGROUND-001 revision 26. |

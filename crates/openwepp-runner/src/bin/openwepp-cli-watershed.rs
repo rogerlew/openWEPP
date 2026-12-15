@@ -826,10 +826,18 @@ fn build_watershed_run_plan(
                     "CLIWAT-E-042 generated hillslope block {hillslope_id} is missing manifest path"
                 ));
             };
+            let generated_run_file_name = if source_run_file_path
+                .extension()
+                .is_some_and(|extension| extension == "rme-plant-free")
+            {
+                format!("H{hillslope_id}.rme-plant-free")
+            } else {
+                format!("H{hillslope_id}.run.toml")
+            };
             hillslope_jobs.push(HillslopeJob {
                 hillslope_id: *hillslope_id,
                 source_run_file_path: source_run_file_path.clone(),
-                generated_run_file_path: output_root.join(format!("H{hillslope_id}.run.toml")),
+                generated_run_file_path: output_root.join(generated_run_file_name),
                 output_root: output_root.clone(),
                 expected_pass_file: block.pass_file_path.clone(),
                 expected_manifest_file,

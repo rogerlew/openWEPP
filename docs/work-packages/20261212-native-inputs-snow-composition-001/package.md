@@ -10,7 +10,7 @@ unsupported transition. Keep the prescribed arrivals as regression controls.
 
 **Cutover incomplete. Runtime remains non-blocking.** The
 [June plant-free job](#connected-june-results) runs 24 hours through
-Direct. Native daily publication remains guarded. [Discrete arrival](#dry-arrival-results)
+Direct and now [publishes the native daily result](../20261210-native-ground-default-adoption-001/package.md#native-daily-result). [Discrete arrival](#dry-arrival-results)
 now creates a dry snow layer and one or two thermal volumes after a
 bare half-hour. The runner test and external caller supply that separate point
 event. The actual June job remains snow-free.
@@ -30,7 +30,7 @@ common node, exhaust and continue bare through 7200 s. Both use
 prescribed arrivals and the real June input builder. The two-volume
 case requires both stores at the melting point. The full regression
 passed 2,806 tests. Cold two-volume gradients, surviving common-node
-ice, refreeze, reverse transfer and daily publication remain guarded.
+ice, refreeze, reverse transfer and snow-day publication remain guarded.
 Codex holds
 [delegated project authority](../../standards/bounded-agent-execution.md#delegated-project-authority)
 to resolve these dependencies and execute follow-on work.
@@ -41,7 +41,7 @@ to resolve these dependencies and execute follow-on work.
 [The June plant-free experiment](#connected-june-results) now reaches
 the real 24-hour Direct consumer from both the hillslope CLI and
 the watershed supervisor. Its independently reconstructed balances
-close. Publication deliberately returns the existing typed error.
+close. The original typed publication rejection remains on the legacy callback.
 The [finite-depth photon comparison](#photon-comparison-and-independent-review)
 rejects the earlier hemispheric approximation. The new
 [discrete-ordinates reference](#dry-grid-results) passes both angular

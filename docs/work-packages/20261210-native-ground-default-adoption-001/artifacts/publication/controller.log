@@ -1,0 +1,9 @@
+a221bb778864e0a49a7fea781c58573be64c8095d02dc521c6a267db677120cd  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-watershed
+5660750dcde62d64c0fc2606e7c1c69dfe6a93111ca66a0772766e164b436b31  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+CLIWAT-E-045 pass inventory missing hillslope 1 pass file /tmp/owp-rme/plan.dPlbLTFK/out/hillslope-jobs/H1/H1.hbp: No such file or directory (os error 2)
+CLIWAT-E-045 pass inventory missing hillslope 1 pass file /tmp/owp-rme/plan.dPlbLTFK/out/hillslope-jobs/H1/H1.hbp: No such file or directory (os error 2)
+  "success": true,
+accepted steps, water residual kg/m2, energy residual J/m2 (2342, -2.7200464103316335e-15, -9.596988093107939e-09)
+missing field rejections 28
+all seven perturbations rejected
+manifest {'hillslope_id': 1, 'lane_id': 1, 'manifest_path': '/tmp/owp-rme/plan.dPlbLTFK/out/hillslope-jobs/H1/H1.manifest.json', 'result_path': '/tmp/owp-rme/plan.dPlbLTFK/out/hillslope-jobs/H1/rme-native-daily-result-v1.json', 'result_sha256': '7f1e293313337386ba5758f184a501779335ac6222601bd65986d2a9d1df518b', 'run_id': 20240630, 'schema': 'openwepp-rme-native-result-manifest-v1', 'worker_hillslope_job_id': 1}

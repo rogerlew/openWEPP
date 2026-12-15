@@ -43,7 +43,9 @@ pub use hillslope::{
     fresh_snow_density_kg_m3, physics_bulk_constants, physics_bulk_constants_for_variant,
     run_physics_bulk_snowbench,
 };
-pub use hillslope::{RmePlantFreeError, RmePlantFreeJob, prepare_rme_june_plant_free_job};
+pub use hillslope::{
+    RmeNativeDailyResult, RmePlantFreeError, RmePlantFreeJob, prepare_rme_june_plant_free_job,
+};
 pub use hillslope::{
     execute_hillslope_run, execute_hillslope_run_with_runtime_policy,
     execute_hillslope_run_with_runtime_selection, export_openwepp_snow_csv_from_wat,
