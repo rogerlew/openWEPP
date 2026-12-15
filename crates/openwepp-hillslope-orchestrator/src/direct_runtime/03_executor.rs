@@ -119,6 +119,167 @@ pub struct DirectMayNight {
     owner: crate::NativeGroundConsumer,
 }
 
+type MayDeposit = openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt;
+
+struct MayInputs<'a> {
+    first: &'a MayDeposit,
+    second: Option<&'a MayDeposit>,
+}
+
+enum NativePrefix {
+    Day,
+    Arrival(Box<DirectMayArrival>),
+    Six(Box<DirectMaySix>),
+}
+
+/// Immutable hour-six endpoint. The actual hydraulic carrier remains private.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMaySix {
+    arrival: DirectMayArrival,
+    night: DirectMayNight,
+    snow: crate::NativeGroundDrySnow,
+    cover: crate::snow_cover::SnowCoverState,
+    report: crate::NativeGroundNightReport,
+    owner: crate::NativeGroundConsumer,
+    hour: Box<crate::direct_runtime::DirectNativeHourlyReceipt>,
+}
+
+/// Measured transport from the closed May dry plot.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMayTransport {
+    pub gross_edges: usize,
+    pub edge_count: usize,
+    pub accepted_lambda_steps: usize,
+    pub ingress_kg_m2: f64,
+    pub ingress_j_m2: f64,
+    pub runoff_kg_m2: f64,
+    pub runoff_j_m2: f64,
+    pub soil_melt_kg_m2: Vec<f64>,
+    pub soil_freeze_kg_m2: Vec<f64>,
+    pub mass_residual_kg_m2: f64,
+    pub energy_residual_j_m2: f64,
+}
+
+impl DirectMaySix {
+    /// Check the enclosing clock using its actual ground and mixed-ice stores.
+    fn validate_balance(&self) -> Result<(), DirectRuntimeError> {
+        let pre = self.arrival.state();
+        let post = self.state();
+        let ground = self.ground_receipt();
+        let first = self.night.report();
+        let second = self.report();
+        let err = || {
+            DirectRuntimeError::NativeGroundAdmission(crate::NativeGroundError::Conservation(
+                "May sixth hour balance",
+            ))
+        };
+        let check = |value: f64| value.is_finite() && value.abs() <= 1e-6;
+        let contact = first.litter_to_snow.as_j_m2() + second.litter_to_snow.as_j_m2();
+        let mut water = self.snow.upper_mass().as_kg_m2()
+            - self.arrival.snow.upper_mass().as_kg_m2()
+            - self.deposit().mass().as_kg_m2();
+        let mut ice = self.snow.upper_enthalpy().as_j_m2()
+            - self.arrival.snow.upper_enthalpy().as_j_m2()
+            - self.deposit().enthalpy().as_j_m2();
+        for clock in [first, second] {
+            water += clock.sublimation.as_kg_m2();
+            ice -= clock.snow_lw.as_j_m2()
+                + clock.snow_sensible.as_j_m2()
+                + clock.snow_vapor.as_j_m2();
+        }
+        let litter = post.litter.enthalpy.as_j_m2() - pre.litter.enthalpy.as_j_m2() - ground.q_lw
+            + ground.sensible;
+        if !check(ground.snow_contact_out - contact)
+            || !water.is_finite()
+            || water.abs() > 1e-9
+            || !check(ice - contact)
+            || !check(litter + contact + ground.top_litter_debit)
+            || pre.litter.total_water != post.litter.total_water
+            || pre.soil.len() != 10
+            || post.soil.len() != 10
+            || ground.internal_owner_debits.len() != 9
+            || ground.internal_receiver_credits.len() != 9
+        {
+            return Err(err());
+        }
+        let mut column = ice + litter;
+        let mut credit = ground.top_soil_credit;
+        for (i, (start, end)) in pre.soil.iter().zip(&post.soil).enumerate() {
+            let delta = end.enthalpy.as_j_m2() - start.enthalpy.as_j_m2();
+            let debit = if i == 9 {
+                0.0
+            } else {
+                ground.internal_owner_debits[i]
+            };
+            if start.total_water != end.total_water || !check(delta + credit + debit) {
+                return Err(err());
+            }
+            column += delta;
+            if i < 9 {
+                credit = ground.internal_receiver_credits[i];
+            }
+        }
+        if !check(column) {
+            return Err(err());
+        }
+        Ok(())
+    }
+
+    #[must_use]
+    pub const fn arrival(&self) -> &DirectMayArrival {
+        &self.arrival
+    }
+    #[must_use]
+    pub const fn night(&self) -> &DirectMayNight {
+        &self.night
+    }
+    #[must_use]
+    pub const fn report(&self) -> &crate::NativeGroundNightReport {
+        &self.report
+    }
+    #[must_use]
+    pub const fn snow(&self) -> &crate::NativeGroundDrySnow {
+        &self.snow
+    }
+    #[must_use]
+    pub const fn cover(&self) -> &crate::snow_cover::SnowCoverState {
+        &self.cover
+    }
+    #[must_use]
+    pub fn deposit(&self) -> &MayDeposit {
+        self.snow.receipt()
+    }
+    #[must_use]
+    pub fn thermal_state(&self) -> &crate::NativeGroundState {
+        &self.hour.completed.thermal.poststate
+    }
+    #[must_use]
+    pub fn ground_receipt(&self) -> &crate::NativeGroundReceipt {
+        &self.hour.completed.thermal.receipt
+    }
+    #[must_use]
+    pub fn state(&self) -> &crate::NativeGroundState {
+        self.owner.state()
+    }
+    #[must_use]
+    pub fn transport(&self) -> DirectMayTransport {
+        let t = &self.hour.completed.transport;
+        DirectMayTransport {
+            gross_edges: self.hour.gross_edges.len(),
+            edge_count: t.edge_receipts.len(),
+            accepted_lambda_steps: t.accepted_lambda_steps,
+            ingress_kg_m2: self.hour.wb14_ingress_mass.as_kg_m2(),
+            ingress_j_m2: self.hour.wb14_ingress_energy.as_j_m2(),
+            runoff_kg_m2: self.hour.wb14_runoff_mass.as_kg_m2(),
+            runoff_j_m2: self.hour.wb14_runoff_energy.as_j_m2(),
+            soil_melt_kg_m2: t.soil_melt.iter().map(|m| m.as_kg_m2()).collect(),
+            soil_freeze_kg_m2: t.soil_freeze.iter().map(|m| m.as_kg_m2()).collect(),
+            mass_residual_kg_m2: t.closure.mass_residual,
+            energy_residual_j_m2: t.closure.energy_residual,
+        }
+    }
+}
+
 impl DirectMayNight {
     #[must_use]
     pub const fn snow(&self) -> &crate::NativeGroundDrySnow {
@@ -536,22 +697,43 @@ impl DirectFrameExecutor {
     /// Executes only the authenticated five-hour May candidate prefix and
     /// installs its right-endpoint dry receipt.  The caller frame is borrowed
     /// immutably and therefore cannot receive a day commit from this route.
-    #[allow(
-        clippy::too_many_lines,
-        reason = "The closed May selector keeps its custody checks adjacent to the actual Direct candidate."
-    )]
     pub fn run_rme_may_arrival(
         &self,
         frame: &DirectRunFrame,
         day: &DirectPublicationDayInput,
-        receipt: &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+        receipt: &MayDeposit,
     ) -> Result<DirectMayArrival, DirectRuntimeError> {
-        use crate::snow_cover::{
-            SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverSiteIdentity,
-            SnowCoverSourceRegime, SnowCoverStartObservation, SnowCoverState, SnowFraction,
-            SnowMassKgM2, SnowReceiptIdentity, SnowRepresentation, begin_cover_clock,
-            complete_cover_clock,
-        };
+        match self.may_prefix(frame, day, receipt, None)? {
+            NativePrefix::Arrival(value) => Ok(*value),
+            _ => Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.endpoint",
+            }),
+        }
+    }
+
+    /// Completes the sixth Direct hour on the original WB14 and hydraulic trajectory.
+    pub fn run_rme_may_six(
+        &self,
+        frame: &DirectRunFrame,
+        day: &DirectPublicationDayInput,
+        first: &MayDeposit,
+        second: &MayDeposit,
+    ) -> Result<DirectMaySix, DirectRuntimeError> {
+        match self.may_prefix(frame, day, first, Some(second))? {
+            NativePrefix::Six(value) => Ok(*value),
+            _ => Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_six.endpoint",
+            }),
+        }
+    }
+
+    fn may_prefix(
+        &self,
+        frame: &DirectRunFrame,
+        day: &DirectPublicationDayInput,
+        receipt: &MayDeposit,
+        second: Option<&MayDeposit>,
+    ) -> Result<NativePrefix, DirectRuntimeError> {
         if self.mode != DirectExecutorMode::ProductionDirect
             || frame.identity != DirectRunIdentity::new(20_240_501, 1, 1, 1)?
             || frame.laned_active.is_some()
@@ -581,26 +763,37 @@ impl DirectFrameExecutor {
         Self::validate_may_inputs(frame, day)?;
         let mut day_frame = frame.seed_day_frame(0, 0)?;
         Self::apply_publication_day_input(&mut day_frame, day)?;
-        let initial_state = day_frame
-            .native_ground_owner
-            .as_ref()
-            .ok_or(DirectRuntimeError::MissingDirectUpstream {
-                upstream: "May native owner",
-            })?
-            .consumer
-            .state()
-            .clone();
-        let mut counters = DirectExecutionCounters::default();
-        let completed =
-            Self::run_native_hour_prefix_hydrology_candidate(&mut day_frame, &mut counters, 5)?;
+        Self::run_native_hour_prefix_hydrology_candidate(
+            &mut day_frame,
+            &mut DirectExecutionCounters::default(),
+            Some(&MayInputs {
+                first: receipt,
+                second,
+            }),
+        )
+    }
+
+    fn install_may_arrival(
+        owner: &mut crate::NativeGroundConsumer,
+        initial_state: crate::NativeGroundState,
+        completed: &[crate::direct_runtime::DirectNativeHourlyReceipt],
+        sixth_hour: crate::NativeGroundRunRequest,
+        receipt: &MayDeposit,
+    ) -> Result<DirectMayArrival, DirectRuntimeError> {
+        use crate::snow_cover::{
+            SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverSiteIdentity,
+            SnowCoverSourceRegime, SnowCoverStartObservation, SnowCoverState, SnowFraction,
+            SnowMassKgM2, SnowReceiptIdentity, SnowRepresentation, begin_cover_clock,
+            complete_cover_clock,
+        };
         let hours = completed
             .iter()
-            .map(|hour| hour.thermal.clone())
-            .collect::<Vec<_>>();
+            .map(|h| h.completed.thermal.clone())
+            .collect();
         let poststates = completed
             .iter()
-            .map(|hour| hour.transport.poststate.clone())
-            .collect::<Vec<_>>();
+            .map(|h| h.completed.transport.poststate.clone())
+            .collect();
         let zero =
             SnowMassKgM2::new(0.0).map_err(|_| DirectRuntimeError::DirectDomainViolation {
                 field: "may_arrival.cover",
@@ -668,14 +861,8 @@ impl DirectFrameExecutor {
             clock: cover.next_clock().clone(),
             receipt_id: "GFS-sflux-20240501T00Z-f005-RME-dry-endpoint".to_string(),
         };
-        let owner = day_frame.native_ground_owner.as_mut().ok_or(
-            DirectRuntimeError::MissingDirectUpstream {
-                upstream: "May native owner",
-            },
-        )?;
         let mut snow = None;
         owner
-            .consumer
             .install_snow_deposition_at_completed_clock(
                 &mut cover, &mut snow, 25, source, receipt, 100.0,
             )
@@ -683,17 +870,14 @@ impl DirectFrameExecutor {
         let snow = snow.ok_or(DirectRuntimeError::DirectDomainViolation {
             field: "may_arrival.snow",
         })?;
-        let packet = day.native_ground_day_input.as_ref().ok_or(
-            DirectRuntimeError::MissingDirectUpstream { upstream: "May sixth-hour source" },
-        )?;
         Ok(DirectMayArrival {
-            sixth_hour: packet.requests[5].clone(),
+            sixth_hour,
             initial_state,
             snow,
             cover,
             hours,
             poststates,
-            owner: (*owner.consumer).clone(),
+            owner: owner.clone(),
         })
     }
 
@@ -2794,7 +2978,7 @@ impl DirectFrameExecutor {
         day_frame: &mut DirectDayFrame,
         counters: &mut DirectExecutionCounters,
     ) -> Result<(), DirectRuntimeError> {
-        Self::run_native_hour_prefix_hydrology_candidate(day_frame, counters, 24).map(|_| ())
+        Self::run_native_hour_prefix_hydrology_candidate(day_frame, counters, None).map(|_| ())
     }
 
     #[allow(
@@ -2804,8 +2988,8 @@ impl DirectFrameExecutor {
     fn run_native_hour_prefix_hydrology_candidate(
         day_frame: &mut DirectDayFrame,
         counters: &mut DirectExecutionCounters,
-        hour_count: usize,
-    ) -> Result<Vec<crate::native_ground::NativeGroundCompletedHourly>, DirectRuntimeError> {
+        may: Option<&MayInputs<'_>>,
+    ) -> Result<NativePrefix, DirectRuntimeError> {
         use crate::direct_runtime::runoff::native_wb14_receiver::{
             Binding, NativeWb14HourlyReceipt, NativeWb14Receiver,
         };
@@ -2880,11 +3064,9 @@ impl DirectFrameExecutor {
         let mut total_rain_m = 0.0;
         let mut total_infiltration_m = 0.0;
         let mut total_runoff_m = 0.0;
-        if hour_count == 0 || hour_count > 24 {
-            return Err(DirectRuntimeError::DirectDomainViolation {
-                field: "native_ground_day_input.hour_count",
-            });
-        }
+        let hour_count = if may.is_some() { 6 } else { 24 };
+        let mut arrival = None;
+        let mut occupied = None;
         let mut sealed_native_hours = Vec::with_capacity(hour_count);
         let mut native_hourly_receipts = Vec::with_capacity(hour_count);
         let mut native_tail = crate::direct_runtime::subsurface::NativeDrainageLateralRun::new(
@@ -2924,18 +3106,36 @@ impl DirectFrameExecutor {
             }
             let rain = &packet.rain_receipts[hour];
             let thermal_prestate = owner.consumer.state().clone();
-            let pending = owner
-                .consumer
-                .propose_direct_hourly(
-                    request,
-                    rain,
-                    crate::native_ground::NativeGroundDirectSourceIdentity {
-                        source_id: packet.identity.source_id.clone(),
-                        tile_id: packet.identity.tile_id.clone(),
-                        day_index: packet.identity.day_index,
-                    },
-                )
-                .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+            let source = crate::native_ground::NativeGroundDirectSourceIdentity {
+                source_id: packet.identity.source_id.clone(),
+                tile_id: packet.identity.tile_id.clone(),
+                day_index: packet.identity.day_index,
+            };
+            let pending = if let Some((prior, second)) = arrival.take() {
+                let prior: DirectMayArrival = prior;
+                let night = prior.advance_night()?;
+                let mut snow = night.snow.clone();
+                let mut cover = night.cover.clone();
+                let (pending, report) = night
+                    .owner
+                    .clone()
+                    .consume_may_six_direct_hourly(
+                        (&mut cover, &mut snow),
+                        (request, prior.state()),
+                        second,
+                        &night.report,
+                        rain,
+                        source,
+                    )
+                    .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+                occupied = Some((prior, night, cover, snow, report));
+                pending
+            } else {
+                owner
+                    .consumer
+                    .propose_direct_hourly(request, rain, source)
+                    .map_err(DirectRuntimeError::NativeGroundAdmission)?
+            };
             // This non-cloneable carrier is minted before any hydraulic
             // planning and remains attached through seal and caloric bind.
             // It captures the explicit day support/ordinal rather than
@@ -3083,14 +3283,59 @@ impl DirectFrameExecutor {
                 .get_or_insert(Box::new([0.0; 24]))[hour] = wb14_hour.infiltration.as_meters();
             day_frame.wb14_hourly_excess_m[hour] = wb14_hour.runoff.as_meters();
             day_frame.wb14_hourly_rainfall_m[hour] = rain_m;
+            if let Some(inputs) = may {
+                if hour == 4 {
+                    let prior = Self::install_may_arrival(
+                        &mut owner.consumer,
+                        native_initial_state.clone(),
+                        &native_hourly_receipts,
+                        packet.requests[5].clone(),
+                        inputs.first,
+                    )?;
+                    let Some(second) = inputs.second else {
+                        counters.mutations += 5;
+                        counters.computes += 5;
+                        return Ok(NativePrefix::Arrival(Box::new(prior)));
+                    };
+                    arrival = Some((prior, second));
+                }
+            }
         }
-        if hour_count != 24 {
-            counters.mutations += hour_count as u64;
-            counters.computes += hour_count as u64;
-            return Ok(native_hourly_receipts
-                .into_iter()
-                .map(|hour| hour.completed)
-                .collect());
+        if may.is_some() {
+            let invalid = DirectRuntimeError::DirectDomainViolation {
+                field: "may_six.transport",
+            };
+            let (arrival, night, cover, snow, report) =
+                occupied.ok_or(DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "May sixth thermal hour",
+                })?;
+            let hour =
+                native_hourly_receipts
+                    .pop()
+                    .ok_or(DirectRuntimeError::MissingDirectUpstream {
+                        upstream: "May sixth hydraulic hour",
+                    })?;
+            if hour.completed.hour_index != 5
+                || hour.thermal_prestate != *arrival.state()
+                || !hour.gross_edges.is_empty()
+                || !hour.completed.transport.edge_receipts.is_empty()
+                || hour.completed.thermal.poststate != hour.completed.transport.poststate
+                || owner.consumer.state() != &hour.completed.transport.poststate
+                || hour.wb14_ingress_mass.as_kg_m2() != 0.0
+                || hour.wb14_ingress_energy.as_j_m2() != 0.0
+                || hour.wb14_runoff_mass.as_kg_m2() != 0.0
+                || hour.wb14_runoff_energy.as_j_m2() != 0.0
+            {
+                return Err(invalid);
+            }
+            counters.mutations += 6;
+            counters.computes += 6;
+            let result = DirectMaySix {
+                arrival, night, cover, snow, report, owner: (*owner.consumer).clone(),
+                hour: Box::new(hour),
+            };
+            result.validate_balance()?;
+            return Ok(NativePrefix::Six(Box::new(result)));
         }
         let mut native_drainage_m = 0.0;
         let mut native_lateral_m = 0.0;
@@ -3141,7 +3386,7 @@ impl DirectFrameExecutor {
         day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
         counters.mutations += 24;
         counters.computes += 24;
-        Ok(Vec::new())
+        Ok(NativePrefix::Day)
     }
 
     fn native_ingress_recorder_closure(

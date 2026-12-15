@@ -1,0 +1,27 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.16s
+5c28585d5c29dbcc34ca0e97e47802e9e10b9598f853c18945760170efdbe42e  /tmp/owp-rme/may.AU6wXC0x/supervise
+484e0c8c642d6dd7ad51c2953568dce0dbf6cf431a830103f96ad0cc9cc2a2da  /tmp/owp-rme/may.AU6wXC0x/caller
+f36ef39c26d4e7fd5dc99c41745d3df5cc6b6d5bb59247201a0e3a9964b5889e  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+7011d2888e6e82a6ea92ceef9d834f86612dd670558f4ce478e440654cfe75c3  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+May hour six, dry deposit 0.0007199999999999999 sublimation 0.0000021955149807903496 net mass 0.00071780448501921
+CLIHILL-E-017 io failure at /tmp/owp-rme/may.AU6wXC0x/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/may.AU6wXC0x/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/may.AU6wXC0x/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/may.AU6wXC0x/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+{'hour_water': 2.405573570202213e-19, 'hour_heat': -3.145263605119908e-09, 'water_kg_m2': 2.405573570202213e-19, 'heat_j_m2': 2.7320989914869642e-08, 'max_heat_error': 2.2031599655747414e-08, 'max_water_error': 2.5587171270657905e-17, 'accepted': 64}
+19 mutations rejected including balanced bias, all supplied manifests verified
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/may.AU6wXC0x/out/rme-may-six-v1.json
+/tmp/owp-rme/may.AU6wXC0x/out/rme-may-six-v1.json: OK
+/tmp/owp-rme/may.AU6wXC0x/out/openwepp_hillslope_run_manifest.json: OK
+CLIHILL-E-010 parse failure for RME plant-free job: May(AnalysisDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: May(ForcingDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ExtremaDigest { index: 7 }
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May hour six, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed

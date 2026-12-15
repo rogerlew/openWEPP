@@ -15,12 +15,19 @@ pub(crate) const SELECTOR: &str = "schema = \"openwepp-rme-plant-free-v1\"\n";
 
 const NIGHT_SELECTOR: &str = "schema = \"openwepp-rme-may-night-v1\"\n";
 const MAY_SELECTOR: &str = "schema = \"openwepp-rme-may-arrival-v1\"\n";
+const MAY_SIX_SELECTOR: &str = "schema = \"openwepp-rme-may-six-v1\"\n";
 const PAIR_SELECTOR: &str = "schema = \"openwepp-rme-pair-v1\"\n";
 
 pub(crate) fn valid_selector(payload: &[u8]) -> bool {
-    [SELECTOR, PAIR_SELECTOR, MAY_SELECTOR, NIGHT_SELECTOR]
-        .iter()
-        .any(|selector| payload == selector.as_bytes())
+    [
+        SELECTOR,
+        PAIR_SELECTOR,
+        MAY_SELECTOR,
+        NIGHT_SELECTOR,
+        MAY_SIX_SELECTOR,
+    ]
+    .iter()
+    .any(|selector| payload == selector.as_bytes())
 }
 
 pub(crate) fn selected(path: &Path) -> bool {
@@ -89,54 +96,16 @@ pub(super) fn execute(
             .join("openwepp_hillslope_run_manifest.json")
     });
     let worker_hillslope_job_id = supervised_job_id()?;
-    let night = payload == NIGHT_SELECTOR.as_bytes();
-    if night || payload == MAY_SELECTOR.as_bytes() {
-        let extrema = read_extrema::<8>(root)?;
-        let result = crate::run_rme_may_arrival(
-            &analysis,
-            &forcing,
-            &management,
-            extrema.each_ref().map(Vec::as_slice),
-        )
-        .map_err(|error| match error {
-            crate::RmePlantFreeError::Direct(source) => native_result_error(source.to_string()),
-            other => reject(other.to_string()),
-        })?;
-        let (filename, manifest_schema, value) = if night {
-            let successor = result
-                .advance_night()
-                .map_err(|error| native_result_error(error.to_string()))?;
-            (
-                "rme-may-night-v1.json",
-                "openwepp-rme-night-manifest-v1",
-                night_value(&result, &successor)?,
-            )
-        } else {
-            (
-                "rme-may-arrival-v1.json",
-                "openwepp-rme-arrival-manifest-v1",
-                arrival_value(&result)?,
-            )
-        };
-        let path = request.output_dir.join(filename);
-        let json = serde_json::to_string_pretty(&value)
-            .map_err(|error| native_result_error(format!("serializing May prefix: {error}")))?;
-        publish_bytes(
-            &path,
-            &manifest_path,
-            &json,
-            manifest_schema,
-            (20_240_501, 1, 1),
-            worker_hillslope_job_id,
-        )?;
-        return Ok(HillslopeRunReport {
-            output_pass: std::path::PathBuf::new(),
-            output_loss: std::path::PathBuf::new(),
-            optional_outputs: vec![path],
-            manifest_path,
-            sidecar_warnings: Vec::new(),
-            native_daily_result: None,
-        });
+    if let Some(report) = may_output(
+        request,
+        &payload,
+        &analysis,
+        &forcing,
+        &management,
+        &manifest_path,
+        worker_hillslope_job_id,
+    )? {
+        return Ok(report);
     }
     let result = execute_daily(
         request,
@@ -161,6 +130,84 @@ pub(super) fn execute(
         sidecar_warnings: Vec::new(),
         native_daily_result: Some(result_path),
     })
+}
+
+fn may_output(
+    request: &HillslopeRunRequest,
+    payload: &[u8],
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    manifest_path: &Path,
+    worker_hillslope_job_id: Option<u32>,
+) -> Result<Option<HillslopeRunReport>, HillslopeCliError> {
+    let night = payload == NIGHT_SELECTOR.as_bytes();
+    let may_six = payload == MAY_SIX_SELECTOR.as_bytes();
+    if !night && payload != MAY_SELECTOR.as_bytes() && !may_six {
+        return Ok(None);
+    }
+    let extrema = read_extrema::<8>(&request.run_dir)?;
+    let may_error = |error| match error {
+        crate::RmePlantFreeError::Direct(source) => native_result_error(source.to_string()),
+        other => reject(other.to_string()),
+    };
+    let (filename, manifest_schema, value) = if may_six {
+        let result = crate::run_rme_may_six(
+            analysis,
+            forcing,
+            management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(may_error)?;
+        (
+            "rme-may-six-v1.json",
+            "openwepp-rme-six-manifest-v1",
+            may_six_value(&result)?,
+        )
+    } else {
+        let result = crate::run_rme_may_arrival(
+            analysis,
+            forcing,
+            management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .map_err(may_error)?;
+        if night {
+            let successor = result
+                .advance_night()
+                .map_err(|error| native_result_error(error.to_string()))?;
+            (
+                "rme-may-night-v1.json",
+                "openwepp-rme-night-manifest-v1",
+                night_value(&result, &successor)?,
+            )
+        } else {
+            (
+                "rme-may-arrival-v1.json",
+                "openwepp-rme-arrival-manifest-v1",
+                arrival_value(&result)?,
+            )
+        }
+    };
+    let path = request.output_dir.join(filename);
+    let json = serde_json::to_string_pretty(&value)
+        .map_err(|error| native_result_error(format!("serializing May prefix: {error}")))?;
+    publish_bytes(
+        &path,
+        manifest_path,
+        &json,
+        manifest_schema,
+        (20_240_501, 1, 1),
+        worker_hillslope_job_id,
+    )?;
+    Ok(Some(HillslopeRunReport {
+        output_pass: std::path::PathBuf::new(),
+        output_loss: std::path::PathBuf::new(),
+        optional_outputs: vec![path],
+        manifest_path: manifest_path.to_owned(),
+        sidecar_warnings: Vec::new(),
+        native_daily_result: None,
+    }))
 }
 
 fn execute_daily(
@@ -344,6 +391,123 @@ fn night_value(
         "accepted_pairs": report.accepted_pairs,
         "rejected_pairs": report.rejected_pairs
     }))
+}
+
+fn may_six_value(
+    result: &openwepp_hillslope_orchestrator::DirectMaySix,
+) -> Result<serde_json::Value, HillslopeCliError> {
+    let snow = result.snow();
+    let layer = snow.layer();
+    let cover = result.cover();
+    let deposit = result.deposit();
+    let provenance = deposit.vapor_pressure_provenance();
+    let transport = result.transport();
+    Ok(serde_json::json!({
+        "schema": "openwepp-rme-may-six-v1",
+        "run_id": 20_240_501,
+        "hillslope_id": 1,
+        "lane_id": 1,
+        "completed_day": false,
+        // Retain the exact formerly publishable prefix document for independent
+        // reconstruction; it is deliberately not regenerated from summaries.
+        "night": night_value(result.arrival(), result.night())?,
+        "end_s": cover.next_clock().exact_start_seconds,
+        "thermal_state": state_json(result.thermal_state()),
+        "state": state_json(result.state()),
+        "cover": {
+            "next_clock": cover.next_clock().ordinal,
+            "start_s": cover.next_clock().exact_start_seconds,
+            "end_s": cover.next_clock().exact_end_seconds,
+            "fraction": cover.fraction().get(),
+            "history_kg_m2": cover.history().get(),
+            "prior_drainage_kg_m2": cover.prior_drainage().get()
+        },
+        "snow": {
+            "source": snow.source().receipt_id,
+            "event_id": snow.event_id(),
+            "mass_kg_m2": snow.upper_mass().as_kg_m2(),
+            "enthalpy_j_m2": snow.upper_enthalpy().as_j_m2(),
+            "temperature_c": layer.temperature_c,
+            "cold_content_j_m2": layer.cold_content_j_m2,
+            "swe_m": layer.mass_swe_m,
+            "thickness_m": layer.thickness_m,
+            "density_kg_m3": layer.density_kg_m3,
+            "age_days": layer.settle_day_count,
+            "liquid_m": layer.liquid_water_m,
+            "refrozen_m": layer.refrozen_liquid_m
+        },
+        "thermal": night_report_value(result.report()),
+        "ground": ground_receipt_value(result.ground_receipt()),
+        "deposit": {
+            "source": provenance.source_identity(),
+            "support": provenance.support(),
+            "phase": "prescribed_dry_snow",
+            "mass_kg_m2": deposit.mass().as_kg_m2(),
+            "enthalpy_j_m2": deposit.enthalpy().as_j_m2(),
+            "donor_temperature_k": deposit.temperature().as_kelvin(),
+            "humidity_convention": format!("{:?}", provenance.convention()),
+            "humidity_conversion": provenance.conversion_method(),
+            "humidity_reference": provenance.conversion_reference(),
+            "humidity_units": provenance.units()
+        },
+        "transport": transport_value(&transport)
+    }))
+}
+
+fn night_report_value(
+    report: &openwepp_hillslope_orchestrator::NativeGroundNightReport,
+) -> serde_json::Value {
+    serde_json::json!({
+        "sublimation_kg_m2": report.sublimation.as_kg_m2(),
+        "snow_lw_j_m2": report.snow_lw.as_j_m2(),
+        "snow_sensible_j_m2": report.snow_sensible.as_j_m2(),
+        "snow_vapor_j_m2": report.snow_vapor.as_j_m2(),
+        "litter_lw_j_m2": report.litter_lw.as_j_m2(),
+        "litter_sensible_j_m2": report.litter_sensible.as_j_m2(),
+        "litter_to_snow_j_m2": report.litter_to_snow.as_j_m2(),
+        "soil_faces_j_m2": report.soil_faces.iter().map(|q| q.as_j_m2()).collect::<Vec<_>>(),
+        "accepted_pairs": report.accepted_pairs,
+        "rejected_pairs": report.rejected_pairs
+    })
+}
+
+fn ground_receipt_value(
+    receipt: &openwepp_hillslope_orchestrator::NativeGroundReceipt,
+) -> serde_json::Value {
+    serde_json::json!({
+        "snow_contact_out_j_m2": receipt.snow_contact_out,
+        "q_sw_j_m2": receipt.q_sw,
+        "q_lw_j_m2": receipt.q_lw,
+        "sensible_out_j_m2": receipt.sensible,
+        "top_conduction_j_m2": receipt.top_conduction,
+        "internal_conduction_j_m2": receipt.internal_conduction,
+        "top_litter_debit_j_m2": receipt.top_litter_debit,
+        "top_soil_credit_j_m2": receipt.top_soil_credit,
+        "internal_owner_debits_j_m2": receipt.internal_owner_debits,
+        "internal_receiver_credits_j_m2": receipt.internal_receiver_credits,
+        "soil_melt_kg_m2": receipt.soil_melt,
+        "soil_freeze_kg_m2": receipt.soil_freeze,
+        "accepted_steps": receipt.accepted_steps
+    })
+}
+
+fn transport_value(
+    report: &openwepp_hillslope_orchestrator::DirectMayTransport,
+) -> serde_json::Value {
+    serde_json::json!({
+        "gross_edges": report.gross_edges,
+        "edge_count": report.edge_count,
+        "zero_edge_plan": report.edge_count == 0,
+        "accepted_lambda_steps": report.accepted_lambda_steps,
+        "ingress_kg_m2": report.ingress_kg_m2,
+        "ingress_j_m2": report.ingress_j_m2,
+        "runoff_kg_m2": report.runoff_kg_m2,
+        "runoff_j_m2": report.runoff_j_m2,
+        "soil_melt_kg_m2": report.soil_melt_kg_m2,
+        "soil_freeze_kg_m2": report.soil_freeze_kg_m2,
+        "mass_residual_kg_m2": report.mass_residual_kg_m2,
+        "energy_residual_j_m2": report.energy_residual_j_m2
+    })
 }
 
 fn read_extrema<const N: usize>(root: &Path) -> Result<[Vec<u8>; N], HillslopeCliError> {
@@ -581,6 +745,7 @@ fn publish_bytes(
 
 #[test]
 fn closed_rme_selectors() {
+    assert!(valid_selector(b"schema = \"openwepp-rme-may-six-v1\"\n"));
     assert!(valid_selector(b"schema = \"openwepp-rme-may-night-v1\"\n"));
     assert!(valid_selector(
         b"schema = \"openwepp-rme-may-arrival-v1\"\n"

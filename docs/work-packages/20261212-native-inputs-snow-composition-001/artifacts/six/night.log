@@ -1,0 +1,22 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+428bf430941505dd631df1033c2268f795cbffc215c94ef28c238e3efb0b4c0e  /tmp/owp-rme/may.FkqadpcM/supervise
+9cc373aaa65dcc726abf4515574205d10f5a3fb46fb12a0577b2cbda683af52c  /tmp/owp-rme/may.FkqadpcM/caller
+8353653195bcca0b97770c1555ba2bcff2133315782b9f751cff36a6faf5ecc0  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+e8c6f1390ebf0b2e4dfbc2ddc96e67e70b25c1fbe3d34fc32a0fc0638248d0e2  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+Night occupied endpoint NativeGroundNightReport { sublimation: AreaMass(4.421575592927899e-6), snow_lw: AreaEnergy(-46.30097860267872), snow_sensible: AreaEnergy(31.116441100000085), snow_vapor: AreaEnergy(-12.500329021611805), litter_lw: AreaEnergy(-159445.4509865899), litter_sensible: AreaEnergy(113045.88873382541), litter_to_snow: AreaEnergy(6.284351074859518), soil_faces: [AreaEnergy(-40222.3019211077), AreaEnergy(-18091.27681168249), AreaEnergy(-5796.914278951843), AreaEnergy(5300.450021297438), AreaEnergy(8405.134387619604), AreaEnergy(7517.564847564567), AreaEnergy(3092.5879116533215), AreaEnergy(3863.404263845326), AreaEnergy(4419.9463160807645), AreaEnergy(1695.2425813545483)], accepted_pairs: 1571, rejected_pairs: 8 }
+5 hours, 10 clocks, event 25, mass 0.0036 heat -17.540609330314524
+CLIHILL-E-017 io failure at /tmp/owp-rme/may.FkqadpcM/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/may.FkqadpcM/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/may.FkqadpcM/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/may.FkqadpcM/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+{'water_kg_m2': -1.3467823861343375e-19, 'heat_j_m2': -1.9675603368796146e-09, 'max_energy_difference': 1.934949978021905e-09, 'max_mass_difference': 3.8317229434942784e-17, 'sublimation_kg_m2': 4.421575592927899e-06, 'accepted': 1571}
+eight mutations rejected including balanced bias, all supplied manifests verified
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/may.FkqadpcM/out/rme-may-night-v1.json
+/tmp/owp-rme/may.FkqadpcM/out/rme-may-night-v1.json: OK
+/tmp/owp-rme/may.FkqadpcM/out/openwepp_hillslope_run_manifest.json: OK
+CLIHILL-E-010 parse failure for RME plant-free job: May(AnalysisDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: May(ForcingDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ExtremaDigest { index: 7 }
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May occupied half hour, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed

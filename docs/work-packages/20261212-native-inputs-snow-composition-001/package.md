@@ -1,6 +1,122 @@
 # Qualified native inputs and zero-snow thermal composition
 
 ## Active implementation
+### May hour six results
+
+**Ran, 2026-12-15.** The [06 UTC result](artifacts/six/six.json)
+contains the unchanged 05:30 document and the second thermal
+interval, deposit, complete ground receipt, cover clock 12 and
+posttransport stores. The modeled bare-litter plot lost 6.61709057
+mg m⁻² by sublimation during hour six and took in 0.00072 kg m⁻² of
+ice carrying −5.02671163 J m⁻² at second 21600. One volume remains at
+268.21670649 K with 0.00431338290943 kg m⁻² and −44.68628622 J m⁻².
+The fraction increased to 0.000431974064325. The canonical inverse
+history is 599652.58 kg m⁻² and is excluded from water storage.
+
+The production path keeps the actual WB14 receiver and drainage
+sequence alive from the first hour. The occupied proposal uses
+the same hydraulic planner and caloric transport. The sealed plan
+recorded zero gross edges and zero ingress or runoff. The dry
+hydraulic endpoint exactly equals the thermal state. This result
+does not qualify nonzero hydraulic transfers under snow. The two
+thermal intervals used 1571 and 64 accepted step pairs respectively.
+Runtime remains non-blocking.
+
+**Ran.** [Independent readback](artifacts/six/audit.py) reproduced all
+ten conducting faces, surface exchanges, snow and ground balances,
+age, geometry and cover. The [workflow](artifacts/six/trial.log) rejected
+19 output mutations including compensating errors. Six-hour residuals
+were 2.41 × 10⁻¹⁹ kg m⁻² and 2.73 × 10⁻⁸ J m⁻². Hour-six heat residual
+was −3.15 × 10⁻⁹ J m⁻². Largest differences from the [independent
+reference](artifacts/six/oracle.log) were 2.56 × 10⁻¹⁷ kg m⁻² and
+2.21 × 10⁻⁸ J m⁻² or less. The modeled phase, timing, homogeneous
+mixing and diagnostic age carry no empirical site calibration claim.
+
+**Review and fixes.** Both independent reviewers were separate from
+the authors. [Original responses](artifacts/six/reviews.md) cover the
+first and final source inventories. During integration I corrected
+the draft face aggregation to add each pair of corresponding faces
+and connected the occupied proposal to the existing hourly loop.
+`/root/sixreview` identified 14.4035398178 J m⁻² of paired snow contact
+missing from the synthesized ground receipt. Added the explicit debit,
+canonical thermal closure before proposal transfer, rejection on bare
+receipts and strict independent hour and column closure before return.
+`/root/sixqa` identified whitespace failures and verified their correction.
+After [the June inventory comparison failed](artifacts/six/pair-ledger-failed.log),
+I moved contact out of the water ledger to the other heat terms on
+NativeGroundReceipt. Both reviewers verified the four affected files
+again. The [original June inventory check](artifacts/six/pair.log)
+passed without fixture or reader changes. The new public receipt field
+requires external Rust struct literals to specify the contact term.
+
+**Ran and accepted for the guarded prefix only.** [16 focused
+tests](artifacts/six/focused.log) include equal donor heat under foreign
+support, bare contact rejection and atomic retry. [30 checks](artifacts/six/gates.log)
+passed including A0 admission, units, binding exposure, format, strict
+workspace lint, docs, authority, thermal, Stage 0, anti-evasion, A1
+(1159 passed), A3 linked caller, CLI, worker, late publication failure,
+earlier May selectors and June continuity and restart. The [final
+runner](artifacts/six/six.log) reproduced the archived bytes. One
+generation-pinned plant scope amendment invalidated no authority.
+[Verification](artifacts/six/verify-generation.log) replayed 105 transitions.
+[Full workspace correctness](artifacts/six/full.log) passed 2820 tests
+with 39 skipped under the existing profile. The Git index and both
+hash inventories verified before and after.
+
+The [source inventory](artifacts/six/source.sha256) from 529c29e96
+covers nine Rust files in the orchestrator and runner, three science
+contracts, two assurance locks and one transaction. Remaining changes
+are this package record, six-hour evidence and the roadmap. The
+[input inventory](artifacts/six/inputs.sha256) binds fixtures, independent
+reference and scripts. Reproduce at the repository root with
+`d=docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/six`.
+Use the Python environment described below for `bash "$d/qualify.sh"`.
+Run `tools/dev/develop env TMPDIR=/tmp/owp-rme bash "$d/gates.sh"`
+and then the same command with `frozen.sh` on a stable index.
+The historical adoption command applies only to its recorded parent.
+Daily snow completion, later frost, default activation, C3 and restart
+extensions remain outside this acceptance.
+
+### May hour six intent
+
+From 529c29e96 complete the 06 UTC endpoint on the same Direct hydraulic
+trajectory. Advance the second cold interval with pre-deposition cover,
+install the source-bound second dry receipt once and commit the sixth
+hydraulic transaction. Require independent reconstruction of each
+receiver, material, cover, water and enthalpy through transport, typed
+negatives, rollback, linked Direct, CLI, worker, June controls, both
+independent reviews, all applicable gates and full regression. Preserve
+earlier selectors and exclusions. Runtime remains non-blocking. No
+daily or restart extension.
+
+Use the occupied-clock projected-area ledger below with the following
+additional operands. The enclosing hour and the six-hour column each
+count the atmospheric and material sources once.
+
+| Field | Units | Origin and role |
+|---|---|---|
+| Second dry input | kg m⁻² and J m⁻² | Hour-six GFS integral and actual prescribed dry H&P receipt, external credit at 21600 s |
+| Snow after mixing | kg m⁻² and J m⁻² | Surviving ice plus receipt, one store |
+| Cover fraction and history | fraction and kg m⁻² | Existing-snow clock 11 update with start mass and sealed snowfall, separate from water inventory |
+| Transport | kg m⁻² and J m⁻² | Hour-six WB14 and hydraulic planner, gross transfers and posttransport stores |
+| Temperature, thickness, SWE and age | K or °C, m, m and days | Diagnostic reconstruction, including zero age for arriving ice |
+
+**Ran.** The [prior CLI](artifacts/six/cli-red.log) rejected the new
+selector. [Independent calculation](artifacts/six/oracle.py) uses
+the 05:30 DOP853 solution and retained spectral factors. It checks
+10 and 3 s maximum steps and solves the prescribed ice donor with
+Brent's method only in the offline check. Production keeps the
+canonical bounded bisection and all existing closure thresholds.
+The donor's 2106 J kg⁻¹ K⁻¹ defines its input heat. The resolved
+store uses 2100 J kg⁻¹ K⁻¹ to recover temperature after mixing.
+Reconstructing donor heat with the store capacity would lose energy.
+
+**Execution correction.** I initially assigned overlapping time windows
+to two source writers in disjoint crates. The bounded execution standard
+requires one source writer. I stopped runner edits and serialized the
+remaining implementation and corrections. Both authors are excluded
+from independent review.
+
 ### May occupied clock results
 
 **Ran, 2026-12-15.** The [05:30 UTC prefix](artifacts/night/night.json)
@@ -317,14 +433,15 @@ contract amendment or acceptance of snow follows from this experiment.
 
 Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
 package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
-For May, advance from the sealed 05:30 UTC state. The
-[next clock screen](artifacts/night/next.log) under the same held
-forcing gives 0.00359338290942626 kg m⁻² and −39.65957458938 J m⁻²
-immediately before 06 UTC. This is an independent thermal prediction
-only. Complete the hourly hydraulic transaction once, account for the
-0.00072 kg m⁻² endpoint deposit and its enthalpy, retain the survivor,
-advance age and cover, and verify rollback. Check independent water and
-enthalpy balances at each transfer. Keep the June controls.
+For May, carry the same Direct state through the remaining dark hours
+as a single sequence. The [conditional reference](artifacts/six/forward.log)
+retains the 06 UTC material, cover, and unchanged soil water. It changes
+the air and sky each hour. The first trial outside the sublimation-only
+domain occurred about 362 s into hour ten when specific humidity
+exceeded saturation over ice. That trial identifies a potential sign
+change. Resolve the event before admitting frost. Account for the
+donor change, gross frost in cover history and conservation on both
+sides. Preserve dry June and previous May results.
 
 **Cutover incomplete. Runtime remains non-blocking.** The
 [June plant-free job](#connected-june-results) runs 24 hours through

@@ -5,13 +5,18 @@ mod solver;
 
 use super::{
     AreaEnergy, AreaMass, DirectSnowLayerState, LF, NativeGroundBinding, NativeGroundConsumer,
-    NativeGroundDrySnow, NativeGroundError, NativeGroundIdentity, NativeGroundResolvedRequest,
-    NativeGroundRunReport, NativeGroundRunRequest, NativeGroundState, OccupiedSnowStage,
-    SnowContactEquilibrium, SnowCoverMaterialObservation, SnowCoverStartObservation,
-    SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2, SnowRepresentation,
-    begin_cover_clock, complete_cover_clock, energy, mass, snow_litter_contact_equilibrium,
-    validate_pretrial,
+    NativeGroundDirectSourceIdentity, NativeGroundDrySnow, NativeGroundError,
+    NativeGroundHourlyRainReceipt, NativeGroundIdentity, NativeGroundPendingHourly,
+    NativeGroundReceipt, NativeGroundResolvedRequest, NativeGroundRunReport,
+    NativeGroundRunRequest, NativeGroundState, OccupiedSnowStage, SnowContactEquilibrium,
+    SnowCoverMaterialObservation, SnowCoverStartObservation, SnowCoverState, SnowHistoryKind,
+    SnowHistoryReceipt, SnowMassKgM2, SnowReceiptIdentity, SnowRepresentation, begin_cover_clock,
+    complete_cover_clock, energy, mass, snow_litter_contact_equilibrium, validate_pretrial,
 };
+use openwepp_meteorology::precipitation_caloric::{
+    PrecipitationCaloricReceipt, PrescribedPrecipitationPhase,
+};
+use std::sync::Arc;
 
 /// Separate signed integrated receipts from the selected resolved-volume clock.
 #[derive(Debug, Clone, PartialEq)]
@@ -423,6 +428,259 @@ fn finish_resolved(
 }
 
 impl NativeGroundConsumer {
+    #[allow(clippy::float_cmp, reason = "The sealed sixth request is exact.")]
+    fn validate_may_six(
+        &self,
+        cover: &SnowCoverState,
+        snow: &NativeGroundDrySnow,
+        interval: &NativeGroundRunRequest,
+        deposit: &PrecipitationCaloricReceipt,
+        rain: &NativeGroundHourlyRainReceipt,
+    ) -> Result<(), NativeGroundError> {
+        let witness = self
+            .occupied_snow_event
+            .as_deref()
+            .ok_or(NativeGroundError::Invalid("May six custody"))?;
+        let clock = cover.next_clock();
+        let binding = self
+            .binding
+            .as_ref()
+            .ok_or(NativeGroundError::Invalid("May six binding"))?;
+        let provenance = deposit.vapor_pressure_provenance();
+        if !matches!(witness.stage, OccupiedSnowStage::MayNight)
+            || witness.cover != *cover
+            || witness.snow != *snow
+            || self.last.as_ref().is_none_or(|id| id.interval_id!=26)
+            || ![5,25,26,27].iter().all(|id| self.consumed_interval_ids.contains(id))
+            || clock.ordinal != 11
+            || clock.exact_start_seconds != 19_800
+            || clock.exact_end_seconds != 21_600
+            || self.last_end_time_s != Some(19_800.)
+            || interval.interval.interval_id != 6
+            || interval.start_time_s != 18_000.
+            || interval.duration_s != 3600.
+            || interval.interval.provider_id != binding.provider_id
+            || interval.interval.area_id != binding.area_id
+            || interval.boundary.provider_id != binding.provider_id
+            || interval.boundary.area_id != binding.area_id
+            || self.consumed_interval_ids.contains(&6)
+            || self.consumed_interval_ids.contains(&28)
+            || self.consumed_interval_ids.contains(&29)
+            || deposit.phase() != PrescribedPrecipitationPhase::DrySnow
+            || deposit.mass().as_kg_m2().to_bits() != 0.000_719_999_999_999_999_9_f64.to_bits()
+            || deposit.temperature().as_kelvin().to_bits() != 269.834_926_908_870_67_f64.to_bits()
+            || deposit.enthalpy().as_j_m2().to_bits() != (-5.026_711_629_541_189_6_f64).to_bits()
+            || provenance.convention() != openwepp_meteorology::precipitation_caloric::HumidityConvention::DirectVaporPressure
+            || provenance.conversion_method() != "External e=PS*q/(0.622+0.378*q)"
+            || provenance.conversion_reference() != "NOAA flux handbook PSD-311v3 specific humidity"
+            || provenance.source_identity() != "GFS-sflux-20240501T00Z-f006-RME-dry-endpoint"
+            || provenance.support() != "tile:1:provider:2:clock:11:end:21600:event:29:kg_m2_tile"
+            || provenance.units() != "Pa"
+            || rain.mass.as_kg_m2() != 0.
+            || rain.enthalpy.as_j_m2() != 0.
+        {
+            return Err(NativeGroundError::Invalid("May six lineage"));
+        }
+        Ok(())
+    }
+
+    fn occupied_receipt(
+        prior: &NativeGroundNightReport,
+        report: &NativeGroundNightReport,
+    ) -> Result<NativeGroundReceipt, NativeGroundError> {
+        if prior.soil_faces.len() != 10 || report.soil_faces.len() != 10 {
+            return Err(NativeGroundError::Conservation("May six face cardinality"));
+        }
+        let faces = prior
+            .soil_faces
+            .iter()
+            .zip(&report.soil_faces)
+            .map(|(a, b)| a.as_j_m2() + b.as_j_m2())
+            .collect::<Vec<_>>();
+        let top = faces[0];
+        let internal = faces.into_iter().skip(1).collect::<Vec<_>>();
+        let receipt = NativeGroundReceipt {
+            q_sw: 0.,
+            q_lw: prior.litter_lw.as_j_m2() + report.litter_lw.as_j_m2(),
+            sensible: -(prior.litter_sensible.as_j_m2() + report.litter_sensible.as_j_m2()),
+            top_conduction: top,
+            internal_conduction: internal.clone(),
+            top_litter_debit: top,
+            top_soil_credit: -top,
+            internal_owner_debits: internal.clone(),
+            internal_receiver_credits: internal.iter().map(|x| -x).collect(),
+            soil_melt: vec![0.; 10],
+            soil_freeze: vec![0.; 10],
+            snow_contact_out: prior.litter_to_snow.as_j_m2() + report.litter_to_snow.as_j_m2(),
+            ledger: super::NativeGroundLedger::default(),
+            capacity_contacts: Vec::new(),
+            accepted_steps: prior.accepted_pairs + report.accepted_pairs,
+        };
+        Ok(receipt)
+    }
+
+    fn mix_may_endpoint(
+        snow: &NativeGroundDrySnow,
+        deposit: &PrecipitationCaloricReceipt,
+        source_receipt: SnowReceiptIdentity,
+        report: &NativeGroundNightReport,
+        survivor_mass: f64,
+        final_mass: f64,
+        final_heat: f64,
+    ) -> Result<NativeGroundDrySnow, NativeGroundError> {
+        let age = survivor_mass * (snow.layer().settle_day_count + 1800. / 86_400.) / final_mass;
+        let layer = DirectSnowLayerState::new(final_mass / 1000., final_mass / 100., 100., age)
+            .with_stage3_thermal_liquid_state(
+                final_heat / (2100. * final_mass),
+                0.,
+                -final_heat,
+                0.,
+            );
+        let refreshed = NativeGroundDrySnow {
+            event_id: 29,
+            source: source_receipt,
+            receipt: deposit.clone(),
+            layer,
+            upper_mass: mass(final_mass)?,
+            upper_enthalpy: energy(final_heat)?,
+            lower_mass: None,
+            lower_enthalpy: None,
+        };
+        let stored = 1000. * layer.mass_swe_m;
+        if (stored - final_mass).abs() > 1e-9
+            || (stored * 2100. * layer.temperature_c - final_heat).abs() > 1e-6
+            || (layer.cold_content_j_m2 + final_heat).abs() > 1e-6
+            || (stored + report.sublimation.as_kg_m2()
+                - snow.upper_mass().as_kg_m2()
+                - deposit.mass().as_kg_m2())
+            .abs()
+                > 1e-9
+            || (final_heat
+                - snow.upper_enthalpy().as_j_m2()
+                - deposit.enthalpy().as_j_m2()
+                - report.snow_lw.as_j_m2()
+                - report.snow_sensible.as_j_m2()
+                - report.snow_vapor.as_j_m2()
+                - report.litter_to_snow.as_j_m2())
+            .abs()
+                > 1e-6
+        {
+            return Err(NativeGroundError::Conservation("May mixed ice closure"));
+        }
+        Ok(refreshed)
+    }
+
+    pub(crate) fn consume_may_six_direct_hourly(
+        self,
+        material: (&mut SnowCoverState, &mut NativeGroundDrySnow),
+        hour: (&NativeGroundRunRequest, &NativeGroundState),
+        deposit: &PrecipitationCaloricReceipt,
+        prior: &NativeGroundNightReport,
+        rain: &NativeGroundHourlyRainReceipt,
+        source: NativeGroundDirectSourceIdentity,
+    ) -> Result<(NativeGroundPendingHourly, NativeGroundNightReport), NativeGroundError> {
+        let (request, pre) = hour;
+        let (cover, snow) = material;
+        self.validate_may_six(cover, snow, request, deposit, rain)?;
+        let clock = cover.next_clock();
+        let mut interval = request.clone();
+        interval.interval.interval_id = 28;
+        interval.start_time_s = 19_800.;
+        interval.duration_s = 1800.;
+        let source_receipt = SnowReceiptIdentity {
+            clock: clock.clone(),
+            receipt_id: "GFS-sflux-20240501T00Z-f006-RME-dry-endpoint".into(),
+        };
+        let proposal = begin_cover_clock(
+            cover,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::ResolvedIceLiquid,
+                snow: SnowMassKgM2::new(snow.upper_mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("May six snow"))?,
+                snowfall: SnowMassKgM2::new(deposit.mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("May six deposit"))?,
+                snowfall_id: source_receipt.clone(),
+            },
+            29,
+        )
+        .map_err(|_| NativeGroundError::Invalid("May six cover"))?;
+        let (state, survivor_mass, survivor_heat, report) =
+            solver::may_night(&self, &interval, snow, cover.fraction().get())?;
+        let final_mass = survivor_mass + deposit.mass().as_kg_m2();
+        let final_heat = survivor_heat + deposit.enthalpy().as_j_m2();
+        let completion = complete_cover_clock(
+            &proposal,
+            SnowCoverMaterialObservation {
+                proposal_id: 29,
+                end_representation: SnowRepresentation::ResolvedIceLiquid,
+                end_snow: SnowMassKgM2::new(final_mass)
+                    .map_err(|_| NativeGroundError::Invalid("May six final mass"))?,
+                current_drainage: SnowMassKgM2::new(0.)
+                    .map_err(|_| NativeGroundError::Invalid("May six drainage"))?,
+                snowfall_id: source_receipt.clone(),
+                snowfall: SnowMassKgM2::new(deposit.mass().as_kg_m2())
+                    .map_err(|_| NativeGroundError::Invalid("May six deposit"))?,
+                history_receipts: Vec::new(),
+            },
+        )
+        .map_err(|_| NativeGroundError::Invalid("May six cover"))?;
+        let fraction = completion.state.fraction().get();
+        if !final_mass.is_finite()
+            || !final_heat.is_finite()
+            || !(4.0..=11.0).contains(&(final_mass / fraction))
+        {
+            return Err(NativeGroundError::Conservation("May six snow closure"));
+        }
+        let refreshed = Self::mix_may_endpoint(
+            snow,
+            deposit,
+            source_receipt,
+            &report,
+            survivor_mass,
+            final_mass,
+            final_heat,
+        )?;
+        let receipt = Self::occupied_receipt(prior, &report)?;
+        super::thermal_closure(pre, &state, &self.parameters, &receipt)?;
+        let mut candidate = self;
+        candidate.state = state;
+        candidate.last_end_time_s = Some(21_600.);
+        candidate.last = Some(NativeGroundIdentity {
+            interval_id: 6,
+            provider_id: interval.interval.provider_id.clone(),
+            area_id: interval.interval.area_id.clone(),
+        });
+        candidate.consumed_interval_ids.extend([6, 28, 29]);
+        candidate.occupied_snow_event = Some(Box::new(super::NativeGroundOccupiedSnowEvent {
+            cover: completion.state.clone(),
+            snow: refreshed.clone(),
+            stage: OccupiedSnowStage::MaySix,
+        }));
+        let identity = candidate
+            .last
+            .clone()
+            .ok_or(NativeGroundError::Invalid("May six identity"))?;
+        let poststate = candidate.state.clone();
+        *cover = completion.state;
+        *snow = refreshed;
+        Ok((
+            NativeGroundPendingHourly {
+                consumer: candidate,
+                report: NativeGroundRunReport {
+                    receipt,
+                    poststate,
+                    trace: Vec::new(),
+                },
+                identity,
+                request: request.clone(),
+                rain: rain.clone(),
+                source,
+                capability: Arc::new(()),
+            },
+            report,
+        ))
+    }
+
     #[allow(clippy::float_cmp)]
     fn validate_may_night(
         &self,

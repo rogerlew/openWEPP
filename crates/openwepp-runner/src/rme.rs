@@ -141,6 +141,21 @@ impl RmeMayNativeInputs {
             }),
         }
     }
+
+    /// The unique positive sixth-hour dry caloric receipt.
+    pub(crate) fn sixth_hour_receipt(
+        &self,
+    ) -> Result<
+        &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+        RmeMayInputError,
+    > {
+        match &self.caloric_results[5] {
+            PrecipitationCaloricResult::Receipt(receipt) => Ok(receipt),
+            PrecipitationCaloricResult::ZeroMass(_) => Err(RmeMayInputError::Arrival {
+                field: "sixth_hour_dry_receipt",
+            }),
+        }
+    }
 }
 
 impl RmeJuneNativeInputs {
@@ -247,10 +262,21 @@ pub(crate) fn prepare_rme_may_native_inputs(
         .iter()
         .any(|request| request.forcing.rain_kg_m2_s != 0.0)
         || requests[4].forcing.rain_kg_m2_s != 0.0
+        || requests[5].forcing.rain_kg_m2_s != 0.0
         || caloric_results[..4]
             .iter()
             .any(|result| !matches!(result, PrecipitationCaloricResult::ZeroMass(_)))
         || !matches!(caloric_results[4], PrecipitationCaloricResult::Receipt(_))
+        || !matches!(caloric_results[5], PrecipitationCaloricResult::Receipt(_))
+        || !matches!(
+            &caloric_results[5],
+            PrecipitationCaloricResult::Receipt(receipt)
+                if receipt.mass().as_kg_m2().to_bits() == 0.000_719_999_999_999_999_9_f64.to_bits()
+                    && receipt.temperature().as_kelvin().to_bits() == 269.834_926_908_870_67_f64.to_bits()
+                    && receipt.enthalpy().as_j_m2().to_bits() == (-5.026_711_629_541_189_6_f64).to_bits()
+                    && receipt.vapor_pressure_provenance().support()
+                        == "tile:1:provider:2:clock:11:end:21600:event:29:kg_m2_tile"
+        )
         // Chronological binary64 sum of the authenticated 24 hourly masses.
         || total_mass.to_bits() != 0.220_320_000_000_000_02_f64.to_bits()
     {
@@ -525,6 +551,11 @@ fn point_hour(
             PrescribedPrecipitationPhase::DrySnow,
             "GFS-sflux-20240501T00Z-f005-RME-dry-endpoint".to_owned(),
             "tile:1:provider:2:clock:9:end:18000:event:25:kg_m2_tile".to_owned(),
+        ),
+        PointSource::May if hour == 6 => (
+            PrescribedPrecipitationPhase::DrySnow,
+            "GFS-sflux-20240501T00Z-f006-RME-dry-endpoint".to_owned(),
+            "tile:1:provider:2:clock:11:end:21600:event:29:kg_m2_tile".to_owned(),
         ),
         PointSource::May => (
             PrescribedPrecipitationPhase::DrySnow,

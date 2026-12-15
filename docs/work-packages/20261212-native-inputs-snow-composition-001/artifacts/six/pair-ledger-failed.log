@@ -1,0 +1,29 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+47eddbafd1ad86f90a525782929597b1f71a8879a596548910a89dee4247224a  /tmp/owp-rme/publication.DsATTDI1/supervise
+bd247e9cb3c7af91d4b4d6e75a67ebb90520a45915ee84d29fc365bcf5c3ae04  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+b171ceb9650ffa19780374c42960578966028301aec8ab6af189e63897869d9d  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+warning: Missing auto-load script at offset 0 in section .debug_gdb_scripts
+of file /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill.
+Use `info auto-load python-scripts [REGEXP]' to list them.
+Breakpoint 1 at 0x10380be: file crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs, line 3386.
+warning: File "/nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1" auto-loading has been declined by your `auto-load safe-path' set to "$debugdir:$datadir/auto-load".
+To enable execution of this file add
+	add-auto-load-safe-path /nix/store/avld9cdn23zab2ssl30h2r6444rqh6ms-glibc-2.42-67/lib/libthread_db.so.1
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+To completely disable this security protection add
+	set auto-load safe-path /
+line to your configuration file "/home/roger/.config/gdb/gdbinit".
+For more information about this security protection see the
+"Auto-loading safe path" section in the GDB manual.  E.g., run from the shell:
+	info "(gdb)Auto-loading safe path"
+warning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.
+
+Breakpoint 1, openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffffa63b8, counters=0x7ffffffaa0a0, may=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3386
+3386	        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+
+Breakpoint 1, openwepp_hillslope_orchestrator::direct_runtime::DirectFrameExecutor::run_native_hour_prefix_hydrology_candidate (day_frame=0x7ffffffa8d48, counters=0x7ffffffaca30, may=...) at crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs:3386
+3386	        day_frame.native_daily_inventory = Some(Box::new(native_daily_inventory));
+[Inferior 1 (process 2441342) exited normally]
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/publication.DsATTDI1/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+/tmp/owp-rme/publication.DsATTDI1/0.json docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/spatial/0.json differ: byte 3984, line 162

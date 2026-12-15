@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+whitespace exit=0 git diff --check 529c29e96
+admission exit=0 bash tools/release/check_science_contract_admission.sh --base-ref 529c29e967df00a53f4f4ebe7770be0253346dae --worktree
+A0_ADMITTED contracts=48 science_surfaces=1 base=529c29e967df00a53f4f4ebe7770be0253346dae head=WORKTREE authority_sha256=e25606460ef2624f42260a9ac682b0f83485711d079b952faf37f1c61e5d2f76
+exposure exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 18 binding exposure row(s) fully consolidated
+units exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS: SC unit compliance lint found no findings
+exposure-param exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md: 16 binding exposure row(s) fully consolidated
+units-param exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md
+PASS: SC unit compliance lint found no findings
+units-plant exit=0 .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-PLANT-001.md
+PASS: SC unit compliance lint found no findings
+exposure-plant exit=0 .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-PLANT-001.md
+PASS docs/specifications/science-contracts/contracts/SC-PLANT-001.md: 6 binding exposure row(s) fully consolidated
+may-point exit=0 cmp docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/snow-input/point.txt crates/openwepp-hillslope-orchestrator/src/direct_runtime/may_point.txt

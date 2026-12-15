@@ -646,6 +646,53 @@ pub fn run_rme_may_arrival(
     management: &[u8],
     extrema: [&[u8]; 8],
 ) -> Result<openwepp_hillslope_orchestrator::DirectMayArrival, RmePlantFreeError> {
+    let (native, frame, day) = prepare_rme_may_execution(analysis, forcing, management, extrema)?;
+    let receipt = native
+        .fifth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_may_arrival(&frame, &day, receipt)
+        .map_err(RmePlantFreeError::Direct)
+}
+
+/// Runs the authenticated May occupied-hour-six candidate. This private
+/// prefix retains both sealed dry receipts and never publishes a daily result.
+///
+/// # Errors
+///
+/// Returns typed source, scenario, PT, WB14, or Direct rejection before any
+/// caller-owned frame can mutate.
+pub fn run_rme_may_six(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 8],
+) -> Result<openwepp_hillslope_orchestrator::DirectMaySix, RmePlantFreeError> {
+    let (native, frame, day) = prepare_rme_may_execution(analysis, forcing, management, extrema)?;
+    let first = native
+        .fifth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let second = native
+        .sixth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_may_six(&frame, &day, first, second)
+        .map_err(RmePlantFreeError::Direct)
+}
+
+fn prepare_rme_may_execution(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 8],
+) -> Result<
+    (
+        RmeMayNativeInputs,
+        DirectRunFrame,
+        DirectPublicationDayInput,
+    ),
+    RmePlantFreeError,
+> {
     if digest_hex(management) != MAY_MANAGEMENT_SHA256 {
         return Err(RmePlantFreeError::ManagementDigest);
     }
@@ -659,12 +706,7 @@ pub fn run_rme_may_arrival(
     let pt_demand_m = may_daily_pt(forcing, &native, &MAY_EXTREMA)?;
     let frame = may_initial_frame(&native)?;
     let day = may_packet(&native, pt_demand_m)?;
-    let receipt = native
-        .fifth_hour_receipt()
-        .map_err(RmePlantFreeError::May)?;
-    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
-        .run_rme_may_arrival(&frame, &day, receipt)
-        .map_err(RmePlantFreeError::Direct)
+    Ok((native, frame, day))
 }
 
 fn may_initial_frame(native: &RmeMayNativeInputs) -> Result<DirectRunFrame, RmePlantFreeError> {
@@ -1118,6 +1160,7 @@ mod tests {
         )
         .unwrap();
         let receipt = native.fifth_hour_receipt().unwrap();
+        let second = native.sixth_hour_receipt().unwrap();
         let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
         let mut crossed = frame.clone();
         crossed.lanes[0].water.soil_water_m += 0.001;
@@ -1164,9 +1207,83 @@ mod tests {
             executor.run_rme_may_arrival(&frame, &day, receipt).unwrap(),
             occupied
         );
+        assert!(
+            executor
+                .run_rme_may_six(&frame, &day, second, receipt)
+                .is_err()
+        );
+        assert!(matches!(
+            executor.run_rme_may_six(&frame, &day, receipt, receipt),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                openwepp_hillslope_orchestrator::NativeGroundError::Invalid("May six lineage")
+            ))
+        ));
+        assert_eq!(before, frame);
+        let six = executor
+            .run_rme_may_six(&frame, &day, receipt, second)
+            .unwrap();
+        assert_eq!(six.deposit(), second);
+        assert_eq!(six.transport().edge_count, 0);
+        assert_eq!(six.state(), six.thermal_state());
     }
 
     #[test]
+    fn may_six_rejects_equal_heat_from_another_clock() {
+        use openwepp_meteorology::precipitation_caloric::{
+            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
+            VaporPressureProvenance, produce,
+        };
+        let (analysis, forcing, _, _) = may_inputs();
+        let native = prepare_rme_may_native_inputs(&analysis, &forcing).unwrap();
+        let frame = may_initial_frame(&native).unwrap();
+        let day = may_packet(
+            &native,
+            may_daily_pt(&forcing, &native, &MAY_EXTREMA).unwrap(),
+        )
+        .unwrap();
+        let first = native.fifth_hour_receipt().unwrap();
+        let second = native.sixth_hour_receipt().unwrap();
+        let real = second.vapor_pressure_provenance();
+        let air = &native.requests()[5];
+        let q = air.forcing.specific_humidity_kg_kg;
+        let pressure = air.boundary.pressure_pa * q / (0.622 + 0.378 * q);
+        let PrecipitationCaloricResult::Receipt(crossed) = produce(PrecipitationCaloricInput {
+            phase: second.phase(),
+            mass: second.mass(),
+            air_temperature: air.forcing.boundary_temperature,
+            actual_vapor_pressure: ActualVaporPressurePascals::try_new(pressure).unwrap(),
+            vapor_pressure_provenance: VaporPressureProvenance::try_new(
+                real.convention(),
+                real.conversion_method(),
+                real.conversion_reference(),
+                real.source_identity(),
+                first.vapor_pressure_provenance().support(),
+                real.units(),
+            )
+            .unwrap(),
+        })
+        .unwrap() else {
+            panic!("positive dry input")
+        };
+        assert_eq!(second.enthalpy(), crossed.enthalpy());
+        let before = frame.clone();
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        assert!(matches!(
+            executor.run_rme_may_six(&frame, &day, first, &crossed),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                openwepp_hillslope_orchestrator::NativeGroundError::Invalid("May six lineage")
+            ))
+        ));
+        assert_eq!(before, frame);
+        let retry = executor
+            .run_rme_may_six(&frame, &day, first, second)
+            .unwrap();
+        assert_eq!(retry.deposit(), second);
+        assert_eq!(before, frame);
+    }
+
+    #[test]
+    #[allow(clippy::too_many_lines)] // Exercises all three retained May publication prefixes and atomic retry.
     fn may_selector_publishes_only_a_prefix_and_rejects_bad_inputs() {
         use crate::{
             HillslopeRunRequest, HillslopeRuntimeSelection, HillslopeRuntimeSelectionPolicy,
@@ -1250,6 +1367,34 @@ mod tests {
         assert_eq!(result["completed_day"], false);
         assert!(result["sublimation_kg_m2"].as_f64().unwrap() > 0.);
         assert_eq!(fs::read(&report.optional_outputs[0]).unwrap(), bytes);
+        let night_bytes = fs::read(&night.optional_outputs[0]).unwrap();
+        fs::write(
+            root.join("test.rme-plant-free"),
+            b"schema = \"openwepp-rme-may-six-v1\"\n",
+        )
+        .unwrap();
+        // Existing manifest blocks the pair atomically; neither sixth result
+        // nor either prior prefix may be changed by the failed attempt.
+        assert!(run().is_err());
+        assert!(!out.join("rme-may-six-v1.json").exists());
+        assert_eq!(fs::read(&report.optional_outputs[0]).unwrap(), bytes);
+        assert_eq!(fs::read(&night.optional_outputs[0]).unwrap(), night_bytes);
+        fs::remove_file(out.join("openwepp_hillslope_run_manifest.json")).unwrap();
+        let six = run().unwrap();
+        assert_eq!(six.optional_outputs, vec![out.join("rme-may-six-v1.json")]);
+        let six_bytes = fs::read(&six.optional_outputs[0]).unwrap();
+        let six_result: serde_json::Value = serde_json::from_slice(&six_bytes).unwrap();
+        let six_manifest: serde_json::Value =
+            serde_json::from_slice(&fs::read(&six.manifest_path).unwrap()).unwrap();
+        assert_eq!(six_result["schema"], "openwepp-rme-may-six-v1");
+        assert_eq!(six_result["night"], result);
+        assert_eq!(six_result["transport"]["edge_count"], 0);
+        assert_eq!(six_manifest["schema"], "openwepp-rme-six-manifest-v1");
+        assert_eq!(six_manifest["result_sha256"], digest_hex(&six_bytes));
+        assert!(run().is_err());
+        assert_eq!(fs::read(&six.optional_outputs[0]).unwrap(), six_bytes);
+        assert_eq!(fs::read(&report.optional_outputs[0]).unwrap(), bytes);
+        assert_eq!(fs::read(&night.optional_outputs[0]).unwrap(), night_bytes);
         fs::remove_dir_all(root).unwrap();
     }
 

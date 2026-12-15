@@ -627,6 +627,7 @@ enum OccupiedSnowStage {
     Arrival { eligible: bool },
     ResolvedClockOne,
     MayNight,
+    MaySix,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -2788,6 +2789,8 @@ pub struct NativeGroundLedger {
 }
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundReceipt {
+    /// Signed contact energy from litter to separately owned snow (J m^-2).
+    pub snow_contact_out: f64,
     pub q_sw: f64,
     pub q_lw: f64,
     pub sensible: f64,
@@ -3723,6 +3726,7 @@ fn elementary_with_rates_capacity(
         drain_energy_out: h * drain_energy_rate,
     };
     let rec = NativeGroundReceipt {
+        snow_contact_out: 0.,
         q_sw: qsw * h,
         q_lw: qlw * h,
         sensible: sensible * h,
@@ -3779,6 +3783,7 @@ fn add(a: &mut NativeGroundReceipt, b: &NativeGroundReceipt) {
     a.ledger.rain_energy_in += b.ledger.rain_energy_in;
     a.ledger.ice_energy_in += b.ledger.ice_energy_in;
     a.ledger.ice_energy_out += b.ledger.ice_energy_out;
+    a.snow_contact_out += b.snow_contact_out;
     a.ledger.drain_mass_out += b.ledger.drain_mass_out;
     a.ledger.drain_energy_out += b.ledger.drain_energy_out;
     a.top_litter_debit += b.top_litter_debit;
@@ -4709,11 +4714,23 @@ fn localize_boundary_with_trace(
         _ => Err(NativeGroundError::Numerical("no admissible event endpoint")),
     }
 }
-#[allow(clippy::too_many_lines)] // Conservation reconstruction is intentionally one auditable sequence.
 /// Crate-local receipt validator reused by Direct's daily custody boundary.
 /// It retains the canonical uncancelled M/W/I/H reconstruction; callers do
 /// not recreate endpoint or rate-derived arithmetic.
 pub(crate) fn closure(
+    pre: &NativeGroundState,
+    post: &NativeGroundState,
+    p: &NativeGroundParameters,
+    r: &NativeGroundReceipt,
+) -> Result<(), NativeGroundError> {
+    if r.snow_contact_out != 0.0 {
+        return Err(NativeGroundError::Invalid("snow contact on bare receipt"));
+    }
+    thermal_closure(pre, post, p, r)
+}
+
+#[allow(clippy::too_many_lines)] // Conservation reconstruction is intentionally one auditable sequence.
+fn thermal_closure(
     pre: &NativeGroundState,
     post: &NativeGroundState,
     p: &NativeGroundParameters,
@@ -4740,6 +4757,7 @@ pub(crate) fn closure(
     let litter_energy =
         (post.litter.enthalpy.as_j_m2() - pre.litter.enthalpy.as_j_m2()) - r.q_sw - r.q_lw
             + r.sensible
+            + r.snow_contact_out
             + r.top_litter_debit
             - r.ledger.liquid_energy_in
             - r.ledger.rain_energy_in
@@ -4777,6 +4795,7 @@ pub(crate) fn closure(
             r.q_sw,
             r.q_lw,
             r.sensible,
+            r.snow_contact_out,
             r.top_litter_debit,
             r.ledger.liquid_energy_in,
             r.ledger.rain_energy_in,
@@ -4866,7 +4885,7 @@ pub(crate) fn closure(
         + r.top_soil_credit
         + r.internal_owner_debits.iter().sum::<f64>()
         + r.internal_receiver_credits.iter().sum::<f64>();
-    let system = (post_h - pre_h) - r.q_sw - r.q_lw + r.sensible
+    let system = (post_h - pre_h) - r.q_sw - r.q_lw + r.sensible + r.snow_contact_out
         - r.ledger.liquid_energy_in
         - r.ledger.rain_energy_in
         + r.ledger.liquid_energy_out
@@ -4880,6 +4899,7 @@ pub(crate) fn closure(
         r.q_sw,
         r.q_lw,
         r.sensible,
+        r.snow_contact_out,
         r.ledger.liquid_energy_in,
         r.ledger.rain_energy_in,
         r.ledger.liquid_energy_out,
@@ -5369,6 +5389,7 @@ fn advance_native_ground_with_profile_and_rain(
     let mut working = original.clone();
     let mut remaining = duration_s;
     let mut total = NativeGroundReceipt {
+        snow_contact_out: 0.,
         q_sw: 0.0,
         q_lw: 0.0,
         sensible: 0.0,
@@ -5790,6 +5811,7 @@ mod tests {
     }
     fn zero_receipt() -> NativeGroundReceipt {
         NativeGroundReceipt {
+            snow_contact_out: 0.,
             q_sw: 0.0,
             q_lw: 0.0,
             sensible: 0.0,
@@ -5805,6 +5827,23 @@ mod tests {
             capacity_contacts: Vec::new(),
             accepted_steps: 1,
         }
+    }
+
+    #[test]
+    fn may_snow_contact_requires_an_occupied_balanced_receipt() {
+        let pre = state(0., 0.);
+        let post = state(-14., 0.);
+        let params = parameters();
+        let mut receipt = zero_receipt();
+        assert!(thermal_closure(&pre, &post, &params, &receipt).is_err());
+        receipt.snow_contact_out = 14.;
+        thermal_closure(&pre, &post, &params, &receipt).unwrap();
+        assert_eq!(
+            closure(&pre, &post, &params, &receipt),
+            Err(NativeGroundError::Invalid("snow contact on bare receipt"))
+        );
+        receipt.snow_contact_out = -14.;
+        assert!(thermal_closure(&pre, &post, &params, &receipt).is_err());
     }
 
     fn boundary() -> NativeGroundBoundary {

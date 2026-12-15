@@ -37,13 +37,13 @@ library agree. After an injected failure linking the second manifest,
 a fresh library process authenticated the first commit and reproduced
 all second-day receipts and output bytes. Keep the June 30 rain control.
 
-The [May 1 occupied clock](work-packages/20261212-native-inputs-snow-composition-001/package.md#may-occupied-clock-results)
-reaches 05:30 UTC through Direct, the CLI and the supervised worker.
-The first half hour after deposition lost 4.42 mg m⁻² by sublimation.
-Complete the second half of hour six and commit the hourly hydraulic
-state once. Add the 0.00072 kg m⁻² deposit at 06 UTC with its heat,
-preserving the surviving ice and cover history. Test conservation and
-rollback before extending publication or restart.
+The [May 1 occupied hour](work-packages/20261212-native-inputs-snow-composition-001/package.md#may-hour-six-results)
+reaches 06 UTC through Direct, the CLI and the supervised worker.
+It retains both dry deposits and all six hydraulic transactions.
+Next carry the dark sequence through noon. The thermal reference
+indicates a likely vapor reversal near 09:06 UTC. Verify timing,
+donor heat, gross frost history and conservation before crossing it.
+Keep precipitation and daylight at hour 13 separate from this check.
 
 Cold two-volume remapping requires separate energy balances
 for each volume, including absorbed radiation and enthalpy crossing the cut.
