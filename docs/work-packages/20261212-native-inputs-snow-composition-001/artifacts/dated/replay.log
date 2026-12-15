@@ -1,0 +1,162 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+test_cover_and_thresholds (test_remap.Remap.test_cover_and_thresholds) ... ok
+test_invalid (test_remap.Remap.test_invalid) ... ok
+test_paired_heat_and_snow_first (test_remap.Remap.test_paired_heat_and_snow_first) ... ok
+test_unsupported_operands (test_remap.Remap.test_unsupported_operands) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+test_transparent_limit_with_paired_ownership (test_composition.Composition.test_transparent_limit_with_paired_ownership) ... ok
+test_limits (test_depth.Depth.test_limits) ... ok
+test_scalar_boundaries (test_depth.Depth.test_scalar_boundaries) ... ok
+test_small_crosscheck (test_depth.Depth.test_small_crosscheck) ... ok
+test_thick_split (test_depth.Depth.test_thick_split) ... ok
+test_unsupported (test_depth.Depth.test_unsupported) ... ok
+test_dry_wet_and_history_follow_pinned_equations (test_grain.GrainReferenceTest.test_dry_wet_and_history_follow_pinned_equations) ... ok
+test_fresh_radius_uses_pinned_ramp (test_grain.GrainReferenceTest.test_fresh_radius_uses_pinned_ramp) ... ok
+test_pinned_table_and_ctsm_index_order (test_grain.GrainReferenceTest.test_pinned_table_and_ctsm_index_order) ... ok
+test_unsupported_domains_reject_instead_of_ctsm_clamping (test_grain.GrainReferenceTest.test_unsupported_domains_reject_instead_of_ctsm_clamping) ... ok
+test_invalid_domain_rejects (test_optics.FiniteOpticsReferenceTest.test_invalid_domain_rejects) ... ok
+test_layer_conservation_and_independent_integral (test_optics.FiniteOpticsReferenceTest.test_layer_conservation_and_independent_integral) ... ok
+test_mie_properties_are_finite (test_optics.FiniteOpticsReferenceTest.test_mie_properties_are_finite) ... ok
+test_unequal_reflective_stack_has_layerwise_closure (test_optics.FiniteOpticsReferenceTest.test_unequal_reflective_stack_has_layerwise_closure) ... ok
+test_zero_thin_split_and_bare_area_limits (test_optics.FiniteOpticsReferenceTest.test_zero_thin_split_and_bare_area_limits) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 6.759s
+
+OK
+280 0.001 0.04347857825 0.1169529606 0.5755595875 0.007075078156
+280 1.0e-6 4.663047123e-5 0.0001172878734 0.0006062075602 7.077754457e-6
+280 1.0e-9 4.663699974e-8 1.172882091e-7 6.06281008e-7 7.077757139e-9
+280 1.0e-12 4.663700956e-11 1.172882095e-10 6.062811242e-10 7.077757142e-12
+400 0.001 0.102840772 0.1169529606 1.361382885 0.007075078156
+400 1.0e-6 0.000110296009 0.0001172878734 0.001433875163 7.077754457e-6
+400 1.0e-9 1.10311451e-7 1.172882091e-7 1.434048891e-6 7.077757139e-9
+400 1.0e-12 1.103114743e-10 1.172882095e-10 1.434049166e-9 7.077757142e-12
+optical depths 209.231513884406 211.51290260627835 tile W/m² top, layers, floor 70.19505981710589 21.89500905695981 5.076014607510368e-5 48.30000000000001
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+1 0 - 0
+2 0 - 0
+3 0 - 0
+4 0 - 0
+5 0 - 0
+6 0 - 0
+7 0 - 0
+8 0 - 0
+9 0 - 0
+10 0 - 0
+11 0 - 0
+12 0 - 0
+13 0 - 0
+14 0 - 0
+15 0.04752 283.30907617946195 17888.950727602605 0.000000001363517299068917 0.0000000000005709434661160806
+16 0.049248 283.39521441089164 18557.351354839426 0.000000001363517299068917 0.0000000000005995247701062745
+17 0 - 0
+18 0 - 0
+19 0 - 0
+20 0 - 0
+21 0 - 0
+22 0 - 0
+23 0 - 0
+24 0 - 0
+reference 15 0.04752 283.3090761789163076264737770012792603387742945934318154 17888.95072749323019421352291891913412357730279275893328
+reference 16 0.049248 283.3952144114638869467995186879542958218787762548043940 18557.35135495829264137353501318056599156216703409968746
+rain enthalpy J/m2 36446.30208245152283558705793209970011513946982685862074
+analysis GFS-sflux-20240630T00Z-f000-diagnostic-only 1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1
+seed NativeGroundSeed { litter_enthalpy: AreaEnergy(88013.385), litter_raw_liquid: AreaMass(0.0), litter_raw_ice: AreaMass(0.0), soil_total_water: [AreaMass(14.771471244819153), AreaMass(15.99855055291679), AreaMass(31.645661352127934), AreaMass(30.280453775735015), AreaMass(63.92206372980854), AreaMass(55.393488127895985), AreaMass(54.437615640797276), AreaMass(30.91843826417368), AreaMass(35.380993491330344), AreaMass(36.213044096422365)], soil_enthalpy: [AreaEnergy(7954197.050899179), AreaEnergy(8381107.018698689), AreaEnergy(14541316.33528637), AreaEnergy(14096317.642719103), AreaEnergy(28786352.943258125), AreaEnergy(25145301.393631123), AreaEnergy(24873140.240773056), AreaEnergy(15309360.45048375), AreaEnergy(16579001.830890369), AreaEnergy(17618987.088680785)] }
+hour 1 energy -0.00000002648448571562767 water 0 sw 0 steps 94
+hour 2 energy 0.00000000016007106751203537 water 0 sw -0.00000000034924596548080444 steps 106
+hour 3 energy -0.00000000906948116607964 water 0 sw 0 steps 220
+hour 4 energy -0.0000000647050910629332 water 0 sw 0 steps 196
+hour 5 energy -0.000000004554749466478825 water 0 sw 0 steps 60
+hour 6 energy -0.0000000033178366720676422 water 0 sw 0 steps 70
+hour 7 energy -0.0000000022773747332394123 water 0 sw 0 steps 46
+hour 8 energy -0.000000010601070243865252 water 0 sw 0 steps 116
+hour 9 energy -0.000000024243490770459175 water 0 sw 0 steps 134
+hour 10 energy 0.0000000005165929906070232 water 0 sw 0 steps 112
+hour 11 energy -0.00000001877197064459324 water 0 sw 0 steps 50
+hour 12 energy 0.0000000004147295840084553 water 0 sw 0 steps 84
+hour 13 energy 0.00000001709850039333105 water 0 sw 0 steps 108
+hour 14 energy 0.000000023559550754725933 water 0 sw 0 steps 164
+15 rejected Unsupported("rain without receiver"), checkpoint unchanged
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+analysis GFS-sflux-20240630T00Z-f000-diagnostic-only 1f1bcdafa9e57e84fdf0cb9f71afe640bd0b72ae799e9820adb887d34a28d6f1
+seed NativeGroundSeed { litter_enthalpy: AreaEnergy(88013.385), litter_raw_liquid: AreaMass(0.0), litter_raw_ice: AreaMass(0.0), soil_total_water: [AreaMass(14.771471244819153), AreaMass(15.99855055291679), AreaMass(31.645661352127934), AreaMass(30.280453775735015), AreaMass(63.92206372980854), AreaMass(55.393488127895985), AreaMass(54.437615640797276), AreaMass(30.91843826417368), AreaMass(35.380993491330344), AreaMass(36.213044096422365)], soil_enthalpy: [AreaEnergy(7954197.050899179), AreaEnergy(8381107.018698689), AreaEnergy(14541316.33528637), AreaEnergy(14096317.642719103), AreaEnergy(28786352.943258125), AreaEnergy(25145301.393631123), AreaEnergy(24873140.240773056), AreaEnergy(15309360.45048375), AreaEnergy(16579001.830890369), AreaEnergy(17618987.088680785)] }
+Direct crossed result Err(DirectDomainViolation { field: "native_ground_day_input.immutable_binding" })
+Direct duplicate result Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-003 rain without receiver" })
+Direct late result Err(DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "native-ground initial-column admission failed: NG-E-001 pretrial forcing domain" })
+Direct joined result Err(UnsupportedNativeGroundJoin { source: "native daily publication record" })
+da3cb9ab4a7cb3e0553e65e20979ef630b88917f3e67af1bb5b312418b501222  /tmp/owp-rme/june.C5roFXIF/surface-june
+68d29f859028c2b4d72edeabd23875ac78931e01078c48e0b4e66ea3d7b67e43  /tmp/owp-rme/june.C5roFXIF/direct-june
+3e883cf79bc57c4d2e67a795a7875bfb1971f38154c95deffb20865d9d04d9f0  /tmp/owp-rme/june.C5roFXIF/check-june
+8a1153820fc4cbb9fb99ba9fc3f0aed6cd89439b2b0d6662f332bf5fab931fd1  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/check.rs
+74abf101c142f8f69743403e54399155b6603f131b293dd0aa078b5fd143dff4  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/closure.rs
+ac98982f066cdff031b1aa0eb2c32f3a8f88423e3d91d92429cedd34debc7b83  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/direct.rs
+d620769c481c210575db6a9b3b762ecccd926af0fc525cc339b626c329c994f5  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/scenario.rs
+17500114c55f1590c8dd7444fac27387528b7c44db0bd6c18f46a93dc1e16956  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/surface.rs
+3a8d8c06fc69b6867b9f9a5f81d14228c6a572bc41f75020cf7bae3c0c460d60  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/build.sh
+a835a9015c154e8336d1c033ec05838c9d52a9efac8116fc7125e30e03fb5f93  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/direct.sh
+7ddd396a2764787155b4f0e9b49880d31a26bec781202ad7c3ff19a7141b94a8  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/june/run.sh
+litter J/m2, ULP 88013.3850 0
+1 14.771471244819157785197240000 7954197.050899177866510112886983426611861421021726366 ULP 2 1
+2 15.99855055291679182127618960000 8381107.018698687328748004430221416036701844782963235 ULP 1 1
+3 31.645661352127930893048859536000 14541316.33528635985185882305332248438462379055207740 ULP 1 5
+4 30.28045377573501913585982160000 14096317.64271909512121410585263367088661212128326427 ULP 1 4
+5 63.9220637298085600395424896000 28786352.94325811911138042295470941550184858250432021 ULP 3 2
+6 55.393488127895985566038074240000 25145301.39363111813669713013485632743601797330829589 ULP 0 1
+7 54.437615640797273988776102496000 24873140.24077304912902745954650195186675995629830454 ULP 0 2
+8 30.9184382641736838117048908640000 15309360.45048374095851884709402405303902881001243467 ULP 1 5
+9 35.380993491330348631759535088000 16579001.83089035797186756641722814937865006625546965 ULP 1 6
+10 36.2130440964223779074183880000 17618987.08868077458037085969859589013322983185892554 ULP 2 3
+soil kg/m2 and J/m2 368.9617802760271295806215910240000 173285081.9953204800561933320690767852753343978777817
+litter J/m2, ULP 88013.3850 0
+1 14.771471244819157785197240000 7954197.050899177866510112886983426611861421021726366 ULP 2 1
+2 15.99855055291679182127618960000 8381107.018698687328748004430221416036701844782963235 ULP 1 1
+3 31.645661352127930893048859536000 14541316.33528635985185882305332248438462379055207740 ULP 1 5
+4 30.28045377573501913585982160000 14096317.64271909512121410585263367088661212128326427 ULP 1 4
+5 63.9220637298085600395424896000 28786352.94325811911138042295470941550184858250432021 ULP 3 2
+6 55.393488127895985566038074240000 25145301.39363111813669713013485632743601797330829589 ULP 0 1
+7 54.437615640797273988776102496000 24873140.24077304912902745954650195186675995629830454 ULP 0 2
+8 30.9184382641736838117048908640000 15309360.45048374095851884709402405303902881001243467 ULP 1 5
+9 35.380993491330348631759535088000 16579001.83089035797186756641722814937865006625546965 ULP 1 6
+10 36.2130440964223779074183880000 17618987.08868077458037085969859589013322983185892554 ULP 2 3
+soil kg/m2 and J/m2 368.9617802760271295806215910240000 173285081.9953204800561933320690767852753343978777817
+verified 641 historical June screen files including six superseded harness files
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+rustc 1.95.0 (59807616e 2026-04-14) (built from a source tarball)
+7911c38d5ad631a39082d98c9013541611121c68f8c16f0585958d37d5c9a0d2  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/clock.rs
+7bb2ebac8a99505e61ed3f76f7ba167e6946b228c160693d68166a2723f9d8d5  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/late.rs
+2ec2c54723c1a087453965bb3dc57c1e752ad36dccd36decdb1d34db446a19f0  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/material.rs
+0caf700f13bec77b0a46f0fce88965d84ef358b8a5f4fe1ab351809cf4dbc539  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/remainder.rs
+a774de3c3978bc635aa4bc622ca9857e04087c75ed4e576eea382daec7bdeee5  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/reference_event.py
+278c647ee8f8ab4b53bb0305daad126d9eb56328387f5fdfd528d657adb4a0c7  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/test_event.py
+74da371fd0d14df92705ba27878ec1d3b477ebffa3e5961e85274e55cf3ec05f  docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/event/run.sh
+66134aae7c03ebc5ddedc2252bd25c12ec5ff3d4b45a9aec862bfd510940f2e2  /tmp/owp-rme/june.C5roFXIF/rme-event.bjOPIy9d/clock
+7c46de8671e2c462ef52f6420c6f3ed73b383ea89f986bd82c5284c5258aec78  /tmp/owp-rme/june.C5roFXIF/rme-event.bjOPIy9d/late
+4cb7caf4aae69ad0d37192b32354ae136379fb64642b289d151b56382ee94ce7  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_hillslope_orchestrator.rlib
+70b9a8750a75a5097176f6a4099eb89ef8ad2963816f71fd25dde772f6aa2a5d  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_meteorology.rlib
+7496a724cef56def7a81d3acf58dbaf59abba13bf47c14360ffb6215e2491adc  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_unit_boundary.rlib
+
+running 1 test
+late dry donor K 264.27043300430523, signed H -2337.5460116166414, snow K 264.245062812889, depth m 0.06667013885272045, f 0.012499348999020865
+test late_creation_and_heat_only ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_clock_join (__main__.EventTest.test_clock_join) ... actual bare remainder 1292.4170656500175 s, 6 accepted steps, final litter H 173174.8998402742 J/m2
+actual bare remainder 1799.9999587987877 s, 10 accepted steps, final litter H 182859.92953432765 J/m2
+ok
+test_no_event_domain (__main__.EventTest.test_no_event_domain) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.384s
+
+OK
+initial 0.125 event seconds, snow heat, floor heat, bare heat, analytic final liquid, analytic final ice, internal heat, end snow, event water, event ice 507.5829343499825248092 12906.23458975689564758 28793.76541024310435242 104645.059020025279804 0.4386842296763347715947 0.4363157703236652284053 28793.76541024310435242 0.0 0.125 0.75
+initial 1e-08 event seconds, snow heat, floor heat, bare heat, analytic final liquid, analytic final ice, internal heat, end snow, event water, event ice 0.00004120121238402190007736 2.955830828110142540443e-10 0.003335999704416917258783 145743.2797282095027967 0.4368803449166951522684 0.3131196650833048477316 0.003335999704416917258783 0.0 1.000000000000000020923e-8 0.75

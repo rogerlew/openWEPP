@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240630/00/atmos/gfs.t00z.sfluxgrbf004.grib2",
+      "index_sha256": "b72a506bf86e1562b12340c0f0361f5effd0eb49b6a1be55e62689898a6fa8ab",
+      "line": "102:267302940:d=2024063000:DSWRF:top of atmosphere:0-4 hour ave fcst:",
+      "span": [
+        267302940,
+        268185499
+      ],
+      "sha256": "bf2fbcf76743977b50563d307442d96b491884ef2482267a21573249d04d2896",
+      "point": 1230876,
+      "packingType": "grid_complex_spatial_differencing",
+      "binaryScaleFactor": 1,
+      "decimalScaleFactor": 2,
+      "referenceValue": 0.0,
+      "bitsPerValue": 8,
+      "dataDate": 20240630,
+      "dataTime": 0,
+      "startStep": 0,
+      "endStep": 4,
+      "stepType": "avg",
+      "units": "W m**-2",
+      "discipline": 0,
+      "parameterCategory": 4,
+      "parameterNumber": 192,
+      "value": 327.82,
+      "field": "TOA"
+    },
+    {
+      "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20240630/00/atmos/gfs.t00z.sfluxgrbf006.grib2",
+      "index_sha256": "4bef3806ae474c7bb47e3826bcf713746f101773153e76c7b0d576994235f273",
+      "line": "102:272811701:d=2024063000:DSWRF:top of atmosphere:0-6 hour ave fcst:",
+      "span": [
+        272811701,
+        273758196
+      ],
+      "sha256": "7744bddb05899c99d08bd2588700da64f52ecb01f0ea66701e6ad15c9e31e9e5",
+      "point": 1230876,
+      "packingType": "grid_complex_spatial_differencing",
+      "binaryScaleFactor": 1,
+      "decimalScaleFactor": 2,
+      "referenceValue": 0.0,
+      "bitsPerValue": 8,
+      "dataDate": 20240630,
+      "dataTime": 0,
+      "startStep": 0,
+      "endStep": 6,
+      "stepType": "avg",
+      "units": "W m**-2",
+      "discipline": 0,
+      "parameterCategory": 4,
+      "parameterNumber": 192,
+      "value": 218.56,
+      "field": "TOA"
+    }
+  ],
+  "status": "DSWRF-4"
+}
