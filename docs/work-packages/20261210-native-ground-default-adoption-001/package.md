@@ -1,5 +1,26 @@
 # Retained native-ground implementation: default adoption
 
+## Recovery effort ledger
+
+**Active direction, 2026-12-15.** Follow the [functional model recovery
+plan](../../ROADMAP.md#functional-model-recovery) across adoption and
+snow composition. The next deliverable is one continuous runner driven
+by supplied inputs and state. Demonstrate it across dates, then carry it
+through the remaining snow and release requirements. The dated June
+and May jobs remain controls.
+
+This is the shared ledger for the 4-hour reassessment and 24-hour
+assessment. Start counting with recovery engineering after the
+`c20d5f4af` audit. The baseline row marks the start of this new budget.
+Historical costs remain in the roadmap. Update at each handoff, milestone
+or reassessment, including incomplete attempts. Carry totals across
+packages and sessions. Record the last working job, first failure and
+next acceptance test with each decision.
+
+| Date | Cumulative active hours | Active hours since milestone | Pure waits | Delegated effort | Result and decision |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2026-12-15 | 0 | 0 | 0 | 0 | Opening balance. June dry restart works. May stops at a guarded 16 UTC output. Test ordinary inputs on one continuous path next. |
+
 ## Principal direction for default adoption
 
 The [cutover roadmap](../../ROADMAP.md#delivery-order) sets the delivery order.

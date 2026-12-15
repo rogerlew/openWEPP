@@ -34,7 +34,9 @@
   Decide and execute autonomously across packages, including science and
   engineering choices. Follow [delegated project authority](docs/standards/bounded-agent-execution.md#delegated-project-authority).
   Preserve explicit owner directions, including non-blocking runtime for
-  the native ecohydrology cutover.
+  the native ecohydrology cutover. Before resuming that work, read the
+  [functional model recovery plan](docs/ROADMAP.md#functional-model-recovery)
+  and carry forward its shared effort ledger.
 - `??` means critical analysis only; no implementation.
 - **Owner direction: deployable speed is a prerequisite, not later polish.**
   Unless specifically superseded by the owner, a numerically correct model that misses the adopted runtime budget is not an

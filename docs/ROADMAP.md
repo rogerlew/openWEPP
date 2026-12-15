@@ -19,13 +19,75 @@ The [two-hour snow tests](work-packages/20261212-native-inputs-snow-composition-
 use a separately prescribed deposit. They demonstrate specific melt and
 remapping cases. A complete snowy job remains unproven.
 
+## Functional model recovery
+
+**Principal decision, 2026-12-15.** Deliver a usable native hillslope
+model first. This plan supersedes instructions to deliver another
+date-specific or hour-specific execution path. The release criteria
+[below](#delivery-order) still apply.
+
+**Definition of done.** A user can submit an ordinary supported hillslope
+job, run multiple consecutive days across connected overland flow elements
+(OFEs), read daily water and energy balances, runoff, soil water,
+evapotranspiration and snow storage, and resume from a committed day.
+Verify the uninterrupted and restarted results through the real runner.
+The job must require no fixture-specific date, hour or diagnostic selector.
+Qualify the native path before changing the default.
+
+**Baseline at `c20d5f4af`.** Since delegation on December 13, twelve commits
+changed 986 files with 158,398 insertions relative to `b8da27543`.
+Six May commits advanced one case to 16 UTC. Their recorded full test
+runs alone took about 78 minutes of elapsed test time. The June pair
+restarts, but no native snowy day has completed. These counts measure
+activity and elapsed time. Actual billing is unavailable.
+
+### Delivery targets
+
+These are engineering targets for December 2026. The December 20 target
+is aggressive. Report missed targets and revise the forecast from evidence.
+Dates never waive acceptance or authorize extra spending.
+
+| Target | Demonstration |
+| --- | --- |
+| Dec 16 | Drive the continuous native state from supplied forcing and state. Exercise different dates through one path without adding selectors. |
+| Dec 17 | Complete accumulation, persistent snow, refreeze, melt, drainage and bare return through that path with conserved water and energy. |
+| Dec 18 | Run consecutive days from ordinary supported inputs, publish daily results and demonstrate restart, rollback and retry. |
+| Dec 19 | Connect supported vegetation, management, growth, evapotranspiration, root demand and hydraulic transfers within the existing domain. |
+| Dec 20 | Demonstrate the functional hillslope model defined above, including multiple connected OFEs and usable daily outputs. |
+| Dec 21–23 | Integrate watershed routing and PASS output, complete release regression and independent review, then switch the default only for the qualified domain. |
+
+### Effort and scope controls
+
+- Maintain one [recovery effort ledger](work-packages/20261210-native-ground-default-adoption-001/package.md#recovery-effort-ledger)
+  across sessions and packages. Apply the [active-time rules](standards/bounded-agent-execution.md#package-scope-and-checkpoints).
+  Count implementation, reasoning, orchestration and review. Record pure waits
+  separately, count concurrent wall time once and track delegated effort separately.
+- Reassess after **4 active hours without a functional milestone**. Record
+  the failing operation, evidence, corrective decision and revised forecast.
+  Keep the earlier 60-minute or two-failed-cycle review. A new fixture,
+  diagnostic or intermediate clock cannot reset the milestone counter.
+- Budget **24 cumulative active engineering hours** for the first functional
+  hillslope delivery. At that limit pause further implementation for a
+  mandatory cost and feasibility assessment. Report what runs, remaining
+  blockers and estimated effort to finish. Do not silently renew the budget.
+  This is an effort budget. It supplies no dollar estimate or spending authority.
+- No new individual-hour packages, public diagnostic selectors or
+  fixture-specific production branches. Keep prior cases as regression controls.
+  Group changes by functional outcome and reuse verified evidence. Retain
+  necessary proof and failure records without duplicating unchanged output.
+- No further optics research unless a required execution demonstrates a
+  specific gap. No performance campaign. Runtime remains non-blocking.
+  Preserve scientific qualification, independent reviews, conservation,
+  typed failures, full correctness requirements, C3 exclusions and existing
+  tolerances. No arbitrary clipping or fallback chains.
+
 ## Delivery order
 
 | Priority | Deliverable | Evidence required to advance |
 | --- | --- | --- |
 | 1. Published June day | Run the existing June case successfully through both real entry points with native execution selected explicitly. | Read the daily result back from each sink. Match dated lane identity, units, fluxes and storage changes to independent water and enthalpy reconstructions. A failed write leaves no committed day or partial output. |
 | 2. Published dry pair and restart | Qualify a contiguous forcing window at the same site. Carry the first day's actual soil, litter, thermal and management state into the next day without reinitializing. | Compare uninterrupted execution with a restart at midnight. Require equivalent state, cursors, transfers and outputs under the existing contracts. Fail late on day two, preserve day one and retry without duplicates. |
-| 3. Next — close snow transitions | Use the same runner, state and publication path for an admitted forcing sequence spanning bare ground, accumulation, persistent cover, refreeze, melt and bare return. | Pass the [composition requirements](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance), including independent balances across changing area, remapping, transfer and restart. Force failure after melt during the bare remainder and verify rollback. |
+| 3. Continuous runner and snow transitions | Use the same runner, state and publication path for an admitted forcing sequence spanning bare ground, accumulation, persistent cover, refreeze, melt and bare return. | Pass the [composition requirements](work-packages/20261212-native-inputs-snow-composition-001/package.md#connected-execution-review-and-acceptance), including independent balances across changing area, remapping, transfer and restart. Force failure after melt during the bare remainder and verify rollback. |
 | 4. Qualify the release domain | Integrate supported vegetation, growth, root demand, tissue transfers, soil water and downstream routing. Exercise multiple connected OFEs and both runners. | Show prior stress drives next-day growth. Trace each transfer to exactly one receiver. Verify dry, rainy, frozen, snow-covered and disappearance days, including restart and rejected inputs. The plant-free singleton cannot establish this coverage. |
 | 5. Switch the default | Amend activation authority and remove superseded ownership in the same change. | Run ordinary jobs without a native override. Verify native dispatch, output compatibility, restart and conservation across the release matrix. Unsupported inputs fail explicitly. Complete [adoption acceptance](work-packages/20261210-native-ground-default-adoption-001/package.md#execution-sequence-and-acceptance) on the final source. |
 
@@ -40,10 +102,10 @@ all second-day receipts and output bytes. Keep the June 30 rain control.
 The [May 1 run](work-packages/20261212-native-inputs-snow-composition-001/package.md#may-daylight-results)
 reaches 16 UTC through Direct, the CLI and the supervised worker.
 It retains six deposits, the return to sublimation and cold snow over
-dry litter above freezing. Next carry the 16 UTC owner through hour
-17 and locate the first melt event. A conditional trial leaves the
+dry litter above freezing. Use this case to exercise the continuous
+runner at the first melt transition. A conditional trial leaves the
 cold range in hour 18. Verify the event, material balances and heat
-transfer before admitting melt. Keep earlier May and June controls.
+transfer within the shared path. Keep earlier May and June controls.
 
 Cold two-volume remapping requires separate energy balances
 for each volume, including absorbed radiation and enthalpy crossing the cut.

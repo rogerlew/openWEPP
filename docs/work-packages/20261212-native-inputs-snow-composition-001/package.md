@@ -1,6 +1,14 @@
 # Qualified native inputs and zero-snow thermal composition
 
 ## Active implementation
+
+**Recovery direction, 2026-12-15.** Apply the [functional model recovery
+plan](../../ROADMAP.md#functional-model-recovery) and update the
+[shared effort ledger](../20261210-native-ground-default-adoption-001/package.md#recovery-effort-ledger).
+The May checkpoints below record completed diagnostics. Use them to test
+a continuous input-driven model. Do not extend the sequence of public
+hour selectors or create another hourly package.
+
 ### May 16 UTC intent
 
 From eaab98236 extend the same RME Direct owner through hours 14–16 in one sequence. Use the existing dry solver, daylight support, donor switch and endpoint mixing. Require independent spectral, age, time, heat and mass reconstruction, crossed inputs and rollback, real CLI, worker and linked caller, prior bytes, two independent reviews, sunrise gates and full correctness. Preserve tolerances, default and C3 exclusions. Runtime remains non-blocking.
@@ -722,7 +730,8 @@ contract amendment or acceptance of snow follows from this experiment.
 
 Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
 package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
-For May, advance the 16 UTC owner to the first melt event. The
+Use the May 16 UTC state as a regression case for the continuous
+runner's first melt transition. The
 [conditional screen](artifacts/daylight/forward.log) starts from the
 actual 16 UTC stores. Under a dry prescription for hour 17 it adds
 0.03168 kg m⁻² at 270.6824 K and retains covered mass in range.
