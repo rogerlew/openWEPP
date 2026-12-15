@@ -1,0 +1,34 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.94s
+────────────
+ Nextest run ID 0ccac748-7fc0-4d22-b632-1441d9c1182b with nextest profile: default
+    Starting 22 tests across 19 binaries (1110 tests skipped)
+        PASS [   0.004s] ( 1/22) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::stage3_target_trim_preserves_coupled_mass_resolved_remainder
+        PASS [   0.004s] ( 2/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_night_response_uses_the_sealed_sky_and_cover_scale
+        PASS [   0.004s] ( 3/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_dark_vapor_exchange_preserves_both_donors
+        PASS [   0.004s] ( 4/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_sunrise_response_keeps_the_dark_half_hour_shortwave_free
+        PASS [   0.004s] ( 5/22) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::cqr_row5_tests::partial_sublimation_retains_mass_resolved_subnanometer_swe_remainder
+        PASS [   0.006s] ( 6/22) openwepp-hillslope-orchestrator hydrology::support_helpers_mod::runoff_reconciliation::stage3_solver::stage3_evaluation_validation_tests::same_state_suppresses_day_start_pack_at_resolved_mass_boundary
+        PASS [   0.006s] ( 7/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::may_daylight_requires_the_new_vapor_donor_and_bounded_optics
+        PASS [   0.004s] ( 8/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_response_rejects_extrapolation
+        PASS [   0.004s] ( 9/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_error_budget_checks_each_receipt
+        PASS [   0.004s] (10/22) openwepp-hillslope-orchestrator native_ground::tests::may_snow_contact_requires_an_occupied_balanced_receipt
+        PASS [   0.005s] (11/22) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::resolved_soil_requires_strictly_thawed_state
+        PASS [   1.658s] (12/22) openwepp-runner hillslope::rme_plant_free::tests::may_six_rejects_equal_heat_from_another_clock
+        PASS [   1.781s] (13/22) openwepp-runner hillslope::rme_plant_free::tests::may_direct_rejects_crossed_inputs_and_discards_occupied_candidate
+        PASS [   0.005s] (14/22) openwepp-runner hillslope::rme_runfile::closed_rme_selectors
+        PASS [   1.902s] (15/22) openwepp-runner hillslope::rme_plant_free::tests::may_night_advances_only_the_sealed_half_hour
+        PASS [   1.287s] (16/22) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_at_the_next_forcing_boundary
+        PASS [   2.561s] (17/22) openwepp-runner hillslope::rme_plant_free::tests::rme_may_arrival_authenticates_and_blocks_bare_continuation
+        PASS [   4.345s] (18/22) openwepp-runner hillslope::rme_plant_free::tests::may_noon_tracks_frost_without_replaying_the_sixth_hour
+        PASS [   1.328s] (19/22) openwepp-runner hillslope::tests::rme_june::rme_june_resolved_snow_collapses_two_volume_arrival
+        PASS [   5.813s] (20/22) openwepp-runner hillslope::rme_plant_free::tests::may_sunrise_preserves_clock_support_and_rejects_crossed_deposits
+        PASS [   8.620s] (21/22) openwepp-runner hillslope::rme_plant_free::tests::may_selector_publishes_only_a_prefix_and_rejects_bad_inputs
+        PASS [  11.016s] (22/22) openwepp-runner hillslope::rme_plant_free::tests::may_daylight_keeps_the_sunrise_prefix_and_rejects_later_crossing
+────────────
+     Summary [  11.024s] 22 tests run: 22 passed, 1110 skipped

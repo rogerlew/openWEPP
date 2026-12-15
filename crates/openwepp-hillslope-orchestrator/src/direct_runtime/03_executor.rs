@@ -126,6 +126,7 @@ struct MayInputs<'a> {
     first: &'a MayDeposit,
     second: Option<&'a MayDeposit>,
     third: Option<&'a MayDeposit>,
+    daylight: Option<[&'a MayDeposit; 3]>,
 }
 
 enum NativePrefix {
@@ -134,6 +135,7 @@ enum NativePrefix {
     Six(Box<DirectMaySix>),
     Noon(Box<DirectMayNoon>),
     Sunrise(Box<DirectMaySunrise>),
+    Daylight(Box<DirectMayDaylight>),
 }
 
 /// Immutable hour-six endpoint. The actual hydraulic carrier remains private.
@@ -347,6 +349,79 @@ pub struct DirectMaySunrise {
     owner: crate::NativeGroundConsumer,
 }
 
+/// Three completed daylight hours after the first sunrise endpoint.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectMayDaylight {
+    sunrise: DirectMaySunrise,
+    hours: Vec<DirectMayHour>,
+    deposits: [MayDeposit; 3],
+    owner: crate::NativeGroundConsumer,
+}
+
+impl DirectMayDaylight {
+    #[must_use]
+    pub const fn sunrise(&self) -> &DirectMaySunrise {
+        &self.sunrise
+    }
+    #[must_use]
+    pub fn hours(&self) -> &[DirectMayHour] {
+        &self.hours
+    }
+    #[must_use]
+    pub const fn deposits(&self) -> &[MayDeposit; 3] {
+        &self.deposits
+    }
+    #[must_use]
+    pub fn state(&self) -> &crate::NativeGroundState {
+        self.owner.state()
+    }
+
+    fn complete(
+        sunrise: DirectMaySunrise,
+        clocks: Vec<[crate::NativeGroundMayClock; 2]>,
+        records: Vec<DirectNativeHourlyReceipt>,
+        deposits: [&MayDeposit; 3],
+        owner: crate::NativeGroundConsumer,
+    ) -> Result<Self, DirectRuntimeError> {
+        if clocks.len() != 3 || records.len() != 3 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_daylight.hour_count",
+            });
+        }
+        let mut hours = Vec::with_capacity(3);
+        for ((clocks, record), deposit) in clocks.into_iter().zip(records).zip(deposits) {
+            let pre = hours.last().map_or(sunrise.state(), DirectMayHour::state);
+            let old = hours
+                .last()
+                .map_or(sunrise.snow(), |hour| &hour.clocks[1].snow);
+            validate_may_transport(&record, hours.len() + 13, pre, &clocks[1].state)?;
+            validate_occupied_hour(
+                (pre, old),
+                (&clocks[1].state, &clocks[1].snow),
+                [&clocks[0].report, &clocks[1].report],
+                &record.completed.thermal.receipt,
+                Some(deposit),
+            )?;
+            hours.push(DirectMayHour { clocks, hour: record });
+        }
+        if hours.last().is_none_or(|hour| hour.state() != owner.state()) {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_daylight.owner",
+            });
+        }
+        let prefix = hours.iter().zip(deposits).collect::<Vec<_>>();
+        for count in 1..=prefix.len() {
+            sunrise.validate_prefix(&prefix[..count])?;
+        }
+        Ok(Self {
+            sunrise,
+            hours,
+            deposits: deposits.map(Clone::clone),
+            owner,
+        })
+    }
+}
+
 impl DirectMaySunrise {
     #[must_use]
     pub const fn noon(&self) -> &DirectMayNoon {
@@ -371,6 +446,14 @@ impl DirectMaySunrise {
     #[must_use]
     pub fn state(&self) -> &crate::NativeGroundState {
         self.owner.state()
+    }
+
+    fn validate_prefix(
+        &self,
+        extra: &[(&DirectMayHour, &MayDeposit)],
+    ) -> Result<(), DirectRuntimeError> {
+        self.noon
+            .validate_prefix(Some((&self.hour, &self.deposit)), extra)
     }
 
     fn complete(
@@ -407,7 +490,7 @@ impl DirectMaySunrise {
             clocks,
             hour: record,
         };
-        noon.validate_prefix(Some((&hour, deposit)))?;
+        noon.validate_prefix(Some((&hour, deposit)), &[])?;
         Ok(Self {
             noon,
             hour,
@@ -465,18 +548,21 @@ impl DirectMayNoon {
             });
         }
         let result = Self { six, hours, owner };
-        result.validate_prefix(None)?;
+        result.validate_prefix(None, &[])?;
         Ok(result)
     }
 
     fn validate_prefix(
         &self,
-        extra: Option<(&DirectMayHour, &MayDeposit)>,
+        first_extra: Option<(&DirectMayHour, &MayDeposit)>,
+        extra: &[(&DirectMayHour, &MayDeposit)],
     ) -> Result<(), DirectRuntimeError> {
         let arrival = self.six.arrival();
         let initial = arrival.initial_state();
         let last = extra
-            .map(|(hour, _)| hour)
+            .last()
+            .map(|(hour, _)| *hour)
+            .or_else(|| first_extra.map(|(hour, _)| hour))
             .or_else(|| self.hours.last())
             .ok_or(DirectRuntimeError::MissingDirectUpstream {
                 upstream: "May noon hour",
@@ -487,7 +573,8 @@ impl DirectMayNoon {
         let mut heat = snow.upper_enthalpy().as_j_m2();
         for input in [arrival.snow().receipt(), self.six.deposit()]
             .into_iter()
-            .chain(extra.map(|(_, d)| d))
+            .chain(first_extra.map(|(_, deposit)| deposit))
+            .chain(extra.iter().map(|(_, deposit)| *deposit))
         {
             water -= input.mass().as_kg_m2();
             heat -= input.enthalpy().as_j_m2();
@@ -501,7 +588,8 @@ impl DirectMayNoon {
             .chain(
                 self.hours
                     .iter()
-                    .chain(extra.map(|(hour, _)| hour))
+                    .chain(first_extra.map(|(hour, _)| hour))
+                    .chain(extra.iter().map(|(hour, _)| *hour))
                     .flat_map(|h| h.clocks.iter().map(|c| &c.report)),
             )
         {
@@ -977,7 +1065,14 @@ impl DirectFrameExecutor {
         day: &DirectPublicationDayInput,
         receipt: &MayDeposit,
     ) -> Result<DirectMayArrival, DirectRuntimeError> {
-        match self.may_prefix(frame, day, receipt, None, None, false)? {
+        let inputs = MayInputs {
+            first: receipt,
+            second: None,
+            third: None,
+            daylight: None,
+            through_noon: false,
+        };
+        match self.may_prefix(frame, day, &inputs)? {
             NativePrefix::Arrival(value) => Ok(*value),
             _ => Err(DirectRuntimeError::DirectDomainViolation {
                 field: "may_arrival.endpoint",
@@ -993,7 +1088,14 @@ impl DirectFrameExecutor {
         first: &MayDeposit,
         second: &MayDeposit,
     ) -> Result<DirectMaySix, DirectRuntimeError> {
-        match self.may_prefix(frame, day, first, Some(second), None, false)? {
+        let inputs = MayInputs {
+            first,
+            second: Some(second),
+            third: None,
+            daylight: None,
+            through_noon: false,
+        };
+        match self.may_prefix(frame, day, &inputs)? {
             NativePrefix::Six(value) => Ok(*value),
             _ => Err(DirectRuntimeError::DirectDomainViolation {
                 field: "may_six.endpoint",
@@ -1009,7 +1111,14 @@ impl DirectFrameExecutor {
         first: &MayDeposit,
         second: &MayDeposit,
     ) -> Result<DirectMayNoon, DirectRuntimeError> {
-        match self.may_prefix(frame, day, first, Some(second), None, true)? {
+        let inputs = MayInputs {
+            first,
+            second: Some(second),
+            third: None,
+            daylight: None,
+            through_noon: true,
+        };
+        match self.may_prefix(frame, day, &inputs)? {
             NativePrefix::Noon(result) => Ok(*result),
             _ => Err(DirectRuntimeError::DirectDomainViolation {
                 field: "may_noon.endpoint",
@@ -1026,10 +1135,42 @@ impl DirectFrameExecutor {
         second: &MayDeposit,
         third: &MayDeposit,
     ) -> Result<DirectMaySunrise, DirectRuntimeError> {
-        match self.may_prefix(frame, day, first, Some(second), Some(third), true)? {
+        let inputs = MayInputs {
+            first,
+            second: Some(second),
+            third: Some(third),
+            daylight: None,
+            through_noon: true,
+        };
+        match self.may_prefix(frame, day, &inputs)? {
             NativePrefix::Sunrise(result) => Ok(*result),
             _ => Err(DirectRuntimeError::DirectDomainViolation {
                 field: "may_sunrise.endpoint",
+            }),
+        }
+    }
+
+    /// Continue the authenticated May candidate through three daylight hours.
+    pub fn run_rme_may_daylight(
+        &self,
+        frame: &DirectRunFrame,
+        day: &DirectPublicationDayInput,
+        first: &MayDeposit,
+        second: &MayDeposit,
+        third: &MayDeposit,
+        later: [&MayDeposit; 3],
+    ) -> Result<DirectMayDaylight, DirectRuntimeError> {
+        let inputs = MayInputs {
+            first,
+            second: Some(second),
+            third: Some(third),
+            daylight: Some(later),
+            through_noon: true,
+        };
+        match self.may_prefix(frame, day, &inputs)? {
+            NativePrefix::Daylight(result) => Ok(*result),
+            _ => Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_daylight.endpoint",
             }),
         }
     }
@@ -1038,11 +1179,9 @@ impl DirectFrameExecutor {
         &self,
         frame: &DirectRunFrame,
         day: &DirectPublicationDayInput,
-        receipt: &MayDeposit,
-        second: Option<&MayDeposit>,
-        third: Option<&MayDeposit>,
-        through_noon: bool,
+        inputs: &MayInputs<'_>,
     ) -> Result<NativePrefix, DirectRuntimeError> {
+        let receipt = inputs.first;
         if self.mode != DirectExecutorMode::ProductionDirect
             || frame.identity != DirectRunIdentity::new(20_240_501, 1, 1, 1)?
             || frame.laned_active.is_some()
@@ -1075,12 +1214,7 @@ impl DirectFrameExecutor {
         Self::run_native_hour_prefix_hydrology_candidate(
             &mut day_frame,
             &mut DirectExecutionCounters::default(),
-            Some(&MayInputs {
-                first: receipt,
-                through_noon,
-                second,
-                third,
-            }),
+            Some(inputs),
         )
     }
 
@@ -3376,6 +3510,7 @@ impl DirectFrameExecutor {
         let mut total_infiltration_m = 0.0;
         let mut total_runoff_m = 0.0;
         let hour_count = match may {
+            Some(inputs) if inputs.daylight.is_some() => 16,
             Some(inputs) if inputs.third.is_some() => 13,
             Some(inputs) if inputs.through_noon => 12,
             Some(_) => 6,
@@ -3384,7 +3519,9 @@ impl DirectFrameExecutor {
         let mut sixth_owner = None;
         let mut dark_clocks = Vec::new();
         let mut sunrise_clocks = None;
+        let mut daylight_clocks = Vec::new();
         let mut noon_owner = None;
+        let mut sunrise_owner = None;
         let mut arrival = None;
         let mut occupied = None;
         let mut sealed_native_hours = Vec::with_capacity(hour_count);
@@ -3432,18 +3569,28 @@ impl DirectFrameExecutor {
                 day_index: packet.identity.day_index,
             };
             let pending = if let Some(inputs) = may.filter(|_| hour >= 6) {
-                if hour == 12 {
-                    noon_owner = Some((*owner.consumer).clone());
-                    let third = inputs
-                        .third
-                        .ok_or(DirectRuntimeError::DirectDomainViolation {
-                            field: "may_sunrise.receipt",
-                        })?;
+                if hour >= 12 {
+                    let deposit = if hour == 12 {
+                        noon_owner = Some((*owner.consumer).clone());
+                        inputs.third
+                    } else {
+                        if hour == 13 {
+                            sunrise_owner = Some((*owner.consumer).clone());
+                        }
+                        inputs.daylight.as_ref().and_then(|d| d.get(hour - 13)).copied()
+                    }
+                    .ok_or(DirectRuntimeError::DirectDomainViolation {
+                        field: "may_daylight.receipt",
+                    })?;
                     let (pending, pair) = owner
                         .consumer
-                        .propose_may_sunrise_hour(request, rain, source, third)
+                        .propose_may_daylight_hour(request, rain, source, deposit)
                         .map_err(DirectRuntimeError::NativeGroundAdmission)?;
-                    sunrise_clocks = Some(pair);
+                    if hour == 12 {
+                        sunrise_clocks = Some(pair);
+                    } else {
+                        daylight_clocks.push(pair);
+                    }
                     pending
                 } else {
                     let (pending, pair) = owner
@@ -3649,7 +3796,7 @@ impl DirectFrameExecutor {
             let endpoint = sixth_owner.ok_or(DirectRuntimeError::MissingDirectUpstream {
                 upstream: "May sixth owner",
             })?;
-            let mut dark_hours = native_hourly_receipts.split_off(6);
+            let mut post_six_hours = native_hourly_receipts.split_off(6);
             let (arrival, night, cover, snow, report) =
                 occupied.ok_or(DirectRuntimeError::MissingDirectUpstream {
                     upstream: "May sixth thermal hour",
@@ -3674,29 +3821,38 @@ impl DirectFrameExecutor {
             };
             result.validate_balance()?;
             if hour_count >= 12 {
-                let sunrise_record = if hour_count == 13 {
-                    Some(
-                        dark_hours
-                            .pop()
-                            .ok_or(DirectRuntimeError::MissingDirectUpstream {
-                                upstream: "May sunrise hydraulic hour",
-                            })?,
-                    )
+                let sunrise_record = if hour_count >= 13 {
+                    if post_six_hours.len() <= 6 {
+                        return Err(DirectRuntimeError::MissingDirectUpstream {
+                            upstream: "May sunrise hydraulic hour",
+                        });
+                    }
+                    Some(post_six_hours.remove(6))
                 } else {
                     None
+                };
+                let daylight_records = if hour_count == 16 {
+                    if post_six_hours.len() != 9 {
+                        return Err(DirectRuntimeError::MissingDirectUpstream {
+                            upstream: "May daylight hydraulic hours",
+                        });
+                    }
+                    post_six_hours.split_off(6)
+                } else {
+                    Vec::new()
                 };
                 let noon = DirectMayNoon::complete(
                     result,
                     dark_clocks,
-                    dark_hours,
+                    post_six_hours,
                     match hour_count {
-                        13 => noon_owner.ok_or(DirectRuntimeError::MissingDirectUpstream {
+                        13..=16 => noon_owner.ok_or(DirectRuntimeError::MissingDirectUpstream {
                             upstream: "May noon consumer",
                         })?,
                         _ => (*owner.consumer).clone(),
                     },
                 )?;
-                if hour_count == 13 {
+                if hour_count >= 13 {
                     let record =
                         sunrise_record.ok_or(DirectRuntimeError::MissingDirectUpstream {
                             upstream: "May sunrise hydraulic hour",
@@ -3715,9 +3871,30 @@ impl DirectFrameExecutor {
                         clocks,
                         record,
                         third,
+                        if hour_count == 13 {
+                            (*owner.consumer).clone()
+                        } else {
+                            sunrise_owner.ok_or(DirectRuntimeError::MissingDirectUpstream {
+                                upstream: "May sunrise consumer",
+                            })?
+                        },
+                    )?;
+                    if hour_count == 13 {
+                        return Ok(NativePrefix::Sunrise(Box::new(sunrise)));
+                    }
+                    let deposits = may.and_then(|inputs| inputs.daylight).ok_or(
+                        DirectRuntimeError::DirectDomainViolation {
+                            field: "may_daylight.receipts",
+                        },
+                    )?;
+                    let daylight = DirectMayDaylight::complete(
+                        sunrise,
+                        daylight_clocks,
+                        daylight_records,
+                        deposits,
                         (*owner.consumer).clone(),
                     )?;
-                    return Ok(NativePrefix::Sunrise(Box::new(sunrise)));
+                    return Ok(NativePrefix::Daylight(Box::new(daylight)));
                 }
                 return Ok(NativePrefix::Noon(Box::new(noon)));
             }

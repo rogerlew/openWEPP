@@ -37,13 +37,13 @@ library agree. After an injected failure linking the second manifest,
 a fresh library process authenticated the first commit and reproduced
 all second-day receipts and output bytes. Keep the June 30 rain control.
 
-The [May 1 run](work-packages/20261212-native-inputs-snow-composition-001/package.md#may-sunrise-results)
-reaches 13 UTC through Direct, the CLI and the supervised worker.
-It resolves frost onset, the first solar forcing and three dry deposits.
-Next advance hours 14–16 as one daylight sequence on the same owner.
-Check the return to sublimation, dry litter crossing freezing and
-the three additional precipitation receipts. Retain the earlier
-prefixes and both June controls.
+The [May 1 run](work-packages/20261212-native-inputs-snow-composition-001/package.md#may-daylight-results)
+reaches 16 UTC through Direct, the CLI and the supervised worker.
+It retains six deposits, the return to sublimation and cold snow over
+dry litter above freezing. Next carry the 16 UTC owner through hour
+17 and locate the first melt event. A conditional trial leaves the
+cold range in hour 18. Verify the event, material balances and heat
+transfer before admitting melt. Keep earlier May and June controls.
 
 Cold two-volume remapping requires separate energy balances
 for each volume, including absorbed radiation and enthalpy crossing the cut.

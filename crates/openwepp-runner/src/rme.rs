@@ -171,6 +171,24 @@ impl RmeMayNativeInputs {
             }),
         }
     }
+
+    /// The three positive dry caloric receipts following the sunrise endpoint.
+    pub(crate) fn daylight_receipts(
+        &self,
+    ) -> Result<
+        [&openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt; 3],
+        RmeMayInputError,
+    > {
+        let receipt = |index: usize, field| match &self.caloric_results[index] {
+            PrecipitationCaloricResult::Receipt(receipt) => Ok(receipt),
+            PrecipitationCaloricResult::ZeroMass(_) => Err(RmeMayInputError::Arrival { field }),
+        };
+        Ok([
+            receipt(13, "fourteenth_hour_dry_receipt")?,
+            receipt(14, "fifteenth_hour_dry_receipt")?,
+            receipt(15, "sixteenth_hour_dry_receipt")?,
+        ])
+    }
 }
 
 impl RmeJuneNativeInputs {
@@ -572,10 +590,15 @@ fn point_hour(
             "GFS-sflux-20240501T00Z-f006-RME-dry-endpoint".to_owned(),
             "tile:1:provider:2:clock:11:end:21600:event:29:kg_m2_tile".to_owned(),
         ),
-        PointSource::May if hour == 13 => (
+        PointSource::May if (13..=16).contains(&hour) => (
             PrescribedPrecipitationPhase::DrySnow,
-            "GFS-sflux-20240501T00Z-f013-RME-dry-endpoint".to_owned(),
-            "tile:1:provider:2:clock:25:end:46800:event:57:kg_m2_tile".to_owned(),
+            format!("GFS-sflux-20240501T00Z-f{hour:03}-RME-dry-endpoint"),
+            format!(
+                "tile:1:provider:2:clock:{}:end:{}:event:{}:kg_m2_tile",
+                2 * hour - 1,
+                3600 * hour,
+                4 * hour + 5
+            ),
         ),
         PointSource::May => (
             PrescribedPrecipitationPhase::DrySnow,

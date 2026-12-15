@@ -6,7 +6,9 @@ use super::super::{
 };
 use super::{
     NativeGroundRemapReport, NativeGroundResolvedReport as Report,
-    coefficients::{BOUNDARY, DARK_SKY, NIGHT_SKY, PLANCK, SUNRISE, THIN_BOUNDARY, THIN_PLANCK},
+    coefficients::{
+        BOUNDARY, DARK_SKY, DAYLIGHT, NIGHT_SKY, PLANCK, SUNRISE, THIN_BOUNDARY, THIN_PLANCK,
+    },
 };
 use openwepp_meteorology::snow_conduction::{
     PressurePascals, snow_effective_thermal_conductivity_snobal,
@@ -30,7 +32,7 @@ enum Optics {
     Depletion(f64),
     MayNight(f64),
     MayNoon { fraction: f64, sky: usize },
-    MaySunrise { fraction: f64, illuminated: bool },
+    MayDaylight { fraction: f64, ordinal: u64 },
 }
 
 impl Optics {
@@ -38,12 +40,13 @@ impl Optics {
         match self {
             Self::MayNight(_) => vapor < 0. && bare == 0.,
             Self::MayNoon { .. } => bare == 0.,
-            Self::MaySunrise {
-                illuminated: true, ..
-            } => vapor > 0. && snow > 0. && bare + change > 0.,
-            Self::MaySunrise {
-                illuminated: false, ..
-            } => vapor > 0. && bare == 0. && snow == 0. && change == 0.,
+            Self::MayDaylight { ordinal: 24, .. } => {
+                vapor > 0. && bare == 0. && snow == 0. && change == 0.
+            }
+            Self::MayDaylight { ordinal: 25, .. } => vapor > 0. && snow > 0. && bare + change > 0.,
+            Self::MayDaylight {
+                ordinal: 26..=31, ..
+            } => vapor < 0. && snow > 0. && bare + change > 0.,
             _ => false,
         }
     }
@@ -96,12 +99,19 @@ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4],
                 fraction / 0.0125_f64.tanh(),
             )
         }
-        Optics::MaySunrise {
-            fraction,
-            illuminated,
-        } if (4.0..=11.).contains(&m) && fraction > 0. && fraction <= 0.04 => {
+        Optics::MayDaylight { fraction, ordinal }
+            if (4.0..=11.).contains(&m) && fraction > 0. && fraction <= 0.04 =>
+        {
             let x = (m - 7.5) / 3.5;
-            let [solar, change, sky_snow, sky_floor] = chebyshev(&SUNRISE, x);
+            let table = match ordinal {
+                24 | 25 => &SUNRISE,
+                26 | 27 => &DAYLIGHT[0],
+                28 | 29 => &DAYLIGHT[1],
+                30 | 31 => &DAYLIGHT[2],
+                _ => return Err(Error::Unsupported("May daylight optical clock")),
+            };
+            let illuminated = ordinal != 24;
+            let [solar, change, sky_snow, sky_floor] = chebyshev(table, x);
             (
                 x,
                 [
@@ -118,7 +128,7 @@ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4],
     };
     let min_litter = if matches!(
         optics,
-        Optics::MayNight(_) | Optics::MayNoon { .. } | Optics::MaySunrise { .. }
+        Optics::MayNight(_) | Optics::MayNoon { .. } | Optics::MayDaylight { .. }
     ) {
         snow
     } else {
@@ -757,7 +767,7 @@ pub(super) fn collapse(
     Ok((state, report(y, &counts, 0., fraction)?, y.seconds))
 }
 
-pub(super) fn may_night(
+pub(super) fn may_cold_clock(
     owner: &NativeGroundConsumer,
     interval: &NativeGroundRunRequest,
     deposit: &NativeGroundDrySnow,
@@ -772,10 +782,10 @@ pub(super) fn may_night(
         density_kg_m3: deposit.layer().density_kg_m3,
     };
     let mut counts = Counts::default();
-    let optics = if let Some(illuminated) = may_sunrise(interval)? {
-        Optics::MaySunrise {
+    let optics = if interval.start_time_s >= 43_200. {
+        Optics::MayDaylight {
             fraction,
-            illuminated,
+            ordinal: daylight_ordinal(interval)?,
         }
     } else if interval.start_time_s >= 21_600. {
         Optics::MayNoon {
@@ -827,42 +837,67 @@ pub(super) fn may_night(
     ))
 }
 
-// The hour-13 GFS groups are held at their right endpoint. The first
-// half-hour ends before geometric sunrise. The second receives twice the
-// hourly mean groups, preserving the supplied hourly energy exactly.
-fn may_sunrise(interval: &NativeGroundRunRequest) -> Result<Option<bool>, Error> {
-    const FIRST: f64 = 43_200.;
-    const SECOND: f64 = 45_000.;
-    const LW: f64 = 200.;
-    const GROUPS: [f64; 4] = [
-        0.,
-        2. * 0.956_865_563_948_860_2,
-        2. * 0.030_942_923_246_998_696,
-        2. * 1.162_462_812_020_537_6,
-    ];
-    let first = interval.start_time_s.to_bits() == FIRST.to_bits();
-    let second = interval.start_time_s.to_bits() == SECOND.to_bits();
-    if !first && !second {
-        return Ok(None);
+// The first sunrise clock has no direct or diffuse power. Its partner
+// carries the full group energies. Later daylight clocks use hourly means.
+#[allow(
+    clippy::unreadable_literal,
+    reason = "Exact binary64 values of the sealed point rows."
+)]
+fn daylight_ordinal(interval: &NativeGroundRunRequest) -> Result<u64, Error> {
+    let invalid = Error::Unsupported("May daylight forcing");
+    let id = interval.interval.interval_id;
+    if !(54..=68).contains(&id) || id % 2 != 0 {
+        return Err(invalid);
     }
+    let k = (id - 54) / 2 + 24;
+    let expected: [f64; 5] = match k {
+        24 => [200., 0., 0., 0., 0.],
+        25 => [
+            200.0,
+            0.0,
+            1.9137311278977205,
+            0.06188584649399739,
+            2.324925624041075,
+        ],
+        26 | 27 => [
+            201.2,
+            7.250038311685556,
+            32.971220909912844,
+            23.51412552970429,
+            29.648274029753253,
+        ],
+        28 | 29 => [
+            203.3,
+            66.80792319401785,
+            64.6727467650649,
+            122.10150678999895,
+            38.04557368988206,
+        ],
+        30 | 31 => [
+            209.5,
+            136.8132214592054,
+            90.9713073947885,
+            207.48077611575854,
+            56.181245855182475,
+        ],
+        _ => return Err(invalid),
+    };
     let f = &interval.forcing;
-    let groups = [
+    let actual = [
+        f.lw_down_w_m2,
         f.sw_direct_vis_w_m2,
         f.sw_diffuse_vis_w_m2,
         f.sw_direct_nir_w_m2,
         f.sw_diffuse_nir_w_m2,
     ];
-    let expected = if first { [0.; 4] } else { GROUPS };
-    if interval.duration_s.to_bits() != 1800_f64.to_bits()
-        || f.lw_down_w_m2.to_bits() != LW.to_bits()
-        || groups
-            .iter()
-            .zip(expected)
-            .any(|(actual, expected)| actual.to_bits() != expected.to_bits())
+    let start = u32::try_from(k * 1800).map_err(|_| invalid.clone())?;
+    if interval.start_time_s.to_bits() != f64::from(start).to_bits()
+        || interval.duration_s.to_bits() != 1800_f64.to_bits()
+        || actual.map(f64::to_bits) != expected.map(f64::to_bits)
     {
-        return Err(Error::Unsupported("resolved sunrise forcing"));
+        return Err(invalid);
     }
-    Ok(Some(second))
+    Ok(k)
 }
 
 fn dark_sky_index(lw_down_w_m2: f64) -> Result<usize, Error> {
@@ -984,9 +1019,9 @@ mod tests {
     fn may_sunrise_response_keeps_the_dark_half_hour_shortwave_free() {
         let f = (0.000_36_f64).tanh();
         let dark = radiation(
-            Optics::MaySunrise {
+            Optics::MayDaylight {
                 fraction: f,
-                illuminated: false,
+                ordinal: 24,
             },
             10.,
             266.,
@@ -994,9 +1029,9 @@ mod tests {
         )
         .unwrap();
         let light = radiation(
-            Optics::MaySunrise {
+            Optics::MayDaylight {
                 fraction: f,
-                illuminated: true,
+                ordinal: 25,
             },
             10.,
             266.,
@@ -1008,6 +1043,33 @@ mod tests {
         assert!(light[0] > 0. && light[2] < 0.);
         assert_eq!(dark[1].to_bits(), light[1].to_bits());
         assert_eq!(dark[3].to_bits(), light[3].to_bits());
+    }
+    #[test]
+    fn may_daylight_requires_the_new_vapor_donor_and_bounded_optics() {
+        for ordinal in 26..=31 {
+            let optics = Optics::MayDaylight {
+                fraction: 0.0006,
+                ordinal,
+            };
+            let [snow, _, change, _] = radiation(optics, 10., 270., 276.).unwrap();
+            assert!(snow > 0. && change < 0.);
+            assert!(optics.accepts_cold_flux(-1e-9, 80., snow, change));
+            assert!(!optics.accepts_cold_flux(1e-9, 80., snow, change));
+            assert!(!optics.accepts_cold_flux(0., 80., snow, change));
+            assert!(radiation(optics, 11_f64.next_up(), 270., 276.).is_err());
+        }
+        assert!(
+            radiation(
+                Optics::MayDaylight {
+                    fraction: 0.0006,
+                    ordinal: 32
+                },
+                10.,
+                270.,
+                276.
+            )
+            .is_err()
+        );
     }
     #[test]
     fn resolved_error_budget_checks_each_receipt() {

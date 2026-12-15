@@ -733,6 +733,35 @@ pub fn run_rme_may_sunrise(
         .map_err(RmePlantFreeError::Direct)
 }
 
+/// Runs the authenticated May daylight sequence through 16 UTC. This private
+/// prefix retains the six sealed dry receipts and never publishes a daily result.
+///
+/// # Errors
+///
+/// Returns typed source, scenario, PT, WB14, or Direct rejection before any
+/// caller-owned frame can mutate.
+pub fn run_rme_may_daylight(
+    analysis: &[u8],
+    forcing: &[u8],
+    management: &[u8],
+    extrema: [&[u8]; 8],
+) -> Result<openwepp_hillslope_orchestrator::DirectMayDaylight, RmePlantFreeError> {
+    let (native, frame, day) = prepare_rme_may_execution(analysis, forcing, management, extrema)?;
+    let first = native
+        .fifth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let second = native
+        .sixth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let third = native
+        .thirteenth_hour_receipt()
+        .map_err(RmePlantFreeError::May)?;
+    let later = native.daylight_receipts().map_err(RmePlantFreeError::May)?;
+    DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect)
+        .run_rme_may_daylight(&frame, &day, first, second, third, later)
+        .map_err(RmePlantFreeError::Direct)
+}
+
 fn prepare_rme_may_execution(
     analysis: &[u8],
     forcing: &[u8],
@@ -1326,6 +1355,92 @@ mod tests {
         assert!((light.report.litter_sw.as_j_m2() - 6_620.443_952_250_384).abs() < 1e-6);
         assert!((light.snow.upper_mass().as_kg_m2() - 0.005_753_742_842_407_773).abs() < 1e-9);
         assert!((light.snow.upper_enthalpy().as_j_m2() + 76.083_546_012_597_42).abs() < 1e-6);
+    }
+
+    #[test]
+    fn may_daylight_keeps_the_sunrise_prefix_and_rejects_later_crossing() {
+        let (analysis, forcing, management, extrema) = may_inputs();
+        let (native, frame, day) = prepare_rme_may_execution(
+            &analysis,
+            &forcing,
+            &management,
+            extrema.each_ref().map(Vec::as_slice),
+        )
+        .unwrap();
+        let before = frame.clone();
+        let first = native.fifth_hour_receipt().unwrap();
+        let second = native.sixth_hour_receipt().unwrap();
+        let third = native.thirteenth_hour_receipt().unwrap();
+        let later = native.daylight_receipts().unwrap();
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        let mut crossed = day.clone();
+        crossed.native_ground_day_input.as_mut().unwrap().requests[14]
+            .forcing
+            .sw_diffuse_nir_w_m2 = 0.;
+        assert!(matches!(
+            executor.run_rme_may_daylight(&frame, &crossed, first, second, third, later),
+            Err(DirectRuntimeError::DirectDomainViolation {
+                field: "may_arrival.hourly_packet"
+            })
+        ));
+        assert!(matches!(
+            executor.run_rme_may_daylight(
+                &frame,
+                &day,
+                first,
+                second,
+                third,
+                [later[0], later[0], later[2]],
+            ),
+            Err(DirectRuntimeError::NativeGroundAdmission(
+                openwepp_hillslope_orchestrator::NativeGroundError::Invalid(
+                    "May daylight endpoint"
+                )
+            ))
+        ));
+        let result = executor
+            .run_rme_may_daylight(&frame, &day, first, second, third, later)
+            .unwrap();
+        assert_eq!(before, frame);
+        assert_eq!(result.hours().len(), 3);
+        assert_eq!(result.deposits(), &later.map(Clone::clone));
+        assert_eq!(
+            result.sunrise(),
+            &executor
+                .run_rme_may_sunrise(&frame, &day, first, second, third)
+                .unwrap()
+        );
+        let mut prior = result.sunrise().hour().clocks()[1]
+            .snow
+            .upper_mass()
+            .as_kg_m2();
+        for (index, (hour, deposit)) in result.hours().iter().zip(result.deposits()).enumerate() {
+            let [first_clock, last_clock] = hour.clocks();
+            assert!(first_clock.report.sublimation.as_kg_m2() > 0.);
+            assert!(last_clock.report.sublimation.as_kg_m2() > 0.);
+            assert_eq!(
+                first_clock.report.frost.as_kg_m2().to_bits(),
+                0_f64.to_bits()
+            );
+            assert_eq!(
+                last_clock.report.frost.as_kg_m2().to_bits(),
+                0_f64.to_bits()
+            );
+            assert_eq!(last_clock.snow.event_id(), 61 + 4 * index as u64);
+            prior += deposit.mass().as_kg_m2()
+                - first_clock.report.sublimation.as_kg_m2()
+                - last_clock.report.sublimation.as_kg_m2();
+            assert!((prior - last_clock.snow.upper_mass().as_kg_m2()).abs() <= 1e-9);
+            assert_eq!(hour.transport().gross_edges, 0);
+        }
+        assert_eq!(
+            result.hours()[2].clocks()[1]
+                .cover
+                .next_clock()
+                .exact_start_seconds,
+            57_600
+        );
+        assert_eq!(result.state(), result.hours()[2].state());
     }
 
     #[test]

@@ -17,6 +17,7 @@ const NIGHT_SELECTOR: &str = "schema = \"openwepp-rme-may-night-v1\"\n";
 const MAY_SELECTOR: &str = "schema = \"openwepp-rme-may-arrival-v1\"\n";
 const MAY_NOON_SELECTOR: &str = "schema = \"openwepp-rme-may-noon-v1\"\n";
 const MAY_SUNRISE_SELECTOR: &str = "schema = \"openwepp-rme-may-sunrise-v1\"\n";
+const MAY_DAYLIGHT_SELECTOR: &str = "schema = \"openwepp-rme-may-daylight-v1\"\n";
 const MAY_SIX_SELECTOR: &str = "schema = \"openwepp-rme-may-six-v1\"\n";
 const PAIR_SELECTOR: &str = "schema = \"openwepp-rme-pair-v1\"\n";
 
@@ -29,6 +30,7 @@ pub(crate) fn valid_selector(payload: &[u8]) -> bool {
         MAY_SIX_SELECTOR,
         MAY_NOON_SELECTOR,
         MAY_SUNRISE_SELECTOR,
+        MAY_DAYLIGHT_SELECTOR,
     ]
     .iter()
     .any(|selector| payload == selector.as_bytes())
@@ -146,64 +148,54 @@ fn may_output(
     worker_hillslope_job_id: Option<u32>,
 ) -> Result<Option<HillslopeRunReport>, HillslopeCliError> {
     let night = payload == NIGHT_SELECTOR.as_bytes();
+    let daylight = payload == MAY_DAYLIGHT_SELECTOR.as_bytes();
     let sunrise = payload == MAY_SUNRISE_SELECTOR.as_bytes();
     let noon = payload == MAY_NOON_SELECTOR.as_bytes();
     let may_six = payload == MAY_SIX_SELECTOR.as_bytes();
-    if !night && payload != MAY_SELECTOR.as_bytes() && !may_six && !noon && !sunrise {
+    if !night && payload != MAY_SELECTOR.as_bytes() && !may_six && !noon && !sunrise && !daylight {
         return Ok(None);
     }
     let extrema = read_extrema::<8>(&request.run_dir)?;
+    let slices = extrema.each_ref().map(Vec::as_slice);
     let may_error = |error| match error {
         crate::RmePlantFreeError::Direct(source) => native_result_error(source.to_string()),
         other => reject(other.to_string()),
     };
-    let (filename, manifest_schema, value) = if sunrise {
-        let result = crate::run_rme_may_sunrise(
-            analysis,
-            forcing,
-            management,
-            extrema.each_ref().map(Vec::as_slice),
+    let (filename, manifest_schema, value) = if daylight {
+        let result = crate::run_rme_may_daylight(analysis, forcing, management, slices)
+            .map_err(may_error)?;
+        (
+            "rme-may-daylight-v1.json",
+            "openwepp-rme-daylight-manifest-v1",
+            daylight_value(&result)?,
         )
-        .map_err(may_error)?;
+    } else if sunrise {
+        let result =
+            crate::run_rme_may_sunrise(analysis, forcing, management, slices).map_err(may_error)?;
         (
             "rme-may-sunrise-v1.json",
             "openwepp-rme-sunrise-manifest-v1",
             sunrise_value(&result)?,
         )
     } else if noon {
-        let result = crate::run_rme_may_noon(
-            analysis,
-            forcing,
-            management,
-            extrema.each_ref().map(Vec::as_slice),
-        )
-        .map_err(may_error)?;
+        let result =
+            crate::run_rme_may_noon(analysis, forcing, management, slices).map_err(may_error)?;
         (
             "rme-may-noon-v1.json",
             "openwepp-rme-noon-manifest-v1",
             noon_value(&result)?,
         )
     } else if may_six {
-        let result = crate::run_rme_may_six(
-            analysis,
-            forcing,
-            management,
-            extrema.each_ref().map(Vec::as_slice),
-        )
-        .map_err(may_error)?;
+        let result =
+            crate::run_rme_may_six(analysis, forcing, management, slices).map_err(may_error)?;
         (
             "rme-may-six-v1.json",
             "openwepp-rme-six-manifest-v1",
             may_six_value(&result)?,
         )
     } else {
-        let result = crate::run_rme_may_arrival(
-            analysis,
-            forcing,
-            management,
-            extrema.each_ref().map(Vec::as_slice),
-        )
-        .map_err(may_error)?;
+        let result =
+            crate::run_rme_may_arrival(analysis, forcing, management, slices).map_err(may_error)?;
         if night {
             let successor = result
                 .advance_night()
@@ -478,26 +470,52 @@ fn may_hour_value(hour: &openwepp_hillslope_orchestrator::DirectMayHour) -> serd
 fn sunrise_value(
     result: &openwepp_hillslope_orchestrator::DirectMaySunrise,
 ) -> Result<serde_json::Value, HillslopeCliError> {
-    let deposit = result.deposit();
-    let provenance = deposit.vapor_pressure_provenance();
     Ok(
         serde_json::json!({"schema":"openwepp-rme-may-sunrise-v1","run_id":20_240_501,
             "hillslope_id":1,"lane_id":1,"completed_day":false,"end_s":46_800,
             "noon":noon_value(result.noon())?,"hour":may_hour_value(result.hour()),
-            "deposit": {
-                "source": provenance.source_identity(),
-                "support": provenance.support(),
-                "phase": "prescribed_dry_snow",
-                "mass_kg_m2": deposit.mass().as_kg_m2(),
-                "enthalpy_j_m2": deposit.enthalpy().as_j_m2(),
-                "donor_temperature_k": deposit.temperature().as_kelvin(),
-                "humidity_convention": format!("{:?}", provenance.convention()),
-                "humidity_conversion": provenance.conversion_method(),
-                "humidity_reference": provenance.conversion_reference(),
-                "humidity_units": provenance.units()
-            }
+            "deposit":deposit_value(result.deposit())
         }),
     )
+}
+
+fn daylight_value(
+    result: &openwepp_hillslope_orchestrator::DirectMayDaylight,
+) -> Result<serde_json::Value, HillslopeCliError> {
+    let hours = result
+        .hours()
+        .iter()
+        .map(may_hour_value)
+        .collect::<Vec<_>>();
+    let deposits = result
+        .deposits()
+        .iter()
+        .map(deposit_value)
+        .collect::<Vec<_>>();
+    Ok(
+        serde_json::json!({"schema":"openwepp-rme-may-daylight-v1","run_id":20_240_501,
+            "hillslope_id":1,"lane_id":1,"completed_day":false,"end_s":57_600,
+            "sunrise":sunrise_value(result.sunrise())?,"hours":hours,"deposits":deposits
+        }),
+    )
+}
+
+fn deposit_value(
+    deposit: &openwepp_meteorology::precipitation_caloric::PrecipitationCaloricReceipt,
+) -> serde_json::Value {
+    let provenance = deposit.vapor_pressure_provenance();
+    serde_json::json!({
+        "source": provenance.source_identity(),
+        "support": provenance.support(),
+        "phase": "prescribed_dry_snow",
+        "mass_kg_m2": deposit.mass().as_kg_m2(),
+        "enthalpy_j_m2": deposit.enthalpy().as_j_m2(),
+        "donor_temperature_k": deposit.temperature().as_kelvin(),
+        "humidity_convention": format!("{:?}", provenance.convention()),
+        "humidity_conversion": provenance.conversion_method(),
+        "humidity_reference": provenance.conversion_reference(),
+        "humidity_units": provenance.units()
+    })
 }
 
 fn noon_value(
@@ -846,6 +864,8 @@ fn publish_bytes(
 
 #[test]
 fn closed_rme_selectors() {
+    assert!(valid_selector(MAY_DAYLIGHT_SELECTOR.as_bytes()));
+    assert!(!valid_selector(MAY_DAYLIGHT_SELECTOR.trim().as_bytes()));
     assert!(valid_selector(MAY_SUNRISE_SELECTOR.as_bytes()));
     assert!(!valid_selector(MAY_SUNRISE_SELECTOR.trim().as_bytes()));
     assert!(valid_selector(MAY_NOON_SELECTOR.as_bytes()));

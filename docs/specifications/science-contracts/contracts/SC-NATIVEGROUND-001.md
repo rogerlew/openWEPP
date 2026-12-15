@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 33
+contract_version: 34
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1603,6 +1603,10 @@ Revision 32 governs the sealed hour-seven through twelve transactions.
 
 Revision 33 governs the sealed thirteenth hour.
 
+### INV-NATIVEGROUND-035. May daylight continuation
+
+Revision 34 governs the three hours after sunrise.
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1615,6 +1619,7 @@ Revision 33 governs the sealed thirteenth hour.
 | `NATIVEGROUND-RME-EMPTY` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-019` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `NATIVEGROUND-RME-RESULT` | `crates/openwepp-hillslope-orchestrator/src/direct_runtime/01_publication.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/api.rs`; `crates/openwepp-runner/src/bin/openwepp-cli-watershed.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-017, INV-NATIVEGROUND-027` | `hard-invariant-native-ground-runtime-v1` | Closed receipt-derived RME daily result only. Legacy publication remains guarded. |
 | `NATIVEGROUND-PAIR` | `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/watershed_supervisor.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-029` | `hard-invariant-native-ground-runtime-v1` | Closed June 2022 pair only. |
+| `NATIVEGROUND-MAY-DAYLIGHT` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-035` | `hard-invariant-native-ground-runtime-v1` | Three daylight hours through 16 UTC. |
 | `NATIVEGROUND-MAY-SUNRISE` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-034` | `hard-invariant-native-ground-runtime-v1` | First solar forcing and third dry receipt. |
 | `NATIVEGROUND-MAY-NOON` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-033` | `hard-invariant-native-ground-runtime-v1` | Dark thermal sequence and gross frost. |
 | `NATIVEGROUND-MAY-SIX` | `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/coefficients.rs`; `crates/openwepp-hillslope-orchestrator/src/native_ground.rs`; `crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs`; `crates/openwepp-hillslope-orchestrator/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/lib.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-032` | `hard-invariant-native-ground-runtime-v1` | May occupied hour six. |
@@ -4181,3 +4186,63 @@ bytes. No later hour, daily completion, restart, C3 or default use.
 | Invariant ID | Statement | Authority/evidence | Guard / failure posture |
 |---|---|---|---|
 | `INV-NATIVEGROUND-034` | Resolve the two clocks and third endpoint once. | INV-NATIVEGROUND-032/033, INV-SNOWCOVER-002 | Reject conflicting forcing, receipts or closure. |
+
+## Revision 34. May daylight through 16 UTC, 2026-12-15
+
+[INFERENCE][Static] INV-NATIVEGROUND-035 extends revision 33 only on
+the INV-NATIVEPARAM-012, INV-PLANT-044 singleton. Carry the actual
+hour 13 owner through hours h=14,15,16 without replay. Use clock
+ordinals k=26..31, [1800k,1800(k+1)] s with thermal interval ID
+30+2(k-12), cover proposal ID one higher and enclosing ID h. Require
+unchanged binding, preceding event and consumption lineage. All
+three authenticated hourly rows have daylight throughout both clocks.
+Hold each GFS group mean, air, wind, pressure, humidity and longwave
+unchanged for its two clocks. No redistribution between groups.
+Use the revision 33 NOAA site and beam quadrature separately on
+each hour, unchanged SNICAR spectral weights and bands, floor
+and grain properties, actual carried cover, the same solar and
+thermal normalization, planarity, passivity, split, interpolation,
+angular and omitted-energy checks. Project the sky separately at
+201.2, 203.3 and 209.5 W m^-2 in order. Retain both absorbed solar
+receipts and include both exactly once.
+
+[DIRECT][Static] Retain the single revision 32 cold solver and
+revision 31 mixing rules. Require strictly negative vapor exchange
+from the hour 14 forcing change onwards on this sequence. Export
+enthalpy at snow temperature, integrate sublimation and the mean
+age of the survivor. No within-clock vapor reversal, frost, liquid,
+litter vapor, freezing, melt, plant demand or drainage. Dry litter
+may cross freezing under revision 30. Preserve previous temperature,
+phase and covered mass bounds. Use the same ground and WB14/19
+custody and zero-edge hydraulic checks on each hour.
+
+At each second clock endpoint add the matching SC-PRECIPCALORIC-001
+dry receipt once using the revision 33 humidity and H&P conventions,
+hourly rate times 3600 s and the exact signed donor heat. Require
+the entire reconstructed receipt, including source and support.
+Use source GFS-sflux-20240501T00Z-fHHH-RME-dry-endpoint with three
+digit hour HHH, support tile:1:provider:2:clock:k:end:t:event:e:kg_m2_tile
+with decimal substitutions below. Keep the previous event until
+that endpoint. The positive-duration solver uses the carried cover.
+Apply SC-SNOWCOVER-001 once per clock with actual start inventory,
+matched snowfall and end inventory. Retain all earlier receipts.
+Dilute the survivor age with zero-age input at each deposition.
+
+| h | k | t (s) | e | precipitation rate (kg m^-2 s^-1) |
+|---|---|---|---|---|
+| 14 | 27 | 50400 | 61 | 4e-7 |
+| 15 | 29 | 54000 | 65 | 4e-7 |
+| 16 | 31 | 57600 | 69 | 2e-6 |
+
+Require separate receiver, layer, clock, hour and cumulative prefix
+closure through each endpoint within 1e-9 kg m^-2 and 1e-6 J m^-2.
+Use the previous typed failure and rollback protocol. Verify with
+independent time and mass-node reconstruction, crossed receipts,
+forcing, actual Direct, CLI, worker, publication failure and retry.
+Preserve existing results. Expose only via selector
+`schema = "openwepp-rme-may-daylight-v1"` plus LF under revision 29.
+No later hour, daily completion, restart, C3 or default activation.
+
+| Invariant ID | Statement | Authority/evidence | Guard / failure posture |
+|---|---|---|---|
+| `INV-NATIVEGROUND-035` | Carry six cold daylight clocks and three deposits in sequence. | INV-NATIVEGROUND-033/034, INV-SNOWCOVER-002 | Reject altered support, phase, transport or closure before commit. |

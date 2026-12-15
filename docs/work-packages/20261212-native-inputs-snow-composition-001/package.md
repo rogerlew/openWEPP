@@ -1,6 +1,110 @@
 # Qualified native inputs and zero-snow thermal composition
 
 ## Active implementation
+### May 16 UTC intent
+
+From eaab98236 extend the same RME Direct owner through hours 14–16 in one sequence. Use the existing dry solver, daylight support, donor switch and endpoint mixing. Require independent spectral, age, time, heat and mass reconstruction, crossed inputs and rollback, real CLI, worker and linked caller, prior bytes, two independent reviews, sunrise gates and full correctness. Preserve tolerances, default and C3 exclusions. Runtime remains non-blocking.
+
+### May daylight results
+
+**Ran, 2026-12-15.** The [16 UTC result](artifacts/daylight/daylight.json)
+contains the unchanged 13 UTC record. The actual Direct sequence
+preserved the noon and 13 UTC owners and completed three more
+thermal and WB14/19 transactions on the running column. Each
+recorded zero gross hydraulic edges, ingress and runoff. Sublimation
+resumed with the hour 14 forcing and removed 92.63935 mg m⁻²
+across six clocks. Snow remained cold as dry litter warmed through
+freezing in hour 15. The modeled right-endpoint deposits added
+0.01008 kg m⁻² in total.
+
+| UTC end | Deposit (kg m⁻²) | Donor heat (J m⁻²) | Final ice (kg m⁻²) | Snow (K) | Dry litter (K) |
+|---|---|---|---|---|---|
+| 14 | 0.00144 | −13.655763 | 0.007193103 | 267.19717 | 269.94301 |
+| 15 | 0.00144 | −11.964172 | 0.008611670 | 268.84590 | 273.27807 |
+| 16 | 0.00720 | −48.246283 | 0.015741103 | 270.45474 | 276.27157 |
+
+At 16 UTC the snow contained −89.09521363 J m⁻² with a mean age of
+0.14460423 days. The common cold solver used 4956 accepted and 25
+rejected step pairs for these six clocks. Runtime remains non-blocking.
+
+**Scientific qualification.** Each hourly solar group has daylight
+support in both clocks. Using the original mean in each conserves
+its energy. The [offline optical generation](artifacts/daylight/optics.log)
+checked NOAA site quadrature, separate direct and diffuse weights,
+split layers and reflected and absorbed shares. The maximum change
+on solar refinement was 1.56 × 10⁻¹¹ W m⁻². Over all six clocks,
+snow absorbed 392.00138 J m⁻² of shortwave and litter absorbed
+2700319.16359 J m⁻². The [independent integration](artifacts/daylight/oracle.py)
+carried the previous reference, used raw mass nodes, an extensive
+age moment and a separate donor root. Reducing the step cap from
+10 to 3 seconds changed heat by at most 1.58 × 10⁻⁹ J m⁻².
+
+[Readback](artifacts/daylight/audit.py) checked gross vapor and donor
+heat, mixing and history, snow, dry litter, paired contact, each
+conductive face and soil layer, hydraulic transfers, clock, hour
+and running balances. [Real execution](artifacts/daylight/trial.log)
+rejected 15 mutations including swapped equal-mass deposits and
+compensating heat errors. The sixteen-hour residuals were
+9.09 × 10⁻¹⁹ kg m⁻² and 1.18 × 10⁻⁸ J m⁻² or less. Maximum
+differences from the independent calculation were 6.89 × 10⁻¹⁶ kg m⁻²,
+2.79 × 10⁻⁸ J m⁻² and 4.67 × 10⁻¹⁵ days.
+
+**Integration.** I corrected the draft runner provenance for hours
+14–16, required a typed failure for exchanged receipts and retained
+the earlier owner snapshots. Cumulative balances are enforced at
+each new endpoint. The shared cold function is now named
+`may_cold_clock`, addressing the sunrise review note. The Direct
+route uses one input structure and the same admission for all four
+daylight hours. I corrected a borrow conflict, grouped the extrema
+slices and kept parity checks compatible with Rust 1.85.
+
+The [source inventory](artifacts/daylight/source.sha256) against
+eaab98236 covers ten Rust files in the orchestrator and runner,
+SC-NATIVEGROUND revision 34, SC-NATIVEPARAM revision 14, SC-PLANT
+revision 40, two assurance locks and one transaction. Other changes
+are the roadmap, package record and daylight evidence. The [input
+inventory](artifacts/daylight/inputs.sha256) binds previous sources,
+scripts, coefficients and output records. Use the sunrise
+reproduction environment with `b` set to
+`docs/work-packages/20261212-native-inputs-snow-composition-001/artifacts/daylight`.
+Run `forward.py --check` separately for the planning screen.
+
+**Independent review.** [Original responses](artifacts/daylight/reviews.md)
+are from two independent reviewers separate from the authors and
+each other. `/root/dayreview` questioned whether the omitted-band
+bound accounted for the last deposit. It enters after the last
+positive-duration exchange. I made the [two bounds](artifacts/daylight/tails.log)
+explicit. The maximum fraction used was 0.00086372527 with an
+omitted-energy bound of 0.031816 J m⁻² per receiver per half hour.
+Including the new 16 UTC stored cover of 0.00158310326 would give
+0.058315 J m⁻² under the same spectral assumptions. Neither bound
+alters the numerical closure criterion. The same reviewer verified
+the clarification and reran qualification. `/root/dayqa` checked
+the integrated route, endpoint snapshots, cumulative closure, input
+guards, publication, rollback and retry. No blocking finding remains.
+
+**Ran and accepted for the guarded 16 UTC prefix only.**
+[Scientific replay](artifacts/daylight/qualify.log), [22 focused
+tests](artifacts/daylight/focused.log) and [33 additional
+checks](artifacts/daylight/gates.log) passed. A0 included admission,
+units, binding exposure and fixture integrity. Format, strict lint,
+doctests, anti-evasion, authority, thermal and Stage 0 passed.
+[A1](artifacts/daylight/a1.log) passed 1165 tests with six skipped.
+A3 reproduced the [linked caller, CLI and worker](artifacts/daylight/daylight.log),
+prior May outputs, June controls, restart and late-failure recovery.
+The pinned adoption invalidated no authority. [Generation
+verification](artifacts/daylight/verify-generation.log) replayed 108
+transitions. [Full workspace regression](artifacts/daylight/full.log)
+passed 2826 tests with 39 existing skips. The Git index and both
+inventories verified before and after execution.
+Final QA rechecked the staged sources, both radiation bounds, the
+planning screen and the terminal evidence. Both reviews are complete.
+
+This modeled scenario makes no empirical calibration or observed
+phase claim. It remains default-off. Later hours, wet snow, nonzero
+hydraulic transfers under snow, snow restart, daily completion and
+C3 remain outside this qualification.
+
 ### May sunrise intent
 
 From 8b8738a88 continue the May Direct state from noon through 13 UTC. Resolve actual daylight support, each solar group, receiver heat and the third modeled dry endpoint under the existing H&P bracket. Preserve the single solver, C3 exclusions, earlier results, transaction rollback and unchanged tolerances. Require independent spectral and time refinement, layer and prefix conservation, typed negatives, CLI and worker, two independent reviews, full correctness and the noon gate set. Runtime remains non-blocking.
@@ -618,18 +722,17 @@ contract amendment or acceptance of snow follows from this experiment.
 
 Use the [cutover roadmap](../../ROADMAP.md#delivery-order). The adoption
 package owns [dry continuation and restart](../20261210-native-ground-default-adoption-001/package.md#june-2223-continuation-and-recovery).
-For May, continue the actual 13 UTC owner through hours 14–16 as
-one daylight sequence. A [conditional screen](artifacts/sunrise/forward.log)
-started from the 13 UTC output and used the next three hourly means,
-constant solar power within each hour, evolving cover and dry endpoint
-mixing. It predicts a return to sublimation at the forcing change,
-dry litter warming through freezing in hour 15 and cold ice remaining
-within the covered mass range through hour 16. This [screen](artifacts/sunrise/forward.py)
-does not run hydraulics or qualify those hours. Check both vapor donors,
-each daylight group, all three endpoint receipts, coupled transport
-and the full prefix. Reuse the existing solver, generalize the daylight
-sequence and avoid a separate production branch per hour. Preserve
-earlier outputs and both June controls.
+For May, advance the 16 UTC owner to the first melt event. The
+[conditional screen](artifacts/daylight/forward.log) starts from the
+actual 16 UTC stores. Under a dry prescription for hour 17 it adds
+0.03168 kg m⁻² at 270.6824 K and retains covered mass in range.
+An hour 18 trial crossed the cold limit about 846 s after 17 UTC.
+That trial time is not a solved event. The [screen](artifacts/daylight/forward.py)
+does not qualify phase or run hydraulics. Verify the hour 17 donor
+and cover, locate the first zero of cold content with independent
+refinement, and test the matched thermal and material transition
+before admitting positive-duration melt. Preserve prior May and June
+results. Keep unsupported mixed or wet states typed and unpublished.
 
 **Cutover incomplete. Runtime remains non-blocking.** The
 [June plant-free job](#connected-june-results) runs 24 hours through

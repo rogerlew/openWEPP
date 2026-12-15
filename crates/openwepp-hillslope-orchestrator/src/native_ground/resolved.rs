@@ -70,7 +70,7 @@ pub struct NativeGroundCollapseReport {
     pub fraction: f64,
 }
 
-/// Signed receipts for the sealed cold May half-hour (SC-NATIVEGROUND-001 r30).
+/// Signed receipts for the sealed cold May half-hour (SC-NATIVEGROUND-001 r30–34).
 #[derive(Debug, Clone, PartialEq)]
 pub struct NativeGroundNightReport {
     pub snow_sw: AreaEnergy,
@@ -455,7 +455,7 @@ impl NativeGroundConsumer {
         self.propose_may_cold_hour(request, rain, source, None)
     }
 
-    pub(crate) fn propose_may_sunrise_hour(
+    pub(crate) fn propose_may_daylight_hour(
         &self,
         request: &NativeGroundRunRequest,
         rain: &NativeGroundHourlyRainReceipt,
@@ -466,13 +466,26 @@ impl NativeGroundConsumer {
             ActualVaporPressurePascals, HumidityConvention, PrecipitationCaloricInput,
             PrecipitationCaloricResult, VaporPressureProvenance, produce,
         };
-        let invalid = NativeGroundError::Invalid("May sunrise endpoint");
+        let hour = request.interval.interval_id;
+        let invalid = NativeGroundError::Invalid(if hour == 13 {
+            "May sunrise endpoint"
+        } else {
+            "May daylight endpoint"
+        });
+        let rate = match hour {
+            13..=15 => 4e-7,
+            16 => 2e-6,
+            _ => return Err(invalid),
+        };
+        let clock = 2 * hour - 1;
+        let end = hour * 3600;
+        let event = 31 + 2 * (clock - 12);
         // Reconstruct the expected receipt at the public Direct trust boundary.
         // Matching provenance alone cannot authenticate the caloric operands.
         let q = request.forcing.specific_humidity_kg_kg;
         let expected = produce(PrecipitationCaloricInput {
             phase: PrescribedPrecipitationPhase::DrySnow,
-            mass: mass(4e-7 * 3600.)?,
+            mass: mass(rate * 3600.)?,
             air_temperature: request.forcing.boundary_temperature,
             actual_vapor_pressure: ActualVaporPressurePascals::try_new(
                 request.boundary.pressure_pa * q / (0.622 + 0.378 * q),
@@ -482,8 +495,8 @@ impl NativeGroundConsumer {
                 HumidityConvention::DirectVaporPressure,
                 "External e=PS*q/(0.622+0.378*q)",
                 "NOAA flux handbook PSD-311v3 specific humidity",
-                "GFS-sflux-20240501T00Z-f013-RME-dry-endpoint",
-                "tile:1:provider:2:clock:25:end:46800:event:57:kg_m2_tile",
+                format!("GFS-sflux-20240501T00Z-f{hour:03}-RME-dry-endpoint"),
+                format!("tile:1:provider:2:clock:{clock}:end:{end}:event:{event}:kg_m2_tile"),
                 "Pa",
             )
             .map_err(|_| invalid.clone())?,
@@ -503,11 +516,11 @@ impl NativeGroundConsumer {
         deposit: Option<&PrecipitationCaloricReceipt>,
     ) -> Result<(NativeGroundPendingHourly, [NativeGroundMayClock; 2]), NativeGroundError> {
         let id = request.interval.interval_id;
-        let invalid = NativeGroundError::Invalid("May dark hour custody");
+        let invalid = NativeGroundError::Invalid("May cold hour custody");
         let hour = u32::try_from(id).map_err(|_| invalid.clone())?;
         let binding = self.binding.as_ref().ok_or_else(|| invalid.clone())?;
-        if !(7..=13).contains(&hour)
-            || (hour == 13) != deposit.is_some()
+        if !(7..=16).contains(&hour)
+            || (hour >= 13) != deposit.is_some()
             || self.last.as_ref().is_none_or(|last| {
                 last.interval_id != id - 1
                     || last.provider_id != request.interval.provider_id
@@ -586,8 +599,13 @@ impl NativeGroundConsumer {
         } else {
             OccupiedSnowStage::MayDark
         };
+        let preceding_event = match ordinal {
+            12..=25 => 29,
+            26..=31 => 57 + 4 * ((ordinal - 26) / 2),
+            _ => return Err(invalid),
+        };
         if event.stage != expected
-            || event.snow.event_id() != 29
+            || event.snow.event_id() != preceding_event
             || clock.ordinal != ordinal
             || clock.exact_start_seconds != ordinal * 1800
             || clock.exact_end_seconds != (ordinal + 1) * 1800
@@ -601,7 +619,7 @@ impl NativeGroundConsumer {
         interval.interval.interval_id = interval_id;
         interval.start_time_s = f64::from(k) * 1800.;
         interval.duration_s = 1800.;
-        if k >= 24 {
+        if matches!(k, 24 | 25) {
             // The authenticated hourly energy has daylight support only in clock 25.
             let factor = if k == 24 { 0. } else { 2. };
             let f = &mut interval.forcing;
@@ -625,7 +643,7 @@ impl NativeGroundConsumer {
         let ordinal = clock.ordinal;
         let interval_id = interval.interval.interval_id;
         let proposal_id = interval_id + 1;
-        if (ordinal == 25) != deposit.is_some() {
+        if matches!(ordinal, 25 | 27 | 29 | 31) != deposit.is_some() {
             return Err(invalid);
         }
         let zero = SnowMassKgM2::new(0.).map_err(|_| invalid.clone())?;
@@ -653,8 +671,8 @@ impl NativeGroundConsumer {
         )
         .map_err(|_| invalid.clone())?;
         let (state, m, h, report) =
-            solver::may_night(self, &interval, &event.snow, event.cover.fraction().get())?;
-        let survivor = Self::dark_store(&event.snow, ordinal, m, h, &report)?;
+            solver::may_cold_clock(self, &interval, &event.snow, event.cover.fraction().get())?;
+        let survivor = Self::cold_store(&event.snow, ordinal, m, h, &report)?;
         let snow = if let Some(d) = deposit {
             Self::mix_may_endpoint(
                 &event.snow,
@@ -715,7 +733,7 @@ impl NativeGroundConsumer {
         })
     }
 
-    fn dark_store(
+    fn cold_store(
         initial: &NativeGroundDrySnow,
         k: u64,
         m: f64,
@@ -726,8 +744,8 @@ impl NativeGroundConsumer {
         let loss = r.sublimation.as_kg_m2();
         let incoming = r.vapor_in.as_j_m2();
         let outgoing = r.vapor_out.as_j_m2();
-        if (gain > 0.) != (k >= 18)
-            || (loss > 0.) != (k <= 18)
+        if (gain > 0.) != (18..=25).contains(&k)
+            || (loss > 0.) != (k <= 18 || k >= 26)
             || gain < 0.
             || loss < 0.
             || (incoming > 0.) != (gain > 0.)
@@ -750,7 +768,7 @@ impl NativeGroundConsumer {
             || (layer.cold_content_j_m2 + h).abs() > 1e-6
             || (incoming - outgoing - r.snow_vapor.as_j_m2()).abs() > 1e-6
         {
-            return Err(NativeGroundError::Conservation("May dark snow readback"));
+            return Err(NativeGroundError::Conservation("May cold snow readback"));
         }
         Ok(NativeGroundDrySnow {
             layer,
@@ -865,7 +883,7 @@ impl NativeGroundConsumer {
         let age = survivor_mass * report.age_days / final_mass;
         let event_id = match source_receipt.clock.ordinal {
             11 => 29,
-            25 => 57,
+            k @ (25 | 27 | 29 | 31) => 31 + 2 * (k - 12),
             _ => return Err(NativeGroundError::Invalid("May endpoint clock")),
         };
         let layer = DirectSnowLayerState::new(final_mass / 1000., final_mass / 100., 100., age)
@@ -946,7 +964,7 @@ impl NativeGroundConsumer {
         )
         .map_err(|_| NativeGroundError::Invalid("May six cover"))?;
         let (state, survivor_mass, survivor_heat, report) =
-            solver::may_night(&self, &interval, snow, cover.fraction().get())?;
+            solver::may_cold_clock(&self, &interval, snow, cover.fraction().get())?;
         let final_mass = survivor_mass + deposit.mass().as_kg_m2();
         let final_heat = survivor_heat + deposit.enthalpy().as_j_m2();
         let completion = complete_cover_clock(
@@ -1130,7 +1148,7 @@ impl NativeGroundConsumer {
         )
         .map_err(|_| NativeGroundError::Invalid("May night cover"))?;
         let (state, final_mass, final_heat, report) =
-            solver::may_night(self, interval, snow, fraction)?;
+            solver::may_cold_clock(self, interval, snow, fraction)?;
         let completion = complete_cover_clock(
             &proposal,
             SnowCoverMaterialObservation {

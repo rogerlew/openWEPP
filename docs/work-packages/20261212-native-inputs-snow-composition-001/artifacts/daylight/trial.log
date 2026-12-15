@@ -1,0 +1,30 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+c626c6eb086e848ccecdeb3d1eb42ae3c94b8392406e614e29c954570632a5cb  /tmp/owp-rme/may.rziPvW8w/supervise
+f7f039582c6b4755da295f690c897deb0cf1216e5f2eb9959947164a5b2991ae  /tmp/owp-rme/may.rziPvW8w/caller
+e7cfbc0727d912af6e616d35c95c8c550346e16a85ad87e5263e46884de1759a  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill
+70fd26317803429a343943b5345861727a22aa93f1b1b370e801e997646db6c8  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/libopenwepp_runner.rlib
+clock 26 ice 0.005753423768989954 kg/m2, solar ice 13.779579593004174 and litter 143546.64492834144 J/m2
+clock 27 ice 0.007193102954931941 kg/m2, solar ice 13.779501541685654 and litter 143546.64515079313 J/m2
+clock 28 ice 0.007183518236015236 kg/m2, solar ice 58.28278555041133 and litter 449064.4392551872 J/m2
+clock 29 ice 0.008611669726033609 kg/m2, solar ice 58.2749744342901 and litter 449064.462476228 J/m2
+clock 30 ice 0.008578553306775894 kg/m2, solar ice 123.96591429343749 and litter 757548.4151663089 J/m2
+clock 31 ice 0.01574110349495181 kg/m2, solar ice 123.91862439623684 and litter 757548.5566124455 J/m2
+CLIHILL-E-017 io failure at /tmp/owp-rme/may.rziPvW8w/out/openwepp_hillslope_run_manifest.json: Input/output error (os error 5)
+linkat(AT_FDCWD, "/tmp/owp-rme/may.rziPvW8w/out/.openwepp_hillslope_run_manifest.json.rme-stage", AT_FDCWD, "/tmp/owp-rme/may.rziPvW8w/out/openwepp_hillslope_run_manifest.json", 0) = -1 EIO (Input/output error) (INJECTED)
+before job CLIWAT-E-045 pass inventory missing hillslope 5 pass file /tmp/owp-rme/may.rziPvW8w/worker/H5.hbp: No such file or directory (os error 2)
+  "success": true,
+{'water_kg_m2': 9.08972231522271e-19, 'heat_j_m2': 1.1729005822136429e-08, 'max_mass_heat_age': [6.886852199627924e-16, 2.782326191663742e-08, 4.6629367034256575e-15]}
+15 mutations rejected including balanced bias, all supplied manifests verified
+CLIHILL-E-011 runtime surface failure for RME native result: result target already exists: /tmp/owp-rme/may.rziPvW8w/out/rme-may-daylight-v1.json
+/tmp/owp-rme/may.rziPvW8w/out/rme-may-daylight-v1.json: OK
+/tmp/owp-rme/may.rziPvW8w/out/openwepp_hillslope_run_manifest.json: OK
+CLIHILL-E-010 parse failure for RME plant-free job: May(AnalysisDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: May(ForcingDigest)
+CLIHILL-E-010 parse failure for RME plant-free job: ManagementDigest
+CLIHILL-E-010 parse failure for RME plant-free job: ExtremaDigest { index: 7 }
+CLIHILL-E-010 parse failure for RME plant-free job: invalid diagnostic selector
+May daylight, linked caller, CLI, supervisor, closure, late failure, retry and negative controls passed
