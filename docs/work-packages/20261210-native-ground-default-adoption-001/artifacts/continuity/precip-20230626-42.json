@@ -1,0 +1,94 @@
+[
+  {
+    "dataDate": 20230624,
+    "dataTime": 600,
+    "startStep": 42,
+    "endStep": 48,
+    "stepType": "avg",
+    "parameterCategory": 1,
+    "parameterNumber": 7,
+    "units": "kg m**-2 s**-1",
+    "referenceValue": 0.0,
+    "binaryScaleFactor": 4,
+    "decimalScaleFactor": 8,
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230624/06/atmos/gfs.t06z.sfluxgrbf048.grib2",
+    "idx": "cbd0301173c211cd8c9f0cf9af42dc8496c42da1cb132928b5e345759b853d85",
+    "sha256": "015e8646cecc20e4e106d63cb8915f801a9377c6fac8383d76fb15dda66094a6",
+    "line": "43:93474847:d=2023062406:PRATE:surface:42-48 hour ave fcst:",
+    "span": [
+      93474847,
+      96409199
+    ],
+    "point": 1230876,
+    "value": 0.00026832000000000006
+  },
+  {
+    "dataDate": 20230624,
+    "dataTime": 600,
+    "startStep": 48,
+    "endStep": 54,
+    "stepType": "avg",
+    "parameterCategory": 1,
+    "parameterNumber": 7,
+    "units": "kg m**-2 s**-1",
+    "referenceValue": 0.0,
+    "binaryScaleFactor": 1,
+    "decimalScaleFactor": 7,
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230624/06/atmos/gfs.t06z.sfluxgrbf054.grib2",
+    "idx": "1b79c60c24c140cd582693e41495ab3eb6a43e0918815dec730a4fbb48ce78f7",
+    "sha256": "2fd313ecc10ae933e71882baf0fbcb64dd378aa296c3b1464ff5b905ee24bc9b",
+    "line": "43:94092698:d=2023062406:PRATE:surface:48-54 hour ave fcst:",
+    "span": [
+      94092698,
+      96951974
+    ],
+    "point": 1230876,
+    "value": 2.0000000000000004e-07
+  },
+  {
+    "dataDate": 20230624,
+    "dataTime": 600,
+    "startStep": 54,
+    "endStep": 60,
+    "stepType": "avg",
+    "parameterCategory": 1,
+    "parameterNumber": 7,
+    "units": "kg m**-2 s**-1",
+    "referenceValue": 0.0,
+    "binaryScaleFactor": 4,
+    "decimalScaleFactor": 8,
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230624/06/atmos/gfs.t06z.sfluxgrbf060.grib2",
+    "idx": "4c42c9b89cddfd5795572ab45ed82595afa0de60d92ce77953d8a3a1dabc9216",
+    "sha256": "b6dc92bc93060a44a9575c64dce60d1ebd2bdd7d6d8b8922911e89b720d11a7a",
+    "line": "43:93934047:d=2023062406:PRATE:surface:54-60 hour ave fcst:",
+    "span": [
+      93934047,
+      96869559
+    ],
+    "point": 1230876,
+    "value": 0.0
+  },
+  {
+    "dataDate": 20230624,
+    "dataTime": 600,
+    "startStep": 60,
+    "endStep": 66,
+    "stepType": "avg",
+    "parameterCategory": 1,
+    "parameterNumber": 7,
+    "units": "kg m**-2 s**-1",
+    "referenceValue": 0.0,
+    "binaryScaleFactor": 4,
+    "decimalScaleFactor": 8,
+    "url": "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20230624/06/atmos/gfs.t06z.sfluxgrbf066.grib2",
+    "idx": "aa5b09b564fe6407c66c89b4445b537e8feea0b00198771c15e94f709a92cdc1",
+    "sha256": "8902b5e257989563be9117a8f06cacc81b630901176db2727bf6a0a8432a770a",
+    "line": "43:93499543:d=2023062406:PRATE:surface:60-66 hour ave fcst:",
+    "span": [
+      93499543,
+      96425969
+    ],
+    "point": 1230876,
+    "value": 3.9680000000000006e-05
+  }
+]

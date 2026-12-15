@@ -31,8 +31,9 @@ remapping cases. A complete snowy job remains unproven.
 
 ### Next implementation decision
 
-The [July 1 precision screen](work-packages/20261210-native-ground-default-adoption-001/package.md#contiguous-forcing-screen)
-rejected all five tested forecasts. Select a contiguous two-day RME window
+The [expanded precision screen](work-packages/20261210-native-ground-default-adoption-001/package.md#extended-screen-and-restart-boundary)
+found no adjacent passing dates among 1,843 forecasts. Prioritize a source
+with independently integrated hourly radiation at RME. Test two consecutive days
 with a qualified first-day analysis and verify both days against the same
 source, precision, phase and management requirements. Keep June 30 as a regression case. Never infer
 missing hours or replace carried state with another initial analysis.

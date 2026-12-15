@@ -10,6 +10,19 @@ The [inputs and snow record](../20261212-native-inputs-snow-composition-001/pack
 owns the remaining physical transitions. Earlier checkpoints below describe
 their respective source revisions. Runtime remains non-blocking.
 
+### Continuity and restart implementation intent
+
+The first target is a consecutive 48-hour RME trajectory through Direct
+with source-backed inputs and a recoverable midnight commit. Screen
+complete forecast windows with fixed six-hour integrals, strict packing
+cells, darkness, phase and matched initial analysis intact. Earlier forecasts
+are separate diagnostic candidates, never a source of replacement hours.
+The June singleton remains the control. Select and amend canonical authority
+before any expansion. Verify independent mass and enthalpy reconstruction,
+production runner execution, carry without reseeding, same-source replay,
+late failure and retry, independent reviews and critical regression before
+acceptance. No C3, optimization, tolerance or default change.
+
 ### Native daily result
 
 The June 30, 2024 plant-free scenario produces
@@ -174,8 +187,37 @@ is 0.032 W h m^-2. The intermediate cycles also hit excluded boundaries.
 The screen uses the original ecCodes scaling order before exact rational
 comparison. It is a rejection test only. Do not splice cycles, relax the
 strict cells, reuse June forcing or invent a day-two analysis. Select a
-matched consecutive window before adding restart and retain June as the
-publication control.
+matched consecutive window before admitting a second production day.
+The roadmap allows restart on June 30 independently.
+
+#### Extended screen and restart boundary
+
+Ran the [expanded search](artifacts/continuity/scan.py) over selected June
+and July windows in 2022–2025. The [archive](artifacts/continuity/sunset.json.gz)
+reports 6,109 decoded GFS point records with NOAA object URLs, message spans,
+digests and packing metadata. The offline replay checks internal consistency.
+It cannot authenticate the underlying GRIB or index bytes, which are not
+retained for this diagnostic. The archive contains the prefixes required to reject
+each failed forecast, stopping at the first violation. It is not a complete
+hourly forcing product. The [offline check](artifacts/continuity/recheck.py)
+reconstructs integer codes independently of the rational acquisition check.
+For each of the four radiation components, darkness requires the six-hour
+integral to equal those at hours four and five. With the common 0.008 W/m²
+step, each prefix code c(h) must satisfy `2 abs(6 c(6) - h c(h)) < h`.
+Equality fails. The endpoint remains fixed.
+
+[Results](artifacts/continuity/recheck.log) show 18 of 1,843 forecasts on
+16 dates passed this necessary condition. All 17 six-hour offsets from 0
+through 96 h failed on each adjacent date. Ten survivors had zero
+[precipitation endpoints](artifacts/continuity/precip.log) throughout.
+The positive control recovered 0.096768 kg/m² on June 30. Neither check
+qualifies the remaining fields. This excludes consecutive days within this
+sample only. Replay offline with
+`bash docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/continuity/screen.sh`.
+Independent QA reproduced the archived counts and precipitation totals and
+flagged the source authentication limit recorded above.
+Keep the single-day runner restriction. Exercise a real process boundary
+on June 30 and exercise continuation separately in the Direct fixture.
 
 ## Owner intent and current disposition
 

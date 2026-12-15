@@ -1,0 +1,23 @@
+initial candidate 20220615-078
+initial candidate 20220623-078
+initial candidate 20220701-018
+initial candidate 20220703-018
+initial candidate 20220703-072
+initial candidate 20220706-048
+initial candidate 20220710-024
+initial candidate 20220713-090
+initial candidate 20230626-042
+initial candidate 20230626-060
+initial candidate 20230628-054
+initial candidate 20230701-006
+initial candidate 20240630-000
+initial candidate 20240703-030
+initial candidate 20240706-054
+initial candidate 20240712-066
+initial candidate 20250617-060
+initial candidate 20250629-012
+archive 33b93b3cd42138a8da420fa0cc4e2ce46f67ef5d26bb4eb15e0f70d4cbc4ee63
+forecasts 1843 point records 6109
+first failure or initial candidate [('NBDSF-4', 95), ('NBDSF-5', 7), ('NDDSF-4', 33), ('NDDSF-5', 4), ('VBDSF-4', 1193), ('VBDSF-5', 114), ('VDDSF-4', 343), ('VDDSF-5', 36), ('candidate', 18)]
+consecutive starts []
+each of 16 dates has all 17 offsets checked on both neighboring dates
