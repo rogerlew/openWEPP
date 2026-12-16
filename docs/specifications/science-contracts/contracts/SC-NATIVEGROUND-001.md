@@ -4,11 +4,11 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 34
+contract_version: 35
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 supersedes: []
 superseded_by: []
 ---
@@ -670,7 +670,7 @@ and `NG-E-004` inversion/CFL/adaptive failure. Aliases are
 `k_ice=2.29`, `Tf=273.15`, `Lf=333600`, `ci=2106`, `cw=4218`, `cpv=1846`,
 `cp_air=1004.64`, and sigma are fixed authority constants. Registry rows
 `native_ground_litter_mass`, `native_ground_enthalpy`, and
-`native_ground_temperature` require typed wrappers; no publication exists and
+`native_ground_temperature` require typed wrappers; no public legacy publication exists and
 `TemperatureKelvin::from_celsius` is the only conversion. LTE is distinct from
 per-floor/soil/interface/system closure: mass `1e-9 kg m^-2+1e-8 sum_abs_mass`,
 energy `1e-6 J m^-2+1e-8 sum_abs_energy`.
@@ -700,7 +700,7 @@ printed equations are normative, not the package prose.
 | litter mass, all enthalpy, all absolute temperatures | existing three native registry families; AreaMass/AreaEnergy/TemperatureKelvin | explicit Celsius-to-Kelvin helper only; no implicit legacy aliases |
 | remaining external forcing, geometry and material parameters | validated named SI fields; registry additions bind exact API aliases before implementation admission | checked scalar exception only for these compound scientific quantities, with the domains/table above; no unitless reinterpretation |
 | private fluxes/intermediates and integrated component receipts | checked finite SI calculations and signed components with exact names/units | raw scalar internal arithmetic; no format publication or hidden scale conversion |
-| output state/receipts | same tile basis, typed state plus explicitly unit-labeled component receipts | no legacy output-field or default ownership cutover |
+| output state/receipts | same tile basis, typed state plus explicitly unit-labeled component receipts | no legacy output-field/default cutover; a future native-only sink retains signed/gross receipt operands rather than projecting legacy rows |
 
 ### Calibration and identifiability readiness
 
@@ -1607,6 +1607,209 @@ Revision 33 governs the sealed thirteenth hour.
 
 Revision 34 governs the three hours after sunrise.
 
+### INV-NATIVEGROUND-036. Ordinary supplied-native single-lane admission (ADOPTED AUTHORITY)
+
+[INFERENCE][Static] Under `SC-NATIVEPARAM-001#INV-NATIVEPARAM-013,014`, a
+ordinary native entry may admit exactly one externally declared plant-free
+lane and one or more contiguous daily packets. It attaches the supplied initial column
+once using the established canonical seed/inversion path, consumes only its
+matching packet, validates binding/area/grid/parameter identity before each
+proposal, and retains the prior committed owner/cursor as sole successor
+authority. Missing, replayed, reordered, stale, crossed, foreign, or
+unit/provenance-incomplete input rejects atomically. No date, hash, fixture,
+diagnostic selector, or caller digest may select, repair, or replace a packet.
+
+The path uses the existing `NativeGroundConsumer`, canonical thermal proposal,
+and native WB14/transport receiver. It adds no solver, tolerance, caloric law,
+phase partition, or fallback. Supplied caloric receipts are admitted only under
+their existing mass, signed enthalpy, phase/profile identity, duration, lineage
+and receiver-binding guards; the path never recomputes a missing receipt.
+
+The ordinary stream must not invoke a legacy row/ET/erosion/PASS callback for a
+native day. Before general native output, it needs a distinct receipt-derived
+typed native sink retaining initial/final state, each hourly request/receipt,
+and the existing inventory's gross water transfers and signed energy components
+with units, area basis, time support, source/receiver identity and independent
+closure residuals. Negative signed energy is valid where an established receipt
+permits it; the sink must not reject it merely to mimic the closed RME result.
+It cannot fabricate legacy WAT/PASS fields or discard a gross operand.
+WAT/PASS/routing remain later scope.
+
+#### `NativeDailySinkV1` (ADOPTED AUTHORITY, required ordinary-native output)
+
+The only general native publication is one `NativeDailySinkV1` JSON object per
+committed day (`schema:"openwepp.native-daily-sink",version:1`, UTF-8,
+`additionalProperties:false`). Its `sink_id` is
+`{run_id,lane_id,day_ordinal,day_interval_id}` and is unique. It carries the
+immutable binding, UTC date, epoch `[start,end)`, area_m2, ordered request and
+non-lossy `SuppliedCaloricRainReceiptV1` identities, native initial/final
+column state, and `plant_free` result. It is created only after the daily
+owner/cursor candidate and independent reconstruction pass; duplicate identical
+retry returns the prior sealed sink, while a duplicate with unequal bytes,
+failed write, or failed reconstruction rolls back sink, cursor, owner, and
+publication as one transaction. One native sink owner exists for a result; a
+legacy callback is prohibited.
+
+All quantities are daily integrals on the declared horizontal area: mass is
+`kg m^-2`, energy `J m^-2`, flux/radiation forcing records retain `W m^-2`,
+temperature `K`, time `s`, and layer/edge indices are zero-based. The
+**authoritative external balance operands** are initial/final total, liquid,
+ice and enthalpy state; vapor liquid/ice in/out; liquid, ice and rain
+energy in/out; rain mass/energy in; floor-drain mass/energy out; external
+transport ingress/egress mass and enthalpy; plant export debit/credit; and
+signed `q_sw`, `q_lw`, and `sensible`.
+Positive `*_in` is into the native column, positive `*_out` is out; `q_sw` and
+`q_lw` are incoming, while `sensible` retains the native signed convention and
+is subtracted in the energy equation. None is rounded, clamped nonnegative, or
+netted.
+
+`vapor_energy_in/out` are **derived non-additive diagnostics** satisfying
+`vapor_energy = liquid_energy + ice_energy`; they are retained for custody but
+never appear in the daily energy residual or its scale. The phase liquid/ice
+energy fields are the sole authoritative vapor exchange in `R_H`.
+
+The **diagnostic, non-additive custody operands** are each hourly thermal
+receipt (including `snow_contact_out`, top litter debit/soil credit,
+per-face internal owner debits/receiver credits, and per-layer soil melt/freeze),
+every gross hydraulic edge with
+donor/receiver/sink identity and debit/credit M/H, WB14 infiltration and
+WB14 ingress/retention/runoff M/H (partitions of floor drain, not additional
+global inputs/outputs), and gross melt/freeze. Internal edges and paired top
+conductive energy debits/credits are published separately for reconstruction
+but are not an additional external export. Capacity-contact certificates and
+accepted-step telemetry remain solely in the in-process receipts and validation;
+they are not public sink fields. Every vector
+retains its layer/face/hour identity; omitted, duplicated, topology-invalid or
+sign-filtered operands fail rather than being aggregated away.
+
+The sink publishes uncancelled `mass_residual`, `liquid_residual`,
+`ice_residual`, `energy_residual` and their exact scales. With `ΔX=post-pre`,
+`Ein/Eout` external transport totals, and `Din/Dout` internal debit/credit
+totals, the required reconstruction is:
+
+```text
+R_M = ΔM - Vliq_in - Rain - Vice_in + Vliq_out + Vice_out + Drain
+      - Ein_M + Eout_M + Din_M - Dout_M
+R_W = ΔW - Vliq_in - Rain + Vliq_out + Drain
+      - Ein_M + Eout_M + Din_M - Dout_M - Melt + Freeze
+R_I = ΔI - Vice_in + Vice_out + Melt - Freeze
+R_H = ΔH - qsw - qlw + sensible - L_in - Rain_H + L_out
+      - Ice_H_in + Ice_H_out + Drain_H + TopDebit + TopCredit
+      + InternalDebits + InternalCredits - Ein_H + Eout_H + Din_H - Dout_H
+```
+
+The scales reproduce `DirectNativeDailyInventory::reconstruct_daily_closure`
+exactly. Per hour `S_M` adds `|liquid_in|+|liquid_out|+|ice_in|+|ice_out|+
+|rain_mass_in|+|drain_mass_out|`, then each external ingress/egress mass and
+both debit/credit mass of each internal edge; `S_W` adds the liquid/rain/drain
+terms plus the same ingress/egress/internal edge masses; `S_I` adds only
+`|ice_in|+|ice_out|`. Per hour `S_H` adds `|q_sw|+|q_lw|+|sensible|+
+|liquid_energy_in|+|liquid_energy_out|+|ice_energy_in|+|ice_energy_out|+
+|rain_energy_in|+|drain_energy_out|+|top_litter_debit|+|top_soil_credit|+
+sum(|internal_owner_debits|)+sum(|internal_receiver_credits|)`, then each
+external ingress/egress enthalpy and both debit/credit enthalpies of every
+internal edge. After all hours, `S_M += |M0|+|M1|`; `S_W += |W0|+|W1|+
+|Melt|+|Freeze|`; `S_I += |I0|+|I1|+|Melt|+|Freeze|`; and `S_H +=` the
+existing ownerwise endpoint enthalpy scale. WB14 ingress/retention/runoff and
+floor-drain partition checks have their own exact hourly scales only: ingress
+`|ingress|+|infiltration|+|retention|`; floor partition
+`|drain|+|ingress|+|runoff|` (mass or energy respectively). Those partitions,
+aggregate vapor energy, gross melt/freeze (except W/I endpoint scales), and
+diagnostic duplicate conductive-face totals never enter a main scale twice. Required bounds are
+`|R_M|,|R_W|,|R_I| <= 1e-9 + 1e-8*S_(M,W,I)` and
+`|R_H| <= 1e-6 + 1e-8*S_H`, exactly matching the native daily receipt
+reconstruction; hourly WB14/floor partitions use respectively
+`1e-9 + 1e-8*S_M` and `1e-6 + 1e-8*S_H`. The sink must independently rebuild
+these values from receipts, not trust a producer-supplied residual.
+
+The sink grammar is exhaustive and version-bound: `NativeDailySinkV1={schema:
+"openwepp.native-daily-sink",version:1,sink_id:SinkId,binding:Binding,
+identity:DayIdentity,requests:[Request;24],rain_receipts:[Receipt;24],
+initial_state:ColumnState,final_state:ColumnState,authoritative:Authoritative,
+diagnostics:Diagnostics,residuals:Residuals,plant_free:PlantFreeDay}` with
+`additionalProperties:false` recursively. `SinkId={run_id:u64,lane_id:0,
+day_ordinal:u64,day_interval_id:u64}`; its latter two equal `DayIdentity` and
+thus are deterministic `d` and `d+1`. `Binding`, `DayIdentity`, `Request`,
+`Receipt`, and `PlantFreeDay` are exactly the Revision-15 schemas in
+SC-NATIVEPARAM/SC-PLANT. `ColumnState` is a balance snapshot, not a restart codec:
+`ColumnState={litter:{total_water_kg_m2:number,capacity_state:"Free"|"CapacityActive",
+liquid_kg_m2:number,ice_kg_m2:number,enthalpy_j_m2:number,temperature_k:number},
+soil:[{total_water_kg_m2:number,liquid_kg_m2:number,ice_kg_m2:number,
+enthalpy_j_m2:number,temperature_k:number};n]}`. `Authoritative` has exactly
+the named `R_M/R_W/R_I/R_H` operands above, each scalar number in its stated
+unit: `vapor_liquid_mass_in_kg_m2`, `vapor_liquid_mass_out_kg_m2`,
+`vapor_ice_mass_in_kg_m2`, `vapor_ice_mass_out_kg_m2`, `rain_mass_in_kg_m2`,
+`floor_drain_mass_out_kg_m2`, `external_ingress_mass_kg_m2`,
+`external_egress_mass_kg_m2`, `internal_debit_mass_kg_m2`,
+`internal_credit_mass_kg_m2`, `liquid_energy_in_j_m2`,
+`liquid_energy_out_j_m2`, `ice_energy_in_j_m2`, `ice_energy_out_j_m2`,
+`rain_energy_in_j_m2`, `floor_drain_energy_out_j_m2`,
+`external_ingress_energy_j_m2`, `external_egress_energy_j_m2`,
+`internal_debit_energy_j_m2`, `internal_credit_energy_j_m2`, `q_sw_j_m2`,
+`q_lw_j_m2`, `sensible_j_m2`, `plant_export_mass_debit_kg_m2`,
+`plant_export_mass_credit_kg_m2`, `plant_export_energy_debit_j_m2`, and
+`plant_export_energy_credit_j_m2`, each finite number. `Diagnostics={hourly:[HourlyDiagnostic;24],vapor_energy_in_j_m2:number,
+vapor_energy_out_j_m2:number,wb14_partitions:[Wb14Partition;24],gross_melt_kg_m2:number,
+gross_freeze_kg_m2:number}`; `HourlyDiagnostic={hour_ordinal:u8,interval_id:u64,
+receipt_id:string,pre_state:ColumnState,post_state:ColumnState,ledger:HourlyLedger,
+top_litter_debit_j_m2:number,top_soil_credit_j_m2:number,
+internal_owner_debits_j_m2:[number;n-1],internal_receiver_credits_j_m2:[number;n-1],
+soil_melt_kg_m2:[number;n],soil_freeze_kg_m2:[number;n],transport_soil_melt_kg_m2:[number;n],
+transport_soil_freeze_kg_m2:[number;n],snow_contact_out_j_m2:0,edges:[Edge]}`;
+`HourlyLedger={liquid_in_kg_m2:number,liquid_out_kg_m2:number,ice_in_kg_m2:number,
+ice_out_kg_m2:number,rain_mass_in_kg_m2:number,drain_mass_out_kg_m2:number,
+liquid_energy_in_j_m2:number,liquid_energy_out_j_m2:number,ice_energy_in_j_m2:number,
+ice_energy_out_j_m2:number,rain_energy_in_j_m2:number,drain_energy_out_j_m2:number,
+vapor_energy_in_j_m2:number,vapor_energy_out_j_m2:number,litter_melt_kg_m2:number,
+litter_freeze_kg_m2:number,q_sw_j_m2:number,q_lw_j_m2:number,sensible_j_m2:number}`;
+`Wb14Partition={hour_ordinal:u8,ingress_kg_m2:number,infiltration_kg_m2:number,
+retention_kg_m2:number,runoff_kg_m2:number,ingress_j_m2:number,infiltration_j_m2:number,
+retention_j_m2:number,runoff_j_m2:number}`; `Edge` is exactly one of
+`{kind:"external_ingress",receiver_layer:usize,donor_lineage:string,
+mass_kg_m2:number,enthalpy_j_m2:number,donor_debit_mass_kg_m2:null,
+donor_debit_enthalpy_j_m2:null,receiver_credit_mass_kg_m2:number,
+receiver_credit_enthalpy_j_m2:number}`, `{kind:"external_egress",donor_layer:usize,
+donor_lineage:string,receiver_lineage:string,sink:"BottomPercolation"|"TileDrain"|"Lateral"|"TopSaturation"|"Plant",
+mass_kg_m2:number,enthalpy_j_m2:number,donor_debit_mass_kg_m2:number,
+donor_debit_enthalpy_j_m2:number,receiver_credit_mass_kg_m2:null,receiver_credit_enthalpy_j_m2:null}`, or
+`{kind:"internal",donor_layer:usize,receiver_layer:usize,donor_lineage:string,
+receiver_lineage:string,source:"Percolation"|"NativePoreCap",mass_kg_m2:number,
+enthalpy_j_m2:number,donor_debit_mass_kg_m2:number,receiver_credit_mass_kg_m2:number,
+donor_debit_enthalpy_j_m2:number,receiver_credit_enthalpy_j_m2:number}`;
+`Residuals={mass_kg_m2:number,liquid_kg_m2:number,ice_kg_m2:number,energy_j_m2:number,
+mass_scale_kg_m2:number,liquid_scale_kg_m2:number,ice_scale_kg_m2:number,
+energy_scale_j_m2:number}`. All identity/cardinality/domain checks are those
+already stated; all scalar quantities are finite.
+
+`pre_state`/`post_state`, every `HourlyLedger`, and every retained edge are
+mandatory original accepted receipt values, so cancellation cannot hide an
+hourly scale operand. Each `HourlyDiagnostic.interval_id` equals its same-index
+`Request.interval_id`, `Receipt.interval_id`, and deterministic `24*d+h+1`.
+Plant egress is an identified subset of external egress:
+its debit/credit is published for custody only and is not added again to a
+global residual or scale. The three gross phase sources remain distinct:
+`litter_*`, thermal `soil_*`, and `transport_soil_*`; their daily totals are
+diagnostic sums, never substitutes for the retained hourly vectors.
+
+Required vectors are: a positive two-consecutive-date sink with changed
+forcing; calendar relabel, day reorder/duplicate/gap, interval overflow,
+cross-day/reused/changed-lineage receipt, raw-rain/receipt mismatch, hydraulic
+grid/FC/UL/K/coca mismatch, and initial M/W/I/H mismatch; zero/positive rain;
+negative sensible or vapor/drain energy; nonzero runoff/drainage; gross
+melt/freeze; omitted/duplicated internal edge; duplicate conflicting sink;
+failed sink rollback; and proof no ET, crop, erosion, WAT, PASS, routing, or
+legacy callback was called.
+
+| Adopted invariant | Enforcement path | Failure / gate |
+|---|---|---|
+| `INV-NATIVEGROUND-036` | supplied-envelope validator, Direct native join, cursor transaction | named admission/identity error before mutation; ordinary-native contract gate |
+| `INV-NATIVEGROUND-037` | receipt-derived inventory reconstruction and atomic native sink owner | `SinkCommit`/closure error rolls back all candidate state; no WAT/PASS gate bypass |
+
+| ID | Requirement | Authority | Failure posture |
+|---|---|---|---|
+| INV-NATIVEGROUND-036 | Single-lane plant-free supplied initial seed and packet sequence retain immutable binding/grid/area/parameter identity, complete hydraulic/static equality, UTC calendar/day/clock/interval succession, non-lossy identity-bound 24-hour receipts, native owner/cursor continuity, and atomic rollback. | SC-NATIVEPARAM-001#INV-NATIVEPARAM-013,014; INV-NATIVEGROUND-005,012--016 | named supplied admission/identity/closure error; no owner, cursor, output, or callback mutation |
+| INV-NATIVEGROUND-037 | `NativeDailySinkV1` is a receipt-derived typed atomic sink with the enumerated authoritative operands, diagnostic gross custody, uncancelled scales/residuals, and independent reconstruction; it cannot call or synthesize legacy WAT/PASS/ET/erosion callbacks. | INV-NATIVEGROUND-016,017; REF-NG-005 | typed sink/closure failure; no partial sink; WAT/PASS HOLD |
+
 ## Binding Exposure Index
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate | Notes |
@@ -1632,12 +1835,16 @@ Revision 34 governs the three hours after sunrise.
 | `NATIVE-GROUND-HOURLY-V9` | `20261210-native-ground-default-adoption-001`; `REF-NG-009A/B` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-008, INV-NATIVEGROUND-009, INV-NATIVEGROUND-010, INV-NATIVEGROUND-011` | `dual-review-complete` | Approved canonical authority; implementation/default activation remain HOLD. |
 | `NATIVE-GROUND-PMET-V13` | `docs/work-packages/20261210-native-ground-default-adoption-001/package.md#owner-authorized-native-pmet-wetting--frozen-cap-development` | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-012, INV-NATIVEGROUND-013, INV-NATIVEGROUND-014, INV-NATIVEGROUND-015, OBL-NATIVEGROUND-P-001` | `dual-review-complete` | Static authority adopted after dual review and disposition. Runtime/default admission separately requires contract-derived tests, A0/A1/A3 applicability, implementation evidence and qualification. |
 | `NATIVEGROUND-EXTERNAL-H-V15` | `SC-PRECIPCALORIC-001#INV-PRECIPCALORIC-001, #INV-PRECIPCALORIC-003` | `active` | `maps-to-existing-INV` | `INV-PRECIPCALORIC-001, INV-PRECIPCALORIC-003` | `none` | Future supplied-H rain receipt only; dry snow remains producer-only; no receiver/runtime/default activation. |
+| `NATIVEGROUND-ORDINARY-SUPPLIED-V1` | Revision 35 supplied-native admission and native sink | `active` | `maps-to-existing-INV` | `INV-NATIVEGROUND-036, INV-NATIVEGROUND-037` | `flagged-binding-addition` | Static authority adopted after dual independent review; native-only sink, no legacy callback, PASS or default activation. |
 
 ## Gap register and promotability labels
 
 Thin-snow optics/vapor-history/geometry is `AUTHORITY_MISSING, NON_PROMOTABLE`.
 Full C3/ET, whole-OFE, calibration, release cost and activation are
 `IMPLEMENTATION_MISSING, NON_PROMOTABLE`.
+Revision 35 supplied-model admission and native sink are also
+`IMPLEMENTATION_MISSING, NON_PROMOTABLE`; native WAT/PASS/routing output is
+reserved to later authority.
 
 ## Historical binding exposure and change log
 
@@ -1649,6 +1856,7 @@ Full C3/ET, whole-OFE, calibration, release cost and activation are
 | `2026-12-14` | `27` | `Codex` | Added bounded opaque Direct midnight custody for the closed RME job. |
 | `2026-12-11` | `16` | `Codex` | Adopted the actual selected growth and no-transfer carry requirements. General integration remains open. |
 | `2026-12-11` | `15` | `Codex` | Added external supplied-H preparation allowance; receiver and default activation remain excluded. |
+| `2026-12-16` | `35` | `Codex` | Adopted static authority for default-off ordinary single-lane supplied-native admission and a receipt-derived native-only sink; no legacy callback, PASS, solver, or activation change. |
 
 | Entry ID | Source | Status | Binding classification | Canonical binding IDs | Review gate |
 |---|---|---|---|---|---|

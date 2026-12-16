@@ -4,7 +4,7 @@ title: Bounded External Native-Ground Parameter Producer Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 14
+contract_version: 15
 producer_scope:
   - closed dry 2022 June 22 through 23 RME sequence under INV-NATIVEPARAM-011
   - model-derived thermal, hydraulic, initial-column, and generic litter parameters for RME Douglas Fir NRP 1 only
@@ -12,8 +12,9 @@ producer_scope:
   - authenticated June management and 2 m temperature extrema for the plant-free unit plot
 consumer_scope:
   - explicit native-ground configuration assembly and authenticated RME native daily results
+  - default-off ordinary single-lane supplied-native input admission; no legacy publication or activation
 evidence_level: static
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 supersedes: []
 superseded_by: []
 ---
@@ -28,7 +29,10 @@ produces the existing `NativeGroundParameters` plus inseparable model-derived
 provenance and limitations.  Its adopted singleton branch also produces one
 immutable Direct-admissible native initial column per selected analysis.  It is not a default,
 calibration, site validation, spin-up, vegetation-transfer, legacy-WB11/SCON,
-or general caller authority.
+or general caller authority. Revision 15 separately specifies an adopted,
+default-off supplied-model boundary. It does not extend the RME producer,
+qualify an external source, or select execution by date, fixture, selector,
+or hash.
 
 The sole source profile is the ten contiguous depth intervals `[0,1.42] m` in
 `inputs/data-review/rme-owner-20261211/douglas-fir-nrp1-selected-inputs.json`.
@@ -74,6 +78,245 @@ The retained coarse/air prose is source metadata only and cannot select a
 mathematical basis. Fine-earth-only volume is rejected. It is **declared external evidence**, not a
 claim that openWEPP has scientifically qualified the tuple or bound it to RME.
 The eventual RME-to-corrected-producer binding is outside this contract.
+
+## Revision 15: ordinary supplied-native input boundary
+
+This is schema authority only: it is not an implemented caller, a source
+qualification finding, or an activation decision. The external owner supplies
+one immutable `SuppliedNativeGroundRunV1` with exactly one
+`SuppliedNativeGroundLaneV1`:
+
+1. `initial_column`: `source_id`, `provider_id`, `tile_id`, `area_id`, ordered
+   native parameters and initial litter/soil mass-temperature seed inputs,
+   declared methods, units, spatial/support description and source provenance.
+   The receiver constructs its state with the existing `NativeGroundSeed` /
+   `NativeGroundMassTemperatureSeed` and canonical inversion; independently
+   supplied inconsistent `(M,W,I,H,T)` state is not trusted.
+2. `management`: immutable management provenance and a complete
+   `plant_free_v1` declaration satisfying `SC-PLANT-001#INV-PLANT-045`.
+   Omission is not an empty plant; actual biological execution is later scope.
+3. `days`: one or more chronological daily packets. Each has its calendar and
+   `[start,end)` support, matching binding identity, 24 ordered one-hour
+   `NativeGroundRunRequest` values, 24 supplied caloric rain receipts, one
+   WB14 witness, one root-demand witness, and immutable forcing/receipt
+   provenance. Its receiver representation is `DirectNativeGroundHourlyDayInput`.
+
+The parameter field set is exactly `NativeGroundParameters`:
+`litter_depth_m` (m), `litter_dry_density_kg_m3` (kg m^-3),
+`litter_specific_heat_j_kg_k` (J kg^-1 K^-1), and same-cardinality ordered
+soil vectors `soil_depth_m` (m), `soil_porosity` (1),
+`soil_solid_heat_capacity_j_m3_k` (J m^-3 K^-1), `soil_suction_m` (m),
+`soil_b` (1), `soil_solid_k_w_m_k` and `soil_dry_k_w_m_k` (W m^-1 K^-1).
+The initial state is exactly `NativeGroundMassTemperatureSeed`: litter total
+water (kg m^-2), litter temperature (K), its explicit at-freezing liquid
+fraction when applicable, and ordered soil total-water (kg m^-2) and
+temperature (K) vectors. `NativeGroundSeed` is derived by canonical inversion,
+not supplied as an alternate inconsistent phase/enthalpy state. Each hourly
+request carries `NativeGroundInterval { interval_id, provider_id, area_id }`,
+absolute start (s), duration (s), forcing and boundary fields with their
+existing typed units; packet calendar, day index, clock start/end, source/tile
+identity and daily management provenance are immutable. Each receipt binds the
+same packet source/provider/tile/area/day/hour and exact `[start,end)` support,
+phase/profile identity, mass (kg m^-2), signed enthalpy (J m^-2), temperature
+(K), and receiver lineage. A naked `M/H/T` receipt is not admissible.
+
+Every external numeric field is explicitly SI/unit-labelled at admission:
+`m`, `m s^-1`, `kg m^-2`, `J m^-2`, `K`, `Pa`, seconds, and dimensionless
+fractions as appropriate to the established native types. Admission performs
+mathematical/domain and identity consistency validation only. It neither
+calculates missing radiation, humidity, phase, caloric enthalpy, hydraulics,
+vegetation, management, nor provenance, and never substitutes a default. A
+digest may describe bytes but is not authenticity, calibration, validation, or
+source qualification.
+
+Initial support is one lane and one or more consecutive UTC days. Zero or
+multiple lanes, replayed/non-successor day or clock, changed binding/grid/area/
+parameter identity, missing provenance, unsupported units, or incomplete 24-h
+packet fail before owner installation, mutation, or sink creation. Changed
+supplied forcing must reach the native receiver; date, hash, ordinal, source
+label, or fixture identity is not a forcing proof. Multi-OFE is later scope.
+The supplied model is `ASSUMED_FOR_EXECUTION`, never measured, calibrated,
+validated, or representative merely because it passes typed checks. Existing
+closed RME constructors, hashes, and diagnostic selectors remain unchanged.
+
+### Revision 15: complete executable supplied packet
+
+`SuppliedNativeGroundRunV1` is the sole ordinary intake selection: an ordinary
+run may carry **one** `supplied_native_ground_v1` value, otherwise its existing
+legacy/default selection is unchanged.  It is not selected by filename, date,
+hash, fixture, provider label, or a diagnostic mode.  It has JSON object grammar
+with UTF-8, `schema:"openwepp.supplied-native-ground"`, `version:1`, and
+`additionalProperties:false` at every object level; required fields may not be
+null except explicitly declared nullable fields, arrays have stated exact
+cardinality, numbers are base-10 JSON finite numbers, and all identifiers are
+nonempty printable ASCII strings. Unknown, duplicate, or
+missing fields reject before construction.  This is an adopted source schema,
+not a new provider or source-preparation workflow (that remains external).
+
+The top-level required fields are `run_binding`, `lane`, `initial`,
+`hydraulics`, `plant_free`, and `days`.  `run_binding={run_id,source_id,
+provider_id,tile_id,area_id,area_m2,calendar:"proleptic_gregorian_utc",
+epoch_utc}` is immutable; `run_id` is u64. `epoch_utc` is exactly an RFC-3339 UTC midnight
+`YYYY-MM-DDT00:00:00Z`, not merely an integer-second instant. `lane={lane_id:0}` is the only admitted lane; any
+other id or a second lane is `SuppliedNativeGroundAdmissionError::LaneTopology`.
+`area_m2>0` is the explicit horizontal area; every mass/energy below is per
+horizontal area, never a total. `days` has cardinality >=1 and exactly one packet for each
+consecutive proleptic-Gregorian UTC date; this admits a valid one-day run and
+the acceptance exercise uses two days.
+
+`initial` is `{binding, native_parameters, mass_temperature_seed}`. Its native
+parameters and seed have exactly the fields/units enumerated above; their soil
+arrays all have cardinality `n>=1`. `mass_temperature_seed` contains only
+`litter_total_water_kg_m2`, `litter_temperature_k`,
+`litter_liquid_fraction_at_freezing` (required iff T=273.15 K), and ordered
+`soil_total_water_kg_m2[n]`, `soil_temperature_k[n]`. The receiver alone
+derives `NativeGroundSeed`, litter/soil `M,W,I,H,T`, and phase through the
+existing canonical inversion. Thus no alternate externally supplied native
+enthalpy or phase vector can override it.
+
+`hydraulics={percolation,subsurface,layers[n],provenance}` is complete and
+static across all days/restarts. Each layer has exactly
+`depth_m`, `porosity_1`, `residual_theta_1`, `field_capacity_m`,
+`upper_limit_m`, `conductivity_m_s`, `field_capacity_theta_1`, `coca_1`, and
+`lateral_conductivity_m_s`, `theta_m`, `frozen_depth_m`, and `frozen_water_m`.
+All are `f64`; depth/theta/storage fields are m, conductivity is m s^-1, and
+porosity/residual/FC-theta/coca are dimensionless. `percolation` has `water_balance_cadence:"hourly"`,
+`soil_water_initial_m`, `reconcile_legacy_soil_water_from_layers`,
+`same_pass_infiltration_m`, `same_pass_infiltration_lineage`, `tillage_depth_m`,
+`lane_substeps:24`, `restrictive_layer_enabled`,
+`restrictive_layer_conductivity_m_s`, and `restrictive_layer_thickness_m`.
+`subsurface` has `avg_slope_1`, `slope_length_m`,
+`lateral_anisotropy_ratio_1`, `soil_depth_m`, `solwpv_mode`,
+`mofe_hourly_carry_arrays_enabled`, `lane_substeps:24`, `drainage_capacity_m`,
+`drain_enabled`, `drain_depth_m`, `drain_spacing_m`, and `drain_diameter_m`.
+There are no neutral/default values. The listed fields are the exact existing
+`DirectPercolationInputs`, `DirectSubsurfaceComputeInputs`, and static
+`DirectNativeStaticHydraulicReferences` projection. V1 is a warm-start domain:
+canonical seed inversion must yield exactly zero litter ice and zero soil ice
+in every layer or reject `InitialState`. Only after that test, the receiver
+derives (never defaults) each `theta_m = W_kg_m2/1000 - residual_theta*depth_m`,
+`frozen_water_m=0`, and `frozen_depth_m=0`. It retains the canonical evolved
+phase after start and never reseeds it. Frozen initial states are F scope.
+
+Admission requires bitwise equality where the existing static checkpoint
+compares bits: hydraulic `depth_m==native soil_depth_m`,
+`porosity_1==native soil_porosity`, and per-layer `field_capacity_m ==
+(field_capacity_theta_1-residual_theta_1)*depth_m`, while `upper_limit_m ==
+(porosity_1*depth_m)-(residual_theta_1*depth_m)` in that exact operation order;
+reassociation is invalid. Residual water is
+`residual_theta_1*depth_m`. It rejects a differing layer count, grid, porosity,
+residual, FC, UL, K, lateral K, coca, static setting, initial hydraulic water
+or initial native water projection. WB14/root witnesses use that same binding,
+area and grid. `provenance` describes supplied assumptions only; it does not
+assert measured, calibrated, authenticated, or qualified input.
+
+Each `days[i]` is exactly `Day` in the normative nested grammar below; no flat
+alternate Day representation is admitted. `day_ordinal=i`; `start_epoch_s` is exactly
+`86400*i` from `epoch_utc`, `end=start+86400`, and `utc_date` is the UTC
+calendar date at start. Checked integer arithmetic rejects under/overflow.
+`day_interval_id=d+1` and hourly `interval_id=24*d+h+1`, for zero-based
+`d=day_ordinal` and `h=hour_ordinal`; all calculations are checked u64 and
+their values are unique across run/restart. Hour `h` has
+`[start+3600*h,start+3600*(h+1))`, `hour_ordinal=h`. The request is the
+existing complete `NativeGroundRunRequest` (interval/boundary/forcing fields
+and established SI units), with `forcing.rain_kg_m2_s==0`,
+`ground_snow_kg_m2==0`, and `terminal_packet==false`; the separate receipt is
+the sole rain owner. Nonzero snow is explicitly unsupported in V1. Request
+identity must equal binding plus the packet/day/hour/support identity.
+
+A `rain_receipts[h]` is an external `SuppliedCaloricRainReceiptV1`, never a
+naked `NativeGroundHourlyRainReceipt`: `{receipt_id, run_id, source_id,
+provider_id,tile_id,area_id,utc_date,day_ordinal,hour_ordinal,interval_id,
+start_epoch_s,end_epoch_s,phase:"liquid_v1",caloric_profile:"liquid_v1",
+rain_rate_kg_m2_s,mass_kg_m2,enthalpy_j_m2,temperature_k,receiver_lineage,provenance}`.
+All identity/support fields must exactly equal its request and day. Receipt ids
+and interval ids are globally unique. `mass_kg_m2 == rain_rate_kg_m2_s*3600`
+under the established exact representational comparison; zero prescribed rate requires
+zero mass and zero enthalpy, while positive mass obeys the existing liquid
+caloric equation against temperature. The non-lossy envelope is retained into
+the native sink; only its `M/H/T/lineage` projection enters the existing native
+receiver after these checks. Swapped/recycled lineage, calendar relabel, or
+foreign source/area receipt is `ReceiptIdentity`; rate/mass/caloric mismatch is
+`RainConsistency` before owner installation or mutation.
+
+The implementation error surface is closed for this schema:
+`Schema`, `UnknownField`, `LaneTopology`, `Binding`, `Clock`, `Chronology`,
+`IntervalOverflow`, `GridHydraulic`, `InitialState`, `RequestIdentity`,
+`ReceiptIdentity`, `RainConsistency`, `PlantFree`, `UnsupportedSnow`, and
+`SinkCommit`. These map at the Direct join to `DirectRuntimeError::
+DirectDomainViolation` with the corresponding stable `supplied_native_v1.*`
+field, except native caloric/inversion failures which retain
+`NativeGroundAdmission`; no generic caller error, fallback, or mutation is
+permitted.
+
+#### Normative nested grammar (Revision 15)
+
+All objects below have `additionalProperties:false`, every listed property is
+required unless marked optional, strings are nonempty NFC strings, `number` is
+finite JSON number, `u64`/`u32`/`usize` are nonnegative integral JSON numbers
+in the target range, and arrays have exactly the stated size. The existing
+`WB11_ZERO_THRESHOLD=1e-12` applies in each named field's existing units;
+these are inherited Direct validator bounds, not a new normalization allowance. This grammar,
+not a Rust debug representation, is the version-bound serialization contract.
+
+```text
+Binding = {run_id:u64,source_id:string,provider_id:string,tile_id:string,
+ area_id:string,area_m2:number>0,calendar:"proleptic_gregorian_utc",epoch_utc:UTC-midnight}
+Provenance = {producer_id:string,source_uri:string,method:string,assumptions:[string>=1]}
+NativeParameters = {litter_depth_m:number>0,litter_dry_density_kg_m3:number>0,
+ litter_specific_heat_j_kg_k:number>0,soil_depth_m:[number>0;n],soil_porosity:[number(0,1);n],
+ soil_solid_heat_capacity_j_m3_k:[number>0;n],soil_suction_m:[number>0;n],soil_b:[number>0;n],
+ soil_solid_k_w_m_k:[number>0;n],soil_dry_k_w_m_k:[number>0;n]}
+Seed = {litter_total_water_kg_m2:number>=0,litter_temperature_k:number,
+ litter_liquid_fraction_at_freezing:number[0,1]|null,soil_total_water_kg_m2:[number>=0;n],
+ soil_temperature_k:[number;n]}
+Layer = {depth_m:number>WB11_ZERO_THRESHOLD,porosity_1:number(WB11_ZERO_THRESHOLD,1),residual_theta_1:number[0,1),
+ field_capacity_m:number>=0,upper_limit_m:number>WB11_ZERO_THRESHOLD,conductivity_m_s:number>WB11_ZERO_THRESHOLD,
+ field_capacity_theta_1:number(WB11_ZERO_THRESHOLD,1],coca_1:number(WB11_ZERO_THRESHOLD,1],lateral_conductivity_m_s:number>WB11_ZERO_THRESHOLD,
+ theta_m:number>=0,frozen_depth_m:0,frozen_water_m:0}
+Percolation = {water_balance_cadence:"hourly",soil_water_initial_m:number>=0,
+ reconcile_legacy_soil_water_from_layers:boolean,same_pass_infiltration_m:number>=0,
+ same_pass_infiltration_lineage:boolean,tillage_depth_m:number>=0,lane_substeps:24,
+ restrictive_layer_enabled:boolean,restrictive_layer_conductivity_m_s:number>=0,
+ restrictive_layer_thickness_m:number>=0 (and >WB11_ZERO_THRESHOLD when enabled)}
+Subsurface = {avg_slope_1:number>=0,slope_length_m:number>WB11_ZERO_THRESHOLD,lateral_anisotropy_ratio_1:number>WB11_ZERO_THRESHOLD,
+ soil_depth_m:number>WB11_ZERO_THRESHOLD,solwpv_mode:i32>=0,mofe_hourly_carry_arrays_enabled:boolean,lane_substeps:24,
+ drainage_capacity_m:number>=0,drain_enabled:boolean,drain_depth_m:number>WB11_ZERO_THRESHOLD,
+ drain_spacing_m:number>WB11_ZERO_THRESHOLD,drain_diameter_m:number>WB11_ZERO_THRESHOLD}
+Forcing = {boundary_temperature_k:number[250,320],specific_humidity_kg_kg:number[0,1),
+ sw_direct_vis_w_m2:number>=0,sw_diffuse_vis_w_m2:number>=0,sw_direct_nir_w_m2:number>=0,
+ sw_diffuse_nir_w_m2:number>=0,lw_down_w_m2:number>=0,rain_kg_m2_s:0,
+ ground_snow_kg_m2:0,terminal_packet:false}
+Boundary = {provider_id:string,area_id:string,pai_1:0,canopy_provider_id:null,
+ pressure_pa:number>0,wind_m_s:number>0,reference_height_m:number>displacement_m,displacement_m:number>=0,
+ momentum_roughness_m:number>0,ground_roughness_m:number>0,vis_albedo_1:number[0,1],
+ nir_albedo_1:number[0,1],emissivity_1:number(0,1],neutral:true}
+Request = {interval_id:u64>0,provider_id:string,area_id:string,start_epoch_s:u64,
+ duration_s:3600,trace:false,forcing:Forcing,boundary:Boundary,provenance:Provenance}
+WB14 = {identity:DayIdentity,tile_id:string,receiver_lineage:string,effective_conductivity_m_s:number>=0,
+ matric_potential_m:number>=0,storage_capacity_m:number>=0,depression_storage_capacity_m:number>=0,
+ provenance:Provenance}
+Demand = {kind:"pmet",eto_mm_day:number,kcb_adjusted_1:number,rawp_1:number}|{kind:"pt",eu_m:number}
+RootDemand = {identity:DayIdentity,source_lineage:string,root_depth_m:0,lai_1:0,
+ management_pltol:null,demand:Demand,ep_m:0,transpiration_m:0,withdrawal_m:0,provenance:Provenance}
+DayIdentity = {source_id:string,provider_id:string,tile_id:string,area_id:string,day_ordinal:u64,
+ utc_date:YYYY-MM-DD,start_epoch_s:u64,end_epoch_s:u64,day_interval_id:u64>0}
+```
+
+`Initial={binding:Binding,native_parameters:NativeParameters,mass_temperature_seed:Seed,
+provenance:Provenance}`; `Hydraulics={percolation:Percolation,subsurface:Subsurface,
+layers:[Layer;n],provenance:Provenance}`; and `Day={identity:DayIdentity,
+forcing_source:Provenance,requests:[Request;24],rain_receipts:[Receipt;24],wb14:WB14,
+root_demand:RootDemand,plant_free_day:PlantFreeDay}`. `Receipt` is the exact
+receipt grammar above with `provenance:Provenance`. `n` is identical across
+parameters, seed, hydraulics and native state. `theta_m`, soil initial water,
+and `soil_water_initial_m` must equal the stated projection/sum bitwise; all
+other cross-object identity equalities in the prior paragraphs are mandatory.
+
+| Adopted invariant | Enforcement path | Failure / gate |
+|---|---|---|
+| `INV-NATIVEPARAM-013` | ordinary intake parser, complete DTO validator, canonical seed inversion, and Direct hydraulic join | named `SuppliedNativeGroundAdmissionError` before owner installation; contract-derived ordinary-native gate |
+| `INV-NATIVEPARAM-014` | ordinary intake selection and receiver-focused changed-forcing tests | no date/hash/fixture selector; implementation/default HOLD pending evidence |
 
 ## Adopted RME modeled hydraulic and initial-column branch
 
@@ -248,6 +491,8 @@ the `native-parameter-producer-*` impact-map entries.
 | INV-NATIVEPARAM-008 | Both dated warm columns export whole-layer Direct water, limits, zero frozen stores, isotropic Ks and neutral coca exactly as specified. | closed modeled source and ten-layer reconstruction for each date |
 | INV-NATIVEPARAM-009 | The external June runner intake authenticates both byte sequences before emitting one dated column and exactly 24 ordered snow-free requests and supplied rain receipts. | typed analysis, forcing, format, unit or caloric failure before return, no caller digest, no duplicate raw rain |
 | INV-NATIVEPARAM-010 | Only the prescribed June management bytes and eight registered extrema messages together with INV-009 may construct the closed plant-free job and its one native daily result. | typed source, scenario, operand, result or Direct rejection, no alternate source |
+| INV-NATIVEPARAM-013 | Ordinary supplied-native admission accepts only the complete versioned DTO defined in Revision 15: one lane zero, canonical initial inversion, complete static hydraulic join, one or more exact consecutive UTC day packets, and non-lossy request/receipt identity custody. It rejects schema/binding/grid/area/state/clock/receipt/plant mismatch before owner installation or mutation; a digest never qualifies a caller. | typed boundary errors named in Revision 15 and contract-derived admission tests; implementation/default activation HOLD |
+| INV-NATIVEPARAM-014 | Ordinary supplied-native admission treats the supplied model as `ASSUMED_FOR_EXECUTION`; it derives no missing physics and claims no source qualification, empirical calibration, validation, transferability, or RME binding. Changed forcing must be demonstrated at the native receiver, not selected by date, hash, ordinal, fixture, or diagnostic control. | governance plus changed-forcing/negative-admission tests; implementation/default activation HOLD |
 
 ## INV-NATIVEPARAM-012. May first solid receipt
 
@@ -516,6 +761,14 @@ than public inputs, their integrity test detects changed source constants; it
 does not claim a public caller can supply and be rejected for alternative RME
 raw values.  Independent review reconstructs formulas without calling the producer.
 
+For Revision 15, contract-derived tests must admit one ordinary lane over
+two consecutive distinct dates with changed supplied forcing reaching the native
+receiver, and reject before mutation: an absent/second lane, missing column or
+management declaration, inconsistent parameter/grid/area binding, invalid seed
+inversion, missing units/provenance, non-24 request/receipt cardinality,
+replayed chronology, altered receipt identity, and date/hash/fixture routing.
+These are test obligations, not current implementation evidence.
+
 ## Non-promotable gaps
 
 `GAP-NATIVEPARAM-001`: The model prescription is not empirical site hydraulic
@@ -527,6 +780,13 @@ required. Both are `OPEN`, `NON_PROMOTABLE`.
 The authenticated job under INV-NATIVEPARAM-010 is the sole producer
 admitted by SC-NATIVEGROUND-001 INV-NATIVEGROUND-027. The untrusted
 orchestrator audit alone cannot establish source identity.
+
+`GAP-NATIVEPARAM-003`: Revision 15 defines supplied-model schema and
+fail-closed admission predicates only. Ordinary native execution, native sink,
+restart, multi-OFE, watershed PASS, and default activation are not implemented
+or qualified. For this path `science_implementation_status=NOT_IMPLEMENTED`,
+`calibration_evidence_status=NOT_CALIBRATION_READY`, and
+`identifiability_status=NOT_ASSESSED`.
 
 ## Binding Exposure Index
 
@@ -548,6 +808,7 @@ orchestrator audit alone cannot establish source identity.
 | `rme-plant-free-5` | `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-010` | `hard-invariant-native-ground-runtime-v1` | Guarded June plant-free job only. |
 | `rme-pair` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-hillslope-orchestrator/src/native_parameters.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-011` | `hard-invariant-native-ground-runtime-v1` | Exact dry pair only. |
 | `rme-may-prefix` | `crates/openwepp-runner/src/rme.rs`; `crates/openwepp-runner/src/hillslope/rme_plant_free.rs`; `crates/openwepp-runner/src/hillslope/mod.rs`; `crates/openwepp-runner/src/lib.rs`; `crates/openwepp-runner/src/hillslope/rme_runfile.rs` | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-012` | `hard-invariant-native-ground-runtime-v1` | May through 16 UTC. |
+| `ordinary-supplied-native-v1` | Revision 15 supplied-model boundary | `active` | `maps-to-existing-INV` | `INV-NATIVEPARAM-013, INV-NATIVEPARAM-014` | `flagged-binding-addition` | Static authority adopted after dual independent review; runtime/default qualification remains open. RME remains unchanged. |
 
 ## Change log
 
@@ -567,3 +828,4 @@ orchestrator audit alone cannot establish source identity.
 | 2026-12-15 | 12 | Bind the May dark hours through noon. |
 | 2026-12-15 | 13 | Bind the May first daylight hour. |
 | 2026-12-15 | 14 | Bind three daylight hours after sunrise. |
+| 2026-12-16 | 15 | Adopted static authority for default-off ordinary single-lane supplied-model schema with no caller qualification, source inference, legacy publication, or activation. |

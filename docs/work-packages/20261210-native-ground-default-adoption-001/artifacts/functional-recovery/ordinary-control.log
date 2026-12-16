@@ -1,0 +1,7 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+Control directory /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3/tmp.fgFMMD7EJE
+sidecar-warning: GW-W-001 compatibility optional-absence branch taken (lr_bf=0)

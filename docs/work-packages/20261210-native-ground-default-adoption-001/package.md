@@ -289,6 +289,204 @@ next acceptance test with each decision.
 | Date | Cumulative active hours | Active hours since milestone | Pure waits | Delegated effort | Result and decision |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 2026-12-15 | 0 | 0 | 0 | 0 | Opening balance. June dry restart works. May stops at a guarded 16 UTC output. Test ordinary inputs on one continuous path next. |
+| 2026-12-16T00:04:54Z | 0.1521 | 0.1521 | 0 | Implementer + read-only extraction overlap; wall counted once; delegate durations not separately measured | Active checkpoint from first clock 23:58:47Z plus conservative 3-minute onboarding charge. Ordinary legacy control PASS; A–F not accepted. Author drafting general supplied-input authority. 23.8479 h remain. |
+| 2026-12-16T00:19:36Z | 0.3972 | 0.3972 | 0 | Correctness review 0.0617 h; QA review 0.0189 h; writer ongoing; extraction duration unmeasured | Both initial authority reviews HOLD, all findings accepted; complete source/input/output schema correction in progress. No functional milestone; 23.6028 h remain. |
+| 2026-12-16T00:46:10Z | 0.8398 | 0.8398 | 0 | Author and same reviewers continued; review intervals retained in original response files; overlapping wall counted once | Static supplied-input/sink and TOML bridge authority accepted; ordinary native implementation/test remains first unmet A outcome. No functional reset; 23.1602 h remain. |
+
+## Recovery execution — active 2026-12-15
+
+**Intent: implementation.** Resumed on `main` at
+`32686c3b737b983f0918560e0b054e1ecb6ef936`. First recorded UTC clock:
+2026-12-15T23:58:47Z; conservatively charge three additional minutes for
+initial onboarding before that reading. Tracked worktree and index were clean;
+pre-existing untracked targets and evidence are preserved. No prior recovery
+work beyond the opening ledger row was found in the tracked record.
+
+A is the first unmet milestone. A–F remain NOT RUN as acceptance outcomes;
+hillslope, watershed and default are NOT QUALIFIED. Runtime remains non-blocking;
+no performance campaign or changed scientific tolerance is authorized.
+The initial bounded assignment `ordinary_native_a` (implementer) traces the
+ordinary runner, first missing native handoff and contract-derived failing test.
+`authority_a` (read-only explorer) extracts exact authority restrictions and
+required operands. Neither is an acceptance reviewer. Root owns the shared
+record, control execution and subsequent independent review.
+
+Ran: the prescribed stock CLI control built both binaries and completed two
+ordinary days with exit 0. Evidence is
+`artifacts/functional-recovery/ordinary-control.log`,
+`ordinary-control-manifest.json` and `ordinary-control-water-balance.jsonl`.
+The control was copied from `tests/fixtures/cli01/hillslope_run_dir` into the
+logged disposable directory. Manifest records actual input and binary hashes,
+source, invocation and outputs. Dispatch is `direct-production-executor`, with
+two commits and no compatibility edge calls. This is retained legacy Direct
+execution, not proof of the native ground owner. The fixture lacks qualified
+native thermal/initial-column and hourly banded forcing producers and is not
+eligible for a native claim. Preserve it as an ordinary intake/output control.
+
+Static: ordinary runfiles enter `load_hillslope_run_inputs`; native diagnostics
+instead branch on the `.rme-plant-free` extension. Native daily audit capture
+further restricts topology, run IDs, calendar and source to June singleton/pair.
+These guards implement existing closed authority and cannot simply be removed.
+Next decisive test must exercise a qualified ordinary supplied-input job through
+the native owner, checking committed receipts/state and rejecting old-path
+mutation. Confirm/amend the input and daily-owner authority first, derive tests,
+then implement the continuous path. General default selection remains unchanged
+until F. Critical production/input changes require the full regression and
+applicable A0/A1/A3, consumer, closure, negative and independent dual reviews
+specified above; stock control success does not satisfy those requirements.
+
+### A: continuous supplied model authority intent
+
+Static trace confirms both missing native inputs and a deliberate native
+publication rejection in `03_executor.rs` before the legacy callback; the
+existing general stream does not publish native rows. The author corrects its
+initial contrary interpretation. Minimum first acceptance is one lane and two
+consecutive dates with changed supplied forcing. E owns connected multi-OFE
+acceptance; no partial result claims it.
+
+Author `ordinary_native_a` will first draft a general explicitly supplied model
+branch in SC-NATIVEPARAM-001 and SC-NATIVEGROUND-001, with necessary narrow
+SC-PLANT-001/SC-CLIMATE-001 applicability and registry changes. Preserve existing
+closed RME fixtures and their hashes. Reuse approved parameter, thermal,
+hydraulic and caloric equations; no parameter-estimation method, solver change
+or tolerance relaxation. Inputs must carry complete explicit units, source
+provenance, grid/area/binding, initial column, calendar and 24 hourly packets,
+with explicit complete plant-free management declaration for the first domain.
+Caller digests establish integrity, not scientific or empirical qualification.
+Any prescribed demonstration parameter remains ASSUMED_FOR_EXECUTION, with
+calibration and identifiability claims limited under ADR-0042.
+
+Require two independent static reviews before dependent code. Then retain a
+real failing acceptance test, implement typed immutable intake and native
+consumer/output custody, and validate changed forcing, chronology, missing
+radiation, incompatible units, recycled/foreign receipts and failure atomicity.
+Native output must expose actual inventory operands, including signed energy
+and applicable runoff/exports; it cannot copy the closed June audit's zero-flux
+assumptions or fabricate legacy rows. Default selection remains unmodified.
+The detailed operand map and predicates are frozen in canonical authority
+before result-bearing measurement. Initial contract-only checks are diff,
+strict BEI, scoped units, admission and required schema/reference checks.
+
+### A authority review 1 — HOLD, correction in progress
+
+Frozen initial authority diff is `artifacts/functional-recovery/authority-draft-r1.patch.gz`
+against `32686c3b7`. Original responses from independent correctness
+`/root/a_science_review` (00:08:04–00:11:46 UTC) and QA `/root/a_qa_review`
+(00:08:12–00:09:20 UTC) are preserved verbatim in
+`artifacts/functional-recovery/reviews-r1.md`. Both are independent of author,
+root and extraction agent; both verdicts are HOLD. No model/runtime workflow
+was executed by the reviewers. Scoped unit checks PASS for all three drafts;
+author reports A0, strict BEI and diff PASS. These mechanical checks do not
+resolve the substantive review findings.
+
+Root accepts all findings: complete missing hydraulic/static source and
+cross-surface mapping (science1); explicit serialized input/receipt envelope,
+calendar/clock/interval successor laws and typed errors (science2, QA1);
+complete native output operands, signs, units, classification, independent
+closure equations/scales and atomic sink protocol (science3, QA2); complete
+plant-free state, root/demand checks and sealed Ws carry (science4); and guard,
+alias, unit, BEI and vector completeness (science5, QA3). The existing approved
+contract version remains unchanged while amendments are draft; actual adoption
+will reconcile version/date/lifecycle after review. No waived or deferred
+blocking finding. Same author owns one consolidated correction, then the same
+reviewers verify their fixes before any dependent implementation.
+
+The correction preserves existing equations and tolerances. Initial supported
+ordinary domain is explicitly plant-free, single lane and bare ground; later
+milestones own snow and connected/biological qualification. One-day input is
+valid; acceptance must demonstrate at least two days, plus changed forcing on
+the same date to distinguish value-driven execution from calendar dispatch.
+No scientific acceptance or functional milestone clock resets on this review.
+
+### Two-cycle internal reassessment — continue with exact schema correction
+
+The corrected draft is preserved as `authority-draft-r2-final.patch.gz`; original
+responses are `artifacts/functional-recovery/reviews-r2.md`. QA passed its static
+scope; correctness remains HOLD on four accepted concrete defects: incomplete
+hydraulic phase projection/exact UL arithmetic, incomplete nested serialized
+grammars, additive classification of aggregate vapor energy and ambiguous
+closure scales, and UTC-midnight/day/hour identity laws. All remain required
+before adoption. The initial invalid BEI `draft` status failed three strict
+checks and was corrected to active current text, unpromoted-binding, and
+flagged-binding-addition with explicit unadopted notes; subsequent strict BEI
+and scoped units pass. A0 is not a substitute for these substantive checks.
+
+Root reassessment after two unsuccessful draft cycles: continue the same author
+with exhaustive version-bound grammar and actual source-derived mapping rather
+than another requirements summary. Last working ordinary job remains the stock
+legacy control; first native failure remains absent qualified initial owner /
+hourly packet and guarded publication. No functional milestone has occurred.
+The next decisive result is independently accepted implementable input/output
+authority followed by a genuine failing ordinary-run test; no further hourly
+or fixture-specific branch is authorized.
+
+For the first A increment, principal selects an explicit warm-start, bare,
+plant-free single lane. Canonical initial inversion must prove zero soil and
+litter ice before the zero-frozen hydraulic seed is admitted; frozen initial
+columns reject rather than being projected to zero. Initial liquid gauge is
+actual liquid mass/1000 minus residual_theta*depth. Preserve UL operation order
+`phi*depth - residual_theta*depth`; no floating-point reassociation. Subsequent
+state follows existing canonical thermal/hydraulic evolution and is never
+reseeded from the initial declaration. F still requires qualified frozen jobs,
+B snow completion, C restart and E connected lanes; these requirements are not
+waived. UTC origin is midnight; checked day ID is d+1 and hourly ID is
+24*d+h+1. Scientific tolerances and all exact source identities remain unchanged.
+This is a concrete bounded continuation, not a renewed budget or owner stop.
+
+### Static authority adopted; A implementation starts
+
+Static: independent science and QA both accepted the corrected supplied-model
+input, native-only receipt sink, explicit plant-free declaration and ordinary
+TOML-pointer bridge. Original later reviews/fix verification are retained in
+`artifacts/functional-recovery/science-review-later.md` and
+`qa-review-later.md`; initial cycles remain in `reviews-r1.md`, `reviews-r2.md`
+and `reviews-r3.md`. All accepted scientific/bridge findings are resolved by
+their original reviewers; no blocking finding is waived or deferred. Root
+made the last small source-domain, ingress-lineage, telemetry-prose and CLI
+transaction fixes. Root caught the additional actual native forcing range
+250–320 K and humidity `[0,1)` and obtained same-reviewer verification.
+
+Adopted versions are NATIVEPARAM15, NATIVEGROUND35 and PLANT41, with registry
+review dates 2026-12-16. The native mode remains explicitly requested through
+one ordinary TOML `inputs.supplied_native_ground_v1` JSON pointer, with exclusive
+native outputs and no legacy callback. Result and manifest commit per day,
+with complete raw-byte input/result SHA-256 binding, typed duplicate/conflict
+handling and candidate installation after manifest success. Final run provenance
+covers committed native artifacts but cannot erase or invalidate prior days.
+No runtime/default/empirical qualification follows from this static adoption.
+
+Ran: root A0 admission, strict binding exposure and scoped unit checks on all
+three adopted contracts PASS; seven exact-command logs are
+`artifacts/functional-recovery/authority-adopted-{admission,bei-NATIVEPARAM,bei-NATIVEGROUND,bei-PLANT,units-NATIVEPARAM,units-NATIVEGROUND,units-PLANT}.log`.
+Diff whitespace PASS. Lifecycle-only table/changelog labels were corrected after
+QA identified stale draft wording; same-reviewer verification retained above.
+Raw draft patches are losslessly gzip-compressed against retained base32686c3b7;
+original later review bytes are retained in `.original.md.gz` beside readable
+Markdown with only trailing whitespace normalized. Initial staged diff checking
+flagged intentional patch context and review line-break whitespace; compressed
+originals preserve it without changing the evidence. No Rust workflow was run
+for this authority-only increment. No Rust, test,
+dependency, fixture binding or runtime default has changed in this commit.
+
+Implementation intent: sole writer `ordinary_native_a` adds a real ordinary
+TOML native-pointer test first, retaining its pre-implementation failure, then
+implements the parser, immutable input admission, actual Direct native owner and
+hourly transaction, shared-output serializer and native per-day sink. Candidate
+paths include runner intake/runfile helpers, execution, CLI/API, Direct executor
+and publication, `openwepp-output`, and focused runner tests. Find nearest
+guides before new paths. No solver or authority changes are delegated; surface
+any concrete mismatch to root. Initial one/two-day acceptance includes changed
+forcing at the same date, independent receipt reconstruction, immutable inputs,
+identity/chronology/unit/radiation negatives, sink failure and retry, and negative
+legacy-writer proof. Retain RME controls, no fixture/date/hash dispatch.
+
+Selected edit-loop checks: genuine expected-red test, focused ordinary native
+admission/execution/output tests, affected crate warnings-denied lint and format.
+Root then runs immediate critical full workspace correctness, applicable
+A0/A1/A3, ordinary CLI/integration and retained controls, independent conservation
+and same science/QA reviews. The output serializer remains under the shared
+output-crate authority. Supervised/connected delivery, snow, restart and release
+remain their declared later outcomes; no partial PASS is inferred for A–F.
 
 ## Principal direction for default adoption
 

@@ -60,7 +60,7 @@ conforms to `openwepp-hillslope-runfile-v1`:
    - `schema` (exactly `openwepp-hillslope-runfile-v1`)
    - `run_name`
    - `unit_system` (exactly `metric`)
-3. `[inputs]` required keys:
+3. In the non-native branch, `[inputs]` required keys:
    - `soil`
    - `management`
    - `slope`
@@ -83,7 +83,7 @@ conforms to `openwepp-hillslope-runfile-v1`:
    - `kfactor2`
    - `kfactor3`
 7. `[outputs]` keys:
-   - required: `pass` (`.hbp` path), `loss` (`.json` path)
+   - required in the non-native branch: `pass` (`.hbp` path), `loss` (`.json` path)
    - optional string parquet paths: `pass_parquet`, `wat`, `wat_subhourly`,
      `soil`, `plot`, `ebe`, `element`
 8. Path semantics:
@@ -102,8 +102,94 @@ conforms to `openwepp-hillslope-runfile-v1`:
 12. Presence of `outputs.wat_subhourly` opts into the version-2 WAT5
     diagnostic. No CLI flag or environment selector may independently enable
     it. Source-incomplete days fail closed under `SC-OUTPUT-WAT5-001`.
-13. Every requested run output is staged and validated before publication.
+13. Non-native requested run outputs are one staged, validated transaction.
     Failure preserves the pre-run set, and the manifest is published last.
+    The native branch below instead commits each day independently.
+
+### Supplied native-ground branch (static authority adopted; runtime unqualified)
+
+The existing v1 TOML schema gains one mutually exclusive branch, without a
+second CLI/API selector. A native run retains the required top-level `schema`,
+`run_name`, and `unit_system` values above. Its input and output tables contain
+exactly these keys. Native top-level keys are exactly `schema`, `run_name`,
+`unit_system`, `inputs`, and `outputs`; legacy `interception_biomass_mode`
+and other extra controls are rejected:
+
+```toml
+[inputs]
+supplied_native_ground_v1 = "relative/path/to/supplied-native-ground.json"
+
+[outputs]
+native_daily = "relative/native-daily-output-directory"
+```
+
+The JSON value is the versioned `SuppliedNativeGroundRunV1` document defined by
+the native-ground contracts. Its path and `outputs.native_daily` use the same
+runfile-relative/absolute, no-shell/no-glob rules as every existing v1 path.
+The presence of `inputs.supplied_native_ground_v1` is the sole candidate
+selection; file extension, date, hash, provider label, fixture, environment,
+or a CLI diagnostic flag cannot select it.
+
+In this branch `inputs.soil`, `inputs.management`, `inputs.slope`,
+`inputs.climate`, `inputs.wepp_ui`, `inputs.pmetpara`, `inputs.snow`, and
+`inputs.frost` are forbidden, as are `outputs.pass`, `outputs.loss`,
+`outputs.pass_parquet`, `outputs.wat`, `outputs.wat_subhourly`, `outputs.soil`,
+`outputs.plot`, `outputs.ebe`, and `outputs.element`. Their absence is not
+filled by dummy files or defaults. `--legacy-sidecar-discovery` rejects a
+native run before discovery. Conversely, if the native key is absent, the
+existing required v1 inputs/outputs and sidecar behavior remain unchanged.
+
+`outputs.native_daily` is a directory. For the supplied immutable `run_id`,
+lane zero, and deterministic `day_interval_id`, each committed result is
+`<native_daily>/<run_id>/lane-000/day-<day_interval_id>.json`; its sole commit
+marker is adjacent `day-<day_interval_id>.manifest.json`. Result bytes bind the
+run, request/receipt identities, and day id. Writers stage that one day result
+and checksums, validate its manifest, then atomically publish that day manifest
+last. A failed day preserves already committed earlier days and restores that
+day's pre-run target; existing conflicting targets reject rather than merge or
+overwrite. The required final run provenance manifest is published only after
+all requested days. Its output checksums cover all native day results and day
+manifests, not pass/loss. It is not a day commit marker or restart codec; failure
+to publish it reports run failure without erasing already committed days.
+
+Each day manifest is UTF-8 JSON with exactly these required fields (unknown,
+duplicate or missing fields reject):
+
+```text
+{schema:"openwepp-native-day-manifest-v1", run_id:u64, lane_id:0,
+ day_ordinal:u64, day_interval_id:u64, utc_date:"YYYY-MM-DD",
+ sink_filename:"day-<day_interval_id>.json", sink_sha256:Digest,
+ supplied_json_sha256:Digest, runfile_sha256:Digest, supplied_pointer:string}
+Digest = exactly 64 lowercase hexadecimal SHA-256 characters
+```
+
+Digests cover complete raw file bytes, without normalization or reserialization.
+The sink filename is the adjacent basename, not a caller path; all identities
+must equal the validated packet and sealed sink. The pointer is the exact TOML
+string. Read and validate one immutable snapshot of the runfile and supplied
+JSON before native owner installation. Recheck both files against those
+snapshot digests before each day and any future restart; mutation rejects
+before advancing the candidate. A digest proves byte identity, not scientific
+qualification. Relative resolution always uses the original source runfile's
+parent, including supervised handoff, not a worker's temporary directory.
+
+Each day executes in a private candidate. Stage/validate result and manifest;
+publish the result with atomic create-if-absent, then its manifest last, then
+install the in-memory candidate owner/cursor/sink together. Any result or
+manifest failure discards that candidate and removes only files created by
+that attempt. No valid manifest means no committed day. Preexisting orphaned,
+partial, symlink/nonregular, corrupt or unequal targets reject without overwrite.
+An identical retry may return the prior sealed sink only after verifying both
+regular files, exact manifest identities/pointer/input digests, result-byte
+digest and byte equality to the candidate's sink. It installs that candidate
+once; it neither consumes receipts twice nor treats a balance snapshot as a
+restart codec. Earlier committed days and unrelated files remain unchanged.
+
+The public library request and `openwepp-cli-hill` parse this same runfile
+field into one native candidate. A future supervised handoff carries the exact
+runfile-relative path string and its original resolution base; it must not
+rewrite it, synthesize a selector, or
+route through an RME diagnostic constructor.
 
 Sidecar semantics:
 
@@ -238,9 +324,12 @@ Required fields:
 - `input_checksums` (file -> sha256)
 - `output_checksums` (file -> sha256)
 
-At minimum, `output_checksums` must include required pass/loss outputs
-(`.hbp`, `.json`) and any optional parquet outputs that were configured for the
-run.
+In the non-native branch, `output_checksums` includes required pass/loss
+outputs (`.hbp`, `.json`) and every configured optional parquet output. In the
+native branch it includes every committed native day result and day manifest;
+`input_checksums` includes the exact runfile and supplied JSON snapshot digests.
+The native final run manifest is provenance only, not a day commit marker;
+its publication failure preserves all previously committed native days.
 
 Manifest schema id for this revision:
 - `openwepp-hillslope-run-manifest-v1`
@@ -272,7 +361,7 @@ Sidecar constraints:
 |---|---|---|
 | `RUNNER-HILL-INV-001` | Required hillslope outputs are simulation-driven, openWEPP-emitted interchange artifacts, never legacy substitutions or bootstrap synth placeholders. | hard-fail + release/comparator hold |
 | `RUNNER-HILL-INV-002` | `.run` input must declare explicit required input bindings and a schema value of `openwepp-hillslope-runfile-v1`. | hard-fail |
-| `RUNNER-HILL-INV-003` | Missing required run outputs (`outputs.pass` `.hbp`, `outputs.loss` `.json`) blocks acceptance. | hard-fail |
+| `RUNNER-HILL-INV-003` | Non-native missing required outputs (`outputs.pass` `.hbp`, `outputs.loss` `.json`) block acceptance. Native jobs instead require only the exclusive `outputs.native_daily` directory and the typed daily result/manifest artifacts. | hard-fail |
 | `RUNNER-HILL-INV-004` | Binary metadata sidecar `<binary>.json` is present and schema-valid for every release build. | hard-fail |
 | `RUNNER-HILL-INV-005` | Invocation boundary uses explicit args, is openWEPP-only, and rejects legacy-engine selector flags. | hard-fail |
 | `RUNNER-HILL-INV-006` | Relative paths in `.run` are resolved against the `.run` parent directory; unresolved required paths or unwritable output destinations block runtime start. | hard-fail |
@@ -283,7 +372,7 @@ Sidecar constraints:
 | `RUNNER-HILL-INV-011` | `outputs.wat` schema authority preserves WB13 canonical daily projection and permits optional producer-authoritative `Interception` and `InterceptionStorage` terms per post-`wepp_260430` consumer-lineage authority. | hard-fail + review hold |
 | `RUNNER-HILL-INV-012` | New CLI04 parquet implementation work uses `arrow-rs` crate stack (`parquet`, `arrow-array`, `arrow-schema`) and does not adopt `arrow2`. | hard-fail + package hold |
 | `RUNNER-HILL-INV-013` | `outputs.wat_subhourly` path presence is the only WAT5 opt-in and binds version-2 `SC-OUTPUT-WAT5-001` publication. | hard-fail |
-| `RUNNER-HILL-INV-014` | Requested hillslope outputs publish as one rollback-safe set with the manifest last; any pre-completion failure preserves preexisting bytes. | hard-fail |
+| `RUNNER-HILL-INV-014` | Non-native outputs publish as one rollback-safe set with the run manifest last. Native outputs publish one rollback-safe day set at a time, with its day manifest last and candidate owner/cursor installation only on publication success; failures preserve prior committed days and preexisting bytes. The final native run manifest is not a day commit marker. | hard-fail |
 
 ## Implementation Sequencing Requirement
 
