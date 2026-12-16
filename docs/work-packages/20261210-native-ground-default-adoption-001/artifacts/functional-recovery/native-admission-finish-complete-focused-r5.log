@@ -1,0 +1,42 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+warning: field `rest` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:236:13
+    |
+233 |         struct X {
+    |                - field in this struct
+...
+236 |             rest: std::collections::BTreeMap<String, serde_json::Value>,
+    |             ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 1 warning
+warning: `openwepp-runner` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID 7036ab55-3084-4870-ab4b-83fb52303988 with nextest profile: default
+    Starting 15 tests across 14 binaries (341 tests skipped)
+────────────
+     Summary [   0.274s] 15 tests run: 15 passed, 341 skipped
+warning: field `rest` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:236:13
+    |
+233 |         struct X {
+    |                - field in this struct
+...
+236 |             rest: std::collections::BTreeMap<String, serde_json::Value>,
+    |             ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `openwepp-runner` (lib) generated 1 warning
+warning: `openwepp-runner` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID d5bb39af-8e87-4710-b9ca-8512bb932f4d with nextest profile: default
+    Starting 3 tests across 14 binaries (353 tests skipped)
+────────────
+     Summary [   0.051s] 3 tests run: 3 passed, 353 skipped

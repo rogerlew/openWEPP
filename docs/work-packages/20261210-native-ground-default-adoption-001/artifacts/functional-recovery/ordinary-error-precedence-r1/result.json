@@ -1,0 +1,18 @@
+{
+  "binary_sha256": "98bcec144af4e2fb4dd0ec4927ddfee03c47d8c0c5383872b663c4c1a80318e3",
+  "argv": [
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-error-precedence-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-error-precedence-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "expected_class": "Schema: wrong JSON type in numeric run_id",
+  "exit": 1,
+  "stderr": "CLIHILL-E-020 supplied-native admission failure: supplied_native_v1.unknown_field: supplied_native_v1.unknown_field\n",
+  "status": "FAIL"
+}

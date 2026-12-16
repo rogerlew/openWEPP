@@ -1,0 +1,4 @@
+{
+  "path": "/tmp/owng-_qmf9d08",
+  "purpose": "explicit full/focused Nextest TMPDIR override for Unix socket path length; preserves same tests/source; no test edits"
+}

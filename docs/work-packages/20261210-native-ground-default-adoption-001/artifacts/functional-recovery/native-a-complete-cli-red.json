@@ -1,0 +1,20 @@
+{
+  "evidence": "pre-wiring ordinary CLI expected failure; retained baseline binary, not current uncommitted Rust",
+  "argv": [
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+    "--run-dir",
+    "/tmp/native-a-complete-cli-pywy5ou1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/tmp/native-a-complete-cli-pywy5ou1/output",
+    "--policy",
+    "compat"
+  ],
+  "exit": 1,
+  "files": {
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill": "6effe6e38bf01463c13b12f083b102ac3d6cd8d8edd5fa0b24e8ec454c73be61",
+    "/tmp/native-a-complete-cli-pywy5ou1/case.run": "df49d16bcd722bb5748f86069b11392cedbac17f426d92ec1897752bed15d781",
+    "/tmp/native-a-complete-cli-pywy5ou1/supplied.json": "90e6f15822d0c40702ce937b461437d62f7f707a29373eae9bbbc2aa4d44fca9"
+  }
+}

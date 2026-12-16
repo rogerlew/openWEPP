@@ -1,0 +1,42 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output/src/native_daily_sink.rs:875:
+ 
+ #[cfg(test)]
+ mod tests {
+-    use openwepp_hillslope_orchestrator::{
+-        DirectNativeWb14PartitionSnapshot, NativeGroundLedger,
+-    };
++    use openwepp_hillslope_orchestrator::{DirectNativeWb14PartitionSnapshot, NativeGroundLedger};
+     use openwepp_unit_boundary::{AreaEnergy, AreaMass};
+ 
+     use super::{
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output/src/native_daily_sink.rs:945:
+     #[test]
+     fn closure_accepts_balanced_snapshot_and_rejects_mass_energy_and_phase_drift() {
+         let initial = state(10.0, 7.0, 3.0, 50.0);
+-        assert!(closure(
+-            &initial,
+-            &initial,
+-            &Auth::default(),
+-            &mut Scales::default(),
+-            0.0,
+-            0.0,
+-        )
+-        .is_ok());
++        assert!(
++            closure(
++                &initial,
++                &initial,
++                &Auth::default(),
++                &mut Scales::default(),
++                0.0,
++                0.0,
++            )
++            .is_ok()
++        );
+ 
+         assert!(matches!(
+             closure(

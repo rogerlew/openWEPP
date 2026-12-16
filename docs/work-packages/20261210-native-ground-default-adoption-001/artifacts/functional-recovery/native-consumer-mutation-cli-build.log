@@ -1,0 +1,6 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+06a0d4191780b369b1a11be8a554831609a7fac24a967367139cf7a1179ef684  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill

@@ -1882,6 +1882,9 @@ pub fn execute_hillslope_run_with_runtime_policy(
     if rme_runfile::selected(&request.run_file) {
         return rme_runfile::execute(request, runtime_policy);
     }
+    if let Some(report) = supplied_native_runfile::select_and_execute(request, argv)? {
+        return Ok(report);
+    }
 
     let inputs = load_hillslope_run_inputs(request)?;
     let final_targets = resolve_hillslope_output_targets(&inputs.runfile)?;

@@ -29,3 +29,6 @@ docs/work-packages/20261208-native-coupled-consumer-admission-001/artifacts/inde
 
 # Preserve frozen Radau support execution logs byte-for-byte.
 docs/work-packages/20261209-native-ground-radau-support-001/artifacts/*.log -whitespace
+
+# Preserve functional recovery execution logs verbatim, including failed attempts.
+docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/**/*.log -whitespace

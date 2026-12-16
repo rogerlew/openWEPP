@@ -2,6 +2,20 @@
 
 ## Functional model ExecPlan
 
+**Current recovery state (2026-12-16, after outage):** Ordinary supplied-native
+bare two-day execution, typed daily balances, atomic publication and retry are
+implemented and independently reviewed. A remains unqualified because the current
+dependency gate fails; B–F remain unaccepted and legacy remains default. The full
+production regression ran2869PASS/one stale test assertionFAIL/39skipped; that
+assertion is corrected and its7-test suite passes, with no production change.
+Workspace strict lint, runner40, auth11 3, authority admission and doctests pass.
+The final rebuilt CLI passes21 acceptance checks and its two-day independent audit.
+B has an adopted generic-owner direction and frozen prescribed cold-day candidate;
+implementation follows the source checkpoint. No qualified default switch.
+Outage/restart credit17.6467h is excluded. Latest posted active total5.7950h plus
+ongoing work remains within the unchanged24-hour hillslope allowance. Full delivery
+within that allowance is unestablished; see the shared ledger and B forecast.
+
 **Ready for execution, 2026-12-15.** Execute this record from the first
 unmet outcome through qualified default adoption. The lead agent acts as
 principal under [delegated authority](../../standards/bounded-agent-execution.md#delegated-project-authority).
@@ -292,6 +306,38 @@ next acceptance test with each decision.
 | 2026-12-16T00:04:54Z | 0.1521 | 0.1521 | 0 | Implementer + read-only extraction overlap; wall counted once; delegate durations not separately measured | Active checkpoint from first clock 23:58:47Z plus conservative 3-minute onboarding charge. Ordinary legacy control PASS; A–F not accepted. Author drafting general supplied-input authority. 23.8479 h remain. |
 | 2026-12-16T00:19:36Z | 0.3972 | 0.3972 | 0 | Correctness review 0.0617 h; QA review 0.0189 h; writer ongoing; extraction duration unmeasured | Both initial authority reviews HOLD, all findings accepted; complete source/input/output schema correction in progress. No functional milestone; 23.6028 h remain. |
 | 2026-12-16T00:46:10Z | 0.8398 | 0.8398 | 0 | Author and same reviewers continued; review intervals retained in original response files; overlapping wall counted once | Static supplied-input/sink and TOML bridge authority accepted; ordinary native implementation/test remains first unmet A outcome. No functional reset; 23.1602 h remain. |
+| 2026-12-16T00:53:39Z | 0.9647 | 0.9647 | 0 | Original implementer context exhausted; fresh `native_a_impl` sole writer; root independent ledger checker; science reviewer checks checker, all overlapping wall counted once | Authority e44182975 pushed/remote verified; true CLI parser red retained, no functional milestone. 23.0353 h remain. |
+| 2026-12-16T00:56:29Z | 1.0117 | 1.0117 | 0 | Root + sole implementer + audit reviewer overlap | First 60-minute internal reassessment: no functional milestone; narrowed immediate author delivery to strict supplied DTO/complete fixture/tests, then real transaction and sink. No scope/budget reset; 22.9883 h remain. |
+| 2026-12-16T01:11:20Z | 1.2594 | 1.2594 | 0 | Root audit corrections + sole implementer DTO/fixture + science review overlap | Complete two-day supplied fixture and2focused tests PASS; actual native owner execution remains NOT RUN. Root verified raw logs. 22.7406 h remain, no milestone reset. |
+
+| 2026-12-16T01:47:42Z | 1.8653 | 1.8653 | 0 | Sole writer + root + independent reviewers overlap, counted once; science kernel review 01:30:10–01:34:37Z; QA start unmeasured, terminal01:31:34Z | Native two-day helper executes; independent kernel review HOLD corrections underway. Full regression2750 PASS/81 assurance failures/39 skipped. Typed assurance refresh applied; no ordinary native job or milestone. 22.1347 h remain. |
+
+| 2026-12-16T01:52:52Z | 1.9514 | 1.9514 | 0 | Root + writer + independent review overlap; replacement correctness review ongoing, QA r2 complete | R2 six focused tests PASS, real late-hour rollback verified; kernel HOLD for actual prior Ws and incomplete proof, nonunit-area/LAI tests and formatting. Continue one consolidated correction, then functional sink/CLI. 22.0486 h remain; no milestone reset. |
+
+| 2026-12-16T02:13:17Z | 2.2917 | 2.2917 | 0 | Writer/root/review overlap; fresh native_core_finish replaces frozen partial-return writer | Core guards verified statically, seven focused helper tests PASS, exact negative matrices/RME regression completion underway. Ordinary native CLI/sink not wired. Dependency gate13 inherited errors unresolved. 21.7083 h remain; no milestone reset. |
+
+| 2026-12-16T02:40:21Z | 2.7428 | 2.7428 | 0 | Root validation and writer/reviewer work overlap; wall counted once | Frozen full2835PASS/1environmentfailure, focused reproductionPASS; litter correction9PASS, RMEguard1PASS, requiredsuite3PASS, A0/anti-evasionPASS. Final targetedscience reviewpending. Next deliverable ordinarysink/CLI; Aforecast revised toward4h using reserve, no reset/newallowance. 21.2572 h remain. |
+
+| 2026-12-16T20:29:02Z | 2.9075 | 2.9075 | 17.6467 h outage/restart credit | Previous children unavailable after power outage; replacement sole writer native_recovery_impl | Owner explicitly credits lost time. Carry active work through last saved focused-run completion 02:50:14Z; exclude subsequent outage and restart reconciliation through this row. Phase snapshots9/9 PASS saved; envelope/ordinary sink/CLI incomplete. 21.0925 h remain; no milestone reset. |
+
+| 2026-12-16T20:42:00Z | 3.1236 | 3.1236 | Prior outage credit unchanged; no additional waits deducted | Sole writer and root/QA overlap counted once | Envelope/phase focused9PASS, RMEguard1PASS; independent verification underway. Shared serializer is next active implementation; ordinary CLI still unconnected. 20.8764 h remain; no functional milestone reset. |
+
+| 2026-12-16T21:10:54Z | 3.6053 | 3.6053 | Outage credit unchanged; active review/validation overlap | Fresh writer, correctness and QA work serialized to two active children | Real dry/rain two-day sink audits PASS after narrow ordered-sum checker correction; same-review verification pending. Ordinary CLI not connected, so no functional milestone reset. 20.3947 h remain. |
+
+| 2026-12-16T21:35:45Z | 4.0194 | 4.0194 | Outage credit unchanged | Root/writer/reviews overlap counted once | Four-hour reassessment: ordinarypositive/retry works but admission/transaction gaps prevent A acceptance. Fresh bounded admission writer; Aforecast toward5h usingreserve, no renewed24hallowance. 19.9806 h remain. |
+| 2026-12-16T21:42:17Z | 4.1283 | 4.1283 | Outage credit unchanged | Root and admission writer overlap counted once | Admission implementation ongoing; current additive metadata A0 and anti-evasion PASS; r2 ordinary two-day output independent audit PASS. A remains open. 19.8717 h remain. |
+| 2026-12-16T21:55:25Z | 4.3474 | 4.3474 | Outage credit unchanged | Admission author, correctness and root overlap counted once; QA consumer review starting | r3 external21checks and2day independent balance PASS; current auth11 3PASS. Review defects being corrected; check-only partial author return explicitly not accepted, same writer assigned complete regression/CLI workflow. 19.6526 h remain. |
+| 2026-12-16T22:08:29Z | 4.5652 | 4.5652 | Outage credit unchanged | Fresh finisher, correctness/QA, root and dependency extractor overlap counted once | Admission r5 same-review PASS,15+3focused and21CLI PASS. Forcing-only pair/4dryday independentaudit PASS. Publisher cleanup and consumer custody remain A blockers. 19.4348 h remain. |
+| 2026-12-16T22:25:16Z | 4.8450 | 4.8450 | Outage credit unchanged | Root, publisher writer and reviewers overlap counted once | Daypublisher dualreviewPASS; consumer finalmanifest incomplete after repeated partialreturns. Fresh boundedmanifestfinisher; internalreassessment forecasts Aimplementation/localregression toward6h, securityqualification uncertain. 19.1550 h remain. |
+| 2026-12-16T22:36:24Z | 5.0305 | 5.0305 | Outage credit unchanged | Root/manifest writer/correctness overlap counted once | Atomicfinalmanifest mechanism same-reviewPASS with34+7tests. Publiccause/UTC/classification fixes executing; mutation/day2tests andterminalchecks pending. 18.9695 h remain; latestAforecast6h unchanged. |
+
+| 2026-12-16T22:54:54Z | 5.3386 | 5.3386 | Outage credit unchanged | Root/writer/same-reviewer overlap; snow extraction completed static only | Consumer dual-review PASS; core/output strict lint PASS, output30tests and real serializer1PASS. Runner/workspace lint continues; dependency security remains unresolved. 18.6614 h remain, no acceptance reset. |
+
+| 2026-12-16T22:59:23Z | 5.4133 | 5.4133 | Outage credit unchanged | Root/full regression, bounded science adviser and dependency extraction overlap | Workspace strict lint and40runner tests PASS. Full2870-test suite running; firstFAIL is exact authority expectation missing additive NativeParam binding. Source frozen pending collection; A still unqualified,18.5867h remain. |
+
+| 2026-12-16T23:12:15Z | 5.6278 | 5.6278 | Outage credit unchanged; validation/review overlap charged | Root full collection and sole author bounded test corrections | Full2870run/2869PASS/1stale authority assertionFAIL/39skipped in821.059s; no native/scientific failure. Correct exact expectation and narrow test lint scopes, then focused checks/reviews/docs. 18.3722h remain; no qualification reset. |
+
+| 2026-12-16T23:22:17Z | 5.7950 | 5.7950 | Outage credit unchanged | Sole author, same reviewers and root validation/custody overlap counted once | Bounded consumer corrections dual-reviewPASS;40runner/7authority/3auth11/strictlint/docs1PASS; rebuiltCLI21checks and2dayindependentauditPASS. Currentcargo-deny10FAIL unchanged. Preserve/push functional checkpoint, then B authority-first implementation;18.2050h remain, no A/default qualification reset. |
 
 ## Recovery execution — active 2026-12-15
 
@@ -487,6 +533,1231 @@ A0/A1/A3, ordinary CLI/integration and retained controls, independent conservati
 and same science/QA reviews. The output serializer remains under the shared
 output-crate authority. Supervised/connected delivery, snow, restart and release
 remain their declared later outcomes; no partial PASS is inferred for A–F.
+
+
+### Ordinary implementation continuation
+
+Authority checkpoint `e4418297529203a1ac7443085ef63ce5b4c5830f` is committed and
+pushed; `git ls-remote origin refs/heads/main` confirmed that exact remote HEAD.
+The original author reached its model-context limit after adding only two TOML
+deserialization slots. Those partial edits are preserved, not accepted.
+Its reported baseline `cargo test -p openwepp-runner r0 --no-fail-fast` passed;
+that was an unnecessarily broad libtest fallback, and subsequent test work uses
+nextest. `cargo check -p openwepp-runner` passed with unused-field warnings;
+this is not workflow evidence or an acceptable terminal source state.
+
+Root reassigned sole source authorship to fresh-context `native_a_impl` under
+the same budget and authority. The next bounded assignment is 90 active minutes
+for the actual A vertical path, with internal progress reporting; it grants no
+new shared allowance or milestone reset. The first retained real ordinary CLI
+red is `artifacts/functional-recovery/native-a-expected-red.log`: exit 1,
+`missing field soil` at TOML intake. This is parser reachability evidence, not
+native-owner or scientific acceptance. Reproducible input custody and the full
+native-owner test remain required.
+
+Root's evidence-only `artifacts/functional-recovery/reconstruct.py` independently
+accounts public hourly receipts using signed owner postings and `math.fsum`,
+checks owner/hour and daily balances, phase transfers, edge pairing, WB14
+partitions, uncancelled scales and continuity. It imports no engine code.
+`reconstruct_selfcheck.py` and `reconstruct-selfcheck.log` exercise manufactured
+rain, internal transfer and negative signed energy, and eight corruptions.
+These checks pass as audit-software checks only: no actual native model output
+has yet been evaluated. Independent science review of the checker is pending;
+actual sink reconstruction and implementation review remain required.
+
+
+**First 60-minute internal reassessment.** Last working ordinary job is the
+recorded two-day legacy control; last working native sequence remains the prior
+closed June pair. First failing ordinary operation is required-legacy-input
+TOML decoding, before native JSON admission. The replacement author returned
+without code after identifying already-known private API gaps; this is not a
+scientific blocker. Root narrowed its immediate concrete delivery to the strict
+supplied DTO/admission tests and complete fixture, then the generic transaction,
+runner branch and shared sink. This changes work sizing, not acceptance: no
+intermediate DTO, test, commit or review resets the functional milestone clock.
+A remains the next target; no extra allocation or dollar cost is inferred.
+The existing `openwepp-hillslope-output` is the CLI INV009 transition predecessor;
+use its shared output boundary/tests pending the separate consolidated target,
+without treating consolidation as an unrelated prerequisite to functional A.
+
+
+### Decoder/fixture progress and audit correction
+
+Actual source baseline remains `e44182975`; uncommitted implementation is
+`hillslope/supplied_native.rs`, its module registration, the two runfile fields,
+and `tests/fixtures/native_supplied/two_days.json`. The supplied fixture is
+explicitly modeled/synthetic: run42, two warm soil layers, 48 hourly packets,
+zero rain and changed second-day longwave. No observation or empirical
+qualification is claimed. Root inspected `native-a-two-day-fixture-nextest.log`:
+2 tests passed,331 skipped. This tests decoding and partial validation only.
+The assigned next component is checked canonical seed/inversion and actual
+native Direct frame construction with complete supplied hydraulic conversion.
+
+The earlier author report of two passing validator tests was incorrect:
+`native-a-supplied-validator-nextest.log` had one pass and one malformed-fixture
+failure. Root preserved `native-a-supplied-validator-failed-r1.log`. The malformed
+inline negative fixture was removed; the complete fixture now supports a real
+positive test. Do not reuse the erroneous pass claim. Full negative admission
+coverage, required-nullable syntax, canonical zero-ice proof and typed errors
+remain obligations. Root also rejected provisional blanket-zero rain and
+soil-temperature-only ice inference; these have been removed from the scaffold.
+No unfinished decoder source is accepted or pushed.
+
+Original audit reviews are `reconstruct-science-review-r1.md` and `-r2.md`;
+reviewed source/log versions are retained losslessly as `.r1.gz` and `.r2.gz`.
+Root corrected receipt identities, topology/lineage, plant exclusion, cardinality,
+cross-day replay and arithmetic comparison. R2 then identified true source
+roundoff: separately accumulated vapor diagnostics use the existing1e-6J/m2
+bound, and supplied rain is divided/multiplied/accumulated across accepted
+pieces. The per-proposal64-piece guard is not an hourly cap; factual source
+clarification is `reconstruct-count-source-review.md`.
+
+Principal decision: retain the unchanged public sink and solver. For enhanced
+independent rain-custody evidence, capture actual final hourly `accepted_steps`
+in a versioned evidence-only sidecar bound to source commit, exact sink SHA256,
+run/lane/day/hour/interval. It is outside runtime admission and day commit-marker
+semantics. Missing/mismatched evidence means this audit is unavailable, not a
+physics failure. Use a documented operation-count arithmetic allowance, exact
+zero-rain custody and the existing vapor diagnostic bound, without substituting
+or normalizing raw receipts. Updated checker/selfchecks cover these cases;
+same-reviewer fix verification remains pending. Actual native sinks and sidecars
+remain NOT RUN; manufactured audit probes do not reset the milestone clock.
+
+
+### Power-outage recovery — 2026-12-16T20:29:02Z
+
+Owner requested lost-time credit and continuation. Exact outage onset was not
+recorded. Use the last durable completed check (core-phase-snapshot-focused.log,
+02:50:13Z filesystem completion, rounded to02:50:14Z) as the accounting cutoff,
+and credit the entire interval through this restart reconciliation, including
+restart overhead. This is an explicit owner-authorized interruption credit,
+not a renewal of the24-hour allowance. Resume the active clock at the UTC above.
+Cumulative active effort is2.9075 h; remaining allowance21.0925 h.
+The4-hour no-functional-milestone reassessment remains due after another
+1.0925 active hours. Billing cost is unobserved.
+
+Recovered HEAD e4418297529203a1ac7443085ef63ce5b4c5830f and all inspected
+uncommitted implementation/evidence. Saved canonical phase-snapshot focused run
+passed9 tests; no evidence of completed envelope or ordinary publication.
+All previous child sessions are unavailable; replacement native_recovery_impl
+owns source completion. Preserve prior bounded independent reviews; new or
+changed consequential source still requires complementary independent review.
+A remains incomplete; B–F remain unaccepted; legacy remains default. Continue
+the retained envelope, shared sink and ordinary transaction in that order.
+
+Root prepared `artifacts/functional-recovery/ordinary_cli_check.py` as an
+external CLI probe: complete two-date run, raw-byte manifest hashes, identical
+retry, conflicting-result preservation, and the15 frozen negative recipes.
+Python syntax check PASS; actual CLI probes NOT RUN until the ordinary path
+exists. This probe checks rejection and publication, not exact typed error
+precedence or conservation; those remain separate required evidence. No
+simulation implementation is imported. Root owns this evidence script; it will
+receive independent QA scrutiny with the complete A output.
+
+Replacement QA `native_recovery_qa` initial Static review of the new external
+CLI probe returned HOLD: (1) incomplete exact day-manifest grammar/identity
+checks; (2) missing final run-provenance coverage; (3) success did not establish
+native sink identity or changed-forcing response. Root accepted all three and
+added exact manifest fields/values, final input/output checksum coverage, and
+sink schema/binding/day/request/receipt equality plus continuity and changed
+longwave response. Additional probes cover preexisting orphan results, symlink
+manifests and nonregular result targets, preserving earlier/unrelated bytes.
+Same QA required a sentinel file inside the nonregular target so destructive
+delete/recreate cannot falsely pass; root added it and same-reviewer scoped
+verification PASS. Syntax PASS; same reviewer verified all three fixes with a scoped Static PASS. Exact
+negative error-class precedence remains separate required evidence. Existing
+independent reconstruction selfchecks reran PASS after recovery
+(`reconstruct-recovery-selfcheck.log`); actual new sink audit remains NOT RUN.
+
+Early replacement QA review of the in-flight envelope identified missing
+strict unknown-field rejection and required cross-day receipt-reuse,
+post-seal clone-isolation and canonical phase-value tests. Author is correcting
+those within A. QA withdrew its proposed provenance-authentication blocker
+after checking canonical non-authenticated supplied-input authority: full
+identity/support and bitwise executable operands must agree, source prose is
+retained immutably, and runner snapshot digests establish raw-file custody;
+no new trusted provider is invented. Root separately required preserving the
+previous genuine late-hour rollback test, since mismatching only the typed
+packet now produces a preflight rejection instead of exercising rollback.
+Initial envelope focused failure was observed by root in
+`core-envelope-focused.log`: the shifted-epoch assertion expected
+`supplied_native_v1.binding_anchor` but envelope preflight rejected earlier.
+The author subsequently reused that log path for9/9 PASS; the initial complete
+raw output is not retained there. The observed failure and missing raw-log
+custody remain disclosed, and the author must use distinct retry paths.
+Despite9/9 PASS, component acceptance is HOLD pending genuine late-hour rollback,
+exact canonical phase-value comparisons, cross-day receipt reuse and
+post-success envelope clone-isolation tests. Root rejected a partial final
+return and reissued the same bounded completion task without a budget reset.
+
+Resumed envelope implementation now has focused9/9 PASS
+(`core-envelope-r2-focused.log`) and RME boundary1/1 PASS
+(`core-envelope-rme-guard-r2.log`). The corrected tests pair hour23 NaN with
+the same envelope, retain full rollback, compare every hourly phase view to
+canonical projection, reject globally reused receipt IDs, and verify source
+mutation cannot change the sealed result. First RME compilation failure is
+retained separately (`core-envelope-rme-guard.log`); the overwritten initial
+focused failure remains disclosed above. Replacement QA verified the actual frozen changes and focused logs:
+scoped PASS for strict serde, global receipt custody, immutable retention,
+canonical phase values and rollback evidence. Complementary correctness review
+is assigned to native_recovery_correctness because the previous conversation
+was lost in the outage; unchanged prior core reviews are retained, and this
+replacement checks only changed envelope/phase claims. Writer proceeds to the shared exact V1 sink serializer in the existing output
+crate, with complete signed receipts/edges and independent closure rebuild.
+This is ongoing A implementation, not terminal qualification or a milestone.
+
+Serializer first draft compiled but is explicitly rejected as incomplete:
+it contained placeholder authoritative/residual values and debug-string edges.
+No sink result/evidence was emitted. Root directed removal and completion of
+exact typed V1 DTOs with finite checks and independent raw-receipt sums. The
+alleged missing edge access is largely already available through public
+NativeGroundLiquidTransfer plus immutable debit/credit snapshots and gross
+source/sink topology; use those existing APIs. Add only canonical transport
+post-phase access if needed. Hourly published poststate must include material
+transport, not stop at thermal poststate. Complementary reviewer is informed
+of this expanded read-only API scope; no physics or tolerance change is needed.
+
+Root added five atomic exact-path bindings for output Cargo.toml, lib export
+and native_daily_sink.rs to existing current contracts, retaining CRITICAL
+risk and existing A1 definitions. First admission check correctly failed because
+the native runtime definition did not include the output crate; corrected by
+also referencing existing `hard-invariant-wat5-runtime-v1`, whose executable
+package set already includes output. No definition, planner or policy changed.
+In-progress A0 PASS (`serializer-a0-inprogress-r2.log`); initial failure retained
+in `serializer-a0-inprogress.log`. Source anti-evasion PASS. Replacement QA static review PASS confirms additive exact paths, CRITICAL
+risk and unchanged policy/definitions/old bindings. Required-suite execution
+on these five entries remains NOT RUN: the older3/3 log predates them and is
+not a current rerun. Root corrected that attribution in the review response.
+The current-map required-suite check remains due at final A verification.
+
+### Serializer delivery reassessment — 2026-12-16T20:47:58Z
+
+After repeated partial returns and two nonconforming serializer drafts, root
+froze native_recovery_impl and assigned fresh sole writer native_sink_completion
+with a minimal task packet. No scientific/access blocker exists: the required
+raw receipt/edge APIs are available. Current draft omitted soil W/I, hourly
+scale operands and actual edge labels and must be replaced, not integrated.
+No sink output/evidence or functional milestone is claimed. Rejected draft
+retained as `rejected-serializer-draft.rs.gz`, source SHA256
+`cbe10c5f1a7c1c55b0299f498e09b9637ad63b0f5e80f2163c44a0c14491a821`. Change of approach:
+complete typed V1 serializer in one bounded assignment using exact canonical
+formulas, then real two-day sink audit and ordinary CLI transaction. Shared
+active effort3.2231 h, remaining20.7769 h; no renewed allowance.
+
+Independent correctness native_recovery_correctness HOLD has two accepted
+findings: hourly published state must include transport, with canonical phases
+and nonzero-transfer continuity evidence; generic plant-free join must reject
+PAI, canopy, management and non-neutral categorical violations before proposal.
+Other changed envelope mechanics are accepted in its static scope. Author's
+transport discriminator FAILED (`core-transport-poststate-r3.log`) because the
+dry fixture has no state-changing transport; retain it and use a qualified
+positive-rain or higher-storage synthetic control. The guarded constants were
+added, but exact negatives and same-reviewer fix verification remain due.
+Fresh writer owns both fixes plus complete serializer. Existing QA remains
+available for changed output/evidence review. Legacy remains default, A open.
+
+Fresh typed serializer compiles, but remains unaccepted until actual output
+and review. Correctness early review accepts inspected signs/scales so far and
+raises S1 exact gross-versus-caloric edge custody (amount conversion, canonical
+lineages/caloric fields, matching debit/credit) and S2 explicit sealed-result
+versus envelope run/day/area identity validation. Root accepts both and assigns
+same writer correction and same reviewer verification. Independent Python audit
+of real emitted sinks remains NOT RUN; no compile result substitutes for it.
+
+Real positive-rain serializer files now exist under `serializer-evidence/`.
+Root ran the independent checker and retained exit2 AUDIT UNAVAILABLE in
+`serializer-rain-audit-unavailable.log`: accepted-piece evidence is absent,
+not a demonstrated physics failure. Restore the original dry control as a
+separate run rather than replacing it to satisfy nonzero transport. Writer
+must emit actual committed hourly accepted_steps separately from public sinks.
+The checker requires an exact source commit. Once fixes freeze, root will use
+an alternate Git index to retain a local validation commit/ref and bundle for
+the actual source/input cut, without changing branches or the user's index.
+This is source custody for that explicit evidence requirement, not an A/default
+acceptance claim or permission to push unfinished work. Bind the raw sink bytes
+and actual counts to that source, then perform the independent audit. Main
+publication remains limited to completed reviewed work under existing authority.
+
+Complementary serializer QA HOLD: successful dry/rain rendering alone lacks
+categorical failure evidence for edge topology/lineage/parity, invalid finite
+operands where representable, closure/WB14 failure, deterministic bytes,
+telemetry absence and immutable-state preservation. Root accepted bounded
+helper/invariant tests and prohibited production mutation APIs or fabricating
+invalid typed wrappers. By-construction exclusions require explicit review,
+not tests that cannot occur through the API. Same QA will verify fixes. Static
+schema/custody and no-legacy-callback/no-public-telemetry observations are positive
+but do not qualify the output or replace independent balance reconstruction.
+
+Frozen serializer source/input cut retained locally as validation commit
+`05662a567596704288cbe0e4a7b63e0cafe7f205` under
+`refs/validation/native-sink-recovery-20261216`, with verified
+`serializer-validation-source.bundle` and21-path hash record
+`serializer-validation-source.json`. Main HEAD and the real index are unchanged.
+Dry and positive-rain r2 Nextest controls PASS; raw accepted counts are actual
+sealed inventory counts and bind exact sink hashes/IDs. Root constructed the
+strict positive-rain sidecar against that source commit, not dirty base e441.
+
+First independent real-output audits FAIL, retained in
+`serializer-{rain,dry}-independent-audit.log`. They reach exact aggregate
+comparison: rain vapor-liquid-out differs by1ULP and dry signed longwave by1ULP.
+Root measured Python3.12.14 builtin sum versus explicit ordered binary64 fold;
+the ordered fold equals both Rust reported totals exactly. Existing checker
+uses builtin sum for exact aggregate parity and math.fsum for independent
+physical closure. Proposed correction is limited to explicit ordered fold for
+producer aggregate parity, preserving math.fsum physical reconstruction and
+all thresholds. Both independent reviewers assess this diagnosis before edits;
+no audit PASS or threshold relaxation is claimed. Source writer paused briefly
+for frozen-source capture and this bounded evidence correction.
+
+Both independent reviewers approved the narrow checker algorithm correction:
+Python3.12 builtin sum is not Rust ordered +=, so producer aggregate parity now
+uses explicit ordered binary64 folds, including nested per-hour phase sums.
+All math.fsum physical reconstruction/scales and thresholds remain unchanged.
+New cancellation, nested-order and frozen rain/dry arithmetic regressions PASS
+(`reconstruct-ordered-fold-selfcheck.log`). Corrected checker SHA256
+`3dd459a364cb45d4643237aedf11b83d6b5b16c9178a75c1d3159357f489faa0`;
+selfcheck SHA256
+`7e9165af173db0b6aa03675596c5ae3d1b07158c0b0615872c8884a714df6d3f`.
+These are separate corrected checker identities, not the frozen model commit.
+
+Ran independent four-day audit across separate dry/rain two-day controls:
+`serializer-rain-independent-audit-r2.log` and
+`serializer-dry-independent-audit-r2.log` PASS, including owner/hour/day closure,
+raw receipt and gross-edge custody, and cross-day state continuity. Largest
+absolute whole-day mass residual1.519e-14 kg/m²; liquid1.270e-13 kg/m²;
+ice1.422e-13 kg/m²; energy1.017e-7 J/m². All meet unchanged scoped bounds.
+First aggregate failures remain retained. Both reviewers are verifying the
+implemented checker fix; Rust categorical/helper negatives still pending.
+These genuine serializer outputs do not reset the ordinary functional clock.
+
+Correctness same-review verification PASS for S1/S2 and the narrow checker
+fix, with independent execution of checker selfchecks and all four real sink
+audits. No remaining correctness blocker in that bounded source/edge scope;
+QA-owned categorical/helper evidence still requires verification. Post-snapshot
+writer focused run4/4 PASS (`serializer-negatives-nextest.log`) adds exact
+plant-free categorical rollback checks, deterministic bytes, telemetry absence
+and nonfinite/missing-endpoint helper errors. No frozen evidence was overwritten.
+QA assesses remaining reachable failure-test gaps explicitly.
+
+Next active implementation is the ordinary CLI/library vertical path, assigned
+to the same writer: strict TOML native-key selection, complete wire admission,
+raw input snapshots/rechecks, one installed owner, per-day candidate/result/
+manifest-last transaction, idempotent retry, and final run provenance. All
+native path/identity/nullable/foreign-receipt/error obligations remain binding;
+no legacy callbacks, dummy PASS/WAT or runtime fallback. Root's external CLI
+probe and terminal full regression await the actual ordinary executable.
+
+Ordinary integration reassessment: native_sink_completion returned repeated
+partial observations and an unsafe initial dispatch draft (direct fs::write,
+owner advance before publication, absent manifests, swallowed typed errors).
+Root rejected it without execution; the writer withdrew the module/dispatch.
+No native CLI success was reported or accepted. Root froze that writer and
+assigned native_day_transaction, fresh context, as sole writer for the bounded
+per-day no-clobber publisher plus filesystem failure/retry tests. The next
+assignment connects strict native intake directly before the legacy loader;
+no general legacy-loader type refactor is necessary. This is a change of
+implementation approach, not new scope/budget or a functional milestone.
+Accepted core/serializer source and all four audited sink files remain intact.
+
+QA same-review checker verification PASS reran all four audits and selfchecks.
+Remaining serializer QA is narrowed to private closure, wb14_ingress and
+wb14_floor negative witnesses; malformed edge construction is excluded by the
+sealed immutable API, with static parity validation accepted. No public test
+mutation interface is required. Existing four-test result is focused evidence,
+not warnings-denied lint/full-regression/deny acceptance.
+
+Day publisher initial focused7/7 PASS, with first helper-shadow compile failure
+retained in `native-day-transaction-first-failure.log`. Strict Clippy is blocked
+by18 current-A core diagnostics (`native-day-transaction-clippy-20261216.log`),
+not an inherited/out-of-scope waiver; these remain terminal obligations.
+Independent correctness HOLD: (P1) bind sink schema/version/run/lane/day/date to
+manifest/request before writing; (P2) non-Unix same-file cleanup cannot silently
+no-op—support it or reject the platform before writes; (P3) cleanup failures
+must retain typed primary/cleanup context, including stage cleanup on early
+manifest serialization error. Root accepted all and assigned correction plus
+negative witnesses. Reviewer withdrew an initial mistaken pointer restriction:
+supplied_pointer is the exact TOML path string, not the selector field name.
+No transaction acceptance or ordinary native execution follows from7/7 alone.
+Same writer continues strict native entry before the legacy loader after fixes.
+
+First ordinary native external matrix ran on binary SHA256
+`7bff4004e955f3cf89fdd78136293316eb89c966d72f6923a2e0e98b91dcbf78`:
+actual two-date CLI, exact result/day/final-manifest checks, identical retry,
+conflict/orphan/symlink/nonregular preservation and unknown-root rejection PASS.
+It then FAILS required-nullable canopy omission: exit0 with output where schema
+rejection was required. Retained `ordinary-cli-evidence-r1/result.json` and logs.
+This is concrete native consumer progress, not A qualification; all three
+required-nullable sites and remaining complete admission/typed errors remain due.
+
+The harness deliberately corrupts/removes its positive files for collision
+probes. Root recovered the exact original sink bytes from retained dry serializer
+files only after matching their SHA256 to the CLI manifests that the harness
+had verified against actual original result bytes. Recovery provenance and
+independent two-day audit PASS are in
+`ordinary-cli-evidence-r1/positive-output-recovered/`. The harness now preserves
+positive-output-snapshot before destructive probes. No old output is mislabeled
+as a new run; recovery uses exact byte identity with the observed CLI output.
+
+A separate pristine control on newer binary SHA256
+`5eaddcc0575d95f57c048cf01041a9baaaed0a1c596259e3d9cc502bfe9d9780`
+FAILS newly tightened publisher parsing (`sink JSON grammar`) before output.
+Retained `ordinary-native-control-r1/execution.json`, stderr and missing-file
+check result. That missing-file audit is unavailable evidence, not physical
+closure failure. Author fixes the valid-sink identity probe and full admission;
+root will use a fresh control/evidence directory and rebuilt binary afterward.
+
+### Four-hour functional-delivery reassessment — 2026-12-16T21:35:45Z
+
+Active effort4.0194 h, remaining19.9806 h within the unchanged24-hour
+allowance. The17.6467-hour outage/restart credit remains excluded. No extra
+billing evidence exists. The ordinary valid-input capability is materially
+new: a native two-date CLI job, complete daily/final files and exact retry now
+run; four dry/rain serializer days have independent conservation PASS. However,
+A is not accepted and the functional clock remains conservatively unreset
+because invalid source bindings were still admitted and transaction error
+handling is not yet qualified.
+
+Last working job: ordinary external matrix r2 positive two-date job and retry
+on binary `4a8e98d52998d67b8eb260c8b372b851734f4f1585697595ffa093a2b6ae2a59`.
+First failed operation: foreign initial area accepted and published instead of
+pre-owner Binding rejection (r2/result.json). That specific guard is now added;
+complete provenance, global receipt and witness checks plus closed typed error
+surface remain unresolved. Publisher cleanup/platform findings, three private
+serializer negative witnesses,18 current core Clippy diagnostics, inherited
+dependency gate findings, full regression and terminal review also remain.
+
+Change of approach: freeze the repeatedly partial-return publisher/integration
+writer and assign fresh sole writer native_admission_completion to the bounded
+complete admission surface, using the working ordinary path and exact canonical
+schema. Root will run one consolidated rebuilt external matrix; no one-vector
+per-turn delivery or further scaffolding. Then finish publisher cleanup and
+terminal qualification under same allowance. Revise A forecast from4 toward5
+active hours, spending up to one additional hour of the existing reserve;
+retain the24-hour total and B–F scientific outcomes. This is a forecast, not
+an acceptance promise or budget renewal. Continue authorized work; no owner
+permission is needed for these in-scope corrections.
+
+### Admission qualification progress — 2026-12-16T21:42:17Z
+
+Added exact SC-NATIVEPARAM bindings for the public typed error source and runner
+text-validation dependency. Existing lib export already had that binding; the
+first A0 detected duplication, removed before rerun (retained
+`ordinary-admission-a0-r1.log`). A0 r2 and source anti-evasion PASS on current
+metadata; current auth11 remains NOT RUN. Same QA reviewer is checking the
+additive ordinary/publication metadata; no executable gate definition changed.
+
+The preserved ordinary CLI r2 positive-output-snapshot independently passes
+both daily balances and continuity (`ordinary-cli-evidence-r2/independent-audit.log`).
+This extends output evidence only: its negative foreign-area failure remains
+FAIL and admission fixes are still in progress. No A acceptance or default
+switch follows from these checks.
+
+Same QA reviewer found missing Ground/Plant coverage on the new public
+`errors.rs` surface. Both distinct exact-path bindings added; A0 r3 PASS and
+same-review verification PASS. Reviewer withdrew a dispatch-coverage finding
+after confirming existing parameter/plant entries (adding duplicates would
+fail A0). Current metadata disposition PASS; auth11 remains NOT RUN.
+
+### Complete-preflight review correction — 2026-12-16T21:50Z
+
+Static: same correctness reviewer native_recovery_correctness found blocking
+admission gaps after the first consolidated validator draft. Runner duplicated
+canonical rain calorics and required bit-exact enthalpy instead of the established
+canonical tolerance; a 200 K later-day receipt could pass preflight and fail
+only after day-one publication. Boundary geometry preflight similarly omitted
+reference-height minus displacement greater than momentum roughness. Top-level
+initial plant declaration could differ from day zero and was discarded. Signed
+years were accepted by an incomplete date grammar. Unknown JSON fields collapsed
+to Schema, lane mismatch to Binding, and snapshot changes used a noncontract
+field. Root additionally identified unchecked native parameter vector lengths
+before indexed access. These are current admission defects, not waived negatives.
+
+Decision: continue the same bounded author with the complete correction batch,
+using read-only exposure of the existing canonical caloric/request validators
+where needed, preserving scientific laws/tolerances and all-day-before-owner
+ordering. Require canonical within-tolerance acceptance/outside rejection,
+later-day no-publication, vector cardinality, initial/day-zero binding/date/support and litter-ID continuity and
+closed-error regression tests. Reviewer clarified that whole-object/provenance
+byte equality is not required without canonical authority; independent valid
+provenance must not be over-rejected. No new solver or fallback. Focused draft12/12
+PASS (`ordinary-admission-native-nextest-r3.log`) is insufficient for these
+uncovered defects. Root auth11 dispatch was BLOCKED by the writer's target lock
+(`ordinary-admission-auth11-r1.log`); retry after writer releases it, not an
+execution failure or guard PASS. Same-review fix verification remains required.
+
+The rebuilt r3 ordinary external matrix now passes all21 checks: real two-day
+execution, exact retry, conflict/orphan/symlink/nonregular protection and all15
+frozen malformed-input cases. Binary SHA256
+`4c87f19b162ebb38dbc90fba1b28ef9d1190beb805d1ed4933e598d22f67bd6f`;
+`ordinary-cli-evidence-r3/result.json` retains each argv/status. Root independently
+reconstructed both preserved positive sinks PASS
+(`ordinary-cli-evidence-r3/independent-audit.log`). This is meaningful execution
+progress, but the additional correctness-review gaps above remain acceptance
+blockers; neither the original15-case protocol nor focused12 tests cover them.
+
+Ran current required-suite obligation guards3/3 PASS after the writer released
+the target (`ordinary-admission-auth11-r2.log`, run
+`f6a86948-6bb5-4e0f-986b-842777df0cde`). This closes the updated metadata's
+outstanding auth11 execution; ordinary-admission-auth11-r1 remains the blocked
+pre-dispatch attempt. Publication dead-code warning remains owned, not waived.
+
+Correctness full static pass remains HOLD for its consolidated findings;
+later live source contains canonical request/receipt preflight exposure and
+initial canonical plant qualification, but same-review verification and new
+regressions are still pending. Author's check-only return was not accepted as
+completion; same bounded author continues through regression tests and real
+rebuilt CLI. QA is checking consumer/source-mutation/late-write evidence while
+these corrections finish. Root owns no Cargo session at this checkpoint.
+
+### Ordinary consumer QA findings — 2026-12-16T21:56Z
+
+Static: same QA reviewer native_recovery_qa accepted the complete typed-projection
+ordering before owner creation and the current external negative protocol, but
+identified additional integration blockers. Final-manifest retry validates only
+schema/checksum maps, so forged immutable binary/sidecar/source/argv/path
+provenance can be accepted; compare the immutable provenance and preserve prior
+day files on rejection. Source bytes are rechecked only before each day; add
+post-execution/pre-publication and final-manifest checks plus source-mutation
+witnesses. Two different fixture days are not a forcing-sensitivity control:
+run a second ordinary job varying only day-two forcing, with day-one bytes
+unchanged and day-two declared response changed. Consumer-level injected late
+day-two write failure and successful retry still need direct evidence.
+
+These findings are accepted for the next publisher/consumer correction phase,
+alongside existing P2/P3 cleanup/platform findings, after admission regressions
+finish. They are not deferred outside A and no qualification is asserted.
+Same QA reviewer will verify the fixes and evidence. No new generic reviewer
+wave is required.
+
+Admission author reported13 focused tests and r4 external21checks PASS. Root
+verified the r4 report exists, but source inspection still found the legacy
+error-regression correction absent and requested tolerance/real-entry negatives
+missing. Completion is therefore NOT accepted. Same author must first finish
+legacy3case compatibility, canonical enthalpy tolerance/top-initial provenance,
+and later-day invalid T/geometry no-files tests with durable logs, before the
+queued publisher task. Same correctness reviewer is verifying this bounded
+scope. Author-reported13PASS must be tied to its actual raw log; r3 retained
+focused log records12PASS and is not relabeled.
+
+### Admission finisher reassignment — 2026-12-16T21:58Z
+
+Ran: the newly retained `ordinary-admission-native-nextest-r4.log` now proves
+13/13 PASS (run9ece0864-3ddb-4b18-9950-22d2fb807a7e). Earlier reviewer statements
+about absent13test evidence remain accurate for their inspected snapshot;
+this later log resolves custody, not the missing coverage or source fixes.
+
+The admission author again returned explicitly leaving legacy3case,
+caloric-tolerance and later-day real-entry tests undone. Revoke that writer's
+source ownership and assign fresh minimal-context native_admission_tests_finish
+only the remaining admission fixes/tests (including exact taxonomy/cardinality).
+Preserve already reviewed canonical extraction and working CLI evidence. The
+publisher task remains queued, not silently dropped. Source budget and milestone
+clock unchanged; no extra allowance or qualification from reassignment.
+
+Root prepared `ordinary_forcing_sensitivity.py` before measurement: ordinary
+baseline/variant pair changes only day-two first-hour longwave by+10 W/m²,
+requires day-one sink bytes identical and day-two declared forcing/net-longwave
+response different. Syntax PASS; execution NOT RUN pending bounded QA protocol
+review and freshly rebuilt source. It claims forcing causality only; independent
+closure remains a separate audit.
+
+Evidence limit: r4 release-build log predates later canonical preflight edits;
+its21PASS matrix remains prior-binary evidence, not proof of the corrected live
+source. Fresh finisher must rebuild after final source/tests, record source and
+binary hashes and run fresh r5 matrix. No accepted unchanged-source assumption.
+
+Same QA reviewer verified the forcing-probe correction PASS: it now reads both
+emitted payloads, restores the sole intervention to prove full-object equality,
+and checks each sink request array against its raw source. Protocol frozen at
+SHA256 `05d6e8d0a710909a3902ec8aab5f5fd4dd1828828a60963014d967dd953cc534`; measurement remains NOT RUN until rebuilt candidate is ready.
+
+### Dependency remediation feasibility — 2026-12-16T22:03Z
+
+Static read-only extractor native_dependency_triage inspected manifests, local
+registry manifests/index and retained cargo-deny results; no lock/source changes.
+Pulldown-cmark0.13 (fixed>=0.13.6), pin-project-lite0.2 non-yanked resolution and
+zstd0.13/zstd-safe7/zstd-sys2 compatible fixes can be lock-only updates, subject
+to actual resolution and validation. Root default-feature Parquet dev dependency
+introduces zstd; production outputs already select arrow+snap without defaults.
+Feature/target exposure limits (wikilinks disabled, seekable disabled, wasm32
+allocator finding) do not erase the current failed gate.
+
+Thrift0.17 is constrained by Parquet54's ^0.17 and needs an output-stack dependency
+migration to admit>=0.23. Chrono is mandatory in Arrow/Parquet54; the all-version
+unmaintained advisory has no lock-only fix. Unsafe-libyaml is brought by deprecated
+serde_yaml in assurance, management-schema, landuse-migrate and root tests; needs
+an independently reviewed compatible parser migration. Candidate upstream stack
+availability/API compatibility remains unestablished. No suppression or policy
+waiver adopted. Prioritize completing current functional path while retaining
+these mandatory unresolved security/compatibility obligations and their cost.
+This extraction effort is included in the same shared clock.
+
+### Admission r5 and real forcing pair — 2026-12-16T22:07Z
+
+Ran: fresh finisher completed15 supplied-native tests plus3 actual public-entry
+tests PASS (`native-admission-finish-complete-focused-r5.log`). They cover
+legacy missing/UTF8/TOML compatibility, real lane and taxonomy, every parameter
+vector cardinality, top-initial witness provenance, canonical caloric tolerance
+and later-day T/roughness rejection before native day files. First test-helper
+failure used invalid runfile schema (CLIHILL-E-010); corrected, raw logs retained.
+Two publisher fixed-temp-path collisions exposed by a broad filter remain
+assigned to publisher repair, not erased. Same correctness verification pending.
+
+Freshly rebuilt debug CLI SHA256
+`9e375bb6658721db953f384ded1f02baf58b99e5d47b4a78126d5f241b9a912d`
+passes r5 external21checks; source/build identities retained in
+`native-admission-finish-cli-identities.txt` and build log. Admission/core/runfile
+frozen for review; same writer now owns ONLY publisher P1/P2/P3/test isolation.
+
+Ran frozen forcing protocol on that binary: `ordinary-forcing-evidence-r1/result.json`
+PASS. Day-one sink bytes identical (SHA29fbe883...); only day-two first-hour
+downwelling longwave changed+10 W/m². First-hour net longwave response changes
+from -120724.59843989521 to -89292.01671407651 J/m². Both baseline and changed
+two-day outputs independently reconstruct PASS (respective independent-audit
+logs). This proves ordinary forcing causality and closure for these modeled
+dry controls; not empirical calibration, snow qualification or A closure.
+
+Same correctness reviewer native_recovery_correctness verified frozen r5
+admission PASS, binding the three reported source hashes and actual15+3/21
+execution evidence. All earlier admission findings closed. Canonical extraction
+preserves arithmetic/order/tolerances. Low residual risk: UnknownField uses
+serde error wording, covered by the public-entry vector for the frozen dependency.
+Publisher/final-manifest/source-mutation work explicitly remains HOLD outside
+this bounded admission PASS. Same QA verified forcing-pair execution PASS, closing its causality finding;
+final-manifest provenance, source-mutation and consumer late-write findings
+remain open.
+
+Additional consumer HIGH accepted from same QA reviewer: final-manifest
+create_new followed by direct write/sync can leave a corrupt final file on
+failure, preventing retry; existing fs::read also follows symlinks. Next runfile
+correction must stage+sync in final directory, install create-only, validate
+regular-file retry without following nonregular targets, and clean only artifacts
+owned by that attempt. Required failure-after-days test preserves both committed
+day pairs, leaves no final/stage and retries successfully; symlink-sentinel test
+must preserve its target. This is separate from the current publisher-only work
+and remains required for A, not a new scope waiver or external permission gate.
+
+Publisher draft focused tests10/10 pass serial and default parallel
+(`native-publisher-finish-focused.log`, runs4e6aca46... andeb5b928c...). Root
+integration inspection still finds P3 gaps: final-link metadata inspection errors
+collapse to false, and staging cleanup admits any regular replacement without
+original-file identity. P2 non-Unix guard also leaves an unguarded helper calling
+an absent Unix-only function. Same writer must finish fallible metadata checks,
+identity-safe stage cleanup/replacement witness and consistent platform cfg
+before publisher completion/review. These source findings are not hidden by
+focused test PASS; no non-Unix execution evidence is claimed.
+
+Publisher r2 correctly exposes a real ownership failure:11 tests run,
+10PASS/1FAIL (`native-publisher-finish-complete-r2.log`), replaced staging sentinel
+was removed. Root identified dev/inode identity without a retained open handle
+can be defeated by inode reuse after unlink; require handle-derived identity
+and retain the original handle through cleanup. Preserve failure and sentinel
+assertion. Metadata errors on the write-failure path must not replace the
+primary write error. Same writer continues this bounded correction; no claim
+of atomic cleanup acceptance yet.
+
+Publisher r3 author completion: sourceSHA256
+`1ea8775f4bfe79c2edaddc47c82e099dc1e306d413797e2305f3f23e66c4b4c6`,
+only supplied_native_publication.rs changed. Retained open stage handle fixes
+observed inode reuse; staging identity is handle-derived, cleanup returns typed
+primary/cleanup context, manifest serialization precedes staging, and Unix
+internals are consistently gated. Ran11publisher tests serial and11default
+parallel PASS (`native-publisher-finish-complete-r3.log`); prior r2FAIL retained.
+Both same correctness and complementary QA reviewers now inspect this frozen
+publisher scope. No non-Unix execution claim. No publisher acceptance until
+those reviews close; runfile consumer transaction findings remain next.
+
+Same correctness publisher r3 review PASS closes P1/P2/P3, with limits:
+non-Unix not executed, metadata/write-error branches statically verified,
+and POSIX identity-check/unlink pathname race remains bounded evidence rather
+than hostile-concurrency proof. Tested pre-cleanup replacement/inode reuse is
+closed. QA confirms the mechanism evidence but holds one MEDIUM fixture gap:
+sparseheader with binding:null is not an actual serializer sink. Same writer
+adds a real executor→serializer→publisher test and accurate sparse-header label.
+No production change intended; r3 prefix before cfg(test) mod tests hashes
+`dfdc1db0e3b9b2ed9fb24685b78800dd4a38bfd8fe416dc678b2ed2cddd1fc7f`
+for bounded unchanged-mechanism verification. Same QA will close the test gap.
+
+Publisher r4 real-fixture test PASS:12serial+12parallel in
+`native-publisher-finish-complete-r4.log`; sourceSHA
+`8c783ed1f6a7eed36de1f6ebc42248e4784275839622b772911ff579f057a865`.
+Root verifies prefix before testmodule remains byte-identical dfdc1db..., so
+correctness mechanism review is retained; same QA verified its fixture fix PASS.
+
+QA also confirms public runfile join currently discards publisher Cleanup
+context. Keep the closed SinkCommit category while preserving bounded causes
+in its diagnostic detail/source and mapper tests; no new generic category.
+Same writer now assigned the coherent consumer transaction scope: immutable
+final provenance, atomic finalmanifest/nonregular guards, post-execution and
+final input snapshot checks, actual day-two/finalmanifest failure and retry,
+and public diagnostic preservation. Admission helpers/core frozen. Fresh
+focused tests and rebuilt r6CLI matrix required; no completion by compilation.
+
+Consumer progress remains incomplete: post-execution and pre-final snapshot
+checks added, existing public-entry3tests PASS; this does not close mutation or
+late-write evidence. Root narrowed the next writer return boundary to complete
+final-manifest grammar/provenance/staging/sentinel/failure+retry tests first.
+Public cause-detail and injected input/day-two transaction witnesses follow
+immediately under the same allowance. No partial return is accepted as A.
+
+### Consumer reassessment — 2026-12-16T22:25:16Z
+
+Active4.8450 h, remaining19.1550 h, unchanged24-hour hillslope allowance and
+17.6467-hour outage/restart exclusion. No extra spending or billing figures.
+Last working ordinary job remains r5two-day/retry and forcing-only pair,
+with reviewed admission and now reviewed daypublisher. First remaining operation:
+final run provenance still writes directly to finalpath, so partialwrite blocks
+retry. Author added snapshot checks and strict grammar/immutable comparisons,
+but repeatedly returned without the required stagedinstallation/tests and no
+technical blocker. Existing3admission tests cannot qualify that operation.
+
+Decision: freeze native_admission_tests_finish and assign fresh minimal-context
+native_manifest_finish only atomic finalmanifest + actualfailure/retry/sentinel
+checks; other consumer witnesses remain queued immediately afterward. Preserve
+accepted admission/publisher evidence and all failures. This reassesses two
+unsuccessful completion cycles before the next60-minute boundary; no milestone
+clock reset, no renewed budget. Revise A implementation/localregression forecast
+toward6 active hours (from5), taking another hour of the existing reserve.
+Current planning allocation A6 + B6 + C4 + D4 + E3 + remainingreserve1 =24.
+A scientific/security qualification still requires all applicable checks;
+output/YAML dependency remediation feasibility remains uncertain and can move
+that forecast. A remains open; B–F remain unaccepted, legacy remains default.
+
+### Atomic final-manifest candidate — 2026-12-16T22:31Z
+
+Fresh native_manifest_finish delivered staged/synced/create-only finalmanifest
+and strict immutable-provenance retry, with actual public-entry failure/retry,
+symlink-sentinel and forged/unknown/duplicate/missing-field tests. Ran7runfile
+and34combined supplied-native tests PASS; fmt/diff PASS. Logs
+`native-final-manifest-{focused,focused-rerun,focused-final,supplied-native}.log`.
+First compileE0308 and shared test-sidecar interference failures retained;
+corrected result conversion and isolated per-test binary sidecars. Snapshot
+hashes runfilefa0d7728... and publisher77e0e214... identify this candidate.
+
+Correctness review now examines atomic/provenance mechanisms. Root caught the
+new final-publication mapper using ParseFailure rather than closed SinkCommit;
+writer is fixing public cause preservation while retaining SinkCommit and
+validating stored invoked_utc grammar (a valid different invocation time remains
+allowed). These are not silently accepted. Source-mutation/day-two failure
+consumer witnesses and final rebuiltCLI remain queued; A remains open.
+
+Root exercised the reviewer's residual error-wording risk with a concrete
+wrong-type input: numeric run_binding.run_id replaced by string "unknown field".
+Expected Schema, actual UnknownField on r5debugbinary; retained
+`ordinary-error-precedence-r1/{result.json,stderr,supplied.json,case.run}`.
+The input rejects before publication, but substring matching allows input text
+to alter the closed class. Reopen only this small admission taxonomy edge:
+active error-boundary writer must use an exact known unknown-field prefix or
+structured equivalent, plus paired real-entry wrong-type/actual-extra-key
+regressions. No science, threshold or broad grammar-engine change; prior
+positive admission/physics evidence remains scoped unchanged.
+
+Same correctness reviewer verified frozen atomic finalmanifest/strictimmutable
+retry PASS from actual34/7test evidence and sourcefa0d7728.../77e0e214... .
+No truncation/overwrite/following stable symlink, ownedstage cleanup/cause nesting,
+completeprior-day preservation and successful retry verified. Evidence limits:
+no directory-fsync/crash-persistence claim, no arbitrary metadata/read pathname
+swap proof, no non-Unix execution. Active publicmapper/UTC grammar and later
+source-mutation/day-two witnesses are excluded from this bounded PASS until
+corrected and verified. Shared clock now exceeds5h but remains within24; the
+22:25reassessment and revised6h implementation forecast govern, not a renewed
+allowance or an A acceptance claim.
+
+Publicerror/UTC correction complete:37supplied-native tests PASS in
+`native-final-manifest-public-error-boundary.log`; fmt/diffPASS. Hashes errors
+29f79097..., supplied_native6e51b252..., runfilefefb98b8..., publisher77e0e214...
+bind this cut. First unavailable OffsetDateTime::parse compilefailure retained;
+writer used narrow emitted UTC-Z grammar without new dependencyfeatures.
+Same QA verifies finalmanifest/publicerror scope PASS: immutable provenance,
+strictgrammar, symlink sentinel, stage/installfailure preservation/retry,
+SinkCommitcause+class allclosed. Same correctness checks its earlier excluded
+error/UTC edge fixes; atomicmechanism priorPASS retained. Source-mutation and
+consumerday2latefailure actualwitnesses are the nextboundedwriter task, followed
+by finalrebuilt r6CLI; no premature Aclosure.
+
+Same correctness bounded error/UTC/unknown-field verification PASS from source
+and37test evidence. Exact-source caveat preserved: authorized mutation/day-two
+hooks changed runfile during that read (fefb parentidentity preceded reviewer
+read of d2e9... then9479...). Reviewed bounded production functions remained
+as described; do not claim that reviewer inspected fefb whole-file bytes.
+Errors/supplied-native/publisher hashes matched. Final writer freeze, combined
+rerun and same-review terminal binding must resolve the runfile identity before
+A disposition. This is scoped evidence reuse, not exact-head full qualification.
+
+### Complete consumer candidate and rebuilt r6 — 2026-12-16T22:41Z
+
+Ran40supplied-native tests PASS (`native-consumer-mutation-day2.log`), including
+actual entry input mutations afterday1, afterfinalcandidate/beforepublication,
+and beforefinalmanifest custody, plus late day-two manifest failure. Binding
+orSinkCommit classes verified; committed bytes preserved, no candidate orphan,
+exact raw restoration/clearedfault permits retry matching uninterrupted day sinks.
+Hooks remain cfg(test)-only. Final consumer correctness review now binds frozen
+runfile2801738b.../publisherab5ece4e...; errors29f79097... andsupplied_native6e51b252...
+remainunchanged. Writer next owns only outputhelper tests, leaving these files
+frozen for terminal consumer review.
+
+RebuiltdebugCLI SHA256
+`06a0d4191780b369b1a11be8a554831609a7fac24a967367139cf7a1179ef684`
+passes ordinary-cli-evidence-r6 matrix21checks. Root reran frozen forcingpair
+r2 PASS and both2day independent audits PASS on that binary. Root's exact wrong-
+type "unknown field" CLI reproducer now PASS asSchema in
+`ordinary-error-precedence-r2/result.json`; r1FAIL remains retained. These prove
+currentworkflow correction, not yet full/lint/security qualification or default
+adoption. Source and binary identities plus explicitargv/rawinputs are retained.
+
+Same correctness and QA reviewers close all named consumer findings PASS on
+frozen40test/r6source. Remaining serializer-private guard tests encountered
+real E0432 because output tests lacked direct access to AreaMass/AreaEnergy;
+first and rerun compilefailures retained in native-daily-sink-helper-guards logs.
+Root authorizes minimal path DEV dependency on the existing unit-boundary crate
+in output Cargo.toml and only its matching lock dependencyedge ifneeded, no
+versionupgrade. No mutable sealed-result API or productionmath change. Writer
+finishes private closure/WB14 positive+negative witnesses under same budget.
+
+Serializer helper r3:3focused and30output tests PASS with test-only direct
+unit-boundary dependency. QA verifies unchanged productionmath and meaningful
+balanced/mass/energy/liquid/ingress/floor cases, but retains one MEDIUM missing
+ice-branch witness: the combined liquid+ice mutation fails at liquid first.
+Writer adds an ice-only drift with other operands unchanged, then reruns the
+focused helper tests. This is a private-helper guard witness, not a mutable
+sealed model-result API or independent physical validation replacement.
+
+Core orchestrator warnings-denied cleanup now assigned under explicit unchanged
+science/validation-order constraints: no tolerance/formula/default changes,
+no bitwise replacement of numericzero (negativezero remains valid), no
+saturating/default overflow workaround. Subsequent output/runner/workspace lint,
+full regression and unresolved dependency security gates remain mandatory.
+
+Current metadata A0 and source anti-evasion PASS after consumer/dev-dependency
+changes (`consumer-complete-{a0,antievasion}.log`); terminal source checks will
+still bind the completed cut. Read-only native_snow_boundary_map extracts the
+existing snow-owner/solver/ordinary-input joins for upcoming B while corelint
+runs. This is targeted source/authority discovery only, no new physics, optics
+research, date selectors, B implementation or A-gate waiver; overlap stays in
+the single shared24-hour clock.
+
+### Core/output quality completion and snow join map — 2026-12-16T22:54:54Z
+
+Ran core orchestrator and output warnings-denied Clippy PASS; output30tests,
+3private helper witnesses and1real runner serializer PASS. Ice-only witness
+now independently accepted by QA. Retain first failures in the lint/helper
+logs; literal plant_free filter selected zero tests and was not a pass, corrected
+qualified filter selected3PASS. Core cleanup replaces overflow default with
+checked failure and adds targeted lint annotations; output retains public unit
+field names and ordered audit math with narrow annotations and a tuple alias.
+Output source SHA256 `1d9e7ecef9040f4acadf6030422b615f04314e12e058ad59e027ab83903e140b`.
+Same correctness reviewer verifies these bounded cleanup changes; runner is the
+sole active writer scope for remaining strict workspace diagnostics.
+
+Static: native_snow_boundary_map confirms ordinary snow currently fails in
+03_executor.rs at the snow-free/non-terminal guard before the May-only path.
+Existing resolved solver accepts exact May forcing/ordinal controls; melt.rs
+requires June-specific bindings. These are not general snow qualification.
+The first B join must provide a generic state/forcing snow request and complete
+cover/material receipts to the existing cold/remap/melt/exhaustion/bare owners.
+Removing the guard alone is invalid. SC-SNOWENERGY Stage3 hold and all coupled
+SC-SNOWCOVER/SC-SNOWFREEZE/SC-LANDSURFACEENERGY obligations remain binding.
+No B implementation or scientific acceptance follows from this static map.
+
+Correctness follow-up `/root/native_recovery_correctness`: Static plus retained
+Ran evidence, bounded core/output cleanup PASS, no findings. It verified the
+four current hashes against initial diagnostics and current code; the overflow
+predicate fails closed and cannot change any valid 86,400-second interval.
+No arithmetic order, threshold, schema or custody change. Reviewer did not rerun
+Cargo and could not derive a pre/post diff from Git for new untracked files;
+its evidence is diagnostic-to-edit mapping, frozen hashes and primary logs.
+Runner remains outside this bounded review. QA follow-up is pending.
+
+Root checked current upstream dependency feasibility: Parquet60.2.0 still lists
+mandatory chrono0.4.40 in its [published manifest](https://docs.rs/crate/parquet/60.2.0/source/Cargo.toml).
+The [chrono advisory](https://rustsec.org/advisories/RUSTSEC-2026-0543.html)
+is informational unmaintained status with no patched version. Therefore simply
+upgrading Arrow/Parquet cannot be assumed to clear every current gate. This is
+feasibility evidence, not a policy exception or migration acceptance.
+
+### Frozen workspace qualification — 2026-12-16T22:59:23Z
+
+Ran workspace Clippy warnings-denied PASS, runner supplied_native40PASS,
+workspace fmt and diff-check PASS (`native-workspace-clippy-r2-final.log`).
+Frozen supplied_native hash f53229a635698d763578f905067a6b3a56604e0b0e3f315edaed93a2db583cd3,
+publication26d4e9835ed0e8e138b2b8e0176b04559de15aed4e05c563ccc60f5b0df28859,
+runfile8354360dd522732322254913b3a94943b789bea5cfab25057309580dcc35881c.
+Both same reviewers accept production cleanup semantics. Correctness finds LOW
+module-wide test lint scopes; accepted for correction after frozen run collection.
+QA accepts its bounded scope but does not qualify missing full/docs/security.
+No global qualification follows from these bounded reviews.
+
+Root full regression session63796 runs2870tests/222binaries,39tests/5binaries
+skipped by profile/ignore policy, including28tests/5binaries from the configured
+external fixture exclusions. First failure retained: advisory_linter_authority_contract
+live_impact_map_has_no_planner_admission_rows expects the old exact core-frame
+contract set and rejects the necessary additive SC-NATIVEPARAM binding.
+Repair will retain all old bindings and assert the new obligation explicitly;
+no source/metadata edit while this frozen run continues. Raw runID
+3f154c8f-bf9e-46db-9366-9d8325ff96dc in native-consumer-full-r1.log.
+
+Current A0, anti-evasion, NativeGround/NativeParam/Plant strict exposure and units
+PASS in native-consumer-terminal logs. Typed assurance verify-generation PASS
+against its retained15763d7base. Added-source placeholder scan r2 PASS; r1 used
+an overrestrictive word boundary after macro punctuation, so r2 corrects the
+scanner, retaining r1. Full suite supplies current A1/A3/consumer obligations;
+its selected filter excludes historical external population harnesses and does
+not substitute for later release selection. Doctests/security remain open.
+
+A read-only science adviser now resolves the named B generic snow-owner and
+optical-support join; a separate extractor bounds dependency migration options.
+Neither may edit the frozen source or count as independent acceptance reviewer
+of a proposed design. All overlapping effort counts once in the shared ledger.
+
+### B direction and feasibility reassessment — 2026-12-16
+
+Static adviser `/root/native_b_science_direction` identifies no generic Rust
+spectral evaluator: the current resolved tables already contain forcing-weighted
+powers. The principal adopts a generic physical-state owner and forcing-bound
+response preparation as the next implementation direction. Reuse the canonical
+SNICAR solar transfer and reciprocal thermal slab response from NativeGround
+revisions22–24 and retained raw spectral factors. Do not reinterpret May tables
+as general inputs, extrapolate between the1–3 and4–11kg/m² covered support ranges,
+or preserve trajectory-specific signs as universal validity guards.
+
+The first B increment targets a full ordinary cold-snow day with accumulation,
+persistent cover, signed frost/sublimation and real covered hydraulic transfers.
+It retains the existing cold integrator and candidate/pending-hour transaction.
+Physical phase crossing may fail atomically during this increment, but full B
+still requires remapping, melt, refreeze, drainage, disappearance and bare return.
+No partial increment closes B. The source-supported May discrete right-endpoint
+deposit prescription must be explicit in supplied input; hourly snowfall rates
+cannot silently become instantaneous packets. Parameter provenance and source
+integrity remain required and may not select a physical branch.
+
+Before code, amend only the applicable ordinary native domains in NativeGround,
+NativeParam, PrecipCaloric and dependent SnowEnergy/Freeze/LandSurface authorities,
+with contract-derived tests and two independent reviews. Keep historical diagnostic
+controls as regression evidence and do not promote entire held/draft contracts.
+The independent protocol uses raw spectral response/direct transport and a separate
+time-domain integration, retaining1e-9kg/m² and1e-6J/m² limits on their specified
+supports. Independent first zero, unequal caloric laws, small-positive/zero state,
+nonzero unallocated heat at zero liquid, area changes and post-melt rollback remain
+mandatory before full B acceptance.
+
+Adviser estimates2–4active hours for the first ordinary cold-snow join and8–12h
+for all B, not a measured cost or renewed allowance. A is approaching6h and C–E
+retain11h planning demand, so24h hillslope completion is currently unestablished.
+Prioritize functional delivery, reassess at the first actual snowy day and retain
+the24h hard assessment. Security migration remains an open current requirement;
+no failed gate has been deferred or waived. Source stays frozen while full
+regression runs; the implementation author is preparing the next bounded patch
+read-only. Adviser is excluded from independent acceptance of its design.
+
+### Frozen first B cold-day input prescription — 2026-12-16T23:09:39Z
+
+Principal adopts the science adviser's concrete input candidate before measurement:
+preserve the admitted May initial column and hours1–5, including its first
+right-endpoint dry deposit. For hours6–24 explicitly hold hour-six atmosphere:
+Ta271.8K, specific humidity0.0027769600010000006, wind(4.41,-0.27)m/s,
+pressure81973.203125Pa, LW213.7W/m², zero SW and rain. Prescribe one dry-snow
+point event at each hourly endpoint6–24 with mass0.0007199999999999999kg/m²,
+density100kg/m³ and grain radius100μm. Generate new sealed external caloric
+receipts with unique source/support/receipt identities through the canonical
+producer. The equal-input source witness is donor269.83492690887067K and
+enthalpy-5.0267116295411896J/m²; never reuse an old sealed receipt.
+
+Held atmosphere, phase and point timing are ASSUMED_FOR_EXECUTION, not observed
+May conditions. ADR0042 and prescribed-phase caloric authority permit explicit
+boundary controls without unavailable phase observations, subject to the ordinary
+receiver authority amendment. This is an input-admissible candidate, not proof
+of24h cold-domain persistence. Preserve the first trajectory failure, all
+physical guards, continuous stores and exact clock/history updates. No reset,
+phase projection, truncated day or threshold relaxation may make it pass.
+
+The actual24-hour May meteorology remains the separate full-B transition case.
+Its precipitation phase/timing may be explicitly modeled and labeled, but cannot
+be inferred silently from rates. Full B retains source-supported disappearance,
+refreeze and actual covered hydraulics; the synthetic cold control substitutes
+for none of these. Author's first draft erroneously retained a one-sided contact
+restriction and omitted support-gap negative tests; root rejected both before
+implementation. Bilateral signed exchange and typed3–4kg/m² rejection are required
+until that support is extended by the same canonical response calculation.
+The sink must retain actual snow, cover, point, gross vapor and hydraulic operands.
+
+### Full regression collected and bounded test correction — 2026-12-16T23:12:15Z
+
+Ran native-consumer-full-r1.log:2870tests run,2869PASS, oneFAIL,39skipped,
+821.059s; command session63796 collected exit100. Only failing test is the exact
+shared authority-map expectation described above. All selected native/scientific,
+consumer, chronology, conservation, serialization and assurance tests passed.
+This is a failed full run, not an overall PASS. Freeze is released only now.
+
+Author corrects the stale expected set by adding required NativeParam to core
+frames/executor and NativeGround to runner entry as the actual obligations demand,
+retaining exact equality and all prior authorities. It also narrows test lint
+allowances and fixes import/semicolon style. These bounded test-only changes
+neither delete/filter tests nor change production or authority policy; focused
+advisory/auth11/runner tests, anti-evasion, warnings-denied workspace lint and fmt
+will verify the fixes. Same reviewers verify affected claims. Production-source
+regression evidence is reusable because these corrections change tests only;
+exact-clean-commit campaign/release full correctness remains required later.
+Doctests and dependency security remain open, so A is not closed.
+
+Recovery publication preparation retains the scoped functional-recovery raw
+logs verbatim. Fifteen logs contain original trailing whitespace; a narrowly
+scoped `.gitattributes` log rule preserves those bytes rather than rewriting
+failed scientific/tool evidence. No production source or acceptance scan is
+exempted. Same reviewers are preserving their original responses and fix
+verification in assigned raw evidence artifacts before authorized commit/push.
+Remote main was read-only verified still at e4418297529203a1ac7443085ef63ce5b4c5830f;
+no branch change or unrelated staging is authorized.
+
+Test correction r1: runner40, advisory7, auth11 3 and source anti-evasion PASS,
+but initial and workspace Clippy retain10 runner test diagnostics plus the
+expanded authority test length. Two-check internal reassessment keeps the same
+bounded writer: directly fix import/semicolons, scope exact-float/long-case
+annotations to affected tests, and reuse the identical four-contract array in
+the authority test. No production or acceptance change; no budget renewal.
+Final verification remains pending and all r1 failures are retained.
+
+### Reviewed ordinary-input implementation checkpoint — 2026-12-16T23:20Z
+
+Both same reviewers verify the test-only corrections PASS, with no remaining
+bounded finding. Their original retained responses and explicitly labeled
+historical reconstructions are in
+[native-recovery-correctness-responses.md](artifacts/functional-recovery/native-recovery-correctness-responses.md)
+and [native-recovery-qa-responses.md](artifacts/functional-recovery/native-recovery-qa-responses.md).
+Current supplied_native e2cc64547aa4c302ab5c5300703aba453d6f0d8fe9c6e1c8dd84bd379c630bf7;
+advisory test dae8188462a3b7d6a77eeeaeeb74de3ec4dbb324ad1afa6b87369e2424d10b02.
+Ran r2 runner40/authority7/auth11 3, anti-evasion, strict workspace lint, fmt and
+root diff-check PASS. Current A0 r2 PASS. Workspace doctests exit0, one test PASS
+across20 targets; zero-test targets are not represented as test coverage.
+Full regression remains honestly2869/2870 with the stale assertion corrected by
+the focused7/7 rerun, not a claimed second full run.
+
+Final rebuilt CLI SHA256
+`92103e2d8a7367c076de46d5ebe5591a4b62a65bba47457f79f1211f7a394238`
+passes ordinary-cli-evidence-r7 matrix21checks and both positive-snapshot days
+pass the frozen independent balance checker. The prior raw forcing-only pair and
+rain audits remain applicable: lint cleanup changed no physical calculation,
+forcing path or acceptance threshold. Raw failures and r1–r7 evidence are retained.
+The source checkpoint is functional implementation, not full A/default adoption.
+
+Ran current exact-lock cargo-deny again: exit1, the same10 advisory/yank errors;
+bans/licenses/sources pass (`native-consumer-terminal-cargo-deny.log`). No new
+ignore or policy waiver. This remains a current unresolved qualification gate.
+The targeted upstream dependency feasibility and functional B work continue under
+the same budget; neither branch closes A or grants an extra allowance.
+
+Reproduce the ordinary supported plant-free two-day job from this checkout:
+
+```bash
+tools/dev/develop bash -eu -c '
+  tools/dev/heavy cargo build --locked -p openwepp-runner --bin openwepp-cli-hill
+  native_case=$(mktemp -d)
+  cp tests/fixtures/native_supplied/two_days.json "$native_case/supplied.json"
+  cp docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r7/two_dates/case.run "$native_case/case.run"
+  "$CARGO_TARGET_DIR/debug/openwepp-cli-hill" --run-dir "$native_case" --run-file case.run --output-dir "$native_case/output" --policy compat
+  printf "%s\n" "$native_case"
+'
+```
+
+Daily JSON and day manifests are under `native/42/lane-000/day-{1,2}*` in the
+printed case directory. Each sink retains initial/final layer stores, hourly
+requests/receipts and gross balances; mass is kg/m² and energy J/m². This job has
+no vegetation exchange or snow and provides no watershed PASS. It is not the
+complete hillslope deliverable defined by A–E. Final provenance is in the output
+directory. Use the frozen reconstruct.py with both day JSON paths for readback.
+
+Terminal staged reconciliation: owned scope is typed supplied-native
+core/envelope, strict runner admission and ordinary dispatch, day/final manifest
+publication, native scientific sink, fixture/protocol/evidence, additive authority
+impact bindings and their exact test expectations, typed assurance refresh and
+needed manifest/lock edges. Only external version change is serde_json1.0.150→
+1.0.157; unicode-normalization/tinyvec are new NFC validation dependencies.
+No legacy intake change, solver/phase/tolerance/default change, gate weakening,
+C3 expansion, or unrelated source was included. Raw evidence files are retained
+with the reviewed implementation. Staged credential-pattern scan found no matches.
+The first staged whitespace check found two Markdown metadata hard-break spaces
+in the correctness review artifact; its owner removed only those header spaces,
+preserving actual response text. Publication remains a checkpoint with the
+current dependency gate explicitly open, not an adoption or release assertion.
+
+### Native transaction and independent review checkpoint
+
+Bounded core mechanism disposition: independent QA R3 and same correctness
+reviewer's final litter-fix verification PASS. Runner9/9, paired RME boundary1/1,
+and required-suite guards3/3 PASS on the corrected guard. No bounded core
+findings remain. This is not ordinary A closure; full source qualification
+remains at the completed A vertical path. The JSON patch removed all three
+serde_json advisories; `core-serde-cargo-deny.log` retains10 inherited errors
+while licenses/sources/bans PASS. No suppression was added.
+
+Publication implementation is decomposed into actual code increments: immutable
+receipt snapshot/access, lossless typed V15 envelope, shared serializer with
+independent reconstruction, then ordinary runfile/day transaction and complete
+admission. The whole coordinated path must execute before A acceptance; no
+reduced output or parser-only route is published as a result.
+
+**Delivery reassessment at2.7428 h.** Last ordinary working job remains the
+legacy control; the generic native helper now carries two dates with independent
+core review, but first ordinary-native failure is still legacy-required TOML
+intake. The3-hour A allocation is a forecast, not a renewed allowance. Revise
+A forecast toward4 hours within the existing reserve and24-hour total; prioritize
+the next45-minute functional vertical path (typed retained envelope, shared
+receipt sink, ordinary job branch) over additional standalone helper polish.
+Maintain the4-hour no-functional-milestone reassessment if necessary. No clock
+reset occurs on the helper tests, full regression, source freeze or review.
+
+Ran: the frozen full workspace candidate completed2836 tests:2835 PASS,
+one Unix-socket path-length failure,39 skipped,801.759s. Exact failed test
+then PASS under the isolated short TMPDIR (4.674s); all14 frozen source/config
+hashes were unchanged. This is retained full-run plus focused environmental
+reproduction evidence, not a claim of an all-green exact terminal full run.
+All81 earlier stale-assurance failures are gone from this candidate.
+
+QA same-reviewer R3 accepts the bounded core. Science review verifies all
+prior findings and holds solely on initial-to-daily litter source-ID triple
+continuity; the author now fixes that guard and rollback test. The remaining
+ordinary sink/intake work is part of ongoing critical A implementation; a
+fresh full suite under the short TMPDIR is required at its terminal freeze.
+No intermediate helper/component closure, milestone reset or default adoption
+is claimed while this acceptance remains open.
+
+Root added nine precise atomic current-contract path bindings to existing
+admission metadata, preserving CRITICAL risk, all previous entries, current
+A3 requirements and existing executable A1 definitions. A0 now PASS
+(`core-a0-bindings-r2.log`); no gate/planner executable or definition changed.
+Source anti-evasion and required-suite guards remain applicable to this map
+change. Prepared15 ordinary negative-input recipes in
+`ordinary-admission-vector-protocol.json`; they are NOT RUN and do not replace
+canonical schema authority or complete admission tests.
+
+A0 admission run (`core-terminal-a0.log`) correctly failed on the newly
+changed orchestrator Cargo.toml lacking a current SC path binding. After the
+active full-run freeze, add precise atomic bindings for the new supplied-input
+module, plant proof module and manifest to their existing current contracts
+and existing executable A1 definitions. Preserve CRITICAL risk and applicable
+A3 suites, run admission again plus source anti-evasion/required-suite guards.
+This maintains existing admission metadata; no TESTGATE/gate-planner dispatch
+or new prospective authority mechanism is authorized.
+
+Current full regression exposed a separate environment failure in
+`assurance_v2_source_contract::paths_symlinks_and_special_entries_fail_closed`: UnixListener
+cannot bind `special.sock` because the long checkout-specific Nix TMPDIR plus
+test suffix exceeds SUN_LEN. The test remains unchanged. Preserve the original
+full log; use the short isolated root recorded in `short-test-scratch.json` via
+`tools/dev/develop tools/dev/heavy env TMPDIR=... cargo nextest ...`, then
+reproduce the exact test and subsequent full suite. This is execution setup,
+not a waiver of the special-file rejection guard.
+
+Core completion candidate frozen: `core-finish-source-freeze.sha256`. Root
+inspected runner9/9 and orchestrator1/1 focused reruns; terminal final logs
+retain the same scoped checks plus repository formatting and diff checks.
+The author corrected two compile-time test owner literals and the late-hour
+test's overconstrained error category; original failing logs remain. All
+previously requested core negative matrices and local formatting are now
+implemented, pending independent verification. Twelve runner dead-code warnings
+remain because the ordinary branch is not yet wired; no terminal lint waiver.
+
+Dependency correction intent: update only locked serde_json from1.0.150 to
+1.0.157, the patched version identified by the actual advisory check, before
+ordinary JSON intake qualification. This is a bounded security repair to the
+affected parser; it changes no model equations or defaults. Preserve the first
+deny failure and compare lock changes, then run the full workspace correctness
+regression on the frozen corrected source/assurance metadata. Other inherited
+dependency findings remain unresolved and are not waived by this patch.
+
+Completion reassignment: `native_packet` repeatedly returned partial checkpoints
+without the requested negative/error matrix and exact RME-identity guard test.
+Its source is preserved and writer role frozen. Fresh `native_core_finish`
+owns only completion of those concrete findings and focused verification. The
+correctness reviewer verified private initial anchoring, per-day continuity,
+full result proof custody, prior Ws and RME checkpoint/audit guards; all five
+May controls reject supplied anchors through their existing full-frame check.
+Remaining new-code zero predicates must use exact numeric zero, preserving
+valid signed zero without normalization; canonical authority does not require
+positive-zero bits. Actual full-scope tests remain required, no review waiver
+or functional milestone is inferred from seven passing helper tests.
+
+Dependency obligation: adding existing `time` and new `unicode-normalization`
+triggered `cargo deny check`. Actual `native-a-cargo-deny.log` exits1: licenses,
+sources and bans PASS; advisories FAIL with13 errors. Static comparison in
+`native-a-cargo-deny-baseline-comparison.json` confirms every affected crate/version
+was already in e441 Cargo.lock; this is not a baseline execution or a waiver.
+The new normalization dependency was not flagged. Inherited serde_json1.0.150
+is directly relevant to the new JSON intake and requires the indicated patched
+version before its closure. Compatible fixes and remaining transitive
+chrono/thrift/unsafe-libyaml/zstd/pulldown-cmark/yanked dependency obligations
+remain unresolved qualification work. Do not mark the dependency gate green or
+add suppressions merely to pass it. Complete current owner-binding correction
+first, then reconcile dependency changes before terminal qualification.
+
+**Internal correction reassessment.** The second kernel review cut remains
+HOLD despite six focused passing tests. Last ordinary working job is the legacy
+control; supplied ordinary intake still fails before native execution. Root
+accepts actual-prior-Ws, incomplete qualified litter/demand proof, real nonunit
+area and actual packet LAI coverage findings. The source-backed hour-23 rollback
+check is valid. Actual repository format check failed; this must be corrected.
+Continue the same author with one consolidated correction, then review, full
+regression and shared sink/ordinary branch. No additional physics or tolerance
+change is needed; no functional clock reset or fresh budget is granted.
+
+Independent review continuity: the original correctness reviewer
+`a_science_review` is no longer in the live roster; two follow-up dispatches
+aborted before delivery. Root assigned `native_science_verify` a replacement
+full check of the retained original findings and fixes. This is explicitly a
+replacement, not claimed same-conversation verification. The original QA reviewer
+`native_qa` remains available and verifies its own scope.
+
+Ran: the generic native transaction now carries the canonical owner across two
+supplied days and retains the full signed hourly inventory. Five focused tests
+pass (`native-a-qualified-plant-nextest.log`); this is a helper workflow, not an
+ordinary CLI or milestone A acceptance. Initial fixture errors (competing legacy
+ingress and incorrect residual-water gauge) were corrected. The former RME
+summary was unsuitable for signed native energy; the generic path now retains
+full inventory. Earlier failure excerpts are in `native-a-runtime-first-failures.log`;
+its overwritten full raw log cannot be reconstructed.
+
+Static: independent science review `native-a-kernel-science-r1.md` holds the
+kernel increment for full plant-free enforcement, area/public lane identity,
+checked chronology/typed guards and meaningful rollback/forcing tests. Root
+accepts every finding. The first correction requires an opaque qualified full
+plant declaration in the core API, built losslessly from actual supplied input;
+preproposal and precommit predicates enforce plant-free ownership. Remaining
+corrections and original-reviewer verification are required before acceptance.
+The QA mechanism review found local formatting and terminal coverage obligations;
+its start time was unmeasured, not the originally inferred01:25Z.
+
+Ran: immediate full workspace nextest (`native-a-kernel-full.log`) returned
+2750 passed,81 failed,39 skipped. The failures are stale SC-PLANT assurance
+identity and downstream currentness checks, exposed by the adopted authority
+checkpoint. That checkpoint missed this generated identity update. Root used
+`amend adopt-report-source` with generation precondition; the retained typed
+receipt updates identity and canopy review locks. `validate --all` and generation
+verification against retained genesis15763d7f6 PASS. The first verification used
+an invalid implementation base and is retained as a failed invocation. Initial
+external rendering failed because staging lacked documented narrative targets;
+preparing those targets allowed `build --all` and `check --all` to pass. This is metadata repair,
+not a correctness waiver; full regression must pass on corrected source.
+
+The evidence-only reconstruction tool now has science and QA scoped acceptance
+(`reconstruct-science-review-r3.md`, `reconstruct-qa-review.md`). Manufactured
+selfchecks pass including bound count-sidecar corruption/unavailable cases.
+Prepared, NOT RUN: `positive-rain-input.json` and its preparation metadata
+freeze a modeled3.6 kg/m2 liquid receipt at day0/hour6,280 K, with the existing
+`M*(333600+4218*(T-273.15))` caloric law. Raw request rain remains zero.
+This is planned positive-rain custody evidence, not an empirical claim or an
+accepted job; exact base/input hashes are retained before measurement.
+
+No actual published native sink has yet been reconstructed; output wiring,
+strict complete admission, ordinary execution and A–F remain outstanding.
+
+The complete supplied two-day fixture was also passed to the retained ordinary
+CLI binary; it rejects at TOML `missing field soil`, before native admission
+(`native-a-complete-cli-red.json` records invocation, raw byte hashes and
+explicit baseline-binary scope). This replaces neither the focused core tests
+nor the required post-wiring ordinary result. QA preparation confirms the
+current DTO validator is incomplete: full nested finite/domain, nonempty printable ASCII identifiers,
+required/nullable syntax, provenance and all binding/time/receipt identity
+predicates remain before ordinary owner installation. No permissive parser
+checkpoint is accepted.
 
 ## Principal direction for default adoption
 

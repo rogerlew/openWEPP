@@ -1,0 +1,119 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1902:9
+     |
+1902 |         assert_eq!(input.days[1].requests[0].forcing.lw_down_w_m2, 310.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2077:9
+     |
+2077 | /         assert_ne!(
+2078 | |             first_native.requests[0].forcing.lw_down_w_m2,
+2079 | |             second_native.requests[0].forcing.lw_down_w_m2
+2080 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2085:9
+     |
+2085 |         assert_eq!(first_native.root_demand.root_depth_m.as_meters(), 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2086:9
+     |
+2086 |         assert_eq!(first_native.root_demand.lai.as_f64(), 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2253:17
+     |
+2253 |                 d.litter.material_source_id.clear()
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `d.litter.material_source_id.clear();`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+     = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+
+error: this function has too many lines (531/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2316:5
+     |
+2316 |     fn executes_two_supplied_packets_through_the_native_owner() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2654:9
+     |
+2654 |         assert_eq!(frame.lanes[0].area_m2, input.run_binding.area_m2);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2809:13
+     |
+2809 |             use sha2::Digest;
+     |             ^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2844:9
+     |
+2844 | /         assert_ne!(
+2845 | |             second.inventory().final_enthalpy_j_m2(),
+2846 | |             changed.inventory().final_enthalpy_j_m2()
+2847 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2907:21
+     |
+2907 | /                     input.days[0].requests[0].boundary.canopy_provider_id =
+2908 | |                         Some("foreign-canopy".into())
+     | |_____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+help: add a `;` here
+     |
+2907 |                     input.days[0].requests[0].boundary.canopy_provider_id =
+2908 ~                         Some("foreign-canopy".into());
+     |
+
+    Checking openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+error: this function has too many lines (106/100)
+   --> tests/integration/advisory_linter_authority_contract.rs:149:1
+    |
+149 | fn live_impact_map_has_no_planner_admission_rows() {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: could not compile `openwepp` (test "advisory_linter_authority_contract") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 10 previous errors

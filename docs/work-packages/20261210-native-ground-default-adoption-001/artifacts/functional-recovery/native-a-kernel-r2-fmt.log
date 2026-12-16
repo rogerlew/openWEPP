@@ -1,0 +1,168 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:112:
+     DirectLiquidInputShadowProjection, DirectLiquidInputSpanReport, DirectLiquidInputState,
+     DirectMayArrival, DirectMayDaylight, DirectMayHour, DirectMayNight, DirectMayNoon,
+     DirectMaySix, DirectMaySunrise, DirectMayTransport, DirectNativeDailyAudit,
+-    DirectNativeDailyAuditExecution, DirectNativeGroundBinding, DirectNativeGroundDayIdentity,
+-    DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
+-    DirectNativeGroundInitialColumn, DirectNativeGroundRootDemandWitness,
+-    DirectNativeGroundWb14Witness, DirectNativeInitialBiologyReceipt, DirectNativeDailyInventory, DirectSuppliedNativeDailyResult,
+-    DirectNativeMidnightCheckpoint, DirectNoIrsCapProof, DirectNoIrsDiscoveryMode,
+-    DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
+-    DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
++    DirectNativeDailyAuditExecution, DirectNativeDailyInventory, DirectNativeGroundBinding,
++    DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
++    DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
++    DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness,
++    DirectNativeInitialBiologyReceipt, DirectNativeMidnightCheckpoint, DirectNoIrsCapProof,
++    DirectNoIrsDiscoveryMode, DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit,
++    DirectNoIrsRunScope, DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
+     DirectNormalizationShadowProjection, DirectNormalizationSpanReport, DirectNormalizationState,
+     DirectPeakRunoffDownstreamOperands, DirectPeakRunoffShadowProjection,
+     DirectPeakRunoffSpanReport, DirectPeakRunoffState, DirectPercolationDownstreamOperands,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator/src/lib.rs:160:
+     DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
+     DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
+     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
+-    DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent, DirectTransferBuffers,
+-    DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
+-    DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
+-    DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
+-    NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
+-    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
++    DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent,
++    DirectSuppliedNativeDailyResult, DirectTransferBuffers, DirectWaterBalanceCadence,
++    DirectWaterLedgerState, DirectWaterState, DirectWave1ContinuityInputs,
++    DirectWave1ContinuityState, DirectWave1SlopeSegment, DirectWb14HyetographInterval,
++    DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S, NativePmetError,
++    Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime, capture_strict_v1_pmet,
++    compute_direct_canopy_interception, compute_direct_wave1_continuity,
+     compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
+     cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
+     direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/mod.rs:1:
+ mod direct_seed_projections;
+ mod intake_lane_setup;
+-mod supplied_native;
+ mod output_transaction;
+ mod rme_plant_free;
+ pub(crate) mod rme_runfile;
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/mod.rs:7:
++mod supplied_native;
+ pub use rme_plant_free::{
+     RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePairJob, RmePairMidnight,
+     RmePlantFreeError, RmePlantFreeJob, RmePlantFreeRestoredCheckpoint,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:4:
+ //! transaction converts this DTO to its typed native/WB14/PMET operands.
+ 
+ use openwepp_hillslope_orchestrator::{
+-    project_native_ground_mass_temperature_seed, project_native_ground_soil_phases,
+     DirectLaneConstructorInputs, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
+     DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
+     DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness, DirectPercolationInputs,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:13:
+     DirectSubsurfaceLayerState, DirectWaterBalanceCadence, NativeGroundBoundary, NativeGroundError,
+     NativeGroundForcing, NativeGroundHourlyRainReceipt, NativeGroundInterval,
+     NativeGroundMassTemperatureSeed, NativeGroundParameters, NativeGroundRunRequest,
++    project_native_ground_mass_temperature_seed, project_native_ground_soil_phases,
+ };
+ use openwepp_unit_boundary::{
+     AreaEnergy, AreaMass, ElapsedTimeSeconds, FiniteDimensionless, LinearRateMetersPerSecond,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:152:
+                 _ => {
+                     return Err(SuppliedNativeConversionError::Invalid(
+                         "supplied_native_v1.percolation.cadence",
+-                    ))
++                    ));
+                 }
+             },
+             soil_water_initial_m: percolation.soil_water_initial_m,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1213:
+             .forcing
+             .lw_down_w_m2 = f64::NAN;
+         let late_before = frame.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut frame, &late_packet, &proofs[0])
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(&mut frame, &late_packet, &proofs[0])
++                .is_err()
++        );
+         assert_eq!(frame, late_before);
+         let mut nonzero_root = packets[0].clone();
+         nonzero_root
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1224:
+             .expect("packet")
+             .root_demand
+             .root_depth_m = openwepp_unit_boundary::WaterDepthMeters::try_new(0.1).expect("depth");
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut frame, &nonzero_root, &proofs[0])
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(&mut frame, &nonzero_root, &proofs[0])
++                .is_err()
++        );
+         let mut partial = initial_frame(&input).expect("partial frame");
+         let request = packets[0]
+             .native_ground_day_input
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1242:
+             .consume(&request)
+             .expect("one consumed hour");
+         let partial_before = partial.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut partial, &packets[0], &proofs[0])
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(&mut partial, &packets[0], &proofs[0])
++                .is_err()
++        );
+         assert_eq!(partial, partial_before);
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut no_owner, &packets[0], &proofs[0])
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(&mut no_owner, &packets[0], &proofs[0])
++                .is_err()
++        );
+         let first = executor
+             .run_supplied_native_daily_packet(&mut frame, &packets[0], &proofs[0])
+             .expect("first native packet");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1255:
+         let replay_before = frame.clone();
+-        assert!(executor
+-            .run_supplied_native_daily_packet(&mut frame, &packets[0], &proofs[0])
+-            .is_err());
++        assert!(
++            executor
++                .run_supplied_native_daily_packet(&mut frame, &packets[0], &proofs[0])
++                .is_err()
++        );
+         assert_eq!(frame, replay_before);
+         assert_eq!(
+             frame.lanes[0]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1306:
+                 .last_end_time_s(),
+             Some(172_800.0)
+         );
+-        assert!(second
+-            .inventory()
+-            .accepted_piece_counts()
+-            .iter()
+-            .all(|count| *count > 0));
++        assert!(
++            second
++                .inventory()
++                .accepted_piece_counts()
++                .iter()
++                .all(|count| *count > 0)
++        );
+         let mut changed_frame = initial_frame(&input).expect("changed frame");
+         let _ = executor
+             .run_supplied_native_daily_packet(&mut changed_frame, &packets[0], &proofs[0])

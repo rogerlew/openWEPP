@@ -1,0 +1,9 @@
+validation: PASS
+public_reports: 0
+v2_reports_total: 3
+v2_reports_selected: 3
+source_root_sha256: dfe02c9c4f676c2d4f8cafb8cabd199466845694b67959da32e23a8bd16f3247
+reports:
+  - id=linear-groundwater-reservoir-recurrence version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=cc3e97511b3f122452d80f20d28dfc8347bec1c39437b30f82ce61f81e1da7ad
+  - id=native-forest-canopy-phenology-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=aa4f8f4df14cef1e0ee7c6274d1d723603f4ac0adbcf448ca610923179239a75
+  - id=snow-and-frozen-soil-process-evaluation version=1.0.0 lifecycle=DRAFT fixture_only=false source_root_sha256=eb21e3586d37eef52adc3aeca0ba4c93e78a256f6e5514994df23ffc836d21fd

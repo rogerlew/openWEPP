@@ -1,0 +1,234 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground.rs:14:1
+   |
+14 | pub mod hourly_transport;
+   | ---^^^^^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+   = note: requested on the command line with `-W unreachable-pub`
+
+warning: unreachable `pub` item
+  --> crates/openwepp-hillslope-orchestrator/src/native_ground/hourly_transport.rs:27:1
+   |
+27 | pub struct HourlySoilTransportReport {
+   | ---^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: `openwepp-hillslope-orchestrator` (lib) generated 2 warnings (run `cargo fix --lib -p openwepp-hillslope-orchestrator` to apply 2 suggestions)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: field `supplied_native_ground_v1` is never read
+   --> crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:555:5
+    |
+553 | struct HillslopeRunfileInputs {
+    |        ---------------------- field in this struct
+554 |     #[serde(default)]
+555 |     supplied_native_ground_v1: Option<String>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `HillslopeRunfileInputs` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `native_daily` is never read
+   --> crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:569:5
+    |
+568 | struct HillslopeRunfileOutputs {
+    |        ----------------------- field in this struct
+569 |     native_daily: Option<String>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `HillslopeRunfileOutputs` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `qualified_binding` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:641:4
+    |
+641 | fn qualified_binding(
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: field `plant_free` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:665:9
+    |
+658 | pub(crate) struct SuppliedNativeGroundRunV1 {
+    |                   ------------------------- field in this struct
+...
+665 |     pub plant_free: PlantFree,
+    |         ^^^^^^^^^^
+    |
+    = note: `SuppliedNativeGroundRunV1` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `binding` and `provenance` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:720:9
+    |
+719 | pub(crate) struct Initial {
+    |                   ------- fields in this struct
+720 |     pub binding: Binding,
+    |         ^^^^^^^
+...
+723 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Initial` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:777:9
+    |
+773 | pub(crate) struct Hydraulics {
+    |                   ---------- field in this struct
+...
+777 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Hydraulics` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:835:9
+    |
+826 | pub(crate) struct Request {
+    |                   ------- field in this struct
+...
+835 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Request` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: multiple fields are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:840:9
+    |
+839 | pub(crate) struct Receipt {
+    |                   ------- fields in this struct
+840 |     pub receipt_id: String,
+    |         ^^^^^^^^^^
+841 |     pub run_id: u64,
+    |         ^^^^^^
+842 |     pub source_id: String,
+    |         ^^^^^^^^^
+843 |     pub provider_id: String,
+    |         ^^^^^^^^^^^
+844 |     pub tile_id: String,
+    |         ^^^^^^^
+845 |     pub area_id: String,
+    |         ^^^^^^^
+846 |     pub utc_date: String,
+    |         ^^^^^^^^
+847 |     pub day_ordinal: u64,
+    |         ^^^^^^^^^^^
+848 |     pub hour_ordinal: u64,
+    |         ^^^^^^^^^^^^
+849 |     pub interval_id: u64,
+850 |     pub start_epoch_s: u64,
+    |         ^^^^^^^^^^^^^
+851 |     pub end_epoch_s: u64,
+    |         ^^^^^^^^^^^
+852 |     pub phase: String,
+    |         ^^^^^
+853 |     pub caloric_profile: String,
+    |         ^^^^^^^^^^^^^^^
+...
+859 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Receipt` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:871:9
+    |
+863 | pub(crate) struct Wb14 {
+    |                   ---- field in this struct
+...
+871 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Wb14` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:885:9
+    |
+875 | pub(crate) struct RootDemand {
+    |                   ---------- field in this struct
+...
+885 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `RootDemand` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `forcing_source` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:903:9
+    |
+901 | pub(crate) struct Day {
+    |                   --- field in this struct
+902 |     pub identity: DayIdentity,
+903 |     pub forcing_source: Provenance,
+    |         ^^^^^^^^^^^^^^
+    |
+    = note: `Day` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `initial` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:913:9
+    |
+912 | pub(crate) struct PlantFree {
+    |                   --------- field in this struct
+913 |     pub initial: PlantFreeDay,
+    |         ^^^^^^^
+    |
+    = note: `PlantFree` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `openwepp-runner` (lib test) generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.80s
+────────────
+ Nextest run ID 788e7022-73d4-481c-b797-b83a00e4d3ed with nextest profile: default
+    Starting 9 tests across 1 binary (245 tests skipped)
+        FAIL [   0.057s] (9/9) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 253 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (3418510) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:1625:9:
+    assertion `left == right` failed
+      left: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(11882.070600756082), temperature: TemperatureKelvin(279.091035300378) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19520394.925337672), temperature: TemperatureKelvin(279.74177285991567) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19588783.28332109), temperature: TemperatureKelvin(279.9004833681158) }] }
+     right: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(12231.587118747566), temperature: TemperatureKelvin(279.2657935593738) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19485562.248421367), temperature: TemperatureKelvin(279.660935828316) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19536296.222146533), temperature: TemperatureKelvin(279.77867538209915) }] }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.058s] 9 tests run: 8 passed, 1 failed, 245 skipped
+        FAIL [   0.057s] (9/9) openwepp-runner hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 253 filtered out; finished in 0.05s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native::tests::executes_two_supplied_packets_through_the_native_owner' (3418510) panicked at crates/openwepp-runner/src/hillslope/supplied_native.rs:1625:9:
+    assertion `left == right` failed
+      left: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(11882.070600756082), temperature: TemperatureKelvin(279.091035300378) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19520394.925337672), temperature: TemperatureKelvin(279.74177285991567) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19588783.28332109), temperature: TemperatureKelvin(279.9004833681158) }] }
+     right: NativeGroundState { litter: NativeGroundLitter { total_water: AreaMass(0.0), capacity_state: Free, liquid: AreaMass(0.0), ice: AreaMass(0.0), enthalpy: AreaEnergy(12231.587118747566), temperature: TemperatureKelvin(279.2657935593738) }, soil: [NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19485562.248421367), temperature: TemperatureKelvin(279.660935828316) }, NativeGroundSoilLayer { total_water: AreaMass(50.0), enthalpy: AreaEnergy(19536296.222146533), temperature: TemperatureKelvin(279.77867538209915) }] }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

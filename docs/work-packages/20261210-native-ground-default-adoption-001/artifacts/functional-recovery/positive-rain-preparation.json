@@ -1,0 +1,16 @@
+{
+  "status": "prepared synthetic input, NOT RUN",
+  "base_sha256": "4841937dcc60f1580c3493091d1abc6bc60ae138f778225fdedafca042bc01ed",
+  "input_sha256": "a959b28c5040bb767f3625f36dddaa6b03e4902b504f1dc9d42a5783b9d4c503",
+  "modified_receipt": [
+    0,
+    6
+  ],
+  "rate_kg_m2_s": 0.001,
+  "mass_kg_m2": 3.6,
+  "temperature_k": 280.0,
+  "enthalpy_j_m2": 1304975.8800000004,
+  "formula": "M*(333600 + 4218*(T-273.15)); native_ground.rs constants and validate_rain_receipt_calorics",
+  "source_commit": "e4418297529203a1ac7443085ef63ce5b4c5830f",
+  "purpose": "planned supplied native positive-rain custody check; modeled prescription, not observation/calibration; raw request rain remains zero"
+}

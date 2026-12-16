@@ -1,0 +1,10 @@
+Command:
+tools/dev/develop tools/dev/heavy env TMPDIR=/tmp/owng-_qmf9d08 cargo nextest run --locked -p openwepp-runner supplied_native_publication
+
+First relevant result (before correction):
+error[E0618]: expected function, found `supplied_native_publication::NativeDayPublication<'_>`
+  --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:192:176
+The test-local binding named `request` shadowed the request fixture function.
+
+Correction:
+Renamed that binding to `first`; the focused rerun then passed 6 tests.

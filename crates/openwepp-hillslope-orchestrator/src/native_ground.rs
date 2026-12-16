@@ -1114,7 +1114,7 @@ impl NativeGroundHydraulicPlanner {
 /// Derives the V1 diagnostic donor temperature from supplied liquid M/H.  The
 /// supplied H remains the authoritative packet quantity; this helper never
 /// reconstructs H from its diagnostic result.
-pub(crate) fn native_liquid_temperature_from_supplied_enthalpy(
+pub fn native_liquid_temperature_from_supplied_enthalpy(
     mass_kg_m2: f64,
     energy_j_m2: f64,
 ) -> Result<TemperatureKelvin, NativeGroundError> {
@@ -1895,7 +1895,8 @@ impl NativeGroundConsumer {
         self.last.as_ref()
     }
 
-    pub(crate) fn last_end_time_s(&self) -> Option<f64> {
+    #[must_use]
+    pub fn last_end_time_s(&self) -> Option<f64> {
         self.last_end_time_s
     }
 
@@ -2738,7 +2739,8 @@ pub struct NativeGroundHourlyRainReceipt {
 }
 
 impl NativeGroundHourlyRainReceipt {
-    pub(crate) fn validate_for_duration(&self, duration_s: f64) -> Result<(), NativeGroundError> {
+    /// Validates the sole hourly liquid-caloric receipt model at an intake boundary.
+    pub fn validate_for_duration(&self, duration_s: f64) -> Result<(), NativeGroundError> {
         if duration_s != NATIVE_HOURLY_SUPPORT_S
             || !valid(self.mass.as_kg_m2())
             || !valid(self.enthalpy.as_j_m2())
@@ -5234,6 +5236,18 @@ fn validate_pretrial(
     f: &NativeGroundForcing,
 ) -> Result<(), NativeGroundError> {
     state.validate(p)?;
+    validate_boundary_forcing_domain(b, f)?;
+    conductance(b)?;
+    qsat(state.litter.temperature.as_kelvin(), b.pressure_pa, false)?;
+    qsat(state.litter.temperature.as_kelvin(), b.pressure_pa, true)?;
+    Ok(())
+}
+
+/// Read-only canonical boundary/forcing-domain admission used before proposal.
+pub fn validate_boundary_forcing_domain(
+    b: &NativeGroundBoundary,
+    f: &NativeGroundForcing,
+) -> Result<(), NativeGroundError> {
     let values = [
         b.pai,
         b.pressure_pa,
@@ -5284,9 +5298,6 @@ fn validate_pretrial(
     {
         return Err(NativeGroundError::Invalid("pretrial forcing domain"));
     }
-    conductance(b)?;
-    qsat(state.litter.temperature.as_kelvin(), b.pressure_pa, false)?;
-    qsat(state.litter.temperature.as_kelvin(), b.pressure_pa, true)?;
     Ok(())
 }
 pub fn advance_native_ground(

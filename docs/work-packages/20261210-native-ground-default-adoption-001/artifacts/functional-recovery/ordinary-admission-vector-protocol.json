@@ -1,0 +1,290 @@
+{
+  "status": "protocol prepared; NOT RUN; implementation must map exact closed classes with documented precedence",
+  "base_fixture": "tests/fixtures/native_supplied/two_days.json",
+  "base_sha256": "4841937dcc60f1580c3493091d1abc6bc60ae138f778225fdedafca042bc01ed",
+  "basis": "full v15 supplied admission and INV-PLANT-045; source schema is authority, these recipes are evidence only",
+  "cases": [
+    {
+      "name": "unknown_root_field",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "UnknownField",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "unexpected_native_control"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "missing_required_nullable_canopy",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Schema",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "remove",
+          "path": [
+            "days",
+            0,
+            "requests",
+            0,
+            "boundary",
+            "canopy_provider_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "missing_radiation_band",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Schema",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "remove",
+          "path": [
+            "days",
+            0,
+            "requests",
+            0,
+            "forcing",
+            "sw_direct_vis_w_m2"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foreign_initial_area",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Binding",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "initial",
+            "binding",
+            "area_m2"
+          ],
+          "value": 246.0
+        }
+      ]
+    },
+    {
+      "name": "relabel_second_day",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Chronology",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "days",
+            1,
+            "identity",
+            "utc_date"
+          ],
+          "value": "2026-01-03"
+        }
+      ]
+    },
+    {
+      "name": "duplicate_receipt_id",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "ReceiptIdentity",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "copy",
+          "from": [
+            "days",
+            0,
+            "rain_receipts",
+            0,
+            "receipt_id"
+          ],
+          "path": [
+            "days",
+            1,
+            "rain_receipts",
+            0,
+            "receipt_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "foreign_receipt_area",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "ReceiptIdentity",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "days",
+            0,
+            "rain_receipts",
+            0,
+            "area_id"
+          ],
+          "value": "foreign-area"
+        }
+      ]
+    },
+    {
+      "name": "raw_request_rain_conflict",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "RainConsistency",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "days",
+            0,
+            "requests",
+            0,
+            "forcing",
+            "rain_kg_m2_s"
+          ],
+          "value": 0.001
+        }
+      ]
+    },
+    {
+      "name": "soil_water_projection_mismatch",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "GridHydraulic",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "hydraulics",
+            "layers",
+            0,
+            "theta_m"
+          ],
+          "value": 0.041
+        }
+      ]
+    },
+    {
+      "name": "plant_gross_transfer_tiny_positive",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "PlantFree",
+      "authority": "SC-PLANT-001 INV-PLANT-045",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "days",
+            0,
+            "plant_free_day",
+            "operations",
+            "gross_senescence_kg_m2"
+          ],
+          "value": 1e-20
+        }
+      ]
+    },
+    {
+      "name": "nonempty_snow",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "UnsupportedSnow",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "days",
+            0,
+            "requests",
+            0,
+            "forcing",
+            "ground_snow_kg_m2"
+          ],
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "name": "wrong_hour_interval",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "RequestIdentity",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "days",
+            0,
+            "requests",
+            1,
+            "interval_id"
+          ],
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "non_midnight_epoch",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Clock",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "run_binding",
+            "epoch_utc"
+          ],
+          "value": "2026-01-01T01:00:00Z"
+        }
+      ]
+    },
+    {
+      "name": "missing_assumption_item",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Schema",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "set",
+          "path": [
+            "initial",
+            "provenance",
+            "assumptions"
+          ],
+          "value": [
+            ""
+          ]
+        }
+      ]
+    },
+    {
+      "name": "crossed_day_order",
+      "expected": "reject_before_owner_installation_or_day_sink",
+      "expected_admission_class": "Chronology",
+      "authority": "SC-NATIVEPARAM-001 Revision15",
+      "operations": [
+        {
+          "op": "swap",
+          "path": [
+            "days",
+            0
+          ],
+          "other": [
+            "days",
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

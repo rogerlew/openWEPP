@@ -1,0 +1,12 @@
+{
+  "scope": "added tracked crate lines and five complete new native implementation modules",
+  "patterns": [
+    "todo!",
+    "unimplemented!",
+    "TODO",
+    "FIXME",
+    "STUB"
+  ],
+  "findings": [],
+  "status": "PASS"
+}

@@ -1,0 +1,111 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/errors.rs:15:
+ /// `supplied_native_v1.*` location, not a serde/debug rendering.
+ #[derive(Debug)]
+ pub enum SuppliedNativeGroundAdmissionError {
+-    Schema { field: &'static str },
+-    UnknownField { field: &'static str },
+-    LaneTopology { field: &'static str },
+-    Binding { field: &'static str },
+-    Clock { field: &'static str },
+-    Chronology { field: &'static str },
+-    IntervalOverflow { field: &'static str },
+-    GridHydraulic { field: &'static str },
+-    InitialState { field: &'static str },
+-    RequestIdentity { field: &'static str },
+-    ReceiptIdentity { field: &'static str },
+-    RainConsistency { field: &'static str },
+-    PlantFree { field: &'static str },
+-    UnsupportedSnow { field: &'static str },
++    Schema {
++        field: &'static str,
++    },
++    UnknownField {
++        field: &'static str,
++    },
++    LaneTopology {
++        field: &'static str,
++    },
++    Binding {
++        field: &'static str,
++    },
++    Clock {
++        field: &'static str,
++    },
++    Chronology {
++        field: &'static str,
++    },
++    IntervalOverflow {
++        field: &'static str,
++    },
++    GridHydraulic {
++        field: &'static str,
++    },
++    InitialState {
++        field: &'static str,
++    },
++    RequestIdentity {
++        field: &'static str,
++    },
++    ReceiptIdentity {
++        field: &'static str,
++    },
++    RainConsistency {
++        field: &'static str,
++    },
++    PlantFree {
++        field: &'static str,
++    },
++    UnsupportedSnow {
++        field: &'static str,
++    },
+     SinkCommit {
+         field: &'static str,
+         detail: Option<String>,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/errors.rs:35:
+     },
+-    NativeGroundAdmission { source: NativeGroundError },
++    NativeGroundAdmission {
++        source: NativeGroundError,
++    },
+ }
+ 
+ impl fmt::Display for SuppliedNativeGroundAdmissionError {
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:771:
+ 
+     #[test]
+     fn sink_commit_mapper_keeps_e020_class_and_cleanup_causes() {
+-        let publication_error = super::super::supplied_native_publication::NativeDayPublicationError::Cleanup {
+-            primary: Box::new(
+-                super::super::supplied_native_publication::NativeDayPublicationError::Conflict(
+-                    "primary synthetic cause",
++        let publication_error =
++            super::super::supplied_native_publication::NativeDayPublicationError::Cleanup {
++                primary: Box::new(
++                    super::super::supplied_native_publication::NativeDayPublicationError::Conflict(
++                        "primary synthetic cause",
++                    ),
+                 ),
+-            ),
+-            cleanup: Box::new(
+-                super::super::supplied_native_publication::NativeDayPublicationError::Io {
+-                    operation: "synthetic cleanup",
+-                    path: PathBuf::from("synthetic-stage"),
+-                    source: std::io::Error::other("cleanup synthetic cause"),
+-                },
+-            ),
+-        };
++                cleanup: Box::new(
++                    super::super::supplied_native_publication::NativeDayPublicationError::Io {
++                        operation: "synthetic cleanup",
++                        path: PathBuf::from("synthetic-stage"),
++                        source: std::io::Error::other("cleanup synthetic cause"),
++                    },
++                ),
++            };
+         let error = super::sink_commit(publication_error);
+         assert_eq!(error.code(), "CLIHILL-E-020");
+         assert!(matches!(

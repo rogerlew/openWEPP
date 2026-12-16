@@ -1,0 +1,1052 @@
+//! Receipt-derived V1 native daily JSON publication.
+use openwepp_hillslope_orchestrator::{
+    DirectNativeGrossEdgeSnapshot, DirectNativeTransportEdgeSnapshot,
+    DirectSuppliedNativeDailyResult, NativeGroundCapacityState, NativeGroundLiquidCaloricModel,
+    NativeGroundLiquidTransfer, NativeGroundSoilPhase, NativeGroundState,
+};
+use serde::Serialize;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NativeDailySinkError {
+    Invalid { field: &'static str },
+    Closure { field: &'static str },
+    Serialize,
+}
+impl std::fmt::Display for NativeDailySinkError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Invalid { field } => write!(f, "native daily sink invalid: {field}"),
+            Self::Closure { field } => write!(f, "native daily sink closure failed: {field}"),
+            Self::Serialize => write!(f, "native daily sink serialization failed"),
+        }
+    }
+}
+impl std::error::Error for NativeDailySinkError {}
+fn bad<T>(field: &'static str) -> Result<T, NativeDailySinkError> {
+    Err(NativeDailySinkError::Invalid { field })
+}
+fn finite(v: f64) -> Result<(), NativeDailySinkError> {
+    if v.is_finite() {
+        Ok(())
+    } else {
+        bad("native_daily.nonfinite")
+    }
+}
+
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+// `sink_id` is the versioned public JSON field name.
+#[allow(clippy::struct_field_names)]
+struct Sink<'a>{schema:&'static str,version:u8,sink_id:SinkId,binding:&'a openwepp_hillslope_orchestrator::supplied_native_contract::Binding,identity:&'a openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeEnvelopeDayIdentity,requests:&'a [openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeEnvelopeRequest;24],rain_receipts:&'a [openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeEnvelopeRainReceipt;24],initial_state:State,final_state:State,authoritative:Auth,diagnostics:Diagnostics,residuals:Residuals,plant_free:&'a openwepp_hillslope_orchestrator::supplied_native_contract::PlantFreeDay}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+struct SinkId {
+    run_id: u64,
+    lane_id: u32,
+    day_ordinal: u64,
+    day_interval_id: u64,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+struct State {
+    litter: Litter,
+    soil: Vec<Soil>,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+struct Litter {
+    total_water_kg_m2: f64,
+    capacity_state: &'static str,
+    liquid_kg_m2: f64,
+    ice_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    temperature_k: f64,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+struct Soil {
+    total_water_kg_m2: f64,
+    liquid_kg_m2: f64,
+    ice_kg_m2: f64,
+    enthalpy_j_m2: f64,
+    temperature_k: f64,
+}
+#[derive(Default, Serialize)]
+#[serde(deny_unknown_fields)]
+// Serialized unit suffixes are the public native-daily schema.
+#[allow(clippy::struct_field_names)]
+struct Auth {
+    vapor_liquid_mass_in_kg_m2: f64,
+    vapor_liquid_mass_out_kg_m2: f64,
+    vapor_ice_mass_in_kg_m2: f64,
+    vapor_ice_mass_out_kg_m2: f64,
+    rain_mass_in_kg_m2: f64,
+    floor_drain_mass_out_kg_m2: f64,
+    external_ingress_mass_kg_m2: f64,
+    external_egress_mass_kg_m2: f64,
+    internal_debit_mass_kg_m2: f64,
+    internal_credit_mass_kg_m2: f64,
+    liquid_energy_in_j_m2: f64,
+    liquid_energy_out_j_m2: f64,
+    ice_energy_in_j_m2: f64,
+    ice_energy_out_j_m2: f64,
+    rain_energy_in_j_m2: f64,
+    floor_drain_energy_out_j_m2: f64,
+    external_ingress_energy_j_m2: f64,
+    external_egress_energy_j_m2: f64,
+    internal_debit_energy_j_m2: f64,
+    internal_credit_energy_j_m2: f64,
+    q_sw_j_m2: f64,
+    q_lw_j_m2: f64,
+    sensible_j_m2: f64,
+    plant_export_mass_debit_kg_m2: f64,
+    plant_export_mass_credit_kg_m2: f64,
+    plant_export_energy_debit_j_m2: f64,
+    plant_export_energy_credit_j_m2: f64,
+    #[serde(skip)]
+    top_conductive_j_m2: f64,
+    #[serde(skip)]
+    internal_conductive_j_m2: f64,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+struct Diagnostics {
+    hourly: Vec<Hour>,
+    vapor_energy_in_j_m2: f64,
+    vapor_energy_out_j_m2: f64,
+    wb14_partitions: Vec<Wb>,
+    gross_melt_kg_m2: f64,
+    gross_freeze_kg_m2: f64,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+// `hour_ordinal` is the public native-daily schema field.
+#[allow(clippy::struct_field_names)]
+struct Hour {
+    hour_ordinal: u8,
+    interval_id: u64,
+    receipt_id: String,
+    pre_state: State,
+    post_state: State,
+    ledger: Ledger,
+    top_litter_debit_j_m2: f64,
+    top_soil_credit_j_m2: f64,
+    internal_owner_debits_j_m2: Vec<f64>,
+    internal_receiver_credits_j_m2: Vec<f64>,
+    soil_melt_kg_m2: Vec<f64>,
+    soil_freeze_kg_m2: Vec<f64>,
+    transport_soil_melt_kg_m2: Vec<f64>,
+    transport_soil_freeze_kg_m2: Vec<f64>,
+    snow_contact_out_j_m2: f64,
+    edges: Vec<Edge>,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+// Serialized unit suffixes are the public native-daily schema.
+#[allow(clippy::struct_field_names)]
+struct Ledger {
+    liquid_in_kg_m2: f64,
+    liquid_out_kg_m2: f64,
+    ice_in_kg_m2: f64,
+    ice_out_kg_m2: f64,
+    rain_mass_in_kg_m2: f64,
+    drain_mass_out_kg_m2: f64,
+    liquid_energy_in_j_m2: f64,
+    liquid_energy_out_j_m2: f64,
+    ice_energy_in_j_m2: f64,
+    ice_energy_out_j_m2: f64,
+    rain_energy_in_j_m2: f64,
+    drain_energy_out_j_m2: f64,
+    vapor_energy_in_j_m2: f64,
+    vapor_energy_out_j_m2: f64,
+    litter_melt_kg_m2: f64,
+    litter_freeze_kg_m2: f64,
+    q_sw_j_m2: f64,
+    q_lw_j_m2: f64,
+    sensible_j_m2: f64,
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+struct Wb {
+    hour_ordinal: u8,
+    ingress_kg_m2: f64,
+    infiltration_kg_m2: f64,
+    retention_kg_m2: f64,
+    runoff_kg_m2: f64,
+    ingress_j_m2: f64,
+    infiltration_j_m2: f64,
+    retention_j_m2: f64,
+    runoff_j_m2: f64,
+}
+#[derive(Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum Edge {
+    ExternalIngress {
+        receiver_layer: usize,
+        donor_lineage: String,
+        mass_kg_m2: f64,
+        enthalpy_j_m2: f64,
+        donor_debit_mass_kg_m2: Option<f64>,
+        donor_debit_enthalpy_j_m2: Option<f64>,
+        receiver_credit_mass_kg_m2: f64,
+        receiver_credit_enthalpy_j_m2: f64,
+    },
+    ExternalEgress {
+        donor_layer: usize,
+        donor_lineage: String,
+        receiver_lineage: String,
+        sink: &'static str,
+        mass_kg_m2: f64,
+        enthalpy_j_m2: f64,
+        donor_debit_mass_kg_m2: f64,
+        donor_debit_enthalpy_j_m2: f64,
+        receiver_credit_mass_kg_m2: Option<f64>,
+        receiver_credit_enthalpy_j_m2: Option<f64>,
+    },
+    Internal {
+        donor_layer: usize,
+        receiver_layer: usize,
+        donor_lineage: String,
+        receiver_lineage: String,
+        source: &'static str,
+        mass_kg_m2: f64,
+        enthalpy_j_m2: f64,
+        donor_debit_mass_kg_m2: f64,
+        receiver_credit_mass_kg_m2: f64,
+        donor_debit_enthalpy_j_m2: f64,
+        receiver_credit_enthalpy_j_m2: f64,
+    },
+}
+#[derive(Serialize)]
+#[serde(deny_unknown_fields)]
+// Serialized unit suffixes are the public native-daily schema.
+#[allow(clippy::struct_field_names)]
+struct Residuals {
+    mass_kg_m2: f64,
+    liquid_kg_m2: f64,
+    ice_kg_m2: f64,
+    energy_j_m2: f64,
+    mass_scale_kg_m2: f64,
+    liquid_scale_kg_m2: f64,
+    ice_scale_kg_m2: f64,
+    energy_scale_j_m2: f64,
+}
+#[derive(Default)]
+struct Scales {
+    m: f64,
+    w: f64,
+    i: f64,
+    h: f64,
+}
+
+// This is one ordered audit and serialization transaction; its accumulation
+// order and validation sequence are part of the publication contract.
+#[allow(clippy::many_single_char_names, clippy::too_many_lines)]
+pub fn render_native_daily_sink(
+    r: &DirectSuppliedNativeDailyResult,
+) -> Result<Vec<u8>, NativeDailySinkError> {
+    let e = r.envelope();
+    if r.lane_id() != 0 || r.receipt_count() != 24 {
+        return bad("native_daily.cardinality");
+    }
+    if r.run_id() != e.binding.run_id
+        || r.area_m2().to_bits() != e.binding.area_m2.to_bits()
+        || u64::try_from(r.day_index()).ok() != Some(e.identity.day_ordinal)
+        || e.identity.day_interval_id
+            != e.identity
+                .day_ordinal
+                .checked_add(1)
+                .ok_or(NativeDailySinkError::Invalid {
+                    field: "native_daily.identity",
+                })?
+    {
+        return bad("native_daily.identity");
+    }
+    let initial = state(r.initial_state(), r.initial_soil_phases())?;
+    let final_state = state(r.final_state(), r.final_soil_phases())?;
+    let mut a = Auth::default();
+    let mut sc = Scales::default();
+    let mut hs = Vec::with_capacity(24);
+    let mut ws = Vec::with_capacity(24);
+    let (mut melt, mut freeze) = (0., 0.);
+    let (mut vapor_in, mut vapor_out) = (0., 0.);
+    for (h, s) in r.receipt_snapshots().enumerate() {
+        let h8 = u8::try_from(h).map_err(|_| NativeDailySinkError::Invalid {
+            field: "native_daily.hour",
+        })?;
+        let req = &e.requests()[h];
+        let rain = &e.rain_receipts()[h];
+        if s.request().interval.interval_id != req.interval_id
+            || rain.interval_id != req.interval_id
+        {
+            return bad("native_daily.interval_identity");
+        }
+        let rr = s.thermal_receipt();
+        let l = &rr.ledger;
+        add(&mut a, &mut sc, l, rr)?;
+        vapor_in += l.vapor_energy_in;
+        vapor_out += l.vapor_energy_out;
+        let (edges, p) = edges(&s, &mut a, &mut sc)?;
+        a.plant_export_mass_debit_kg_m2 += p.0;
+        a.plant_export_mass_credit_kg_m2 += p.1;
+        a.plant_export_energy_debit_j_m2 += p.2;
+        a.plant_export_energy_credit_j_m2 += p.3;
+        let pre = state(
+            s.thermal_prestate(),
+            &s.thermal_pre_soil_phases()
+                .map_err(|_| NativeDailySinkError::Invalid {
+                    field: "native_daily.pre_phase",
+                })?,
+        )?;
+        let post = state(
+            s.transport_poststate(),
+            &s.transport_post_soil_phases()
+                .map_err(|_| NativeDailySinkError::Invalid {
+                    field: "native_daily.post_phase",
+                })?,
+        )?;
+        let sm = rr.soil_melt.clone();
+        let sf = rr.soil_freeze.clone();
+        let tm = s
+            .transport_soil_melt()
+            .iter()
+            .map(|x| x.as_kg_m2())
+            .collect::<Vec<_>>();
+        let tf = s
+            .transport_soil_freeze()
+            .iter()
+            .map(|x| x.as_kg_m2())
+            .collect::<Vec<_>>();
+        if [sm.len(), sf.len(), tm.len(), tf.len()]
+            .iter()
+            .any(|x| *x != initial.soil.len())
+        {
+            return bad("native_daily.phase_cardinality");
+        }
+        melt += l.melt + sm.iter().sum::<f64>() + tm.iter().sum::<f64>();
+        freeze += l.freeze + sf.iter().sum::<f64>() + tf.iter().sum::<f64>();
+        let w = s.wb14_partition();
+        wb(&w, l)?;
+        ws.push(Wb {
+            hour_ordinal: h8,
+            ingress_kg_m2: w.ingress_mass.as_kg_m2(),
+            infiltration_kg_m2: w.infiltration_mass.as_kg_m2(),
+            retention_kg_m2: w.retention_mass.as_kg_m2(),
+            runoff_kg_m2: w.runoff_mass.as_kg_m2(),
+            ingress_j_m2: w.ingress_energy.as_j_m2(),
+            infiltration_j_m2: w.infiltration_energy.as_j_m2(),
+            retention_j_m2: w.retention_energy.as_j_m2(),
+            runoff_j_m2: w.runoff_energy.as_j_m2(),
+        });
+        hs.push(Hour {
+            hour_ordinal: h8,
+            interval_id: req.interval_id,
+            receipt_id: rain.receipt_id.clone(),
+            pre_state: pre,
+            post_state: post,
+            ledger: Ledger {
+                liquid_in_kg_m2: l.liquid_in,
+                liquid_out_kg_m2: l.liquid_out,
+                ice_in_kg_m2: l.ice_in,
+                ice_out_kg_m2: l.ice_out,
+                rain_mass_in_kg_m2: l.rain_mass_in,
+                drain_mass_out_kg_m2: l.drain_mass_out,
+                liquid_energy_in_j_m2: l.liquid_energy_in,
+                liquid_energy_out_j_m2: l.liquid_energy_out,
+                ice_energy_in_j_m2: l.ice_energy_in,
+                ice_energy_out_j_m2: l.ice_energy_out,
+                rain_energy_in_j_m2: l.rain_energy_in,
+                drain_energy_out_j_m2: l.drain_energy_out,
+                vapor_energy_in_j_m2: l.vapor_energy_in,
+                vapor_energy_out_j_m2: l.vapor_energy_out,
+                litter_melt_kg_m2: l.melt,
+                litter_freeze_kg_m2: l.freeze,
+                q_sw_j_m2: rr.q_sw,
+                q_lw_j_m2: rr.q_lw,
+                sensible_j_m2: rr.sensible,
+            },
+            top_litter_debit_j_m2: rr.top_litter_debit,
+            top_soil_credit_j_m2: rr.top_soil_credit,
+            internal_owner_debits_j_m2: rr.internal_owner_debits.clone(),
+            internal_receiver_credits_j_m2: rr.internal_receiver_credits.clone(),
+            soil_melt_kg_m2: sm,
+            soil_freeze_kg_m2: sf,
+            transport_soil_melt_kg_m2: tm,
+            transport_soil_freeze_kg_m2: tf,
+            snow_contact_out_j_m2: rr.snow_contact_out,
+            edges,
+        });
+    }
+    let residuals = closure(&initial, &final_state, &a, &mut sc, melt, freeze)?;
+    if (vapor_in - (a.liquid_energy_in_j_m2 + a.ice_energy_in_j_m2)).abs()
+        > 1e-6
+            + 1e-8 * (vapor_in.abs() + a.liquid_energy_in_j_m2.abs() + a.ice_energy_in_j_m2.abs())
+    {
+        return Err(NativeDailySinkError::Closure {
+            field: "vapor_energy_in",
+        });
+    }
+    if (vapor_out - (a.liquid_energy_out_j_m2 + a.ice_energy_out_j_m2)).abs()
+        > 1e-6
+            + 1e-8
+                * (vapor_out.abs() + a.liquid_energy_out_j_m2.abs() + a.ice_energy_out_j_m2.abs())
+    {
+        return Err(NativeDailySinkError::Closure {
+            field: "vapor_energy_out",
+        });
+    }
+    let d = Diagnostics {
+        hourly: hs,
+        vapor_energy_in_j_m2: vapor_in,
+        vapor_energy_out_j_m2: vapor_out,
+        wb14_partitions: ws,
+        gross_melt_kg_m2: melt,
+        gross_freeze_kg_m2: freeze,
+    };
+    serde_json::to_vec(&Sink {
+        schema: "openwepp.native-daily-sink",
+        version: 1,
+        sink_id: SinkId {
+            run_id: r.run_id(),
+            lane_id: r.lane_id(),
+            day_ordinal: e.identity.day_ordinal,
+            day_interval_id: e.identity.day_interval_id,
+        },
+        binding: &e.binding,
+        identity: &e.identity,
+        requests: e.requests(),
+        rain_receipts: e.rain_receipts(),
+        initial_state: initial,
+        final_state,
+        authoritative: a,
+        diagnostics: d,
+        residuals,
+        plant_free: r.qualified_plant_free().declaration(),
+    })
+    .map_err(|_| NativeDailySinkError::Serialize)
+}
+fn state(
+    s: &NativeGroundState,
+    p: &[NativeGroundSoilPhase],
+) -> Result<State, NativeDailySinkError> {
+    if s.soil.len() != p.len() {
+        return bad("native_daily.phase_cardinality");
+    }
+    let l = &s.litter;
+    let litter = Litter {
+        total_water_kg_m2: l.total_water.as_kg_m2(),
+        capacity_state: match l.capacity_state {
+            NativeGroundCapacityState::Free => "Free",
+            NativeGroundCapacityState::CapacityActive => "CapacityActive",
+        },
+        liquid_kg_m2: l.liquid.as_kg_m2(),
+        ice_kg_m2: l.ice.as_kg_m2(),
+        enthalpy_j_m2: l.enthalpy.as_j_m2(),
+        temperature_k: l.temperature.as_kelvin(),
+    };
+    let soil = s
+        .soil
+        .iter()
+        .zip(p)
+        .map(|(x, y)| Soil {
+            total_water_kg_m2: x.total_water.as_kg_m2(),
+            liquid_kg_m2: y.liquid.as_kg_m2(),
+            ice_kg_m2: y.ice.as_kg_m2(),
+            enthalpy_j_m2: x.enthalpy.as_j_m2(),
+            temperature_k: x.temperature.as_kelvin(),
+        })
+        .collect::<Vec<_>>();
+    for x in [
+        litter.total_water_kg_m2,
+        litter.liquid_kg_m2,
+        litter.ice_kg_m2,
+        litter.enthalpy_j_m2,
+        litter.temperature_k,
+    ] {
+        finite(x)?;
+    }
+    for x in &soil {
+        for v in [
+            x.total_water_kg_m2,
+            x.liquid_kg_m2,
+            x.ice_kg_m2,
+            x.enthalpy_j_m2,
+            x.temperature_k,
+        ] {
+            finite(v)?;
+        }
+    }
+    Ok(State { litter, soil })
+}
+fn add(
+    a: &mut Auth,
+    s: &mut Scales,
+    l: &openwepp_hillslope_orchestrator::NativeGroundLedger,
+    r: &openwepp_hillslope_orchestrator::NativeGroundReceipt,
+) -> Result<(), NativeDailySinkError> {
+    for x in [
+        l.liquid_in,
+        l.liquid_out,
+        l.ice_in,
+        l.ice_out,
+        l.rain_mass_in,
+        l.drain_mass_out,
+        l.liquid_energy_in,
+        l.liquid_energy_out,
+        l.ice_energy_in,
+        l.ice_energy_out,
+        l.rain_energy_in,
+        l.drain_energy_out,
+        l.vapor_energy_in,
+        l.vapor_energy_out,
+        r.q_sw,
+        r.q_lw,
+        r.sensible,
+        r.top_litter_debit,
+        r.top_soil_credit,
+        r.snow_contact_out,
+    ] {
+        finite(x)?;
+    }
+    if r.snow_contact_out != 0. {
+        return bad("native_daily.snow_contact");
+    }
+    a.vapor_liquid_mass_in_kg_m2 += l.liquid_in;
+    a.vapor_liquid_mass_out_kg_m2 += l.liquid_out;
+    a.vapor_ice_mass_in_kg_m2 += l.ice_in;
+    a.vapor_ice_mass_out_kg_m2 += l.ice_out;
+    a.rain_mass_in_kg_m2 += l.rain_mass_in;
+    a.floor_drain_mass_out_kg_m2 += l.drain_mass_out;
+    a.liquid_energy_in_j_m2 += l.liquid_energy_in;
+    a.liquid_energy_out_j_m2 += l.liquid_energy_out;
+    a.ice_energy_in_j_m2 += l.ice_energy_in;
+    a.ice_energy_out_j_m2 += l.ice_energy_out;
+    a.rain_energy_in_j_m2 += l.rain_energy_in;
+    a.floor_drain_energy_out_j_m2 += l.drain_energy_out;
+    a.q_sw_j_m2 += r.q_sw;
+    a.q_lw_j_m2 += r.q_lw;
+    a.sensible_j_m2 += r.sensible;
+    a.top_conductive_j_m2 += r.top_litter_debit + r.top_soil_credit;
+    a.internal_conductive_j_m2 += r.internal_owner_debits.iter().sum::<f64>()
+        + r.internal_receiver_credits.iter().sum::<f64>();
+    s.m += l.liquid_in.abs()
+        + l.liquid_out.abs()
+        + l.ice_in.abs()
+        + l.ice_out.abs()
+        + l.rain_mass_in.abs()
+        + l.drain_mass_out.abs();
+    s.w += l.liquid_in.abs() + l.liquid_out.abs() + l.rain_mass_in.abs() + l.drain_mass_out.abs();
+    s.i += l.ice_in.abs() + l.ice_out.abs();
+    s.h += r.q_sw.abs()
+        + r.q_lw.abs()
+        + r.sensible.abs()
+        + l.liquid_energy_in.abs()
+        + l.liquid_energy_out.abs()
+        + l.ice_energy_in.abs()
+        + l.ice_energy_out.abs()
+        + l.rain_energy_in.abs()
+        + l.drain_energy_out.abs()
+        + r.top_litter_debit.abs()
+        + r.top_soil_credit.abs()
+        + r.internal_owner_debits.iter().map(|x| x.abs()).sum::<f64>()
+        + r.internal_receiver_credits
+            .iter()
+            .map(|x| x.abs())
+            .sum::<f64>();
+    Ok(())
+}
+fn req(v: Option<f64>, field: &'static str) -> Result<f64, NativeDailySinkError> {
+    let x = v.ok_or(NativeDailySinkError::Invalid { field })?;
+    finite(x)?;
+    Ok(x)
+}
+type PlantExportTotals = (f64, f64, f64, f64);
+
+fn edges(
+    s: &openwepp_hillslope_orchestrator::DirectNativeHourlyReceiptSnapshot<'_>,
+    a: &mut Auth,
+    sc: &mut Scales,
+) -> Result<(Vec<Edge>, PlantExportTotals), NativeDailySinkError> {
+    let gs = s.gross_edges().collect::<Vec<_>>();
+    let ts = s.transport_edges().collect::<Vec<_>>();
+    if gs.len() != ts.len() {
+        return bad("native_daily.edge_cardinality");
+    }
+    let mut plant = (0., 0., 0., 0.);
+    let v = gs
+        .iter()
+        .zip(ts)
+        .map(|(g, t)| edge(g, &t, a, sc, &mut plant))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((v, plant))
+}
+// Ordered edge auditing retains the authoritative debit/credit accumulation
+// sequence. Unit methods cannot be named directly without a production
+// dependency on their defining crate.
+#[allow(
+    clippy::many_single_char_names,
+    clippy::redundant_closure_for_method_calls,
+    clippy::too_many_lines
+)]
+fn edge(
+    g: &DirectNativeGrossEdgeSnapshot,
+    e: &DirectNativeTransportEdgeSnapshot<'_>,
+    a: &mut Auth,
+    s: &mut Scales,
+    p: &mut PlantExportTotals,
+) -> Result<Edge, NativeDailySinkError> {
+    let m = e.mass().as_kg_m2();
+    let h = e.enthalpy().as_j_m2();
+    finite(m)?;
+    finite(h)?;
+    let dm = e.donor_debit_mass().map(|x| x.as_kg_m2());
+    let cm = e.receiver_credit_mass().map(|x| x.as_kg_m2());
+    let dh = e.donor_debit_enthalpy().map(|x| x.as_j_m2());
+    let ch = e.receiver_credit_enthalpy().map(|x| x.as_j_m2());
+    let gross_mass = match g {
+        DirectNativeGrossEdgeSnapshot::ExternalIngress { amount_m, .. }
+        | DirectNativeGrossEdgeSnapshot::Internal { amount_m, .. }
+        | DirectNativeGrossEdgeSnapshot::ExternalEgress { amount_m, .. } => amount_m * 1000.0,
+    };
+    let transfer_mass = match e.transfer() {
+        NativeGroundLiquidTransfer::ExternalIngress { mass, .. }
+        | NativeGroundLiquidTransfer::Internal { mass, .. }
+        | NativeGroundLiquidTransfer::ExternalEgress { mass, .. } => mass.as_kg_m2(),
+    };
+    if gross_mass.to_bits() != m.to_bits() || transfer_mass.to_bits() != m.to_bits() {
+        return bad("native_daily.edge_mass_parity");
+    }
+    match (g, e.transfer()) {
+        (
+            DirectNativeGrossEdgeSnapshot::ExternalIngress { receiver_layer, .. },
+            NativeGroundLiquidTransfer::ExternalIngress {
+                receiver_layer: tr,
+                donor_lineage,
+                enthalpy: transfer_h,
+                donor_temperature,
+                caloric_model,
+                ..
+            },
+        ) if receiver_layer == tr => {
+            if dm.is_some() || dh.is_some() {
+                return bad("native_daily.ingress_endpoint");
+            }
+            let cm = req(cm, "native_daily.ingress_credit")?;
+            let ch = req(ch, "native_daily.ingress_credit")?;
+            if cm.to_bits() != m.to_bits()
+                || ch.to_bits() != h.to_bits()
+                || transfer_h.as_j_m2().to_bits() != h.to_bits()
+                || donor_lineage != "native-wb14-ingress"
+                || *caloric_model != NativeGroundLiquidCaloricModel::V1
+                || !matches!(openwepp_hillslope_orchestrator::native_liquid_temperature_from_supplied_enthalpy(m, h), Ok(expected) if expected == *donor_temperature)
+            {
+                return bad("native_daily.ingress_parity");
+            }
+            a.external_ingress_mass_kg_m2 += m;
+            a.external_ingress_energy_j_m2 += h;
+            s.m += m.abs();
+            s.w += m.abs();
+            s.h += h.abs();
+            Ok(Edge::ExternalIngress {
+                receiver_layer: *receiver_layer,
+                donor_lineage: donor_lineage.clone(),
+                mass_kg_m2: m,
+                enthalpy_j_m2: h,
+                donor_debit_mass_kg_m2: None,
+                donor_debit_enthalpy_j_m2: None,
+                receiver_credit_mass_kg_m2: cm,
+                receiver_credit_enthalpy_j_m2: ch,
+            })
+        }
+        (
+            DirectNativeGrossEdgeSnapshot::ExternalEgress {
+                donor_layer, sink, ..
+            },
+            NativeGroundLiquidTransfer::ExternalEgress {
+                donor_layer: tr,
+                donor_lineage,
+                receiver_lineage,
+                ..
+            },
+        ) if donor_layer == tr => {
+            if cm.is_some() || ch.is_some() {
+                return bad("native_daily.egress_endpoint");
+            }
+            let dm = req(dm, "native_daily.egress_debit")?;
+            let dh = req(dh, "native_daily.egress_debit")?;
+            if dm.to_bits() != m.to_bits() || dh.to_bits() != h.to_bits() {
+                return bad("native_daily.egress_parity");
+            }
+            if donor_lineage != &format!("soil-layer:{donor_layer}")
+                || receiver_lineage != &format!("native-hydraulic-{sink}")
+            {
+                return bad("native_daily.egress_lineage");
+            }
+            a.external_egress_mass_kg_m2 += m;
+            a.external_egress_energy_j_m2 += h;
+            s.m += m.abs();
+            s.w += m.abs();
+            s.h += h.abs();
+            if *sink == "Plant" {
+                p.0 += dm;
+                p.2 += dh;
+            }
+            Ok(Edge::ExternalEgress {
+                donor_layer: *donor_layer,
+                donor_lineage: donor_lineage.clone(),
+                receiver_lineage: receiver_lineage.clone(),
+                sink,
+                mass_kg_m2: m,
+                enthalpy_j_m2: h,
+                donor_debit_mass_kg_m2: dm,
+                donor_debit_enthalpy_j_m2: dh,
+                receiver_credit_mass_kg_m2: None,
+                receiver_credit_enthalpy_j_m2: None,
+            })
+        }
+        (
+            DirectNativeGrossEdgeSnapshot::Internal {
+                donor_layer,
+                receiver_layer,
+                source,
+                ..
+            },
+            NativeGroundLiquidTransfer::Internal {
+                donor_layer: td,
+                receiver_layer: tr,
+                donor_lineage,
+                receiver_lineage,
+                ..
+            },
+        ) if donor_layer == td && receiver_layer == tr => {
+            let dm = req(dm, "native_daily.internal_debit")?;
+            let cm = req(cm, "native_daily.internal_credit")?;
+            let dh = req(dh, "native_daily.internal_debit")?;
+            let ch = req(ch, "native_daily.internal_credit")?;
+            if dm.to_bits() != m.to_bits()
+                || cm.to_bits() != m.to_bits()
+                || dh.to_bits() != h.to_bits()
+                || ch.to_bits() != h.to_bits()
+            {
+                return bad("native_daily.internal_parity");
+            }
+            if donor_lineage != &format!("native-hydraulic-{source}-donor:{donor_layer}")
+                || receiver_lineage
+                    != &format!("native-hydraulic-{source}-receiver:{receiver_layer}")
+            {
+                return bad("native_daily.internal_lineage");
+            }
+            a.internal_debit_mass_kg_m2 += dm;
+            a.internal_credit_mass_kg_m2 += cm;
+            a.internal_debit_energy_j_m2 += dh;
+            a.internal_credit_energy_j_m2 += ch;
+            s.m += dm.abs() + cm.abs();
+            s.w += dm.abs() + cm.abs();
+            s.h += dh.abs() + ch.abs();
+            Ok(Edge::Internal {
+                donor_layer: *donor_layer,
+                receiver_layer: *receiver_layer,
+                donor_lineage: donor_lineage.clone(),
+                receiver_lineage: receiver_lineage.clone(),
+                source,
+                mass_kg_m2: m,
+                enthalpy_j_m2: h,
+                donor_debit_mass_kg_m2: dm,
+                receiver_credit_mass_kg_m2: cm,
+                donor_debit_enthalpy_j_m2: dh,
+                receiver_credit_enthalpy_j_m2: ch,
+            })
+        }
+        _ => bad("native_daily.edge_topology"),
+    }
+}
+// The residual equations retain their conventional compact symbols and exact
+// accumulation order from the publication audit.
+#[allow(clippy::many_single_char_names)]
+fn closure(
+    i: &State,
+    f: &State,
+    a: &Auth,
+    s: &mut Scales,
+    melt: f64,
+    freeze: f64,
+) -> Result<Residuals, NativeDailySinkError> {
+    let t = |x: &State| {
+        (
+            x.litter.total_water_kg_m2 + x.soil.iter().map(|z| z.total_water_kg_m2).sum::<f64>(),
+            x.litter.liquid_kg_m2 + x.soil.iter().map(|z| z.liquid_kg_m2).sum::<f64>(),
+            x.litter.ice_kg_m2 + x.soil.iter().map(|z| z.ice_kg_m2).sum::<f64>(),
+            x.litter.enthalpy_j_m2 + x.soil.iter().map(|z| z.enthalpy_j_m2).sum::<f64>(),
+        )
+    };
+    let (m0, w0, i0, h0) = t(i);
+    let (m1, w1, i1, h1) = t(f);
+    s.m += m0.abs() + m1.abs();
+    s.w += w0.abs() + w1.abs() + melt.abs() + freeze.abs();
+    s.i += i0.abs() + i1.abs() + melt.abs() + freeze.abs();
+    s.h += i.litter.enthalpy_j_m2.abs()
+        + i.soil
+            .iter()
+            .map(|layer| layer.enthalpy_j_m2.abs())
+            .sum::<f64>()
+        + f.litter.enthalpy_j_m2.abs()
+        + f.soil
+            .iter()
+            .map(|layer| layer.enthalpy_j_m2.abs())
+            .sum::<f64>();
+    let r = Residuals {
+        mass_kg_m2: m1
+            - m0
+            - a.vapor_liquid_mass_in_kg_m2
+            - a.rain_mass_in_kg_m2
+            - a.vapor_ice_mass_in_kg_m2
+            + a.vapor_liquid_mass_out_kg_m2
+            + a.vapor_ice_mass_out_kg_m2
+            + a.floor_drain_mass_out_kg_m2
+            - a.external_ingress_mass_kg_m2
+            + a.external_egress_mass_kg_m2
+            + a.internal_debit_mass_kg_m2
+            - a.internal_credit_mass_kg_m2,
+        liquid_kg_m2: w1 - w0 - a.vapor_liquid_mass_in_kg_m2 - a.rain_mass_in_kg_m2
+            + a.vapor_liquid_mass_out_kg_m2
+            + a.floor_drain_mass_out_kg_m2
+            - a.external_ingress_mass_kg_m2
+            + a.external_egress_mass_kg_m2
+            + a.internal_debit_mass_kg_m2
+            - a.internal_credit_mass_kg_m2
+            - melt
+            + freeze,
+        ice_kg_m2: i1 - i0 - a.vapor_ice_mass_in_kg_m2 + a.vapor_ice_mass_out_kg_m2 + melt - freeze,
+        energy_j_m2: h1 - h0 - a.q_sw_j_m2 - a.q_lw_j_m2 + a.sensible_j_m2
+            - a.liquid_energy_in_j_m2
+            - a.rain_energy_in_j_m2
+            + a.liquid_energy_out_j_m2
+            - a.ice_energy_in_j_m2
+            + a.ice_energy_out_j_m2
+            + a.floor_drain_energy_out_j_m2
+            + a.top_conductive_j_m2
+            + a.internal_conductive_j_m2
+            - a.external_ingress_energy_j_m2
+            + a.external_egress_energy_j_m2
+            + a.internal_debit_energy_j_m2
+            - a.internal_credit_energy_j_m2,
+        mass_scale_kg_m2: s.m,
+        liquid_scale_kg_m2: s.w,
+        ice_scale_kg_m2: s.i,
+        energy_scale_j_m2: s.h,
+    };
+    for x in [
+        r.mass_kg_m2,
+        r.liquid_kg_m2,
+        r.ice_kg_m2,
+        r.energy_j_m2,
+        r.mass_scale_kg_m2,
+        r.liquid_scale_kg_m2,
+        r.ice_scale_kg_m2,
+        r.energy_scale_j_m2,
+    ] {
+        finite(x)?;
+    }
+    if r.mass_kg_m2.abs() > 1e-9 + 1e-8 * r.mass_scale_kg_m2 {
+        return Err(NativeDailySinkError::Closure { field: "mass" });
+    }
+    if r.liquid_kg_m2.abs() > 1e-9 + 1e-8 * r.liquid_scale_kg_m2 {
+        return Err(NativeDailySinkError::Closure { field: "liquid" });
+    }
+    if r.ice_kg_m2.abs() > 1e-9 + 1e-8 * r.ice_scale_kg_m2 {
+        return Err(NativeDailySinkError::Closure { field: "ice" });
+    }
+    if r.energy_j_m2.abs() > 1e-6 + 1e-8 * r.energy_scale_j_m2 {
+        return Err(NativeDailySinkError::Closure { field: "energy" });
+    }
+    Ok(r)
+}
+fn wb(
+    w: &openwepp_hillslope_orchestrator::DirectNativeWb14PartitionSnapshot,
+    l: &openwepp_hillslope_orchestrator::NativeGroundLedger,
+) -> Result<(), NativeDailySinkError> {
+    let (im, inf, ret, run) = (
+        w.ingress_mass.as_kg_m2(),
+        w.infiltration_mass.as_kg_m2(),
+        w.retention_mass.as_kg_m2(),
+        w.runoff_mass.as_kg_m2(),
+    );
+    let (ih, infh, reth, runh) = (
+        w.ingress_energy.as_j_m2(),
+        w.infiltration_energy.as_j_m2(),
+        w.retention_energy.as_j_m2(),
+        w.runoff_energy.as_j_m2(),
+    );
+    for x in [im, inf, ret, run, ih, infh, reth, runh] {
+        finite(x)?;
+    }
+    if (im - inf - ret).abs() > 1e-9 + 1e-8 * (im.abs() + inf.abs() + ret.abs())
+        || (ih - infh - reth).abs() > 1e-6 + 1e-8 * (ih.abs() + infh.abs() + reth.abs())
+    {
+        return Err(NativeDailySinkError::Closure {
+            field: "wb14_ingress",
+        });
+    }
+    if (l.drain_mass_out - im - run).abs()
+        > 1e-9 + 1e-8 * (l.drain_mass_out.abs() + im.abs() + run.abs())
+        || (l.drain_energy_out - ih - runh).abs()
+            > 1e-6 + 1e-8 * (l.drain_energy_out.abs() + ih.abs() + runh.abs())
+    {
+        return Err(NativeDailySinkError::Closure {
+            field: "wb14_floor",
+        });
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use openwepp_hillslope_orchestrator::{DirectNativeWb14PartitionSnapshot, NativeGroundLedger};
+    use openwepp_unit_boundary::{AreaEnergy, AreaMass};
+
+    use super::{
+        Auth, Litter, NativeDailySinkError, Scales, Soil, State, closure, finite, req, wb,
+    };
+
+    fn state(total: f64, liquid: f64, ice: f64, enthalpy: f64) -> State {
+        State {
+            litter: Litter {
+                total_water_kg_m2: 0.0,
+                capacity_state: "inactive",
+                liquid_kg_m2: 0.0,
+                ice_kg_m2: 0.0,
+                enthalpy_j_m2: 0.0,
+                temperature_k: 273.15,
+            },
+            soil: vec![Soil {
+                total_water_kg_m2: total,
+                liquid_kg_m2: liquid,
+                ice_kg_m2: ice,
+                enthalpy_j_m2: enthalpy,
+                temperature_k: 273.15,
+            }],
+        }
+    }
+
+    fn wb14() -> (DirectNativeWb14PartitionSnapshot, NativeGroundLedger) {
+        let mass = |value| AreaMass::try_new(value).expect("nonnegative test mass");
+        let energy = |value| AreaEnergy::try_new(value).expect("finite test energy");
+        (
+            DirectNativeWb14PartitionSnapshot {
+                ingress_mass: mass(10.0),
+                ingress_energy: energy(100.0),
+                infiltration_mass: mass(6.0),
+                infiltration_energy: energy(60.0),
+                retention_mass: mass(4.0),
+                retention_energy: energy(40.0),
+                runoff_mass: mass(2.0),
+                runoff_energy: energy(20.0),
+            },
+            NativeGroundLedger {
+                drain_mass_out: 12.0,
+                drain_energy_out: 120.0,
+                ..NativeGroundLedger::default()
+            },
+        )
+    }
+
+    #[test]
+    fn helper_rejects_nonfinite_and_missing_endpoint() {
+        assert!(matches!(
+            finite(f64::NAN),
+            Err(NativeDailySinkError::Invalid {
+                field: "native_daily.nonfinite"
+            })
+        ));
+        assert!(matches!(
+            req(None, "test.endpoint"),
+            Err(NativeDailySinkError::Invalid {
+                field: "test.endpoint"
+            })
+        ));
+    }
+
+    #[test]
+    fn closure_accepts_balanced_snapshot_and_rejects_mass_energy_and_phase_drift() {
+        let initial = state(10.0, 7.0, 3.0, 50.0);
+        assert!(
+            closure(
+                &initial,
+                &initial,
+                &Auth::default(),
+                &mut Scales::default(),
+                0.0,
+                0.0,
+            )
+            .is_ok()
+        );
+
+        assert!(matches!(
+            closure(
+                &initial,
+                &state(11.0, 8.0, 3.0, 50.0),
+                &Auth::default(),
+                &mut Scales::default(),
+                0.0,
+                0.0,
+            ),
+            Err(NativeDailySinkError::Closure { field: "mass" })
+        ));
+        assert!(matches!(
+            closure(
+                &initial,
+                &state(10.0, 7.0, 3.0, 51.0),
+                &Auth::default(),
+                &mut Scales::default(),
+                0.0,
+                0.0,
+            ),
+            Err(NativeDailySinkError::Closure { field: "energy" })
+        ));
+        assert!(matches!(
+            closure(
+                &initial,
+                &state(10.0, 8.0, 2.0, 50.0),
+                &Auth::default(),
+                &mut Scales::default(),
+                0.0,
+                0.0,
+            ),
+            Err(NativeDailySinkError::Closure { field: "liquid" })
+        ));
+        assert!(matches!(
+            closure(
+                &initial,
+                &state(10.0, 7.0, 2.0, 50.0),
+                &Auth::default(),
+                &mut Scales::default(),
+                0.0,
+                0.0,
+            ),
+            Err(NativeDailySinkError::Closure { field: "ice" })
+        ));
+    }
+
+    #[test]
+    fn wb14_accepts_balanced_snapshot_and_rejects_ingress_and_floor_drift() {
+        let (partition, ledger) = wb14();
+        assert!(wb(&partition, &ledger).is_ok());
+
+        let mut ingress = partition;
+        ingress.retention_mass = AreaMass::try_new(3.0).expect("nonnegative test mass");
+        assert!(matches!(
+            wb(&ingress, &ledger),
+            Err(NativeDailySinkError::Closure {
+                field: "wb14_ingress"
+            })
+        ));
+        let mut floor = ledger;
+        floor.drain_energy_out = 119.0;
+        assert!(matches!(
+            wb(&partition, &floor),
+            Err(NativeDailySinkError::Closure {
+                field: "wb14_floor"
+            })
+        ));
+    }
+}

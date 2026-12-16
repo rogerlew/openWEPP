@@ -1,0 +1,1 @@
+ERROR: crates/openwepp-runner/src/lib.rs has duplicate SC contract bindings: ['SC-NATIVEPARAM-001', 'SC-NATIVEGROUND-001', 'SC-NATIVEPARAM-001']

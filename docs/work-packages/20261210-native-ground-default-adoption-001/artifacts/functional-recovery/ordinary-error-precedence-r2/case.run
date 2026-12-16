@@ -1,0 +1,7 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "error-class-control"
+unit_system = "metric"
+[inputs]
+supplied_native_ground_v1 = "supplied.json"
+[outputs]
+native_daily = "native"

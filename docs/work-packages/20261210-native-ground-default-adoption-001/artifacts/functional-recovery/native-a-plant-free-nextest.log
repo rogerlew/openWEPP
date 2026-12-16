@@ -1,0 +1,530 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: field `supplied_native_ground_v1` is never read
+   --> crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:555:5
+    |
+553 | struct HillslopeRunfileInputs {
+    |        ---------------------- field in this struct
+554 |     #[serde(default)]
+555 |     supplied_native_ground_v1: Option<String>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `HillslopeRunfileInputs` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `native_daily` is never read
+   --> crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:569:5
+    |
+568 | struct HillslopeRunfileOutputs {
+    |        ----------------------- field in this struct
+569 |     native_daily: Option<String>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `HillslopeRunfileOutputs` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: enum `SuppliedNativeConversionError` is never used
+  --> crates/openwepp-runner/src/hillslope/supplied_native.rs:24:17
+   |
+24 | pub(crate) enum SuppliedNativeConversionError {
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `initial_column` is never used
+  --> crates/openwepp-runner/src/hillslope/supplied_native.rs:30:15
+   |
+30 | pub(crate) fn initial_column(
+   |               ^^^^^^^^^^^^^^
+
+warning: function `day_packet` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:110:15
+    |
+110 | pub(crate) fn day_packet(
+    |               ^^^^^^^^^^
+
+warning: function `request` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:216:4
+    |
+216 | fn request(value: &Request) -> Result<NativeGroundRunRequest, SuppliedNativeConversionError> {
+    |    ^^^^^^^
+
+warning: function `receipt` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:256:4
+    |
+256 | fn receipt(
+    |    ^^^^^^^
+
+warning: function `layer_state` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:266:4
+    |
+266 | fn layer_state(x: &Layer) -> DirectSubsurfaceLayerState {
+    |    ^^^^^^^^^^^
+
+warning: function `root_demand` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:282:4
+    |
+282 | fn root_demand(
+    |    ^^^^^^^^^^^
+
+warning: function `native_identity` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:309:4
+    |
+309 | fn native_identity(
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `validate_day` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:323:4
+    |
+323 | fn validate_day(
+    |    ^^^^^^^^^^^^
+
+warning: function `plant_free_zero` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:378:4
+    |
+378 | fn plant_free_zero(day: &PlantFreeDay) -> bool {
+    |    ^^^^^^^^^^^^^^^
+
+warning: function `same_identity` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:386:4
+    |
+386 | fn same_identity(left: &DayIdentity, right: &DayIdentity) -> bool {
+    |    ^^^^^^^^^^^^^
+
+warning: function `finite` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:397:4
+    |
+397 | fn finite(x: f64) -> Result<f64, SuppliedNativeConversionError> {
+    |    ^^^^^^
+
+warning: function `mass` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:406:4
+    |
+406 | fn mass(x: f64) -> Result<AreaMass, SuppliedNativeConversionError> {
+    |    ^^^^
+
+warning: function `energy` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:410:4
+    |
+410 | fn energy(x: f64) -> Result<AreaEnergy, SuppliedNativeConversionError> {
+    |    ^^^^^^
+
+warning: function `kelvin` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:414:4
+    |
+414 | fn kelvin(x: f64) -> Result<TemperatureKelvin, SuppliedNativeConversionError> {
+    |    ^^^^^^
+
+warning: function `depth` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:418:4
+    |
+418 | fn depth(x: f64) -> Result<WaterDepthMeters, SuppliedNativeConversionError> {
+    |    ^^^^^
+
+warning: function `rate` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:422:4
+    |
+422 | fn rate(x: f64) -> Result<LinearRateMetersPerSecond, SuppliedNativeConversionError> {
+    |    ^^^^
+
+warning: function `dimensionless` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:426:4
+    |
+426 | fn dimensionless(x: f64) -> Result<FiniteDimensionless, SuppliedNativeConversionError> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `time` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:430:4
+    |
+430 | fn time(x: u64) -> Result<ElapsedTimeSeconds, SuppliedNativeConversionError> {
+    |    ^^^^
+
+warning: function `calendar` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:434:4
+    |
+434 | fn calendar(text: &str) -> Result<DirectPublicationCalendarDay, SuppliedNativeConversionError> {
+    |    ^^^^^^^^
+
+warning: function `initial_frame` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:484:15
+    |
+484 | pub(crate) fn initial_frame(
+    |               ^^^^^^^^^^^^^
+
+warning: struct `SuppliedNativeGroundRunV1` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:521:19
+    |
+521 | pub(crate) struct SuppliedNativeGroundRunV1 {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `Binding` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:534:19
+    |
+534 | pub(crate) struct Binding {
+    |                   ^^^^^^^
+
+warning: struct `Lane` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:546:19
+    |
+546 | pub(crate) struct Lane {
+    |                   ^^^^
+
+warning: struct `Provenance` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:551:19
+    |
+551 | pub(crate) struct Provenance {
+    |                   ^^^^^^^^^^
+
+warning: struct `NativeParameters` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:559:19
+    |
+559 | pub(crate) struct NativeParameters {
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: struct `Seed` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:573:19
+    |
+573 | pub(crate) struct Seed {
+    |                   ^^^^
+
+warning: struct `Initial` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:582:19
+    |
+582 | pub(crate) struct Initial {
+    |                   ^^^^^^^
+
+warning: struct `Layer` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:590:19
+    |
+590 | pub(crate) struct Layer {
+    |                   ^^^^^
+
+warning: struct `Percolation` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:606:19
+    |
+606 | pub(crate) struct Percolation {
+    |                   ^^^^^^^^^^^
+
+warning: struct `Subsurface` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:620:19
+    |
+620 | pub(crate) struct Subsurface {
+    |                   ^^^^^^^^^^
+
+warning: struct `Hydraulics` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:636:19
+    |
+636 | pub(crate) struct Hydraulics {
+    |                   ^^^^^^^^^^
+
+warning: struct `DayIdentity` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:644:19
+    |
+644 | pub(crate) struct DayIdentity {
+    |                   ^^^^^^^^^^^
+
+warning: struct `Forcing` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:657:19
+    |
+657 | pub(crate) struct Forcing {
+    |                   ^^^^^^^
+
+warning: struct `Boundary` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:671:19
+    |
+671 | pub(crate) struct Boundary {
+    |                   ^^^^^^^^
+
+warning: struct `Request` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:689:19
+    |
+689 | pub(crate) struct Request {
+    |                   ^^^^^^^
+
+warning: struct `Receipt` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:702:19
+    |
+702 | pub(crate) struct Receipt {
+    |                   ^^^^^^^
+
+warning: struct `Wb14` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:726:19
+    |
+726 | pub(crate) struct Wb14 {
+    |                   ^^^^
+
+warning: struct `RootDemand` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:738:19
+    |
+738 | pub(crate) struct RootDemand {
+    |                   ^^^^^^^^^^
+
+warning: enum `Demand` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:752:17
+    |
+752 | pub(crate) enum Demand {
+    |                 ^^^^^^
+
+warning: struct `Day` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:764:19
+    |
+764 | pub(crate) struct Day {
+    |                   ^^^
+
+warning: struct `PlantFree` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:775:19
+    |
+775 | pub(crate) struct PlantFree {
+    |                   ^^^^^^^^^
+
+warning: struct `PlantFreeDay` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:780:19
+    |
+780 | pub(crate) struct PlantFreeDay {
+    |                   ^^^^^^^^^^^^
+
+warning: struct `PlantState` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:796:19
+    |
+796 | pub(crate) struct PlantState {
+    |                   ^^^^^^^^^^
+
+warning: struct `PlantOperations` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:811:19
+    |
+811 | pub(crate) struct PlantOperations {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: struct `PlantTissues` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:824:19
+    |
+824 | pub(crate) struct PlantTissues {
+    |                   ^^^^^^^^^^^^
+
+warning: struct `PlantDemandWitness` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:835:19
+    |
+835 | pub(crate) struct PlantDemandWitness {
+    |                   ^^^^^^^^^^^^^^^^^^
+
+warning: struct `PlantLitter` is never constructed
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:846:19
+    |
+846 | pub(crate) struct PlantLitter {
+    |                   ^^^^^^^^^^^
+
+warning: function `decode` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:854:15
+    |
+854 | pub(crate) fn decode(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV1, serde_json::Error> {
+    |               ^^^^^^
+
+warning: function `validate_header` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:861:15
+    |
+861 | pub(crate) fn validate_header(input: &SuppliedNativeGroundRunV1) -> Result<(), &'static str> {
+    |               ^^^^^^^^^^^^^^^
+
+warning: function `validate_warm_bare_semantics` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:919:15
+    |
+919 | pub(crate) fn validate_warm_bare_semantics(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: field `plant_free` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:528:9
+    |
+521 | pub(crate) struct SuppliedNativeGroundRunV1 {
+    |                   ------------------------- field in this struct
+...
+528 |     pub plant_free: PlantFree,
+    |         ^^^^^^^^^^
+    |
+    = note: `SuppliedNativeGroundRunV1` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `producer_id`, `source_uri`, `method`, and `assumptions` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:552:9
+    |
+551 | pub(crate) struct Provenance {
+    |                   ---------- fields in this struct
+552 |     pub producer_id: String,
+    |         ^^^^^^^^^^^
+553 |     pub source_uri: String,
+    |         ^^^^^^^^^^
+554 |     pub method: String,
+    |         ^^^^^^
+555 |     pub assumptions: Vec<String>,
+    |         ^^^^^^^^^^^
+    |
+    = note: `Provenance` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `binding` and `provenance` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:583:9
+    |
+582 | pub(crate) struct Initial {
+    |                   ------- fields in this struct
+583 |     pub binding: Binding,
+    |         ^^^^^^^
+...
+586 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Initial` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:640:9
+    |
+636 | pub(crate) struct Hydraulics {
+    |                   ---------- field in this struct
+...
+640 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Hydraulics` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:698:9
+    |
+689 | pub(crate) struct Request {
+    |                   ------- field in this struct
+...
+698 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Request` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: multiple fields are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:703:9
+    |
+702 | pub(crate) struct Receipt {
+    |                   ------- fields in this struct
+703 |     pub receipt_id: String,
+    |         ^^^^^^^^^^
+704 |     pub run_id: u64,
+    |         ^^^^^^
+705 |     pub source_id: String,
+    |         ^^^^^^^^^
+706 |     pub provider_id: String,
+    |         ^^^^^^^^^^^
+707 |     pub tile_id: String,
+    |         ^^^^^^^
+708 |     pub area_id: String,
+    |         ^^^^^^^
+709 |     pub utc_date: String,
+    |         ^^^^^^^^
+710 |     pub day_ordinal: u64,
+    |         ^^^^^^^^^^^
+711 |     pub hour_ordinal: u64,
+    |         ^^^^^^^^^^^^
+712 |     pub interval_id: u64,
+713 |     pub start_epoch_s: u64,
+    |         ^^^^^^^^^^^^^
+714 |     pub end_epoch_s: u64,
+    |         ^^^^^^^^^^^
+715 |     pub phase: String,
+    |         ^^^^^
+716 |     pub caloric_profile: String,
+    |         ^^^^^^^^^^^^^^^
+...
+722 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Receipt` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:734:9
+    |
+726 | pub(crate) struct Wb14 {
+    |                   ---- field in this struct
+...
+734 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Wb14` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:748:9
+    |
+738 | pub(crate) struct RootDemand {
+    |                   ---------- field in this struct
+...
+748 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `RootDemand` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `forcing_source` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:766:9
+    |
+764 | pub(crate) struct Day {
+    |                   --- field in this struct
+765 |     pub identity: DayIdentity,
+766 |     pub forcing_source: Provenance,
+    |         ^^^^^^^^^^^^^^
+    |
+    = note: `Day` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `initial` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:776:9
+    |
+775 | pub(crate) struct PlantFree {
+    |                   --------- field in this struct
+776 |     pub initial: PlantFreeDay,
+    |         ^^^^^^^
+    |
+    = note: `PlantFree` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `binding`, `litter`, and `provenance` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:781:9
+    |
+780 | pub(crate) struct PlantFreeDay {
+    |                   ------------ fields in this struct
+781 |     pub binding: Binding,
+    |         ^^^^^^^
+...
+791 |     pub litter: PlantLitter,
+    |         ^^^^^^
+792 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `PlantFreeDay` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `atmospheric_kind` and `provenance` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:841:9
+    |
+835 | pub(crate) struct PlantDemandWitness {
+    |                   ------------------ fields in this struct
+...
+841 |     pub atmospheric_kind: String,
+    |         ^^^^^^^^^^^^^^^^
+842 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `PlantDemandWitness` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `material_source_id`, `geometry_source_id`, `dry_capacity_source_id`, `unchanged`, and `provenance` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:847:9
+    |
+846 | pub(crate) struct PlantLitter {
+    |                   ----------- fields in this struct
+847 |     pub material_source_id: String,
+    |         ^^^^^^^^^^^^^^^^^^
+848 |     pub geometry_source_id: String,
+    |         ^^^^^^^^^^^^^^^^^^
+849 |     pub dry_capacity_source_id: String,
+    |         ^^^^^^^^^^^^^^^^^^^^^^
+850 |     pub unchanged: bool,
+    |         ^^^^^^^^^
+851 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `PlantLitter` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `openwepp-runner` (lib) generated 53 warnings
+warning: `openwepp-runner` (lib test) generated 15 warnings (2 duplicates)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.08s
+────────────
+ Nextest run ID 1df9ab01-bd40-4f47-81c8-1528393f8f5c with nextest profile: default
+    Starting 5 tests across 14 binaries (331 tests skipped)
+────────────
+     Summary [   0.039s] 5 tests run: 5 passed, 331 skipped

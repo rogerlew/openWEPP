@@ -1,0 +1,20 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.82s
+────────────
+ Nextest run ID afb745d4-cbce-434a-a3a1-752402c45e1b with nextest profile: default
+    Starting 30 tests across 1 binary
+────────────
+     Summary [   0.259s] 30 tests run: 30 passed, 0 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+────────────
+ Nextest run ID f56de15f-ff73-4dbe-b779-0e4f87be04ef with nextest profile: default
+    Starting 3 tests across 1 binary (27 tests skipped)
+────────────
+     Summary [   0.005s] 3 tests run: 3 passed, 27 skipped
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.37s
+openwepp-runner hillslope::supplied_native_publication::tests::real_native_daily_serializer_sink_publishes_with_exact_identity

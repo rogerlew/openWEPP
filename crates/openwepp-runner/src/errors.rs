@@ -4,9 +4,119 @@ use std::io;
 use std::path::PathBuf;
 use std::process::ExitStatus;
 
+use openwepp_hillslope_orchestrator::{DirectRuntimeError, NativeGroundError};
 use openwepp_legacy_bridge::sidecar::SidecarAdapterError;
 
 use crate::role::BinaryRole;
+
+/// Closed ordinary supplied-native V1 admission surface.
+///
+/// The field is deliberately stable: it is the contract-visible
+/// `supplied_native_v1.*` location, not a serde/debug rendering.
+#[derive(Debug)]
+pub enum SuppliedNativeGroundAdmissionError {
+    Schema {
+        field: &'static str,
+    },
+    UnknownField {
+        field: &'static str,
+    },
+    LaneTopology {
+        field: &'static str,
+    },
+    Binding {
+        field: &'static str,
+    },
+    Clock {
+        field: &'static str,
+    },
+    Chronology {
+        field: &'static str,
+    },
+    IntervalOverflow {
+        field: &'static str,
+    },
+    GridHydraulic {
+        field: &'static str,
+    },
+    InitialState {
+        field: &'static str,
+    },
+    RequestIdentity {
+        field: &'static str,
+    },
+    ReceiptIdentity {
+        field: &'static str,
+    },
+    RainConsistency {
+        field: &'static str,
+    },
+    PlantFree {
+        field: &'static str,
+    },
+    UnsupportedSnow {
+        field: &'static str,
+    },
+    SinkCommit {
+        field: &'static str,
+        detail: Option<String>,
+    },
+    NativeGroundAdmission {
+        source: NativeGroundError,
+    },
+}
+
+impl fmt::Display for SuppliedNativeGroundAdmissionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Schema { field } => write!(f, "supplied_native_v1.schema: {field}"),
+            Self::UnknownField { field } => write!(f, "supplied_native_v1.unknown_field: {field}"),
+            Self::LaneTopology { field } => write!(f, "supplied_native_v1.lane_topology: {field}"),
+            Self::Binding { field } => write!(f, "supplied_native_v1.binding: {field}"),
+            Self::Clock { field } => write!(f, "supplied_native_v1.clock: {field}"),
+            Self::Chronology { field } => write!(f, "supplied_native_v1.chronology: {field}"),
+            Self::IntervalOverflow { field } => {
+                write!(f, "supplied_native_v1.interval_overflow: {field}")
+            }
+            Self::GridHydraulic { field } => {
+                write!(f, "supplied_native_v1.grid_hydraulic: {field}")
+            }
+            Self::InitialState { field } => write!(f, "supplied_native_v1.initial_state: {field}"),
+            Self::RequestIdentity { field } => {
+                write!(f, "supplied_native_v1.request_identity: {field}")
+            }
+            Self::ReceiptIdentity { field } => {
+                write!(f, "supplied_native_v1.receipt_identity: {field}")
+            }
+            Self::RainConsistency { field } => {
+                write!(f, "supplied_native_v1.rain_consistency: {field}")
+            }
+            Self::PlantFree { field } => write!(f, "supplied_native_v1.plant_free: {field}"),
+            Self::UnsupportedSnow { field } => {
+                write!(f, "supplied_native_v1.unsupported_snow: {field}")
+            }
+            Self::SinkCommit { field, detail } => {
+                write!(f, "supplied_native_v1.sink_commit: {field}")?;
+                if let Some(detail) = detail {
+                    write!(f, ": {detail}")?;
+                }
+                Ok(())
+            }
+            Self::NativeGroundAdmission { source } => {
+                write!(f, "supplied_native_v1.native_ground_admission: {source}")
+            }
+        }
+    }
+}
+
+impl Error for SuppliedNativeGroundAdmissionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::NativeGroundAdmission { source } => Some(source),
+            _ => None,
+        }
+    }
+}
 
 #[derive(Debug)]
 pub enum ReleaseMetadataError {
@@ -284,6 +394,12 @@ impl Error for RunnerError {
 
 #[derive(Debug)]
 pub enum HillslopeCliError {
+    SuppliedNativeGroundAdmission {
+        source: SuppliedNativeGroundAdmissionError,
+    },
+    SuppliedNativeGroundDirectRuntime {
+        source: DirectRuntimeError,
+    },
     MissingArgument {
         argument: &'static str,
     },
@@ -358,6 +474,8 @@ impl HillslopeCliError {
     #[must_use]
     pub const fn code(&self) -> &'static str {
         match self {
+            Self::SuppliedNativeGroundAdmission { .. } => "CLIHILL-E-020",
+            Self::SuppliedNativeGroundDirectRuntime { .. } => "CLIHILL-E-021",
             Self::MissingArgument { .. } => "CLIHILL-E-001",
             Self::RunDirectoryMissing { .. } => "CLIHILL-E-002",
             Self::RunFileMissing { .. } => "CLIHILL-E-003",
@@ -385,6 +503,20 @@ impl fmt::Display for HillslopeCliError {
     #[allow(clippy::too_many_lines)]
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::SuppliedNativeGroundAdmission { source } => {
+                write!(
+                    f,
+                    "{} supplied-native admission failure: {source}",
+                    self.code()
+                )
+            }
+            Self::SuppliedNativeGroundDirectRuntime { source } => {
+                write!(
+                    f,
+                    "{} supplied-native Direct runtime failure: {source}",
+                    self.code()
+                )
+            }
             Self::MissingArgument { argument } => {
                 write!(f, "{} missing required argument {argument}", self.code())
             }
@@ -525,6 +657,8 @@ fn format_hillslope_topology_mismatch(
 impl Error for HillslopeCliError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
+            Self::SuppliedNativeGroundAdmission { source } => Some(source),
+            Self::SuppliedNativeGroundDirectRuntime { source } => Some(source),
             Self::OutputDirectoryCreate { source, .. }
             | Self::OutputWrite { source, .. }
             | Self::ManifestWrite { source, .. }

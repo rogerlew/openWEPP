@@ -190,9 +190,13 @@ fn live_impact_map_has_no_planner_admission_rows() {
         22,
         "every changed WAT5 science-crate path requires an atomic contract binding"
     );
-    let native_authorities = ["SC-NATIVEGROUND-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
+    let native_authorities = [
+        "SC-NATIVEGROUND-001",
+        "SC-NATIVEPARAM-001",
+        "SC-OUTPUT-WAT5-001",
+        "SC-PLANT-001",
+    ];
     let runner_authorities = ["SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
-    let entry_authorities = ["SC-NATIVEPARAM-001", "SC-OUTPUT-WAT5-001", "SC-PLANT-001"];
     let plant_free_authorities = ["SC-NATIVEGROUND-001", "SC-NATIVEPARAM-001", "SC-PLANT-001"];
     for (shared_path, expected_contracts) in [
         (
@@ -209,7 +213,7 @@ fn live_impact_map_has_no_planner_admission_rows() {
         ),
         (
             "crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs",
-            entry_authorities.as_slice(),
+            native_authorities.as_slice(),
         ),
         (
             "crates/openwepp-runner/src/hillslope/rme_plant_free.rs",

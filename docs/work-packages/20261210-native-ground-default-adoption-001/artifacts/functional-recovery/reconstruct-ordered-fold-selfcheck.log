@@ -1,0 +1,46 @@
+PASS explicit ordered aggregate and nested phase arithmetic
+PASS manufactured rain/internal-transfer/signed-energy ledger (not a model run)
+PASS rejects duplicate balanced edge: hour 0 owner 1 mass: residual=1, scale=101
+PASS rejects missing edge: hour 0 owner 1 mass: residual=-1, scale=99
+PASS rejects phase diagnostic duplicate: melt: reported=1, rebuilt=0, roundoff=0
+PASS rejects signed scale cancellation: energy scale: reported=68721600, rebuilt=68721620, roundoff=1.9550323486328125e-05
+PASS rejects reported residual forgery: energy residual: reported=0.01, rebuilt=0, roundoff=1.9550323486328125e-05
+PASS rejects unmatched receiver credit: gross edge custody
+PASS rejects replayed receipt: receipt custody/replay
+PASS rejects nonfinite energy: nonfinite number
+PASS rejects rain receipt/ledger mismatch: rain receipt/ledger: reported=1, rebuilt=2, roundoff=2.1316282072803119e-14
+PASS rejects raw rain duplicated: duplicate raw rain
+PASS rejects foreign request area: request area_id
+PASS rejects wrong internal direction: internal topology
+PASS rejects wrong internal lineage: internal lineage
+PASS rejects negative gross mass: edge mass domain
+PASS rejects short state: state layer cardinality
+PASS rejects long state: state layer cardinality
+PASS rejects wrong calendar: UTC date
+PASS rejects foreign run: sink identity
+PASS rejects nonzero plant total: nonzero plant-free export
+PASS manufactured WB14/external ingress (accounting only)
+PASS manufactured bottom external egress (accounting only)
+PASS rejects Plant edge: plant-free external sink
+PASS manufactured upward NativePoreCap (accounting only)
+PASS manufactured nonzero top/internal conduction (accounting only)
+PASS manufactured gross melt/freeze phase ledger (accounting only)
+PASS manufactured consecutive-day receipt custody
+PASS rejects cross-day receipt replay: receipt custody/replay
+PASS manufactured nonzero vapor diagnostic within source roundoff bound (accounting only)
+PASS rejects vapor diagnostic beyond source bound
+PASS positive rain audit unavailable without accepted-piece evidence
+PASS manufactured rain accumulation roundoff within accepted-count bound
+PASS CLI missing piece evidence exits 2
+PASS manufactured file-bound accepted-piece evidence
+PASS mismatched source evidence makes audit unavailable
+PASS mismatched hash evidence makes audit unavailable
+PASS mismatched interval evidence makes audit unavailable
+PASS CLI missing sinks evidence unavailable exits 2
+PASS CLI unknown top field evidence unavailable exits 2
+PASS CLI unknown entry field evidence unavailable exits 2
+PASS CLI unknown hour field evidence unavailable exits 2
+PASS CLI null sinks evidence unavailable exits 2
+PASS CLI boolean count evidence unavailable exits 2
+PASS frozen ordered-aggregate regression two-days-day-0.json vapor_liquid_mass_out_kg_m2
+PASS frozen ordered-aggregate regression dry-two-days-day-0.json q_lw_j_m2

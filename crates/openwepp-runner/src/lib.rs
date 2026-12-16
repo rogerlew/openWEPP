@@ -22,7 +22,10 @@ pub use api::{
     HillslopeRuntimeSelectionResolution, ReleaseLintReport, RunnerLaunchRequest,
 };
 pub use constants::*;
-pub use errors::{HillslopeCliError, ReleaseLintError, ReleaseMetadataError, RunnerError};
+pub use errors::{
+    HillslopeCliError, ReleaseLintError, ReleaseMetadataError, RunnerError,
+    SuppliedNativeGroundAdmissionError,
+};
 pub use hillslope::{
     CoeBoundDensityReport, CoeBoundDensityRequest, CoeBoundDensitySummary,
     run_coe_bound_density_snowbench,

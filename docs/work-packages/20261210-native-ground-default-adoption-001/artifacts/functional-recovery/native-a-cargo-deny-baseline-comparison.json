@@ -1,0 +1,121 @@
+{
+  "base": "e4418297529203a1ac7443085ef63ce5b4c5830f",
+  "evidence": "Static lock comparison plus actual current cargo deny failure; not a baseline execution or waiver",
+  "failures": [
+    {
+      "failure": "error[unmaintained]: chrono is unmaintained",
+      "crate": "chrono",
+      "version": "0.4.44",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0543"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Exponential event growth with `ENABLE_WIKILINKS`",
+      "crate": "pulldown-cmark",
+      "version": "0.13.4",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0414"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Quadratic parsing of nested image wikilinks with `ENABLE_WIKILINKS`",
+      "crate": "pulldown-cmark",
+      "version": "0.13.4",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0433"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Deserializing RawValue from Map skips JSON validation",
+      "crate": "serde_json",
+      "version": "1.0.150",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0649"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Parsing Value from untrusted input can overflow stack",
+      "crate": "serde_json",
+      "version": "1.0.150",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0650"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Deserialization of `bool` in a map key can produce non-UTF-8 error message",
+      "crate": "serde_json",
+      "version": "1.0.150",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0659"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Unbounded memory allocation in `thrift` binary protocol `read_bytes`",
+      "crate": "thrift",
+      "version": "0.17.0",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0435"
+      ]
+    },
+    {
+      "failure": "error[unmaintained]: unsafe-libyaml is unmaintained",
+      "crate": "unsafe-libyaml",
+      "version": "0.2.11",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2024-0449"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Data from an abandoned stream leaks into the next stream on a reused context",
+      "crate": "zstd",
+      "version": "0.13.3",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0391"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: `Seekable::decompress` sets a `Vec` length beyond its capacity for offsets past the end",
+      "crate": "zstd-safe",
+      "version": "7.2.4",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0398"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: Uninitialized memory exposed when streaming decompression of a legacy frame fails",
+      "crate": "zstd-safe",
+      "version": "7.2.4",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0403"
+      ]
+    },
+    {
+      "failure": "error[vulnerability]: WebAssembly allocator shim corrupts memory on allocation failure",
+      "crate": "zstd-sys",
+      "version": "2.0.16+zstd.1.5.7",
+      "present_in_base_lock": true,
+      "advisory_ids": [
+        "RUSTSEC-2026-0410"
+      ]
+    },
+    {
+      "failure": "error[yanked]: detected yanked crate (try `cargo update -p pin-project-lite`)",
+      "crate": "pin-project-lite",
+      "version": "0.2.17",
+      "present_in_base_lock": true,
+      "advisory_ids": []
+    }
+  ]
+}

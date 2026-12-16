@@ -1,0 +1,136 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1283:
+     #[test]
+     fn qualified_plant_free_accepts_and_preserves_negative_zero() {
+         let mut declaration = qualified_plant_free(
+-            &decode(include_bytes!("../../../../tests/fixtures/native_supplied/two_days.json"))
+-                .expect("fixture")
+-                .days[0]
++            &decode(include_bytes!(
++                "../../../../tests/fixtures/native_supplied/two_days.json"
++            ))
++            .expect("fixture")
++            .days[0]
+                 .plant_free_day,
+         )
+         .expect("base proof")
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1295:
+         declaration.demand_witness.ep_m = -0.0;
+         let qualified = openwepp_hillslope_orchestrator::supplied_native_contract::QualifiedPlantFreeDay::try_new(declaration)
+             .expect("numeric zero accepts signed zero");
+-        assert_eq!(qualified.declaration().state.pai_1.to_bits(), (-0.0_f64).to_bits());
+-        assert_eq!(qualified.declaration().demand_witness.ep_m.to_bits(), (-0.0_f64).to_bits());
++        assert_eq!(
++            qualified.declaration().state.pai_1.to_bits(),
++            (-0.0_f64).to_bits()
++        );
++        assert_eq!(
++            qualified.declaration().demand_witness.ep_m.to_bits(),
++            (-0.0_f64).to_bits()
++        );
+     }
+ 
+     #[test]
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1306:
+         };
+ 
+         let base = qualified_plant_free(
+-            &decode(include_bytes!("../../../../tests/fixtures/native_supplied/two_days.json"))
+-                .expect("fixture")
+-                .days[0]
++            &decode(include_bytes!(
++                "../../../../tests/fixtures/native_supplied/two_days.json"
++            ))
++            .expect("fixture")
++            .days[0]
+                 .plant_free_day,
+         )
+         .expect("base proof")
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1325:
+         let mutators: [fn(
+             &mut openwepp_hillslope_orchestrator::supplied_native_contract::PlantFreeDay,
+         ); 27] = [
+-            |d: &mut openwepp_hillslope_orchestrator::supplied_native_contract::PlantFreeDay| d.litter.material_source_id.clear(),
++            |d: &mut openwepp_hillslope_orchestrator::supplied_native_contract::PlantFreeDay| {
++                d.litter.material_source_id.clear()
++            },
+             |d| d.litter.geometry_source_id.clear(),
+             |d| d.litter.dry_capacity_source_id.clear(),
+             |d| d.litter.unchanged = false,
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1427:
+         let nonzero_root_before = frame.clone();
+         assert!(matches!(
+             executor.run_supplied_native_daily_packet(&mut frame, &nonzero_root, &proofs[0]),
+-            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v1.plant_free_binding"
+-            })
++            Err(
++                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                    field: "supplied_native_v1.plant_free_binding"
++                }
++            )
+         ));
+         assert_eq!(frame, nonzero_root_before);
+         let mut nonzero_lai = packets[0].clone();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1442:
+         let nonzero_lai_before = frame.clone();
+         assert!(matches!(
+             executor.run_supplied_native_daily_packet(&mut frame, &nonzero_lai, &proofs[0]),
+-            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v1.plant_free_binding"
+-            })
++            Err(
++                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                    field: "supplied_native_v1.plant_free_binding"
++                }
++            )
+         ));
+         assert_eq!(frame, nonzero_lai_before);
+         let mut partial = initial_frame(&input).expect("partial frame");
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1464:
+         let partial_before = partial.clone();
+         assert!(matches!(
+             executor.run_supplied_native_daily_packet(&mut partial, &packets[0], &proofs[0]),
+-            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v1.partial_cursor"
+-            })
++            Err(
++                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                    field: "supplied_native_v1.partial_cursor"
++                }
++            )
+         ));
+         assert_eq!(partial, partial_before);
+         let no_owner_before = no_owner.clone();
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1473:
+         assert!(matches!(
+             executor.run_supplied_native_daily_packet(&mut no_owner, &packets[0], &proofs[0]),
+-            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v1.owner"
+-            })
++            Err(
++                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                    field: "supplied_native_v1.owner"
++                }
++            )
+         ));
+         assert_eq!(no_owner, no_owner_before);
+         let first = executor
+Diff in /workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner/src/hillslope/supplied_native.rs:1483:
+         let replay_before = frame.clone();
+         assert!(matches!(
+             executor.run_supplied_native_daily_packet(&mut frame, &packets[0], &proofs[0]),
+-            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+-                field: "supplied_native_v1.day_cursor"
+-            })
++            Err(
++                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
++                    field: "supplied_native_v1.day_cursor"
++                }
++            )
+         ));
+         assert_eq!(frame, replay_before);
+         assert_eq!(

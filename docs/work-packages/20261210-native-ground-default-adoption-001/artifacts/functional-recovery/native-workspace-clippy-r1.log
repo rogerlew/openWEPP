@@ -1,0 +1,213 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking serde_json v1.0.157
+    Checking openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Checking openwepp-landuse-migrate v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-landuse-migrate)
+    Checking openwepp-assurance v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-assurance)
+    Checking referencing v0.42.2
+    Checking jsonschema v0.42.2
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+error: 6 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:233:5
+    |
+233 |     r: &DirectSuppliedNativeDailyResult,
+    |     ^
+234 | ) -> Result<Vec<u8>, NativeDailySinkError> {
+235 |     let e = r.envelope();
+    |         ^
+...
+254 |     let mut a = Auth::default();
+    |             ^
+...
+272 |         let l = &rr.ledger;
+    |             ^
+...
+276 |         let (edges, p) = edges(&s, &mut a, &mut sc)?;
+    |                     ^
+...
+315 |         let w = s.wb14_partition();
+    |             ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+    = note: `-D clippy::many-single-char-names` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::many_single_char_names)]`
+
+error: 7 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:569:5
+    |
+569 |     g: &DirectNativeGrossEdgeSnapshot,
+    |     ^
+570 |     e: &DirectNativeTransportEdgeSnapshot<'_>,
+    |     ^
+571 |     a: &mut Auth,
+    |     ^
+572 |     s: &mut Scales,
+    |     ^
+573 |     p: &mut (f64, f64, f64, f64),
+    |     ^
+574 | ) -> Result<Edge, NativeDailySinkError> {
+575 |     let m = e.mass().as_kg_m2();
+    |         ^
+576 |     let h = e.enthalpy().as_j_m2();
+    |         ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+
+error: 6 bindings with single-character names in scope
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:741:5
+    |
+741 |     i: &State,
+    |     ^
+742 |     f: &State,
+    |     ^
+743 |     a: &Auth,
+    |     ^
+744 |     s: &mut Scales,
+    |     ^
+...
+748 |     let t = |x: &State| {
+    |         ^
+...
+771 |     let r = Residuals {
+    |         ^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#many_single_char_names
+
+error: field name starts with the struct's name
+  --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:38:48
+   |
+38 | struct Sink<'a>{schema:&'static str,version:u8,sink_id:SinkId,binding:&'a openwepp_hillslope_orchestrator::supplied_native_contract:...
+   |                                                ^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+   = note: `-D clippy::struct-field-names` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::struct_field_names)]`
+
+error: all fields have the same postfix: `m2`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:74:1
+    |
+ 74 | / struct Auth {
+ 75 | |     vapor_liquid_mass_in_kg_m2: f64,
+ 76 | |     vapor_liquid_mass_out_kg_m2: f64,
+ 77 | |     vapor_ice_mass_in_kg_m2: f64,
+...   |
+105 | |     internal_conductive_j_m2: f64,
+106 | | }
+    | |_^
+    |
+    = help: remove the postfixes
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+
+error: field name starts with the struct's name
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:120:5
+    |
+120 |     hour_ordinal: u8,
+    |     ^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+
+error: all fields have the same postfix: `m2`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:139:1
+    |
+139 | / struct Ledger {
+140 | |     liquid_in_kg_m2: f64,
+141 | |     liquid_out_kg_m2: f64,
+142 | |     ice_in_kg_m2: f64,
+...   |
+158 | |     sensible_j_m2: f64,
+159 | | }
+    | |_^
+    |
+    = help: remove the postfixes
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+
+error: all fields have the same postfix: `m2`
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:214:1
+    |
+214 | / struct Residuals {
+215 | |     mass_kg_m2: f64,
+216 | |     liquid_kg_m2: f64,
+217 | |     ice_kg_m2: f64,
+...   |
+222 | |     energy_scale_j_m2: f64,
+223 | | }
+    | |_^
+    |
+    = help: remove the postfixes
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+
+error: this function has too many lines (179/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:232:1
+    |
+232 | / pub fn render_native_daily_sink(
+233 | |     r: &DirectSuppliedNativeDailyResult,
+234 | | ) -> Result<Vec<u8>, NativeDailySinkError> {
+    | |__________________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+    = note: `-D clippy::too-many-lines` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: very complex type used. Consider factoring parts into `type` definitions
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:554:6
+    |
+554 | ) -> Result<(Vec<Edge>, (f64, f64, f64, f64)), NativeDailySinkError> {
+    |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#type_complexity
+    = note: `-D clippy::type-complexity` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::type_complexity)]`
+
+error: this function has too many lines (164/100)
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:568:1
+    |
+568 | / fn edge(
+569 | |     g: &DirectNativeGrossEdgeSnapshot,
+570 | |     e: &DirectNativeTransportEdgeSnapshot<'_>,
+571 | |     a: &mut Auth,
+572 | |     s: &mut Scales,
+573 | |     p: &mut (f64, f64, f64, f64),
+574 | | ) -> Result<Edge, NativeDailySinkError> {
+    | |_______________________________________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: redundant closure
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:579:39
+    |
+579 |     let dm = e.donor_debit_mass().map(|x| x.as_kg_m2());
+    |                                       ^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaMass::as_kg_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+    = note: `-D clippy::redundant-closure-for-method-calls` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_closure_for_method_calls)]`
+
+error: redundant closure
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:580:43
+    |
+580 |     let cm = e.receiver_credit_mass().map(|x| x.as_kg_m2());
+    |                                           ^^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaMass::as_kg_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: redundant closure
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:581:43
+    |
+581 |     let dh = e.donor_debit_enthalpy().map(|x| x.as_j_m2());
+    |                                           ^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaEnergy::as_j_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: redundant closure
+   --> crates/openwepp-hillslope-output/src/native_daily_sink.rs:582:47
+    |
+582 |     let ch = e.receiver_credit_enthalpy().map(|x| x.as_j_m2());
+    |                                               ^^^^^^^^^^^^^^^ help: replace the closure with the method itself: `openwepp_unit_boundary::AreaEnergy::as_j_m2`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure_for_method_calls
+
+error: could not compile `openwepp-hillslope-output` (lib) due to 15 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-hillslope-output` (lib test) due to 15 previous errors

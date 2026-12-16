@@ -3,6 +3,9 @@ mod intake_lane_setup;
 mod output_transaction;
 mod rme_plant_free;
 pub(crate) mod rme_runfile;
+mod supplied_native;
+mod supplied_native_publication;
+mod supplied_native_runfile;
 pub use rme_plant_free::{
     RmeNativeDailyResult, RmeNativeMidnightCheckpoint, RmePairJob, RmePairMidnight,
     RmePlantFreeError, RmePlantFreeJob, RmePlantFreeRestoredCheckpoint,

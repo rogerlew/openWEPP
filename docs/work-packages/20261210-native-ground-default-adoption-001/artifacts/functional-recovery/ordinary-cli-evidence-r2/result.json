@@ -1,0 +1,169 @@
+{
+  "binary_sha256": "4a8e98d52998d67b8eb260c8b372b851734f4f1585697595ffa093a2b6ae2a59",
+  "fixture_sha256": "4841937dcc60f1580c3493091d1abc6bc60ae138f778225fdedafca042bc01ed",
+  "protocol_sha256": "c18c4cb60d64e8c1dfacceef4bebb7a70045877bd89375292f7429495d7bd2b7",
+  "checks": [
+    {
+      "name": "two_dates",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 0,
+      "expected_success": true
+    },
+    {
+      "name": "identical_retry",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 0,
+      "expected_success": true
+    },
+    {
+      "name": "conflicting_result",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "orphan_result",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "symlink_manifest",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "nonregular_result",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/two_dates/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "unknown_root_field",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/unknown_root_field",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/unknown_root_field/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "missing_required_nullable_canopy",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/missing_required_nullable_canopy",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/missing_required_nullable_canopy/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "missing_radiation_band",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/missing_radiation_band",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/missing_radiation_band/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 1,
+      "expected_success": false
+    },
+    {
+      "name": "foreign_initial_area",
+      "argv": [
+        "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+        "--run-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/foreign_initial_area",
+        "--run-file",
+        "case.run",
+        "--output-dir",
+        "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/foreign_initial_area/output",
+        "--policy",
+        "compat"
+      ],
+      "exit": 0,
+      "expected_success": false
+    }
+  ],
+  "status": "FAIL",
+  "failure": "{'name': 'foreign_initial_area', 'argv': ['/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill', '--run-dir', '/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/foreign_initial_area', '--run-file', 'case.run', '--output-dir', '/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-cli-evidence-r2/foreign_initial_area/output', '--policy', 'compat'], 'exit': 0, 'expected_success': False}"
+}

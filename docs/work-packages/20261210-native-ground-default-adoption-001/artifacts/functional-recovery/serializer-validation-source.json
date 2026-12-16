@@ -1,0 +1,30 @@
+{
+  "base": "e4418297529203a1ac7443085ef63ce5b4c5830f",
+  "validation_commit": "05662a567596704288cbe0e4a7b63e0cafe7f205",
+  "ref": "refs/validation/native-sink-recovery-20261216",
+  "bundle": "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/serializer-validation-source.bundle",
+  "source_sha256": {
+    "Cargo.lock": "a6c0a6feda5ff35f7fca04f820b20cd430713034284c2701c30ad26d54f8d938",
+    "assurance/v2/identity.lock.json": "26f15129490c852e4529c03e6e0973bc4897035d3a103ee3822e0ba9d9e06eb9",
+    "assurance/v2/reports/native-forest-canopy-phenology-evaluation/review.lock.json": "8bf332619d20d8f4017da9fa16502eb6a97ec9f09730516c5205f837bfdf9c53",
+    "assurance/v2/transactions/9d085b732d7e749ab1dde7fbf0b2ba35a2c68e478e9cbb99d5ee418dc7951a4e.json": "d268eacbb7d0af8bff1c7598aa19459087d86625a067d8c8d6a055b78624d187",
+    "crates/openwepp-hillslope-orchestrator/Cargo.toml": "b68f42b2cc1eab262566788fc6a7c554a0ec1bfe12065dc0dc1e32400b7c9eaf",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "4c788c46063a86c14982871252d6b0fe7b5f0098c19f5de0766ab37f2266267d",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "115239b50432849e7d56fc5ad8ac7640fdc2224ba295ae98db02ed4b6bb36edd",
+    "crates/openwepp-hillslope-orchestrator/src/lib.rs": "a7831be301882d05566683bff6a4adbb9869765b9feafdb027b4a173e3cb497a",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "29402b608376e95e937dfbb764c76e0f81c30f096c8658fcd9851f39f0541afc",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "e98375a5f8299262853cb4d3877c7cd1597b807684a34218a3a896da72006e8e",
+    "crates/openwepp-hillslope-output/Cargo.toml": "a593b99ca39592f46cbc4319c5b180e6b30a938e9c515bce037bbe54f1a34ae1",
+    "crates/openwepp-hillslope-output/src/lib.rs": "02596995c85952c1d2ad9ada4c45b797d3283ac9363e6b12ca17d67c3069815a",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "a424ce65beffde0d0cae0ace75e9ac835d9b4aa3925ee9b0d03213bddc61147c",
+    "crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs": "9e0540a131f87759c22353eca1e1392e567c4e56c53a89decde8e4455b81fd1d",
+    "crates/openwepp-runner/src/hillslope/mod.rs": "2af558f63915b7dba739b01a67acae1b167351e9e842d6871f39455f3cd99504",
+    "crates/openwepp-runner/src/hillslope/supplied_native.rs": "164700caad99bf4ad1fb0a4f22ac477898e30558528ea0f237f4010014316608",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/positive-rain-input.json": "a959b28c5040bb767f3625f36dddaa6b03e4902b504f1dc9d42a5783b9d4c503",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/reconstruct.py": "d3471a81a8e7ab0cd906c20c55b7a7d50e69fc4247417a3ff41d14e53539b678",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/package.md": "371df0e13c4ca4c6c8e10cb997ba87b90ff2ed01f5480304026074d4e85e5d3e",
+    "tests/fixtures/native_supplied/two_days.json": "4841937dcc60f1580c3493091d1abc6bc60ae138f778225fdedafca042bc01ed",
+    "tools/release/authority-policy/impact-map.json": "9cfe4492ec884e5b973a6413149d71b9654aded8460ab8426969ad583060ecf5"
+  },
+  "purpose": "Exact local source/input snapshot for bound scientific sink audit; no branch switch or main/index change; not qualified adoption"
+}

@@ -1,0 +1,50 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.81s
+────────────
+ Nextest run ID f11acde4-83bd-41fd-9d44-2ce437958499 with nextest profile: default
+    Starting 11 tests across 14 binaries (349 tests skipped)
+        FAIL [   0.006s] ( 8/11) openwepp-runner hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 273 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked' (1581735) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1034:14:
+    replaced stage retained
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   0.071s] 11 tests run: 10 passed, 1 failed, 349 skipped
+        FAIL [   0.006s] ( 8/11) openwepp-runner hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 273 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_publication::tests::raced_stage_replacement_is_not_unlinked' (1581735) panicked at crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:1034:14:
+    replaced stage retained
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,39 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0599]: no function or associated item named `parse` found for struct `OffsetDateTime` in the current scope
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:456:28
+    |
+456 |         || OffsetDateTime::parse(&actual.invoked_utc, &Rfc3339).is_err()
+    |                            ^^^^^ function or associated item not found in `OffsetDateTime`
+    |
+note: if you're trying to build a new `OffsetDateTime` consider using one of the following associated functions:
+      OffsetDateTime::now_utc
+      OffsetDateTime::new_in_offset
+      OffsetDateTime::new_utc
+      OffsetDateTime::from_unix_timestamp
+      OffsetDateTime::from_unix_timestamp_nanos
+   --> /workdir/.cache/openwepp/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/time-0.3.47/src/offset_date_time.rs:102:5
+    |
+102 |     pub fn now_utc() -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+...
+150 |     pub const fn new_in_offset(date: Date, time: Time, offset: UtcOffset) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+170 |     pub const fn new_utc(date: Date, time: Time) -> Self {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+435 |     pub const fn from_unix_timestamp(timestamp: i64) -> Result<Self, error::ComponentRange> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+486 |     pub const fn from_unix_timestamp_nanos(timestamp: i128) -> Result<Self, error::ComponentRange> {
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 1 previous error
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

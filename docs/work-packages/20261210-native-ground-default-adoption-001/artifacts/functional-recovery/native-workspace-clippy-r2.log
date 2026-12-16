@@ -1,0 +1,287 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Checking openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Checking openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:393:23
+    |
+393 |         start_time_s: value.start_epoch_s as f64,
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+    = note: `-D clippy::cast-precision-loss` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_precision_loss)]`
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:394:21
+    |
+394 |         duration_s: value.duration_s as f64,
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `u64` to `f64` may cause a loss of precision (`u64` is 64 bits wide, but `f64`'s mantissa is only 52 bits wide)
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:720:33
+    |
+720 |     ElapsedTimeSeconds::try_new(x as f64)
+    |                                 ^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_precision_loss
+
+error: casting `u16` to `u8` may truncate the value
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:754:17
+    |
+754 |     let limit = days[usize::from(month - 1)] as u8;
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: if this is intentional allow the lint with `#[allow(clippy::cast_possible_truncation)]` ...
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#cast_possible_truncation
+    = note: `-D clippy::cast-possible-truncation` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::cast_possible_truncation)]`
+help: ... or use `try_from` and handle the error accordingly
+    |
+754 -     let limit = days[usize::from(month - 1)] as u8;
+754 +     let limit = u8::try_from(days[usize::from(month - 1)]);
+    |
+
+error: field name starts with the struct's name
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1010:5
+     |
+1010 |     pub receipt_id: String,
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+     = note: `-D clippy::struct-field-names` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::struct_field_names)]`
+
+error: field name ends with the struct's name
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1078:5
+     |
+1078 |     pub plant_free_day: PlantFreeDay,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#struct_field_names
+
+error: this function has too many lines (108/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1214:1
+     |
+1214 | pub(crate) fn validate_header(input: &SuppliedNativeGroundRunV1) -> Result<(), &'static str> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+     = note: `-D clippy::too-many-lines` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::too_many_lines)]`
+
+error: this boolean expression can be simplified
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1572:12
+     |
+1572 |           if !all_finite([
+     |  ____________^
+1573 | |             layer.depth_m,
+1574 | |             layer.porosity_1,
+1575 | |             layer.residual_theta_1,
+...    |
+1586 | |             || !(1e-12 < layer.porosity_1 && layer.porosity_1 < 1.0)
+1587 | |             || !(0.0..1.0).contains(&layer.residual_theta_1)
+     | |____________________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#nonminimal_bool
+     = note: `-D clippy::nonminimal-bool` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::nonminimal_bool)]`
+help: try
+     |
+1572 ~         if !(all_finite([
+1573 +             layer.depth_m,
+1574 +             layer.porosity_1,
+1575 +             layer.residual_theta_1,
+1576 +             layer.field_capacity_m,
+1577 +             layer.upper_limit_m,
+1578 +             layer.conductivity_m_s,
+1579 +             layer.field_capacity_theta_1,
+1580 +             layer.coca_1,
+1581 +             layer.lateral_conductivity_m_s,
+1582 +             layer.theta_m,
+1583 +             layer.frozen_depth_m,
+1584 +             layer.frozen_water_m,
+1585 +         ]) && layer.depth_m > 1e-12 && 1e-12 < layer.porosity_1 && layer.porosity_1 < 1.0 && (0.0..1.0).contains(&layer.residual_theta_1))
+     |
+
+error: this function has too many lines (314/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1478:1
+     |
+1478 | fn validate_complete_semantics(input: &SuppliedNativeGroundRunV1) -> Result<(), &'static str> {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: this `continue` expression is redundant
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:713:80
+    |
+713 |             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+    |                                                                                ^^^^^^^^
+    |
+    = help: consider dropping the `continue` expression
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_continue
+    = note: `-D clippy::needless-continue` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_continue)]`
+
+error: matching over `()` is more explicit
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:693:70
+    |
+693 |                 if let Err(source) = file.write_all(bytes).and_then(|_| file.sync_all()) {
+    |                                                                      ^ help: use `()` instead of `_`: `()`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#ignored_unit_patterns
+    = note: `-D clippy::ignored-unit-patterns` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::ignored_unit_patterns)]`
+
+error: this function has too many lines (155/100)
+  --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:53:1
+   |
+53 | / pub(super) fn select_and_execute(
+54 | |     request: &HillslopeRunRequest,
+55 | |     argv: &[String],
+56 | | ) -> Result<Option<HillslopeRunReport>, HillslopeCliError> {
+   | |__________________________________________________________^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: redundant closure
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:143:22
+    |
+143 |             .map_err(|error| sink_commit(error))?;
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^ help: replace the closure with the function itself: `sink_commit`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#redundant_closure
+    = note: `-D clippy::redundant-closure` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::redundant_closure)]`
+
+error: could not compile `openwepp-runner` (lib) due to 13 previous errors
+warning: build failed, waiting for other jobs to finish...
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:1889:9
+     |
+1889 |         assert_eq!(input.days[1].requests[0].forcing.lw_down_w_m2, 310.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+     = note: `-D clippy::float-cmp` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::float_cmp)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2064:9
+     |
+2064 | /         assert_ne!(
+2065 | |             first_native.requests[0].forcing.lw_down_w_m2,
+2066 | |             second_native.requests[0].forcing.lw_down_w_m2
+2067 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2072:9
+     |
+2072 |         assert_eq!(first_native.root_demand.root_depth_m.as_meters(), 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2073:9
+     |
+2073 |         assert_eq!(first_native.root_demand.lai.as_f64(), 0.0);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2240:17
+     |
+2240 |                 d.litter.material_source_id.clear()
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: add a `;` here: `d.litter.material_source_id.clear();`
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+     = note: `-D clippy::semicolon-if-nothing-returned` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::semicolon_if_nothing_returned)]`
+
+error: this function has too many lines (531/100)
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2303:5
+     |
+2303 |     fn executes_two_supplied_packets_through_the_native_owner() {
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#too_many_lines
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2641:9
+     |
+2641 |         assert_eq!(frame.lanes[0].area_m2, input.run_binding.area_m2);
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: adding items after statements is confusing, since items exist from the start of the scope
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2796:13
+     |
+2796 |             use sha2::Digest;
+     |             ^^^^^^^^^^^^^^^^^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#items_after_statements
+     = note: `-D clippy::items-after-statements` implied by `-D warnings`
+     = help: to override `-D warnings` add `#[allow(clippy::items_after_statements)]`
+
+error: strict comparison of `f32` or `f64`
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2831:9
+     |
+2831 | /         assert_ne!(
+2832 | |             second.inventory().final_enthalpy_j_m2(),
+2833 | |             changed.inventory().final_enthalpy_j_m2()
+2834 | |         );
+     | |_________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#float_cmp
+
+error: consider adding a `;` to the last statement for consistent formatting
+    --> crates/openwepp-runner/src/hillslope/supplied_native.rs:2894:21
+     |
+2894 | /                     input.days[0].requests[0].boundary.canopy_provider_id =
+2895 | |                         Some("foreign-canopy".into())
+     | |_____________________________________________________^
+     |
+     = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#semicolon_if_nothing_returned
+help: add a `;` here
+     |
+2894 |                     input.days[0].requests[0].boundary.canopy_provider_id =
+2895 ~                         Some("foreign-canopy".into());
+     |
+
+error: you seem to be trying to use `match` for an equality check. Consider using `if`
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:247:36
+    |
+247 |       SNAPSHOT_MUTATION.with(|value| match value.get() {
+    |  ____________________________________^
+248 | |         TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE => mutate_raw_snapshot(supplied),
+249 | |         _ => {}
+250 | |     });
+    | |_____^ help: try: `if value.get() == TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE { mutate_raw_snapshot(supplied) }`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_match
+    = note: `-D clippy::single-match` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::single_match)]`
+
+error: you seem to be trying to use `match` for an equality check. Consider using `if`
+   --> crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:265:36
+    |
+265 |       SNAPSHOT_MUTATION.with(|value| match value.get() {
+    |  ____________________________________^
+266 | |         TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST => mutate_raw_snapshot(runfile),
+267 | |         _ => {}
+268 | |     });
+    | |_____^ help: try: `if value.get() == TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST { mutate_raw_snapshot(runfile) }`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#single_match
+
+error: could not compile `openwepp-runner` (lib test) due to 25 previous errors

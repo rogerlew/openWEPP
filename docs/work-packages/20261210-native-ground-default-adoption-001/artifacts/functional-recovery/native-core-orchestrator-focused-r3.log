@@ -1,0 +1,33 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.51s
+────────────
+ Nextest run ID a747561a-0a46-4508-950d-716cef58a2df with nextest profile: default
+    Starting 3 tests across 1 binary (27 tests skipped)
+────────────
+     Summary [   0.005s] 3 tests run: 3 passed, 27 skipped
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.93s
+────────────
+ Nextest run ID 4a0a026e-9c94-47d1-82a8-513e5269f01a with nextest profile: default
+    Starting 2 tests across 5 binaries (800 tests skipped)
+────────────
+     Summary [   0.007s] 2 tests run: 2 passed, 800 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 0ef8743c-2c99-435e-8f79-b9ba911607c8 with nextest profile: default
+    Starting 8 tests across 5 binaries (794 tests skipped)
+────────────
+     Summary [   0.008s] 8 tests run: 8 passed, 794 skipped
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID cccb75c4-de7f-4aaf-9bdd-46536a869e66 with nextest profile: default
+    Starting 0 tests across 5 binaries (802 tests skipped)
+────────────
+     Summary [   0.002s] 0 tests run: 0 passed, 802 skipped
+error: no tests to run
+(hint: use `--no-tests` to customize)

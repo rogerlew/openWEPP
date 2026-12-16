@@ -1,0 +1,269 @@
+{
+  "schema": "openwepp.native-piece-count-audit",
+  "version": 1,
+  "source_commit": "05662a567596704288cbe0e4a7b63e0cafe7f205",
+  "sinks": [
+    {
+      "sink_sha256": "dbac70f96eb121dcda46cb4645b097181f15b9c56c1c96cb35a3b2ae1d448f1a",
+      "sink_id": {
+        "day_interval_id": 1,
+        "day_ordinal": 0,
+        "lane_id": 0,
+        "run_id": 42
+      },
+      "hourly": [
+        {
+          "hour_ordinal": 0,
+          "interval_id": 1,
+          "accepted_steps": 98
+        },
+        {
+          "hour_ordinal": 1,
+          "interval_id": 2,
+          "accepted_steps": 40
+        },
+        {
+          "hour_ordinal": 2,
+          "interval_id": 3,
+          "accepted_steps": 40
+        },
+        {
+          "hour_ordinal": 3,
+          "interval_id": 4,
+          "accepted_steps": 34
+        },
+        {
+          "hour_ordinal": 4,
+          "interval_id": 5,
+          "accepted_steps": 36
+        },
+        {
+          "hour_ordinal": 5,
+          "interval_id": 6,
+          "accepted_steps": 36
+        },
+        {
+          "hour_ordinal": 6,
+          "interval_id": 7,
+          "accepted_steps": 137
+        },
+        {
+          "hour_ordinal": 7,
+          "interval_id": 8,
+          "accepted_steps": 22
+        },
+        {
+          "hour_ordinal": 8,
+          "interval_id": 9,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 9,
+          "interval_id": 10,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 10,
+          "interval_id": 11,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 11,
+          "interval_id": 12,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 12,
+          "interval_id": 13,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 13,
+          "interval_id": 14,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 14,
+          "interval_id": 15,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 15,
+          "interval_id": 16,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 16,
+          "interval_id": 17,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 17,
+          "interval_id": 18,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 18,
+          "interval_id": 19,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 19,
+          "interval_id": 20,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 20,
+          "interval_id": 21,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 21,
+          "interval_id": 22,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 22,
+          "interval_id": 23,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 23,
+          "interval_id": 24,
+          "accepted_steps": 18
+        }
+      ]
+    },
+    {
+      "sink_sha256": "d5e02250c56841b8e66bf32fd916e2595c2172b0610cd741de5fcd661d1a4cb7",
+      "sink_id": {
+        "day_interval_id": 2,
+        "day_ordinal": 1,
+        "lane_id": 0,
+        "run_id": 42
+      },
+      "hourly": [
+        {
+          "hour_ordinal": 0,
+          "interval_id": 25,
+          "accepted_steps": 54
+        },
+        {
+          "hour_ordinal": 1,
+          "interval_id": 26,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 2,
+          "interval_id": 27,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 3,
+          "interval_id": 28,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 4,
+          "interval_id": 29,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 5,
+          "interval_id": 30,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 6,
+          "interval_id": 31,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 7,
+          "interval_id": 32,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 8,
+          "interval_id": 33,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 9,
+          "interval_id": 34,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 10,
+          "interval_id": 35,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 11,
+          "interval_id": 36,
+          "accepted_steps": 20
+        },
+        {
+          "hour_ordinal": 12,
+          "interval_id": 37,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 13,
+          "interval_id": 38,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 14,
+          "interval_id": 39,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 15,
+          "interval_id": 40,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 16,
+          "interval_id": 41,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 17,
+          "interval_id": 42,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 18,
+          "interval_id": 43,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 19,
+          "interval_id": 44,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 20,
+          "interval_id": 45,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 21,
+          "interval_id": 46,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 22,
+          "interval_id": 47,
+          "accepted_steps": 18
+        },
+        {
+          "hour_ordinal": 23,
+          "interval_id": 48,
+          "accepted_steps": 18
+        }
+      ]
+    }
+  ]
+}

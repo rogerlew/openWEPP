@@ -1479,6 +1479,11 @@ impl DirectFrameExecutor {
                     source: "native daily result owner",
                 },
             )?;
+            if owner.supplied_binding().is_some() {
+                return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                    source: "native daily result supplied anchor",
+                });
+            }
             // The existing native owner is the sole cursor authority.  This
             // intentionally has no caller-controlled day argument: a pair
             // can advance only from no committed interval to 1--24, then
@@ -1559,6 +1564,255 @@ impl DirectFrameExecutor {
                     day_frame_commit_count: counters.day_frame_commits,
                 },
                 audits: vec![native_audit],
+            })
+        })();
+        if result.is_err() {
+            *frame = before;
+        }
+        result
+    }
+
+    /// Executes one source-owned packet.  The owner cursor derives its day;
+    /// failed candidates restore the complete caller frame.
+    // This is one ordered, rollback-safe owner transaction; splitting it
+    // would obscure the fail-closed validation and commit ordering.
+    #[allow(clippy::cast_precision_loss, clippy::float_cmp, clippy::too_many_lines)]
+    pub fn run_supplied_native_daily_packet(
+        &self,
+        frame: &mut DirectRunFrame,
+        packet: &DirectPublicationDayInput,
+        plant_free: &crate::supplied_native_contract::QualifiedPlantFreeDay,
+        envelope: &crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+    ) -> Result<crate::direct_runtime::DirectSuppliedNativeDailyResult, DirectRuntimeError> {
+        if self.mode != DirectExecutorMode::ProductionDirect
+            || frame.laned_active.is_some()
+            || frame.lanes.len() != 1
+            || frame.identity.lane_count != 1
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v1.topology",
+            });
+        }
+        let before = frame.clone();
+        let result = (|| {
+            envelope.validate_shape().map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v1.envelope",
+            })?;
+            if !envelope.validates_typed_packet(packet, plant_free) {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.envelope_packet",
+                });
+            }
+            let supplied = packet.native_ground_day_input.as_ref().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.packet",
+                },
+            )?;
+            let declaration = plant_free.declaration();
+            let demand_kind_matches = matches!(
+                (
+                    &declaration.demand_witness.atmospheric_kind[..],
+                    &supplied.root_demand.demand
+                ),
+                (
+                    "pt",
+                    crate::direct_runtime::DirectNativeGroundDemandWitness::Pt { .. }
+                ) | (
+                    "pmet",
+                    crate::direct_runtime::DirectNativeGroundDemandWitness::Pmet { .. }
+                )
+            );
+            if declaration.binding.run_id != frame.identity.run_id
+                || declaration.binding.source_id != supplied.source_id
+                || declaration.binding.provider_id != supplied.provider_id
+                || declaration.binding.tile_id != supplied.wb14.tile_id
+                || declaration.binding.area_id != supplied.area_id
+                || declaration.binding.area_m2.to_bits() != frame.lanes[0].area_m2.to_bits()
+                || declaration.day_ordinal != supplied.identity.day_index as u64
+                || declaration.support_start_epoch_s as f64 != supplied.identity.start.as_seconds()
+                || declaration.support_end_epoch_s as f64 != supplied.identity.end.as_seconds()
+                || !plant_free.matches_calendar(
+                    packet.calendar.year,
+                    packet.calendar.month,
+                    packet.calendar.day_of_month,
+                )
+                || supplied.root_demand.root_depth_m.as_meters() != 0.0
+                || supplied.root_demand.lai.as_f64() != 0.0
+                || supplied.root_demand.management_pltol.is_some()
+                || supplied.requests.iter().any(|request| {
+                    request.boundary.pai != 0.0
+                        || request.boundary.canopy_provider_id.is_some()
+                        || !request.boundary.neutral
+                })
+                || !demand_kind_matches
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.plant_free_binding",
+                });
+            }
+            if frame.lanes[0].plant_water_stress.to_bits() != 1.0_f64.to_bits()
+                || frame.lanes[0].plant_water_stress.to_bits() != declaration.carried_ws_1.to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.prior_ws",
+                });
+            }
+            let owner = frame.lanes[0].native_ground_owner.as_ref().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.owner",
+                },
+            )?;
+            let anchor =
+                owner
+                    .supplied_binding()
+                    .ok_or(DirectRuntimeError::DirectDomainViolation {
+                        field: "supplied_native_v1.binding_anchor",
+                    })?;
+            if declaration.binding != *anchor
+                || anchor.run_id != frame.identity.run_id
+                || anchor.area_m2.to_bits() != frame.lanes[0].area_m2.to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.binding_anchor",
+                });
+            }
+            let litter_sources = owner.supplied_litter_sources().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.litter_anchor",
+                },
+            )?;
+            if litter_sources
+                != &[
+                    declaration.litter.material_source_id.clone(),
+                    declaration.litter.geometry_source_id.clone(),
+                    declaration.litter.dry_capacity_source_id.clone(),
+                ]
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.litter_anchor",
+                });
+            }
+            if envelope
+                .rain_receipts()
+                .iter()
+                .any(|receipt| owner.supplied_receipt_ids().contains(&receipt.receipt_id))
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.receipt_identity",
+                });
+            }
+            let day_index = match owner.consumer.last_identity() {
+                None => 0,
+                Some(cursor) if cursor.interval_id > 0 && cursor.interval_id % 24 == 0 => {
+                    let completed_u64 = cursor.interval_id / 24;
+                    let completed = usize::try_from(completed_u64).map_err(|_| {
+                        DirectRuntimeError::DirectDomainViolation {
+                            field: "supplied_native_v1.cursor_overflow",
+                        }
+                    })?;
+                    let expected_end_u64 = completed_u64.checked_mul(86_400).ok_or(
+                        DirectRuntimeError::DirectDomainViolation {
+                            field: "supplied_native_v1.cursor_overflow",
+                        },
+                    )?;
+                    if expected_end_u64 > 9_007_199_254_740_992 {
+                        return Err(DirectRuntimeError::DirectDomainViolation {
+                            field: "supplied_native_v1.cursor_precision",
+                        });
+                    }
+                    let expected_end = expected_end_u64 as f64;
+                    if owner
+                        .consumer
+                        .last_end_time_s()
+                        .is_none_or(|end| end.to_bits() != expected_end.to_bits())
+                    {
+                        return Err(DirectRuntimeError::DirectDomainViolation {
+                            field: "supplied_native_v1.partial_cursor",
+                        });
+                    }
+                    completed
+                }
+                Some(_) => {
+                    return Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "supplied_native_v1.partial_cursor",
+                    });
+                }
+            };
+            let day_u64 = u64::try_from(day_index).map_err(|_| {
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.cursor_overflow",
+                }
+            })?;
+            let expected_start_u64 =
+                day_u64
+                    .checked_mul(86_400)
+                    .ok_or(DirectRuntimeError::DirectDomainViolation {
+                        field: "supplied_native_v1.cursor_overflow",
+                    })?;
+            let expected_end_u64 = expected_start_u64.checked_add(86_400).ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.cursor_overflow",
+                },
+            )?;
+            if expected_end_u64 > 9_007_199_254_740_992 {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.cursor_precision",
+                });
+            }
+            let expected_start = expected_start_u64 as f64;
+            if supplied.identity.day_index != day_index
+                || day_index >= frame.identity.day_count
+                || supplied.identity.start.as_seconds().to_bits() != expected_start.to_bits()
+                || supplied.identity.end.as_seconds().to_bits()
+                    != (expected_end_u64 as f64).to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.day_cursor",
+                });
+            }
+            let mut day_frame = frame.seed_day_frame(0, day_index)?;
+            Self::apply_publication_day_input(&mut day_frame, packet)?;
+            let mut counters = DirectExecutionCounters::default();
+            Self::run_day_spans_hydrology(&mut day_frame, &mut counters, None)
+                .map_err(|source| Self::day_execution_failure(&day_frame, 0, day_index, &source))?;
+            let inventory = day_frame.native_daily_inventory.clone().ok_or(
+                DirectRuntimeError::MissingDirectUpstream {
+                    upstream: "supplied native daily inventory",
+                },
+            )?;
+            if inventory.final_ep_m != 0.0
+                || inventory.final_ws != 1.0
+                || inventory.closure.plant_export_mass_debit != 0.0
+                || inventory.closure.plant_export_mass_credit != 0.0
+                || inventory.closure.plant_export_energy_debit != 0.0
+                || inventory.closure.plant_export_energy_credit != 0.0
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.plant_free_result",
+                });
+            }
+            frame.commit_day_frame(&day_frame)?;
+            let committed_owner = frame.lanes[0].native_ground_owner.as_mut().ok_or(
+                DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.owner",
+                },
+            )?;
+            for receipt in envelope.rain_receipts() {
+                let inserted = committed_owner.record_supplied_receipt_id(receipt.receipt_id.clone());
+                if !inserted {
+                    return Err(DirectRuntimeError::DirectDomainViolation {
+                        field: "supplied_native_v1.receipt_identity",
+                    });
+                }
+            }
+            Ok(crate::direct_runtime::DirectSuppliedNativeDailyResult {
+                run_id: frame.identity.run_id,
+                lane_id: 0,
+                day_index,
+                area_m2: declaration.binding.area_m2,
+                qualified_plant_free: plant_free.clone(),
+                envelope: envelope.clone(),
+                inventory,
             })
         })();
         if result.is_err() {
@@ -4193,6 +4447,9 @@ mod cqr_executor_tests {
                 tile_id: "qualified-tile".to_string(),
                 area_id: "qualified-area".to_string(),
             },
+            supplied_binding: None,
+            supplied_litter_sources: None,
+            supplied_receipt_ids: std::collections::BTreeSet::new(),
         }));
         day.native_ground_day_input = Some(Box::new(qualified_native_packet()));
         day
@@ -4535,6 +4792,82 @@ mod cqr_executor_tests {
         day_one.subsurface_compute_inputs = template.subsurface_compute_inputs.clone();
         day_one.native_ground_day_input = template.native_ground_day_input.clone();
         (frame, day_one, template)
+    }
+
+    #[test]
+    fn supplied_anchor_is_rejected_at_the_rme_checkpoint_and_daily_audit_boundaries() {
+        use crate::native_parameters::{
+            PROFILE_AREA_ID, RME_MODELED_HYDRAULIC_METHOD, RME_NATIVE_TILE_ID,
+        };
+
+        let (mut frame, mut day, _) = native_direct_run_commit_then_seed_fixture();
+        DirectFrameExecutor::run_day_spans_hydrology(
+            &mut day,
+            &mut DirectExecutionCounters::default(),
+            None,
+        )
+        .expect("real generic native day commits before scope retargeting");
+        frame.commit_day_frame(&day).expect("real generic native commit");
+        frame.identity = DirectRunIdentity::new(20_220_622, 1, 1, 2).expect("RME pair identity");
+        let owner = frame.lanes[0].native_ground_owner.as_mut().expect("native owner");
+        owner.binding.source_id = "GFS-sflux-20220622T00Z-f000-diagnostic-only".into();
+        owner.binding.provider_id = RME_MODELED_HYDRAULIC_METHOD.into();
+        owner.binding.tile_id = RME_NATIVE_TILE_ID.into();
+        owner.binding.area_id = PROFILE_AREA_ID.into();
+        frame.check_rme_midnight_scope(0).expect("unanchored RME scope");
+
+        let mut callbacks = 0;
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        assert!(matches!(
+            executor.run_rme_native_daily_audit_capture_with_interleaved_day_inputs(
+                &mut frame,
+                |_, _, _| {
+                    callbacks += 1;
+                    Err(DirectRuntimeError::DirectDomainViolation { field: "test.rme_callback" })
+                },
+            ),
+            Err(DirectRuntimeError::DirectDomainViolation { field: "test.rme_callback" })
+        ));
+        assert_eq!(callbacks, 1, "unanchored control reaches the callback");
+
+        let supplied_binding = crate::supplied_native_contract::Binding {
+            run_id: 20_220_622,
+            source_id: "GFS-sflux-20220622T00Z-f000-diagnostic-only".into(),
+            provider_id: RME_MODELED_HYDRAULIC_METHOD.into(),
+            tile_id: RME_NATIVE_TILE_ID.into(),
+            area_id: PROFILE_AREA_ID.into(),
+            area_m2: frame.lanes[0].area_m2,
+            calendar: "proleptic_gregorian_utc".into(),
+            epoch_utc: "2022-06-22T00:00:00Z".into(),
+        };
+        frame.lanes[0]
+            .native_ground_owner
+            .as_mut()
+            .expect("native owner")
+            .test_set_supplied_binding(supplied_binding);
+        let before = frame.clone();
+        assert!(matches!(
+            frame.check_rme_midnight_scope(0),
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "RME midnight checkpoint scope"
+            })
+        ));
+        assert_eq!(frame, before);
+        callbacks = 0;
+        assert!(matches!(
+            executor.run_rme_native_daily_audit_capture_with_interleaved_day_inputs(
+                &mut frame,
+                |_, _, _| {
+                    callbacks += 1;
+                    Err(DirectRuntimeError::DirectDomainViolation { field: "test.rme_callback" })
+                },
+            ),
+            Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
+                source: "native daily result supplied anchor"
+            })
+        ));
+        assert_eq!(callbacks, 0, "supplied anchor rejects before callback");
+        assert_eq!(frame, before);
     }
 
     #[test]
@@ -6946,6 +7279,9 @@ mod cqr_executor_tests {
                 tile_id: "qualified-tile".to_string(),
                 area_id: "qualified-area".to_string(),
             },
+            supplied_binding: None,
+            supplied_litter_sources: None,
+            supplied_receipt_ids: std::collections::BTreeSet::new(),
         }));
         let before_binding = day.clone();
         input

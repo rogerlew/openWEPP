@@ -1,0 +1,82 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+error[E0308]: `match` arms have incompatible types
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:624:24
+    |
+613 |       match fs::hard_link(&staged.path, final_path) {
+    |       --------------------------------------------- `match` arms have incompatible types
+614 |           Ok(()) => match remove_owned_file(&staged) {
+    |  ___________________-
+615 | |             Ok(()) => Ok(AtomicCreateOnly::Created),
+616 | |             Err(cleanup) => Err(cleanup),
+617 | |         },
+    | |_________- this is found to be of type `Result<AtomicCreateOnly, NativeDayPublicationError>`
+618 |           Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+619 | /             match remove_owned_file(&staged) {
+620 | |                 Ok(()) => Ok(AtomicCreateOnly::AlreadyExists),
+621 | |                 Err(cleanup) => Err(cleanup),
+622 | |             }
+    | |_____________- this is found to be of type `Result<AtomicCreateOnly, NativeDayPublicationError>`
+623 |           }
+624 |           Err(source) => combine_cleanup(
+    |  ________________________^
+625 | |             io("create final link", final_path, source),
+626 | |             remove_owned_file(&staged),
+627 | |         ),
+    | |_________^ expected `Result<AtomicCreateOnly, ...>`, found `Result<(), NativeDayPublicationError>`
+    |
+    = note: expected enum `Result<AtomicCreateOnly, _>`
+               found enum `Result<(), _>`
+
+error[E0308]: mismatched types
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:608:16
+    |
+598 |   ) -> Result<AtomicCreateOnly, NativeDayPublicationError> {
+    |        --------------------------------------------------- expected `Result<AtomicCreateOnly, supplied_native_publication::NativeDayPublicationError>` because of return type
+...
+608 |           return combine_cleanup(
+    |  ________________^
+609 | |             NativeDayPublicationError::Conflict("injected final-manifest install failure"),
+610 | |             remove_owned_file(&staged),
+611 | |         );
+    | |_________^ expected `Result<AtomicCreateOnly, ...>`, found `Result<(), NativeDayPublicationError>`
+    |
+    = note: expected enum `Result<AtomicCreateOnly, _>`
+               found enum `Result<(), _>`
+
+error[E0308]: `match` arms have incompatible types
+   --> crates/openwepp-runner/src/hillslope/supplied_native_publication.rs:624:24
+    |
+613 |       match fs::hard_link(&staged.path, final_path) {
+    |       --------------------------------------------- `match` arms have incompatible types
+614 |           Ok(()) => match remove_owned_file(&staged) {
+    |  ___________________-
+615 | |             Ok(()) => Ok(AtomicCreateOnly::Created),
+616 | |             Err(cleanup) => Err(cleanup),
+617 | |         },
+    | |_________- this is found to be of type `Result<AtomicCreateOnly, supplied_native_publication::NativeDayPublicationError>`
+618 |           Err(source) if source.kind() == std::io::ErrorKind::AlreadyExists => {
+619 | /             match remove_owned_file(&staged) {
+620 | |                 Ok(()) => Ok(AtomicCreateOnly::AlreadyExists),
+621 | |                 Err(cleanup) => Err(cleanup),
+622 | |             }
+    | |_____________- this is found to be of type `Result<AtomicCreateOnly, supplied_native_publication::NativeDayPublicationError>`
+623 |           }
+624 |           Err(source) => combine_cleanup(
+    |  ________________________^
+625 | |             io("create final link", final_path, source),
+626 | |             remove_owned_file(&staged),
+627 | |         ),
+    | |_________^ expected `Result<AtomicCreateOnly, ...>`, found `Result<(), NativeDayPublicationError>`
+    |
+    = note: expected enum `Result<AtomicCreateOnly, _>`
+               found enum `Result<(), _>`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `openwepp-runner` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `openwepp-runner` (lib test) due to 2 previous errors
+error: command `/nix/store/rai05nypxnmj22l65nwsk5xjsaq8s4vc-cargo-1.95.0/bin/cargo test --no-run --message-format json-render-diagnostics --package openwepp-runner` exited with code 101

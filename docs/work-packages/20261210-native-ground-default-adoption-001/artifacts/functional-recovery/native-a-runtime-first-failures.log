@@ -1,0 +1,18 @@
+Original tool-output excerpts retained from this implementation turn. These are
+the first observed runtime failures, before their in-scope corrections.
+
+Invocation:
+tools/dev/develop tools/dev/heavy cargo nextest run -p openwepp-runner supplied_native --status-level fail
+
+First runtime failure (fixture then declared
+`same_pass_infiltration_lineage: true`):
+native packets execute: DirectDayExecutionFailure { lane_index: 0, day_index: 0, detail: "direct runtime field native_percolation.legacy_ingress violates its direct-domain constraints" }
+
+Second runtime failure (after changing that fixture field to false):
+native packets execute: DirectDomainViolation { field: "native_daily_result" }
+
+The latter came from the closed RME audit projection rejecting signed sensible
+energy. The generic daily path no longer calls that projection. Both excerpts
+are copied from the actual command output shown in this turn; earlier repeated
+use of native-b-nextest.log overwrote its raw full output, so this record is
+the retained exact diagnostic excerpt, not a reconstructed run log.

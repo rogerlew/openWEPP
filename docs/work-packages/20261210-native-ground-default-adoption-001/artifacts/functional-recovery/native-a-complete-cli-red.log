@@ -1,0 +1,8 @@
+CLIHILL-E-010 parse failure for run_file: invalid TOML in /tmp/native-a-complete-cli-pywy5ou1/case.run: TOML parse error at line 5, column 1
+  |
+5 | [inputs]
+  | ^^^^^^^^
+missing field `soil`
+
+
+exit=1

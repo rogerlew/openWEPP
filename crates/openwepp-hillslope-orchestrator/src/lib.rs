@@ -1,6 +1,7 @@
 #![allow(clippy::missing_errors_doc)]
 
 pub mod runtime_inputs;
+pub mod supplied_native_contract;
 
 mod constants;
 mod direct_runtime;
@@ -32,8 +33,9 @@ pub use native_ground::{
     NativeGroundSnowExhaustionRequest, NativeGroundSnowMeltReceipt, NativeGroundSnowMeltReport,
     NativeGroundSnowMeltRequest, NativeGroundSoilLayer, NativeGroundSoilPhase, NativeGroundState,
     NativeGroundStepTrace, SnowTerminalReceipt, advance_native_ground,
-    advance_native_ground_with_profile, project_native_ground_mass_temperature_seed,
-    project_native_ground_seed, project_native_ground_soil_phases,
+    advance_native_ground_with_profile, native_liquid_temperature_from_supplied_enthalpy,
+    project_native_ground_mass_temperature_seed, project_native_ground_seed,
+    project_native_ground_soil_phases, validate_boundary_forcing_domain,
 };
 
 pub use native_parameters::{
@@ -111,11 +113,13 @@ pub use direct_runtime::{
     DirectLiquidInputShadowProjection, DirectLiquidInputSpanReport, DirectLiquidInputState,
     DirectMayArrival, DirectMayDaylight, DirectMayHour, DirectMayNight, DirectMayNoon,
     DirectMaySix, DirectMaySunrise, DirectMayTransport, DirectNativeDailyAudit,
-    DirectNativeDailyAuditExecution, DirectNativeGroundBinding, DirectNativeGroundDayIdentity,
-    DirectNativeGroundDemandWitness, DirectNativeGroundHourlyDayInput,
-    DirectNativeGroundInitialColumn, DirectNativeGroundRootDemandWitness,
-    DirectNativeGroundWb14Witness, DirectNativeInitialBiologyReceipt,
-    DirectNativeMidnightCheckpoint, DirectNoIrsCapProof, DirectNoIrsDiscoveryMode,
+    DirectNativeDailyAuditExecution, DirectNativeDailyInventory, DirectNativeGrossEdgeSnapshot,
+    DirectNativeGroundBinding, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
+    DirectNativeGroundHourlyDayInput, DirectNativeGroundInitialColumn,
+    DirectNativeGroundRootDemandWitness, DirectNativeGroundWb14Witness,
+    DirectNativeHourlyReceiptSnapshot, DirectNativeInitialBiologyReceipt,
+    DirectNativeMidnightCheckpoint, DirectNativeTransportEdgeSnapshot,
+    DirectNativeWb14PartitionSnapshot, DirectNoIrsCapProof, DirectNoIrsDiscoveryMode,
     DirectNoIrsInterceptionBiomassMode, DirectNoIrsRunAudit, DirectNoIrsRunScope,
     DirectNormalizationDownstreamOperands, DirectNormalizationInputs,
     DirectNormalizationShadowProjection, DirectNormalizationSpanReport, DirectNormalizationState,
@@ -159,12 +163,13 @@ pub use direct_runtime::{
     DirectSubsurfaceComputeState, DirectSubsurfaceLayerInputs, DirectSubsurfaceLayerState,
     DirectSubsurfaceLossDownstreamOperands, DirectSubsurfaceLossInputs,
     DirectSubsurfaceLossShadowProjection, DirectSubsurfaceLossSpanReport,
-    DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent, DirectTransferBuffers,
-    DirectWaterBalanceCadence, DirectWaterLedgerState, DirectWaterState,
-    DirectWave1ContinuityInputs, DirectWave1ContinuityState, DirectWave1SlopeSegment,
-    DirectWb14HyetographInterval, DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S,
-    NativePmetError, Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime,
-    capture_strict_v1_pmet, compute_direct_canopy_interception, compute_direct_wave1_continuity,
+    DirectSubsurfaceLossState, DirectSubsurfaceSaturationTraceEvent,
+    DirectSuppliedNativeDailyResult, DirectTransferBuffers, DirectWaterBalanceCadence,
+    DirectWaterLedgerState, DirectWaterState, DirectWave1ContinuityInputs,
+    DirectWave1ContinuityState, DirectWave1SlopeSegment, DirectWb14HyetographInterval,
+    DirectWb14InfiltrationProducerInputs, LANED_ACTIVE_MAX_DT_S, NativePmetError,
+    Wave1InterOfeContinuity, Wave1ShearClassification, Wave1ShearRegime, capture_strict_v1_pmet,
+    compute_direct_canopy_interception, compute_direct_wave1_continuity,
     compute_direct_wave1_continuity_quantum, compute_strict_v1_wb15,
     cropland_flat_residue_water_factor, cropland_residue_environments, derive_wave1_slope_segments,
     direct_native_canopy_height_m, direct_runtime_audit_snapshot, erosion_sheart,

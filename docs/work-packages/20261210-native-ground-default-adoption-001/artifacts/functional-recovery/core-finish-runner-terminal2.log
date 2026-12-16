@@ -1,0 +1,167 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+warning: field `supplied_native_ground_v1` is never read
+   --> crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:555:5
+    |
+553 | struct HillslopeRunfileInputs {
+    |        ---------------------- field in this struct
+554 |     #[serde(default)]
+555 |     supplied_native_ground_v1: Option<String>,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `HillslopeRunfileInputs` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `native_daily` is never read
+   --> crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs:569:5
+    |
+568 | struct HillslopeRunfileOutputs {
+    |        ----------------------- field in this struct
+569 |     native_daily: Option<String>,
+    |     ^^^^^^^^^^^^
+    |
+    = note: `HillslopeRunfileOutputs` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: function `qualified_binding` is never used
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:641:4
+    |
+641 | fn qualified_binding(
+    |    ^^^^^^^^^^^^^^^^^
+
+warning: field `plant_free` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:665:9
+    |
+658 | pub(crate) struct SuppliedNativeGroundRunV1 {
+    |                   ------------------------- field in this struct
+...
+665 |     pub plant_free: PlantFree,
+    |         ^^^^^^^^^^
+    |
+    = note: `SuppliedNativeGroundRunV1` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: fields `binding` and `provenance` are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:720:9
+    |
+719 | pub(crate) struct Initial {
+    |                   ------- fields in this struct
+720 |     pub binding: Binding,
+    |         ^^^^^^^
+...
+723 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Initial` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:777:9
+    |
+773 | pub(crate) struct Hydraulics {
+    |                   ---------- field in this struct
+...
+777 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Hydraulics` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:835:9
+    |
+826 | pub(crate) struct Request {
+    |                   ------- field in this struct
+...
+835 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Request` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: multiple fields are never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:840:9
+    |
+839 | pub(crate) struct Receipt {
+    |                   ------- fields in this struct
+840 |     pub receipt_id: String,
+    |         ^^^^^^^^^^
+841 |     pub run_id: u64,
+    |         ^^^^^^
+842 |     pub source_id: String,
+    |         ^^^^^^^^^
+843 |     pub provider_id: String,
+    |         ^^^^^^^^^^^
+844 |     pub tile_id: String,
+    |         ^^^^^^^
+845 |     pub area_id: String,
+    |         ^^^^^^^
+846 |     pub utc_date: String,
+    |         ^^^^^^^^
+847 |     pub day_ordinal: u64,
+    |         ^^^^^^^^^^^
+848 |     pub hour_ordinal: u64,
+    |         ^^^^^^^^^^^^
+849 |     pub interval_id: u64,
+850 |     pub start_epoch_s: u64,
+    |         ^^^^^^^^^^^^^
+851 |     pub end_epoch_s: u64,
+    |         ^^^^^^^^^^^
+852 |     pub phase: String,
+    |         ^^^^^
+853 |     pub caloric_profile: String,
+    |         ^^^^^^^^^^^^^^^
+...
+859 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Receipt` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:871:9
+    |
+863 | pub(crate) struct Wb14 {
+    |                   ---- field in this struct
+...
+871 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `Wb14` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `provenance` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:885:9
+    |
+875 | pub(crate) struct RootDemand {
+    |                   ---------- field in this struct
+...
+885 |     pub provenance: Provenance,
+    |         ^^^^^^^^^^
+    |
+    = note: `RootDemand` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `forcing_source` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:903:9
+    |
+901 | pub(crate) struct Day {
+    |                   --- field in this struct
+902 |     pub identity: DayIdentity,
+903 |     pub forcing_source: Provenance,
+    |         ^^^^^^^^^^^^^^
+    |
+    = note: `Day` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: field `initial` is never read
+   --> crates/openwepp-runner/src/hillslope/supplied_native.rs:913:9
+    |
+912 | pub(crate) struct PlantFree {
+    |                   --------- field in this struct
+913 |     pub initial: PlantFreeDay,
+    |         ^^^^^^^
+    |
+    = note: `PlantFree` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: `openwepp-runner` (lib test) generated 12 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.59s
+────────────
+ Nextest run ID 15e0b275-659d-4e2c-9e90-911ad7e88dc8 with nextest profile: default
+    Starting 9 tests across 1 binary (245 tests skipped)
+────────────
+     Summary [   0.087s] 9 tests run: 9 passed, 245 skipped

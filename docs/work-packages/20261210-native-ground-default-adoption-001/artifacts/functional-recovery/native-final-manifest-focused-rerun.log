@@ -1,0 +1,51 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.06s
+────────────
+ Nextest run ID aca3d924-4f4f-45c5-82b8-6e95d299cd8f with nextest profile: default
+    Starting 7 tests across 14 binaries (358 tests skipped)
+        FAIL [   9.046s] (5/7) openwepp-runner hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 9.04s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance' (1604907) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:730:48:
+    exact regular retry: SuppliedNativeGroundAdmission { source: Schema { field: "existing final manifest conflicts with native run" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 2 tests still running
+────────────
+     Summary [  19.800s] 7 tests run: 6 passed, 1 failed, 358 skipped
+        FAIL [   9.046s] (5/7) openwepp-runner hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance
+  stdout ───
+
+    running 1 test
+    test hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance ... FAILED
+
+    failures:
+
+    failures:
+        hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 9.04s
+
+  stderr ───
+
+    thread 'hillslope::supplied_native_runfile::tests::final_manifest_retries_only_exact_regular_strict_provenance' (1604907) panicked at crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs:730:48:
+    exact regular retry: SuppliedNativeGroundAdmission { source: Schema { field: "existing final manifest conflicts with native run" } }
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

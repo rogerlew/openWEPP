@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+CLIHILL-E-010 parse failure for run_file: invalid TOML in /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3/tmp.Dx3rbnQJ79/case.run: TOML parse error at line 5, column 1
+  |
+5 | [inputs]
+  | ^^^^^^^^
+missing field `soil`
+
+exit=1
+671e0b392dbbf787929c97adc651077f6134b2f3dfa223e3fef37078b4524813  docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-a-expected-red.run
+ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356  docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-a-expected-red.json

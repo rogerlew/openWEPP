@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-native-control-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/ordinary-native-control-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "exit": 1,
+  "binary_sha256_before": "5eaddcc0575d95f57c048cf01041a9baaaed0a1c596259e3d9cc502bfe9d9780",
+  "binary_sha256_after": "5eaddcc0575d95f57c048cf01041a9baaaed0a1c596259e3d9cc502bfe9d9780",
+  "runfile_sha256": "1cc5adfd14e8701a118f7fcf43680629e334dc9551403bca6c1b1bfdd17a8742",
+  "supplied_sha256": "4841937dcc60f1580c3493091d1abc6bc60ae138f778225fdedafca042bc01ed",
+  "evidence_class": "in-progress ordinary CLI control; not terminal source qualification"
+}

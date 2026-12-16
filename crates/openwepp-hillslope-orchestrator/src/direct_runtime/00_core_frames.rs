@@ -313,6 +313,34 @@ pub struct DirectNativeGroundOwner {
     restart: Option<Box<DirectNativeRestartInputs>>,
     pub consumer: Box<crate::native_ground::NativeGroundConsumer>,
     pub binding: DirectNativeGroundBinding,
+    supplied_binding: Option<crate::supplied_native_contract::Binding>,
+    supplied_litter_sources: Option<[String; 3]>,
+    supplied_receipt_ids: std::collections::BTreeSet<String>,
+}
+impl DirectNativeGroundOwner {
+    pub(crate) fn supplied_binding(&self) -> Option<&crate::supplied_native_contract::Binding> {
+        self.supplied_binding.as_ref()
+    }
+
+    pub(crate) fn supplied_litter_sources(&self) -> Option<&[String; 3]> {
+        self.supplied_litter_sources.as_ref()
+    }
+
+    pub(crate) fn supplied_receipt_ids(&self) -> &std::collections::BTreeSet<String> {
+        &self.supplied_receipt_ids
+    }
+
+    pub(crate) fn record_supplied_receipt_id(&mut self, receipt_id: String) -> bool {
+        self.supplied_receipt_ids.insert(receipt_id)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn test_set_supplied_binding(
+        &mut self,
+        binding: crate::supplied_native_contract::Binding,
+    ) {
+        self.supplied_binding = Some(binding);
+    }
 }
 
 /// Crate-private custody for the completed native hourly transaction.  It
@@ -341,7 +369,8 @@ pub(crate) struct DirectNativeHourlyReceipt {
 /// Receipt-derived native day inventory.  This is immutable audit custody, not
 /// an alternate hydrology writer.
 #[derive(Debug, Clone, PartialEq)]
-pub(crate) struct DirectNativeDailyInventory {
+pub struct DirectNativeDailyInventory {
+    parameters: Box<crate::native_ground::NativeGroundParameters>,
     pub(crate) initial: crate::native_ground::NativeGroundState,
     pub(crate) final_state: crate::native_ground::NativeGroundState,
     /// Canonical endpoint W/I projections retained per soil layer for the
@@ -356,6 +385,317 @@ pub(crate) struct DirectNativeDailyInventory {
     pub(crate) closure: Box<DirectNativeDailyClosure>,
 }
 
+/// Sealed receipt-derived custody from one committed supplied-native day.
+/// Its inventory has no public constructor or mutable access path.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectSuppliedNativeDailyResult {
+    run_id: u64,
+    lane_id: u32,
+    day_index: usize,
+    area_m2: f64,
+    qualified_plant_free: crate::supplied_native_contract::QualifiedPlantFreeDay,
+    envelope: crate::supplied_native_contract::SuppliedNativeDayEnvelope,
+    pub(crate) inventory: Box<DirectNativeDailyInventory>,
+}
+
+/// Immutable view of one accepted native hourly receipt for the later native
+/// sink owner.  It deliberately borrows sealed custody and offers no mutation
+/// or construction path.
+pub struct DirectNativeHourlyReceiptSnapshot<'a> {
+    receipt: &'a DirectNativeHourlyReceipt,
+    parameters: &'a crate::native_ground::NativeGroundParameters,
+}
+
+impl DirectNativeHourlyReceiptSnapshot<'_> {
+    #[must_use]
+    pub fn request(&self) -> &crate::NativeGroundRunRequest {
+        &self.receipt.request
+    }
+
+    #[must_use]
+    pub fn rain_receipt(&self) -> &crate::NativeGroundHourlyRainReceipt {
+        &self.receipt.completed.rain
+    }
+
+    #[must_use]
+    pub fn thermal_prestate(&self) -> &crate::NativeGroundState {
+        &self.receipt.thermal_prestate
+    }
+
+    #[must_use]
+    pub fn thermal_poststate(&self) -> &crate::NativeGroundState {
+        &self.receipt.completed.thermal.poststate
+    }
+
+    pub fn thermal_pre_soil_phases(&self) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
+        crate::native_ground::project_native_ground_soil_phases(
+            &self.receipt.thermal_prestate,
+            self.parameters,
+        )
+    }
+
+    pub fn thermal_post_soil_phases(&self) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
+        crate::native_ground::project_native_ground_soil_phases(
+            &self.receipt.completed.thermal.poststate,
+            self.parameters,
+        )
+    }
+
+    #[must_use]
+    pub fn thermal_receipt(&self) -> &crate::NativeGroundReceipt {
+        &self.receipt.completed.thermal.receipt
+    }
+
+    #[must_use]
+    pub fn transport_poststate(&self) -> &crate::NativeGroundState {
+        &self.receipt.completed.transport.poststate
+    }
+
+    pub fn transport_post_soil_phases(
+        &self,
+    ) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
+        crate::native_ground::project_native_ground_soil_phases(
+            &self.receipt.completed.transport.poststate,
+            self.parameters,
+        )
+    }
+
+    #[must_use]
+    pub fn transport_soil_melt(&self) -> &[openwepp_unit_boundary::AreaMass] {
+        &self.receipt.completed.transport.soil_melt
+    }
+
+    #[must_use]
+    pub fn transport_soil_freeze(&self) -> &[openwepp_unit_boundary::AreaMass] {
+        &self.receipt.completed.transport.soil_freeze
+    }
+
+    #[must_use]
+    pub fn wb14_partition(&self) -> DirectNativeWb14PartitionSnapshot {
+        DirectNativeWb14PartitionSnapshot {
+            ingress_mass: self.receipt.wb14_ingress_mass,
+            ingress_energy: self.receipt.wb14_ingress_energy,
+            infiltration_mass: self.receipt.wb14_infiltration_mass,
+            infiltration_energy: self.receipt.wb14_infiltration_energy,
+            retention_mass: self.receipt.wb14_retention_mass,
+            retention_energy: self.receipt.wb14_retention_energy,
+            runoff_mass: self.receipt.wb14_runoff_mass,
+            runoff_energy: self.receipt.wb14_runoff_energy,
+        }
+    }
+
+    #[must_use]
+    pub fn transport_edges(
+        &self,
+    ) -> impl ExactSizeIterator<Item = DirectNativeTransportEdgeSnapshot<'_>> {
+        self.receipt
+            .completed
+            .transport
+            .edge_receipts
+            .iter()
+            .map(|edge| DirectNativeTransportEdgeSnapshot { edge })
+    }
+
+    #[must_use]
+    pub fn gross_edge_count(&self) -> usize {
+        self.receipt.gross_edges.len()
+    }
+
+    #[must_use]
+    pub fn gross_edges(&self) -> impl ExactSizeIterator<Item = DirectNativeGrossEdgeSnapshot> + '_ {
+        self.receipt.gross_edges.iter().map(|edge| match edge {
+            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalIngress {
+                receiver_layer,
+                amount_m,
+            } => DirectNativeGrossEdgeSnapshot::ExternalIngress {
+                receiver_layer: *receiver_layer,
+                amount_m: *amount_m,
+            },
+            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::Internal {
+                donor_layer,
+                receiver_layer,
+                amount_m,
+                source,
+            } => DirectNativeGrossEdgeSnapshot::Internal {
+                donor_layer: *donor_layer,
+                receiver_layer: *receiver_layer,
+                amount_m: *amount_m,
+                source: match source {
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::Percolation => "Percolation",
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicInternalSource::NativePoreCap => "NativePoreCap",
+                },
+            },
+            crate::direct_runtime::subsurface::DirectNativeHydraulicGrossEdge::ExternalEgress {
+                donor_layer,
+                amount_m,
+                sink,
+            } => DirectNativeGrossEdgeSnapshot::ExternalEgress {
+                donor_layer: *donor_layer,
+                amount_m: *amount_m,
+                sink: match sink {
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::BottomPercolation => "BottomPercolation",
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::TileDrain => "TileDrain",
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Lateral => "Lateral",
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::TopSaturation => "TopSaturation",
+                    crate::direct_runtime::subsurface::DirectNativeHydraulicExternalSink::Plant => "Plant",
+                },
+            },
+        })
+    }
+}
+
+/// Immutable gross hydraulic topology retained beside each caloric transport receipt.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DirectNativeGrossEdgeSnapshot {
+    ExternalIngress { receiver_layer: usize, amount_m: f64 },
+    Internal { donor_layer: usize, receiver_layer: usize, amount_m: f64, source: &'static str },
+    ExternalEgress { donor_layer: usize, amount_m: f64, sink: &'static str },
+}
+
+/// Read-only material transport edge from an accepted hourly receipt.
+pub struct DirectNativeTransportEdgeSnapshot<'a> {
+    edge: &'a crate::native_ground::hourly_transport::HourlySoilTransportEdgeReceipt,
+}
+
+impl DirectNativeTransportEdgeSnapshot<'_> {
+    #[must_use]
+    pub fn transfer(&self) -> &crate::NativeGroundLiquidTransfer {
+        &self.edge.transfer
+    }
+
+    #[must_use]
+    pub fn mass(&self) -> openwepp_unit_boundary::AreaMass {
+        self.edge.mass
+    }
+
+    #[must_use]
+    pub fn enthalpy(&self) -> openwepp_unit_boundary::AreaEnergy {
+        self.edge.enthalpy
+    }
+
+    #[must_use]
+    pub fn donor_debit_mass(&self) -> Option<openwepp_unit_boundary::AreaMass> {
+        self.edge.donor_debit_mass
+    }
+
+    #[must_use]
+    pub fn receiver_credit_mass(&self) -> Option<openwepp_unit_boundary::AreaMass> {
+        self.edge.receiver_credit_mass
+    }
+
+    #[must_use]
+    pub fn donor_debit_enthalpy(&self) -> Option<openwepp_unit_boundary::AreaEnergy> {
+        self.edge.donor_debit_enthalpy
+    }
+
+    #[must_use]
+    pub fn receiver_credit_enthalpy(&self) -> Option<openwepp_unit_boundary::AreaEnergy> {
+        self.edge.receiver_credit_enthalpy
+    }
+}
+
+/// The complete WB14 partition retained for an accepted hourly receipt.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DirectNativeWb14PartitionSnapshot {
+    pub ingress_mass: openwepp_unit_boundary::AreaMass,
+    pub ingress_energy: openwepp_unit_boundary::AreaEnergy,
+    pub infiltration_mass: openwepp_unit_boundary::AreaMass,
+    pub infiltration_energy: openwepp_unit_boundary::AreaEnergy,
+    pub retention_mass: openwepp_unit_boundary::AreaMass,
+    pub retention_energy: openwepp_unit_boundary::AreaEnergy,
+    pub runoff_mass: openwepp_unit_boundary::AreaMass,
+    pub runoff_energy: openwepp_unit_boundary::AreaEnergy,
+}
+
+impl DirectSuppliedNativeDailyResult {
+    #[must_use]
+    pub const fn run_id(&self) -> u64 {
+        self.run_id
+    }
+    #[must_use]
+    pub const fn lane_id(&self) -> u32 {
+        self.lane_id
+    }
+    #[must_use]
+    pub const fn day_index(&self) -> usize {
+        self.day_index
+    }
+    #[must_use]
+    pub const fn area_m2(&self) -> f64 {
+        self.area_m2
+    }
+    #[must_use]
+    pub fn qualified_plant_free(&self) -> &crate::supplied_native_contract::QualifiedPlantFreeDay {
+        &self.qualified_plant_free
+    }
+    #[must_use]
+    pub fn envelope(&self) -> &crate::supplied_native_contract::SuppliedNativeDayEnvelope {
+        &self.envelope
+    }
+    #[must_use]
+    pub fn receipt_count(&self) -> usize {
+        self.inventory.receipts.len()
+    }
+
+    #[must_use]
+    pub fn inventory(&self) -> &DirectNativeDailyInventory {
+        &self.inventory
+    }
+
+    #[must_use]
+    pub fn initial_state(&self) -> &crate::NativeGroundState {
+        &self.inventory.initial
+    }
+
+    #[must_use]
+    pub fn final_state(&self) -> &crate::NativeGroundState {
+        &self.inventory.final_state
+    }
+
+    #[must_use]
+    pub fn initial_soil_phases(&self) -> &[crate::NativeGroundSoilPhase] {
+        &self.inventory.initial_soil_phase
+    }
+
+    #[must_use]
+    pub fn final_soil_phases(&self) -> &[crate::NativeGroundSoilPhase] {
+        &self.inventory.final_soil_phase
+    }
+
+    #[must_use]
+    pub fn receipt_snapshots(&self) -> impl ExactSizeIterator<Item = DirectNativeHourlyReceiptSnapshot<'_>> {
+        self.inventory
+            .receipts
+            .iter()
+            .map(|receipt| DirectNativeHourlyReceiptSnapshot {
+                receipt,
+                parameters: &self.inventory.parameters,
+            })
+    }
+}
+
+impl DirectNativeDailyInventory {
+    #[must_use]
+    pub fn receipt_count(&self) -> usize {
+        self.receipts.len()
+    }
+
+    /// Accepted native integration pieces per retained hourly receipt.
+    #[must_use]
+    pub fn accepted_piece_counts(&self) -> [usize; DIRECT_TRANSFER_HOUR_COUNT] {
+        std::array::from_fn(|hour| self.receipts[hour].completed.thermal.receipt.accepted_steps)
+    }
+    #[must_use]
+    pub fn final_enthalpy_j_m2(&self) -> f64 {
+        self.final_state.litter.enthalpy.as_j_m2()
+            + self
+                .final_state
+                .soil
+                .iter()
+                .map(|layer| layer.enthalpy.as_j_m2())
+                .sum::<f64>()
+    }
+}
 
 /// Daily, receipt-faithful custody totals.  These are integrated accepted-step
 /// quantities, never endpoint samples or fabricated hourly flux sums.
@@ -451,6 +791,7 @@ impl DirectNativeDailyInventory {
                 .map_err(DirectRuntimeError::NativeGroundAdmission)?
                 .into_boxed_slice();
         let mut inventory = Self {
+            parameters: Box::new(parameters.clone()),
             initial,
             final_state,
             initial_soil_phase,
@@ -1822,6 +2163,60 @@ pub struct DirectRunFrame {
 }
 
 impl DirectRunFrame {
+    pub fn from_typed_inputs_with_supplied_native(
+        inputs: DirectRunConstructorInputs,
+        native_columns: Vec<Option<Box<DirectNativeGroundInitialColumn>>>,
+        proof: &crate::supplied_native_contract::QualifiedPlantFreeDay,
+    ) -> Result<Self, DirectRuntimeError> {
+        if proof.declaration().day_ordinal != 0 || proof.declaration().support_start_epoch_s != 0 {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v1.binding_anchor",
+            });
+        }
+        let mut frame = Self::from_typed_inputs_with_native(inputs, native_columns)?;
+        frame.seal_supplied_native_binding(proof)?;
+        Ok(frame)
+    }
+    /// Seals the ordinary supplied-native binding once; RME owners retain no anchor.
+    fn seal_supplied_native_binding(
+        &mut self,
+        proof: &crate::supplied_native_contract::QualifiedPlantFreeDay,
+    ) -> Result<(), DirectRuntimeError> {
+        let lane = self
+            .lanes
+            .first_mut()
+            .ok_or(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v1.owner",
+            })?;
+        let owner =
+            lane.native_ground_owner
+                .as_mut()
+                .ok_or(DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v1.owner",
+                })?;
+        if owner.supplied_binding.is_some()
+            || owner.consumer.last_identity().is_some()
+            || owner.consumer.last_end_time_s().is_some()
+            || proof.declaration().binding.run_id != self.identity.run_id
+            || proof.declaration().binding.source_id != owner.binding.source_id
+            || proof.declaration().binding.provider_id != owner.binding.provider_id
+            || proof.declaration().binding.tile_id != owner.binding.tile_id
+            || proof.declaration().binding.area_id != owner.binding.area_id
+            || proof.declaration().binding.area_m2.to_bits() != lane.area_m2.to_bits()
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "supplied_native_v1.binding_anchor",
+            });
+        }
+        owner.supplied_binding = Some(proof.declaration().binding.clone());
+        owner.supplied_litter_sources = Some([
+            proof.declaration().litter.material_source_id.clone(),
+            proof.declaration().litter.geometry_source_id.clone(),
+            proof.declaration().litter.dry_capacity_source_id.clone(),
+        ]);
+        owner.supplied_receipt_ids.clear();
+        Ok(())
+    }
     /// Builds a run frame with at most one native column per lane.  The
     /// positional vector is indexed by the already-validated lane ordering,
     /// so duplicate lane bindings are unrepresentable at this boundary.
@@ -2152,7 +2547,7 @@ impl DirectRunFrame {
         Ok(())
     }
 
-    fn check_rme_midnight_scope(&self, lane_index: usize) -> Result<(), DirectRuntimeError> {
+    pub(crate) fn check_rme_midnight_scope(&self, lane_index: usize) -> Result<(), DirectRuntimeError> {
         use crate::native_parameters::{
             PROFILE_AREA_ID, RME_MODELED_HYDRAULIC_METHOD, RME_NATIVE_TILE_ID,
         };
@@ -2166,6 +2561,7 @@ impl DirectRunFrame {
                         && owner.binding.provider_id == RME_MODELED_HYDRAULIC_METHOD
                         && owner.binding.tile_id == RME_NATIVE_TILE_ID
                         && owner.binding.area_id == PROFILE_AREA_ID
+                        && owner.supplied_binding.is_none()
                 })
         });
         if !admitted
@@ -2355,6 +2751,9 @@ impl DirectRunFrame {
                 percolation: percolation.clone(),
                 subsurface: subsurface.clone(),
             })),
+            supplied_binding: None,
+            supplied_litter_sources: None,
+            supplied_receipt_ids: std::collections::BTreeSet::new(),
         }));
         lane.plant_water_stress = ws;
         Ok(())
@@ -2606,6 +3005,9 @@ impl DirectLaneFrame {
                 tile_id: column.tile_id,
                 area_id: column.area_id,
             },
+            supplied_binding: None,
+            supplied_litter_sources: None,
+            supplied_receipt_ids: std::collections::BTreeSet::new(),
         }));
         Ok(())
     }

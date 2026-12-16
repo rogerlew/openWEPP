@@ -7,6 +7,818 @@
   "unknown_path_action": "ESCALATE_CRITICAL",
   "entries": [
     {
+      "entry_id": "supplied-native-error-ground",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/errors.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-typed-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-error-plant",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/errors.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-typed-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-PLANT-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-error-surface",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/errors.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-typed-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-text-dependency",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/Cargo.toml"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-typed-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-ordinary-parameter",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-runfile-execution",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-ordinary-owner",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-runfile-execution",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-ordinary-plant",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-runfile-execution",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-PLANT-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-ordinary-dispatch",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/05_runner_execution_and_outputs.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-runfile-execution",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-day-publication-identity",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-per-day-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-day-publication-transaction",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-native-per-day-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-output-dependencies",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-output/Cargo.toml"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-daily-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1",
+        "hard-invariant-wat5-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-output-export",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-output/src/lib.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-daily-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1",
+        "hard-invariant-wat5-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-output-ledger",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-output/src/native_daily_sink.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-daily-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1",
+        "hard-invariant-wat5-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-output-envelope",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-output/src/native_daily_sink.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-daily-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1",
+        "hard-invariant-wat5-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-output-plant",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-output/src/native_daily_sink.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-daily-publication",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-output",
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-PLANT-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1",
+        "hard-invariant-wat5-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-dependencies",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/Cargo.toml"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-proof-parameters",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-proof-plant",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-PLANT-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-runner-parameters",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-runner-plant",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-PLANT-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-PLANT-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-runner-ground",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/supplied_native.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEGROUND-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-frames",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-executor",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "covering_test_targets": [
+        "openwepp-hillslope-orchestrator"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
+      "entry_id": "supplied-native-intake",
+      "matcher": {
+        "kind": "exact_path",
+        "value": "crates/openwepp-runner/src/hillslope/00_runner_intake_and_lane_setup.rs"
+      },
+      "owner": "openwepp-native-parameter-owner",
+      "semantic_surface": "ordinary-supplied-native-admission",
+      "risk_floor": "CRITICAL",
+      "reason_codes": [
+        "SCIENCE_CONTRACT_IMPACT"
+      ],
+      "affected_packages": [
+        "openwepp-runner"
+      ],
+      "test_targets": [
+        "openwepp-runner"
+      ],
+      "covering_test_targets": [
+        "openwepp-runner"
+      ],
+      "contracts": [
+        "SC-NATIVEPARAM-001"
+      ],
+      "authority_suites": [],
+      "assurance_watches": [],
+      "gate_definition_ids": [
+        "hard-invariant-native-ground-runtime-v1"
+      ],
+      "documentation_paths": [
+        "docs/specifications/science-contracts/contracts/SC-NATIVEPARAM-001.md"
+      ]
+    },
+    {
       "entry_id": "native-ground-pmet-planner",
       "matcher": {
         "kind": "exact_path",

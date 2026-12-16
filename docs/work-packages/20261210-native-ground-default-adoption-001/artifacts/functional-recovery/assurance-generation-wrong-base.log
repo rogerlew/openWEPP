@@ -1,0 +1,5 @@
+Invocation: openwepp-assurance verify-generation --base-ref e4418297529203a1ac7443085ef63ce5b4c5830f
+Exit: 4
+Exact stderr retained from tool result:
+ERROR: generation base ref does not match retained migration genesis
+Correction: this command requires the retained migration genesis, not the implementation diff base.

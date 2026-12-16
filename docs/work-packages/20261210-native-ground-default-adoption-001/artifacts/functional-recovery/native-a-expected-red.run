@@ -1,0 +1,9 @@
+schema = "openwepp-hillslope-runfile-v1"
+run_name = "native-a-ordinary-reachability"
+unit_system = "metric"
+
+[inputs]
+supplied_native_ground_v1 = "native-a-expected-red.json"
+
+[outputs]
+native_daily = "output/native-daily.json"
