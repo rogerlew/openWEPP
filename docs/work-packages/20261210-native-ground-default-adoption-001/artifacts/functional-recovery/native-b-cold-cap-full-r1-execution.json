@@ -1,0 +1,14 @@
+{
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --workspace --profile full --status-level fail"
+  ],
+  "source_patch_sha256": "28edac5659ecacc7da71c3f0518e62bd52f29940503764e8599439bda30062fe",
+  "start_utc": "2026-12-17T09:29:04.307979+00:00",
+  "exit_code": 0,
+  "wall_seconds": 928.0708167709963,
+  "end_utc": "2026-12-17T09:44:32.379607+00:00"
+}

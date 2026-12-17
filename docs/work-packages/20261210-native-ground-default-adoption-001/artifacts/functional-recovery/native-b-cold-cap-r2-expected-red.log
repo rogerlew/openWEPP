@@ -1,0 +1,54 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+────────────
+ Nextest run ID 1cf91a12-69f3-4fc7-af4e-98877d09cd75 with nextest profile: default
+    Starting 1 test across 7 binaries (848 tests skipped)
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red' (2552501) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1947:9:
+    assertion `left == right` failed: SC-NATIVEGROUND-001 revision 38 ordinary GenericCold cap
+      left: 60.0
+     right: 0.87890625
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   0.008s] 1 test run: 0 passed, 1 failed, 848 skipped
+        FAIL [   0.005s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 821 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red' (2552501) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:1947:9:
+    assertion `left == right` failed: SC-NATIVEGROUND-001 revision 38 ordinary GenericCold cap
+      left: 60.0
+     right: 0.87890625
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

@@ -1,0 +1,16 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py",
+    "--frozen-manifest",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-cap-comparison-manifest-r1.json",
+    "--run"
+  ],
+  "start_utc": "2026-12-17T09:30:36.591538+00:00",
+  "output_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+  "oracle_sha256": "0f59765781771830a6820c1669daed48076dbc1bbc7754bcb921ca65a6236891",
+  "manifest_sha256": "973f21a6765c8545d07a3f4039d1dce5744d0ecd066592d2d39ce4f2103e333f",
+  "exit_code": 1,
+  "wall_seconds": 88.94440277399553,
+  "end_utc": "2026-12-17T09:32:05.536180+00:00"
+}

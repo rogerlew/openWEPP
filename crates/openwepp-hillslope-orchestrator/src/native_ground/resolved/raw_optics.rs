@@ -339,6 +339,18 @@ impl ColdThermalPrepared {
             litter_lw_w_m2: litter,
         })
     }
+
+    /// Covered fraction sealed into this forcing-bound response.
+    #[must_use]
+    pub const fn cover_fraction(&self) -> f64 {
+        self.cover_fraction
+    }
+
+    /// Actual downward longwave sealed into this response.
+    #[must_use]
+    pub const fn lw_down_w_m2(&self) -> f64 {
+        self.lw_down_w_m2
+    }
 }
 
 fn chebyshev_row(x: f64, n: usize) -> Vec<f64> {

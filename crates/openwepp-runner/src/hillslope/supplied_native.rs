@@ -4,9 +4,9 @@
 //! transaction converts this DTO to its typed native/WB14/PMET operands.
 
 use openwepp_hillslope_orchestrator::supplied_native_contract::{
-    SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeBoundary, SuppliedNativeEnvelopeDayIdentity,
-    SuppliedNativeEnvelopeForcing, SuppliedNativeEnvelopeRainReceipt,
-    SuppliedNativeEnvelopeRequest,
+    ColdSnowDayV1, ColdSnowRawSupportV1, SuppliedNativeDayEnvelope, SuppliedNativeEnvelopeBoundary,
+    SuppliedNativeEnvelopeDayIdentity, SuppliedNativeEnvelopeForcing,
+    SuppliedNativeEnvelopeRainReceipt, SuppliedNativeEnvelopeRequest,
 };
 use openwepp_hillslope_orchestrator::{
     DirectLaneConstructorInputs, DirectNativeGroundDayIdentity, DirectNativeGroundDemandWitness,
@@ -843,6 +843,86 @@ pub(crate) struct SuppliedNativeGroundRunV1 {
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub(crate) struct SuppliedNativeGroundRunV2 {
+    pub schema: String,
+    pub version: u32,
+    pub run_binding: Binding,
+    pub lane: Lane,
+    pub initial: Initial,
+    pub hydraulics: Hydraulics,
+    pub plant_free: PlantFree,
+    pub cold_support: ColdSnowRawSupportV1,
+    pub days: Vec<DayV2>,
+}
+
+/// Lossless mechanical projection of the common V2 wire into the retained V1
+/// admission surfaces.  This is deliberately a move, not JSON
+/// serialization/reparsing: V2 shares every non-cold source operand with V1,
+/// while the cold envelope remains separately typed for the actual owner.
+pub(crate) struct SuppliedNativeV2Projection {
+    pub(crate) common: SuppliedNativeGroundRunV1,
+    pub(crate) cold_support: ColdSnowRawSupportV1,
+    pub(crate) cold_days: Vec<ColdSnowDayV1>,
+}
+
+impl SuppliedNativeGroundRunV2 {
+    pub(crate) fn into_v1_projection(self) -> SuppliedNativeV2Projection {
+        let Self {
+            schema: _,
+            version: _,
+            run_binding,
+            lane,
+            initial,
+            hydraulics,
+            plant_free,
+            cold_support,
+            days,
+        } = self;
+        let (days, cold_days) = days
+            .into_iter()
+            .map(|day| {
+                let DayV2 {
+                    identity,
+                    forcing_source,
+                    requests,
+                    rain_receipts,
+                    wb14,
+                    root_demand,
+                    plant_free_day,
+                    cold_snow,
+                } = day;
+                (
+                    Day {
+                        identity,
+                        forcing_source,
+                        requests,
+                        rain_receipts,
+                        wb14,
+                        root_demand,
+                        plant_free_day,
+                    },
+                    cold_snow,
+                )
+            })
+            .unzip();
+        SuppliedNativeV2Projection {
+            common: SuppliedNativeGroundRunV1 {
+                schema: "openwepp.supplied-native-ground".into(),
+                version: 1,
+                run_binding,
+                lane,
+                initial,
+                hydraulics,
+                plant_free,
+                days,
+            },
+            cold_support,
+            cold_days,
+        }
+    }
+}
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Binding {
     pub run_id: u64,
     pub source_id: String,
@@ -1086,6 +1166,19 @@ pub(crate) struct Day {
     pub root_demand: RootDemand,
     pub plant_free_day: PlantFreeDay,
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DayV2 {
+    pub identity: DayIdentity,
+    pub forcing_source: Provenance,
+    pub requests: Vec<Request>,
+    pub rain_receipts: Vec<Receipt>,
+    pub wb14: Wb14,
+    pub root_demand: RootDemand,
+    pub plant_free_day: PlantFreeDay,
+    pub cold_snow: ColdSnowDayV1,
+}
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct PlantFree {
@@ -1169,6 +1262,53 @@ pub(crate) struct PlantLitter {
 
 pub(crate) fn decode(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV1, serde_json::Error> {
     serde_json::from_slice(bytes)
+}
+
+pub(crate) fn decode_v2(bytes: &[u8]) -> Result<SuppliedNativeGroundRunV2, serde_json::Error> {
+    serde_json::from_slice(bytes)
+}
+
+pub(crate) fn validate_v2_header(input: &SuppliedNativeGroundRunV2) -> Result<(), &'static str> {
+    if input.schema != "openwepp.supplied-native-ground"
+        || input.version != 2
+        || input.lane.lane_id != 0
+        || input.days.is_empty()
+        || input.hydraulics.layers.len() != 10
+        || input.plant_free.initial.binding.run_id != input.run_binding.run_id
+        || input.initial.native_parameters.soil_depth_m.len() != 10
+        || input
+            .initial
+            .mass_temperature_seed
+            .soil_total_water_kg_m2
+            .len()
+            != 10
+        || input.initial.mass_temperature_seed.soil_temperature_k.len() != 10
+    {
+        return Err("supplied_native_v2.preflight");
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_v2_required_nullable_presence(bytes: &[u8]) -> Result<(), &'static str> {
+    let value: serde_json::Value =
+        serde_json::from_slice(bytes).map_err(|_| "supplied_native_v2.schema")?;
+    for day in value
+        .get("days")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("supplied_native_v2.cold_day")?
+    {
+        for clock in day
+            .get("cold_snow")
+            .and_then(|value| value.get("clocks"))
+            .and_then(serde_json::Value::as_array)
+            .ok_or("supplied_native_v2.cold_day")?
+        {
+            if clock.get("right_endpoint_dry_snow").is_none() {
+                return Err("supplied_native_v2.required_nullable");
+            }
+        }
+    }
+    Ok(())
 }
 
 /// `Option` is needed to carry explicit JSON null, but serde otherwise also
@@ -1806,13 +1946,1015 @@ fn validate_complete_semantics(input: &SuppliedNativeGroundRunV1) -> Result<(), 
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
+    use super::validate_required_nullable_presence;
     use super::{
-        admission, day_envelope, day_packet, decode, initial_column, initial_frame,
+        admission, day_envelope, day_packet, decode, decode_v2, initial_column, initial_frame,
         qualified_plant_free, validate_canonical_receipts, validate_canonical_requests,
         validate_header, validate_warm_bare_semantics,
     };
     use crate::errors::SuppliedNativeGroundAdmissionError;
+    use openwepp_hillslope_orchestrator::supplied_native_contract::{
+        ColdSnowClock, ColdSnowCover, ColdSnowDayV1, ColdSnowMaterial, ColdSnowRawBasis,
+        ColdSnowRawSupportV1, ColdSnowSite, DirectGenericColdRunInput, DrySnowProvenance,
+        DrySnowReceipt, DrySnowSolverWitness, Provenance,
+    };
+
+    fn admission_cold_fixture(
+        input: &super::SuppliedNativeGroundRunV1,
+    ) -> (
+        ColdSnowRawSupportV1,
+        Vec<ColdSnowDayV1>,
+        Vec<openwepp_hillslope_orchestrator::supplied_native_contract::SuppliedNativeDayEnvelope>,
+    ) {
+        let envelopes = input
+            .days
+            .iter()
+            .enumerate()
+            .map(|(index, _)| day_envelope(input, index).expect("valid common envelope"))
+            .collect::<Vec<_>>();
+        let support = ColdSnowRawSupportV1 {
+            support_id: "cold-support".into(),
+            material: ColdSnowMaterial {
+                density_kg_m3: 100.,
+                grain_radius_um: 100.,
+            },
+            site: ColdSnowSite {
+                area_id: "area".into(),
+                provider_id: "provider".into(),
+                latitude_deg: 43.,
+                longitude_deg: 243.,
+                elevation_m: 1.,
+                timezone: "UTC".into(),
+            },
+            cover: ColdSnowCover {
+                sigma_topo_m: 25.,
+                provenance: Provenance {
+                    producer_id: "test".into(),
+                    source_uri: "test".into(),
+                    method: "test".into(),
+                    assumptions: vec!["test".into()],
+                },
+            },
+            raw_basis: ColdSnowRawBasis {
+                basis_id: "OPENWEPP_COLD_RAW_BASIS_V1".into(),
+                sha256: "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7".into(),
+                length_bytes: 9_227_603,
+            },
+        };
+        let days = envelopes
+            .iter()
+            .map(|envelope| ColdSnowDayV1 {
+                control: "ASSUMED_FOR_EXECUTION".into(),
+                support_id: "cold-support".into(),
+                clocks: (0_u64..48)
+                    .map(|slot| {
+                        let ordinal = envelope.identity.day_ordinal * 48 + slot;
+                        let start = envelope.identity.start_epoch_s + slot * 1800;
+                        ColdSnowClock {
+                            clock_ordinal: ordinal,
+                            start_epoch_s: start,
+                            end_epoch_s: start + 1800,
+                            thermal_interval_id: 1_000_000 + ordinal * 2,
+                            cover_proposal_id: 1_000_001 + ordinal * 2,
+                            right_endpoint_dry_snow: None,
+                        }
+                    })
+                    .collect(),
+            })
+            .collect();
+        (support, days, envelopes)
+    }
+
+    pub(crate) fn warm_null_v2_value() -> serde_json::Value {
+        let mut value: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../../tests/fixtures/native_supplied/two_days.json"
+        ))
+        .expect("fixture JSON");
+        let repeat = |array: &mut serde_json::Value| {
+            let source = array.as_array().expect("array").clone();
+            *array = (0..10)
+                .map(|i| source[i % source.len()].clone())
+                .collect::<Vec<_>>()
+                .into();
+        };
+        for field in [
+            "soil_depth_m",
+            "soil_porosity",
+            "soil_solid_heat_capacity_j_m3_k",
+            "soil_suction_m",
+            "soil_b",
+            "soil_solid_k_w_m_k",
+            "soil_dry_k_w_m_k",
+        ] {
+            repeat(&mut value["initial"]["native_parameters"][field]);
+        }
+        for field in ["soil_total_water_kg_m2", "soil_temperature_k"] {
+            repeat(&mut value["initial"]["mass_temperature_seed"][field]);
+        }
+        repeat(&mut value["hydraulics"]["layers"]);
+        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"]
+            .as_array()
+            .expect("layers")
+            .iter()
+            .map(|x| x["theta_m"].as_f64().expect("theta"))
+            .sum::<f64>()
+            .into();
+        value["hydraulics"]["subsurface"]["soil_depth_m"] =
+            value["initial"]["native_parameters"]["soil_depth_m"]
+                .as_array()
+                .expect("depth")
+                .iter()
+                .map(|x| x.as_f64().expect("depth"))
+                .sum::<f64>()
+                .into();
+        value["version"] = 2.into();
+        value["cold_support"] = serde_json::json!({"support_id":"cold-support","material":{"density_kg_m3":100.0,"grain_radius_um":100.0},"site":{"area_id":"area","provider_id":"provider","latitude_deg":43.0,"longitude_deg":243.0,"elevation_m":1.0,"timezone":"UTC"},"cover":{"sigma_topo_m":25.0,"provenance":{"producer_id":"test","source_uri":"test","method":"test","assumptions":["test"]}},"raw_basis":{"basis_id":"OPENWEPP_COLD_RAW_BASIS_V1","sha256":"183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7","length_bytes":9_227_603}});
+        value["days"] = value["days"].as_array().expect("days").iter().enumerate().map(|(day, item)| {
+            let mut item = item.clone();
+            item["cold_snow"] = serde_json::json!({"control":"ASSUMED_FOR_EXECUTION","support_id":"cold-support","clocks":(0..48_u64).map(|slot| { let ordinal = day as u64 * 48 + slot; serde_json::json!({"clock_ordinal":ordinal,"start_epoch_s":day as u64 * 86400 + slot * 1800,"end_epoch_s":day as u64 * 86400 + (slot + 1) * 1800,"thermal_interval_id":1_000_000 + ordinal * 2,"cover_proposal_id":1_000_001 + ordinal * 2,"right_endpoint_dry_snow":null}) }).collect::<Vec<_>>()});
+            item
+        }).collect::<Vec<_>>().into();
+        value
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        clippy::unreadable_literal,
+        reason = "The two-day V2 fixture retains literal wire values and complete global-ID negatives."
+    )]
+    fn shared_cold_run_qualifier_admits_two_days_and_rejects_global_aliases() {
+        let input = decode(include_bytes!(
+            "../../../../tests/fixtures/native_supplied/two_days.json"
+        ))
+        .expect("common fixture");
+        let (support, days, envelopes) = admission_cold_fixture(&input);
+        assert_eq!(
+            DirectGenericColdRunInput::try_new(&support, &days, &envelopes)
+                .expect("qualified")
+                .days()
+                .len(),
+            2
+        );
+        let mut empty_support = support.clone();
+        empty_support.support_id.clear();
+        assert!(DirectGenericColdRunInput::try_new(&empty_support, &days, &envelopes).is_err());
+        let mut nonprintable_support = support.clone();
+        nonprintable_support.site.provider_id = "bad\nprovider".into();
+        assert!(
+            DirectGenericColdRunInput::try_new(&nonprintable_support, &days, &envelopes).is_err()
+        );
+        let mut malformed_provenance = support.clone();
+        malformed_provenance.cover.provenance.assumptions.clear();
+        assert!(
+            DirectGenericColdRunInput::try_new(&malformed_provenance, &days, &envelopes).is_err()
+        );
+        let mut positive = days.clone();
+        let clock = &positive[1].clocks[0];
+        positive[1].clocks[0].right_endpoint_dry_snow = Some(DrySnowReceipt {
+            receipt_id: "day-two-positive".into(),
+            run_id: 42,
+            source_id: "source".into(),
+            provider_id: "provider".into(),
+            tile_id: "tile".into(),
+            area_id: "area".into(),
+            utc_date: envelopes[1].identity.utc_date.clone(),
+            day_ordinal: 1,
+            clock_ordinal: clock.clock_ordinal,
+            start_epoch_s: clock.start_epoch_s,
+            end_epoch_s: clock.end_epoch_s,
+            phase: "dry_snow_v1".into(),
+            producer_profile: "EXTERNAL_HP_CALORIC_V1".into(),
+            caloric_model_id: "EXTERNAL_DRY_SNOW_V1".into(),
+            mass_kg_m2: 0.0036,
+            enthalpy_j_m2: -17.540609330314524,
+            temperature_k: Some(270.83642379836516),
+            receiver_lineage: "test".into(),
+            provenance: DrySnowProvenance {
+                humidity_convention: "DirectVaporPressure".into(),
+                conversion_method: "direct".into(),
+                conversion_reference: "test".into(),
+                source_identity: "day-two-positive".into(),
+                support: "test-clock".into(),
+                units: "Pa".into(),
+            },
+            solver_witness: Some(DrySnowSolverWitness {
+                air_temperature_k: 273.7,
+                actual_vapor_pressure_pa: 361.63320359603375,
+                evaluations: 35,
+                midpoint_evaluations: 33,
+                half_width_k: 1.3475016658048844e-09,
+                absolute_residual_kg_m3: 3.279117428978129e-13,
+            }),
+        });
+        assert!(DirectGenericColdRunInput::try_new(&support, &positive, &envelopes).is_ok());
+        let mut local_positive = positive.clone();
+        local_positive[1].clocks[0]
+            .right_endpoint_dry_snow
+            .as_mut()
+            .expect("endpoint")
+            .clock_ordinal = 0;
+        assert!(DirectGenericColdRunInput::try_new(&support, &local_positive, &envelopes).is_err());
+        let mut foreign = positive.clone();
+        foreign[1].clocks[0]
+            .right_endpoint_dry_snow
+            .as_mut()
+            .expect("endpoint")
+            .provider_id = "foreign".into();
+        assert!(DirectGenericColdRunInput::try_new(&support, &foreign, &envelopes).is_err());
+        let mut foreign_run = positive.clone();
+        foreign_run[1].clocks[0]
+            .right_endpoint_dry_snow
+            .as_mut()
+            .expect("endpoint")
+            .run_id = 99;
+        assert!(DirectGenericColdRunInput::try_new(&support, &foreign_run, &envelopes).is_err());
+        let mut provenance = positive.clone();
+        provenance[1].clocks[0]
+            .right_endpoint_dry_snow
+            .as_mut()
+            .expect("endpoint")
+            .provenance
+            .source_identity = "foreign".into();
+        assert!(DirectGenericColdRunInput::try_new(&support, &provenance, &envelopes).is_err());
+        let mut crossed = positive.clone();
+        crossed[1].clocks[0]
+            .right_endpoint_dry_snow
+            .as_mut()
+            .expect("endpoint")
+            .start_epoch_s += 1800;
+        assert!(DirectGenericColdRunInput::try_new(&support, &crossed, &envelopes).is_err());
+        let mut duplicate_endpoint = positive.clone();
+        let first = duplicate_endpoint[1].clocks[0]
+            .right_endpoint_dry_snow
+            .clone()
+            .expect("endpoint");
+        let second_clock = &duplicate_endpoint[1].clocks[1];
+        duplicate_endpoint[1].clocks[1].right_endpoint_dry_snow = Some(DrySnowReceipt {
+            clock_ordinal: second_clock.clock_ordinal,
+            start_epoch_s: second_clock.start_epoch_s,
+            end_epoch_s: second_clock.end_epoch_s,
+            ..first
+        });
+        assert!(
+            DirectGenericColdRunInput::try_new(&support, &duplicate_endpoint, &envelopes).is_err()
+        );
+        let mut cross_family = positive.clone();
+        cross_family[1].clocks[0].thermal_interval_id = cross_family[1].clocks[0].cover_proposal_id;
+        assert!(DirectGenericColdRunInput::try_new(&support, &cross_family, &envelopes).is_err());
+        let mut zero = days.clone();
+        let zero_clock = &zero[1].clocks[0];
+        zero[1].clocks[0].right_endpoint_dry_snow = Some(DrySnowReceipt {
+            receipt_id: "day-two-zero".into(),
+            run_id: 42,
+            source_id: "source".into(),
+            provider_id: "provider".into(),
+            tile_id: "tile".into(),
+            area_id: "area".into(),
+            utc_date: envelopes[1].identity.utc_date.clone(),
+            day_ordinal: 1,
+            clock_ordinal: zero_clock.clock_ordinal,
+            start_epoch_s: zero_clock.start_epoch_s,
+            end_epoch_s: zero_clock.end_epoch_s,
+            phase: "dry_snow_v1".into(),
+            producer_profile: "EXTERNAL_HP_CALORIC_V1".into(),
+            caloric_model_id: "EXTERNAL_DRY_SNOW_V1".into(),
+            mass_kg_m2: 0.,
+            enthalpy_j_m2: 0.,
+            temperature_k: None,
+            receiver_lineage: "test".into(),
+            provenance: DrySnowProvenance {
+                humidity_convention: "DirectVaporPressure".into(),
+                conversion_method: "direct".into(),
+                conversion_reference: "test".into(),
+                source_identity: "day-two-zero".into(),
+                support: "test-clock".into(),
+                units: "Pa".into(),
+            },
+            solver_witness: None,
+        });
+        assert!(DirectGenericColdRunInput::try_new(&support, &zero, &envelopes).is_ok());
+        let mut local = days.clone();
+        local[1].clocks[0].clock_ordinal = 0;
+        assert!(DirectGenericColdRunInput::try_new(&support, &local, &envelopes).is_err());
+        let mut duplicate = days.clone();
+        duplicate[1].clocks[0].thermal_interval_id = days[0].clocks[0].thermal_interval_id;
+        assert!(DirectGenericColdRunInput::try_new(&support, &duplicate, &envelopes).is_err());
+        let mut future = days.clone();
+        future[0].clocks[0].thermal_interval_id = envelopes[1].requests()[0].interval_id;
+        assert!(DirectGenericColdRunInput::try_new(&support, &future, &envelopes).is_err());
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        reason = "This full V2 publication/rollback fixture retains its complete custody assertions."
+    )]
+    fn executes_valid_ten_layer_warm_null_v2_day_zero() {
+        use openwepp_meteorology::precipitation_caloric::{
+            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
+            PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
+        };
+        use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+        let mut value: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../../tests/fixtures/native_supplied/two_days.json"
+        ))
+        .expect("fixture JSON");
+        let repeat_to_ten = |array: &mut serde_json::Value| {
+            let source = array.as_array().expect("array").clone();
+            *array = serde_json::Value::Array(
+                (0..10)
+                    .map(|index| source[index % source.len()].clone())
+                    .collect(),
+            );
+        };
+        for field in [
+            "soil_depth_m",
+            "soil_porosity",
+            "soil_solid_heat_capacity_j_m3_k",
+            "soil_suction_m",
+            "soil_b",
+            "soil_solid_k_w_m_k",
+            "soil_dry_k_w_m_k",
+        ] {
+            repeat_to_ten(&mut value["initial"]["native_parameters"][field]);
+        }
+        for field in ["soil_total_water_kg_m2", "soil_temperature_k"] {
+            repeat_to_ten(&mut value["initial"]["mass_temperature_seed"][field]);
+        }
+        repeat_to_ten(&mut value["hydraulics"]["layers"]);
+        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"]
+            .as_array()
+            .expect("layers")
+            .iter()
+            .map(|layer| layer["theta_m"].as_f64().expect("theta"))
+            .sum::<f64>()
+            .into();
+        value["hydraulics"]["subsurface"]["soil_depth_m"] =
+            value["initial"]["native_parameters"]["soil_depth_m"]
+                .as_array()
+                .expect("soil depth")
+                .iter()
+                .map(|depth| depth.as_f64().expect("depth"))
+                .sum::<f64>()
+                .into();
+
+        let common_value = value.clone();
+        value["version"] = 2.into();
+        let common = decode(&serde_json::to_vec(&common_value).expect("common JSON"))
+            .expect("version-one common projection");
+        let (support, cold_days, envelopes) = admission_cold_fixture(&common);
+        value["cold_support"] = serde_json::json!({
+            "support_id": "cold-support",
+            "material": {"density_kg_m3": 100.0, "grain_radius_um": 100.0},
+            "site": {"area_id": "area", "provider_id": "provider", "latitude_deg": 43.0,
+                "longitude_deg": 243.0, "elevation_m": 1.0, "timezone": "UTC"},
+            "cover": {"sigma_topo_m": 25.0, "provenance": {"producer_id": "test", "source_uri": "test",
+                "method": "test", "assumptions": ["test"]}},
+            "raw_basis": {"basis_id": "OPENWEPP_COLD_RAW_BASIS_V1",
+                "sha256": "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7",
+                "length_bytes": 9_227_603}
+        });
+        value["days"] = value["days"]
+            .as_array()
+            .expect("days")
+            .iter()
+            .enumerate()
+            .map(|(day_index, common_day)| {
+                let mut day = common_day.clone();
+                day["cold_snow"] = serde_json::json!({
+                    "control": "ASSUMED_FOR_EXECUTION",
+                    "support_id": "cold-support",
+                    "clocks": (0..48_u64).map(|slot| {
+                        let ordinal = day_index as u64 * 48 + slot;
+                        serde_json::json!({"clock_ordinal": ordinal, "start_epoch_s": day["identity"]["start_epoch_s"].as_u64().expect("start") + slot * 1800,
+                         "end_epoch_s": day["identity"]["start_epoch_s"].as_u64().expect("start") + (slot + 1) * 1800,
+                         "thermal_interval_id": 1_000_000 + ordinal * 2,
+                         "cover_proposal_id": 1_000_001 + ordinal * 2,
+                         "right_endpoint_dry_snow": null})
+                    }).collect::<Vec<_>>()
+                });
+                day
+            })
+            .collect::<Vec<_>>().into();
+        let v2_bytes = serde_json::to_vec(&value).expect("V2 JSON");
+        let v2 = decode_v2(&v2_bytes).expect("V2 decode");
+        super::validate_v2_header(&v2).expect("V2 header");
+        let mut frame = initial_frame(&common).expect("ten-layer frame");
+        let packet = day_packet(&common, 0).expect("day packet");
+        let envelope = day_envelope(&common, 0).expect("day envelope");
+        let proof = qualified_plant_free(&common.days[0].plant_free_day).expect("plant-free");
+        let cold = DirectGenericColdRunInput::try_new(&support, &cold_days, &envelopes)
+            .expect("qualified cold run");
+        let executor = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        );
+        let result = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &packet,
+                &proof,
+                &envelope,
+                &cold.days()[0],
+            )
+            .expect("warm/null V2 day zero");
+        assert_eq!(result.clocks().len(), 48);
+        let v2_sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&result)
+                .expect("public V2 sink render");
+        assert!(matches!(
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink(result.result()),
+            Err(
+                openwepp_hillslope_output::native_daily_sink::NativeDailySinkError::Invalid {
+                    field: "native_daily.v2_origin"
+                }
+            )
+        ));
+        let v2_json: serde_json::Value = serde_json::from_slice(&v2_sink).expect("V2 sink JSON");
+        let top = v2_json.as_object().expect("V2 sink object");
+        assert_eq!(top.len(), 14);
+        for key in [
+            "schema",
+            "version",
+            "sink_id",
+            "binding",
+            "identity",
+            "requests",
+            "rain_receipts",
+            "initial_state",
+            "final_state",
+            "authoritative",
+            "diagnostics",
+            "residuals",
+            "plant_free",
+            "cold_snow",
+        ] {
+            assert!(top.contains_key(key), "V2 top-level key {key}");
+        }
+        assert_eq!(v2_json["version"], 2);
+        let hourly = v2_json["diagnostics"]["hourly"]
+            .as_array()
+            .expect("V2 hourly");
+        let clocks = v2_json["cold_snow"]["clocks"]
+            .as_array()
+            .expect("V2 clocks");
+        assert_eq!(hourly.len(), 24);
+        assert_eq!(clocks.len(), 48);
+        for hour in 0..24 {
+            let aggregate = clocks[2 * hour]["ground"]["snow_contact_out_j_m2"]
+                .as_f64()
+                .expect("first contact")
+                + clocks[2 * hour + 1]["ground"]["snow_contact_out_j_m2"]
+                    .as_f64()
+                    .expect("second contact");
+            assert_eq!(
+                hourly[hour]["snow_contact_out_j_m2"]
+                    .as_f64()
+                    .expect("hourly contact")
+                    .to_bits(),
+                aggregate.to_bits(),
+                "hour {hour} contact aggregate"
+            );
+        }
+        let cold_snow = v2_json["cold_snow"].as_object().expect("cold snow object");
+        assert_eq!(cold_snow.len(), 9);
+        for key in [
+            "control",
+            "raw_basis_sha256",
+            "initial_snow",
+            "final_snow",
+            "initial_cover",
+            "final_cover",
+            "clocks",
+            "snow_residuals",
+            "combined_residuals",
+        ] {
+            assert!(cold_snow.contains_key(key), "cold_snow key {key}");
+        }
+
+        let mut v1_frame = initial_frame(&common).expect("V1 control frame");
+        let v1_result = executor
+            .run_supplied_native_daily_packet(&mut v1_frame, &packet, &proof, &envelope)
+            .expect("V1 control day zero");
+        let v1_sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink(&v1_result)
+                .expect("public V1 sink render");
+        let v1_json: serde_json::Value = serde_json::from_slice(&v1_sink).expect("V1 sink JSON");
+        assert_eq!(v1_json["version"], 1);
+        assert!(v1_json.get("cold_snow").is_none());
+        assert!(
+            v1_json["diagnostics"]["hourly"]
+                .as_array()
+                .expect("V1 hourly")
+                .iter()
+                .all(|hour| hour["snow_contact_out_j_m2"] == serde_json::json!(0.0))
+        );
+
+        // A separately admitted complete batch has an opaque qualification
+        // identity even when the public binding and chronology match. Give it
+        // a different immutable support/site and disjoint clock IDs, then
+        // prove it cannot replace A's retained run mid-run.
+        let mut foreign_support = support.clone();
+        foreign_support.support_id = "cold-support-foreign".into();
+        foreign_support.site.latitude_deg = 44.0;
+        let mut foreign_days = cold_days.clone();
+        for day in &mut foreign_days {
+            day.support_id = foreign_support.support_id.clone();
+            for clock in &mut day.clocks {
+                clock.thermal_interval_id += 2_000_000;
+                clock.cover_proposal_id += 2_000_000;
+            }
+        }
+        let foreign =
+            DirectGenericColdRunInput::try_new(&foreign_support, &foreign_days, &envelopes)
+                .expect("separately qualified foreign cold run");
+        let before_foreign = frame.clone();
+        let foreign_result = executor.run_supplied_native_v2_daily_packet(
+            &mut frame,
+            &day_packet(&common, 1).expect("foreign day-one packet"),
+            &qualified_plant_free(&common.days[1].plant_free_day).expect("foreign plant-free"),
+            &day_envelope(&common, 1).expect("foreign day-one envelope"),
+            &foreign.days()[1],
+        );
+        assert!(matches!(
+            foreign_result,
+            Err(
+                openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDomainViolation {
+                    field: "supplied_native_v2.run_seal"
+                }
+            )
+        ));
+        assert_eq!(
+            frame, before_foreign,
+            "foreign batch rejection is pre-mutation"
+        );
+
+        let continuation = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut frame,
+                &day_packet(&common, 1).expect("same-run day-one packet"),
+                &qualified_plant_free(&common.days[1].plant_free_day).expect("same-run plant-free"),
+                &day_envelope(&common, 1).expect("same-run day-one envelope"),
+                &cold.days()[1],
+            )
+            .expect("same qualified warm/null V2 day one");
+        assert_eq!(continuation.clocks().len(), 48);
+
+        let caloric_provenance = VaporPressureProvenance::try_new(
+            openwepp_meteorology::precipitation_caloric::HumidityConvention::DirectVaporPressure,
+            "direct",
+            "test",
+            "cold-bad-0",
+            "test-clock",
+            "Pa",
+        )
+        .expect("caloric provenance");
+        let PrecipitationCaloricResult::Receipt(caloric) = produce(PrecipitationCaloricInput {
+            phase: PrescribedPrecipitationPhase::DrySnow,
+            mass: AreaMass::try_new(100.0).expect("snow mass"),
+            air_temperature: TemperatureKelvin::try_new(273.7).expect("air temperature"),
+            actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.633_203_596_033_75)
+                .expect("vapor pressure"),
+            vapor_pressure_provenance: caloric_provenance,
+        })
+        .expect("canonical dry snow producer") else {
+            panic!("positive dry snow producer");
+        };
+        let endpoint = |clock: u64| {
+            let receipt_id = format!("cold-bad-{clock}");
+            ColdSnowClock {
+                clock_ordinal: clock,
+                start_epoch_s: clock * 1800,
+                end_epoch_s: (clock + 1) * 1800,
+                thermal_interval_id: 1_000_000 + clock * 2,
+                cover_proposal_id: 1_000_001 + clock * 2,
+                right_endpoint_dry_snow: Some(DrySnowReceipt {
+                    receipt_id: receipt_id.clone(),
+                    run_id: common.run_binding.run_id,
+                    source_id: common.run_binding.source_id.clone(),
+                    provider_id: common.run_binding.provider_id.clone(),
+                    tile_id: common.run_binding.tile_id.clone(),
+                    area_id: common.run_binding.area_id.clone(),
+                    utc_date: common.days[0].identity.utc_date.clone(),
+                    day_ordinal: 0,
+                    clock_ordinal: clock,
+                    start_epoch_s: clock * 1800,
+                    end_epoch_s: (clock + 1) * 1800,
+                    phase: "dry_snow_v1".into(),
+                    producer_profile: "EXTERNAL_HP_CALORIC_V1".into(),
+                    caloric_model_id: "EXTERNAL_DRY_SNOW_V1".into(),
+                    mass_kg_m2: caloric.mass().as_kg_m2(),
+                    enthalpy_j_m2: caloric.enthalpy().as_j_m2(),
+                    temperature_k: Some(caloric.temperature().as_kelvin()),
+                    receiver_lineage: "test-clock".into(),
+                    provenance: DrySnowProvenance {
+                        humidity_convention: "DirectVaporPressure".into(),
+                        conversion_method: "direct".into(),
+                        conversion_reference: "test".into(),
+                        source_identity: receipt_id,
+                        support: "test-clock".into(),
+                        units: "Pa".into(),
+                    },
+                    solver_witness: Some(DrySnowSolverWitness {
+                        air_temperature_k: 273.7,
+                        actual_vapor_pressure_pa: 361.633_203_596_033_75,
+                        evaluations: caloric.convergence().evaluations as u64,
+                        midpoint_evaluations: caloric.convergence().midpoint_evaluations as u64,
+                        half_width_k: caloric.convergence().half_width_k,
+                        absolute_residual_kg_m3: caloric.convergence().absolute_residual_kg_m3,
+                    }),
+                }),
+            }
+        };
+        let mut bad_days = cold_days.clone();
+        bad_days[0].clocks[0] = endpoint(0);
+        let bad_run = DirectGenericColdRunInput::try_new(&support, &bad_days, &envelopes)
+            .expect("bad run remains qualified");
+        let mut retry_frame = initial_frame(&common).expect("retry frame");
+        let before_bad = retry_frame.clone();
+        let bad = executor.run_supplied_native_v2_daily_packet(
+            &mut retry_frame,
+            &packet,
+            &proof,
+            &envelope,
+            &bad_run.days()[0],
+        );
+        assert!(matches!(
+            bad,
+            Err(openwepp_hillslope_orchestrator::DirectRuntimeError::DirectDayExecutionFailure {
+                lane_index: 0,
+                day_index: 0,
+                detail,
+            }) if detail == "native-ground initial-column admission failed: NG-E-001 generic cold clock custody"
+        ));
+        assert_eq!(retry_frame, before_bad, "failed occupied clock rolls back");
+
+        let retry = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut retry_frame,
+                &packet,
+                &proof,
+                &envelope,
+                &cold.days()[0],
+            )
+            .expect("good warm/null retry");
+        let mut control_frame = initial_frame(&common).expect("control frame");
+        let control = executor
+            .run_supplied_native_v2_daily_packet(
+                &mut control_frame,
+                &packet,
+                &proof,
+                &envelope,
+                &cold.days()[0],
+            )
+            .expect("uninterrupted warm/null control");
+        assert_eq!(retry_frame, control_frame);
+        let retry_sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&retry)
+                .expect("retry sink");
+        let control_sink =
+            openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&control)
+                .expect("control sink");
+        assert_eq!(retry_sink, control_sink);
+    }
+
+    #[test]
+    #[allow(
+        clippy::too_many_lines,
+        clippy::float_cmp,
+        clippy::unreadable_literal,
+        reason = "The occupied bridge independently reconstructs exact binary64 clock, phase, and edge custody."
+    )]
+    fn executes_v2_ten_layer_occupied_hydraulic_bridge_with_edges() {
+        use openwepp_meteorology::precipitation_caloric::{
+            ActualVaporPressurePascals, PrecipitationCaloricInput, PrecipitationCaloricResult,
+            PrescribedPrecipitationPhase, VaporPressureProvenance, produce,
+        };
+        use openwepp_unit_boundary::{AreaMass, TemperatureKelvin};
+        let mut value = warm_null_v2_value();
+        value["days"].as_array_mut().expect("days").truncate(1);
+        for request in value["days"][0]["requests"]
+            .as_array_mut()
+            .expect("requests")
+        {
+            request["forcing"]["boundary_temperature_k"] = 270.into();
+            request["forcing"]["specific_humidity_kg_kg"] = 0.0028.into();
+            request["forcing"]["lw_down_w_m2"] = 260.into();
+            request["boundary"]["nir_albedo_1"] = 0.18.into();
+        }
+        value["initial"]["mass_temperature_seed"]["soil_total_water_kg_m2"][0] = 60.into();
+        value["hydraulics"]["layers"][0]["theta_m"] = 0.06.into();
+        value["hydraulics"]["percolation"]["soil_water_initial_m"] = value["hydraulics"]["layers"]
+            .as_array()
+            .expect("layers")
+            .iter()
+            .map(|x| x["theta_m"].as_f64().expect("theta"))
+            .sum::<f64>()
+            .into();
+        let receipt_id = "occupied-pc5-clock-0";
+        let provenance = VaporPressureProvenance::try_new(
+            openwepp_meteorology::precipitation_caloric::HumidityConvention::DirectVaporPressure,
+            "direct",
+            "test",
+            receipt_id,
+            "test-clock",
+            "Pa",
+        )
+        .expect("provenance");
+        let PrecipitationCaloricResult::Receipt(receipt) = produce(PrecipitationCaloricInput {
+            phase: PrescribedPrecipitationPhase::DrySnow,
+            mass: AreaMass::try_new(0.1).expect("mass"),
+            air_temperature: TemperatureKelvin::try_new(273.7).expect("air"),
+            actual_vapor_pressure: ActualVaporPressurePascals::try_new(361.63320359603375)
+                .expect("vapor"),
+            vapor_pressure_provenance: provenance,
+        })
+        .expect("PC5 producer") else {
+            panic!("positive receipt")
+        };
+        let witness = serde_json::json!({
+            "air_temperature_k":273.7,"actual_vapor_pressure_pa":361.63320359603375,
+            "evaluations":receipt.convergence().evaluations,"midpoint_evaluations":receipt.convergence().midpoint_evaluations,
+            "half_width_k":receipt.convergence().half_width_k,"absolute_residual_kg_m3":receipt.convergence().absolute_residual_kg_m3
+        });
+        value["days"][0]["cold_snow"]["clocks"][0]["right_endpoint_dry_snow"] = serde_json::json!({
+            "receipt_id":receipt_id,"run_id":42,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":"area","utc_date":"2026-01-01","day_ordinal":0,"clock_ordinal":0,"start_epoch_s":0,"end_epoch_s":1800,"phase":"dry_snow_v1","producer_profile":"EXTERNAL_HP_CALORIC_V1","caloric_model_id":"EXTERNAL_DRY_SNOW_V1","mass_kg_m2":receipt.mass().as_kg_m2(),"enthalpy_j_m2":receipt.enthalpy().as_j_m2(),"temperature_k":receipt.temperature().as_kelvin(),"receiver_lineage":"test-clock","provenance":{"humidity_convention":"DirectVaporPressure","conversion_method":"direct","conversion_reference":"test","source_identity":receipt_id,"support":"test-clock","units":"Pa"},"solver_witness":witness
+        });
+        let bytes = serde_json::to_vec(&value).expect("V2 bytes");
+        let projection = decode_v2(&bytes).expect("V2 decode").into_v1_projection();
+        let mut envelopes = vec![day_envelope(&projection.common, 0).expect("envelope")];
+        let cold = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .expect("cold qualification");
+        let mut frame = initial_frame(&projection.common).expect("frame");
+        let packet = day_packet(&projection.common, 0).expect("packet");
+        let proof = qualified_plant_free(&projection.common.days[0].plant_free_day).expect("plant");
+        let result = openwepp_hillslope_orchestrator::DirectFrameExecutor::new(
+            openwepp_hillslope_orchestrator::DirectExecutorMode::ProductionDirect,
+        )
+        .run_supplied_native_v2_daily_packet(
+            &mut frame,
+            &packet,
+            &proof,
+            &envelopes.pop().expect("envelope"),
+            &cold.days()[0],
+        )
+        .expect("occupied V2 bridge");
+        let receipts = result.result().receipt_snapshots().collect::<Vec<_>>();
+        assert_eq!(receipts.len(), 24);
+        assert_eq!(
+            receipts[0].transport_poststate(),
+            receipts[1].thermal_prestate()
+        );
+        assert_eq!(
+            receipts[1].transport_poststate(),
+            receipts[2].thermal_prestate()
+        );
+        assert!(receipts[1].thermal_poststate() != receipts[1].thermal_prestate());
+        assert!(
+            receipts
+                .iter()
+                .any(|receipt| receipt.transport_edges().next().is_some())
+        );
+        assert!(result.clocks()[1].post_snow().is_some());
+
+        // Independently reconstruct the sealed two-clock thermal transaction
+        // and the following hydraulic postings.  Do not derive caloric edge
+        // enthalpy from a fixed donor temperature: each retained edge owns it.
+        let clocks = result.clocks();
+        let mut nonzero_covered_transfer = false;
+        let mut hydraulic_liquid_movement = false;
+        let mut nonzero_thermal_energy = false;
+        let mut nonzero_hydraulic_transfer = false;
+        for hour in 0..24 {
+            let receipt = &receipts[hour];
+            let c0 = &clocks[2 * hour];
+            let c1 = &clocks[2 * hour + 1];
+            assert_eq!(c0.request(), receipt.request());
+            assert_eq!(c1.request(), receipt.request());
+            assert_eq!(c0.pre_ground(), receipt.thermal_prestate());
+            assert_eq!(c0.post_ground(), c1.pre_ground());
+            assert_eq!(c1.post_ground(), receipt.thermal_poststate());
+            assert_eq!(
+                (c0.ground_receipt().snow_contact_out + c1.ground_receipt().snow_contact_out)
+                    .to_bits(),
+                receipt.thermal_receipt().snow_contact_out.to_bits()
+            );
+            if hour + 1 < 24 {
+                assert_eq!(
+                    receipt.transport_poststate(),
+                    clocks[2 * hour + 2].pre_ground()
+                );
+            }
+            for (state, phases) in [
+                (c0.pre_ground(), c0.pre_ground_phases()),
+                (c0.post_ground(), c0.post_ground_phases()),
+                (c1.pre_ground(), c1.pre_ground_phases()),
+                (c1.post_ground(), c1.post_ground_phases()),
+            ] {
+                for (layer, phase) in state.soil.iter().zip(phases) {
+                    assert!(layer.temperature.as_kelvin() > 273.15);
+                    assert_eq!(
+                        phase.liquid.as_kg_m2().to_bits(),
+                        layer.total_water.as_kg_m2().to_bits()
+                    );
+                    assert_eq!(phase.ice.as_kg_m2().to_bits(), 0.0_f64.to_bits());
+                }
+            }
+            nonzero_thermal_energy |= c0.pre_ground().litter.enthalpy.as_j_m2()
+                != c0.post_ground().litter.enthalpy.as_j_m2()
+                || c1.pre_ground().litter.enthalpy.as_j_m2()
+                    != c1.post_ground().litter.enthalpy.as_j_m2()
+                || c0
+                    .pre_ground()
+                    .soil
+                    .iter()
+                    .zip(&c0.post_ground().soil)
+                    .any(|(pre, post)| pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2())
+                || c1
+                    .pre_ground()
+                    .soil
+                    .iter()
+                    .zip(&c1.post_ground().soil)
+                    .any(|(pre, post)| pre.enthalpy.as_j_m2() != post.enthalpy.as_j_m2());
+            let transport_phase = receipt
+                .transport_post_soil_phases()
+                .expect("transport phase");
+            let thermal_phase = receipt.thermal_post_soil_phases().expect("thermal phase");
+            for (layer, phase) in receipt
+                .transport_poststate()
+                .soil
+                .iter()
+                .zip(&transport_phase)
+            {
+                assert!(layer.temperature.as_kelvin() > 273.15);
+                assert_eq!(
+                    phase.liquid.as_kg_m2().to_bits(),
+                    layer.total_water.as_kg_m2().to_bits()
+                );
+                assert_eq!(phase.ice.as_kg_m2().to_bits(), 0.0_f64.to_bits());
+            }
+            hydraulic_liquid_movement |= thermal_phase
+                .iter()
+                .zip(&transport_phase)
+                .any(|(pre, post)| pre.liquid.as_kg_m2() != post.liquid.as_kg_m2());
+
+            let mut mass: Vec<_> = receipt
+                .thermal_poststate()
+                .soil
+                .iter()
+                .map(|layer| layer.total_water.as_kg_m2())
+                .collect();
+            let mut energy: Vec<_> = receipt
+                .thermal_poststate()
+                .soil
+                .iter()
+                .map(|layer| layer.enthalpy.as_j_m2())
+                .collect();
+            let gross = receipt.gross_edges().collect::<Vec<_>>();
+            let edges = receipt.transport_edges().collect::<Vec<_>>();
+            assert_eq!(gross.len(), edges.len());
+            for (gross, edge) in gross.iter().zip(edges) {
+                let edge_mass = edge.mass().as_kg_m2();
+                let edge_energy = edge.enthalpy().as_j_m2();
+                nonzero_hydraulic_transfer |= edge_mass > 0.0;
+                nonzero_covered_transfer |=
+                    edge_mass > 0.0 && (c0.pre_snow().is_some() || c1.pre_snow().is_some());
+                match (gross, edge.transfer()) {
+                    (
+                        openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::ExternalIngress { receiver_layer, amount_m },
+                        openwepp_hillslope_orchestrator::NativeGroundLiquidTransfer::ExternalIngress { receiver_layer: target, .. },
+                    ) => {
+                        assert_eq!(receiver_layer, target);
+                        assert_eq!(edge_mass.to_bits(), (amount_m * 1000.0).to_bits());
+                        assert!(edge.donor_debit_mass().is_none() && edge.donor_debit_enthalpy().is_none());
+                        assert_eq!(edge.receiver_credit_mass().expect("ingress M").as_kg_m2().to_bits(), edge_mass.to_bits());
+                        assert_eq!(edge.receiver_credit_enthalpy().expect("ingress H").as_j_m2().to_bits(), edge_energy.to_bits());
+                        mass[*target] += edge_mass;
+                        energy[*target] += edge_energy;
+                    }
+                    (
+                        openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::Internal { donor_layer, receiver_layer, amount_m, .. },
+                        openwepp_hillslope_orchestrator::NativeGroundLiquidTransfer::Internal { donor_layer: donor, receiver_layer: target, .. },
+                    ) => {
+                        assert_eq!((donor_layer, receiver_layer), (donor, target));
+                        assert_eq!(edge_mass.to_bits(), (amount_m * 1000.0).to_bits());
+                        for value in [edge.donor_debit_mass(), edge.receiver_credit_mass()] {
+                            assert_eq!(value.expect("internal M").as_kg_m2().to_bits(), edge_mass.to_bits());
+                        }
+                        for value in [edge.donor_debit_enthalpy(), edge.receiver_credit_enthalpy()] {
+                            assert_eq!(value.expect("internal H").as_j_m2().to_bits(), edge_energy.to_bits());
+                        }
+                        mass[*donor] -= edge_mass; mass[*target] += edge_mass;
+                        energy[*donor] -= edge_energy; energy[*target] += edge_energy;
+                    }
+                    (
+                        openwepp_hillslope_orchestrator::DirectNativeGrossEdgeSnapshot::ExternalEgress { donor_layer, amount_m, .. },
+                        openwepp_hillslope_orchestrator::NativeGroundLiquidTransfer::ExternalEgress { donor_layer: donor, .. },
+                    ) => {
+                        assert_eq!(donor_layer, donor);
+                        assert_eq!(edge_mass.to_bits(), (amount_m * 1000.0).to_bits());
+                        assert_eq!(edge.donor_debit_mass().expect("egress M").as_kg_m2().to_bits(), edge_mass.to_bits());
+                        assert_eq!(edge.donor_debit_enthalpy().expect("egress H").as_j_m2().to_bits(), edge_energy.to_bits());
+                        assert!(edge.receiver_credit_mass().is_none() && edge.receiver_credit_enthalpy().is_none());
+                        mass[*donor] -= edge_mass; energy[*donor] -= edge_energy;
+                    }
+                    _ => panic!("gross and caloric transport topology diverged"),
+                }
+            }
+            for (index, layer) in receipt.transport_poststate().soil.iter().enumerate() {
+                assert!((mass[index] - layer.total_water.as_kg_m2()).abs() <= 1e-9);
+                assert!((energy[index] - layer.enthalpy.as_j_m2()).abs() <= 1e-6);
+            }
+        }
+        assert!(
+            nonzero_covered_transfer,
+            "occupied case has a covered ground transfer"
+        );
+        assert!(
+            nonzero_hydraulic_transfer,
+            "occupied case has nonzero hydraulic mass or enthalpy transfer"
+        );
+        assert!(
+            hydraulic_liquid_movement,
+            "occupied case has hydraulic liquid movement between thermal and transport states"
+        );
+        assert!(
+            nonzero_thermal_energy,
+            "occupied case has nonzero thermal energy"
+        );
+    }
+
+    #[test]
+    fn shared_cold_dto_requires_nullable_keys_but_accepts_explicit_null() {
+        let receipt = || serde_json::json!({"receipt_id":"zero","run_id":42,"source_id":"source","provider_id":"provider","tile_id":"tile","area_id":"area","utc_date":"2026-01-02","day_ordinal":1,"clock_ordinal":48,"start_epoch_s":86400,"end_epoch_s":88200,"phase":"dry_snow_v1","producer_profile":"EXTERNAL_HP_CALORIC_V1","caloric_model_id":"EXTERNAL_DRY_SNOW_V1","mass_kg_m2":0.0,"enthalpy_j_m2":0.0,"temperature_k":null,"receiver_lineage":"test","provenance":{"humidity_convention":"DirectVaporPressure","conversion_method":"direct","conversion_reference":"test","source_identity":"zero","support":"test-clock","units":"Pa"},"solver_witness":null});
+        assert!(serde_json::from_value::<DrySnowReceipt>(receipt()).is_ok());
+        for key in ["temperature_k", "solver_witness", "receipt_id"] {
+            let mut value = receipt();
+            value.as_object_mut().expect("receipt").remove(key);
+            assert!(
+                serde_json::from_value::<DrySnowReceipt>(value).is_err(),
+                "{key}"
+            );
+        }
+        let clock = || serde_json::json!({"clock_ordinal":48,"start_epoch_s":86400,"end_epoch_s":88200,"thermal_interval_id":1000,"cover_proposal_id":1001,"right_endpoint_dry_snow":null});
+        assert!(serde_json::from_value::<ColdSnowClock>(clock()).is_ok());
+        let mut missing = clock();
+        missing
+            .as_object_mut()
+            .expect("clock")
+            .remove("right_endpoint_dry_snow");
+        assert!(serde_json::from_value::<ColdSnowClock>(missing).is_err());
+    }
+
+    #[test]
+    fn common_nullable_fields_remain_required_for_v2_wire() {
+        let base: serde_json::Value = serde_json::from_slice(include_bytes!(
+            "../../../../tests/fixtures/native_supplied/two_days.json"
+        ))
+        .expect("fixture");
+        let paths = [
+            (
+                "initial.mass_temperature_seed.litter_liquid_fraction_at_freezing",
+                0_usize,
+            ),
+            ("days.0.root_demand.management_pltol", 1_usize),
+            ("days.0.requests.0.boundary.canopy_provider_id", 2_usize),
+        ];
+        for (label, kind) in paths {
+            let mut value = base.clone();
+            match kind {
+                0 => {
+                    value["initial"]["mass_temperature_seed"]
+                        .as_object_mut()
+                        .expect(label)
+                        .remove("litter_liquid_fraction_at_freezing");
+                }
+                1 => {
+                    value["days"][0]["root_demand"]
+                        .as_object_mut()
+                        .expect(label)
+                        .remove("management_pltol");
+                }
+                _ => {
+                    value["days"][0]["requests"][0]["boundary"]
+                        .as_object_mut()
+                        .expect(label)
+                        .remove("canopy_provider_id");
+                }
+            }
+            assert!(
+                validate_required_nullable_presence(&serde_json::to_vec(&value).expect(label))
+                    .is_err(),
+                "{label}"
+            );
+        }
+    }
+
     use sha2::Digest;
 
     #[test]

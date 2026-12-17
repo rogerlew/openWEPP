@@ -1,0 +1,1037 @@
+{
+  "evidence": "comparison only against both retained independently carried references; no new integration",
+  "output_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+  "reference_sha256": "2286fc14611711bb770f25d96e0d6c841e83836604b700b40fe8870f5bccd375",
+  "limits": {
+    "mass": 1e-09,
+    "enthalpy": 1e-06,
+    "age_moment": 1e-09,
+    "fraction": 1e-12,
+    "history": 1e-09,
+    "drainage": 1e-09,
+    "litter_enthalpy": 1e-06,
+    "soil_enthalpy": 1e-06
+  },
+  "references": {
+    "coarse": {
+      "result": "PASS",
+      "rows": [
+        {
+          "clock": 10,
+          "deltas": {
+            "mass": -8.673617379884035e-19,
+            "enthalpy": 2.4158453015843406e-13,
+            "age_moment": 1.0706496453294356e-18,
+            "fraction": 0.0,
+            "history": 0.0,
+            "drainage": 0.0,
+            "litter_enthalpy": -4.729372449219227e-11,
+            "soil_enthalpy": 2.9802322387695312e-08
+          }
+        },
+        {
+          "clock": 11,
+          "deltas": {
+            "mass": 0.0,
+            "enthalpy": 1.4921397450962104e-13,
+            "age_moment": 1.9244588561617704e-18,
+            "fraction": 0.0,
+            "history": -1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -8.913048077374697e-11,
+            "soil_enthalpy": 2.60770320892334e-08
+          }
+        },
+        {
+          "clock": 12,
+          "deltas": {
+            "mass": 2.6020852139652106e-18,
+            "enthalpy": 1.1368683772161603e-13,
+            "age_moment": 3.0086610286472748e-18,
+            "fraction": 0.0,
+            "history": -1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.9190338207408786e-10,
+            "soil_enthalpy": 4.0978193283081055e-08
+          }
+        },
+        {
+          "clock": 13,
+          "deltas": {
+            "mass": 4.336808689942018e-18,
+            "enthalpy": -1.7053025658242404e-13,
+            "age_moment": 3.7947076036992655e-18,
+            "fraction": 0.0,
+            "history": 2.9103830456733704e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.546140993013978e-11,
+            "soil_enthalpy": 3.725290298461914e-08
+          }
+        },
+        {
+          "clock": 14,
+          "deltas": {
+            "mass": 8.673617379884035e-19,
+            "enthalpy": 2.1316282072803006e-14,
+            "age_moment": 5.149960319306146e-18,
+            "fraction": 0.0,
+            "history": 2.9103830456733704e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.8917489796876907e-10,
+            "soil_enthalpy": 4.0978193283081055e-08
+          }
+        },
+        {
+          "clock": 15,
+          "deltas": {
+            "mass": 3.469446951953614e-18,
+            "enthalpy": 2.4158453015843406e-13,
+            "age_moment": 5.854691731421724e-18,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.9736035028472543e-10,
+            "soil_enthalpy": 4.470348358154297e-08
+          }
+        },
+        {
+          "clock": 16,
+          "deltas": {
+            "mass": 3.469446951953614e-18,
+            "enthalpy": 4.476419235288631e-13,
+            "age_moment": 8.239936510889834e-18,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -8.913048077374697e-11,
+            "soil_enthalpy": 5.21540641784668e-08
+          }
+        },
+        {
+          "clock": 17,
+          "deltas": {
+            "mass": 5.204170427930421e-18,
+            "enthalpy": 1.4210854715202004e-14,
+            "age_moment": 9.75781955236954e-18,
+            "fraction": 0.0,
+            "history": 2.3283064365386963e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.2187229003757238e-10,
+            "soil_enthalpy": 5.960464477539063e-08
+          }
+        },
+        {
+          "clock": 18,
+          "deltas": {
+            "mass": 0.0,
+            "enthalpy": 4.405364961712621e-13,
+            "age_moment": 1.0950441942103595e-17,
+            "fraction": 0.0,
+            "history": 2.3283064365386963e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.8189894035458565e-10,
+            "soil_enthalpy": 5.960464477539063e-08
+          }
+        },
+        {
+          "clock": 19,
+          "deltas": {
+            "mass": -2.6020852139652106e-18,
+            "enthalpy": 1.1368683772161603e-13,
+            "age_moment": 1.214306433183765e-17,
+            "fraction": 0.0,
+            "history": 0.0,
+            "drainage": 0.0,
+            "litter_enthalpy": -6.548361852765083e-11,
+            "soil_enthalpy": 5.960464477539063e-08
+          }
+        },
+        {
+          "clock": 20,
+          "deltas": {
+            "mass": -4.336808689942018e-18,
+            "enthalpy": 3.694822225952521e-13,
+            "age_moment": 1.5395670849294163e-17,
+            "fraction": 0.0,
+            "history": 0.0,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.837179297581315e-10,
+            "soil_enthalpy": 8.195638656616211e-08
+          }
+        },
+        {
+          "clock": 21,
+          "deltas": {
+            "mass": -6.938893903907228e-18,
+            "enthalpy": 6.252776074688882e-13,
+            "age_moment": 1.691355389077387e-17,
+            "fraction": 0.0,
+            "history": -1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -5.4569682106375694e-12,
+            "soil_enthalpy": 5.960464477539063e-08
+          }
+        },
+        {
+          "clock": 22,
+          "deltas": {
+            "mass": 3.469446951953614e-18,
+            "enthalpy": 6.252776074688882e-13,
+            "age_moment": 1.951563910473908e-17,
+            "fraction": 0.0,
+            "history": -1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -9.731593308970332e-11,
+            "soil_enthalpy": 4.842877388000488e-08
+          }
+        },
+        {
+          "clock": 23,
+          "deltas": {
+            "mass": 5.204170427930421e-18,
+            "enthalpy": 6.536993168992922e-13,
+            "age_moment": 2.0166160408230382e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -7.366907084360719e-11,
+            "soil_enthalpy": 4.842877388000488e-08
+          }
+        },
+        {
+          "clock": 24,
+          "deltas": {
+            "mass": 3.469446951953614e-18,
+            "enthalpy": 6.110667527536862e-13,
+            "age_moment": 2.190088388420719e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -6.912159733474255e-11,
+            "soil_enthalpy": 6.332993507385254e-08
+          }
+        },
+        {
+          "clock": 25,
+          "deltas": {
+            "mass": -3.469446951953614e-18,
+            "enthalpy": 9.094947017729282e-13,
+            "age_moment": 2.5153490401663703e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -3.3651303965598345e-11,
+            "soil_enthalpy": 7.450580596923828e-08
+          }
+        },
+        {
+          "clock": 26,
+          "deltas": {
+            "mass": -1.734723475976807e-18,
+            "enthalpy": 2.7000623958883807e-13,
+            "age_moment": 2.47198095326695e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 7.548806024715304e-11,
+            "soil_enthalpy": 9.313225746154785e-08
+          }
+        },
+        {
+          "clock": 27,
+          "deltas": {
+            "mass": -1.214306433183765e-17,
+            "enthalpy": 5.968558980384842e-13,
+            "age_moment": 2.688821387764051e-17,
+            "fraction": 0.0,
+            "history": -5.820766091346741e-11,
+            "drainage": 0.0,
+            "litter_enthalpy": 3.828972694464028e-10,
+            "soil_enthalpy": 1.0058283805847168e-07
+          }
+        },
+        {
+          "clock": 28,
+          "deltas": {
+            "mass": -1.0408340855860843e-17,
+            "enthalpy": 1.8474111129762605e-13,
+            "age_moment": 2.8189256484623115e-17,
+            "fraction": 0.0,
+            "history": -5.820766091346741e-11,
+            "drainage": 0.0,
+            "litter_enthalpy": 7.275957614183426e-12,
+            "soil_enthalpy": 8.195638656616211e-08
+          }
+        },
+        {
+          "clock": 29,
+          "deltas": {
+            "mass": -6.938893903907228e-18,
+            "enthalpy": 5.115907697472721e-13,
+            "age_moment": 2.949029909160572e-17,
+            "fraction": 0.0,
+            "history": -2.3283064365386963e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.964508555829525e-10,
+            "soil_enthalpy": 6.332993507385254e-08
+          }
+        },
+        {
+          "clock": 30,
+          "deltas": {
+            "mass": -8.673617379884035e-18,
+            "enthalpy": -1.4210854715202004e-14,
+            "age_moment": 3.2959746043559335e-17,
+            "fraction": 0.0,
+            "history": -2.3283064365386963e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -3.1650415621697903e-10,
+            "soil_enthalpy": 5.587935447692871e-08
+          }
+        },
+        {
+          "clock": 31,
+          "deltas": {
+            "mass": -1.9081958235744878e-17,
+            "enthalpy": 2.5579538487363607e-13,
+            "age_moment": 3.426078865054194e-17,
+            "fraction": 0.0,
+            "history": -1.4551915228366852e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.000444171950221e-11,
+            "soil_enthalpy": 3.725290298461914e-08
+          }
+        },
+        {
+          "clock": 32,
+          "deltas": {
+            "mass": -2.949029909160572e-17,
+            "enthalpy": 5.684341886080801e-13,
+            "age_moment": 3.8163916471489756e-17,
+            "fraction": 0.0,
+            "history": -1.4551915228366852e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 4.3655745685100555e-11,
+            "soil_enthalpy": 4.0978193283081055e-08
+          }
+        },
+        {
+          "clock": 33,
+          "deltas": {
+            "mass": -2.949029909160572e-17,
+            "enthalpy": 1.1368683772161603e-12,
+            "age_moment": 4.119968255444917e-17,
+            "fraction": 0.0,
+            "history": -4.94765117764473e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -7.185008144006133e-11,
+            "soil_enthalpy": 4.470348358154297e-08
+          }
+        },
+        {
+          "clock": 34,
+          "deltas": {
+            "mass": -4.336808689942018e-17,
+            "enthalpy": 9.094947017729282e-13,
+            "age_moment": 4.423544863740858e-17,
+            "fraction": 0.0,
+            "history": -4.94765117764473e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 2.1373125491663814e-10,
+            "soil_enthalpy": 5.21540641784668e-08
+          }
+        },
+        {
+          "clock": 35,
+          "deltas": {
+            "mass": -4.336808689942018e-17,
+            "enthalpy": 1.4210854715202004e-12,
+            "age_moment": 4.423544863740858e-17,
+            "fraction": 0.0,
+            "history": -6.693881005048752e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -2.0554580260068178e-10,
+            "soil_enthalpy": 7.078051567077637e-08
+          }
+        },
+        {
+          "clock": 36,
+          "deltas": {
+            "mass": -3.9898639947466563e-17,
+            "enthalpy": 1.1368683772161603e-12,
+            "age_moment": 5.117434254131581e-17,
+            "fraction": 0.0,
+            "history": -6.693881005048752e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -7.457856554538012e-11,
+            "soil_enthalpy": 8.940696716308594e-08
+          }
+        },
+        {
+          "clock": 37,
+          "deltas": {
+            "mass": -2.7755575615628914e-17,
+            "enthalpy": 5.968558980384842e-13,
+            "age_moment": 5.4643789493269423e-17,
+            "fraction": 0.0,
+            "history": -5.529727786779404e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.227817847393453e-10,
+            "soil_enthalpy": 8.568167686462402e-08
+          }
+        },
+        {
+          "clock": 38,
+          "deltas": {
+            "mass": -2.6020852139652106e-17,
+            "enthalpy": 4.831690603168681e-13,
+            "age_moment": 5.898059818321144e-17,
+            "fraction": 0.0,
+            "history": -5.529727786779404e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.5279510989785194e-10,
+            "soil_enthalpy": 7.450580596923828e-08
+          }
+        },
+        {
+          "clock": 39,
+          "deltas": {
+            "mass": -1.9081958235744878e-17,
+            "enthalpy": 1.1368683772161603e-13,
+            "age_moment": 6.678685382510707e-17,
+            "fraction": 0.0,
+            "history": -3.2014213502407074e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 2.5920599000528455e-10,
+            "soil_enthalpy": 6.705522537231445e-08
+          }
+        },
+        {
+          "clock": 40,
+          "deltas": {
+            "mass": -1.9081958235744878e-17,
+            "enthalpy": 5.115907697472721e-13,
+            "age_moment": 7.112366251504909e-17,
+            "fraction": 0.0,
+            "history": -3.2014213502407074e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 3.183231456205249e-11,
+            "soil_enthalpy": 6.332993507385254e-08
+          }
+        },
+        {
+          "clock": 41,
+          "deltas": {
+            "mass": -3.2959746043559335e-17,
+            "enthalpy": 6.821210263296962e-13,
+            "age_moment": 6.938893903907228e-17,
+            "fraction": 0.0,
+            "history": -2.0372681319713593e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -5.4569682106375694e-11,
+            "soil_enthalpy": 5.774199962615967e-08
+          }
+        },
+        {
+          "clock": 42,
+          "deltas": {
+            "mass": -3.469446951953614e-17,
+            "enthalpy": 2.5579538487363607e-13,
+            "age_moment": 7.112366251504909e-17,
+            "fraction": 0.0,
+            "history": -2.0372681319713593e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -2.7284841053187847e-11,
+            "soil_enthalpy": 6.51925802230835e-08
+          }
+        },
+        {
+          "clock": 43,
+          "deltas": {
+            "mass": -3.8163916471489756e-17,
+            "enthalpy": 3.694822225952521e-13,
+            "age_moment": 7.19910242530375e-17,
+            "fraction": 0.0,
+            "history": -3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -5.4569682106375694e-12,
+            "soil_enthalpy": 6.891787052154541e-08
+          }
+        },
+        {
+          "clock": 44,
+          "deltas": {
+            "mass": -2.42861286636753e-17,
+            "enthalpy": 4.831690603168681e-13,
+            "age_moment": 7.719519468096792e-17,
+            "fraction": 0.0,
+            "history": -3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.8735590856522322e-10,
+            "soil_enthalpy": 6.146728992462158e-08
+          }
+        },
+        {
+          "clock": 45,
+          "deltas": {
+            "mass": -2.0816681711721685e-17,
+            "enthalpy": 4.263256414560601e-13,
+            "age_moment": 8.413408858487514e-17,
+            "fraction": 0.0,
+            "history": -2.3283064365386963e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.2823875294998288e-10,
+            "soil_enthalpy": 5.960464477539063e-08
+          }
+        },
+        {
+          "clock": 46,
+          "deltas": {
+            "mass": -2.0816681711721685e-17,
+            "enthalpy": 5.968558980384842e-13,
+            "age_moment": 8.933825901280557e-17,
+            "fraction": 0.0,
+            "history": -2.3283064365386963e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.4733814168721437e-10,
+            "soil_enthalpy": 6.705522537231445e-08
+          }
+        },
+        {
+          "clock": 47,
+          "deltas": {
+            "mass": -1.3877787807814457e-17,
+            "enthalpy": 4.831690603168681e-13,
+            "age_moment": 9.540979117872439e-17,
+            "fraction": 0.0,
+            "history": -1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 8.276401786133647e-11,
+            "soil_enthalpy": 5.960464477539063e-08
+          }
+        }
+      ],
+      "failures": [],
+      "worst_abs": {
+        "mass": 4.336808689942018e-17,
+        "enthalpy": 1.4210854715202004e-12,
+        "age_moment": 9.540979117872439e-17,
+        "fraction": 0.0,
+        "history": 6.693881005048752e-10,
+        "drainage": 0.0,
+        "litter_enthalpy": 3.828972694464028e-10,
+        "soil_enthalpy": 1.0058283805847168e-07
+      }
+    },
+    "fine": {
+      "result": "PASS",
+      "rows": [
+        {
+          "clock": 10,
+          "deltas": {
+            "mass": 2.6020852139652106e-18,
+            "enthalpy": 1.4210854715202004e-13,
+            "age_moment": 1.1926223897340549e-18,
+            "fraction": 0.0,
+            "history": 0.0,
+            "drainage": 0.0,
+            "litter_enthalpy": 6.184563972055912e-11,
+            "soil_enthalpy": 4.470348358154297e-08
+          }
+        },
+        {
+          "clock": 11,
+          "deltas": {
+            "mass": -8.673617379884035e-19,
+            "enthalpy": 2.1316282072803006e-13,
+            "age_moment": 2.168404344971009e-18,
+            "fraction": 0.0,
+            "history": 3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 9.094947017729282e-12,
+            "soil_enthalpy": 7.078051567077637e-08
+          }
+        },
+        {
+          "clock": 12,
+          "deltas": {
+            "mass": -5.204170427930421e-18,
+            "enthalpy": 1.4210854715202004e-13,
+            "age_moment": 3.198396408832238e-18,
+            "fraction": 0.0,
+            "history": 3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.2460077414289117e-10,
+            "soil_enthalpy": 4.0978193283081055e-08
+          }
+        },
+        {
+          "clock": 13,
+          "deltas": {
+            "mass": -2.6020852139652106e-18,
+            "enthalpy": 1.2079226507921703e-13,
+            "age_moment": 4.391018798566293e-18,
+            "fraction": 0.0,
+            "history": -5.238689482212067e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.0095391189679503e-10,
+            "soil_enthalpy": 4.0978193283081055e-08
+          }
+        },
+        {
+          "clock": 14,
+          "deltas": {
+            "mass": 5.204170427930421e-18,
+            "enthalpy": -2.1316282072803006e-14,
+            "age_moment": 5.800481622797449e-18,
+            "fraction": 0.0,
+            "history": -5.238689482212067e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -2.9103830456733704e-11,
+            "soil_enthalpy": 4.470348358154297e-08
+          }
+        },
+        {
+          "clock": 15,
+          "deltas": {
+            "mass": 1.734723475976807e-18,
+            "enthalpy": 2.4158453015843406e-13,
+            "age_moment": 7.26415455565288e-18,
+            "fraction": 0.0,
+            "history": 4.0745362639427185e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -3.3651303965598345e-11,
+            "soil_enthalpy": 8.940696716308594e-08
+          }
+        },
+        {
+          "clock": 16,
+          "deltas": {
+            "mass": -6.071532165918825e-18,
+            "enthalpy": 2.6290081223123707e-13,
+            "age_moment": 8.565197162635485e-18,
+            "fraction": 0.0,
+            "history": 4.0745362639427185e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -9.094947017729282e-11,
+            "soil_enthalpy": 7.078051567077637e-08
+          }
+        },
+        {
+          "clock": 17,
+          "deltas": {
+            "mass": -8.673617379884035e-19,
+            "enthalpy": 2.1316282072803006e-13,
+            "age_moment": 1.1058862159352145e-17,
+            "fraction": 0.0,
+            "history": -3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 3.456079866737127e-11,
+            "soil_enthalpy": 9.685754776000977e-08
+          }
+        },
+        {
+          "clock": 18,
+          "deltas": {
+            "mass": 2.6020852139652106e-18,
+            "enthalpy": 1.7053025658242404e-13,
+            "age_moment": 1.235990476633475e-17,
+            "fraction": 0.0,
+            "history": -3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 3.54702933691442e-11,
+            "soil_enthalpy": 1.043081283569336e-07
+          }
+        },
+        {
+          "clock": 19,
+          "deltas": {
+            "mass": 3.469446951953614e-18,
+            "enthalpy": 4.263256414560601e-13,
+            "age_moment": 1.3877787807814457e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 7.639755494892597e-11,
+            "soil_enthalpy": 1.0058283805847168e-07
+          }
+        },
+        {
+          "clock": 20,
+          "deltas": {
+            "mass": 1.1275702593849246e-17,
+            "enthalpy": 4.263256414560601e-14,
+            "age_moment": 1.8431436932253575e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -2.091837814077735e-11,
+            "soil_enthalpy": 1.1920928955078125e-07
+          }
+        },
+        {
+          "clock": 21,
+          "deltas": {
+            "mass": 8.673617379884035e-18,
+            "enthalpy": 1.9895196601282805e-13,
+            "age_moment": 2.1033522146218786e-17,
+            "fraction": 0.0,
+            "history": 4.656612873077393e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.509761204943061e-10,
+            "soil_enthalpy": 7.82310962677002e-08
+          }
+        },
+        {
+          "clock": 22,
+          "deltas": {
+            "mass": -1.3877787807814457e-17,
+            "enthalpy": 4.831690603168681e-13,
+            "age_moment": 2.1250362580715887e-17,
+            "fraction": 0.0,
+            "history": 4.656612873077393e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -6.730260793119669e-11,
+            "soil_enthalpy": 9.313225746154785e-08
+          }
+        },
+        {
+          "clock": 23,
+          "deltas": {
+            "mass": 3.469446951953614e-18,
+            "enthalpy": 2.5579538487363607e-13,
+            "age_moment": 2.6454533008646308e-17,
+            "fraction": 0.0,
+            "history": -5.238689482212067e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 7.73070496506989e-11,
+            "soil_enthalpy": 1.3783574104309082e-07
+          }
+        },
+        {
+          "clock": 24,
+          "deltas": {
+            "mass": -5.204170427930421e-18,
+            "enthalpy": 5.684341886080801e-13,
+            "age_moment": 2.8406096919120216e-17,
+            "fraction": 0.0,
+            "history": -5.238689482212067e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -6.366462912410498e-11,
+            "soil_enthalpy": 1.2293457984924316e-07
+          }
+        },
+        {
+          "clock": 25,
+          "deltas": {
+            "mass": 1.9081958235744878e-17,
+            "enthalpy": -1.7053025658242404e-13,
+            "age_moment": 3.599551212651875e-17,
+            "fraction": 0.0,
+            "history": -1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 4.9112713895738125e-11,
+            "soil_enthalpy": 1.0803341865539551e-07
+          }
+        },
+        {
+          "clock": 26,
+          "deltas": {
+            "mass": 3.122502256758253e-17,
+            "enthalpy": -1.9895196601282805e-13,
+            "age_moment": 3.469446951953614e-17,
+            "fraction": 0.0,
+            "history": -1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 5.547917680814862e-11,
+            "soil_enthalpy": 8.940696716308594e-08
+          }
+        },
+        {
+          "clock": 27,
+          "deltas": {
+            "mass": 2.7755575615628914e-17,
+            "enthalpy": 1.1368683772161603e-13,
+            "age_moment": 3.859759734048396e-17,
+            "fraction": 0.0,
+            "history": 7.8580342233181e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 9.458744898438454e-11,
+            "soil_enthalpy": 8.195638656616211e-08
+          }
+        },
+        {
+          "clock": 28,
+          "deltas": {
+            "mass": 3.122502256758253e-17,
+            "enthalpy": -1.2789769243681803e-13,
+            "age_moment": 3.859759734048396e-17,
+            "fraction": 0.0,
+            "history": 7.8580342233181e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 4.547473508864641e-12,
+            "soil_enthalpy": 1.2665987014770508e-07
+          }
+        },
+        {
+          "clock": 29,
+          "deltas": {
+            "mass": 6.938893903907228e-18,
+            "enthalpy": 1.1368683772161603e-13,
+            "age_moment": 4.0332320816460765e-17,
+            "fraction": 0.0,
+            "history": 6.984919309616089e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.3369572116062045e-10,
+            "soil_enthalpy": 1.341104507446289e-07
+          }
+        },
+        {
+          "clock": 30,
+          "deltas": {
+            "mass": 1.214306433183765e-17,
+            "enthalpy": 4.121147867408581e-13,
+            "age_moment": 4.119968255444917e-17,
+            "fraction": 0.0,
+            "history": 6.984919309616089e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.7280399333685637e-11,
+            "soil_enthalpy": 1.4901161193847656e-07
+          }
+        },
+        {
+          "clock": 31,
+          "deltas": {
+            "mass": 1.0408340855860843e-17,
+            "enthalpy": 2.8421709430404007e-13,
+            "age_moment": 4.423544863740858e-17,
+            "fraction": 0.0,
+            "history": 2.6193447411060333e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -7.185008144006133e-11,
+            "soil_enthalpy": 2.086162567138672e-07
+          }
+        },
+        {
+          "clock": 32,
+          "deltas": {
+            "mass": -6.938893903907228e-18,
+            "enthalpy": 3.268496584496461e-13,
+            "age_moment": 4.683753385137379e-17,
+            "fraction": 0.0,
+            "history": 2.6193447411060333e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 3.728928277269006e-11,
+            "soil_enthalpy": 1.825392246246338e-07
+          }
+        },
+        {
+          "clock": 33,
+          "deltas": {
+            "mass": -2.7755575615628914e-17,
+            "enthalpy": 5.684341886080801e-13,
+            "age_moment": 4.8138576458356397e-17,
+            "fraction": 0.0,
+            "history": -1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 2.637534635141492e-11,
+            "soil_enthalpy": 1.5273690223693848e-07
+          }
+        },
+        {
+          "clock": 34,
+          "deltas": {
+            "mass": -2.0816681711721685e-17,
+            "enthalpy": 6.821210263296962e-13,
+            "age_moment": 5.4643789493269423e-17,
+            "fraction": 0.0,
+            "history": -1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.3096723705530167e-10,
+            "soil_enthalpy": 1.564621925354004e-07
+          }
+        },
+        {
+          "clock": 35,
+          "deltas": {
+            "mass": -1.9081958235744878e-17,
+            "enthalpy": 4.831690603168681e-13,
+            "age_moment": 4.597017211338539e-17,
+            "fraction": 0.0,
+            "history": -3.2014213502407074e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -3.637978807091713e-11,
+            "soil_enthalpy": 1.601874828338623e-07
+          }
+        },
+        {
+          "clock": 36,
+          "deltas": {
+            "mass": -2.6020852139652106e-17,
+            "enthalpy": 3.126388037344441e-13,
+            "age_moment": 4.85722573273506e-17,
+            "fraction": 0.0,
+            "history": -3.2014213502407074e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 7.185008144006133e-11,
+            "soil_enthalpy": 1.4528632164001465e-07
+          }
+        },
+        {
+          "clock": 37,
+          "deltas": {
+            "mass": -1.734723475976807e-18,
+            "enthalpy": 1.1368683772161603e-13,
+            "age_moment": 4.9439619065339e-17,
+            "fraction": 0.0,
+            "history": -3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -8.913048077374697e-11,
+            "soil_enthalpy": 8.940696716308594e-08
+          }
+        },
+        {
+          "clock": 38,
+          "deltas": {
+            "mass": -1.734723475976807e-18,
+            "enthalpy": 3.126388037344441e-13,
+            "age_moment": 6.158268339717665e-17,
+            "fraction": 0.0,
+            "history": -3.4924596548080444e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -5.638867150992155e-11,
+            "soil_enthalpy": 1.0989606380462646e-07
+          }
+        },
+        {
+          "clock": 39,
+          "deltas": {
+            "mass": 1.3877787807814457e-17,
+            "enthalpy": 3.979039320256561e-13,
+            "age_moment": 6.331740687315346e-17,
+            "fraction": 0.0,
+            "history": -2.9103830456733704e-11,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.446096575818956e-10,
+            "soil_enthalpy": 1.30385160446167e-07
+          }
+        },
+        {
+          "clock": 40,
+          "deltas": {
+            "mass": 1.0408340855860843e-17,
+            "enthalpy": 5.684341886080801e-13,
+            "age_moment": 6.765421556309548e-17,
+            "fraction": 0.0,
+            "history": -2.9103830456733704e-11,
+            "drainage": 0.0,
+            "litter_enthalpy": -6.912159733474255e-11,
+            "soil_enthalpy": 1.2293457984924316e-07
+          }
+        },
+        {
+          "clock": 41,
+          "deltas": {
+            "mass": 3.642919299551295e-17,
+            "enthalpy": -8.526512829121202e-14,
+            "age_moment": 5.984795992119984e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -8.640199666842818e-11,
+            "soil_enthalpy": 1.2665987014770508e-07
+          }
+        },
+        {
+          "clock": 42,
+          "deltas": {
+            "mass": 1.9081958235744878e-17,
+            "enthalpy": -3.979039320256561e-13,
+            "age_moment": 6.505213034913027e-17,
+            "fraction": 0.0,
+            "history": 1.1641532182693481e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.2823875294998288e-10,
+            "soil_enthalpy": 8.754432201385498e-08
+          }
+        },
+        {
+          "clock": 43,
+          "deltas": {
+            "mass": 2.42861286636753e-17,
+            "enthalpy": 2.8421709430404007e-13,
+            "age_moment": 6.158268339717665e-17,
+            "fraction": 0.0,
+            "history": 1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 1.5006662579253316e-10,
+            "soil_enthalpy": 8.195638656616211e-08
+          }
+        },
+        {
+          "clock": 44,
+          "deltas": {
+            "mass": 4.163336342344337e-17,
+            "enthalpy": -1.9895196601282805e-13,
+            "age_moment": 7.025630077706069e-17,
+            "fraction": 0.0,
+            "history": 1.7462298274040222e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 6.548361852765083e-11,
+            "soil_enthalpy": 1.043081283569336e-07
+          }
+        },
+        {
+          "clock": 45,
+          "deltas": {
+            "mass": 4.163336342344337e-17,
+            "enthalpy": -2.842170943040401e-14,
+            "age_moment": 7.806255641895632e-17,
+            "fraction": 0.0,
+            "history": 4.0745362639427185e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.382431946694851e-10,
+            "soil_enthalpy": 1.1548399925231934e-07
+          }
+        },
+        {
+          "clock": 46,
+          "deltas": {
+            "mass": 1.734723475976807e-17,
+            "enthalpy": 2.842170943040401e-14,
+            "age_moment": 8.066464163292153e-17,
+            "fraction": 0.0,
+            "history": 4.0745362639427185e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": 5.911715561524034e-11,
+            "soil_enthalpy": 1.3783574104309082e-07
+          }
+        },
+        {
+          "clock": 47,
+          "deltas": {
+            "mass": 1.0408340855860843e-17,
+            "enthalpy": -1.9895196601282805e-13,
+            "age_moment": 8.673617379884035e-17,
+            "fraction": 0.0,
+            "history": 1.4551915228366852e-10,
+            "drainage": 0.0,
+            "litter_enthalpy": -1.3642420526593924e-11,
+            "soil_enthalpy": 1.601874828338623e-07
+          }
+        }
+      ],
+      "failures": [],
+      "worst_abs": {
+        "mass": 4.163336342344337e-17,
+        "enthalpy": 6.821210263296962e-13,
+        "age_moment": 8.673617379884035e-17,
+        "fraction": 0.0,
+        "history": 7.8580342233181e-10,
+        "drainage": 0.0,
+        "litter_enthalpy": 1.509761204943061e-10,
+        "soil_enthalpy": 2.086162567138672e-07
+      }
+    }
+  }
+}

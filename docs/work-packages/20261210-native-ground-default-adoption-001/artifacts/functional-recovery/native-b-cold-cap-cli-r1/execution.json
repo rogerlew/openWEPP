@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/workdir/.cache/openwepp/package-artifacts/20261210-native-ground-default-adoption-001/native-b-cold-cap-r1/openwepp-cli-hill",
+    "--run-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-cap-cli-r1",
+    "--run-file",
+    "case.run",
+    "--output-dir",
+    "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-cap-cli-r1/output",
+    "--policy",
+    "compat"
+  ],
+  "source_patch_sha256": "28edac5659ecacc7da71c3f0518e62bd52f29940503764e8599439bda30062fe",
+  "binary_sha256": "f267b888250103edad2777d493c7d1284332b84c6e0d45e9bbd4161787230cab",
+  "build_profile": "release",
+  "start_utc": "2026-12-17T09:29:57.297590+00:00",
+  "qualification": "NOT_ASSESSED",
+  "concurrent_validation": "full workspace correctness; wall time is not deployment evidence",
+  "exit_code": 0,
+  "wall_seconds": 8.51374410999415,
+  "end_utc": "2026-12-17T09:30:05.811518+00:00"
+}

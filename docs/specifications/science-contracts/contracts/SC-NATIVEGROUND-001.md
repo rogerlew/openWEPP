@@ -4,7 +4,7 @@ title: Native Snow-Free Litter and Soil Receiving-Ground Contract
 status: approved
 maturity: active
 owner: openWEPP maintainers + land-surface-energy/soil reviewer
-contract_version: 37
+contract_version: 38
 producer_scope: [default-off native-ground caller and forcing packet]
 consumer_scope: [persistent native litter and fixed-grid finite-volume soil state]
 evidence_level: static
@@ -1823,7 +1823,8 @@ does not suppress it. Calendar and source digest establish custody only.
 For every exact 1800-s clock: (1) take carried material/cover and the sealed
 future endpoint point `P` (zero when receipt null); (2) call `begin_cover_clock`
 once with that same P; (3) run one canonical 1800-s adaptive RK4 source clock
-with initial proposal 1800/64, maximum 60 s and soil CFL, minimum 1e-9 s and
+with initial proposal 1800/64, the ordinary maximum specified by revision 38
+and soil CFL, minimum 1e-9 s and
 64 consecutive-rejection limit, using the carried old
 `event.cover.fraction()`, not `proposal.f_pre_flux`, and record gross operands;
 (4) form end material including the one material credit P at the right endpoint;
@@ -2002,6 +2003,35 @@ Signed contact cancels between those two receiver residuals; the absolute contac
 operands on BOTH receiver sides remain in the summed scale. Only a third synthetic
 contact residual or scale term is prohibited. This makes explicit the revision36 V2/V1 fold;
 no tolerance, receiver or physical operand changes.
+
+### Revision 38. Ordinary GenericCold support cap (adopted static authority)
+
+[DIRECT][Ran] The retained [three-arm six-clock report](../../../work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-rk4-three-arm-r1-report.json)
+(SHA256 `ebfeff7286e1eedb7548a1e6115856165f1e3a7e8c17fb01a6b1f8e392eb45d3`)
+records worst history differences of `7.165363e-8 kg m^-2` for the 60-s
+control and at most `5.238689e-10 kg m^-2` for both uniform `225/256 s`
+and `225/512 s` ceilings. The [execution record](../../../work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-rk4-three-arm-r1-execution.json)
+binds the original input and recoverable source. Further halving supplied no
+material improvement in these six clocks; this is not whole-day, general-domain,
+calibration, performance or default qualification.
+
+[INFERENCE][Static] This revision supersedes only revision 36's ordinary
+GenericCold 60-s maximum. The accepted coarse RK4 proposal duration
+`h = dx * 1800 s` must not exceed `min(soil_CFL, 225/256 s)`; its committed
+fine solution consists of two RK4 half steps of duration `h/2`. The existing
+`1800/64 s` initial trial, cap-driven rejection, step doubling, growth/halving,
+`1e-9 s` support floor, 64 consecutive-rejection limit, binary64 arithmetic,
+ledger tolerances and typed failures remain unchanged. The frozen `1e-9 kg m^-2`
+cover-history criterion and all other acceptance limits remain unchanged.
+
+The ceiling applies uniformly throughout the admitted ordinary GenericCold
+regime and does not expand revision 36's physical domain. No date, fixture,
+forcing selector, TLS override, diagnostic arm or fallback may select a different
+production ceiling. Historical isolated diagnostic regimes retain their 60-s
+maximum and cannot serve as ordinary failure fallbacks. `INV-NATIVEGROUND-038`
+maps the shared production/default ceiling, soil-CFL precedence and corresponding
+contract-derived tests; `INV-NATIVEGROUND-039` retains the fail-closed physical
+boundaries and prohibits a production diagnostic/fallback bypass.
 
 ## Binding Exposure Index
 

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo fmt --all -- --check"
+  ],
+  "start_utc": "2026-12-17T09:58:14.797130+00:00",
+  "end_utc": "2026-12-17T09:58:17.280346+00:00",
+  "wall_s": 2.4832203870028025,
+  "exit_code": 0,
+  "source_patch_sha256": "28edac5659ecacc7da71c3f0518e62bd52f29940503764e8599439bda30062fe"
+}

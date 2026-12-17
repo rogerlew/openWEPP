@@ -176,11 +176,16 @@ impl DirectNativeInitialBiologyReceipt {
         management: &openwepp_input_contract::parsers::management::ManagementParseOutput,
         management_ofe_index: usize,
     ) -> Result<Self, DirectRuntimeError> {
-        Self::from_shared_managed_inputs(std::sync::Arc::new(management.clone()), management_ofe_index)
+        Self::from_shared_managed_inputs(
+            std::sync::Arc::new(management.clone()),
+            management_ofe_index,
+        )
     }
 
     pub fn from_shared_managed_inputs(
-        management: std::sync::Arc<openwepp_input_contract::parsers::management::ManagementParseOutput>,
+        management: std::sync::Arc<
+            openwepp_input_contract::parsers::management::ManagementParseOutput,
+        >,
         management_ofe_index: usize,
     ) -> Result<Self, DirectRuntimeError> {
         let _initial_scenario_index = management
@@ -195,13 +200,14 @@ impl DirectNativeInitialBiologyReceipt {
             .ok_or(DirectRuntimeError::DirectDomainViolation {
                 field: "native_initial_biology.management_ofe",
             })?;
-        let projection = crate::runtime_inputs::build_hillslope_pl_runtime_surfaces_for_management_ofe(
+        let projection =
+            crate::runtime_inputs::build_hillslope_pl_runtime_surfaces_for_management_ofe(
                 &management,
                 management_ofe_index,
             )
-                .map_err(|_| DirectRuntimeError::DirectDomainViolation {
-                    field: "native_initial_biology.management",
-                })?;
+            .map_err(|_| DirectRuntimeError::DirectDomainViolation {
+                field: "native_initial_biology.management",
+            })?;
         let state = projection.direct_initial_growth_state().map_err(|_| {
             DirectRuntimeError::DirectDomainViolation {
                 field: "native_initial_biology.state",
@@ -314,10 +320,24 @@ pub struct DirectNativeGroundOwner {
     pub consumer: Box<crate::native_ground::NativeGroundConsumer>,
     pub binding: DirectNativeGroundBinding,
     supplied_binding: Option<crate::supplied_native_contract::Binding>,
+    generic_cold_run_seal: Option<crate::supplied_native_contract::DirectGenericColdRunSeal>,
     supplied_litter_sources: Option<[String; 3]>,
     supplied_receipt_ids: std::collections::BTreeSet<String>,
 }
 impl DirectNativeGroundOwner {
+    pub(crate) fn generic_cold_run_seal(
+        &self,
+    ) -> Option<&crate::supplied_native_contract::DirectGenericColdRunSeal> {
+        self.generic_cold_run_seal.as_ref()
+    }
+
+    pub(crate) fn install_generic_cold_run_seal(
+        &mut self,
+        seal: crate::supplied_native_contract::DirectGenericColdRunSeal,
+    ) {
+        self.generic_cold_run_seal = Some(seal);
+    }
+
     pub(crate) fn supplied_binding(&self) -> Option<&crate::supplied_native_contract::Binding> {
         self.supplied_binding.as_ref()
     }
@@ -378,11 +398,25 @@ pub struct DirectNativeDailyInventory {
     pub(crate) initial_soil_phase: Box<[crate::native_ground::NativeGroundSoilPhase]>,
     pub(crate) final_soil_phase: Box<[crate::native_ground::NativeGroundSoilPhase]>,
     pub(crate) receipts: Box<[DirectNativeHourlyReceipt]>,
+    /// Origin is set once by the executor's admitted branch.  It is not
+    /// inferred later from an energy flux or from mutable auxiliary IDs.
+    generic_cold_audit_mode: NativeDailyAuditMode,
+    /// V2's accepted 1800-s thermal and cover-proposal IDs. These are
+    /// retained from immutable generic-clock records so day commit proves the
+    /// complete consumed V2 interval set rather than only its hourly subset.
+    pub(crate) generic_cold_interval_ids: Box<[u64]>,
+    pub(crate) generic_cold_records: Box<[crate::NativeGroundGenericColdClock]>,
     pub(crate) final_ep_m: f64,
     pub(crate) final_ws: f64,
     /// Receipt-derived daily operands.  Kept behind one pointer so the day
     /// frame remains below its fixed Direct ABI ceiling.
     pub(crate) closure: Box<DirectNativeDailyClosure>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum NativeDailyAuditMode {
+    V1,
+    V2Cold,
 }
 
 /// Sealed receipt-derived custody from one committed supplied-native day.
@@ -396,6 +430,15 @@ pub struct DirectSuppliedNativeDailyResult {
     qualified_plant_free: crate::supplied_native_contract::QualifiedPlantFreeDay,
     envelope: crate::supplied_native_contract::SuppliedNativeDayEnvelope,
     pub(crate) inventory: Box<DirectNativeDailyInventory>,
+    origin: DirectSuppliedNativeDailyOrigin,
+}
+
+/// Sealed result origin prevents a V2 cold transaction from being serialized
+/// through the V1 sink even when its material result is bare.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DirectSuppliedNativeDailyOrigin {
+    V1,
+    V2Cold,
 }
 
 /// Immutable view of one accepted native hourly receipt for the later native
@@ -427,14 +470,18 @@ impl DirectNativeHourlyReceiptSnapshot<'_> {
         &self.receipt.completed.thermal.poststate
     }
 
-    pub fn thermal_pre_soil_phases(&self) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
+    pub fn thermal_pre_soil_phases(
+        &self,
+    ) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
         crate::native_ground::project_native_ground_soil_phases(
             &self.receipt.thermal_prestate,
             self.parameters,
         )
     }
 
-    pub fn thermal_post_soil_phases(&self) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
+    pub fn thermal_post_soil_phases(
+        &self,
+    ) -> Result<Vec<crate::NativeGroundSoilPhase>, crate::NativeGroundError> {
         crate::native_ground::project_native_ground_soil_phases(
             &self.receipt.completed.thermal.poststate,
             self.parameters,
@@ -547,9 +594,21 @@ impl DirectNativeHourlyReceiptSnapshot<'_> {
 /// Immutable gross hydraulic topology retained beside each caloric transport receipt.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DirectNativeGrossEdgeSnapshot {
-    ExternalIngress { receiver_layer: usize, amount_m: f64 },
-    Internal { donor_layer: usize, receiver_layer: usize, amount_m: f64, source: &'static str },
-    ExternalEgress { donor_layer: usize, amount_m: f64, sink: &'static str },
+    ExternalIngress {
+        receiver_layer: usize,
+        amount_m: f64,
+    },
+    Internal {
+        donor_layer: usize,
+        receiver_layer: usize,
+        amount_m: f64,
+        source: &'static str,
+    },
+    ExternalEgress {
+        donor_layer: usize,
+        amount_m: f64,
+        sink: &'static str,
+    },
 }
 
 /// Read-only material transport edge from an accepted hourly receipt.
@@ -609,6 +668,10 @@ pub struct DirectNativeWb14PartitionSnapshot {
 
 impl DirectSuppliedNativeDailyResult {
     #[must_use]
+    pub const fn origin(&self) -> DirectSuppliedNativeDailyOrigin {
+        self.origin
+    }
+    #[must_use]
     pub const fn run_id(&self) -> u64 {
         self.run_id
     }
@@ -663,7 +726,9 @@ impl DirectSuppliedNativeDailyResult {
     }
 
     #[must_use]
-    pub fn receipt_snapshots(&self) -> impl ExactSizeIterator<Item = DirectNativeHourlyReceiptSnapshot<'_>> {
+    pub fn receipt_snapshots(
+        &self,
+    ) -> impl ExactSizeIterator<Item = DirectNativeHourlyReceiptSnapshot<'_>> {
         self.inventory
             .receipts
             .iter()
@@ -755,6 +820,8 @@ impl DirectNativeDailyInventory {
         final_state: crate::native_ground::NativeGroundState,
         receipts: Box<[DirectNativeHourlyReceipt]>,
         parameters: &crate::native_ground::NativeGroundParameters,
+        generic_cold_records: &[crate::NativeGroundGenericColdClock],
+        generic_cold_origin: bool,
     ) -> Result<Self, DirectRuntimeError> {
         if receipts.len() != DIRECT_TRANSFER_HOUR_COUNT {
             return Err(DirectRuntimeError::DirectDomainViolation {
@@ -790,6 +857,8 @@ impl DirectNativeDailyInventory {
             crate::native_ground::project_native_ground_soil_phases(&final_state, parameters)
                 .map_err(DirectRuntimeError::NativeGroundAdmission)?
                 .into_boxed_slice();
+        let generic_cold_interval_ids =
+            Self::generic_cold_interval_ids(generic_cold_records, &receipts)?;
         let mut inventory = Self {
             parameters: Box::new(parameters.clone()),
             initial,
@@ -797,6 +866,13 @@ impl DirectNativeDailyInventory {
             initial_soil_phase,
             final_soil_phase,
             receipts,
+            generic_cold_audit_mode: if generic_cold_origin {
+                NativeDailyAuditMode::V2Cold
+            } else {
+                NativeDailyAuditMode::V1
+            },
+            generic_cold_interval_ids,
+            generic_cold_records: generic_cold_records.to_vec().into_boxed_slice(),
             final_ep_m,
             final_ws,
             closure: Box::new(DirectNativeDailyClosure {
@@ -840,6 +916,165 @@ impl DirectNativeDailyInventory {
         Ok(inventory)
     }
 
+    fn generic_cold_interval_ids(
+        generic_cold_records: &[crate::NativeGroundGenericColdClock],
+        receipts: &[DirectNativeHourlyReceipt],
+    ) -> Result<Box<[u64]>, DirectRuntimeError> {
+        let ids: Vec<_> = generic_cold_records
+            .iter()
+            .flat_map(|record| {
+                [
+                    record.identity().thermal_interval_id(),
+                    record.identity().cover_proposal_id(),
+                ]
+            })
+            .collect();
+        if !ids.is_empty()
+            && (generic_cold_records.len() != 2 * DIRECT_TRANSFER_HOUR_COUNT
+                || ids.len() != 4 * DIRECT_TRANSFER_HOUR_COUNT
+                || ids.contains(&0)
+                || ids
+                    .iter()
+                    .enumerate()
+                    .any(|(index, id)| ids.iter().skip(index + 1).any(|other| other == id))
+                || receipts
+                    .iter()
+                    .any(|receipt| ids.contains(&receipt.request.interval.interval_id)))
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.generic_cold_interval_ids",
+            });
+        }
+        Ok(ids.into_boxed_slice())
+    }
+
+    /// V2 is established only by the complete immutable two-clock record for
+    /// every hourly receipt.  In particular, neither a nonzero contact flux
+    /// nor an arbitrary auxiliary identifier can select its closure grammar.
+    #[allow(
+        clippy::too_many_lines,
+        clippy::cast_precision_loss,
+        reason = "The exact V2 48-clock custody proof keeps chronology, endpoint, and per-half closure checks in one fail-closed boundary; validated day clocks are compared to the existing f64 request identity."
+    )]
+    fn validate_generic_cold_records(&self) -> Result<bool, DirectRuntimeError> {
+        if self.generic_cold_audit_mode == NativeDailyAuditMode::V1 {
+            if !self.generic_cold_records.is_empty() || !self.generic_cold_interval_ids.is_empty() {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.v1_cold_custody",
+                });
+            }
+            return Ok(false);
+        }
+        if self.generic_cold_records.len() != 2 * DIRECT_TRANSFER_HOUR_COUNT
+            || self.generic_cold_interval_ids.len() != 4 * DIRECT_TRANSFER_HOUR_COUNT
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.v2_clocks",
+            });
+        }
+        let retained_ids: Vec<_> = self
+            .generic_cold_records
+            .iter()
+            .flat_map(|record| {
+                [
+                    record.identity().thermal_interval_id(),
+                    record.identity().cover_proposal_id(),
+                ]
+            })
+            .collect();
+        if self.generic_cold_interval_ids.as_ref() != retained_ids.as_slice() {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.v2_interval_custody",
+            });
+        }
+        if retained_ids.contains(&0)
+            || retained_ids
+                .iter()
+                .enumerate()
+                .any(|(index, id)| retained_ids.iter().skip(index + 1).any(|other| other == id))
+            || self
+                .receipts
+                .iter()
+                .any(|receipt| retained_ids.contains(&receipt.request.interval.interval_id))
+        {
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.v2_interval_custody",
+            });
+        }
+        for (hour, (receipt, pair)) in self
+            .receipts
+            .iter()
+            .zip(self.generic_cold_records.chunks_exact(2))
+            .enumerate()
+        {
+            let first = &pair[0];
+            let second = &pair[1];
+            let request = &receipt.request;
+            let first_clock = first.identity().clock();
+            let second_clock = second.identity().clock();
+            let expected_ordinal = u64::try_from(receipt.completed.source.day_index)
+                .ok()
+                .and_then(|day| day.checked_mul(48))
+                .and_then(|day_start| {
+                    u64::try_from(hour)
+                        .ok()
+                        .and_then(|hour| hour.checked_mul(2))
+                        .and_then(|hour_start| day_start.checked_add(hour_start))
+                });
+            let contact =
+                first.ground_receipt().snow_contact_out + second.ground_receipt().snow_contact_out;
+            if first.request() != request
+                || second.request() != request
+                || first.pre_ground() != &receipt.thermal_prestate
+                || first.post_ground() != second.pre_ground()
+                || second.post_ground() != &receipt.completed.thermal.poststate
+                || expected_ordinal.is_none_or(|ordinal| {
+                    first_clock.ordinal != ordinal || second_clock.ordinal != ordinal + 1
+                })
+                || (first_clock.exact_start_seconds as f64).to_bits()
+                    != request.start_time_s.to_bits()
+                || first_clock.exact_end_seconds != second_clock.exact_start_seconds
+                || (second_clock.exact_end_seconds as f64).to_bits()
+                    != (request.start_time_s + request.duration_s).to_bits()
+                || first_clock
+                    .exact_end_seconds
+                    .checked_sub(first_clock.exact_start_seconds)
+                    != Some(1_800)
+                || second_clock
+                    .exact_end_seconds
+                    .checked_sub(second_clock.exact_start_seconds)
+                    != Some(1_800)
+                || !first.ground_receipt().snow_contact_out.is_finite()
+                || !second.ground_receipt().snow_contact_out.is_finite()
+                || !contact.is_finite()
+                || contact.to_bits() != receipt.completed.thermal.receipt.snow_contact_out.to_bits()
+            {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.v2_clock_custody",
+                });
+            }
+            // The full record is primary custody, not merely a source for the
+            // hourly aggregate.  Validate each signed half-hour before the
+            // joined hourly receipt, so opposite signed contacts cannot hide
+            // a bad detailed transaction through aggregate cancellation.
+            crate::native_ground::thermal_closure(
+                first.pre_ground(),
+                first.post_ground(),
+                self.parameters.as_ref(),
+                first.ground_receipt(),
+            )
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+            crate::native_ground::thermal_closure(
+                second.pre_ground(),
+                second.post_ground(),
+                self.parameters.as_ref(),
+                second.ground_receipt(),
+            )
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+        }
+        Ok(true)
+    }
+
     /// Deliberately distinct from `native_ground::closure`: this reconstructs a
     /// whole-day column from retained receipts, including Direct transport and
     /// WB14 custody, before a lane can accept the candidate.
@@ -851,6 +1086,7 @@ impl DirectNativeDailyInventory {
         &mut self,
         parameters: &crate::native_ground::NativeGroundParameters,
     ) -> Result<(), DirectRuntimeError> {
+        let is_v2 = self.validate_generic_cold_records()?;
         if crate::native_ground::project_native_ground_soil_phases(&self.initial, parameters)
             .map_err(DirectRuntimeError::NativeGroundAdmission)?
             .as_slice()
@@ -937,8 +1173,12 @@ impl DirectNativeDailyInventory {
                     field: "native_daily_inventory.thermal_receipt_shape",
                 });
             }
-            crate::native_ground::closure(thermal_pre, thermal_post, parameters, r)
-                .map_err(DirectRuntimeError::NativeGroundAdmission)?;
+            if is_v2 {
+                crate::native_ground::thermal_closure(thermal_pre, thermal_post, parameters, r)
+            } else {
+                crate::native_ground::closure(thermal_pre, thermal_post, parameters, r)
+            }
+            .map_err(DirectRuntimeError::NativeGroundAdmission)?;
             c.vapor_liquid_mass_in += r.ledger.liquid_in;
             c.vapor_liquid_mass_out += r.ledger.liquid_out;
             c.vapor_ice_mass_in += r.ledger.ice_in;
@@ -1276,7 +1516,21 @@ impl DirectNativeDailyInventory {
         let ice_residual =
             (post_i - pre_i) - c.vapor_ice_mass_in + c.vapor_ice_mass_out + c.gross_melt
                 - c.gross_freeze;
-        let energy_residual =
+        let (snow_contact, snow_contact_scale) = if is_v2 {
+            let mut contact = 0.0;
+            let mut scale = 0.0;
+            for pair in self.generic_cold_records.chunks_exact(2) {
+                let first = pair[0].ground_receipt().snow_contact_out;
+                let second = pair[1].ground_receipt().snow_contact_out;
+                let joined = first + second;
+                contact += joined;
+                scale += first.abs() + second.abs();
+            }
+            (contact, scale)
+        } else {
+            (0.0, 0.0)
+        };
+        let energy_residual_without_snow_contact =
             (post_h - pre_h) - c.q_sw - c.q_lw + c.sensible - c.liquid_energy_in - c.rain_energy_in
                 + c.liquid_energy_out
                 - c.ice_energy_in
@@ -1290,10 +1544,18 @@ impl DirectNativeDailyInventory {
                 + external_out_h
                 + internal_debit_h
                 - internal_credit_h;
+        // Keep the bare V1 operation ordering bit-for-bit identical.  V2 is
+        // the only grammar that owns the two-clock contact exchange.
+        let energy_residual = if is_v2 {
+            energy_residual_without_snow_contact + snow_contact
+        } else {
+            energy_residual_without_snow_contact
+        };
         mass_scale += pre_m.abs() + post_m.abs();
         liquid_scale += pre_w.abs() + post_w.abs() + c.gross_melt.abs() + c.gross_freeze.abs();
         ice_scale += pre_i.abs() + post_i.abs() + c.gross_melt.abs() + c.gross_freeze.abs();
-        energy_scale += Self::ownerwise_daily_energy_scale(&self.initial, &self.final_state);
+        energy_scale += Self::ownerwise_daily_energy_scale(&self.initial, &self.final_state)
+            + snow_contact_scale;
         if ![
             mass_residual,
             liquid_residual,
@@ -1464,6 +1726,10 @@ impl DirectNativeDailyInventory {
         Ok(())
     }
 
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The one-hour gross-topology and paired caloric posting proof is deliberately co-located to preserve its exact rejection boundary."
+    )]
     fn validate_hourly_transport_receipt(
         receipt: &DirectNativeHourlyReceipt,
         parameters: &crate::native_ground::NativeGroundParameters,
@@ -1480,7 +1746,9 @@ impl DirectNativeDailyInventory {
             || pre.soil.len() != receipt.completed.transport.soil_melt.len()
             || pre.soil.len() != receipt.completed.transport.soil_freeze.len()
         {
-            return Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_layers" });
+            return Err(DirectRuntimeError::DirectDomainViolation {
+                field: "native_daily_inventory.transport_layers",
+            });
         }
         let mut dm = vec![0.0; pre.soil.len()];
         let mut dh = vec![0.0; pre.soil.len()];
@@ -1490,24 +1758,47 @@ impl DirectNativeDailyInventory {
             let mass = edge.mass.as_kg_m2();
             let energy = edge.enthalpy.as_j_m2();
             if !mass.is_finite() || !energy.is_finite() || mass < 0.0 {
-                return Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_edge_values" });
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.transport_edge_values",
+                });
             }
             match &edge.transfer {
                 crate::NativeGroundLiquidTransfer::ExternalIngress { receiver_layer, .. } => {
-                    if *receiver_layer >= pre.soil.len() { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_edge_index" }); }
-                    dm[*receiver_layer] += mass; dh[*receiver_layer] += energy;
+                    if *receiver_layer >= pre.soil.len() {
+                        return Err(DirectRuntimeError::DirectDomainViolation {
+                            field: "native_daily_inventory.transport_edge_index",
+                        });
+                    }
+                    dm[*receiver_layer] += mass;
+                    dh[*receiver_layer] += energy;
                     mass_scale[*receiver_layer] += mass.abs();
                     energy_scale[*receiver_layer] += energy.abs();
                 }
                 crate::NativeGroundLiquidTransfer::ExternalEgress { donor_layer, .. } => {
-                    if *donor_layer >= pre.soil.len() { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_edge_index" }); }
-                    dm[*donor_layer] -= mass; dh[*donor_layer] -= energy;
+                    if *donor_layer >= pre.soil.len() {
+                        return Err(DirectRuntimeError::DirectDomainViolation {
+                            field: "native_daily_inventory.transport_edge_index",
+                        });
+                    }
+                    dm[*donor_layer] -= mass;
+                    dh[*donor_layer] -= energy;
                     mass_scale[*donor_layer] += mass.abs();
                     energy_scale[*donor_layer] += energy.abs();
                 }
-                crate::NativeGroundLiquidTransfer::Internal { donor_layer, receiver_layer, .. } => {
-                    if *donor_layer >= pre.soil.len() || *receiver_layer >= pre.soil.len() { return Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_edge_index" }); }
-                    dm[*donor_layer] -= mass; dm[*receiver_layer] += mass; dh[*donor_layer] -= energy; dh[*receiver_layer] += energy;
+                crate::NativeGroundLiquidTransfer::Internal {
+                    donor_layer,
+                    receiver_layer,
+                    ..
+                } => {
+                    if *donor_layer >= pre.soil.len() || *receiver_layer >= pre.soil.len() {
+                        return Err(DirectRuntimeError::DirectDomainViolation {
+                            field: "native_daily_inventory.transport_edge_index",
+                        });
+                    }
+                    dm[*donor_layer] -= mass;
+                    dm[*receiver_layer] += mass;
+                    dh[*donor_layer] -= energy;
+                    dh[*receiver_layer] += energy;
                     mass_scale[*donor_layer] += mass.abs();
                     mass_scale[*receiver_layer] += mass.abs();
                     energy_scale[*donor_layer] += energy.abs();
@@ -1518,25 +1809,43 @@ impl DirectNativeDailyInventory {
         for i in 0..pre.soil.len() {
             let melt = receipt.completed.transport.soil_melt[i].as_kg_m2();
             let freeze = receipt.completed.transport.soil_freeze[i].as_kg_m2();
-            let m_residual = post.soil[i].total_water.as_kg_m2() - pre.soil[i].total_water.as_kg_m2() - dm[i];
-            let h_residual = post.soil[i].enthalpy.as_j_m2() - pre.soil[i].enthalpy.as_j_m2() - dh[i];
-            let w_residual = post_phase[i].liquid.as_kg_m2() - pre_phase[i].liquid.as_kg_m2() - dm[i] - melt + freeze;
-            let i_residual = post_phase[i].ice.as_kg_m2() - pre_phase[i].ice.as_kg_m2() + melt - freeze;
+            let m_residual =
+                post.soil[i].total_water.as_kg_m2() - pre.soil[i].total_water.as_kg_m2() - dm[i];
+            let h_residual =
+                post.soil[i].enthalpy.as_j_m2() - pre.soil[i].enthalpy.as_j_m2() - dh[i];
+            let w_residual =
+                post_phase[i].liquid.as_kg_m2() - pre_phase[i].liquid.as_kg_m2() - dm[i] - melt
+                    + freeze;
+            let i_residual =
+                post_phase[i].ice.as_kg_m2() - pre_phase[i].ice.as_kg_m2() + melt - freeze;
             let m_scale = post.soil[i].total_water.as_kg_m2().abs()
-                + pre.soil[i].total_water.as_kg_m2().abs() + mass_scale[i];
+                + pre.soil[i].total_water.as_kg_m2().abs()
+                + mass_scale[i];
             let w_scale = post_phase[i].liquid.as_kg_m2().abs()
-                + pre_phase[i].liquid.as_kg_m2().abs() + mass_scale[i] + melt.abs() + freeze.abs();
+                + pre_phase[i].liquid.as_kg_m2().abs()
+                + mass_scale[i]
+                + melt.abs()
+                + freeze.abs();
             let i_scale = post_phase[i].ice.as_kg_m2().abs()
-                + pre_phase[i].ice.as_kg_m2().abs() + melt.abs() + freeze.abs();
+                + pre_phase[i].ice.as_kg_m2().abs()
+                + melt.abs()
+                + freeze.abs();
             let h_scale = post.soil[i].enthalpy.as_j_m2().abs()
-                + pre.soil[i].enthalpy.as_j_m2().abs() + energy_scale[i];
-            if ![m_residual, h_residual, w_residual, i_residual, m_scale, w_scale, i_scale, h_scale].iter().all(|value| value.is_finite())
+                + pre.soil[i].enthalpy.as_j_m2().abs()
+                + energy_scale[i];
+            if ![
+                m_residual, h_residual, w_residual, i_residual, m_scale, w_scale, i_scale, h_scale,
+            ]
+            .iter()
+            .all(|value| value.is_finite())
                 || m_residual.abs() > 1e-9 + 1e-8 * m_scale
                 || w_residual.abs() > 1e-9 + 1e-8 * w_scale
                 || i_residual.abs() > 1e-9 + 1e-8 * i_scale
                 || h_residual.abs() > 1e-6 + 1e-8 * h_scale
             {
-                return Err(DirectRuntimeError::DirectDomainViolation { field: "native_daily_inventory.transport_layer_closure" });
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.transport_layer_closure",
+                });
             }
         }
         Ok(())
@@ -2142,8 +2451,7 @@ impl DirectDayConstructorInputs {
 #[derive(Debug, Clone, PartialEq)]
 pub struct DirectRunFrame {
     no_irs_scope: Option<Box<no_irs_cap::BoundNoIrsScope>>,
-    native_initial_biology:
-        Option<std::sync::Arc<[Option<DirectNativeInitialBiologyReceipt>]>>,
+    native_initial_biology: Option<std::sync::Arc<[Option<DirectNativeInitialBiologyReceipt>]>>,
     pub identity: DirectRunIdentity,
     pub lanes: Vec<DirectLaneFrame>,
     pub phase_plan: DirectPhasePlan,
@@ -2260,7 +2568,9 @@ impl DirectRunFrame {
         })
     }
 
-    pub fn from_constructor_inputs(inputs: DirectRunConstructorInputs) -> Result<Self, DirectRuntimeError> {
+    pub fn from_constructor_inputs(
+        inputs: DirectRunConstructorInputs,
+    ) -> Result<Self, DirectRuntimeError> {
         let receipt_count = inputs.lanes.len();
         Self::from_constructor_inputs_with_native_initial_biology(inputs, vec![None; receipt_count])
     }
@@ -2547,7 +2857,10 @@ impl DirectRunFrame {
         Ok(())
     }
 
-    pub(crate) fn check_rme_midnight_scope(&self, lane_index: usize) -> Result<(), DirectRuntimeError> {
+    pub(crate) fn check_rme_midnight_scope(
+        &self,
+        lane_index: usize,
+    ) -> Result<(), DirectRuntimeError> {
         use crate::native_parameters::{
             PROFILE_AREA_ID, RME_MODELED_HYDRAULIC_METHOD, RME_NATIVE_TILE_ID,
         };
@@ -2556,19 +2869,19 @@ impl DirectRunFrame {
         let admitted = self.lanes.first().is_some_and(|lane| {
             lane.lane_id == 1
                 && lane.native_ground_owner.as_ref().is_some_and(|owner| {
-                    ((singleton && owner.binding.source_id == "GFS-sflux-20240630T00Z-f000-diagnostic-only")
-                        || (pair && owner.binding.source_id == "GFS-sflux-20220622T00Z-f000-diagnostic-only"))
+                    ((singleton
+                        && owner.binding.source_id
+                            == "GFS-sflux-20240630T00Z-f000-diagnostic-only")
+                        || (pair
+                            && owner.binding.source_id
+                                == "GFS-sflux-20220622T00Z-f000-diagnostic-only"))
                         && owner.binding.provider_id == RME_MODELED_HYDRAULIC_METHOD
                         && owner.binding.tile_id == RME_NATIVE_TILE_ID
                         && owner.binding.area_id == PROFILE_AREA_ID
                         && owner.supplied_binding.is_none()
                 })
         });
-        if !admitted
-            || lane_index != 0
-            || self.lanes.len() != 1
-            || self.laned_active.is_some()
-        {
+        if !admitted || lane_index != 0 || self.lanes.len() != 1 || self.laned_active.is_some() {
             return Err(DirectRuntimeError::UnsupportedNativeGroundJoin {
                 source: "RME midnight checkpoint scope",
             });
@@ -2752,6 +3065,7 @@ impl DirectRunFrame {
                 subsurface: subsurface.clone(),
             })),
             supplied_binding: None,
+            generic_cold_run_seal: None,
             supplied_litter_sources: None,
             supplied_receipt_ids: std::collections::BTreeSet::new(),
         }));
@@ -3006,6 +3320,7 @@ impl DirectLaneFrame {
                 area_id: column.area_id,
             },
             supplied_binding: None,
+            generic_cold_run_seal: None,
             supplied_litter_sources: None,
             supplied_receipt_ids: std::collections::BTreeSet::new(),
         }));
@@ -3158,6 +3473,9 @@ impl DirectLaneFrame {
                     field: "native_daily_inventory.receipts",
                 });
             }
+            // Repeat the immutable V2 record proof at the lane transaction
+            // boundary. Neither a flux nor an auxiliary ID selects V2.
+            let is_v2 = inventory.validate_generic_cold_records()?;
             if inventory.final_state
                 != day_frame
                     .native_ground_owner
@@ -3183,6 +3501,11 @@ impl DirectLaneFrame {
                     upstream: "native committed owner",
                 },
             )?;
+            if owner.generic_cold_run_seal().is_some() != is_v2 {
+                return Err(DirectRuntimeError::DirectDomainViolation {
+                    field: "native_daily_inventory.v2_origin",
+                });
+            }
             let retained_requests: Vec<_> = inventory
                 .receipts
                 .iter()
@@ -3193,6 +3516,7 @@ impl DirectLaneFrame {
                     .as_ref()
                     .map(|prior_owner| prior_owner.consumer.as_ref()),
                 &retained_requests,
+                &inventory.generic_cold_interval_ids,
             ) {
                 return Err(DirectRuntimeError::DirectDomainViolation {
                     field: "native_daily_inventory.interval_lineage",
@@ -3353,12 +3677,21 @@ impl DirectLaneFrame {
                         field: "native_daily_inventory.receipt_identity",
                     });
                 }
-                crate::native_ground::closure(
-                    &receipt.thermal_prestate,
-                    &receipt.completed.thermal.poststate,
-                    owner.consumer.soil_parameters(),
-                    &receipt.completed.thermal.receipt,
-                )
+                if is_v2 {
+                    crate::native_ground::thermal_closure(
+                        &receipt.thermal_prestate,
+                        &receipt.completed.thermal.poststate,
+                        owner.consumer.soil_parameters(),
+                        &receipt.completed.thermal.receipt,
+                    )
+                } else {
+                    crate::native_ground::closure(
+                        &receipt.thermal_prestate,
+                        &receipt.completed.thermal.poststate,
+                        owner.consumer.soil_parameters(),
+                        &receipt.completed.thermal.receipt,
+                    )
+                }
                 .map_err(DirectRuntimeError::NativeGroundAdmission)?;
                 prior = &receipt.completed.transport.poststate;
             }

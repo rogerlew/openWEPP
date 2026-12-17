@@ -1,0 +1,7 @@
+Old archived source command exit 0:
+LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib .venv/bin/python native_b_oracle_repeatability_test.py native_b_oracle_pre_determinism.py --expect-nonrepeatable
+EXPECTED_NONREPEATABLE Python 3.12.14, NumPy 2.5.2, SciPy 1.16.3; old oracle 0f59765781771830a6820c1669daed48076dbc1bbc7754bcb921ca65a6236891; thermal a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712. Interior outputs differed in binary64.
+
+Corrected source command exit 0:
+LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib .venv/bin/python native_b_oracle_repeatability_test.py
+PASS Python 3.12.14, NumPy 2.5.2, SciPy 1.16.3; corrected oracle SHA256 255b769c29a6f9e031b8082464cd17c541c7828da7910751a801fdc3e2e3bbc2; thermal SHA256 a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712. Both interpolators' xi/yi/wi and non-node interior material/sky outputs are bit-identical after independent global RNG consumption.

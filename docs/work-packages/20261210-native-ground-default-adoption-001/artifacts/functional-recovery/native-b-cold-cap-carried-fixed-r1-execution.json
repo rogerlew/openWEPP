@@ -1,0 +1,20 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_history_carried_deterministic_r1.py",
+    "--oracle",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py",
+    "--manifest",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-cap-comparison-manifest-r1.json"
+  ],
+  "start_utc": "2026-12-17T09:45:37.528334+00:00",
+  "oracle_sha256": "255b769c29a6f9e031b8082464cd17c541c7828da7910751a801fdc3e2e3bbc2",
+  "wrapper_sha256": "9f2114105bb32ca29c4e6d226e6bcd351467736e0d7752efa096b36a2f6dfa86",
+  "manifest_sha256": "973f21a6765c8545d07a3f4039d1dce5744d0ecd066592d2d39ce4f2103e333f",
+  "producer_output_sha256": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422",
+  "rng_seed": 0,
+  "exit_code": 1,
+  "wall_seconds": 49.707571100996574,
+  "end_utc": "2026-12-17T09:46:27.236247+00:00",
+  "log_sha256": "1ccc35274b1f5778d6d54a96cd6bd7449307b49c7d6d6534cca615eb35439000"
+}

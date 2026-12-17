@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use openwepp_hillslope_orchestrator::{DirectExecutorMode, DirectFrameExecutor};
+use openwepp_hillslope_orchestrator::{
+    DirectExecutorMode, DirectFrameExecutor, supplied_native_contract::DirectGenericColdRunInput,
+};
 use serde::{Deserialize, Serialize};
 
 use crate::api::{HillslopeRunReport, HillslopeRunRequest};
@@ -22,6 +24,7 @@ use super::supplied_native_publication::{
 };
 
 const NATIVE_KEY: &str = "supplied_native_ground_v1";
+const NATIVE_V2_KEY: &str = "supplied_native_ground_v2";
 
 struct NativeRunfile {
     run_name: String,
@@ -71,20 +74,186 @@ pub(super) fn select_and_execute(
     let Some(inputs) = doc.get("inputs").and_then(toml::Value::as_table) else {
         return Ok(None);
     };
-    if !inputs.contains_key(NATIVE_KEY) {
+    let v1 = inputs.contains_key(NATIVE_KEY);
+    let v2 = inputs.contains_key(NATIVE_V2_KEY);
+    if !v1 && !v2 {
         return Ok(None);
     }
-    if request.legacy_sidecar_discovery {
-        return Err(parse(
-            "--legacy-sidecar-discovery is forbidden for supplied native runs",
-        ));
+    if v1 && v2 {
+        return Err(admission("supplied_native_v2.both_pointers"));
     }
-    let config = parse_native_runfile(&doc, &runfile_path)?;
+    if request.legacy_sidecar_discovery {
+        return Err(if v2 {
+            parse_for(
+                "--legacy-sidecar-discovery is forbidden for supplied native runs",
+                "supplied_native_v2",
+            )
+        } else {
+            parse("--legacy-sidecar-discovery is forbidden for supplied native runs")
+        });
+    }
+    let config = parse_native_runfile(
+        &doc,
+        &runfile_path,
+        if v2 { NATIVE_V2_KEY } else { NATIVE_KEY },
+    )
+    .map_err(|error| {
+        if v2 {
+            relabel_parse(error, "supplied_native_v2")
+        } else {
+            error
+        }
+    })?;
     let supplied_bytes =
         fs::read(&config.supplied_path).map_err(|source| HillslopeCliError::Io {
             path: config.supplied_path.clone(),
             source,
         })?;
+    if v2 {
+        supplied_native::validate_required_nullable_presence(&supplied_bytes).map_err(admission)?;
+        supplied_native::validate_v2_required_nullable_presence(&supplied_bytes)
+            .map_err(admission)?;
+        let input = supplied_native::decode_v2(&supplied_bytes)
+            .map_err(|_| admission("supplied_native_v2.schema"))?;
+        supplied_native::validate_v2_header(&input).map_err(admission)?;
+        // V2 owns an additional cold envelope, but its ordinary daily inputs
+        // are admitted by the exact V1 semantic/canonical predicates before a
+        // Direct owner can be constructed.  The move projection cannot change
+        // raw values or invoke a serializer.
+        let projection = input.into_v1_projection();
+        supplied_native::validate_header(&projection.common).map_err(admission)?;
+        supplied_native::validate_warm_bare_semantics(&projection.common).map_err(admission)?;
+        supplied_native::validate_canonical_requests(&projection.common).map_err(convert)?;
+        supplied_native::validate_canonical_receipts(&projection.common).map_err(convert)?;
+        let mut packets = Vec::with_capacity(projection.common.days.len());
+        let mut envelopes = Vec::with_capacity(projection.common.days.len());
+        let mut plants = Vec::with_capacity(projection.common.days.len());
+        for (index, day) in projection.common.days.iter().enumerate() {
+            packets.push(supplied_native::day_packet(&projection.common, index).map_err(convert)?);
+            envelopes
+                .push(supplied_native::day_envelope(&projection.common, index).map_err(convert)?);
+            plants
+                .push(supplied_native::qualified_plant_free(&day.plant_free_day).map_err(convert)?);
+        }
+        let cold_run = DirectGenericColdRunInput::try_new(
+            &projection.cold_support,
+            &projection.cold_days,
+            &envelopes,
+        )
+        .map_err(|_| admission("supplied_native_v2.cold_run"))?;
+        let mut frame = supplied_native::initial_frame(&projection.common).map_err(convert)?;
+        let run_digest = sha256_bytes_hex(&runfile_bytes);
+        let supplied_digest = sha256_bytes_hex(&supplied_bytes);
+        let executor = DirectFrameExecutor::new(DirectExecutorMode::ProductionDirect);
+        for index in 0..packets.len() {
+            recheck_snapshot(
+                &runfile_path,
+                &run_digest,
+                &config.supplied_path,
+                &supplied_digest,
+                "supplied_native_v2.binding_snapshot",
+            )?;
+            let mut candidate = frame.clone();
+            let result = executor
+                .run_supplied_native_v2_daily_packet(
+                    &mut candidate,
+                    &packets[index],
+                    &plants[index],
+                    &envelopes[index],
+                    &cold_run.days()[index],
+                )
+                .map_err(
+                    |error| HillslopeCliError::SuppliedNativeGroundDirectRuntime { source: error },
+                )?;
+            #[cfg(test)]
+            test_mutate_after_candidate(index, packets.len(), &runfile_path, &config.supplied_path);
+            recheck_snapshot(
+                &runfile_path,
+                &run_digest,
+                &config.supplied_path,
+                &supplied_digest,
+                "supplied_native_v2.binding_snapshot",
+            )?;
+            let sink =
+                openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&result)
+                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+            let identity = &projection.common.days[index].identity;
+            publish_native_day(&NativeDayPublication {
+                native_daily: &config.native_daily,
+                run_id: projection.common.run_binding.run_id,
+                day_ordinal: identity.day_ordinal,
+                day_interval_id: identity.day_interval_id,
+                utc_date: &identity.utc_date,
+                supplied_json_sha256: &supplied_digest,
+                runfile_sha256: &run_digest,
+                supplied_pointer: &config.supplied_pointer,
+                sink_bytes: &sink,
+            })
+            .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
+            frame = candidate;
+            #[cfg(test)]
+            test_mutate_after_day_commit(index, &runfile_path, &config.supplied_path);
+        }
+        let manifest_path = request.manifest_path.clone().unwrap_or_else(|| {
+            request
+                .output_dir
+                .join("openwepp_hillslope_run_manifest.json")
+        });
+        #[cfg(test)]
+        test_mutate_before_final_manifest(&runfile_path, &config.supplied_path);
+        recheck_snapshot(
+            &runfile_path,
+            &run_digest,
+            &config.supplied_path,
+            &supplied_digest,
+            "supplied_native_v2.binding_snapshot",
+        )?;
+        write_final_manifest(
+            &manifest_path,
+            request,
+            argv,
+            &runfile_path,
+            &config,
+            &projection.common,
+            &run_digest,
+            &supplied_digest,
+            "supplied_native_v2",
+        )?;
+        let day_dir = config
+            .native_daily
+            .join(projection.common.run_binding.run_id.to_string())
+            .join("lane-000");
+        let output_paths = projection
+            .common
+            .days
+            .iter()
+            .flat_map(|day| {
+                [
+                    day_dir.join(format!("day-{}.json", day.identity.day_interval_id)),
+                    day_dir.join(format!(
+                        "day-{}.manifest.json",
+                        day.identity.day_interval_id
+                    )),
+                ]
+            })
+            .collect::<Vec<_>>();
+        let native_daily_result = output_paths
+            .iter()
+            .rev()
+            .find(|path| {
+                path.extension().and_then(|x| x.to_str()) == Some("json")
+                    && !path.to_string_lossy().ends_with(".manifest.json")
+            })
+            .cloned();
+        return Ok(Some(HillslopeRunReport {
+            output_pass: PathBuf::new(),
+            output_loss: PathBuf::new(),
+            optional_outputs: output_paths,
+            manifest_path,
+            sidecar_warnings: Vec::new(),
+            native_daily_result,
+        }));
+    }
     supplied_native::validate_required_nullable_presence(&supplied_bytes).map_err(admission)?;
     let input: SuppliedNativeGroundRunV1 =
         supplied_native::decode(&supplied_bytes).map_err(|error| {
@@ -118,6 +287,7 @@ pub(super) fn select_and_execute(
             &run_digest,
             &config.supplied_path,
             &supplied_digest,
+            "supplied_native_v1.binding_snapshot",
         )?;
         let mut candidate = frame.clone();
         let result = executor
@@ -133,12 +303,18 @@ pub(super) fn select_and_execute(
         // Candidate execution is intentionally outside the raw-byte snapshot:
         // reject a raced input before it can become a published day.
         #[cfg(test)]
-        test_mutate_after_candidate(index, input.days.len(), &config.supplied_path);
+        test_mutate_after_candidate(
+            index,
+            input.days.len(),
+            &runfile_path,
+            &config.supplied_path,
+        );
         recheck_snapshot(
             &runfile_path,
             &run_digest,
             &config.supplied_path,
             &supplied_digest,
+            "supplied_native_v1.binding_snapshot",
         )?;
         let sink = openwepp_hillslope_output::native_daily_sink::render_native_daily_sink(&result)
             .map_err(sink_commit)?;
@@ -171,6 +347,7 @@ pub(super) fn select_and_execute(
         &run_digest,
         &config.supplied_path,
         &supplied_digest,
+        "supplied_native_v1.binding_snapshot",
     )?;
     write_final_manifest(
         &manifest_path,
@@ -181,6 +358,7 @@ pub(super) fn select_and_execute(
         &input,
         &run_digest,
         &supplied_digest,
+        "supplied_native_v1",
     )?;
     let day_dir = config
         .native_daily
@@ -231,6 +409,10 @@ pub(crate) const TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE: u8 = 3;
 #[cfg(test)]
 pub(crate) const TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST: u8 = 4;
 #[cfg(test)]
+pub(crate) const TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE: u8 = 5;
+#[cfg(test)]
+pub(crate) const TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST: u8 = 6;
+#[cfg(test)]
 pub(crate) fn set_test_snapshot_mutation(boundary: u8) {
     SNAPSHOT_MUTATION.with(|value| value.set(boundary));
 }
@@ -241,14 +423,14 @@ fn mutate_raw_snapshot(path: &Path) {
     fs::write(path, bytes).expect("test snapshot mutation write");
 }
 #[cfg(test)]
-fn test_mutate_after_candidate(index: usize, day_count: usize, supplied: &Path) {
+fn test_mutate_after_candidate(index: usize, day_count: usize, runfile: &Path, supplied: &Path) {
     if index + 1 != day_count {
         return;
     }
-    SNAPSHOT_MUTATION.with(|value| {
-        if value.get() == TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE {
-            mutate_raw_snapshot(supplied);
-        }
+    SNAPSHOT_MUTATION.with(|value| match value.get() {
+        TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE => mutate_raw_snapshot(supplied),
+        TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE => mutate_raw_snapshot(runfile),
+        _ => {}
     });
 }
 #[cfg(test)]
@@ -263,17 +445,18 @@ fn test_mutate_after_day_commit(index: usize, runfile: &Path, supplied: &Path) {
     });
 }
 #[cfg(test)]
-fn test_mutate_before_final_manifest(runfile: &Path, _supplied: &Path) {
-    SNAPSHOT_MUTATION.with(|value| {
-        if value.get() == TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST {
-            mutate_raw_snapshot(runfile);
-        }
+fn test_mutate_before_final_manifest(runfile: &Path, supplied: &Path) {
+    SNAPSHOT_MUTATION.with(|value| match value.get() {
+        TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST => mutate_raw_snapshot(runfile),
+        TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST => mutate_raw_snapshot(supplied),
+        _ => {}
     });
 }
 
 fn parse_native_runfile(
     doc: &toml::Value,
     runfile: &Path,
+    native_key: &'static str,
 ) -> Result<NativeRunfile, HillslopeCliError> {
     let top = doc
         .as_table()
@@ -294,10 +477,10 @@ fn parse_native_runfile(
         ));
     }
     let inputs = table(top, "inputs")?;
-    exact_keys(inputs, &[NATIVE_KEY], "inputs")?;
+    exact_keys(inputs, &[native_key], "inputs")?;
     let outputs = table(top, "outputs")?;
     exact_keys(outputs, &["native_daily"], "outputs")?;
-    let supplied_pointer = string(inputs, NATIVE_KEY, "inputs")?.to_string();
+    let supplied_pointer = string(inputs, native_key, "inputs")?.to_string();
     let supplied_path = resolve(runfile, &supplied_pointer)?;
     let native_daily = resolve(runfile, string(outputs, "native_daily", "outputs")?)?;
     Ok(NativeRunfile {
@@ -353,9 +536,18 @@ fn resolve(runfile: &Path, value: &str) -> Result<PathBuf, HillslopeCliError> {
     }
 }
 fn parse(detail: impl Into<String>) -> HillslopeCliError {
+    parse_for(detail, "supplied_native_v1")
+}
+fn parse_for(detail: impl Into<String>, surface: &'static str) -> HillslopeCliError {
     HillslopeCliError::ParseFailure {
-        surface: "supplied_native_v1",
+        surface,
         detail: detail.into(),
+    }
+}
+fn relabel_parse(error: HillslopeCliError, surface: &'static str) -> HillslopeCliError {
+    match error {
+        HillslopeCliError::ParseFailure { detail, .. } => parse_for(detail, surface),
+        other => other,
     }
 }
 fn native(field: &'static str) -> HillslopeCliError {
@@ -386,6 +578,7 @@ fn recheck_snapshot(
     run_digest: &str,
     supplied: &Path,
     supplied_digest: &str,
+    field: &'static str,
 ) -> Result<(), HillslopeCliError> {
     let run = fs::read(runfile).map_err(|source| HillslopeCliError::Io {
         path: runfile.to_path_buf(),
@@ -396,7 +589,7 @@ fn recheck_snapshot(
         source,
     })?;
     if sha256_bytes_hex(&run) != run_digest || sha256_bytes_hex(&json) != supplied_digest {
-        return Err(native("supplied_native_v1.binding_snapshot"));
+        return Err(native(field));
     }
     Ok(())
 }
@@ -410,6 +603,7 @@ fn write_final_manifest(
     input: &SuppliedNativeGroundRunV1,
     run_digest: &str,
     supplied_digest: &str,
+    wire: &'static str,
 ) -> Result<(), HillslopeCliError> {
     let binary = argv
         .first()
@@ -459,7 +653,13 @@ fn write_final_manifest(
         binary_sidecar_path: sidecar.display().to_string(),
         binary_sidecar_sha256: sidecar_sha,
         source_commit: git_source_commit_or_unknown(),
-        invoked_utc: utc_now_rfc3339().map_err(|_| native("supplied_native_v1.sink_commit"))?,
+        invoked_utc: utc_now_rfc3339().map_err(|_| {
+            native(if wire == "supplied_native_v2" {
+                "supplied_native_v2.sink_commit"
+            } else {
+                "supplied_native_v1.sink_commit"
+            })
+        })?,
         argv: argv.to_vec(),
         run_dir: request.run_dir.display().to_string(),
         run_file: request.run_file.display().to_string(),
@@ -476,30 +676,43 @@ fn write_final_manifest(
     }
     match atomic_create_only(path, &bytes) {
         Ok(AtomicCreateOnly::Created) => Ok(()),
-        Ok(AtomicCreateOnly::AlreadyExists) => validate_existing_final_manifest(path, &value),
-        Err(error) => Err(native_final_publication(error)),
+        Ok(AtomicCreateOnly::AlreadyExists) => validate_existing_final_manifest(path, &value, wire),
+        Err(error) => Err(native_final_publication(error, wire)),
     }
 }
 
 fn native_final_publication(
     error: super::supplied_native_publication::NativeDayPublicationError,
+    wire: &'static str,
 ) -> HillslopeCliError {
-    sink_commit(error)
+    sink_commit_wire(error, wire)
 }
 
-fn final_manifest_sink_commit(detail: &'static str) -> HillslopeCliError {
-    sink_commit(detail)
+fn final_manifest_sink_commit(detail: &'static str, wire: &'static str) -> HillslopeCliError {
+    sink_commit_wire(detail, wire)
 }
 
 fn sink_commit(error: impl std::fmt::Display) -> HillslopeCliError {
+    sink_commit_wire(error, "supplied_native_v1")
+}
+
+fn sink_commit_wire(error: impl std::fmt::Display, wire: &'static str) -> HillslopeCliError {
     HillslopeCliError::SuppliedNativeGroundAdmission {
-        source: supplied_native::sink_commit_error("supplied_native_v1.sink_commit", error),
+        source: supplied_native::sink_commit_error(
+            if wire == "supplied_native_v2" {
+                "supplied_native_v2.sink_commit"
+            } else {
+                "supplied_native_v1.sink_commit"
+            },
+            error,
+        ),
     }
 }
 
 fn validate_existing_final_manifest(
     path: &Path,
     expected: &NativeFinalManifest,
+    wire: &'static str,
 ) -> Result<(), HillslopeCliError> {
     let metadata = fs::symlink_metadata(path).map_err(|source| HillslopeCliError::Io {
         path: path.to_path_buf(),
@@ -508,6 +721,7 @@ fn validate_existing_final_manifest(
     if !metadata.file_type().is_file() {
         return Err(final_manifest_sink_commit(
             "existing final manifest is nonregular",
+            wire,
         ));
     }
     let bytes = fs::read(path).map_err(|source| HillslopeCliError::Io {
@@ -515,10 +729,11 @@ fn validate_existing_final_manifest(
         source,
     })?;
     let actual: NativeFinalManifest = serde_json::from_slice(&bytes)
-        .map_err(|_| final_manifest_sink_commit("existing final manifest is corrupt"))?;
+        .map_err(|_| final_manifest_sink_commit("existing final manifest is corrupt", wire))?;
     if !valid_rfc3339_utc(&actual.invoked_utc) {
         return Err(final_manifest_sink_commit(
             "existing final manifest invoked_utc is invalid",
+            wire,
         ));
     }
     if actual.schema != expected.schema
@@ -536,6 +751,7 @@ fn validate_existing_final_manifest(
     {
         return Err(final_manifest_sink_commit(
             "existing final manifest conflicts with native run",
+            wire,
         ));
     }
     Ok(())
@@ -617,8 +833,9 @@ mod tests {
         set_test_day_manifest_publication_failure, set_test_final_manifest_failure,
     };
     use super::{
-        TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST,
-        TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE, TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE,
+        TEST_MUTATE_RUNFILE_AFTER_DAY_ONE, TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
+        TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST, TEST_MUTATE_SUPPLIED_AFTER_DAY_ONE,
+        TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE, TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST,
         set_test_snapshot_mutation,
     };
 
@@ -649,6 +866,19 @@ mod tests {
         fs::write(
             dir.join("native.run.toml"),
             "schema = \"openwepp-hillslope-runfile-v1\"\nrun_name = \"native\"\nunit_system = \"metric\"\n\n[inputs]\nsupplied_native_ground_v1 = \"supplied.json\"\n\n[outputs]\nnative_daily = \"native-days\"\n",
+        )
+        .expect("runfile");
+        fs::write(
+            dir.join("supplied.json"),
+            serde_json::to_vec(supplied).expect("fixture json"),
+        )
+        .expect("supplied input");
+    }
+
+    fn write_native_v2_runfile(dir: &Path, supplied: &serde_json::Value) {
+        fs::write(
+            dir.join("native.run.toml"),
+            "schema = \"openwepp-hillslope-runfile-v1\"\nrun_name = \"native\"\nunit_system = \"metric\"\n\n[inputs]\nsupplied_native_ground_v2 = \"supplied.json\"\n\n[outputs]\nnative_daily = \"native-days\"\n",
         )
         .expect("runfile");
         fs::write(
@@ -905,6 +1135,125 @@ mod tests {
                 assert_eq!(completed.get(&name), Some(&bytes));
             }
         }
+    }
+
+    #[test]
+    fn v2_snapshot_mutations_preserve_prior_outputs_and_retry_exactly() {
+        for (label, mutation, mutated) in [
+            (
+                "v2-after-candidate-supplied",
+                TEST_MUTATE_SUPPLIED_AFTER_FINAL_CANDIDATE,
+                "supplied.json",
+            ),
+            (
+                "v2-after-candidate-runfile",
+                TEST_MUTATE_RUNFILE_AFTER_FINAL_CANDIDATE,
+                "native.run.toml",
+            ),
+            (
+                "v2-before-final-supplied",
+                TEST_MUTATE_SUPPLIED_BEFORE_FINAL_MANIFEST,
+                "supplied.json",
+            ),
+            (
+                "v2-before-final-runfile",
+                TEST_MUTATE_RUNFILE_BEFORE_FINAL_MANIFEST,
+                "native.run.toml",
+            ),
+        ] {
+            let dir = test_dir(label);
+            write_native_v2_runfile(
+                &dir,
+                &super::super::supplied_native::tests::warm_null_v2_value(),
+            );
+            let manifest = dir.join("output/final.json");
+            let raw_path = dir.join(mutated);
+            let original = fs::read(&raw_path).expect("original V2 raw input");
+            set_test_snapshot_mutation(mutation);
+            let error = execute_native(&dir, manifest.clone()).expect_err("V2 mutation");
+            set_test_snapshot_mutation(0);
+            assert_eq!(error.code(), "CLIHILL-E-020");
+            assert!(matches!(
+                error,
+                HillslopeCliError::SuppliedNativeGroundAdmission {
+                    source: SuppliedNativeGroundAdmissionError::Binding {
+                        field: "supplied_native_v2.binding_snapshot"
+                    }
+                }
+            ));
+            let prior = day_pair_bytes(&dir);
+            assert!(
+                !prior.is_empty(),
+                "mutation preserves prior published outputs"
+            );
+            assert!(!manifest.exists());
+            fs::write(&raw_path, original).expect("restore exact V2 raw input");
+            execute_native(&dir, manifest.clone()).expect("V2 restored retry");
+            assert!(manifest.is_file());
+            let completed = day_pair_bytes(&dir);
+            assert_eq!(completed.len(), 4);
+            for (name, bytes) in prior {
+                assert_eq!(completed.get(&name), Some(&bytes), "prior output {name}");
+            }
+        }
+    }
+
+    #[test]
+    fn v2_parse_sink_and_final_manifest_failures_retain_v2_surface() {
+        let parse_dir = test_dir("v2-parse-surface");
+        write_native_v2_runfile(
+            &parse_dir,
+            &super::super::supplied_native::tests::warm_null_v2_value(),
+        );
+        fs::write(parse_dir.join("native.run.toml"), "schema = \"openwepp-hillslope-runfile-v1\"\nrun_name = \"native\"\nunit_system = \"metric\"\n\n[inputs]\nsupplied_native_ground_v2 = \"supplied.json\"\n\n[outputs]\nnative_daily = 42\n").expect("invalid V2 runfile");
+        let parse_error = execute_native(&parse_dir, parse_dir.join("output/final.json"))
+            .expect_err("V2 parse failure");
+        assert!(matches!(
+            parse_error,
+            HillslopeCliError::ParseFailure {
+                surface: "supplied_native_v2",
+                ..
+            }
+        ));
+
+        let day_dir = test_dir("v2-sink-surface");
+        write_native_v2_runfile(
+            &day_dir,
+            &super::super::supplied_native::tests::warm_null_v2_value(),
+        );
+        set_test_day_manifest_publication_failure(true);
+        let sink_error = execute_native(&day_dir, day_dir.join("output/final.json"))
+            .expect_err("V2 day publication failure");
+        set_test_day_manifest_publication_failure(false);
+        assert!(matches!(
+            sink_error,
+            HillslopeCliError::SuppliedNativeGroundAdmission {
+                source: SuppliedNativeGroundAdmissionError::SinkCommit {
+                    field: "supplied_native_v2.sink_commit",
+                    ..
+                }
+            }
+        ));
+
+        let manifest_dir = test_dir("v2-final-manifest-surface");
+        write_native_v2_runfile(
+            &manifest_dir,
+            &super::super::supplied_native::tests::warm_null_v2_value(),
+        );
+        let manifest = manifest_dir.join("output/final.json");
+        execute_native(&manifest_dir, manifest.clone()).expect("V2 initial run");
+        fs::write(&manifest, b"not-json").expect("corrupt V2 manifest");
+        let manifest_error =
+            execute_native(&manifest_dir, manifest).expect_err("V2 manifest failure");
+        assert!(matches!(
+            manifest_error,
+            HillslopeCliError::SuppliedNativeGroundAdmission {
+                source: SuppliedNativeGroundAdmissionError::SinkCommit {
+                    field: "supplied_native_v2.sink_commit",
+                    ..
+                }
+            }
+        ));
     }
 
     #[test]

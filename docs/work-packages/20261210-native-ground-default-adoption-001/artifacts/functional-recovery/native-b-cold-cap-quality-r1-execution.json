@@ -1,0 +1,54 @@
+{
+  "source_patch_sha256": "28edac5659ecacc7da71c3f0518e62bd52f29940503764e8599439bda30062fe",
+  "checks": [
+    {
+      "check": "fmt",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; cargo fmt --all -- --check"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.6666456450038822
+    },
+    {
+      "check": "clippy",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo clippy --workspace --all-targets -- -D warnings"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 12.644602767002652
+    },
+    {
+      "check": "doctests",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo test --workspace --doc --locked"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.7796598369895946
+    },
+    {
+      "check": "auth11",
+      "command": [
+        "tools/dev/develop",
+        "bash",
+        "-eu",
+        "-c",
+        "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --test auth11_required_suite_obligation_guards_contract --status-level fail"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.3592916339985095
+    }
+  ],
+  "end_utc": "2026-12-17T09:46:42.342677+00:00"
+}

@@ -123,6 +123,25 @@ struct SinkHeader {
     day_ordinal: u64,
     day_interval_id: u64,
     utc_date: String,
+    has_cold_snow: bool,
+}
+
+#[allow(
+    dead_code,
+    reason = "Fields enforce the closed V2 cold-snow grammar during deserialization."
+)]
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ColdSnowHeader {
+    control: serde_json::Value,
+    raw_basis_sha256: serde_json::Value,
+    initial_snow: serde_json::Value,
+    final_snow: serde_json::Value,
+    initial_cover: serde_json::Value,
+    final_cover: serde_json::Value,
+    clocks: serde_json::Value,
+    snow_residuals: serde_json::Value,
+    combined_residuals: serde_json::Value,
 }
 
 impl<'de> Deserialize<'de> for SinkHeader {
@@ -144,7 +163,12 @@ impl<'de> Deserialize<'de> for SinkHeader {
                 let mut version = None;
                 let mut sink = None;
                 let mut identity = None;
+                let mut cold_snow = None;
+                let mut seen = std::collections::BTreeSet::new();
                 while let Some(key) = map.next_key::<String>()? {
+                    if !seen.insert(key.clone()) {
+                        return Err(de::Error::custom(format!("duplicate field {key}")));
+                    }
                     match key.as_str() {
                         "schema" => {
                             if schema.is_some() {
@@ -175,6 +199,13 @@ impl<'de> Deserialize<'de> for SinkHeader {
                         | "plant_free" => {
                             let _: de::IgnoredAny = map.next_value()?;
                         }
+                        "cold_snow" => {
+                            if cold_snow.is_some() {
+                                return Err(de::Error::duplicate_field("cold_snow"));
+                            }
+                            let _: ColdSnowHeader = map.next_value()?;
+                            cold_snow = Some(());
+                        }
                         _ => return Err(de::Error::unknown_field(&key, SINK_FIELDS)),
                     }
                 }
@@ -188,6 +219,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
                     day_ordinal: sink.day_ordinal,
                     day_interval_id: sink.day_interval_id,
                     utc_date: identity.utc_date,
+                    has_cold_snow: cold_snow.is_some(),
                 })
             }
         }
@@ -205,6 +237,7 @@ impl<'de> Deserialize<'de> for SinkHeader {
             "diagnostics",
             "residuals",
             "plant_free",
+            "cold_snow",
         ];
         deserializer.deserialize_map(V)
     }
@@ -519,13 +552,19 @@ fn validate_request(request: &NativeDayPublication<'_>) -> Result<(), NativeDayP
     }
     Ok(())
 }
+#[allow(
+    clippy::items_after_statements,
+    reason = "V2 key-order constants are intentionally local to the version-gated grammar branch."
+)]
 fn validate_sink_header(
     request: &NativeDayPublication<'_>,
 ) -> Result<(), NativeDayPublicationError> {
     let sink: SinkHeader = serde_json::from_slice(request.sink_bytes)
         .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
     if sink.schema != "openwepp.native-daily-sink"
-        || sink.version != 1
+        || !matches!(sink.version, 1 | 2)
+        || (sink.version == 1 && sink.has_cold_snow)
+        || (sink.version == 2 && !sink.has_cold_snow)
         || sink.run_id != request.run_id
         || sink.lane_id != 0
         || sink.day_ordinal != request.day_ordinal
@@ -533,6 +572,58 @@ fn validate_sink_header(
         || sink.utc_date != request.utc_date
     {
         return Err(NativeDayPublicationError::InvalidRequest("sink identity"));
+    }
+    if sink.version == 2 {
+        let value: serde_json::Value = serde_json::from_slice(request.sink_bytes)
+            .map_err(|_| NativeDayPublicationError::InvalidRequest("sink JSON grammar"))?;
+        let top = value
+            .as_object()
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink JSON grammar",
+            ))?;
+        const V2_TOP: &[&str] = &[
+            "schema",
+            "version",
+            "sink_id",
+            "binding",
+            "identity",
+            "requests",
+            "rain_receipts",
+            "initial_state",
+            "final_state",
+            "authoritative",
+            "diagnostics",
+            "residuals",
+            "plant_free",
+            "cold_snow",
+        ];
+        if top.len() != V2_TOP.len() || V2_TOP.iter().any(|key| !top.contains_key(*key)) {
+            return Err(NativeDayPublicationError::InvalidRequest(
+                "sink JSON grammar",
+            ));
+        }
+        let cold = top
+            .get("cold_snow")
+            .and_then(serde_json::Value::as_object)
+            .ok_or(NativeDayPublicationError::InvalidRequest(
+                "sink JSON grammar",
+            ))?;
+        const V2_COLD: &[&str] = &[
+            "control",
+            "raw_basis_sha256",
+            "initial_snow",
+            "final_snow",
+            "initial_cover",
+            "final_cover",
+            "clocks",
+            "snow_residuals",
+            "combined_residuals",
+        ];
+        if cold.len() != V2_COLD.len() || V2_COLD.iter().any(|key| !cold.contains_key(*key)) {
+            return Err(NativeDayPublicationError::InvalidRequest(
+                "sink JSON grammar",
+            ));
+        }
     }
     Ok(())
 }
@@ -885,6 +976,9 @@ mod tests {
     const SINK_ONE: &[u8] = br#"{"schema":"openwepp.native-daily-sink","version":1,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":7,"day_interval_id":8},"identity":{"utc_date":"2026-12-16"},"binding":null}"#;
     const SINK_TWO: &[u8] = br#"{"schema":"openwepp.native-daily-sink","version":1,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":7,"day_interval_id":8},"identity":{"utc_date":"2026-12-16"},"binding":"different"}"#;
     const SINK_NEXT: &[u8] = br#"{"schema":"openwepp.native-daily-sink","version":1,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":8,"day_interval_id":9},"identity":{"utc_date":"2026-12-16"},"binding":null}"#;
+    fn v2_sink() -> Vec<u8> {
+        serde_json::json!({"schema":"openwepp.native-daily-sink","version":2,"sink_id":{"run_id":42,"lane_id":0,"day_ordinal":7,"day_interval_id":8},"identity":{"utc_date":"2026-12-16"},"binding":null,"requests":[],"rain_receipts":[],"initial_state":{},"final_state":{},"authoritative":{},"diagnostics":{},"residuals":{},"plant_free":{},"cold_snow":{"control":"ASSUMED_FOR_EXECUTION","raw_basis_sha256":"x","initial_snow":{},"final_snow":{},"initial_cover":{},"final_cover":{},"clocks":[],"snow_residuals":{},"combined_residuals":{}}}).to_string().into_bytes()
+    }
 
     fn root() -> PathBuf {
         let id = ROOT_ID.fetch_add(1, Ordering::Relaxed);
@@ -943,6 +1037,54 @@ mod tests {
             assert!(!root.join("42/lane-000").exists());
         }
         fs::remove_dir_all(root).expect("remove");
+    }
+
+    #[test]
+    fn v2_sink_closed_grammar_rejects_malformed_variants_before_filesystem_mutation() {
+        let valid = v2_sink();
+        validate_sink_header(&request(Path::new("unused"), &valid)).expect("valid V2 header");
+        let cases = [
+            ("missing top", {
+                let mut value: serde_json::Value = serde_json::from_slice(&valid).expect("JSON");
+                value.as_object_mut().expect("object").remove("diagnostics");
+                serde_json::to_vec(&value).expect("JSON")
+            }),
+            ("unknown top", {
+                let mut value: serde_json::Value = serde_json::from_slice(&valid).expect("JSON");
+                value["unknown"] = true.into();
+                serde_json::to_vec(&value).expect("JSON")
+            }),
+            ("missing cold", {
+                let mut value: serde_json::Value = serde_json::from_slice(&valid).expect("JSON");
+                value.as_object_mut().expect("object").remove("cold_snow");
+                serde_json::to_vec(&value).expect("JSON")
+            }),
+            ("unknown cold", {
+                let mut value: serde_json::Value = serde_json::from_slice(&valid).expect("JSON");
+                value["cold_snow"]["unknown"] = true.into();
+                serde_json::to_vec(&value).expect("JSON")
+            }),
+            ("missing cold inner", {
+                let mut value: serde_json::Value = serde_json::from_slice(&valid).expect("JSON");
+                value["cold_snow"].as_object_mut().expect("cold").remove("clocks");
+                serde_json::to_vec(&value).expect("JSON")
+            }),
+            ("duplicate top", String::from_utf8(valid.clone()).expect("UTF-8").replacen(",\"requests\":[]", ",\"requests\":[],\"binding\":null", 1).into_bytes()),
+            ("duplicate cold", String::from_utf8(valid.clone()).expect("UTF-8").replacen("\"control\":\"ASSUMED_FOR_EXECUTION\"", "\"control\":\"ASSUMED_FOR_EXECUTION\",\"control\":\"ASSUMED_FOR_EXECUTION\"", 1).into_bytes()),
+            ("V1 cold crossover", String::from_utf8(valid.clone()).expect("UTF-8").replacen("\"version\":2", "\"version\":1", 1).into_bytes()),
+            ("V2 without cold", String::from_utf8(valid.clone()).expect("UTF-8").replacen(",\"cold_snow\":{", ",\"removed_cold\":{", 1).into_bytes()),
+            ("unsupported version", String::from_utf8(valid).expect("UTF-8").replacen("\"version\":2", "\"version\":3", 1).into_bytes()),
+        ];
+        for (label, bytes) in cases {
+            let root = root();
+            let result = publish_native_day(&request(&root, &bytes));
+            assert!(
+                matches!(result, Err(NativeDayPublicationError::InvalidRequest(_))),
+                "{label}: {result:?}"
+            );
+            assert!(!root.join("42").exists(), "{label} touched output");
+            fs::remove_dir_all(root).expect("remove");
+        }
     }
     #[test]
     fn real_native_daily_serializer_sink_publishes_with_exact_identity() {

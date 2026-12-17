@@ -1,0 +1,2 @@
+Ran: tools/dev/develop bash -c 'tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator contract_generic_cold_ordinary_cap_and_cfl_precedence_expected_red --status-level fail'; exit 0
+FAIL as expected before production correction: assertion `left == right` failed: SC-NATIVEGROUND-001 revision 38 ordinary GenericCold cap; left: 60.0; right: 0.87890625. The focused test also specifies soil-CFL precedence and unchanged historical 60-s control, but execution stops at the intended first assertion.

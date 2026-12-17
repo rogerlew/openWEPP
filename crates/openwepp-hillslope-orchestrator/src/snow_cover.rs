@@ -145,6 +145,14 @@ pub struct SnowCoverStartObservation {
     pub snowfall: SnowMassKgM2,
     pub snowfall_id: SnowReceiptIdentity,
 }
+/// Placement of the sealed snowfall material within its physical source clock.
+/// Ordinary cold control uses `RightEndpoint`; the retained callers preserve
+/// their historical start-of-clock semantics through the compatibility wrappers.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SnowfallTiming {
+    StartOfClock,
+    RightEndpoint,
+}
 #[derive(Clone, Debug)]
 pub struct SnowHistoryReceipt {
     pub kind: SnowHistoryKind,
@@ -173,6 +181,7 @@ pub struct SnowCoverProposal {
     working_history: SnowMassKgM2,
     initial_representation: SnowRepresentation,
     initial_snow: SnowMassKgM2,
+    snowfall_timing: SnowfallTiming,
 }
 impl SnowCoverProposal {
     #[must_use]
@@ -198,6 +207,10 @@ impl SnowCoverProposal {
     #[must_use]
     pub(crate) fn matches_live_state(&self, state: &SnowCoverState) -> bool {
         self.state == *state
+    }
+    #[must_use]
+    pub const fn snowfall_timing(&self) -> SnowfallTiming {
+        self.snowfall_timing
     }
 }
 #[derive(Clone, Debug)]
@@ -239,6 +252,18 @@ pub fn begin_cover_clock(
     pre: &SnowCoverState,
     start: SnowCoverStartObservation,
     proposal_id: u64,
+) -> Result<SnowCoverProposal, SnowCoverError> {
+    begin_cover_clock_with_timing(pre, start, proposal_id, SnowfallTiming::StartOfClock)
+}
+
+/// Starts a source clock with an explicit sealed snowfall timing.  This remains
+/// pure: callers must atomically commit the returned proposal's completion with
+/// their material owner.
+pub fn begin_cover_clock_with_timing(
+    pre: &SnowCoverState,
+    start: SnowCoverStartObservation,
+    proposal_id: u64,
+    snowfall_timing: SnowfallTiming,
 ) -> Result<SnowCoverProposal, SnowCoverError> {
     if pre.regime != SnowCoverSourceRegime::SelectedNonlakeNonurban {
         return Err(SnowCoverError::UnsupportedScope);
@@ -295,6 +320,7 @@ pub fn begin_cover_clock(
         working_history: a,
         initial_representation: start.representation,
         initial_snow: start.snow,
+        snowfall_timing,
     })
 }
 
@@ -304,10 +330,22 @@ pub fn complete_cover_clock(
     proposal: &SnowCoverProposal,
     observation: SnowCoverMaterialObservation,
 ) -> Result<SnowCoverCandidate, SnowCoverError> {
+    complete_cover_clock_with_timing(proposal, observation, SnowfallTiming::StartOfClock)
+}
+
+/// Completes a source clock only when the caller presents the same sealed
+/// timing selected at proposal construction.
+#[allow(clippy::needless_pass_by_value)]
+pub fn complete_cover_clock_with_timing(
+    proposal: &SnowCoverProposal,
+    observation: SnowCoverMaterialObservation,
+    snowfall_timing: SnowfallTiming,
+) -> Result<SnowCoverCandidate, SnowCoverError> {
     if !valid_representation(observation.end_representation, observation.end_snow) {
         return Err(SnowCoverError::InvalidDomain);
     }
-    if observation.proposal_id != proposal.proposal_id
+    if snowfall_timing != proposal.snowfall_timing
+        || observation.proposal_id != proposal.proposal_id
         || observation.snowfall != proposal.snowfall
         || observation.snowfall_id != proposal.snowfall_id
     {
@@ -494,6 +532,39 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn right_endpoint_timing_mismatch_rejects_without_a_cover_candidate() {
+        let pre = state(0.0, 0.0);
+        let proposal = begin_cover_clock_with_timing(
+            &pre,
+            SnowCoverStartObservation {
+                representation: SnowRepresentation::Absent,
+                snow: mass(0.0),
+                snowfall: mass(1.0),
+                snowfall_id: id("endpoint"),
+            },
+            19,
+            SnowfallTiming::RightEndpoint,
+        )
+        .expect("right endpoint proposal");
+        let result = complete_cover_clock_with_timing(
+            &proposal,
+            SnowCoverMaterialObservation {
+                proposal_id: 19,
+                end_representation: SnowRepresentation::ResolvedIceLiquid,
+                end_snow: mass(1.0),
+                current_drainage: mass(0.0),
+                snowfall_id: id("endpoint"),
+                snowfall: mass(1.0),
+                history_receipts: Vec::new(),
+            },
+            SnowfallTiming::StartOfClock,
+        );
+        assert!(matches!(result, Err(SnowCoverError::TransactionMismatch)));
+        assert!(proposal.matches_live_state(&pre));
+        assert_eq!(pre.next_clock().ordinal, 3);
     }
 
     #[test]

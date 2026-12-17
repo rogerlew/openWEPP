@@ -1,0 +1,6 @@
+Ran: bash tools/release/check_science_contract_admission.sh --base-ref 6923553a3e4afb61e8fc845c985edb6669e29af9 --worktree
+A0_ADMITTED contracts=48 science_surfaces=16 base=6923553a3e4afb61e8fc845c985edb6669e29af9 head=WORKTREE authority_sha256=9b4cf2b41d5ec4877dc70d58e5ab22290c4f4ddfc29661e49d757549ab48a0d0
+Ran: .venv/bin/python tools/check_sc_binding_exposure.py --strict docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md: 23 binding exposure row(s) fully consolidated
+Ran: .venv/bin/python tools/release/check_sc_unit_compliance.py --path docs/specifications/science-contracts/contracts/SC-NATIVEGROUND-001.md
+PASS: SC unit compliance lint found no findings

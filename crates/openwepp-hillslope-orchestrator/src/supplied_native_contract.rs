@@ -1,6 +1,475 @@
+use crate::snow_cover::{
+    SnowCoverClockIdentity, SnowCoverSiteIdentity, SnowCoverSourceRegime, SnowCoverState,
+    SnowFraction, SnowMassKgM2, SnowReceiptIdentity,
+};
+use crate::{
+    DirectGenericColdDayInput, DirectGenericColdPublicationCustody, DirectRuntimeError,
+    NativeGroundGenericColdClockIdentity, NativeGroundGenericColdEndpoint,
+    NativeGroundGenericColdEndpointSeal,
+};
+use openwepp_meteorology::precipitation_caloric::{
+    ActualVaporPressurePascals, ExternalDryReceiptInput, ExternalDryReceiptWitness,
+    HumidityConvention, PrecipitationCaloricReceipt, PrecipitationCaloricResult,
+    VaporPressureProvenance, admit_external_dry_receipt,
+};
+use openwepp_unit_boundary::{AreaEnergy, AreaMass, TemperatureKelvin};
 use serde::Deserialize;
+use serde::de::Deserializer;
 use time::{Date, Month};
 use unicode_normalization::UnicodeNormalization;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DrySnowAdmissionError {
+    Invalid,
+}
+
+pub fn admit_dry_snow_receipt(
+    value: &DrySnowReceipt,
+) -> Result<Option<PrecipitationCaloricReceipt>, DrySnowAdmissionError> {
+    let convention = match value.provenance.humidity_convention.as_str() {
+        "DirectVaporPressure" => HumidityConvention::DirectVaporPressure,
+        "RelativeHumidityWater" => HumidityConvention::RelativeHumidityWater,
+        "RelativeHumidityIce" => HumidityConvention::RelativeHumidityIce,
+        _ => return Err(DrySnowAdmissionError::Invalid),
+    };
+    let provenance = VaporPressureProvenance::try_new(
+        convention,
+        value.provenance.conversion_method.clone(),
+        value.provenance.conversion_reference.clone(),
+        value.provenance.source_identity.clone(),
+        value.provenance.support.clone(),
+        value.provenance.units.clone(),
+    )
+    .map_err(|_| DrySnowAdmissionError::Invalid)?;
+    let witness = value
+        .solver_witness
+        .as_ref()
+        .map(|w| {
+            Ok(ExternalDryReceiptWitness {
+                air_temperature: TemperatureKelvin::try_new(w.air_temperature_k)
+                    .map_err(|_| DrySnowAdmissionError::Invalid)?,
+                actual_vapor_pressure: ActualVaporPressurePascals::try_new(
+                    w.actual_vapor_pressure_pa,
+                )
+                .map_err(|_| DrySnowAdmissionError::Invalid)?,
+                evaluations: w.evaluations,
+                midpoint_evaluations: w.midpoint_evaluations,
+                half_width_k: w.half_width_k,
+                absolute_residual_kg_m3: w.absolute_residual_kg_m3,
+            })
+        })
+        .transpose()?;
+    match admit_external_dry_receipt(ExternalDryReceiptInput {
+        mass: AreaMass::try_new(value.mass_kg_m2).map_err(|_| DrySnowAdmissionError::Invalid)?,
+        enthalpy: AreaEnergy::try_new(value.enthalpy_j_m2)
+            .map_err(|_| DrySnowAdmissionError::Invalid)?,
+        temperature: value
+            .temperature_k
+            .map(TemperatureKelvin::try_new)
+            .transpose()
+            .map_err(|_| DrySnowAdmissionError::Invalid)?,
+        vapor_pressure_provenance: provenance,
+        witness,
+    })
+    .map_err(|_| DrySnowAdmissionError::Invalid)?
+    {
+        PrecipitationCaloricResult::Receipt(receipt) => Ok(Some(receipt)),
+        PrecipitationCaloricResult::ZeroMass(_) => Ok(None),
+    }
+}
+
+/// Lossless NP18 wire custody.  Physical caloric admission remains in the
+/// runner's canonical meteorology adapter; this contract owns the wire shape.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrySnowReceipt {
+    pub receipt_id: String,
+    pub run_id: u64,
+    pub source_id: String,
+    pub provider_id: String,
+    pub tile_id: String,
+    pub area_id: String,
+    pub utc_date: String,
+    pub day_ordinal: u64,
+    pub clock_ordinal: u64,
+    pub start_epoch_s: u64,
+    pub end_epoch_s: u64,
+    pub phase: String,
+    pub producer_profile: String,
+    pub caloric_model_id: String,
+    pub mass_kg_m2: f64,
+    pub enthalpy_j_m2: f64,
+    #[serde(deserialize_with = "required_nullable")]
+    pub temperature_k: Option<f64>,
+    pub receiver_lineage: String,
+    pub provenance: DrySnowProvenance,
+    #[serde(deserialize_with = "required_nullable")]
+    pub solver_witness: Option<DrySnowSolverWitness>,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrySnowSolverWitness {
+    pub air_temperature_k: f64,
+    pub actual_vapor_pressure_pa: f64,
+    pub evaluations: u64,
+    pub midpoint_evaluations: u64,
+    pub half_width_k: f64,
+    pub absolute_residual_kg_m3: f64,
+}
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrySnowProvenance {
+    pub humidity_convention: String,
+    pub conversion_method: String,
+    pub conversion_reference: String,
+    pub source_identity: String,
+    pub support: String,
+    pub units: String,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowDayV1 {
+    pub control: String,
+    pub support_id: String,
+    pub clocks: Vec<ColdSnowClock>,
+}
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowClock {
+    pub clock_ordinal: u64,
+    pub start_epoch_s: u64,
+    pub end_epoch_s: u64,
+    pub thermal_interval_id: u64,
+    pub cover_proposal_id: u64,
+    #[serde(deserialize_with = "required_nullable")]
+    pub right_endpoint_dry_snow: Option<DrySnowReceipt>,
+}
+
+fn required_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where
+    D: Deserializer<'de>,
+    T: serde::Deserialize<'de>,
+{
+    Option::<T>::deserialize(deserializer)
+}
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowRawSupportV1 {
+    pub support_id: String,
+    pub material: ColdSnowMaterial,
+    pub site: ColdSnowSite,
+    pub cover: ColdSnowCover,
+    pub raw_basis: ColdSnowRawBasis,
+}
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowCover {
+    pub sigma_topo_m: f64,
+    pub provenance: Provenance,
+}
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowMaterial {
+    pub density_kg_m3: f64,
+    pub grain_radius_um: f64,
+}
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowSite {
+    pub area_id: String,
+    pub provider_id: String,
+    pub latitude_deg: f64,
+    pub longitude_deg: f64,
+    pub elevation_m: f64,
+    pub timezone: String,
+}
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ColdSnowRawBasis {
+    pub basis_id: String,
+    pub sha256: String,
+    pub length_bytes: u64,
+}
+
+/// Run-wide, non-forgeable cold admission.  A day can only be obtained from
+/// this complete all-days qualification, never from a public raw-day input.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DirectGenericColdRunInput {
+    binding: Binding,
+    days: Box<[DirectGenericColdDayInput]>,
+}
+
+/// Opaque proof that a private day came from one complete cold qualification.
+#[derive(Debug, Clone)]
+pub(crate) struct DirectGenericColdRunSeal(std::sync::Arc<()>);
+
+impl DirectGenericColdRunSeal {
+    pub(crate) fn same_qualification(&self, other: &Self) -> bool {
+        std::sync::Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl PartialEq for DirectGenericColdRunSeal {
+    fn eq(&self, other: &Self) -> bool {
+        self.same_qualification(other)
+    }
+}
+
+impl DirectGenericColdRunInput {
+    #[allow(
+        clippy::too_many_lines,
+        reason = "The cold-run admission is one ordered fail-closed wire-custody transaction."
+    )]
+    pub fn try_new(
+        support: &ColdSnowRawSupportV1,
+        cold_days: &[ColdSnowDayV1],
+        envelopes: &[SuppliedNativeDayEnvelope],
+    ) -> Result<Self, DirectRuntimeError> {
+        let invalid = || DirectRuntimeError::DirectDomainViolation {
+            field: "supplied_native_v2.cold_run",
+        };
+        if cold_days.is_empty()
+            || cold_days.len() != envelopes.len()
+            || !identifier(&support.support_id)
+            || support.material.density_kg_m3.to_bits() != 100.0_f64.to_bits()
+            || support.material.grain_radius_um.to_bits() != 100.0_f64.to_bits()
+            || support.raw_basis.basis_id != "OPENWEPP_COLD_RAW_BASIS_V1"
+            || support.raw_basis.sha256
+                != "183f15509eda4952613d377a93127a96303adf705a2f19119168a27374cf82d7"
+            || support.raw_basis.length_bytes != 9_227_603
+            || support.site.timezone != "UTC"
+            || !support.site.latitude_deg.is_finite()
+            || !support.site.longitude_deg.is_finite()
+            || !support.site.elevation_m.is_finite()
+            || !(-90.0..=90.0).contains(&support.site.latitude_deg)
+            || !(0.0..360.0).contains(&support.site.longitude_deg)
+            || !support.cover.sigma_topo_m.is_finite()
+            || support.cover.sigma_topo_m.to_bits() != 25.0_f64.to_bits()
+            || !identifier(&support.site.area_id)
+            || !identifier(&support.site.provider_id)
+            || !identifier(&support.site.timezone)
+            || !identifier(&support.raw_basis.basis_id)
+            || !identifier(&support.raw_basis.sha256)
+            || !provenance(&support.cover.provenance)
+        {
+            return Err(invalid());
+        }
+        let binding = envelopes.first().ok_or_else(invalid)?.binding.clone();
+        if binding.calendar != "proleptic_gregorian_utc"
+            || support.site.provider_id != binding.provider_id
+            || support.site.area_id != binding.area_id
+        {
+            return Err(invalid());
+        }
+        let request_ids = envelopes
+            .iter()
+            .flat_map(|day| day.requests().iter().map(|request| request.interval_id))
+            .collect::<std::collections::BTreeSet<_>>();
+        if request_ids.len() != cold_days.len() * 24 {
+            return Err(invalid());
+        }
+        let mut auxiliary_ids = std::collections::BTreeSet::new();
+        let mut receipt_ids = std::collections::BTreeSet::new();
+        let mut days = Vec::with_capacity(cold_days.len());
+        let seal = DirectGenericColdRunSeal(std::sync::Arc::new(()));
+        for (index, (cold, envelope)) in cold_days.iter().zip(envelopes).enumerate() {
+            envelope.validate_shape().map_err(|_| invalid())?;
+            let index = u64::try_from(index).map_err(|_| invalid())?;
+            if envelope.binding != binding
+                || envelope.identity.day_ordinal != index
+                || envelope.identity.start_epoch_s
+                    != index.checked_mul(86_400).ok_or_else(invalid)?
+                || cold.control != "ASSUMED_FOR_EXECUTION"
+                || cold.support_id != support.support_id
+                || cold.clocks.len() != 48
+            {
+                return Err(invalid());
+            }
+            let (utc_year, utc_day_of_year) =
+                cold_utc_date(&envelope.identity.utc_date).ok_or_else(invalid)?;
+            let mut clocks = Vec::with_capacity(48);
+            for (slot, clock) in cold.clocks.iter().enumerate() {
+                let slot = u64::try_from(slot).map_err(|_| invalid())?;
+                let ordinal = index
+                    .checked_mul(48)
+                    .and_then(|base| base.checked_add(slot))
+                    .ok_or_else(invalid)?;
+                let start = envelope
+                    .identity
+                    .start_epoch_s
+                    .checked_add(slot.checked_mul(1800).ok_or_else(invalid)?)
+                    .ok_or_else(invalid)?;
+                if clock.clock_ordinal != ordinal
+                    || clock.start_epoch_s != start
+                    || Some(clock.end_epoch_s) != start.checked_add(1800)
+                    || clock.thermal_interval_id == 0
+                    || clock.cover_proposal_id == 0
+                    || request_ids.contains(&clock.thermal_interval_id)
+                    || request_ids.contains(&clock.cover_proposal_id)
+                    || !auxiliary_ids.insert(clock.thermal_interval_id)
+                    || !auxiliary_ids.insert(clock.cover_proposal_id)
+                {
+                    return Err(invalid());
+                }
+                let identity = SnowCoverClockIdentity {
+                    tile: 0,
+                    provider: 0,
+                    ordinal,
+                    exact_start_seconds: start,
+                    exact_end_seconds: clock.end_epoch_s,
+                };
+                let event_id = ordinal.checked_add(1).ok_or_else(invalid)?;
+                let endpoint = match &clock.right_endpoint_dry_snow {
+                    None => NativeGroundGenericColdEndpointSeal::Null,
+                    Some(receipt) => {
+                        validate_cold_receipt(
+                            receipt,
+                            &binding,
+                            &envelope.identity,
+                            clock,
+                            event_id,
+                            &mut receipt_ids,
+                        )
+                        .map_err(|()| invalid())?;
+                        let source = SnowReceiptIdentity {
+                            clock: identity.clone(),
+                            receipt_id: receipt.receipt_id.clone(),
+                        };
+                        match admit_dry_snow_receipt(receipt).map_err(|_| invalid())? {
+                            Some(receipt) => NativeGroundGenericColdEndpointSeal::Positive(
+                                NativeGroundGenericColdEndpoint {
+                                    event_id,
+                                    source,
+                                    receipt,
+                                },
+                            ),
+                            None => NativeGroundGenericColdEndpointSeal::Zero { event_id, source },
+                        }
+                    }
+                };
+                clocks.push(NativeGroundGenericColdClockIdentity {
+                    thermal_interval_id: clock.thermal_interval_id,
+                    cover_proposal_id: clock.cover_proposal_id,
+                    clock: identity,
+                    endpoint,
+                });
+            }
+            let first = clocks.first().ok_or_else(invalid)?.clock.clone();
+            let cover = SnowCoverState::new(
+                SnowFraction::new(0.0).map_err(|_| invalid())?,
+                SnowMassKgM2::new(0.0).map_err(|_| invalid())?,
+                SnowMassKgM2::new(0.0).map_err(|_| invalid())?,
+                SnowCoverSiteIdentity {
+                    tile: 0,
+                    provider: 0,
+                    sigma_topo_m: support.cover.sigma_topo_m,
+                },
+                first,
+                SnowCoverSourceRegime::SelectedNonlakeNonurban,
+            )
+            .map_err(|_| invalid())?;
+            let publication = DirectGenericColdPublicationCustody {
+                run_id: binding.run_id,
+                day_ordinal: envelope.identity.day_ordinal,
+                raw_basis_sha256: support.raw_basis.sha256.clone(),
+                latitude_deg: support.site.latitude_deg,
+                longitude_deg: support.site.longitude_deg,
+                utc_date: envelope.identity.utc_date.clone(),
+                utc_year,
+                utc_day_of_year,
+                utc_hours: cold
+                    .clocks
+                    .iter()
+                    .map(|clock| {
+                        u8::try_from((clock.start_epoch_s % 86_400) / 3600).map_err(|_| invalid())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?
+                    .into_boxed_slice(),
+                endpoint_receipts_json: cold
+                    .clocks
+                    .iter()
+                    .map(|clock| {
+                        clock
+                            .right_endpoint_dry_snow
+                            .as_ref()
+                            .map(serde_json::to_string)
+                            .transpose()
+                            .map_err(|_| invalid())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?
+                    .into_boxed_slice(),
+            };
+            days.push(DirectGenericColdDayInput::new_qualified(
+                cover,
+                clocks.into_boxed_slice(),
+                publication,
+                binding.clone(),
+                envelope.identity.clone(),
+                cold_days.len(),
+                seal.clone(),
+            ));
+        }
+        Ok(Self {
+            binding,
+            days: days.into_boxed_slice(),
+        })
+    }
+    #[must_use]
+    pub fn days(&self) -> &[DirectGenericColdDayInput] {
+        &self.days
+    }
+    #[must_use]
+    pub fn binding(&self) -> &Binding {
+        &self.binding
+    }
+}
+
+fn validate_cold_receipt(
+    receipt: &DrySnowReceipt,
+    binding: &Binding,
+    day: &SuppliedNativeEnvelopeDayIdentity,
+    clock: &ColdSnowClock,
+    event_id: u64,
+    receipt_ids: &mut std::collections::BTreeSet<String>,
+) -> Result<(), ()> {
+    if receipt.receipt_id.is_empty()
+        || !receipt_ids.insert(receipt.receipt_id.clone())
+        || clock.clock_ordinal.checked_add(1) != Some(event_id)
+        || receipt.run_id != binding.run_id
+        || receipt.source_id != binding.source_id
+        || receipt.provider_id != binding.provider_id
+        || receipt.tile_id != binding.tile_id
+        || receipt.area_id != binding.area_id
+        || receipt.utc_date != day.utc_date
+        || receipt.day_ordinal != day.day_ordinal
+        || receipt.clock_ordinal != clock.clock_ordinal
+        || receipt.start_epoch_s != clock.start_epoch_s
+        || receipt.end_epoch_s != clock.end_epoch_s
+        || receipt.phase != "dry_snow_v1"
+        || receipt.producer_profile != "EXTERNAL_HP_CALORIC_V1"
+        || receipt.caloric_model_id != "EXTERNAL_DRY_SNOW_V1"
+        || receipt.receiver_lineage.is_empty()
+        || receipt.provenance.source_identity != receipt.receipt_id
+        || receipt.provenance.units != "Pa"
+    {
+        return Err(());
+    }
+    Ok(())
+}
+
+fn cold_utc_date(value: &str) -> Option<(i32, u16)> {
+    let mut part = value.split('-');
+    let year = part.next()?.parse().ok()?;
+    let month: u8 = part.next()?.parse().ok()?;
+    let day: u8 = part.next()?.parse().ok()?;
+    if part.next().is_some() {
+        return None;
+    }
+    let month = time::Month::try_from(month).ok()?;
+    let date = time::Date::from_calendar_date(year, month, day).ok()?;
+    Some((year, date.ordinal()))
+}
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

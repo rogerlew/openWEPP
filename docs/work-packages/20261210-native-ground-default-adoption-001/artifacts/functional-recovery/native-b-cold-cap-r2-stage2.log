@@ -1,0 +1,14 @@
+Ran: tools/dev/develop rustfmt --edition 2024 crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+PASS
+
+Ran: tools/dev/develop bash -eu -c 'tools/dev/heavy cargo nextest run -p openwepp-hillslope-orchestrator contract_generic_cold_ordinary_cap_and_cfl_precedence generic_cold_test_cap_is_scoped_to_generic_and_restores generic_cold_test_cap_nests_unwinds_and_is_thread_local generic_cold_test_cap_captures_actual_accepted_and_rejected_support --status-level fail'
+Finished test profile in 4.51s. Nextest e0c62354-ee4c-4eb2-9fb5-7faffc272d13: 4 passed, 845 skipped.
+
+Ran: tools/dev/develop bash -eu -c 'tools/dev/heavy cargo clippy -p openwepp-hillslope-orchestrator --tests -- -D warnings'
+Finished dev profile in 6.45s; PASS.
+
+Ran: tools/dev/develop bash -eu -c 'tools/dev/heavy cargo build --release -p openwepp-runner --bin openwepp-cli-hill'
+Finished release profile in 1m00s; PASS.
+Binary: /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/release/openwepp-cli-hill
+SHA256 f267b888250103edad2777d493c7d1284332b84c6e0d45e9bbd4161787230cab; size 23777368; mtime 2026-12-17 01:25:07.060420295 -0800.
+No ordinary full trajectory, oracle, or archived three-arm diagnostic was run.

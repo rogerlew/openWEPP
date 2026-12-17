@@ -15,9 +15,13 @@ pub(crate) mod hourly_transport;
 mod melt;
 mod resolved;
 pub use resolved::{
-    ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics, ColdThermalPrepared,
-    NativeGroundCollapseReport, NativeGroundMayClock, NativeGroundNightReport,
-    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_thermal_optics,
+    ColdRadiationGeometry, ColdRawBasis, ColdRawOpticsError, ColdThermalForcing, ColdThermalOptics,
+    ColdThermalPrepared, GenericColdClock, NativeGroundCollapseReport,
+    NativeGroundGenericColdClock, NativeGroundGenericColdClockIdentity,
+    NativeGroundGenericColdEndpoint, NativeGroundGenericColdEndpointSeal, NativeGroundMayClock,
+    NativeGroundNightReport, NativeGroundRadiationCustody, NativeGroundRadiationInput,
+    NativeGroundRemapReport, NativeGroundResolvedReport, prepare_cold_radiation_geometry,
+    prepare_cold_thermal_optics,
 };
 
 #[cfg(test)]
@@ -27,7 +31,8 @@ use std::{collections::BTreeSet, fmt, sync::Arc};
 use crate::snow_cover::{
     SnowCoverCandidate, SnowCoverClockIdentity, SnowCoverMaterialObservation, SnowCoverProposal,
     SnowCoverStartObservation, SnowCoverState, SnowHistoryKind, SnowHistoryReceipt, SnowMassKgM2,
-    SnowReceiptIdentity, SnowRepresentation, begin_cover_clock, complete_cover_clock,
+    SnowReceiptIdentity, SnowRepresentation, SnowfallTiming, begin_cover_clock,
+    begin_cover_clock_with_timing, complete_cover_clock, complete_cover_clock_with_timing,
 };
 use crate::winter_column::DirectSnowLayerState;
 use openwepp_meteorology::precipitation_caloric::{
@@ -630,6 +635,7 @@ enum OccupiedSnowStage {
     MayNight,
     MaySix,
     MayDark,
+    GenericCold,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -703,13 +709,55 @@ fn dry_snow_arrival_store(
     clock: &SnowCoverClockIdentity,
     fraction: f64,
 ) -> Result<NativeGroundDrySnow, NativeGroundError> {
-    let mass_value = receipt.mass().as_kg_m2();
-    let enthalpy_value = receipt.enthalpy().as_j_m2();
-    let ice_capacity = 2100.0 * mass_value;
     let expected_support = format!(
         "tile:{}:provider:{}:clock:{}:end:{}:event:{}:kg_m2_tile",
         clock.tile, clock.provider, clock.ordinal, clock.exact_end_seconds, event_id
     );
+    dry_snow_arrival_store_with_support(
+        event_id,
+        source,
+        receipt,
+        density_kg_m3,
+        clock,
+        fraction,
+        Some(&expected_support),
+    )
+}
+
+/// Ordinary V2 accepts the admitted NP18 support verbatim.  Its caller has
+/// already sealed the run-local clock identity; this helper deliberately does
+/// not reinterpret that external provenance as the legacy diagnostic grammar.
+pub(crate) fn generic_dry_snow_arrival_store(
+    event_id: u64,
+    source: &SnowReceiptIdentity,
+    receipt: &PrecipitationCaloricReceipt,
+    density_kg_m3: f64,
+    clock: &SnowCoverClockIdentity,
+    fraction: f64,
+) -> Result<NativeGroundDrySnow, NativeGroundError> {
+    dry_snow_arrival_store_with_support(
+        event_id,
+        source,
+        receipt,
+        density_kg_m3,
+        clock,
+        fraction,
+        None,
+    )
+}
+
+fn dry_snow_arrival_store_with_support(
+    event_id: u64,
+    source: &SnowReceiptIdentity,
+    receipt: &PrecipitationCaloricReceipt,
+    density_kg_m3: f64,
+    clock: &SnowCoverClockIdentity,
+    fraction: f64,
+    expected_support: Option<&str>,
+) -> Result<NativeGroundDrySnow, NativeGroundError> {
+    let mass_value = receipt.mass().as_kg_m2();
+    let enthalpy_value = receipt.enthalpy().as_j_m2();
+    let ice_capacity = 2100.0 * mass_value;
     if event_id == 0
         || source.clock != *clock
         || source.receipt_id.trim().is_empty()
@@ -717,7 +765,13 @@ fn dry_snow_arrival_store(
         || receipt.caloric_model_id() != PrecipitationCaloricModelId::ExternalDrySnowV1
         || receipt.producer_profile() != PrecipitationCaloricProducerProfile::ExternalHpCaloricV1
         || receipt.vapor_pressure_provenance().source_identity() != source.receipt_id
-        || receipt.vapor_pressure_provenance().support() != expected_support
+        || receipt
+            .vapor_pressure_provenance()
+            .support()
+            .trim()
+            .is_empty()
+        || expected_support
+            .is_some_and(|support| receipt.vapor_pressure_provenance().support() != support)
         || !valid(mass_value)
         || mass_value <= 1e-9
         || !valid(enthalpy_value)
@@ -814,6 +868,13 @@ pub struct NativeGroundConsumer {
     last: Option<NativeGroundIdentity>,
     last_end_time_s: Option<f64>,
     consumed_interval_ids: BTreeSet<u64>,
+    /// Ordinary V2 endpoint receipt/event pairs are a separate namespace from
+    /// interval IDs and remain replay-protected while the live owner exists.
+    generic_cold_endpoint_ids: BTreeSet<String>,
+    /// Typed ordinary-V2 cover/history custody.  It is installed only from
+    /// the validated supplied packet and is retained even while material is
+    /// absent, so a bare endpoint arrival has no unowned cover cursor.
+    generic_cold_cover: Option<SnowCoverState>,
     occupied_snow_event: Option<Box<NativeGroundOccupiedSnowEvent>>,
 }
 
@@ -1725,6 +1786,8 @@ impl NativeGroundConsumer {
             last: None,
             last_end_time_s: None,
             consumed_interval_ids: BTreeSet::new(),
+            generic_cold_endpoint_ids: BTreeSet::new(),
+            generic_cold_cover: None,
             occupied_snow_event: None,
         })
     }
@@ -1759,6 +1822,11 @@ impl NativeGroundConsumer {
     /// Serializes the complete versioned persistent owner state.
     pub fn serialize_checkpoint(&self) -> Result<Vec<u8>, NativeGroundError> {
         self.reject_occupied_snow_clock()?;
+        if self.generic_cold_cover.is_some() {
+            return Err(NativeGroundError::Unsupported(
+                "generic cold cover checkpoint",
+            ));
+        }
         self.state.validate(&self.parameters)?;
         let dto = NativeGroundCheckpointDto {
             version: NATIVE_GROUND_CHECKPOINT_VERSION,
@@ -1887,6 +1955,8 @@ impl NativeGroundConsumer {
             last,
             last_end_time_s: dto.last_end_time_s,
             consumed_interval_ids,
+            generic_cold_endpoint_ids: BTreeSet::new(),
+            generic_cold_cover: None,
             occupied_snow_event: None,
         })
     }
@@ -1910,14 +1980,17 @@ impl NativeGroundConsumer {
 
     /// Direct may accept a completed day only when this consumer retains all
     /// prior lineage (including non-hourly material event IDs) and adds exactly
-    /// the supplied native hourly request IDs.
+    /// the supplied native hourly request IDs plus its sealed V2 auxiliary
+    /// IDs (which are empty for V1).
     pub(crate) fn has_exact_direct_successor_lineage(
         &self,
         prior: Option<&Self>,
         requests: &[NativeGroundRunRequest],
+        auxiliary_interval_ids: &[u64],
     ) -> bool {
         let prior_len = prior.map_or(0, |consumer| consumer.consumed_interval_ids.len());
-        if self.consumed_interval_ids.len() != prior_len + requests.len()
+        if self.consumed_interval_ids.len()
+            != prior_len + requests.len() + auxiliary_interval_ids.len()
             || prior.is_some_and(|consumer| {
                 !consumer
                     .consumed_interval_ids
@@ -1933,6 +2006,10 @@ impl NativeGroundConsumer {
             !prior.is_some_and(|consumer| consumer.consumed_interval_ids.contains(&id))
                 && added.insert(id)
                 && self.consumed_interval_ids.contains(&id)
+        }) && auxiliary_interval_ids.iter().all(|id| {
+            !prior.is_some_and(|consumer| consumer.consumed_interval_ids.contains(id))
+                && added.insert(*id)
+                && self.consumed_interval_ids.contains(id)
         })
     }
 
@@ -4734,7 +4811,7 @@ pub(crate) fn closure(
 }
 
 #[allow(clippy::too_many_lines)] // Conservation reconstruction is intentionally one auditable sequence.
-fn thermal_closure(
+pub(crate) fn thermal_closure(
     pre: &NativeGroundState,
     post: &NativeGroundState,
     p: &NativeGroundParameters,
