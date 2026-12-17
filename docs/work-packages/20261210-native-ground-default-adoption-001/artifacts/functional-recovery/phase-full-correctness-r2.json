@@ -1,0 +1,18 @@
+{
+  "status": "FAIL",
+  "source_base": "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+  "source_patch_sha256": "8e2ee17de1262e5473212fa107131617e5cd89b82c700a79bfda052cda98e1cf",
+  "started_utc": "2026-12-17T17:02:57.179122+00:00",
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --locked --workspace --profile full --status-level fail"
+  ],
+  "scope": "Full correctness after test-only restoration; unaccepted phase source; no qualification claim",
+  "exit_code": 100,
+  "wall_seconds": 848.1786667079723,
+  "ended_utc": "2026-12-17T17:17:05.357889+00:00",
+  "log_sha256": "1b71641bb2bc1924ffd60afc4a94c5c4e72261f7511b9f23e6aeb34d6d2e0310"
+}

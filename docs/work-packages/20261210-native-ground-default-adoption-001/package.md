@@ -2,16 +2,15 @@
 
 ## Functional model ExecPlan
 
-**Current execution (17:04Z):** First frozen phase regression:2976PASS/1FAIL/40skip;
-the accidental test solar/forcing mismatch is restored and its focused test
-passes. Full rerun is active on reconstructed eleven-file patch8e2ee17d
-againstc1d11f02 (`phase-source-freeze-r4`), session97934; production is unchanged
-from the tested release cut52a4add5. Strict Clippy FAIL27; no waiver. Fresh release
-binary57671b06 completes unchanged dark/daylight controls with byte-identical
-outputs (6.105s/9.402s). Fmt/doctests/auth11 and static authority checks PASS.
-V3 publication remains fail-closed. Independent reference local fixes are accepted,
-and dependency admission is now independently verified. Mixed-day audit and
-physical trajectory remain HOLD. No fullB, default or deployment qualification; no new functional milestone.
+**Disposition: budget-limited HOLD.** Final frozen full correctness PASS:
+**2977 passed /40 skipped**, independently verified by original QA. Current
+unaccepted Rust is exact basec1d11f02 plus patch8e2ee17d; HEAD/index stayed fixed
+during the passing run. Dark/daylight controls are byte-identical to accepted
+outputs. Strict Clippy retains27 failures; cargo-deny retains10 earlier failures.
+V3 publication, complete NG40/reference acceptance and A/security/C–F/default
+remain open. Legacy stays default. Implementation is paused; completed source
+recovery/evidence is committed and published, with final collection records
+prepared for the authorized final commit/push. No new allowance is inferred.
 
 **Last accepted functional milestone (2026-12-17T12:41:15Z):** Both original independent reviewers
 accept the ordinary prescribed cold full-day **positive-shortwave** milestone.
@@ -46,10 +45,10 @@ Completed source/evidence committed and pushed as
 NP20 input authority and full-May attempt records pushed as4f0f5b36c; remote
 main equality verified. Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
-Effort active23.6300h, remaining0.3700h at17:12:22Z; outage
+Effort active23.9806h, remaining0.0194h at17:33:25Z; outage
 credit17.6467h stays excluded, concurrent work charged once. Only the functional
 milestone clock resets at this acceptance; the24h allowance does not reset.
-Four-hour no-milestone assessment completed16:43:53Z (due16:41:15Z); next hourly reassessment~17:25Z.
+Four-hour no-milestone assessment completed16:43:53Z (due16:41:15Z); next hourly reassessment completed17:25Z.
 Hard24h assessment remains17:34:35Z. FullB+C–E/security within remaining allowance
 is not credibly forecast; F has no automatic allocation.
 
@@ -432,28 +431,38 @@ next acceptance test with each decision.
 | 2026-12-17T09:22:46Z | 15.8031 | 15.8031 | Outage credit unchanged; concurrent work charged once | Root hourly reassessment; sole cap implementer; both stage1 reviews PASS | Shared test/production seam verified, expected RED and4 preservation controls, A0/BEI/units PASS. Canonical cap authority adopted; actual value correction underway. 8.1969h remain; no qualified milestone reset. |
 | 2026-12-17T09:35:09Z | 16.0094 | 16.0094 | Outage credit unchanged; concurrent work charged once | Mandatory four-hour reassessment; root and adviser | Corrected original release day completes8.514s; retained reference comparisonsPASS, unchanged oracleFAIL2history predicates. SciPy unseeded barycentric-weight permutation confirmed; focused proof/review next. Full correctness running. 7.9906h remain; no qualified milestone reset. |
 
-| 2026-12-17T10:09:49Z | 16.5872 | 16.5872 | Outage credit unchanged; overlap charged once | Root; reference writer rk4_report_repair; original primary/QA; daylight adviser | Both reviewers accept ordinary prescribed cold full-day milestone: current fulloracle and independentcarriedpair PASS, full2936/40skip. Production b0abed64e pushed; reference commit next. 7.4128h remain. Reset functional milestone clock only; ordinary daylight next. |
+| 2026-12-17T10:09:49Z | 16.5872 | 0.0000 | Outage credit unchanged; overlap charged once | Root; reference writer rk4_report_repair; original primary/QA; daylight adviser | Both reviewers accept ordinary prescribed cold full-day milestone: current fulloracle and independentcarriedpair PASS, full2936/40skip. Production b0abed64e pushed; reference commit next. 7.4128h remain. Reset functional milestone clock only; ordinary daylight next. |
 
-| 2026-12-17T10:23:46Z | 16.8199 | 16.8199 | Outage credit unchanged; concurrent work counted once | Root hourly reassessment; sole daylight implementer; same primary/QA | Cold milestone accepted/pushed dbdfb0df7. Daylight stage authority/test/input in review; first CLI rejected invalid hour placement, corrected unrun input36671548 frozen. 7.1801h remain; no new milestone. Continue bounded solar implementation after review; phases/fullB/C–F/security/default remain open. |
-| 2026-12-17T11:19:44Z | 17.7527 | 17.7527 | Outage credit unchanged; concurrent work charged once; no additional pure wait exclusion | Root reassessment, fixed256/slab writers, independent reference author and original reviewers; max two active children | Isolated arithmetic dual-review PASS; solar540/80 r4Rust comparisons PASS provisionally, corrected reference r5 awaiting same-review verification and production guards. No new functional milestone; 6.2473h remain. Continue optical join and qualification; full B/C–F/security/default remain HOLD. |
-| 2026-12-17T12:17:42Z | 18.7188 | 18.7188 | Outage credit unchanged; concurrent regression/review counted once; no additional pure waits excluded | Root integration/source custody; sole Rust and reference writers; original correctness/QA reviewers | Frozen daylight Rust and corrected reference dual-review pre-execution PASS; strictworkspace Clippy/focused16/A0/unit/anti-evasion PASS. Full2962-test regression RUNNING; no new full-day milestone. 5.2812h remain. Continue serial final checks/release build and unchanged dark/daylight workflows. Full B/C–F/security/default HOLD; no automatic F allocation. |
-| 2026-12-17T12:41:15Z | 19.1112 | 19.1112 | Outage credit unchanged; concurrent work charged once; no new pure wait exclusion | Root, original source/reference authors, independent primary/QA, fresh May input preparer | Prescribed ordinary daylight full-day milestone accepted by both original reviewers; oracle and carried pair PASS. Full2962/40skip and quality/authority PASS; security10FAIL retained. 4.8888h remain; milestone clock only resets. Commit/push completed increment, then full-May input authority/phase handoff. Full B/C–F/default HOLD. |
+| 2026-12-17T10:23:46Z | 16.8199 | 0.2325 | Outage credit unchanged; concurrent work counted once | Root hourly reassessment; sole daylight implementer; same primary/QA | Cold milestone accepted/pushed dbdfb0df7. Daylight stage authority/test/input in review; first CLI rejected invalid hour placement, corrected unrun input36671548 frozen. 7.1801h remain; no new milestone. Continue bounded solar implementation after review; phases/fullB/C–F/security/default remain open. |
+| 2026-12-17T11:19:44Z | 17.7527 | 1.1653 | Outage credit unchanged; concurrent work charged once; no additional pure wait exclusion | Root reassessment, fixed256/slab writers, independent reference author and original reviewers; max two active children | Isolated arithmetic dual-review PASS; solar540/80 r4Rust comparisons PASS provisionally, corrected reference r5 awaiting same-review verification and production guards. No new functional milestone; 6.2473h remain. Continue optical join and qualification; full B/C–F/security/default remain HOLD. |
+| 2026-12-17T12:17:42Z | 18.7188 | 2.1314 | Outage credit unchanged; concurrent regression/review counted once; no additional pure waits excluded | Root integration/source custody; sole Rust and reference writers; original correctness/QA reviewers | Frozen daylight Rust and corrected reference dual-review pre-execution PASS; strictworkspace Clippy/focused16/A0/unit/anti-evasion PASS. Full2962-test regression RUNNING; no new full-day milestone. 5.2812h remain. Continue serial final checks/release build and unchanged dark/daylight workflows. Full B/C–F/security/default HOLD; no automatic F allocation. |
+| 2026-12-17T12:41:15Z | 19.1112 | 0.0000 | Outage credit unchanged; concurrent work charged once; no new pure wait exclusion | Root, original source/reference authors, independent primary/QA, fresh May input preparer | Prescribed ordinary daylight full-day milestone accepted by both original reviewers; oracle and carried pair PASS. Full2962/40skip and quality/authority PASS; security10FAIL retained. 4.8888h remain; milestone clock only resets. Commit/push completed increment, then full-May input authority/phase handoff. Full B/C–F/default HOLD. |
 
-| 2026-12-17T13:11:00Z | 19.6071 | 0.4960 | Outage credit17.6467h unchanged; no new exclusion | Root, one diagnostic implementer and original independent primary; concurrent wall once | Reviewed NP20 full-May input authority and two authentic attempt records pushed4f0f5b36c. Admission now passes; first native thermal optical rejection/no output retained. One independently reviewed error-only diagnostic underway; source restoration mandatory. 4.3929h remain; last functional milestone12:41:15Z unchanged. |
+| 2026-12-17T13:11:00Z | 19.6071 | 0.4958 | Outage credit17.6467h unchanged; no new exclusion | Root, one diagnostic implementer and original independent primary; concurrent wall once | Reviewed NP20 full-May input authority and two authentic attempt records pushed4f0f5b36c. Admission now passes; first native thermal optical rejection/no output retained. One independently reviewed error-only diagnostic underway; source restoration mandatory. 4.3929h remain; last functional milestone12:41:15Z unchanged. |
 
-| 2026-12-17T13:39:30Z | 20.0822 | 0.9711 | Outage17.6467h unchanged; no new exclusion | Root, serialized original reviewers/authority author, replacement independent Python author; concurrent wall once | Hourly reassessment: full-May input/probe records pushed4f0f5b36c/10a760b20. Actual trial crosses cold-temperature bound; no phase event qualified. Authority physics accepted, final missing signed wire operands under correction. Reference protocol accepted; initial adapter rejected/preserved, replacement underway. Continue bounded phase increment; 3.9178h remain; fullB/C–F/default forecast not credible. Hardstop17:34:35Z unchanged. |
+| 2026-12-17T13:39:30Z | 20.0822 | 0.9708 | Outage17.6467h unchanged; no new exclusion | Root, serialized original reviewers/authority author, replacement independent Python author; concurrent wall once | Hourly reassessment: full-May input/probe records pushed4f0f5b36c/10a760b20. Actual trial crosses cold-temperature bound; no phase event qualified. Authority physics accepted, final missing signed wire operands under correction. Reference protocol accepted; initial adapter rejected/preserved, replacement underway. Continue bounded phase increment; 3.9178h remain; fullB/C–F/default forecast not credible. Hardstop17:34:35Z unchanged. |
 
-| 2026-12-17T14:39:35Z | 21.0834 | 1.0012 | Outage17.6467h unchanged; no new exclusion | Root, phase_vertical_finish Rust writer and phase_reference_finish independent Python writer; concurrent wall once | Hourly reassessment: adopted NG40 and reviewed endpoint adapter pushed f5c6f8f6e8/ca962c53. Used phase carrier/owner and focused H0/endpoint tests pass; manufactured later clock validly exits covered-mass support at3.999659824kg/m2. V3 output remains fail-closed while provenance/complete grammar are implemented. Physical reference carry/comparator/schema gaps remain; no authentic phase trajectory or new milestone. 2.9166h remain; hardstop17:34:35Z unchanged. |
+| 2026-12-17T14:39:35Z | 21.0834 | 1.9722 | Outage17.6467h unchanged; no new exclusion | Root, phase_vertical_finish Rust writer and phase_reference_finish independent Python writer; concurrent wall once | Hourly reassessment: adopted NG40 and reviewed endpoint adapter pushed f5c6f8f6e8/ca962c53. Used phase carrier/owner and focused H0/endpoint tests pass; manufactured later clock validly exits covered-mass support at3.999659824kg/m2. V3 output remains fail-closed while provenance/complete grammar are implemented. Physical reference carry/comparator/schema gaps remain; no authentic phase trajectory or new milestone. 2.9166h remain; hardstop17:34:35Z unchanged. |
 
-| 2026-12-17T15:24:36Z | 21.8337 | 0.7503 | Outage17.6467h unchanged; no new exclusion | Root, phase_publication_complete Rust writer and wet_endpoint_finish independent-reference writer; prior writers revoked; concurrent wall once | Early reassessment after withdrawing the15:25 integrated-source forecast and repeated incomplete correction cycles. Actual40 wet endpoint component PASS (reviewpending), nonzero-runID/actual-litter closure tests PASS; no new ordinary phase job or milestone. V3 schema/whole-state checks, wet-cold receiver carry, full reference map and original dual reviews/full correctness remain. 2.1663h remain; target bounded phase component/source preservation within allowance, fullB/C–F/default still not credible. Hardstop17:34:35Z unchanged. |
+| 2026-12-17T15:24:36Z | 21.8337 | 2.7225 | Outage17.6467h unchanged; no new exclusion | Root, phase_publication_complete Rust writer and wet_endpoint_finish independent-reference writer; prior writers revoked; concurrent wall once | Early reassessment after withdrawing the15:25 integrated-source forecast and repeated incomplete correction cycles. Actual40 wet endpoint component PASS (reviewpending), nonzero-runID/actual-litter closure tests PASS; no new ordinary phase job or milestone. V3 schema/whole-state checks, wet-cold receiver carry, full reference map and original dual reviews/full correctness remain. 2.1663h remain; target bounded phase component/source preservation within allowance, fullB/C–F/default still not credible. Hardstop17:34:35Z unchanged. |
 
-| 2026-12-17T16:02:54Z | 22.4719 | 0.6382 | Outage17.6467h unchanged; no new exclusion | Root, sole Rust writer phase_publication_complete, Python writer wet_endpoint_finish, original primary serialized; concurrent wall once | Actual wet-cold daylight solver/receiver component PASS; recursive duplicate parser15PASS. Original physical-reference R2 HOLD, first conservation fixes underway. Frozen unaccepted11-file source reconstructs fromca962 pluspatch5d496be0; preserving/publishing evidence only. No ordinary phase day/newmilestone.1.5281h remain; fullB/C–F/default notcredible; hardstop17:34:35Z. |
+| 2026-12-17T16:02:54Z | 22.4719 | 3.3608 | Outage17.6467h unchanged; no new exclusion | Root, sole Rust writer phase_publication_complete, Python writer wet_endpoint_finish, original primary serialized; concurrent wall once | Actual wet-cold daylight solver/receiver component PASS; recursive duplicate parser15PASS. Original physical-reference R2 HOLD, first conservation fixes underway. Frozen unaccepted11-file source reconstructs fromca962 pluspatch5d496be0; preserving/publishing evidence only. No ordinary phase day/newmilestone.1.5281h remain; fullB/C–F/default notcredible; hardstop17:34:35Z. |
 
-| 2026-12-17T16:24:37Z | 22.8339 | 0.3620 | Outage17.6467h unchanged; no new exclusion | Root hourly reassessment; sole Rust publication writer, Python carry author completed, original primary kernel review active; concurrent wall once | Mixed clock schema/continuity and wet referencecarry components PASS; primaryR3 closes two conservation findings, sourcekernelreview nowactive. V3 guard remains; shared coldcustody routing/inheritedbody, completeaudit/dependencycustody/fullcorrectness/dualreview/ordinaryphaseexecution remain.1.1661h remain, no milestone since12:41:15Z. Continue bounded fixes; readiness decision by16:45Z to reserve required validation or safe HOLD preservation. FullB/C–F/default notcredible, no renewed allowance. Hardstop17:34:35Z. |
+| 2026-12-17T16:24:37Z | 22.8339 | 3.7228 | Outage17.6467h unchanged; no new exclusion | Root hourly reassessment; sole Rust publication writer, Python carry author completed, original primary kernel review active; concurrent wall once | Mixed clock schema/continuity and wet referencecarry components PASS; primaryR3 closes two conservation findings, sourcekernelreview nowactive. V3 guard remains; shared coldcustody routing/inheritedbody, completeaudit/dependencycustody/fullcorrectness/dualreview/ordinaryphaseexecution remain.1.1661h remain, no milestone since12:41:15Z. Continue bounded fixes; readiness decision by16:45Z to reserve required validation or safe HOLD preservation. FullB/C–F/default notcredible, no renewed allowance. Hardstop17:34:35Z. |
 
-| 2026-12-17T16:43:53Z | 23.1550 | 0.3211 | Outage17.6467h unchanged; no new exclusion | Root mandatory four-hour assessment; Rustwriterpaused; originalprimary same-review and Python mixed-groundaudit active; concurrent wall once | No new functional milestone. Exactzero/historicalguard fixes and singlecontroller focusedgreen; frozen11-file patch52a4add5 reconstructs fromc1d11f02. Fullcritical nextest RUNNING session54051; sourcefixverification active.0.8450h remain. Phase/defaultqualification notforecast; stopnewRustfeatures, validatefrozenHOLDcut and preserveevidence. Python boundedfold/custody only through~17:00 thenfreeze. Hardstop17:34:35Z. |
-| 2026-12-17T17:02:30Z | 23.4654 | 0.3104 | Outage17.6467h unchanged; no new exclusions | Root final validation; original primary/QA; bounded Rust fixture and Python custody correction; overlap once | Frozen full2976PASS/1fixtureFAIL; Clippy27FAIL. Fresh dark/daylight controls byte-identical; source/binary52a4/57671b06. Only test restoration and bounded custody correction authorized; full rerun then preservation. 0.5346h remain; hardstop17:34:35Z, no phase/default acceptance. |
-| 2026-12-17T17:12:22Z | 23.6300 | 0.1646 | Outage17.6467h unchanged; all validation/review overlap counted once | Root source recovery/push; original primary/QA; bounded Python custody correction complete17:09 | R9 dependency/import/ABI custody fix dual-reviewPASS and independent componentrun14.885s. Mixed-day/trajectory remainHOLD. Rustfullrerun active on8e2ee17d; strictlint27FAIL retained. First recoverycheckpointae5a718dd pushed/remotemainverified. 0.3700h remain; no implementation extension or functional milestone. |
+| 2026-12-17T16:43:53Z | 23.1550 | 4.0439 | Outage17.6467h unchanged; no new exclusion | Root mandatory four-hour assessment; Rustwriterpaused; originalprimary same-review and Python mixed-groundaudit active; concurrent wall once | No new functional milestone. Exactzero/historicalguard fixes and singlecontroller focusedgreen; frozen11-file patch52a4add5 reconstructs fromc1d11f02. Fullcritical nextest RUNNING session54051; sourcefixverification active.0.8450h remain. Phase/defaultqualification notforecast; stopnewRustfeatures, validatefrozenHOLDcut and preserveevidence. Python boundedfold/custody only through~17:00 thenfreeze. Hardstop17:34:35Z. |
+| 2026-12-17T17:02:30Z | 23.4654 | 4.3542 | Outage17.6467h unchanged; no new exclusions | Root final validation; original primary/QA; bounded Rust fixture and Python custody correction; overlap once | Frozen full2976PASS/1fixtureFAIL; Clippy27FAIL. Fresh dark/daylight controls byte-identical; source/binary52a4/57671b06. Only test restoration and bounded custody correction authorized; full rerun then preservation. 0.5346h remain; hardstop17:34:35Z, no phase/default acceptance. |
+| 2026-12-17T17:12:22Z | 23.6300 | 4.5186 | Outage17.6467h unchanged; all validation/review overlap counted once | Root source recovery/push; original primary/QA; bounded Python custody correction complete17:09 | R9 dependency/import/ABI custody fix dual-reviewPASS and independent componentrun14.885s. Mixed-day/trajectory remainHOLD. Rustfullrerun active on8e2ee17d; strictlint27FAIL retained. First recoverycheckpointae5a718dd pushed/remotemainverified. 0.3700h remain; no implementation extension or functional milestone. |
+| 2026-12-17T17:25:52Z | 23.8548 | 4.7436 | Outage17.6467h unchanged; no new exclusions | Root required feasibility reassessment and final validation; reviewers idle until collection | No functional milestone since12:41:15. R2full2976PASS/1inventoryFAIL due root Git HEAD/index mutation; retained without waiver. R3full RUNNING on fixed3541d8a4/index and Rust8e2ee17d. 0.1452h remain; implementation stopped, only result collection/review and safe preservation remain. FullB/C–F/security/default HOLD; no automatic new allocation. |
+| 2026-12-17T17:33:25Z | 23.9806 | 4.8695 | Outage17.6467h credited once; no further deductions | Root final disposition/preservation; original QA final collection; no active source writer | Frozen R3full2977PASS/40skip in885.233s, exactHEAD/index unchanged; originalQA verifies. Source8e2ee17d preserved, no phase/default adoption. 0.0194h remain, insufficient for another qualified increment; implementation paused under24h ceiling, safe final commit/push only. Carry this total and remaining allowance on any continuation; no automatic F allocation. |
+
+Ledger cadence reconciliation, 17:14Z: the third column above is **hours since
+last accepted functional milestone**, not a row delta. Corrected it from the
+actual accepted cold/daylight timestamps10:09:49Z and12:41:15Z; several earlier
+entries had repeated cumulative hours or used row deltas. Cumulative charged
+hours, the single17.6467h outage credit, hard stop and scientific milestones are
+unchanged. No additional time was credited and no milestone clock was reset by
+a test, review, repair or commit.
 
 ### 14:40Z reassessment — finish the physical carry and publication
 
@@ -847,6 +856,113 @@ fix at audit48c846a6 is returned to that same reviewer; independent acceptance
 is pending. Mixed hourly/request/rain, hydraulic-edge and global ground fold/
 scale reconstruction remain open. Remaining Python work is limited through
 17:00Z to executable dependency custody and its controls; no authentic phase run.
+
+### Terminal disposition and continuation boundary, 17:33:25Z
+
+**HOLD overall; full correctness PASS on the final frozen phase cut.**
+[Final full-run evidence](artifacts/functional-recovery/phase-full-correctness-r3.json)
+records exit0,2977PASS/40skip across224 binaries, run2982dc50-147d-4c11-b0bd-976136bda1ce,
+wall885.233s (test summary883.408s). HEAD3541d8a4 and indexc50c5c05 are identical
+before/after; all eleven Rust hashes match `phase-source-freeze-r4`. Original
+[QA collection](artifacts/functional-recovery/native-b-phase-continuation-r1/phase-final-rust-qa-r4.md)
+verifies the actual log, counts, exit and identities. R1/R2 failures remain
+retained and are not relabeled as successful runs.
+
+| Requirement | Terminal evidence/disposition |
+| --- | --- |
+| Full workspace correctness | PASS on frozen8e2ee17d; source/index/HEAD stable |
+| Fmt, doctests, auth11 | PASS on production-equivalent52a4add5; focused restored test/fmt PASS on8e2ee17d |
+| A0, exposure, units, anti-evasion | PASS on52a4add5; later sole Rust delta is restored test setup |
+| Original dark/daylight workflows | PASS, outputs byte-identical on release57671b06/52a4add5; not a new phase trajectory |
+| Strict Clippy | FAIL27 on the phase increment; no waiver and no claim of clean terminal lint |
+| Independent reviews | Specific kernel/reference corrections verified; overall phase/scientific acceptance HOLD |
+| Security/default | Earlier cargo-deny10FAIL retained, not rerun; legacy default unchanged |
+
+Terminal diff reconciliation: eleven unaccepted Rust files implement phase
+plumbing, solver/controller/receiver and guarded V3 publication/parser changes.
+They are **not** committed as accepted production code. Their complete exact
+patch8e2ee17de1262e5473212fa107131617e5cd89b82c700a79bfda052cda98e1cf
+and available basec1d11f02 reconstruct all eleven hashes and are already remote.
+Current worktree already contains that patch; verify it before continuation,
+do not blindly reapply or reset. Reference source081cfcaf/selfcheck0213165b/
+audit3c36fb22 and rejected/reviewed prior cuts are retained. No solver fallback,
+science tolerance, acceptance guard, required test or default switch was waived.
+
+Completed recovery commitsae5a718dd18bb7a26e5da2db09f1f132b7f54683 and
+3541d8a4ff6342019777650e19bef99db835b372 are pushed with remote equality verified.
+The final test/QA/ledger records are the only remaining authorized publication
+step; the final response records its verified commit. No running command or
+source author remains. Unrelated dirty/untracked work is preserved.
+
+The shared ledger is at23.9806h with0.0194h unspent at this assessment;
+the remaining interval cannot fit another qualified increment. Stop new work
+and carry that balance, the single outage credit, and the17:34:35Z hard boundary.
+Final safe publication is within the remaining reserve. This pause does not
+close the package or authorize a new budget. Resume only under an applicable
+spending decision, from open B phase/publication/reference acceptance while
+retaining A/security and C–F exit requirements. Full-May phase execution remains
+unrun; the first actual downstream phase failure is unknown. The17:25 cost
+assessment and retained environment/source/binary obligations remain binding.
+
+### Required hourly cost and feasibility assessment, 17:25:52Z
+
+Consumed active effort23.8548h; remaining0.1452h of the shared24h allowance.
+The one17.6467h outage/restart credit remains excluded. Concurrent execution,
+review, correction and failed validation are charged once; there are no new
+wait deductions. Dollars and individual-agent billing remain UNOBSERVED.
+Last qualified functional milestone is still the prescribed positive-shortwave
+cold full day at12:41:15Z, source5b8a2c20/binaryb595d9a5. No phase day, additional
+ordinary date, fullB or later model milestone has been demonstrated.
+
+Delivered and retained: the accepted cold/daylight controls and independent
+references; adopted NG40/SnowCover3 authority; bounded source and reference
+corrections verified by the original complementary reviewers; a new release
+binary preserving dark/daylight output bytes. The unaccepted phase code has
+exact remotely recoverable base/patch custody. The final full-suite rerun is
+still RUNNING with HEAD3541d8a4 and index frozen; do not call it PASS yet.
+R1 retains its corrected test-fixture failure; R2 retains the root-caused
+HEAD/index inventory failure. Neither failed run is waived or credited back.
+
+Unmet acceptance remains substantial: complete V3 publication/inherited-body
+conservation, the NG40 physical event and rollback matrix, mixed-day independent
+hourly/request/rain/hydraulic/global reconstruction, and an authentic unchanged
+full-May phase trajectory/comparison. Current V3 final guard remains intact.
+Strict Clippy has27 increment findings; the author's bounded estimate for its
+production refactor alone is30–60minutes, exceeding the remaining allowance.
+Cargo-deny retains10 previously observed failures (not rerun for this cut).
+A/security and C–E still need their package exit evidence. F has no automatic
+allocation, and a credible watershed/default date cannot be forecast before
+qualified hillslope completion. Control wall times are observations only, not
+performance or deployment qualification.
+
+Decision: no further implementation under this allowance. Reserve the remaining
+time for the already-running final regression, original QA collection, exact
+terminal-diff reconciliation and safe evidence commit/push. Do not weaken any
+scientific predicate, guard, security requirement or review requirement. At the
+hard17:34:35Z boundary, only safe preservation/collection may continue; do not
+infer a renewed allowance from standing scope, another package or this pause.
+A subsequent implementation decision must carry this ledger and explicitly
+provide applicable spending authority. This is an incomplete budget-limited
+HOLD, not scientific impossibility or qualified default adoption.
+
+### Full-suite orchestration failure and final repository freeze, 17:15Z
+
+R2 has reported a failure in `cqr_quality_evidence_self_test_passes`:
+`source changed during independent inventory verification`. Root committed and
+staged recovery artifacts while that full suite ran. Although all eleven Rust
+hashes stayed fixed, `production_source_manifest` in the existing CQR helper
+also binds Git HEAD and the complete index. This is a root orchestration defect,
+not a reason to waive the failed guard or report full PASS. R2 raw failure is
+retained; its remaining tests are still collecting.
+
+Freeze HEAD3541d8a4ff6342019777650e19bef99db835b372 and its index now. No staging,
+commits, source edits or reference edits until full validation finishes. Package
+cadence reconciliation is already in the worktree and is not staged. Original
+QA checks this diagnosis. After R2 finishes, one complete rerun is authorized
+only within the remaining24h allowance: previous test wall906.020s, no Rust
+recompilation expected. If completion crosses17:34:35Z, stop implementation,
+preserve the running identity and collect safely; no renewed allowance or new
+source work. Do not stop a useful run or turn its partial results into PASS.
 
 ### Final reference custody correction and retention, 17:12Z
 

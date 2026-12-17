@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "source_base": "c1d11f02bcb91983464e073e7bbb8307a224c24c",
+  "source_patch_sha256": "8e2ee17de1262e5473212fa107131617e5cd89b82c700a79bfda052cda98e1cf",
+  "command": [
+    "tools/dev/develop",
+    "bash",
+    "-eu",
+    "-c",
+    "export TMPDIR=/tmp/owng-_qmf9d08; tools/dev/heavy cargo nextest run --locked --workspace --profile full --status-level fail"
+  ],
+  "repository_freeze": {
+    "head": "3541d8a4ff6342019777650e19bef99db835b372",
+    "git_index_sha256": "c50c5c054d26a63371d8a55efbdf62250bc2e4df90acc0c12d3d7bc06622f962",
+    "rust_cut": "native-b-phase-continuation-r1/phase-source-freeze-r4/source.json",
+    "captured_utc": "2026-12-17T17:15:23.252710+00:00",
+    "reason": "Prevent repeated CQR inventory HEAD/index drift; no commits/staging/source changes until full check collection"
+  },
+  "estimated_wall_seconds": 920,
+  "hard_budget_stop_utc": "2026-12-17T17:34:35+00:00",
+  "scope": "Full rerun after root HEAD/index drift invalidated R2; production source unchanged; no qualification claim",
+  "remaining_seconds_at_dispatch": 1048.917255,
+  "repository_before": {
+    "head": "3541d8a4ff6342019777650e19bef99db835b372",
+    "git_index_sha256": "c50c5c054d26a63371d8a55efbdf62250bc2e4df90acc0c12d3d7bc06622f962"
+  },
+  "started_utc": "2026-12-17T17:17:06.082745+00:00",
+  "repository_after": {
+    "head": "3541d8a4ff6342019777650e19bef99db835b372",
+    "git_index_sha256": "c50c5c054d26a63371d8a55efbdf62250bc2e4df90acc0c12d3d7bc06622f962"
+  },
+  "exit_code": 0,
+  "wall_seconds": 885.232701697998,
+  "ended_utc": "2026-12-17T17:31:51.334293+00:00",
+  "log_sha256": "b2bf5da99eb621c8af9f6775fa261f55b647540e539f2152432c8e0ec8f0a532"
+}

@@ -1,0 +1,99 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+   Compiling openwepp-hillslope-output v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-output)
+   Compiling openwepp-runner v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-runner)
+   Compiling openwepp v0.1.0 (/workdir/openWEPP-ecohydrology-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 37.53s
+────────────
+ Nextest run ID 1e1b8c05-bf7f-4272-a747-6b32b5b73eb0 with nextest profile: full
+    Starting 2977 tests across 224 binaries (40 tests and 5 binaries skipped, including 28 tests and 5 binaries via profile.full.default-filter)
+        FAIL [  99.608s] ( 229/2977) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+  stdout ───
+
+    running 1 test
+    test cqr_quality_evidence_self_test_passes has been running for over 60 seconds
+    test cqr_quality_evidence_self_test_passes ... FAILED
+
+    failures:
+
+    failures:
+        cqr_quality_evidence_self_test_passes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 99.60s
+
+  stderr ───
+
+    thread 'cqr_quality_evidence_self_test_passes' (3305765) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:31:5:
+    stdout:
+    cqr-quality-intake: INVALID
+    cqr-quality-intake: INVALID
+    cqr-recollection: AUTHORIZED disposition=INVALID
+
+    stderr:
+    Traceback (most recent call last):
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1167, in <module>
+        raise SystemExit(main())
+                         ^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1160, in main
+        return args.function(args)
+               ^^^^^^^^^^^^^^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1151, in <lambda>
+        test.set_defaults(function=lambda _args: self_test())
+                                                 ^^^^^^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1030, in self_test
+        inventories = quality.independent_inventory_partition(repo)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/quality_observatory.py", line 1921, in independent_inventory_partition
+        raise QualityError("source changed during independent inventory verification")
+    quality_observatory_self_test.QualityError: source changed during independent inventory verification
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [ 808.986s] 2977 tests run: 2976 passed (3 slow), 1 failed, 40 skipped
+        FAIL [  99.608s] ( 229/2977) openwepp::cqr_quality_evidence_handoff_contract cqr_quality_evidence_self_test_passes
+  stdout ───
+
+    running 1 test
+    test cqr_quality_evidence_self_test_passes has been running for over 60 seconds
+    test cqr_quality_evidence_self_test_passes ... FAILED
+
+    failures:
+
+    failures:
+        cqr_quality_evidence_self_test_passes
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 99.60s
+
+  stderr ───
+
+    thread 'cqr_quality_evidence_self_test_passes' (3305765) panicked at tests/integration/cqr_quality_evidence_handoff_contract.rs:31:5:
+    stdout:
+    cqr-quality-intake: INVALID
+    cqr-quality-intake: INVALID
+    cqr-recollection: AUTHORIZED disposition=INVALID
+
+    stderr:
+    Traceback (most recent call last):
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1167, in <module>
+        raise SystemExit(main())
+                         ^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1160, in main
+        return args.function(args)
+               ^^^^^^^^^^^^^^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1151, in <lambda>
+        test.set_defaults(function=lambda _args: self_test())
+                                                 ^^^^^^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/cqr_quality_evidence.py", line 1030, in self_test
+        inventories = quality.independent_inventory_partition(repo)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/workdir/openWEPP-ecohydrology-reset/tools/local_ci/quality_observatory.py", line 1921, in independent_inventory_partition
+        raise QualityError("source changed during independent inventory verification")
+    quality_observatory_self_test.QualityError: source changed during independent inventory verification
+
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed
