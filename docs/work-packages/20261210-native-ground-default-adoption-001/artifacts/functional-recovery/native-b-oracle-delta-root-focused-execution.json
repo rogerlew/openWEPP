@@ -1,0 +1,42 @@
+{
+  "executions": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle_delta_mass_test.py"
+      ],
+      "start_utc": "2026-12-17T10:04:40.962586+00:00",
+      "end_utc": "2026-12-17T10:04:41.329518+00:00",
+      "wall_s": 0.36693604600441176,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_history_carried_delta_mass_test.py"
+      ],
+      "start_utc": "2026-12-17T10:04:41.329541+00:00",
+      "end_utc": "2026-12-17T10:04:41.352963+00:00",
+      "wall_s": 0.023428661006619222,
+      "exit_code": 0
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle_repeatability_test.py",
+        "--oracle",
+        "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py"
+      ],
+      "start_utc": "2026-12-17T10:04:41.352974+00:00",
+      "end_utc": "2026-12-17T10:04:41.443373+00:00",
+      "wall_s": 0.09041498998703901,
+      "exit_code": 1
+    }
+  ],
+  "sources": {
+    "native_b_oracle.py": "f3b5d205725aeccbcfc5c8d9a9a93e10972115d45b7ec6d36c9d8a8e566afc94",
+    "native_b_history_carried_delta_mass_r1.py": "6ae9e527446c6e26d0b41d472a9b46e5a066de9d8e66372d16823b61a8b58869",
+    "native_b_oracle_delta_mass_test.py": "a6aa55dd4058d6747c652907260a05e1f5b33be9e62044233d9d0b2e7f31c421",
+    "native_b_history_carried_delta_mass_test.py": "8e501e4397ba776afb1338692dfbd0b963ea86ede962977d069daa95fc5c14a7"
+  }
+}

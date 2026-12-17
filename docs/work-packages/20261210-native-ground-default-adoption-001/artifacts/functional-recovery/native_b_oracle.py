@@ -169,8 +169,8 @@ class RawThermalBasis:
                                                planck_exitance_um(t, nodes[:, 0])),
                                       np.full((33, 1), np.dot(nodes[:, 1], planck_exitance_um(t, nodes[:, 0])))] for t in temperatures])
         return cls(mass, nodes[:, 0], nodes[:, 1], result[:, 1, :, :3],
-                   BarycentricInterpolator(mass, np.eye(33)), temperatures,
-                   BarycentricInterpolator(temperatures, integrals), {})
+                   BarycentricInterpolator(mass, np.eye(33), rng=0), temperatures,
+                   BarycentricInterpolator(temperatures, integrals, rng=0), {})
 
     def material_integral(self, temperature_k: float, mass: float) -> np.ndarray:
         if not 265. <= temperature_k <= 320.:
@@ -256,7 +256,8 @@ def soil_temperature(enthalpy_j_m2: np.ndarray, total_capacity_j_m2_k: np.ndarra
     return TF + (enthalpy_j_m2 - 333600. * water_kg_m2) / total_capacity_j_m2_k
 
 
-def cold_rhs(basis: RawThermalBasis, forcing: ColdForcing):
+def cold_rhs(basis: RawThermalBasis, forcing: ColdForcing, initial_mass: float,
+             diagnostic_bounds: dict[str, float] | None = None):
     """Build independent extensive-state RHS: S,Hsnow,Hlitter,Hsoil[10], integrals."""
     if any(x.shape != (10,) for x in (forcing.soil_heat_capacity_j_m2_k,
                                       forcing.soil_resistance_m2_k_w,
@@ -284,8 +285,20 @@ def cold_rhs(basis: RawThermalBasis, forcing: ColdForcing):
     # r23 snow neutral conductance is its own supported law, not bare-ground g.
     snow_transfer = forcing.pressure_pa / (287.05 * forcing.air_k) * forcing.cover * .16 * forcing.wind_m_s / log(1000.)**2
     bare_transfer = transfer * .4 / .13 * (forcing.ground_roughness_m * ustar / 1.5e-5) ** (-.45)
+    if not math.isfinite(initial_mass) or initial_mass <= 0.:
+        raise ValueError("initial cold mass")
     def rhs(_t: float, y: np.ndarray) -> np.ndarray:
-        snow_mass, snow_h, litter_h = y[:3]
+        delta_mass = float(y[0])
+        snow_mass, snow_h, litter_h = initial_mass + delta_mass, y[1], y[2]
+        if diagnostic_bounds is not None:
+            translated_scale = 1e-14 + 3e-13 * abs(delta_mass)
+            absolute_scale = 1e-14 + 3e-13 * abs(snow_mass)
+            for name, value in (("delta_mass", delta_mass),
+                                ("physical_mass", snow_mass),
+                                ("translated_error_scale", translated_scale),
+                                ("absolute_error_scale", absolute_scale)):
+                diagnostic_bounds[f"{name}_min"] = min(diagnostic_bounds[f"{name}_min"], value)
+                diagnostic_bounds[f"{name}_max"] = max(diagnostic_bounds[f"{name}_max"], value)
         if snow_mass <= 0.0:
             raise ValueError("phase/disappearance outside first-cold support")
         snow_k = TF + snow_h / (2100. * snow_mass)
@@ -313,16 +326,37 @@ def cold_rhs(basis: RawThermalBasis, forcing: ColdForcing):
     return rhs
 
 
-def integrate_occupied_clock(basis: RawThermalBasis, forcing: ColdForcing, initial: np.ndarray,
-                             max_step_s: float) -> np.ndarray:
+def _integrate_occupied_clock(basis: RawThermalBasis, forcing: ColdForcing, initial: np.ndarray,
+                              max_step_s: float) -> tuple[np.ndarray, dict]:
     """Independent DOP853 carry; callers apply endpoint P/H/cover exactly once."""
     if initial.shape != (33,) or max_step_s not in (10.0, 3.0):
         raise ValueError("oracle state/refinement contract")
-    result = solve_ivp(cold_rhs(basis, forcing), (0., 1800.), initial, method="DOP853",
+    initial_mass = float(initial[0])
+    coordinate = initial.copy()
+    coordinate[0] = 0.
+    bounds = {f"{name}_{edge}": (math.inf if edge == "min" else -math.inf)
+              for name in ("delta_mass", "physical_mass", "translated_error_scale", "absolute_error_scale")
+              for edge in ("min", "max")}
+    result = solve_ivp(cold_rhs(basis, forcing, initial_mass, bounds), (0., 1800.), coordinate, method="DOP853",
                        rtol=3e-13, atol=1e-14, max_step=max_step_s)
     if not result.success or result.t[-1] != 1800.:
         raise ValueError(f"DOP853 failure: {result.message}")
-    return result.y[:, -1]
+    # Convert the coordinate only after all adaptive/RHS diagnostics have been
+    # captured; mutating result.y before measuring would mix coordinate systems.
+    terminal = result.y[:, -1].copy()
+    terminal[0] += initial_mass
+    return terminal, {"accepted_steps": int(result.t.size - 1), "nfev": int(result.nfev),
+                      **{name: float(value) for name, value in bounds.items()}}
+
+def integrate_occupied_clock(basis: RawThermalBasis, forcing: ColdForcing, initial: np.ndarray,
+                             max_step_s: float) -> np.ndarray:
+    """Canonical DOP853 integration; callers receive absolute mass once."""
+    return _integrate_occupied_clock(basis, forcing, initial, max_step_s)[0]
+
+def integrate_occupied_clock_diagnostics(basis: RawThermalBasis, forcing: ColdForcing, initial: np.ndarray,
+                                         max_step_s: float) -> tuple[np.ndarray, dict]:
+    """The same canonical integration, exposing only executed-solver diagnostics."""
+    return _integrate_occupied_clock(basis, forcing, initial, max_step_s)
 
 
 def apply_right_endpoint(state: np.ndarray, receipt_mass_kg_m2: float,

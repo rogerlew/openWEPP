@@ -1,0 +1,3 @@
+command: LD_LIBRARY_PATH=/nix/store/7vafhlh0lmcvi75jfyy09qwr4m3x1ks3-gcc-15.2.0-lib/lib:/nix/store/483x61iy35irm4wr2b7dwzihljhp6da2-zlib-1.3.2/lib .venv/bin/python docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle_delta_mass_test.py
+PASS: archived physical RHS matches all 33 translated derivatives at three nonzero deltas; nonzero age, domain rejection, and coordinate/physical-input immutability verified
+exit=0

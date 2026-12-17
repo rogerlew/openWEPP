@@ -1,0 +1,22 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_history_carried_delta_mass_r1.py",
+    "--oracle",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py",
+    "--manifest",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-cap-comparison-manifest-r1.json"
+  ],
+  "start_utc": "2026-12-17T10:06:30.505688+00:00",
+  "end_utc": "2026-12-17T10:07:20.150084+00:00",
+  "wall_seconds": 49.644405730010476,
+  "exit_code": 0,
+  "source_hashes": {
+    "oracle": "f3b5d205725aeccbcfc5c8d9a9a93e10972115d45b7ec6d36c9d8a8e566afc94",
+    "wrapper": "6ae9e527446c6e26d0b41d472a9b46e5a066de9d8e66372d16823b61a8b58869",
+    "manifest": "973f21a6765c8545d07a3f4039d1dce5744d0ecd066592d2d39ce4f2103e333f",
+    "producer": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422"
+  },
+  "log_sha256": "560f3744c7f38a6e41e4910ef6f992c430ccd8c65ed28f4cf42544503ef94799",
+  "source_unchanged": true
+}

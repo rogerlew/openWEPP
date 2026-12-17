@@ -1,0 +1,21 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py",
+    "--frozen-manifest",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native-b-cold-cap-comparison-manifest-r1.json",
+    "--run"
+  ],
+  "start_utc": "2026-12-17T10:06:30.505495+00:00",
+  "end_utc": "2026-12-17T10:07:14.839163+00:00",
+  "wall_seconds": 44.33366530999774,
+  "exit_code": 0,
+  "source_hashes": {
+    "oracle": "f3b5d205725aeccbcfc5c8d9a9a93e10972115d45b7ec6d36c9d8a8e566afc94",
+    "wrapper": "6ae9e527446c6e26d0b41d472a9b46e5a066de9d8e66372d16823b61a8b58869",
+    "manifest": "973f21a6765c8545d07a3f4039d1dce5744d0ecd066592d2d39ce4f2103e333f",
+    "producer": "b984bfe3f74e14fe489f34354a20d4add22dd368817effc86d334450eb685422"
+  },
+  "log_sha256": "99f0b6819b8b9de29900b2de408b4367ba5028e6f91b828630bbed9f11cc13b9",
+  "source_unchanged": true
+}

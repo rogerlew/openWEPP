@@ -1,0 +1,11 @@
+{
+  "command": [
+    ".venv/bin/python",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle_repeatability_test.py",
+    "docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_oracle.py"
+  ],
+  "start_utc": "2026-12-17T10:04:56.708626+00:00",
+  "end_utc": "2026-12-17T10:04:57.103959+00:00",
+  "exit_code": 0,
+  "prior_root_failure": "wrong --oracle option passed to positional-only test; no source change"
+}

@@ -2,33 +2,34 @@
 
 ## Functional model ExecPlan
 
-**Current recovery state (2026-12-17, after outage):** Ordinary supplied-native
-bare two-day and prescribed V2 cold-day execution run through the CLI and publish
-results. The reviewed uniform225/256s cold-step correction is implemented.
-Full production regression PASS2936/40skip; fmt, strictClippy, doctests and
-applicable authority/anti-evasion checks PASS. The deterministic full oracle
-and each independently carried reference PASS all producer predicates on the
-unchanged cold-day output. Reference-to-reference history refinement still FAILS:
-worst1.6298145e-9kg/m² versus the frozen1e-9 limit. Cold-day qualification remains
-HOLD pending the bounded, prospectively recorded mass-increment reference
-correction and same-reviewer acceptance. No acceptance limit is relaxed.
+**Current recovery state (2026-12-17T10:09:49Z):** The ordinary prescribed
+cold full-day milestone is accepted by both original independent reviewers.
+The real V2 CLI publishes the complete day; the current independent full oracle,
+each separately carried10/3 reference and their history refinement all PASS
+unchanged predicates. Worst reference history difference5.82e-11kg/m² versus1e-9.
+Full production regression PASS2936/40skip and applicable quality/authority checks
+PASS. Prior numerical failures remain retained with their corrections and reviews.
 
-A remains unqualified because of security; full B transitions/disappearance and
-C–F remain open. Legacy remains default. The last accepted functional milestone
-remains the bare two-day job; reference work has not reset its milestone clock.
+This extends the accepted bare two-day capability to the prescribed cold/snow-
+accumulation day. It does not close fullB: ordinary positiveSW, phase transitions,
+melt/refreeze/drainage and disappearance are unfinished. A/security and C–F remain
+open; legacy remains default. The next functional handoff is ordinary daylight,
+with a substantial row14 solar control frozen prospectively below. No forcing
+retuning aftermeasurement is authorized.
 
-Recovery/evidence commit6923553a3e4afb61e8fc845c985edb6669e29af9 is pushed and
-remote verified. Retained patches reconstruct original and diagnostic source;
-the current cap's19-file patch and release binary are locally preserved exactly.
-Production changes remain uncommitted pending bounded source disposition.
-Release cold-day wall8.514s is a workflow observation with concurrent regression,
-not a causal comparison with the prior debug build or deployment qualification.
-Functional-recovery runtime remains nonblocking under explicit scope. Outage
-credit17.6467h stays excluded; latest posted active16.0094h plus ongoing work
-counts against24h. Full delivery within the remaining allowance is unestablished;
-F has no automatic allocation. The16h mandatory reassessment below preserves
-every unmet criterion. Hard24h assessment is due2026-12-17T17:34:35Z if work
-continues without additional recorded pure waits.
+Production/evidence commitb0abed64edebcf330d9d3504b7e35c8f56f7fc99 is pushed and
+remote main verified. The accepted Python reference correction and new result
+acceptance are being committed next. Retained source patches and release binary
+remain package-owned. Release cold-day wall8.514s is a workflow observation with
+concurrent regression, not a causal comparison or deployment qualification.
+Functional-recovery runtime remains explicitly nonblocking.
+
+Effort active16.5872h, remaining7.4128h at10:09:49Z; outagecredit17.6467h
+stays excluded. Only the functional-milestone clock resets at this accepted new
+end-to-end capability; the24h allowance does not reset. Next four-hour no-milestone
+assessment14:09:49Z; hourly reassessment remains due~10:23Z. Hard24h assessment
+17:34:35Z if no additional recorded pure waits. Full B+C–E/security within remaining
+allowance is not credibly forecast; F has no automatic allocation.
 
 **Ready for execution, 2026-12-15.** Execute this record from the first
 unmet outcome through qualified default adoption. The lead agent acts as
@@ -408,6 +409,8 @@ next acceptance test with each decision.
 | 2026-12-17T09:14:04Z | 15.6581 | 15.6581 | Outage credit unchanged; concurrent work charged once | Root; same reviews complete; sole cap-authority implementer | Three-arm diagnostic complete: baseline reproduced, finer caps meet history limit over6clocks; both reviewers accept bounded protocol/evidence. Full ordinary cold remains unqualified. Evidence/source remotely preserved6923553a3. 8.3419h remain; no qualified milestone reset. |
 | 2026-12-17T09:22:46Z | 15.8031 | 15.8031 | Outage credit unchanged; concurrent work charged once | Root hourly reassessment; sole cap implementer; both stage1 reviews PASS | Shared test/production seam verified, expected RED and4 preservation controls, A0/BEI/units PASS. Canonical cap authority adopted; actual value correction underway. 8.1969h remain; no qualified milestone reset. |
 | 2026-12-17T09:35:09Z | 16.0094 | 16.0094 | Outage credit unchanged; concurrent work charged once | Mandatory four-hour reassessment; root and adviser | Corrected original release day completes8.514s; retained reference comparisonsPASS, unchanged oracleFAIL2history predicates. SciPy unseeded barycentric-weight permutation confirmed; focused proof/review next. Full correctness running. 7.9906h remain; no qualified milestone reset. |
+
+| 2026-12-17T10:09:49Z | 16.5872 | 16.5872 | Outage credit unchanged; overlap charged once | Root; reference writer rk4_report_repair; original primary/QA; daylight adviser | Both reviewers accept ordinary prescribed cold full-day milestone: current fulloracle and independentcarriedpair PASS, full2936/40skip. Production b0abed64e pushed; reference commit next. 7.4128h remain. Reset functional milestone clock only; ordinary daylight next. |
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -1708,7 +1711,64 @@ refinement1e-9. If this still fails, preserve it and reassess before another met
 Production remains frozen. Forecast focused proof/review/pair10:05–10:20Z,
 conditional/unmeasured; this neither resets the milestone nor adds allowance.
 
+Reference review cut: oraclef3b5d205725aeccbcfc5c8d9a9a93e10972115d45b7ec6d36c9d8a8e566afc94,
+carried wrapper6ae9e527446c6e26d0b41d472a9b46e5a066de9d8e66372d16823b61a8b58869.
+Both original reviewers assigned before any trajectory. Root directly ran the
+archived-RHS33derivative/guard/immutability test and independent cumulative-fold
+nonzero-discrepancy control: bothPASS. Root repeatability invocation initially
+used an unsupported option and failed during import; corrected positional
+invocationPASS without source change. All raw attempts retained in
+`native-b-oracle-delta-root-focused-*` and `native-b-oracle-delta-root-repeatability-r2*`.
+Cumulativefold never asserts equality with later solvedmass and never resets it;
+full firstM plusallP/F/-L operands are independently summed. Wrapper fails if
+eitherproducer comparison or history criterion fails. Final source comparison
+and same-reviewer verdict are pending; no corrected trajectory has run.
+
+Primary delta review R1 accepts implementation but identifies a required current
+full-oracle evidence gap: the carried wrapper deliberately reuses its selected
+integration for the second within-clock request, so it does not measure that
+refinement. Principal accepts the finding and prospectively adds exactly ONE
+currentf3b5… full-oracle run alongside ONE carried10/3 pair, both on unchanged
+producerb984…/manifest973f…. Every frozen full-oracle predicate, both carried
+producer comparisons and history1e-9 mustPASS. Retained255b… full-oraclePASS cannot
+substitute for changed coordinate/adaptive scaling. No producer rerun or sweep.
+Both executions await complementary QA/source approval. This increases required
+evidence, not an acceptance relaxation or renewed budget.
+
+### Corrected reference execution: all frozen predicates PASS
+
+Both original reviewers accepted the f3b5… implementation; primary also accepted
+adding the current full oracle to close within-clock refinement. Ran exactly
+one fulloracle and one separately carried10/3 pair from10:06:30.505Z on unchanged
+b984… output and973f… manifest. `native-b-cold-cap-oracle-delta-r1` exits0 after
+44.334s with no failed predicates. `native-b-cold-cap-carried-delta-r1` exits0
+after49.644s: bothproducer comparisonsPASS and historyrefinementPASS, worstclock19
+−5.820766091346741e-11kg/m² versus1e-9. BothexecutionJSON bind exactsource,
+inputmanifest/output and rawloghashes and confirm sourceunchanged.
+
+Each arm evolves38occupied clocks after the input-only bareprefix. Coarse/fine
+acceptedsteps7046/22959, RHS evaluations84640/275584. Across observedRHS calls,
+translatedmass scale ranges1e-14..1.0002958777126748e-14 and correspondingabsolute
+scale1.1078014870299937e-14..1.4904739978172885e-14. These are observedscale bounds,
+not an identicaltimegrid or universalprecision claim. Maximum perclock solvedmass
+minusindependentgrossfold1.734723475976807e-18kg/m² forboth; cumulative maxima
+3.469446951953614e-18(coarse) and1.734723475976807e-18(fine). Grossfold uses actual
+reference frost/sublimation/P operands and never overwrites reference state.
+Originalfailedpair and unseededfailures remain retained. No production or input
+change, acceptance widening, seed search or producer rerun occurred.
+
+Same primary `native_recovery_correctness` and QA `native_recovery_qa` inspected
+these actual outputs and accept the bounded prescribedcold full-day milestone:
+`native-b-oracle-delta-mass-result-{primary,qa}-r1.md`. At10:09:49Z principal records
+that materially new end-to-end capability and resets only its milestone clock.
+FullB, security, C–F, performance/default remain open.
+
 ### Frozen production checkpoint disposition
+
+Committed and pushed80 scoped source/evidence files as
+`b0abed64edebcf330d9d3504b7e35c8f56f7fc99`; root verified remote main equality.
+All19 frozen production files are included; ongoing Python reference changes are
+excluded. This is reviewed implementation delivery with the qualification holds below.
 
 Original primary `native_recovery_correctness` and original complementary QA
 `native_recovery_qa` both accept committing the exact19 production/authority files
@@ -1759,8 +1819,21 @@ found Rug unsuitable under current `deny.toml` license policy (LGPL denied).
 [astro-float0.9.6](https://docs.rs/astro-float/0.9.6/astro_float/) provides explicit
 precision and nearest-even arithmetic; its
 [manifest](https://docs.rs/crate/astro-float/0.9.6/source/Cargo.toml) declaresMIT.
-This is a candidate only: dependency/build/security checks and numerical proof
-are required before selection; no dependency edit or license exception occurred.
+Principal selects the MIT arithmetic implementation candidate prospectively,
+following adviser static review, subject to dependency/build/security and numerical
+qualification. Prefer direct `astro-float-num=0.3.7` with onlystd to avoid unused
+macro machinery. Use256/ToEven on every explicit arithmetic operation; import
+binary64 exactly and form sqrt(3) at256bits. Do not use expression macros,
+automatic precision growth, None-rounding, another backend or a precision retry.
+Finite/error and positive-denominator guards remain typed. Public raw mantissa,
+exponent and sign require one reviewed nearest-even binary64 output converter:
+the crate's private test-only to_f64 is truncating and cannot be used. Focused
+conversion tests must cover ties/neighbors, carry, signs, zero, subnormals and
+overflow; independent high-precision answers qualify arithmetic and slab outputs.
+No dependency edit or license exception has occurred. Adviser API evidence:
+[BigFloat](https://docs.rs/astro-float/0.9.6/astro_float/struct.BigFloat.html) and
+[published numeric crate](https://static.crates.io/crates/astro-float-num/astro-float-num-0.3.7.crate).
+This is a plausible route, not numerical acceptance or a measured1–3h forecast.
 
 Amend NG36–38/NP exposure before tests/production. Prepared radiation must carry
 [snowSW,snowLW,litterSW-change-from-bare,total-litterLW] with existing ground bare
@@ -1779,6 +1852,42 @@ Warm/drainage and generic refreeze still need separate joins, including rawtherm
 support between covered mass3and4. Full B plusC–E/security/F is not credibly forecast
 inside remaining allowance. This preparation does not reset the effort or
 functional-milestone clocks.
+
+### Prospective ordinary daylight control and execution allowance
+
+Principal adopts adviser-selected solar control before measurement: retain the
+original dark control's initialization, hours1–5, all non-solar forcing, hydraulic
+inputs and sealed endpoint receipts. For each illuminated clock in hours6–24 use
+VISdirect7.250038311685556, VISdiffuse32.971220909912844,
+NIRdirect23.51412552970429 and NIRdiffuse29.648274029753253W/m². These are retained
+`artifacts/snow-input/point.txt` row14 group values, reused as an explicitly
+`ASSUMED_FOR_EXECUTION` illuminated-clock plateau, not actualMay/observed forcing.
+At preparation, derive eachhour's qualified daylight countn from unchanged
+NOAA/site/date rules and store hourlySW=(n/2)*Q in the explicit new24row input.
+Existing runtime allocation then yieldsQ for each illuminatedclock andzero for
+darkclocks, preserving hourly energy without sunrise intensity doubling. Preserve
+original darkinputa16502… unchanged and freeze a separate new identity before run.
+
+This is substantial93.38365878105594W/m² total illumination. Adviser estimates
+bare absorbedSW79.79W/m² and netbareradiation near−18W/m² atfreezing with retained
+LW213.7/emissivity.96; subfreezingair/coldendpointdonors support the selection.
+This is a plausibility argument, not proof of full-daycoldsuccess: soil/contact,
+vapor andsnowabsorption may still reach a phaseboundary. Freeze exactly one
+preimplementation CLI failure on this input and one postimplementation CLI run,
+plus independently declaredsolar/component/control comparisons after focused
+checks and dualreview. Expected oldownerfailure is
+Unsupported("occupied generic cold shortwave") at firstilluminated occupiedhour;
+retain atomicnonpublication evidence. If newownerreachesphasecrossing, preserve
+its typedfailure and classify this coldcontrol unsuccessful; no postmeasurement
+reduction ofsolarintensity or reusedqualificationclaim. The next correction must
+implement the actual missing phasehandoff under its authority, not tune forcing.
+
+Intent: implement ordinarysolarpreparation/custody/admission using the adopted
+256bit slab method, with currentdarksolvercap unchanged. Canonical NG/NP clauses
+and bindingexposure changes precede contracttests/red andproduction. Twooriginal
+reviewers cover physics/numerics and QA/evidence. Critical productionchange retains
+fullworkspace correctness and applicableA0/A1/A3/units/guards, independent optical
+reconstruction and realCLI closure. Budget stays24h cumulative; no extraF scope.
 
 ## NP18/PC5 witness custody checkpoint, 2026-12-17
 
