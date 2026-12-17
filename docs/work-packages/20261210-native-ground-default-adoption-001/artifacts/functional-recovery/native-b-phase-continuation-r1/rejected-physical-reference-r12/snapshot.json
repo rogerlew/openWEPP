@@ -1,0 +1,17 @@
+{
+  "status": "REJECTED_PARTIAL_SOURCE_NOT_TRAJECTORY",
+  "base": "ca962c53f5af036aabb0cb98db1b1493e3e2c65a",
+  "sha256": {
+    "native_b_phase_reference.py": "38bc0494d0f7f6809c38acadc5eb36ac13ccbb2357a9ca8d7417912401f09138",
+    "native_b_phase_v3_audit.py": "2a6d1f80cf5dd86b999b8939bc861b2a6006691e6edcdbbfc852a8ff9617de26",
+    "native_b_phase_reference_selfcheck.py": "b3a6a0054f6c4768eb834d43ae66519348f6f034cb1dde86e8c4962dffabbefa"
+  },
+  "findings": [
+    "wet cold factory still invokes dry cold RHS",
+    "reference phase ground map contains only contact",
+    "post_snow map precedes endpoint P/H",
+    "mapped radiation always None",
+    "cold_v2 nested payload not audited",
+    "per-clock and cumulative ledgers mixed"
+  ]
+}

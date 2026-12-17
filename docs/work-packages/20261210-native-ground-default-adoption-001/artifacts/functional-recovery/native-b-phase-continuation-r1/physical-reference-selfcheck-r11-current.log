@@ -1,0 +1,5 @@
+2026-12-17T14:47:07Z
+38bc0494d0f7f6809c38acadc5eb36ac13ccbb2357a9ca8d7417912401f09138  native_b_phase_reference.py
+b3a6a0054f6c4768eb834d43ae66519348f6f034cb1dde86e8c4962dffabbefa  native_b_phase_reference_selfcheck.py
+e43bcd84de9741a72859931f6977ed9938a5421f91acdf38bc5865449b45cd0e  native_b_phase_v3_audit.py
+{"controls": 5, "input_only_clocks": 48, "result": "PASS", "schema": "PhaseIntegralsV3", "trajectory": "NOT_RUN"}

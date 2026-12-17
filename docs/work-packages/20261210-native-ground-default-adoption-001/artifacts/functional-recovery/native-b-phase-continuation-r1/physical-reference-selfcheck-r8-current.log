@@ -1,0 +1,4 @@
+{"controls": 5, "input_only_clocks": 48, "result": "PASS", "schema": "PhaseIntegralsV3", "trajectory": "NOT_RUN"}
+9b12efda5299888a9c96f2f724e9ac77054aef8409d6f8d325d55e3903c5fc27  native_b_phase_reference.py
+842ed06135667972bbc8ced1cee69d697dc88e7074c68e39d3ccb4149a8cd9cf  native_b_phase_reference_selfcheck.py
+15c8eda7bb34c3186cbb37ea4c4f06f2c202f8181c8f4b7fe642dfb064f30e99  native_b_phase_v3_audit.py

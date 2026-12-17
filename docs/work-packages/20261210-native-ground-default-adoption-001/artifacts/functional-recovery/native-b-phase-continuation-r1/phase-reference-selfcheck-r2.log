@@ -1,0 +1,5 @@
+a0f1e4e69718959fd14963330003bb27a255ff0525093db222923667db832f8f  native_b_phase_reference.py
+a190f89335b8f988f9e3655274feafe60939cd68a969de76ef1f9060c63b4ea0  native_b_phase_v3_audit.py
+8057efe543562061fc7b7e80c3caeb15d1ea9e568a9d7701bb29beeb7a019983  native_b_phase_reference_selfcheck.py
+{"controls": 3, "input_only_clocks": 48, "result": "PASS", "schema": "PhaseIntegralsV3", "trajectory": "NOT_RUN"}
+{"binding": {"area_id": "OFE-ground", "area_m2": 1.0, "calendar": "proleptic_gregorian_utc", "epoch_utc": "2024-05-01T00:00:00Z", "provider_id": "Saxton-Rawls-2006-Table-1-volume-gravel-random-inclusion-isotropic-v1", "run_id": 20240501, "source_id": "native-b-prescribed-20240501", "tile_id": "RME-DouglasFir-NRP1-native-ground"}, "input_clocks": 48, "schema": "openwepp.phase-reference-plan", "status": "TYPED_UNAVAILABLE_OUTPUT", "trajectory": "NOT_RUN", "version": 1}

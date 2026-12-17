@@ -1,0 +1,9 @@
+{"controls": 5, "input_only_clocks": 48, "result": "PASS", "schema": "PhaseIntegralsV3", "trajectory": "NOT_RUN"}
+1b3ef3160de4f137e2709be2ef7632844c6b6fdaf006bf82a4cdf191a06e8b0b  native_b_phase_reference.py
+1a991c948366380878cabc7b412c26d263843998d078b291a8526b3fa9e94b99  native_b_phase_reference_selfcheck.py
+020c6298cd19ad84f73d1054df76c00bf84f5af2d468326227c9a3f6018a3c40  native_b_phase_v3_audit.py
+3ac73ecc83a5f2cde833454bb663d5273b11bd8daff7fd771851f0bc0de72f09  native_b_daylight_oracle.py
+a84e3ecf5d5659f6099d5c99953d151d222f2c426a82652431082a6b83341005  native_b_daylight_optics.py
+75f4dbfa3ae945ee382b5de2dbb8f8537da3481be182fe22cba27e5d743a03b0  native_b_phase_oracle.py
+9a773f115f1bbcb29792cc7000202840237a7c19542e990a90705c07139f2a75  native-b-full-may-control-r1/full-may-control-v2.json
+a6900d2ef80de17c857dbdeb319e71dac025e1e436c737706b5e26f0af662712  ../../../20261212-native-inputs-snow-composition-001/artifacts/resolved/thermal.npz

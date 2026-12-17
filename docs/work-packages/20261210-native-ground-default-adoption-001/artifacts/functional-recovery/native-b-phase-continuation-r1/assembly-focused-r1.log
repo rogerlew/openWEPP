@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py", line 205, in <module>
+    if __name__=="__main__": main()
+                             ^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_reference_selfcheck.py", line 166, in main
+    assert abs(audit_phase_clock(assembly_rows[0]["phase_v3"])["mass_residual"])<=1e-9 and assembly_post.litter_water_kg_m2==.3
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_v3_audit.py", line 61, in audit_phase_clock
+    _cover(clock["pre_cover"],identity,"pre cover"); _cover(clock["post_cover"],identity,"post cover")
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_v3_audit.py", line 47, in _cover
+    for key in COVER-{"next_clock"}: _finite(value[key],label+" "+key)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workdir/openWEPP-ecohydrology-reset/docs/work-packages/20261210-native-ground-default-adoption-001/artifacts/functional-recovery/native_b_phase_v3_audit.py", line 22, in _finite
+    if type(v) not in (int,float) or not math.isfinite(v): raise PhaseUnsupported(label)
+                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+native_b_phase_reference.PhaseUnsupported: post cover history_kg_m2

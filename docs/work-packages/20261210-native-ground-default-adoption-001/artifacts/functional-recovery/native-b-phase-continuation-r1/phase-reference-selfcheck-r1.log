@@ -1,0 +1,8 @@
+command: LD_LIBRARY_PATH=... /workdir/openWEPP-ecohydrology-reset/.venv/bin/python native_b_phase_reference_selfcheck.py
+started_utc: 2026-12-17T14:02:20Z
+1692c5dad5285f40ba0eb17d9d193e8bfceafe86956d00dda33f6c668b74188e  native_b_phase_reference.py
+a190f89335b8f988f9e3655274feafe60939cd68a969de76ef1f9060c63b4ea0  native_b_phase_v3_audit.py
+c465f21fc7948efe630a116990b1b78cbb895bd5110a5fdf081a5e2bb85fd0cf  native_b_phase_reference_selfcheck.py
+{"controls": 3, "input_only_clocks": 48, "result": "PASS", "schema": "PhaseIntegralsV3", "trajectory": "NOT_RUN"}
+elapsed_s: 0.37
+exit_status: 0

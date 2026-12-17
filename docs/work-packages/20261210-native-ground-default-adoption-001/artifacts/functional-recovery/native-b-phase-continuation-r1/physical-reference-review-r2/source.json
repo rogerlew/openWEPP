@@ -1,0 +1,18 @@
+{
+  "status": "REVIEW_PENDING_NOT_TRAJECTORY_QUALIFIED",
+  "base": "ca962c53f5af036aabb0cb98db1b1493e3e2c65a",
+  "files": {
+    "native_b_phase_reference.py": "8cf028b3cc0e323444781a2a2b8fb8185e693c7515869418385a9541952c0252",
+    "native_b_phase_reference_selfcheck.py": "c0bc333bd9e9f2001bfbde351e8a9bc06103047931ab0ce2e95d97c14aed15c9",
+    "native_b_phase_v3_audit.py": "e3607e73e8b2417868aea8e7fef08df398b09fd827aed186a47e61faf9b77397",
+    "factory-assembly-r2.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+    "remainder-receipt-r1.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+    "remainder-receipt-r2.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e",
+    "comparator-units-r1.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e"
+  },
+  "known_gaps": [
+    "comparator boundary matrix incomplete",
+    "full inherited V3 nested/seed custody requires review",
+    "no authentic physical trajectory"
+  ]
+}

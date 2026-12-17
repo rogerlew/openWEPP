@@ -1,0 +1,26 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.54s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/openwepp_hillslope_orchestrator-1b3ba707a3793700)
+
+running 1 test
+test native_ground::resolved::generic_clock_tests::generic_cold_wet_litter_carries_actual_receiver_gross_exchange ... FAILED
+
+failures:
+
+---- native_ground::resolved::generic_clock_tests::generic_cold_wet_litter_carries_actual_receiver_gross_exchange stdout ----
+
+thread 'native_ground::resolved::generic_clock_tests::generic_cold_wet_litter_carries_actual_receiver_gross_exchange' (3113892) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs:2829:78:
+wet generic cold: Unsupported("resolved litter phase")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    native_ground::resolved::generic_clock_tests::generic_cold_wet_litter_carries_actual_receiver_gross_exchange
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 851 filtered out; finished in 1.35s
+
+error: test failed, to rerun pass `-p openwepp-hillslope-orchestrator --lib`

@@ -1,0 +1,10 @@
+{
+  "status": "FOCUSED_PASS_INDEPENDENT_REVIEW_PENDING_NOT_FULL_REFERENCE",
+  "base": "ca962c53f5af036aabb0cb98db1b1493e3e2c65a",
+  "sha256": {
+    "native_b_phase_reference.py": "eedf37c8e23973f5cba7da8f7ce1692e7c84d56e74f1a41d59fce4311a56b1fc",
+    "native_b_phase_reference_selfcheck.py": "08cb5e030a82e9ec14197e231c48385abc802b7ebb970fbb571df78f348e31ed",
+    "wet-endpoint-focused-r1.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e"
+  },
+  "evidence_gap": "Initial interrupted eager-cache setup traceback was terminal-only and not retained; final focused log overwrote earlier path. No reconstructed failure log is claimed."
+}

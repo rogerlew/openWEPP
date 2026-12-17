@@ -1,0 +1,55 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.08s
+────────────
+ Nextest run ID 55396992-ab44-450b-ab7d-e855f0dd2f45 with nextest profile: default
+    Starting 1 test across 7 binaries (875 tests skipped)
+        FAIL [   2.009s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 848 filtered out; finished in 2.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot' (2972783) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2366:9:
+    assertion `left == right` failed
+      left: 13874893184994942692
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 
+────────────
+     Summary [   2.012s] 1 test run: 0 passed, 1 failed, 875 skipped
+        FAIL [   2.009s] (1/1) openwepp-hillslope-orchestrator native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot
+  stdout ───
+
+    running 1 test
+    test native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot ... FAILED
+
+    failures:
+
+    failures:
+        native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 848 filtered out; finished in 2.00s
+
+  stderr ───
+
+    thread 'native_ground::resolved::solver::tests::generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot' (2972783) panicked at crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs:2366:9:
+    assertion `left == right` failed
+      left: 13874893184994942692
+     right: 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+error: test run failed

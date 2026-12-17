@@ -1,0 +1,9 @@
+{
+  "status": "FOCUSED_SHORT_REMAINDER_PASS_REVIEW_PENDING_NOT_FULL_REFERENCE",
+  "base": "ca962c53f5af036aabb0cb98db1b1493e3e2c65a",
+  "sha256": {
+    "native_b_phase_reference.py": "4705f3d6efd922efbef7a91d02845e7172d3228b457f996f4169b4735ebcd2a6",
+    "native_b_phase_reference_selfcheck.py": "0adcd8d84e82a51df58463d82f207911846cae10cf21b93e4b8cca557f29d1d5",
+    "wet-remainder-focused-r3.log": "4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e"
+  }
+}

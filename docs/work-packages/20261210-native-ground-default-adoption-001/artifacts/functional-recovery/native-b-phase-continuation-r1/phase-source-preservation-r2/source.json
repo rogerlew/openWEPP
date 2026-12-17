@@ -1,0 +1,26 @@
+{
+  "status": "UNACCEPTED_HOLD_SOURCE_PRESERVATION_ONLY",
+  "captured_utc": "2026-12-17T16:02:47.064884+00:00",
+  "base": "ca962c53f5af036aabb0cb98db1b1493e3e2c65a",
+  "patch_sha256": "5d496be09ebefcb3d99971b4637eb3f047d715c3f86e7f5f4ae80e617cf9b21b",
+  "files_sha256": {
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/00_core_frames.rs": "61ea2dfce292e001c90411f0315d95ba1cfd0c1b3dc0e1cac6f5e828ab143e0e",
+    "crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs": "e0da4a3ac1b86c90cc893e5afa19dc6196807b486b2882743f72f34c7354da42",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground.rs": "4ad7c1a5899ee0fa9fd669623e46b9a7f003865878a7d67cd3fa1bbc1db37c54",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs": "78eb876b051d4703430fedc27f8f48f4c5af4a85e425507e2928e8aa4660a343",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs": "449d9f9ce34361aadf481d546fda38bb8d2361d160ba3eb6b085338cf0bcbca8",
+    "crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs": "3b78781810c49324af1f2878833115de4f6e9c21cad23bf1f8bba20786b721db",
+    "crates/openwepp-hillslope-orchestrator/src/snow_cover.rs": "933dbccebcc4c0e043b3d10e60f1b1ee5e9b30c6ab383080ad510fcdc5aef49d",
+    "crates/openwepp-hillslope-orchestrator/src/supplied_native_contract.rs": "ed11f8510e68789e132608f5b9fed500006c005eb6b1786ecdb3ca8ce039298f",
+    "crates/openwepp-hillslope-output/src/native_daily_sink.rs": "8b0a5c33eab1458e8b78656a791fdf01fd76bdbe361ef0fd12ef4e8fbabe8e19",
+    "crates/openwepp-runner/src/hillslope/supplied_native_publication.rs": "dd89c1549d81a950f4c9e89b04418c940e7e02d223158825c725350523b146e0",
+    "crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs": "570e51bf28e594b05df201c9c26bf4caa198f55afbc1c765f31c7b0bc9730cf8"
+  },
+  "reconstruction": "PASS disposable index from exact base plus retained patch, all eleven source hashes equal",
+  "limits": [
+    "V3 final guard retained",
+    "nested validation incomplete",
+    "independent reviews and current full correctness absent",
+    "not production/default qualification"
+  ]
+}

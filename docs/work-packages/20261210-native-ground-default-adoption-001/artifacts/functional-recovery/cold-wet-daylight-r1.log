@@ -1,0 +1,13 @@
+openWEPP Nix shell
+  target:  /workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3
+  scratch: /tmp/openwepp-roger-openWEPP-ecohydrology-reset-7d17adb821c3
+  cache:   /workdir/.cache/openwepp
+   Compiling openwepp-hillslope-orchestrator v0.1.0 (/workdir/openWEPP-ecohydrology-reset/crates/openwepp-hillslope-orchestrator)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.65s
+     Running unittests src/lib.rs (/workdir/.cache/openwepp/targets/openWEPP-ecohydrology-reset-7d17adb821c3/debug/deps/openwepp_hillslope_orchestrator-1b3ba707a3793700)
+
+running 1 test
+test native_ground::resolved::generic_clock_tests::generic_cold_wet_litter_carries_actual_receiver_gross_exchange ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 851 filtered out; finished in 2.61s
+

@@ -1,0 +1,1423 @@
+diff --git a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+index 069a73962..85ca92e1f 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/direct_runtime/03_executor.rs
+@@ -179,6 +179,10 @@ impl DirectV2DailyResult {
+     pub fn custody(&self) -> &DirectGenericColdPublicationCustody {
+         &self.custody
+     }
++    #[must_use]
++    pub fn has_phase_continuation(&self) -> bool {
++        self.clocks.iter().any(|clock| clock.phase().is_some())
++    }
+ }
+ 
+ impl DirectGenericColdDayInput {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+index d9f8be5f5..8d1830ec8 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved.rs
+@@ -105,6 +105,50 @@ pub struct NativeGroundNightReport {
+     pub rejected_pairs: usize,
+ }
+ 
++/// Private NG40 phase carrier.  It deliberately does not reuse the cold-only
++/// NightReport grammar: all vapor and liquid-facing operands remain gross.
++#[derive(Debug, Clone, PartialEq)]
++pub struct NativeGroundPhaseReport {
++    pub pre_mass_kg_m2: f64,
++    pub pre_enthalpy_j_m2: f64,
++    pub onset_mass_kg_m2: f64,
++    pub post_phase_mass_kg_m2: f64,
++    pub onset_elapsed_s: f64,
++    pub prefix_elapsed_s: f64,
++    pub remainder_elapsed_s: f64,
++    pub frost_kg_m2: f64,
++    pub sublimation_kg_m2: f64,
++    pub condensation_kg_m2: f64,
++    pub evaporation_kg_m2: f64,
++    pub melt_kg_m2: f64,
++    pub drainage_kg_m2: f64,
++    pub drainage_enthalpy_j_m2: f64,
++    pub phase_heat_j_m2: f64,
++    pub frost_vapor_in_j_m2: f64,
++    pub sublimation_vapor_out_j_m2: f64,
++    pub condensation_vapor_in_j_m2: f64,
++    pub evaporation_vapor_out_j_m2: f64,
++    pub snow_sw_j_m2: f64,
++    pub snow_lw_j_m2: f64,
++    pub snow_sensible_j_m2: f64,
++    pub litter_to_snow_j_m2: f64,
++    pub litter_sw_j_m2: f64,
++    pub litter_lw_j_m2: f64,
++    pub litter_sensible_j_m2: f64,
++    pub soil_faces_j_m2: Vec<f64>,
++    pub accepted_pairs: usize,
++    pub rejected_pairs: usize,
++    pub pre_age_days: f64,
++    pub onset_age_days: f64,
++    pub post_age_days: f64,
++}
++
++#[derive(Debug, Clone, PartialEq)]
++pub enum GenericColdOutcome {
++    Cold(NativeGroundNightReport),
++    Phase(NativeGroundPhaseReport),
++}
++
+ /// Prepared actual-forcing entrance to the canonical occupied cold-clock
+ /// solver.  Historical May diagnostic tables are not reachable from this API.
+ #[derive(Debug, Clone)]
+@@ -160,7 +204,7 @@ impl GenericColdClock {
+         interval: &NativeGroundRunRequest,
+         snow: &NativeGroundDrySnow,
+         fraction: f64,
+-    ) -> Result<(NativeGroundState, f64, f64, NativeGroundNightReport), NativeGroundError> {
++    ) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), NativeGroundError> {
+         solver::generic_cold_clock(owner, interval, snow, fraction, &self.prepared, &self.solar)
+     }
+ 
+@@ -553,6 +597,8 @@ pub struct NativeGroundGenericColdClock {
+     // exact aliases of the detailed fields above, never reconstructed.
+     pub(crate) clock: SnowCoverState,
+     pub(crate) report: Option<NativeGroundNightReport>,
++    pub(crate) phase: Option<NativeGroundPhaseReport>,
++    pub(crate) history_receipts: Vec<SnowHistoryReceipt>,
+     pub(crate) bare: Option<NativeGroundRunReport>,
+     pub(crate) snow: Option<NativeGroundDrySnow>,
+     pub(crate) state: NativeGroundState,
+@@ -611,6 +657,14 @@ impl NativeGroundGenericColdClock {
+     pub const fn report(&self) -> Option<&NativeGroundNightReport> {
+         self.report.as_ref()
+     }
++    #[must_use]
++    pub const fn phase(&self) -> Option<&NativeGroundPhaseReport> {
++        self.phase.as_ref()
++    }
++    #[must_use]
++    pub fn history_receipts(&self) -> &[SnowHistoryReceipt] {
++        &self.history_receipts
++    }
+ }
+ 
+ #[derive(Debug, Clone, PartialEq)]
+@@ -908,6 +962,40 @@ impl NativeGroundConsumer {
+         Self::occupied_receipt(report, &zero)
+     }
+ 
++    fn generic_phase_receipt(
++        phase: &NativeGroundPhaseReport,
++    ) -> Result<NativeGroundReceipt, NativeGroundError> {
++        let report = NativeGroundNightReport {
++            snow_sw: energy(phase.snow_sw_j_m2)?,
++            snow_lw: energy(phase.snow_lw_j_m2)?,
++            snow_sensible: energy(phase.snow_sensible_j_m2)?,
++            snow_vapor: energy(
++                phase.frost_vapor_in_j_m2 + phase.condensation_vapor_in_j_m2
++                    - phase.sublimation_vapor_out_j_m2
++                    - phase.evaporation_vapor_out_j_m2,
++            )?,
++            litter_sw: energy(phase.litter_sw_j_m2)?,
++            litter_lw: energy(phase.litter_lw_j_m2)?,
++            litter_sensible: energy(phase.litter_sensible_j_m2)?,
++            litter_to_snow: energy(phase.litter_to_snow_j_m2)?,
++            sublimation: mass(phase.sublimation_kg_m2)?,
++            frost: mass(phase.frost_kg_m2)?,
++            vapor_in: energy(phase.frost_vapor_in_j_m2 + phase.condensation_vapor_in_j_m2)?,
++            vapor_out: energy(phase.sublimation_vapor_out_j_m2 + phase.evaporation_vapor_out_j_m2)?,
++            age_days: phase.post_age_days,
++            reversal_s: Some(phase.onset_elapsed_s),
++            soil_faces: phase
++                .soil_faces_j_m2
++                .iter()
++                .copied()
++                .map(energy)
++                .collect::<Result<_, _>>()?,
++            accepted_pairs: phase.accepted_pairs,
++            rejected_pairs: phase.rejected_pairs,
++        };
++        Self::generic_occupied_receipt(&report)
++    }
++
+     #[allow(
+         clippy::too_many_lines,
+         clippy::cast_precision_loss,
+@@ -1058,6 +1146,8 @@ impl NativeGroundConsumer {
+                 radiation: None,
+                 clock: next,
+                 report: None,
++                phase: None,
++                history_receipts: Vec::new(),
+                 bare: Some(bare.clone()),
+                 snow,
+                 state: bare.poststate,
+@@ -1129,10 +1219,20 @@ impl NativeGroundConsumer {
+             geometry.effective_cosine(),
+         )
+         .map_err(|_| invalid.clone())?;
+-        let (state, mass_end, heat_end, report) =
++        let (state, mass_end, heat_end, outcome) =
+             cold.solve(self, &interval, &event.snow, event.cover.fraction().get())?;
+-        let ground_receipt = Self::generic_occupied_receipt(&report)?;
+-        let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, &report)?;
++        let (report, phase, ground_receipt, survivor_age) = match outcome {
++            GenericColdOutcome::Cold(report) => {
++                let receipt = Self::generic_occupied_receipt(&report)?;
++                let age_days = report.age_days;
++                (Some(report), None, receipt, age_days)
++            }
++            GenericColdOutcome::Phase(phase) => {
++                let receipt = Self::generic_phase_receipt(&phase)?;
++                (None, Some(phase.clone()), receipt, phase.post_age_days)
++            }
++        };
++        let survivor = Self::generic_cold_store(&event.snow, mass_end, heat_end, survivor_age)?;
+         let snow = match &identity.endpoint {
+             NativeGroundGenericColdEndpointSeal::Positive(endpoint) => {
+                 Self::generic_endpoint_mix(&survivor, endpoint, proposal.f_pre_flux().get())?
+@@ -1141,14 +1241,40 @@ impl NativeGroundConsumer {
+             | NativeGroundGenericColdEndpointSeal::Zero { .. } => survivor,
+         };
+         let mut history_receipts = Vec::new();
+-        if report.frost.as_kg_m2() > 0. {
++        let frost = phase.as_ref().map_or_else(
++            || report.as_ref().map_or(0., |report| report.frost.as_kg_m2()),
++            |phase| phase.frost_kg_m2,
++        );
++        let condensation = phase.as_ref().map_or(0., |phase| phase.condensation_kg_m2);
++        if frost > 0. {
+             history_receipts.push(SnowHistoryReceipt {
+                 kind: SnowHistoryKind::Frost,
+-                amount: SnowMassKgM2::new(report.frost.as_kg_m2()).map_err(|_| invalid.clone())?,
++                amount: SnowMassKgM2::new(frost).map_err(|_| invalid.clone())?,
++                process_representation: SnowRepresentation::ResolvedIceLiquid,
++                identity: SnowReceiptIdentity {
++                    clock: identity.clock.clone(),
++                    receipt_id: if phase.is_some() {
++                        format!(
++                            "phase-history:0:{}:{}:{}:frost",
++                            identity.clock.tile, identity.clock.provider, identity.clock.ordinal
++                        )
++                    } else {
++                        format!("cold:{}:frost", identity.clock.ordinal)
++                    },
++                },
++            });
++        }
++        if condensation > 0. {
++            history_receipts.push(SnowHistoryReceipt {
++                kind: SnowHistoryKind::Condensation,
++                amount: SnowMassKgM2::new(condensation).map_err(|_| invalid.clone())?,
+                 process_representation: SnowRepresentation::ResolvedIceLiquid,
+                 identity: SnowReceiptIdentity {
+                     clock: identity.clock.clone(),
+-                    receipt_id: format!("cold:{}:frost", identity.clock.ordinal),
++                    receipt_id: format!(
++                        "phase-history:0:{}:{}:{}:condensation",
++                        identity.clock.tile, identity.clock.provider, identity.clock.ordinal
++                    ),
+                 },
+             });
+         }
+@@ -1159,7 +1285,10 @@ impl NativeGroundConsumer {
+                 end_representation: SnowRepresentation::ResolvedIceLiquid,
+                 end_snow: SnowMassKgM2::new(snow.upper_mass().as_kg_m2())
+                     .map_err(|_| invalid.clone())?,
+-                current_drainage: zero,
++                current_drainage: SnowMassKgM2::new(
++                    phase.as_ref().map_or(0., |phase| phase.drainage_kg_m2),
++                )
++                .map_err(|_| invalid.clone())?,
+                 snowfall_id,
+                 snowfall,
+                 history_receipts,
+@@ -1198,7 +1327,9 @@ impl NativeGroundConsumer {
+                 pre_carried_fraction,
+             }),
+             clock: cover,
+-            report: Some(report),
++            report,
++            phase,
++            history_receipts: history_receipts.clone(),
+             bare: None,
+             snow: Some(snow),
+             state,
+@@ -1209,22 +1340,21 @@ impl NativeGroundConsumer {
+         initial: &NativeGroundDrySnow,
+         mass_end: f64,
+         heat_end: f64,
+-        report: &NativeGroundNightReport,
++        age_days: f64,
+     ) -> Result<NativeGroundDrySnow, NativeGroundError> {
+         if !mass_end.is_finite()
+             || mass_end <= 0.
+             || !heat_end.is_finite()
+-            || heat_end >= 0.
+-            || !report.age_days.is_finite()
+-            || report.age_days < 0.
++            || heat_end > 0.
++            || !age_days.is_finite()
++            || age_days < 0.
+         {
+             return Err(NativeGroundError::Conservation(
+                 "generic cold snow endpoint",
+             ));
+         }
+-        let layer =
+-            DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., report.age_days)
+-                .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
++        let layer = DirectSnowLayerState::new(mass_end / 1000., mass_end / 100., 100., age_days)
++            .with_stage3_thermal_liquid_state(heat_end / (2100. * mass_end), 0., -heat_end, 0.);
+         if (layer.mass_swe_m * 1000. - mass_end).abs() > 1e-9
+             || (layer.cold_content_j_m2 + heat_end).abs() > 1e-6
+         {
+@@ -1260,7 +1390,7 @@ impl NativeGroundConsumer {
+         let final_mass = prior_mass + endpoint.receipt.mass().as_kg_m2();
+         let final_heat =
+             survivor.upper_enthalpy().as_j_m2() + endpoint.receipt.enthalpy().as_j_m2();
+-        if !(final_mass > 0. && final_heat < 0. && (4.0..=11.0).contains(&(final_mass / fraction)))
++        if !(final_mass > 0. && final_heat <= 0. && (4.0..=11.0).contains(&(final_mass / fraction)))
+         {
+             return Err(NativeGroundError::Unsupported(
+                 "generic endpoint snow support",
+@@ -2255,6 +2385,45 @@ mod generic_clock_tests {
+         );
+     }
+ 
++    #[test]
++    fn generic_phase_endpoint_keeps_drainage_history_and_post_endpoint_age_distinct() {
++        let (mut owner, mut request, _rain, mut clocks) = occupied_hour_fixture();
++        request.forcing.boundary_temperature = TemperatureKelvin::try_new(300.).expect("warm air");
++        request.forcing.specific_humidity_kg_kg = 0.003;
++        request.forcing.sw_direct_vis_w_m2 = 1_000.;
++        let pre_snow = owner
++            .occupied_snow_event
++            .as_ref()
++            .expect("occupied snow")
++            .snow
++            .clone();
++        clocks[0].endpoint =
++            NativeGroundGenericColdEndpointSeal::Positive(NativeGroundGenericColdEndpoint {
++                event_id: 91,
++                source: pre_snow.source.clone(),
++                receipt: pre_snow.receipt().clone(),
++            });
++        let geometry = prepare_cold_radiation_geometry(
++            43.068_584_402_488_334,
++            243.241_106_655_292_16,
++            2024,
++            122,
++            12,
++            [1_000., 0., 0., 0.],
++        )
++        .expect("geometry");
++        let record = owner
++            .generic_cold_clock(&request, &clocks[0], &geometry, 0)
++            .expect("phase endpoint clock");
++        let phase = record.phase().expect("phase carrier");
++        assert!(phase.drainage_kg_m2 > 0.);
++        assert!(record.post_cover().prior_drainage().get() > 0.);
++        assert!(record.post_cover().history().get() >= record.pre_cover().history().get());
++        let post = record.post_snow().expect("post endpoint snow");
++        assert!(post.upper_enthalpy().as_j_m2() < 0.);
++        assert!(post.layer().settle_day_count < phase.post_age_days);
++    }
++
+     #[test]
+     fn generic_two_clock_second_clock_failure_rolls_back_full_original_owner() {
+         let (owner, request, rain, mut clocks) = occupied_hour_fixture();
+@@ -2566,9 +2735,12 @@ mod generic_clock_tests {
+         let before = owner.clone();
+         let clock = GenericColdClock::new(ColdRawBasis::embedded().expect("basis"), f, 213.7)
+             .expect("prepared");
+-        let (post, mass, heat, report) = clock
++        let (post, mass, heat, outcome) = clock
+             .solve(&owner, &interval, &snow, f)
+             .expect("supported generic cold clock");
++        let GenericColdOutcome::Cold(report) = outcome else {
++            panic!("fixture must retain cold outcome");
++        };
+         assert!(mass > 0. && heat < 0.);
+         assert_eq!(report.snow_sw.as_j_m2().to_bits(), 0_f64.to_bits());
+         assert_eq!(owner, before, "solve is a proposal, not a commit");
+@@ -2590,9 +2762,12 @@ mod generic_clock_tests {
+             Some(0.5),
+         )
+         .expect("prepared response");
+-        let (_, _, _, report) = clock
++        let (_, _, _, outcome) = clock
+             .solve(&owner, &interval, &snow, f)
+             .expect("positive shortwave seam");
++        let GenericColdOutcome::Cold(report) = outcome else {
++            panic!("fixture must retain cold outcome");
++        };
+         assert!(report.snow_sw.as_j_m2() > 0.);
+         for operand in [
+             report.snow_sw.as_j_m2(),
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+index 7c2820189..70e11ff67 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/raw_optics.rs
+@@ -564,6 +564,36 @@ impl ColdThermalPrepared {
+         })
+     }
+ 
++    /// NG40-only Tf endpoint evaluation. Strict cold forcing validation stays
++    /// in `evaluate`; this path is reachable only from the typed phase regime.
++    pub fn evaluate_isothermal(
++        &self,
++        covered_mass_kg_m2: f64,
++        litter_temperature_k: f64,
++    ) -> Result<ColdThermalOptics, ColdRawOpticsError> {
++        if !covered_mass_kg_m2.is_finite() || !(4.0..=11.0).contains(&covered_mass_kg_m2) {
++            return Err(ColdRawOpticsError::Domain("covered mass"));
++        }
++        if !litter_temperature_k.is_finite() || !(265.0..=320.0).contains(&litter_temperature_k) {
++            return Err(ColdRawOpticsError::Domain("litter temperature"));
++        }
++        let x = (covered_mass_kg_m2 - 7.5) / 3.5;
++        let zs = (273.15 - 292.5) / 27.5;
++        let zl = (litter_temperature_k - 292.5) / 27.5;
++        let a_s = eval_2d(&self.emission_a, x, zs);
++        let b_l = eval_2d(&self.emission_b, x, zl);
++        let c_s = eval_2d(&self.emission_c, x, zs);
++        let c_l = eval_2d(&self.emission_c, x, zl);
++        Ok(ColdThermalOptics {
++            snow_lw_w_m2: clenshaw(&self.boundary_a, x) - a_s + c_l - c_s,
++            litter_lw_w_m2: 0.96 * (self.lw_down_w_m2 - SIGMA * litter_temperature_k.powi(4))
++                + clenshaw(&self.boundary_b, x)
++                - b_l
++                - c_l
++                + c_s,
++        })
++    }
++
+     /// Covered fraction sealed into this forcing-bound response.
+     #[must_use]
+     pub const fn cover_fraction(&self) -> f64 {
+diff --git a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+index 5fd93114c..9ecfd2ffe 100644
+--- a/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
++++ b/crates/openwepp-hillslope-orchestrator/src/native_ground/resolved/solver.rs
+@@ -6,7 +6,8 @@ use super::super::{
+ };
+ use super::{ColdSolarPrepared, ColdThermalPrepared};
+ use super::{
+-    NativeGroundRemapReport, NativeGroundResolvedReport as Report,
++    GenericColdOutcome, NativeGroundPhaseReport, NativeGroundRemapReport,
++    NativeGroundResolvedReport as Report,
+     coefficients::{
+         BOUNDARY, DARK_SKY, DAYLIGHT, NIGHT_SKY, PLANCK, SUNRISE, THIN_BOUNDARY, THIN_PLANCK,
+     },
+@@ -264,7 +265,7 @@ fn generic_cold_fixed_floor(boundary: &super::super::NativeGroundBoundary) -> bo
+ // The c(Bl-Bs) exchange enters the two receivers with opposite signs.
+ #[cfg(test)]
+ fn radiation(optics: Optics, m: f64, snow: f64, litter: f64) -> Result<[f64; 4], Error> {
+-    radiation_prepared(optics, m, snow, litter, None, None)
++    radiation_prepared(optics, m, snow, litter, None, None, false)
+ }
+ 
+ #[allow(
+@@ -278,12 +279,16 @@ fn radiation_prepared(
+     litter: f64,
+     prepared: Option<&ColdThermalPrepared>,
+     solar_prepared: Option<&ColdSolarPrepared>,
++    isothermal: bool,
+ ) -> Result<[f64; 4], Error> {
+     if matches!(optics, Optics::GenericCold) {
+-        let thermal = prepared
+-            .ok_or(Error::Invalid("generic cold optical response"))?
+-            .evaluate(m, snow, litter)
+-            .map_err(|_| Error::Unsupported("generic cold optical response"))?;
++        let response = prepared.ok_or(Error::Invalid("generic cold optical response"))?;
++        let thermal = if isothermal {
++            response.evaluate_isothermal(m, litter)
++        } else {
++            response.evaluate(m, snow, litter)
++        }
++        .map_err(|_| Error::Unsupported("generic cold optical response"))?;
+         let (snow_shortwave, litter_shortwave_delta) = solar_prepared
+             .ok_or(Error::Invalid("generic cold solar response"))?
+             .evaluate(m)
+@@ -408,6 +413,10 @@ struct Ledger {
+     sublimation: f64,
+     vapor_in: f64,
+     vapor_out: f64,
++    phase_condensation: f64,
++    phase_evaporation: f64,
++    phase_condensation_energy: f64,
++    phase_evaporation_energy: f64,
+     age_days: f64,
+ }
+ 
+@@ -439,6 +448,10 @@ impl Ledger {
+         self.sublimation += factor * other.sublimation;
+         self.vapor_in += factor * other.vapor_in;
+         self.vapor_out += factor * other.vapor_out;
++        self.phase_condensation += factor * other.phase_condensation;
++        self.phase_evaporation += factor * other.phase_evaporation;
++        self.phase_condensation_energy += factor * other.phase_condensation_energy;
++        self.phase_evaporation_energy += factor * other.phase_evaporation_energy;
+         self.age_days += factor * other.age_days;
+         for (value, change) in self
+             .water
+@@ -491,6 +504,7 @@ struct Clock<'a> {
+     fraction: f64,
+     initial_heat: f64,
+     initial_ice: f64,
++    initial_age: f64,
+     density_kg_m3: f64,
+     prepared: Option<&'a ColdThermalPrepared>,
+     solar_prepared: Option<&'a ColdSolarPrepared>,
+@@ -502,15 +516,37 @@ enum Segment {
+         optics: Optics,
+         initial_age: f64,
+     },
+-    Warming,
+-    Draining(f64),
++    // The endpoint regime retains the optical response selected by its
++    // enclosing clock.  In particular GenericCold must continue to use its
++    // forcing-bound prepared response; `Arrival` is not a fallback.
++    Warming {
++        optics: Optics,
++    },
++    Draining {
++        span: f64,
++        optics: Optics,
++    },
+     Depleting {
+         target: f64,
+         lower_initial: Option<f64>,
+     },
+ }
+ 
++enum StageOutcome {
++    Rates(Ledger, f64),
++    ColdCrossing,
++}
++
++enum RkOutcome {
++    Rates(Ledger),
++    ColdCrossing,
++}
++
+ impl Clock<'_> {
++    fn carries_wet_generic_litter(&self) -> bool {
++        self.owner.state.litter.total_water.as_kg_m2() > 0.
++    }
++
+     fn ground(&self, y: &Ledger, cold: bool) -> Result<NativeGroundState, Error> {
+         let p = &self.owner.parameters;
+         let mut state = self.owner.state.clone();
+@@ -563,9 +599,13 @@ impl Clock<'_> {
+                 let ice = y.ice(self.initial_ice);
+                 (ice, ice / f, optics)
+             }
+-            Segment::Warming | Segment::Draining(_) => {
++            Segment::Warming { optics } => {
+                 let ice = y.ice(self.initial_ice);
+-                (ice, ice / f, Optics::Arrival)
++                (ice, ice / f, optics)
++            }
++            Segment::Draining { optics, .. } => {
++                let ice = y.ice(self.initial_ice);
++                (ice, ice / f, optics)
+             }
+         }
+     }
+@@ -578,7 +618,7 @@ impl Clock<'_> {
+     ) -> Result<(f64, f64, f64, f64), Error> {
+         Ok(match segment {
+             Segment::Cold { .. } => (self.interval.duration_s, vapor, 0., 0.),
+-            Segment::Warming => (-self.initial_heat / power, vapor, 0., 0.),
++            Segment::Warming { .. } => (-self.initial_heat / power, vapor, 0., 0.),
+             Segment::Depleting { target, .. } => {
+                 let loss = power / LF - vapor;
+                 if loss <= 0. || !loss.is_finite() {
+@@ -586,7 +626,7 @@ impl Clock<'_> {
+                 }
+                 ((self.initial_ice - target) / loss, 0., vapor, power / LF)
+             }
+-            Segment::Draining(span) => {
++            Segment::Draining { span, .. } => {
+                 if power / LF <= vapor {
+                     return Err(Error::Unsupported("resolved reverse melt"));
+                 }
+@@ -611,9 +651,21 @@ impl Clock<'_> {
+         clippy::float_cmp,
+         reason = "The prescribed density selects the exact isothermal trajectory."
+     )]
+-    fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<(Ledger, f64), Error> {
++    fn stage(&self, y: &Ledger, segment: Segment, x: f64) -> Result<StageOutcome, Error> {
+         let cold = matches!(segment, Segment::Cold { .. });
+-        let state = self.ground(y, cold)?;
++        // An endpoint-recooled GenericCold snow state may carry wet, warm
++        // litter from the prior draining clock.  The snow remains on its cold
++        // one-sided law, while the receiver continues through the existing
++        // liquid-litter ground-rate projection.
++        let cold_litter = cold
++            && !(matches!(
++                segment,
++                Segment::Cold {
++                    optics: Optics::GenericCold,
++                    ..
++                }
++            ) && self.carries_wet_generic_litter());
++        let state = self.ground(y, cold_litter)?;
+         let p = &self.owner.parameters;
+         let b = &self.interval.boundary;
+         let forcing = &self.interval.forcing;
+@@ -623,8 +675,18 @@ impl Clock<'_> {
+         })?;
+         let f = self.fraction;
+         let (ice, contact_m, optics) = self.geometry(y, segment, x);
++        if matches!(
++            segment,
++            Segment::Cold {
++                optics: Optics::GenericCold,
++                ..
++            }
++        ) && self.initial_heat + y.heat() > 0.
++        {
++            return Ok(StageOutcome::ColdCrossing);
++        }
+         let m = ice / f;
+-        let warming = matches!(segment, Segment::Warming);
++        let warming = matches!(segment, Segment::Warming { .. });
+         let offset = if cold {
+             (self.initial_heat + y.heat()) / (2100. * ice)
+         } else if warming {
+@@ -632,10 +694,26 @@ impl Clock<'_> {
+         } else {
+             0.
+         };
++        let generic_phase = matches!(
++            segment,
++            Segment::Warming {
++                optics: Optics::GenericCold
++            } | Segment::Draining {
++                optics: Optics::GenericCold,
++                ..
++            }
++        );
+         let ts = TF + offset;
+         let tl = state.litter.temperature.as_kelvin();
+-        let [solar, thermal, change, infrared] =
+-            radiation_prepared(optics, m, ts, tl, self.prepared, self.solar_prepared)?;
++        let [solar, thermal, change, infrared] = radiation_prepared(
++            optics,
++            m,
++            ts,
++            tl,
++            self.prepared,
++            self.solar_prepared,
++            generic_phase,
++        )?;
+         if matches!(optics, Optics::GenericCold)
+             && (!solar.is_finite() || !change.is_finite() || r.qsw + change < 0.)
+         {
+@@ -650,7 +728,11 @@ impl Clock<'_> {
+             f * b.pressure_pa / (287.05 * air) * b.wind_m_s * (0.4 / 1000_f64.ln()).powi(2);
+         let vapor = transfer
+             * (forcing.specific_humidity_kg_kg - qsat(ts, b.pressure_pa, warming || cold)?);
+-        let donor = if cold && vapor < 0. { ts } else { air };
++        let donor = if (cold || generic_phase) && vapor < 0. {
++            ts
++        } else {
++            air
++        };
+         let snow = [
+             solar,
+             thermal,
+@@ -667,12 +749,7 @@ impl Clock<'_> {
+             return Err(Error::Unsupported("resolved isothermal heating"));
+         }
+         let power = snow.iter().sum::<f64>() + contact;
+-        let phase_ok = if cold {
+-            ts < TF && r.el == 0. && optics.accepts_cold_flux(vapor, r.qsw, solar, change)
+-        } else {
+-            power > 0. && vapor >= 0. && r.qsw + change >= 0.
+-        };
+-        if !power.is_finite() || !phase_ok || r.ei != 0. {
++        if !power.is_finite() || r.ei != 0. {
+             return Err(Error::Unsupported("resolved snow phase"));
+         }
+         let (seconds, ice_vapor, condensation, drain) =
+@@ -712,9 +789,42 @@ impl Clock<'_> {
+             && !matches!(optics, Optics::MayNight(_))
+         {
+             rates.record_ice_exchange(vapor, ice, initial_age + y.age_days)?;
++        } else if matches!(
++            segment,
++            Segment::Warming {
++                optics: Optics::GenericCold
++            }
++        ) {
++            rates.record_ice_exchange(vapor, ice, self.initial_age + y.age_days)?;
++        } else if matches!(
++            segment,
++            Segment::Draining {
++                optics: Optics::GenericCold,
++                ..
++            }
++        ) {
++            rates.age_days = 1. / 86_400.;
++            if vapor > 0. {
++                rates.phase_condensation = vapor;
++                rates.phase_condensation_energy = snow[3];
++            } else {
++                rates.phase_evaporation = -vapor;
++                rates.phase_evaporation_energy = -snow[3];
++            }
++        }
++        let rates = Ledger::default().add(rates, seconds);
++        let phase_ok = if cold {
++            ts < TF && r.el == 0. && optics.accepts_cold_flux(vapor, r.qsw, solar, change)
++        } else if generic_phase {
++            power > 0. && r.qsw + change >= 0.
++        } else {
++            power > 0. && vapor >= 0. && r.qsw + change >= 0.
++        };
++        if !phase_ok {
++            return Err(Error::Unsupported("resolved snow phase"));
+         }
+         let cap = capped_stage_support(optics, cfl_limit(&state, p)?);
+-        Ok((Ledger::default().add(rates, seconds), cap))
++        Ok(StageOutcome::Rates(rates, cap))
+     }
+ 
+     // Return an increment, so the error estimate never subtracts two
+@@ -725,30 +835,56 @@ impl Clock<'_> {
+         segment: Segment,
+         x: f64,
+         dx: f64,
+-    ) -> Result<Option<Ledger>, Error> {
+-        let (a, cap) = self.stage(&start, segment, x)?;
++    ) -> Result<Option<RkOutcome>, Error> {
++        let (a, cap) = match self.stage(&start, segment, x)? {
++            StageOutcome::Rates(rates, cap) => (rates, cap),
++            StageOutcome::ColdCrossing => return Ok(Some(RkOutcome::ColdCrossing)),
++        };
+         if a.seconds * dx > cap {
+             return Ok(None);
+         }
+-        let (b, cap) = self.stage(&start.add(a, dx / 2.), segment, x + dx / 2.)?;
++        let (b, cap) = match self.stage(&start.add(a, dx / 2.), segment, x + dx / 2.)? {
++            StageOutcome::Rates(rates, cap) => (rates, cap),
++            StageOutcome::ColdCrossing => return Ok(Some(RkOutcome::ColdCrossing)),
++        };
+         if b.seconds * dx > cap {
+             return Ok(None);
+         }
+-        let (c, cap) = self.stage(&start.add(b, dx / 2.), segment, x + dx / 2.)?;
++        let (c, cap) = match self.stage(&start.add(b, dx / 2.), segment, x + dx / 2.)? {
++            StageOutcome::Rates(rates, cap) => (rates, cap),
++            StageOutcome::ColdCrossing => return Ok(Some(RkOutcome::ColdCrossing)),
++        };
+         if c.seconds * dx > cap {
+             return Ok(None);
+         }
+-        let (d, cap) = self.stage(&start.add(c, dx), segment, x + dx)?;
++        let (d, cap) = match self.stage(&start.add(c, dx), segment, x + dx)? {
++            StageOutcome::Rates(rates, cap) => (rates, cap),
++            StageOutcome::ColdCrossing => return Ok(Some(RkOutcome::ColdCrossing)),
++        };
+         if d.seconds * dx > cap {
+             return Ok(None);
+         }
+-        Ok(Some(
++        Ok(Some(RkOutcome::Rates(
+             Ledger::default()
+                 .add(a, dx / 6.)
+                 .add(b, dx / 3.)
+                 .add(c, dx / 3.)
+                 .add(d, dx / 6.),
+-        ))
++        )))
++    }
++
++    fn rk_rates(
++        &self,
++        start: Ledger,
++        segment: Segment,
++        x: f64,
++        dx: f64,
++    ) -> Result<Option<Ledger>, Error> {
++        match self.rk4(start, segment, x, dx)? {
++            Some(RkOutcome::Rates(rates)) => Ok(Some(rates)),
++            Some(RkOutcome::ColdCrossing) => Err(Error::Conservation("unexpected cold crossing")),
++            None => Ok(None),
++        }
+     }
+ 
+     fn integrate(
+@@ -769,9 +905,10 @@ impl Clock<'_> {
+             if x + dx / 2. <= x {
+                 return Err(Error::Numerical("resolved coordinate support"));
+             }
+-            if let Some(coarse) = self.rk4(start, segment, x, dx)?
+-                && let Some(first) = self.rk4(start, segment, x, dx / 2.)?
+-                && let Some(last) = self.rk4(start.add(first, 1.), segment, x + dx / 2., dx / 2.)?
++            if let Some(coarse) = self.rk_rates(start, segment, x, dx)?
++                && let Some(first) = self.rk_rates(start, segment, x, dx / 2.)?
++                && let Some(last) =
++                    self.rk_rates(start.add(first, 1.), segment, x + dx / 2., dx / 2.)?
+                 && let fine = first.add(last, 1.)
+                 && fine.agrees(coarse, dx)
+                 && (!fine.crosses() || fine.seconds <= 5e-7)
+@@ -878,6 +1015,162 @@ struct Counts {
+     rejected: usize,
+ }
+ 
++/// A GenericCold RK proposal may prove that its *trial* leaves the cold
++/// enthalpy domain.  The proposal is deliberately not retained: only the
++/// immutable accepted prefix can seed the phase continuation.
++enum GenericColdPrefix {
++    Complete(Ledger),
++    Warming(Ledger),
++    Isothermal,
++}
++
++fn generic_phase_report(
++    prefix: Ledger,
++    warm: Ledger,
++    tail: Ledger,
++    initial_ice: f64,
++    initial_heat: f64,
++    onset_ice: f64,
++    initial_age: f64,
++    counts: Counts,
++) -> Result<NativeGroundPhaseReport, Error> {
++    let y = prefix.add(tail, 1.);
++    let condensation = tail.phase_condensation;
++    let evaporation = tail.phase_evaporation;
++    let drainage = tail.water[2];
++    let melt = drainage - condensation + evaporation;
++    let exact_end = (tail.seconds - warm.seconds).abs() <= 1e-9;
++    if !((exact_end && drainage == 0. && melt == 0. && condensation == 0. && evaporation == 0.)
++        || (drainage > 0.
++            && melt > 0.
++            && (melt + condensation - evaporation - drainage).abs() <= 1e-9))
++    {
++        return Err(Error::Conservation("generic cold phase mass"));
++    }
++    Ok(NativeGroundPhaseReport {
++        pre_mass_kg_m2: initial_ice,
++        pre_enthalpy_j_m2: initial_heat,
++        onset_mass_kg_m2: onset_ice,
++        post_phase_mass_kg_m2: y.ice(initial_ice),
++        onset_elapsed_s: prefix.seconds + warm.seconds,
++        prefix_elapsed_s: prefix.seconds + warm.seconds,
++        remainder_elapsed_s: tail.seconds - warm.seconds,
++        frost_kg_m2: prefix.frost + warm.frost,
++        sublimation_kg_m2: prefix.sublimation + warm.sublimation,
++        condensation_kg_m2: condensation,
++        evaporation_kg_m2: evaporation,
++        melt_kg_m2: melt,
++        drainage_kg_m2: drainage,
++        drainage_enthalpy_j_m2: LF * drainage,
++        phase_heat_j_m2: LF * melt,
++        frost_vapor_in_j_m2: prefix.vapor_in + warm.vapor_in,
++        sublimation_vapor_out_j_m2: prefix.vapor_out + warm.vapor_out,
++        condensation_vapor_in_j_m2: tail.snow[3].max(0.),
++        evaporation_vapor_out_j_m2: (-tail.snow[3]).max(0.),
++        snow_sw_j_m2: y.snow[0],
++        snow_lw_j_m2: y.snow[1],
++        snow_sensible_j_m2: y.snow[2],
++        litter_to_snow_j_m2: y.contact,
++        litter_sw_j_m2: y.litter[0],
++        litter_lw_j_m2: y.litter[1],
++        litter_sensible_j_m2: y.litter[2],
++        soil_faces_j_m2: y.faces.to_vec(),
++        accepted_pairs: counts.accepted,
++        rejected_pairs: counts.rejected,
++        pre_age_days: initial_age,
++        onset_age_days: initial_age + prefix.age_days + warm.age_days,
++        post_age_days: initial_age + y.age_days,
++    })
++}
++
++impl Clock<'_> {
++    fn integrate_generic_cold_prefix(
++        &self,
++        segment: Segment,
++        mut start: Ledger,
++        counts: &mut Counts,
++    ) -> Result<GenericColdPrefix, Error> {
++        debug_assert!(matches!(
++            segment,
++            Segment::Cold {
++                optics: Optics::GenericCold,
++                ..
++            }
++        ));
++        let mut x = 0.;
++        let mut dx = 1. / 64.;
++        let mut streak = 0;
++        while x < 1. {
++            if x + dx / 2. <= x {
++                return Err(Error::Numerical("resolved coordinate support"));
++            }
++            let coarse = match self.rk4(start, segment, x, dx)? {
++                Some(RkOutcome::Rates(rates)) => Some(rates),
++                Some(RkOutcome::ColdCrossing) => return Ok(GenericColdPrefix::Warming(start)),
++                None => None,
++            };
++            let first = match self.rk4(start, segment, x, dx / 2.)? {
++                Some(RkOutcome::Rates(rates)) => Some(rates),
++                Some(RkOutcome::ColdCrossing) => return Ok(GenericColdPrefix::Warming(start)),
++                None => None,
++            };
++            let last = match first {
++                Some(first) => {
++                    match self.rk4(start.add(first, 1.), segment, x + dx / 2., dx / 2.)? {
++                        Some(RkOutcome::Rates(rates)) => Some(rates),
++                        Some(RkOutcome::ColdCrossing) => {
++                            return Ok(GenericColdPrefix::Warming(start));
++                        }
++                        None => None,
++                    }
++                }
++                None => None,
++            };
++            if let Some(coarse) = coarse
++                && let Some(first) = first
++                && let Some(last) = last
++                && let fine = first.add(last, 1.)
++                && fine.agrees(coarse, dx)
++                && (!fine.crosses() || fine.seconds <= 5e-7)
++            {
++                if fine.seconds < 1e-9 || !fine.seconds.is_finite() {
++                    return Err(Error::Numerical("resolved time support"));
++                }
++                start = start.add(fine, 1.);
++                x += dx;
++                counts.accepted += 1;
++                #[cfg(test)]
++                record_generic_cold_support(
++                    segment,
++                    self.interval.start_time_s,
++                    true,
++                    dx * self.interval.duration_s,
++                );
++                if streak == 0 && fine.agrees(coarse, dx / 32.) {
++                    dx *= 2.;
++                }
++                dx = dx.min(1. - x);
++                streak = 0;
++            } else {
++                streak += 1;
++                counts.rejected += 1;
++                #[cfg(test)]
++                record_generic_cold_support(
++                    segment,
++                    self.interval.start_time_s,
++                    false,
++                    dx * self.interval.duration_s,
++                );
++                if streak > 64 {
++                    return Err(Error::Numerical("resolved refinement"));
++                }
++                dx /= 2.;
++            }
++        }
++        Ok(GenericColdPrefix::Complete(start))
++    }
++}
++
+ pub(super) fn advance(
+     owner: &NativeGroundConsumer,
+     interval: &NativeGroundRunRequest,
+@@ -902,19 +1195,33 @@ pub(super) fn advance(
+         fraction,
+         initial_heat: deposit.upper_enthalpy().as_j_m2(),
+         initial_ice: deposit.upper_mass().as_kg_m2(),
++        initial_age: deposit.layer().settle_day_count,
+         density_kg_m3: deposit.layer().density_kg_m3,
+         prepared: None,
+         solar_prepared: None,
+     };
+     let mut counts = Counts::default();
+-    let warm = clock.integrate(Segment::Warming, Ledger::default(), &mut counts)?;
++    let warm = clock.integrate(
++        Segment::Warming {
++            optics: Optics::Arrival,
++        },
++        Ledger::default(),
++        &mut counts,
++    )?;
+     if !(warm.seconds > 0.
+         && warm.seconds < 1800.
+         && (clock.initial_heat + warm.heat()).abs() <= 1e-6)
+     {
+         return Err(Error::Conservation("resolved melt onset"));
+     }
+-    let y = clock.integrate(Segment::Draining(1800. - warm.seconds), warm, &mut counts)?;
++    let y = clock.integrate(
++        Segment::Draining {
++            span: 1800. - warm.seconds,
++            optics: Optics::Arrival,
++        },
++        warm,
++        &mut counts,
++    )?;
+     let state = clock.ground(&y, false)?;
+     if (y.seconds - 1800.).abs() > 1e-6 || !y.seconds.is_finite() {
+         return Err(Error::Conservation("resolved end time"));
+@@ -960,6 +1267,7 @@ fn advance_two_volume(
+         fraction,
+         initial_heat: 0.,
+         initial_ice,
++        initial_age: deposit.layer().settle_day_count,
+         density_kg_m3: density,
+         prepared: None,
+         solar_prepared: None,
+@@ -989,7 +1297,10 @@ fn advance_two_volume(
+         heat: energy(prefix.heat())?,
+     };
+     let y = clock.integrate(
+-        Segment::Draining(1800. - prefix.seconds),
++        Segment::Draining {
++            span: 1800. - prefix.seconds,
++            optics: Optics::Arrival,
++        },
+         prefix,
+         &mut counts,
+     )?;
+@@ -1026,6 +1337,7 @@ pub(super) fn collapse(
+         fraction,
+         initial_heat,
+         initial_ice,
++        initial_age: deposit.layer().settle_day_count,
+         density_kg_m3: deposit.layer().density_kg_m3,
+         prepared: None,
+         solar_prepared: None,
+@@ -1062,7 +1374,7 @@ pub(super) fn generic_cold_clock(
+     fraction: f64,
+     prepared: &ColdThermalPrepared,
+     solar_prepared: &ColdSolarPrepared,
+-) -> Result<(NativeGroundState, f64, f64, super::NativeGroundNightReport), Error> {
++) -> Result<(NativeGroundState, f64, f64, GenericColdOutcome), Error> {
+     let forcing = &interval.forcing;
+     let boundary = &interval.boundary;
+     // GenericCold is a public component seam.  Retain the common proposal
+@@ -1092,59 +1404,155 @@ pub(super) fn generic_cold_clock(
+             && solar_prepared.effective_mu().is_none())
+         || forcing.lw_down_w_m2 != prepared.lw_down_w_m2()
+         || !(4.0..=11.0).contains(&(initial_ice / fraction))
+-        || !(initial_heat < 0. && (265.0..TF).contains(&snow_temperature))
++        || !(initial_heat <= 0. && (265.0..=TF).contains(&snow_temperature))
+     {
+         return Err(Error::Unsupported("generic cold support"));
+     }
++    let initial_age = deposit.layer().settle_day_count;
+     let clock = Clock {
+         owner,
+         interval,
+         fraction,
+         initial_heat,
+         initial_ice,
++        initial_age,
+         density_kg_m3: 100.,
+         prepared: Some(prepared),
+         solar_prepared: Some(solar_prepared),
+     };
+     let mut counts = Counts::default();
+-    let initial_age = deposit.layer().settle_day_count;
+     let segment = Segment::Cold {
+         optics: Optics::GenericCold,
+         initial_age,
+     };
+-    let y = clock.integrate(segment, Ledger::default(), &mut counts)?;
+-    clock.stage(&y, segment, 1.)?;
+-    let state = clock.ground(&y, true)?;
++    let prefix = if initial_heat == 0. {
++        GenericColdPrefix::Isothermal
++    } else {
++        clock.integrate_generic_cold_prefix(segment, Ledger::default(), &mut counts)?
++    };
++    let (y, state, heat, outcome) = match prefix {
++        GenericColdPrefix::Complete(y) => {
++            clock.stage(&y, segment, 1.)?;
++            let state = clock.ground(&y, !clock.carries_wet_generic_litter())?;
++            let heat = initial_heat + y.heat();
++            (
++                y,
++                state,
++                heat,
++                GenericColdOutcome::Cold(super::NativeGroundNightReport {
++                    sublimation: mass(y.sublimation)?,
++                    frost: mass(y.frost)?,
++                    vapor_in: energy(y.vapor_in)?,
++                    vapor_out: energy(y.vapor_out)?,
++                    age_days: initial_age + y.age_days,
++                    reversal_s: counts.reversal_s,
++                    snow_sw: energy(y.snow[0])?,
++                    snow_lw: energy(y.snow[1])?,
++                    snow_sensible: energy(y.snow[2])?,
++                    snow_vapor: energy(y.snow[3])?,
++                    litter_sw: energy(y.litter[0])?,
++                    litter_lw: energy(y.litter[1])?,
++                    litter_sensible: energy(y.litter[2])?,
++                    litter_to_snow: energy(y.contact)?,
++                    soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
++                    accepted_pairs: counts.accepted,
++                    rejected_pairs: counts.rejected,
++                }),
++            )
++        }
++        GenericColdPrefix::Warming(prefix) => {
++            let prefix_state = clock.ground(&prefix, !clock.carries_wet_generic_litter())?;
++            let prefix_heat = initial_heat + prefix.heat();
++            let prefix_ice = prefix.ice(initial_ice);
++            if !(prefix_heat < 0. && prefix_ice > 0. && prefix.seconds >= 0.) {
++                return Err(Error::Conservation("generic cold phase prefix"));
++            }
++            let mut prefix_owner = owner.clone();
++            prefix_owner.state = prefix_state;
++            let continuation = Clock {
++                owner: &prefix_owner,
++                interval,
++                fraction,
++                initial_heat: prefix_heat,
++                initial_ice: prefix_ice,
++                initial_age: initial_age + prefix.age_days,
++                density_kg_m3: 100.,
++                prepared: Some(prepared),
++                solar_prepared: Some(solar_prepared),
++            };
++            let warm = continuation.integrate(
++                Segment::Warming {
++                    optics: Optics::GenericCold,
++                },
++                Ledger::default(),
++                &mut counts,
++            )?;
++            if !(warm.seconds > 0.
++                && warm.seconds + prefix.seconds <= interval.duration_s
++                && (prefix_heat + warm.heat()).abs() <= 1e-6)
++            {
++                return Err(Error::Conservation("generic cold phase onset"));
++            }
++            let remainder = interval.duration_s - prefix.seconds - warm.seconds;
++            let tail = if remainder > 0. {
++                continuation.integrate(
++                    Segment::Draining {
++                        span: remainder,
++                        optics: Optics::GenericCold,
++                    },
++                    warm,
++                    &mut counts,
++                )?
++            } else {
++                warm
++            };
++            let state = continuation.ground(&tail, false)?;
++            let y = prefix.add(tail, 1.);
++                let phase = generic_phase_report(
++                    prefix,
++                    warm,
++                    tail,
++                    initial_ice,
++                    initial_heat,
++                    warm.ice(prefix_ice),
++                    initial_age,
++                    counts,
++                )?;
++            (y, state, 0., GenericColdOutcome::Phase(phase))
++        }
++        GenericColdPrefix::Isothermal => {
++            let tail = clock.integrate(
++                Segment::Draining {
++                    span: interval.duration_s,
++                    optics: Optics::GenericCold,
++                },
++                Ledger::default(),
++                &mut counts,
++            )?;
++            let state = clock.ground(&tail, false)?;
++            let phase = generic_phase_report(
++                Ledger::default(),
++                Ledger::default(),
++                tail,
++                    initial_ice,
++                    initial_heat,
++                    initial_ice,
++                initial_age,
++                counts,
++            )?;
++            (tail, state, 0., GenericColdOutcome::Phase(phase))
++        }
++    };
+     let ice = y.ice(initial_ice);
+-    let heat = initial_heat + y.heat();
+-    if !y.seconds.is_finite() || (y.seconds - 1800.).abs() > 1e-6 || !(heat < 0. && ice > 0.) {
++    if !y.seconds.is_finite()
++        || (y.seconds - interval.duration_s).abs() > 1e-6
++        || !(ice > 0.)
++        || !(heat < 0. || heat == 0.)
++    {
+         return Err(Error::Conservation("generic cold endpoint"));
+     }
+     clock.close(y, &state, ice, heat)?;
+-    Ok((
+-        state,
+-        ice,
+-        heat,
+-        super::NativeGroundNightReport {
+-            sublimation: mass(y.sublimation)?,
+-            frost: mass(y.frost)?,
+-            vapor_in: energy(y.vapor_in)?,
+-            vapor_out: energy(y.vapor_out)?,
+-            age_days: initial_age + y.age_days,
+-            reversal_s: counts.reversal_s,
+-            snow_sw: energy(y.snow[0])?,
+-            snow_lw: energy(y.snow[1])?,
+-            snow_sensible: energy(y.snow[2])?,
+-            snow_vapor: energy(y.snow[3])?,
+-            litter_sw: energy(y.litter[0])?,
+-            litter_lw: energy(y.litter[1])?,
+-            litter_sensible: energy(y.litter[2])?,
+-            litter_to_snow: energy(y.contact)?,
+-            soil_faces: y.faces.into_iter().map(energy).collect::<Result<_, _>>()?,
+-            accepted_pairs: counts.accepted,
+-            rejected_pairs: counts.rejected,
+-        },
+-    ))
++    Ok((state, ice, heat, outcome))
+ }
+ 
+ pub(super) fn may_cold_clock(
+@@ -1159,6 +1567,7 @@ pub(super) fn may_cold_clock(
+         fraction,
+         initial_heat: deposit.upper_enthalpy().as_j_m2(),
+         initial_ice: deposit.upper_mass().as_kg_m2(),
++        initial_age: deposit.layer().settle_day_count,
+         density_kg_m3: deposit.layer().density_kg_m3,
+         prepared: None,
+         solar_prepared: None,
+@@ -1324,7 +1733,8 @@ mod tests {
+     };
+     use super::{
+         Clock, Error, GenericColdClockSupportStats, GenericColdStageCapOverride, LF, Ledger,
+-        Optics, Segment, TF, capped_stage_support, generic_cold_fixed_floor, radiation,
++        Optics, Segment, StageOutcome, TF, capped_stage_support, generic_cold_fixed_floor,
++        radiation,
+     };
+     use crate::snow_cover::{
+         SnowCoverClockIdentity, SnowCoverSiteIdentity, SnowCoverSourceRegime, SnowCoverState,
+@@ -2316,9 +2726,12 @@ mod tests {
+         .expect("prepared");
+         let solar = generic_cold_solar(fraction);
+         let guard = GenericColdStageCapOverride::new(225. / 512.);
+-        let (_, _, _, report) =
++        let (_, _, _, outcome) =
+             super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
+                 .expect("supported generic cold clock");
++        let super::GenericColdOutcome::Cold(report) = outcome else {
++            panic!("cold fixture must retain cold outcome");
++        };
+         let stats = guard.stats();
+         assert_eq!(stats.accepted_pairs, report.accepted_pairs);
+         assert_eq!(stats.rejected_pairs, report.rejected_pairs);
+@@ -2338,6 +2751,46 @@ mod tests {
+         );
+     }
+ 
++    #[test]
++    fn generic_cold_warming_crosses_to_isothermal_draining_without_cold_optics_overshoot() {
++        let (owner, mut interval, mut snow, fraction) = generic_cold_fixture();
++        // NG40 contract-derived RED: an immutable subfreezing start whose
++        // accepted cold prefix reaches Hs=0 must enter the phase continuation,
++        // rather than evaluate raw cold optics at Ts >= Tf.
++        snow.upper_enthalpy = AreaEnergy::try_new(-0.01).expect("near-isothermal heat");
++        interval.forcing.boundary_temperature = TemperatureKelvin::try_new(300.).expect("warm air");
++        interval.forcing.specific_humidity_kg_kg = 0.003;
++        interval.forcing.sw_direct_vis_w_m2 = 1_000.;
++        let prepared = crate::ColdThermalPrepared::from_actual_longwave(
++            ColdRawBasis::embedded().expect("basis"),
++            fraction,
++            interval.forcing.lw_down_w_m2,
++        )
++        .expect("prepared");
++        let solar = super::super::ColdSolarPrepared::from_actual_shortwave(
++            ColdRawBasis::embedded().expect("basis"),
++            fraction,
++            [1_000., 0., 0., 0.],
++            Some(0.5),
++        )
++        .expect("solar");
++        let (_, _, heat, outcome) =
++            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
++                .expect("NG40 phase continuation");
++        assert_eq!(heat.to_bits(), 0_f64.to_bits());
++        assert!(matches!(outcome, super::GenericColdOutcome::Phase(_)));
++
++        // A carried Hs=0 next clock must enter the liquid-facing continuation
++        // directly.  It uses the non-cold ground path, so warm/wet litter is
++        // not rejected by the cold-only litter guard.
++        snow.upper_enthalpy = AreaEnergy::try_new(0.).expect("isothermal heat");
++        let (_, _, next_heat, next) =
++            super::generic_cold_clock(&owner, &interval, &snow, fraction, &prepared, &solar)
++                .expect("already-isothermal next clock");
++        assert_eq!(next_heat.to_bits(), 0_f64.to_bits());
++        assert!(matches!(next, super::GenericColdOutcome::Phase(_)));
++    }
++
+     #[test]
+     fn generic_cold_rejects_conflicting_fixed_floor_operands() {
+         let boundary = generic_cold_boundary();
+@@ -2499,11 +2952,12 @@ mod tests {
+                     fraction: 0.02,
+                     initial_heat: 2100.0 * 0.16 * (snow_temperature - TF),
+                     initial_ice: 0.16,
++                    initial_age: 0.,
+                     density_kg_m3: 100.0,
+                     prepared: Some(&prepared),
+                     solar_prepared: Some(&solar),
+                 };
+-                let (rates, _) = clock
++                let StageOutcome::Rates(rates, _) = clock
+                     .stage(
+                         &Ledger::default(),
+                         Segment::Cold {
+@@ -2512,7 +2966,10 @@ mod tests {
+                         },
+                         1.0,
+                     )
+-                    .expect("supported generic stage");
++                    .expect("supported generic stage")
++                else {
++                    panic!("generic test stage crossed cold domain");
++                };
+                 let stage_snow_temperature = TF + clock.initial_heat / (2100.0 * clock.initial_ice);
+                 let response = prepared
+                     .evaluate(
+diff --git a/crates/openwepp-hillslope-output/src/native_daily_sink.rs b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+index d96319cb1..1399fc087 100644
+--- a/crates/openwepp-hillslope-output/src/native_daily_sink.rs
++++ b/crates/openwepp-hillslope-output/src/native_daily_sink.rs
+@@ -603,6 +603,103 @@ pub fn render_native_daily_sink_v2(
+     serde_json::to_vec(&body).map_err(|_| NativeDailySinkError::Serialize)
+ }
+ 
++/// NG40 phase-capable publication.  Its caller selects this only after the
++/// sealed ordinary transaction reports an actual phase continuation; all-cold
++/// days continue through `render_native_daily_sink_v2` unchanged.
++pub fn render_native_daily_sink_v3(
++    joined: &openwepp_hillslope_orchestrator::DirectV2DailyResult,
++) -> Result<Vec<u8>, NativeDailySinkError> {
++    if !joined.has_phase_continuation() {
++        return bad("native_daily_v3.phase");
++    }
++    // The V3 carrier is wired through the ordinary runner, but publication
++    // remains fail-closed until every sealed phase operand (onset/pre-endpoint
++    // state, endpoint, history, radiation, all 48 clock variants, and daily
++    // independent residual reconstruction) reaches this boundary.
++    return bad("native_daily_v3.incomplete");
++    #[allow(unreachable_code)]
++    let result = joined.result();
++    let clocks = joined.clocks();
++    let custody = joined.custody();
++    let contact_scales = v2_contact_scales(result, clocks)?;
++    let bytes = render_native_daily_sink_inner(
++        result,
++        openwepp_hillslope_orchestrator::DirectSuppliedNativeDailyOrigin::V2Cold,
++        true,
++        Some(&contact_scales),
++    )?;
++    let mut body: serde_json::Value =
++        serde_json::from_slice(&bytes).map_err(|_| NativeDailySinkError::Serialize)?;
++    let mut phase_ids = Vec::new();
++    let mut phase_clocks = Vec::new();
++    let phase_snow = |mass: f64, enthalpy: f64, age: f64| -> serde_json::Value {
++        serde_json::json!({
++            "mass_kg_m2":mass,"enthalpy_j_m2":enthalpy,
++            "temperature_k":273.15 + enthalpy / (2100. * mass),
++            "thickness_m":mass / 100.,"density_kg_m3":100.,"age_days":age,
++        })
++    };
++    for record in clocks {
++        let Some(phase) = record.phase() else {
++            continue;
++        };
++        let clock = record.identity().clock();
++        let identity = serde_json::json!({
++            "tile":clock.tile,"provider":clock.provider,"ordinal":clock.ordinal,
++            "exact_start_seconds":clock.exact_start_seconds,"exact_end_seconds":clock.exact_end_seconds,
++        });
++        phase_ids.push(identity.clone());
++        phase_clocks.push(serde_json::json!({
++            "identity":identity,
++            "request_interval_id":record.request().interval.interval_id,
++            "thermal_interval_id":record.identity().thermal_interval_id(),
++            "cover_proposal_id":record.identity().cover_proposal_id(),
++            "phase_onset_elapsed_s":phase.onset_elapsed_s,
++            "prefix_elapsed_s":phase.prefix_elapsed_s,
++            "remainder_elapsed_s":phase.remainder_elapsed_s,
++            "pre_snow":phase_snow(phase.pre_mass_kg_m2, phase.pre_enthalpy_j_m2, phase.pre_age_days),
++            "onset_snow":phase_snow(phase.onset_mass_kg_m2, 0., phase.onset_age_days),
++            "post_snow":phase_snow(phase.post_phase_mass_kg_m2, 0., phase.post_age_days),
++            "integrals":{
++                "frost_kg_m2":phase.frost_kg_m2,"sublimation_kg_m2":phase.sublimation_kg_m2,
++                "condensation_kg_m2":phase.condensation_kg_m2,"evaporation_kg_m2":phase.evaporation_kg_m2,
++                "melt_kg_m2":phase.melt_kg_m2,"drainage_kg_m2":phase.drainage_kg_m2,
++                "frost_vapor_in_j_m2":phase.frost_vapor_in_j_m2,"sublimation_vapor_out_j_m2":phase.sublimation_vapor_out_j_m2,
++                "condensation_vapor_in_j_m2":phase.condensation_vapor_in_j_m2,"evaporation_vapor_out_j_m2":phase.evaporation_vapor_out_j_m2,
++                "drainage_enthalpy_j_m2":phase.drainage_enthalpy_j_m2,"phase_heat_j_m2":phase.phase_heat_j_m2,
++                "snow_sw_j_m2":phase.snow_sw_j_m2,"snow_lw_j_m2":phase.snow_lw_j_m2,
++                "snow_sensible_j_m2":phase.snow_sensible_j_m2,"litter_to_snow_j_m2":phase.litter_to_snow_j_m2,
++            },
++            "litter_drainage":if phase.drainage_kg_m2 == 0. { serde_json::Value::Null } else { serde_json::json!({"receiver_id":"litter","mass_kg_m2":phase.drainage_kg_m2,"enthalpy_j_m2":phase.drainage_enthalpy_j_m2}) },
++            "age_history":{"pre_age_days":phase.pre_age_days,"onset_age_days":phase.onset_age_days,"post_age_days":phase.post_age_days,"history_receipts":[],"prior_drainage_next_clock_kg_m2":record.post_cover().prior_drainage().get()},
++            "ground":{"pre_state":state(record.pre_ground(), record.pre_ground_phases())?,"post_state":state(record.post_ground(), record.post_ground_phases())?},
++            "radiation":serde_json::Value::Null,"endpoint_receipt":serde_json::Value::Null,
++            "pre_cover":{"fraction":record.pre_cover().fraction().get()},"post_cover":{"fraction":record.post_cover().fraction().get()},
++        }));
++    }
++    if phase_clocks.is_empty() {
++        return bad("native_daily_v3.phase");
++    }
++    let object = body
++        .as_object_mut()
++        .ok_or(NativeDailySinkError::Serialize)?;
++    object.insert("version".into(), serde_json::json!(3));
++    object.insert(
++        "cold_snow".into(),
++        serde_json::json!({
++            "control":"ASSUMED_FOR_EXECUTION","raw_basis_sha256":custody.raw_basis_sha256,
++            "initial_snow":snow_state(clocks.first().and_then(|clock| clock.pre_snow())),
++            "final_snow":snow_state(clocks.last().and_then(|clock| clock.post_snow())),
++            "clocks":phase_clocks,
++        }),
++    );
++    object.insert(
++        "phase_continuation".into(),
++        serde_json::json!({"phase_clocks":phase_ids,"daily":{}}),
++    );
++    serde_json::to_vec(&body).map_err(|_| NativeDailySinkError::Serialize)
++}
++
+ fn v2_number(value: &serde_json::Value, key: &'static str) -> Result<f64, NativeDailySinkError> {
+     let number = value
+         .get(key)
+diff --git a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+index f54f2a5e0..6105ad315 100644
+--- a/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
++++ b/crates/openwepp-runner/src/hillslope/supplied_native_runfile.rs
+@@ -174,9 +174,13 @@ pub(super) fn select_and_execute(
+                 &supplied_digest,
+                 "supplied_native_v2.binding_snapshot",
+             )?;
+-            let sink =
++            let sink = if result.has_phase_continuation() {
++                openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v3(&result)
++                    .map_err(|error| sink_commit_wire(error, "supplied_native_v3"))?
++            } else {
+                 openwepp_hillslope_output::native_daily_sink::render_native_daily_sink_v2(&result)
+-                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?;
++                    .map_err(|error| sink_commit_wire(error, "supplied_native_v2"))?
++            };
+             let identity = &projection.common.days[index].identity;
+             publish_native_day(&NativeDayPublication {
+                 native_daily: &config.native_daily,

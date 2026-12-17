@@ -8,9 +8,9 @@ The real V2 CLI publishes the entire day (release wall8.727s); unchanged dark
 control output is byte-identical to its accepted result. Full independent oracle
 and separately carried10/3 references PASS unchanged predicates. Worst gross
 energy discrepancy8.7894e-9J/m² and litterSW refinement1.8627e-8J/m² are below
-1e-6; worst history refinement5.8208e-11kg/m² is below1e-9. Current full correctness
+1e-6; worst history refinement5.8208e-11kg/m² is below1e-9. The accepted daylight source cut has full correctness
 PASS2962/40skip; strictworkspace Clippy, fmt, doctests, auth11 and authority checks
-PASS. Failed checker/invocation versions remain retained and corrected under
+PASS on that cut. The later dirty phase increment has no current full regression or dual acceptance. Failed checker/invocation versions remain retained and corrected under
 same-review verification. This is a prescribed control, not actual-May qualification.
 
 FullB remains incomplete: phase transitions, melt/refreeze/drainage and
@@ -36,10 +36,10 @@ Completed source/evidence committed and pushed as
 NP20 input authority and full-May attempt records pushed as4f0f5b36c; remote
 main equality verified. Previous accepted cold commitsb0abed64/dbdfb0df remain pushed.
 
-Effort active20.0822h, remaining3.9178h at13:39:30Z; outage
+Effort active22.4719h, remaining1.5281h at16:02:54Z; outage
 credit17.6467h stays excluded, concurrent work charged once. Only the functional
 milestone clock resets at this acceptance; the24h allowance does not reset.
-Next four-hour no-milestone assessment16:41:15Z; next hourly reassessment~14:40Z.
+Next four-hour no-milestone assessment16:41:15Z; next hourly reassessment~16:25Z.
 Hard24h assessment remains17:34:35Z. FullB+C–E/security within remaining allowance
 is not credibly forecast; F has no automatic allocation.
 
@@ -432,6 +432,289 @@ next acceptance test with each decision.
 | 2026-12-17T13:11:00Z | 19.6071 | 0.4960 | Outage credit17.6467h unchanged; no new exclusion | Root, one diagnostic implementer and original independent primary; concurrent wall once | Reviewed NP20 full-May input authority and two authentic attempt records pushed4f0f5b36c. Admission now passes; first native thermal optical rejection/no output retained. One independently reviewed error-only diagnostic underway; source restoration mandatory. 4.3929h remain; last functional milestone12:41:15Z unchanged. |
 
 | 2026-12-17T13:39:30Z | 20.0822 | 0.9711 | Outage17.6467h unchanged; no new exclusion | Root, serialized original reviewers/authority author, replacement independent Python author; concurrent wall once | Hourly reassessment: full-May input/probe records pushed4f0f5b36c/10a760b20. Actual trial crosses cold-temperature bound; no phase event qualified. Authority physics accepted, final missing signed wire operands under correction. Reference protocol accepted; initial adapter rejected/preserved, replacement underway. Continue bounded phase increment; 3.9178h remain; fullB/C–F/default forecast not credible. Hardstop17:34:35Z unchanged. |
+
+| 2026-12-17T14:39:35Z | 21.0834 | 1.0012 | Outage17.6467h unchanged; no new exclusion | Root, phase_vertical_finish Rust writer and phase_reference_finish independent Python writer; concurrent wall once | Hourly reassessment: adopted NG40 and reviewed endpoint adapter pushed f5c6f8f6e8/ca962c53. Used phase carrier/owner and focused H0/endpoint tests pass; manufactured later clock validly exits covered-mass support at3.999659824kg/m2. V3 output remains fail-closed while provenance/complete grammar are implemented. Physical reference carry/comparator/schema gaps remain; no authentic phase trajectory or new milestone. 2.9166h remain; hardstop17:34:35Z unchanged. |
+
+| 2026-12-17T15:24:36Z | 21.8337 | 0.7503 | Outage17.6467h unchanged; no new exclusion | Root, phase_publication_complete Rust writer and wet_endpoint_finish independent-reference writer; prior writers revoked; concurrent wall once | Early reassessment after withdrawing the15:25 integrated-source forecast and repeated incomplete correction cycles. Actual40 wet endpoint component PASS (reviewpending), nonzero-runID/actual-litter closure tests PASS; no new ordinary phase job or milestone. V3 schema/whole-state checks, wet-cold receiver carry, full reference map and original dual reviews/full correctness remain. 2.1663h remain; target bounded phase component/source preservation within allowance, fullB/C–F/default still not credible. Hardstop17:34:35Z unchanged. |
+
+| 2026-12-17T16:02:54Z | 22.4719 | 0.6382 | Outage17.6467h unchanged; no new exclusion | Root, sole Rust writer phase_publication_complete, Python writer wet_endpoint_finish, original primary serialized; concurrent wall once | Actual wet-cold daylight solver/receiver component PASS; recursive duplicate parser15PASS. Original physical-reference R2 HOLD, first conservation fixes underway. Frozen unaccepted11-file source reconstructs fromca962 pluspatch5d496be0; preserving/publishing evidence only. No ordinary phase day/newmilestone.1.5281h remain; fullB/C–F/default notcredible; hardstop17:34:35Z. |
+
+### 14:40Z reassessment — finish the physical carry and publication
+
+Last accepted functional milestone remains the prescribed cold daylight full day
+at12:41:15Z. The phase increment is unreviewed and uncommitted. Focused owner
+tests establish exact-H0 continuation and one accepted endpoint recooling; the
+manufactured subsequent clock leaves the admitted optical mass support
+(M/f=3.999659824166964kg/m2 below4), so that rejection is retained without
+widening the domain. It does not establish actual-May continuation.
+
+The compiling V3 transport skeleton lacked onset provenance, actual history,
+all48 clock records and closure operands. Root required explicit fail-closed
+publication until the complete adopted grammar is implemented. The sole Rust
+writer now owns retaining those sealed operands and completing the sink/parser.
+The independent reference R9 helper was not invoked by --execute and lacked
+independently mapped PhaseClockV3 rows; root rejected its review-ready claim.
+Current carry also needs correct prestate capture, mass-coordinate conversion,
+wet-litter carry and full nested schema validation. The Python writer owns
+these concrete corrections before original-reviewer verification. No physical
+reference trajectory has run.
+
+Continue this bounded integrated increment, reserving time for the original
+correctness/QA reviews, full critical regression and frozen ordinary controls.
+No intermediate test or adapter acceptance resets the milestone or allowance.
+FullB/C–F and default adoption cannot credibly fit the remaining allowance;
+legacy stays default and security failures remain open.
+
+
+Root static inspection of the unaccepted phase cut found two additional blocking
+errors: the report reconstructed gross liquid condensation/evaporation and their
+enthalpies from net integrals, and the phase receiver reused a cold NightReport
+with a zero ground ledger despite drainage and wet-litter exchange. Exact-end
+zero remainder was also rejected and history IDs hardcoded run0. These are
+assigned to the same Rust writer before review, including actual directional
+ledger coordinates and receiver receipts. The inspected source snapshot against
+ca962c53 is retained as
+`native-b-phase-continuation-r1/rejected-phase-gross-receipt-r1.patch`, SHA256
+bbd5e185daad209216de9c3135d35e60290a3ba8be9fe04b539c9fb7a2d38e4a;
+it is rejected work in progress, not an accepted executable or measurement cut.
+Python ownership moved to `phase_reference_complete` after the prior writer
+repeatedly returned before finishing the assigned reference. Prior focused
+PASS logs remain evidence only of their narrow checks.
+
+
+At the next receipt inspection, the replacement ground ledger was also rejected:
+it assigned snow exchanges to litter/soil ledger fields and labeled snow-to-litter
+drainage as outward ground drainage. This violates the existing receiver domains.
+The correct implementation retains ground-only vapor/ground-drain operands and
+passes the separate paired NG40 inward snow drainage receipt through per-clock,
+hourly, inventory and output closure with its uncancelled scale. No acceptance
+is inferred from the endpoint-only focused test. The receipt boundary and V3
+renderer remain fail-closed. Rust ownership moved to `phase_publication_complete`;
+prior `phase_vertical_finish` is revoked. The forecast is integrated source and
+focused checks by15:25Z, followed by original independent review and full critical
+regression; this forecast grants no missing-check waiver or additional budget.
+
+
+Reference R12 was rejected before measurement; exact source/selfcheck/audit
+are retained in `native-b-phase-continuation-r1/rejected-physical-reference-r12/`
+with a content manifest. The incomplete map omitted ground state, used the
+pre-endpoint snow state and null radiation, and still lacked wet-cold vapor
+carry and cold-wrapper validation. A subsequent constant-water wet-caloric
+RHS was also rejected as insufficient. Root authorized the current reference
+adapter/state extension from35 to40 explicitly named cold coordinates:
+litter water, litter condensation, litter evaporation, and the two directional
+litter vapor enthalpies. Water and gross masses retain1e-9kg/m2 predicates;
+energy coordinates retain1e-6J/m2. The physical laws, guarded DOP853 endpoint
+protocol and all-component reconstruction/refinement remain unchanged.
+The accepted endpoint adapter snapshot stays immutable; the extended current
+adapter requires the same original independent reviews before any trajectory.
+
+The current production receiver uses distinct internal inward snow-drain
+mass/enthalpy fields, retaining old public V1/V2 ledger keys. These must bind
+to the paired phase receipt; finite/nonnegative/exactLf pairing and nonphase
+anti-forgery guards remain obligations. V3 bootstrap through the V2 cold
+residual auditor was rejected; the writer is extracting common clock
+construction while keeping phase-aware audit distinct. No phase publication
+or authentic new trajectory has run.
+
+
+Further focused reference attempts exposed invalid mixed-input radiation
+fixtures, then a real declared40/returned38 RHS coordinate mismatch (thermal33
+plus missing two SW slots). The prior cold-completion observation with constant
+water/35 returned coordinates does not establish a connected wet40 path.
+Root required matching accepted daylight input/output, explicit wet activation,
+state dimensions and initial Q/dW diagnostics before integration. The RHS
+layout was corrected, but actual wet endpoint ground reconstruction and wet
+receiver closure remained incomplete. Ownership of this narrow endpoint/closure
+substep moved to `wet_endpoint_finish`; prior Python writers are revoked.
+No valid40-state event or physical trajectory is claimed.
+
+Root also rejected post-render JSON subtraction of inward D/HD: shared ground
+closure validates before JSON exists, so a real positive transfer would fail
+before the adjustment. The correction must occur in the shared audit before
+validation, preserving old zero-transfer arithmetic. V3 remains fail-closed;
+all-48 snow/combined reconstruction and connected render tests remain unaccepted.
+
+
+Focused progress at15:19Z (not a functional milestone): the actual40-state wet
+endpoint selfcheck now passes with matching accepted daylight input/output at
+clock34 and an explicitly manufactured near-Tf snow/warm wet-litter state.
+Initial Qcold=0.3847973336222703W/m2, W=3kg/m2,
+dW=-0.006190871502666249kg/m2/s; endpoint W=2.9999999998391136kg/m2.
+The retained raw log reports40 coordinates and frozen receiver/column closure
+predicates. `wet-endpoint-candidate-r1/` preserves exact reference
+`eedf37c8e23973f5cba7da8f7ce1692e7c84d56e74f1a41d59fce4311a56b1fc`,
+selfcheck `08cb5e030a82e9ec14197e231c48385abc802b7ebb970fbb571df78f348e31ed`,
+and log `4bef824f9e754e721e759de00d12d44b9b95fa5548b4fd8033533c9873b7f31e`.
+Independent review remains pending; this is neither a complete reference nor
+an authentic full-May phase result. The initial interrupted optical-setup
+traceback was terminal-only and its log path was overwritten; that evidence
+gap is recorded, not reconstructed. The eager cache-default table rebuild was
+corrected, as were pure LW/SW ledger separation, wet donor enthalpy, the
+high-humidity condensation branch and one-sided ice endpoint saturation.
+
+Next reference substep preserves full wet-prefix metadata and adds four explicit
+liquid-stage litter C/E/HC/HE coordinates after the existing42-coordinate layout,
+then verifies the physical remainder and receiver closure. Source mapping and
+full V3 audit/comparison remain unfinished. The accepted35-state adapter and
+its immutable snapshot remain unchanged.
+
+Production focused tests for the nonzero run ID20_240_501 endpoint/history
+carrier and actual litter inwardD=2kg/m2, HD=667200J/m2 closure pass in
+`../phase-runid-inward-focused-r2.log` relative to the phase artifact directory,
+SHA256 a3a26ac8c85edff8b1f5cc49d50d4c8f47fb72537ac85a06b33363115d0525b0.
+The corrected fixture preserves soil state and asserts exact uncancelled scales
+mass24, liquid18, energy1334500. Earlier mistaken soil-only fixture and weaker
+scale assertions are not evidence of litter receiver qualification. Current
+run-ID/serializer compilation fixes are applied; strict V3 nested validation,
+connected publication and full critical/source/reference reviews remain open.
+
+
+Remaining source obligation before integrated review: a wet-litter clock that
+finishes entirely cold after endpoint recooling still needs its actual ground
+vapor mass/enthalpy receipt. The current Cold outcome's old NightReport cannot
+supply that receiver ledger. Preserve NightReport/public cold bytes and carry
+separate ground exchange provenance; do not mislabel a cold clock as a phase
+event or discard wet exchange. Exact-end, signed gross cancellation and late
+rollback vectors also remain required beyond the focused positive tests above.
+
+
+### 15:25Z early reassessment — finish a reviewable phase increment
+
+The15:25 integrated-source forecast is withdrawn. The last functional milestone
+remains12:41:15Z; focused solver/endpoint/schema tests do not reset it. Root
+found and corrected orchestration friction: follow-up messages delivered near
+an agent's final response did not reliably restart its completed turn. Root now
+checks completed/running status around explicit followup dispatch. All elapsed
+time remains charged; no new wait or outage exclusion is claimed.
+
+Continue the concrete remaining phase work: strict V3 positive/negative body
+validation and duplicate-safe dispatch; cold-with-wet-litter receiver provenance;
+independent46-state liquid remainder/gross preservation and full producer map.
+Then freeze source for the original primary/QA reviews and required full critical
+correctness/quality before the single unchanged full-May attempt/control pair.
+A bounded phase component may be recoverable within the remaining allowance;
+fullB, C–F, security and default adoption still cannot credibly fit. No acceptance
+is waived and no additional allocation is inferred. If the24h limit arrives
+first, preserve exact source/evidence, commit/push completed reviewable records
+and return the mandatory incomplete cost/feasibility assessment.
+
+### Phase integration checks, 15:47Z (unaccepted work)
+
+The bounded parser mutation tests now reject omitted positive history receipts,
+foreign identities, ordering/duplicate-kind errors and drainage mismatches
+(`artifacts/functional-recovery/parser-mutations-r3.log`, SHA256
+928455677280d0e4ce505a85e34806a5ae77edac8757c5bdb3a63cffa293e068).
+These are component fixtures, not complete valid V3 publication.
+
+The snow audit now consumes the rendered ClockV3 records and executes a
+48-clock algebra fixture with a bare prefix, endpoint snowfall, phase drainage
+and later cold clocks. Nextest run98f18f1d-8b86-44d2-9ae7-867e304cd4ab:
+1PASS/38skip. Global residuals are approximately zero; uncancelled scales are
+0.202kg/m2 and268.72J/m2. Opposing clock errors that cancel in the daily sum
+are rejected. Raw log is
+`artifacts/functional-recovery/native-b-phase-continuation-r1/PH/v3-snow-audit-r1.log`
+(SHA256 d8cb1ce80a8c205e442a0d2a0a51d53b6b38f930f44f2210c97a3cba98da239e).
+This synthetic conservation test does not qualify a physical trajectory. Root subsequently found that the
+fixture encoded the bare prefix as zero-mass objects and the first arrival as
+a zero-mass phase clock with invented frost. The passing algebra result is
+retained, but bare-prefix/arrival coverage is not yet established. Correction
+to actual null bare states and a cold endpoint P=.1kg/m2,H=-100J/m2 is assigned.
+The first cold-wet receipt test likewise injected gross constants rather than
+using actual wet solver output; it proves field transport only. A real wet-cold
+solve and independent W/H receipt reconstruction are still required.
+
+Remaining source defects identified by root: entirely cold clocks with wet
+litter discard actual litter vapor gross operands at the receiver; V3 rendering
+appears to subtract inward drainage twice after the shared ground audit began
+accounting it; the phase snow audit lacks the explicit bilateral contact check.
+The sole Rust writer owns corrections and focused evidence. Strict nested V3
+validation and full integration remain unfinished; final publication guard stays.
+The independent reference still needs an executed factory/carry/mapper assembly
+check and input-derived bare-prefix snow/cover initialization. Accepted prefix
+logic is in `native_b_daylight_carried_delta_mass_r1.py` lines85–122, not the
+abbreviated filename used in an earlier handoff. Original reference files remain
+immutable. No new functional milestone or budget exclusion is claimed.
+
+### Wet receiver and reference correction evidence, 15:57Z
+
+The private cold outcome now exports actual litter C/E/HC/HE to the ground
+receiver without changing NightReport. A retained obsolete `r.el==0` restriction
+was found in the cold-stage acceptance branch; its GenericCold wet-litter case
+was corrected under NG40, retaining historical dry restrictions and all physical
+phase guards. Initial W=.001kg/m2 trials at273.20/280K and W=3kg/m2 trials at280K
+failed. The diagnostic low-wind vector proves real freezing, not a dry-flag
+error: elapsed507.568359375s, cold=false, W=2.986748391473227kg/m2,
+H=996352.5752026202J/m2,T=273.15K,ice=.00008000057808255079kg/m2.
+Raw `cold-wet-physical-r1..r6-diagnostic.log` evidence is retained in
+`artifacts/functional-recovery`. No thawed-litter guard is relaxed. A single
+prospective manufactured daylight vector offsets receiver losses while starting
+snow at265K; it is a focused support test, not an authentic-input modification.
+
+Root also confirmed and removed the V3 renderer's duplicate inward D/HD
+adjustment after shared closure already accounted it. The phase contact pair
+is now checked. These source changes remain unreviewed and V3 publication
+remains fail-closed.
+
+Independent reference corrections now exercise the actual factory/carry/mapper
+with only a balanced liquid integration mock; positive-remainder zeroD/zero-melt
+and exact-end nonzero-drainage negatives are executed. This establishes plumbing
+and predicates only. Original primary is checking the frozen
+`native-b-phase-continuation-r1/physical-reference-review-r2` source against its
+six earlier HIGH findings. Reference8cf028b3…,selfcheckc0bc333b…,audite3607e73…
+are bound in source.json. All four focused logs print the same summary and thus
+have the same SHA4bef824f…; source assertions differ and no claim of unique raw
+trajectory output is made. The complete comparator boundary matrix and full
+inherited V3/custody acceptance remain open pending review. No phase trajectory,
+full-May V3 day, current full critical regression or new milestone is accepted.
+
+### Actual wet-cold component result, 15:58Z
+
+The manufactured daylight vector W=3kg/m2,Tl=280K,wind=.1m/s,initialTs=265K,
+SW direct VIS/NIR100W/m2 each and mu=.5 completed the actual1800s solver with a
+cold outcome. The receiver consumes actual solver C/E/HC/HE. The executed test
+asserts nonzero exchange, Wpost-Wpre=C-E, litter H closure through SW/LW/sensible,
+contact/top-face and gross vapor energy, and unchanged proposal owner.
+`artifacts/functional-recovery/cold-wet-daylight-r2.log` SHA256
+908fea183fee066eae5f578b946770186dff27fa39022b388f776407c3ae7f77:
+1testPASS/851filtered,2.69test seconds. This is a meaningful physical component
+check; original independent review and an ordinary full V3 day remain unmet.
+The source is not yet accepted. Earlier genuine freezing negatives are retained.
+
+### Original primary physical-reference R2: HOLD
+
+`native_recovery_correctness` reviewed the frozen R2 source and supplied focused
+logs (Static; no trajectory). Its attributable findings are retained verbatim in
+`artifacts/functional-recovery/native-b-phase-continuation-r1/physical-reference-primary-r2.md`.
+It verifies substantial R1 fixes: absolute suffix handling, single wet capacity,
+wet endpoint/short remainder, per-clock mapping/comparison seams, ordered folds,
+radiation schema correction and content hashing. Five HIGH findings remain:
+wrong and nongating liquid initial/closure state; missing wet-litter vapor fields
+in the mapped ground ledger; incomplete inherited body/seed joins; independence
+limits from the first producer ground seed; incorrectly typed array tolerances.
+MEDIUM executable dependency/environment custody also remains.
+
+The author is correcting the first two concrete conservation defects before
+further scope. The earlier agreed protocol explicitly permits one audited first
+producer ground prestate, with input-derived snow/cover and independent carry;
+R2 questions whether that is sufficient for physical qualification. Root must
+resolve this with the same reviewer and the actual accepted bare-ground evidence,
+not silently waive the concern or claim full independence from a shared seed.
+No current phase reference or physical trajectory is accepted.
+
+### Recoverable unaccepted source checkpoint, 16:02Z
+
+`artifacts/functional-recovery/native-b-phase-continuation-r1/phase-source-preservation-r2`
+contains the exact eleven-file Rust diff against committedca962c53f and per-file
+SHA256 identities. Patch SHA256
+5d496be09ebefcb3d99971b4637eb3f047d715c3f86e7f5f4ae80e617cf9b21b.
+Root reconstructed it in a disposable Git index from that exact available base
+and compared all eleven resulting source hashes: PASS. It is explicitly
+UNACCEPTED/HOLD; V3 publication remains guarded, nested validation is unfinished,
+and current full correctness/independent production reviews are absent.
+This checkpoint publishes source recovery and failed/partial evidence only;
+it does not commit the dirty production files or grant phase/default acceptance.
+Later active corrections require a later frozen cut.
 
 ### Prospective hydraulic aggregate correction, 03:44Z
 
@@ -11195,3 +11478,24 @@ previous writer repeatedly finalized at checkpoints. The prior cooling red
 case did not establish phase onset; warm revised red reaches the actual old
 `Unsupported("resolved snow phase")` guard. Both failure records remain.
 Adopted authority/protocol commitf5c6f8f6e is pushed with remote main verified.
+
+14:14Z bounded implementation reassessment: prior Rust writer exhausted context
+with solver-only green and unused phase carrier; `phase_vertical_finish` is sole
+replacement writer for used owner/receiver/V3 integration. Partial403-line source
+is preserved againstca962c53f as production-partial-before-carrier-r1.patch
+SHA2e61532dd16441a4bf1c2334c2ffac8ac2f69c07cee609887f838ee9bd189ed5.
+Neither compile nor one solver test establishes vertical functionality.
+
+Root rejected the physical Python draft before any trajectory: its execution
+factory supplied a fabricated zero closure, used the cold integrator without
+phase localization, mixed mass coordinates, omitted solar context and did not
+correctly execute both carried arms. The full failed cut is retained under
+rejected-physical-reference-r1; earlier wrong water-saturation and age-mean
+attempts were corrected but do not qualify that draft. `phase_reference_finish`
+now owns the actual coupled reference; accepted endpoint adapter75f4 snapshot
+remains valid and immutable. No result from rejected physical code is accepted.
+The first-arrival ground seed follows the accepted daylight protocol: audited
+producer prestate only once, independently input-derived snowM/H/cover, then
+independent carry throughout. A later missing full-day output may require a
+prospectively reviewed test-only ordinary candidate trace; no partial production
+publication or new public selector is permitted.
